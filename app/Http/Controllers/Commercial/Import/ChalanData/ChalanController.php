@@ -31,6 +31,12 @@ use Validator;
 class ChalanController extends Controller
 {
 
+    public function __construct()
+    {
+        ini_set('zlib.output_compression', 1);
+        ini_set('max_execution_time', 800);
+    }
+
     //Show Entry Form data
     public function showForm()
     {
@@ -243,6 +249,7 @@ class ChalanController extends Controller
                 'status' => $inputField->status ??  null,
                 'created_by' => auth()->user()->id,
             ]);
+
             if ($import_master_id) {
                 if ($inputField->lc_status == "Local" && $inputField->item == "Fab" && isset($inputField->btma_no)) {
                     $bill_of_entry = new BillOfEntry;

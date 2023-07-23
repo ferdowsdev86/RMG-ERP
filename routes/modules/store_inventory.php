@@ -171,7 +171,6 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
       // Stock
       Route::get('stock', 'StockController@index');
       Route::get('stock_qty_list', 'StockController@stockQty');
-      Route::get('stock_list','StockController@dataTable');
 
     //setup
     Route::group(['prefix' => 'setup'], function () {
@@ -220,7 +219,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('direct-issue-list/{type}', 'DirectIssueController@typeList');
     Route::get('get-direct-issue-list/{type}', 'DirectIssueController@getList');
 
-    Route::post('get-po-with-buyer', 'StoreIssueController@getPoWithBuyer');
+    Route::post('get-order-with-buyer', 'StoreIssueController@getOrderWithBuyer');
+    Route::post('get-po-with-buyer-n-order', 'StoreIssueController@getPoWithBuyerNOrder');
 });
 
 Route::group(['prefix' => 'direct-inventory', 'namespace' => 'DirectInventory'], function() {

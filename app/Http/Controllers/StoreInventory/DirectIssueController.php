@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
-use App\Http\Controllers\Controller;
-use App\Services\Finance\FinanceService;
-use DB, Validator, DataTables, Str;
-use App\Packages\QueryExtra\QueryExtra;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Validator, DataTables, Str;
+use App\Http\Controllers\Controller;
+use App\Packages\QueryExtra\QueryExtra;
+use App\Services\Finance\FinanceService;
 
 class DirectIssueController extends Controller
 {
@@ -36,7 +37,13 @@ class DirectIssueController extends Controller
 
     public function getList(Request $request, $type)
     {
-        $data = DB::table('st_dir_issue')->select('id', 'issue_no', 'requisition_no', 'issue_date', 'unit_id', 'buyer_id', 'style_no', 'created_by')->whereIn('unit_id', array_keys(unit_authorization_by_id()->toArray()))->where('type', $type)->orderBy('id', 'desc')->get();
+        $query = DB::table('st_dir_issue')->select('id', 'issue_no', 'requisition_no', 'issue_date', 'unit_id', 'buyer_id', 'style_no', 'created_by')->whereIn('unit_id', array_keys(unit_authorization_by_id()->toArray()));
+        if($type == 1){
+            $query->whereIn('type', [1,2]);
+        }else{
+            $query->where('type', $type);
+        }
+        $data = $query->orderBy('id', 'desc')->get();
         $issueTableModel = $this->getTypeWiseTypeTable($type);
         // dd($issueModel);
         $unit = unit_by_id();
@@ -104,14 +111,15 @@ class DirectIssueController extends Controller
     public function store(Request $request)
     {
         $data["type"] = "error";
-        if(in_array($request->type, [1,2]) && (!isset($request->po['po_id']) || $request->po['po_id'] == '')){
-            $data["message"][] = "PO Not Found!";
+        if(in_array($request->type, [1,2]) && (!isset($request->order['order_id']) || $request->order['order_id'] == '')){
+            $data["message"][] = "Order Not Found!";
             return $data;
         }
         $validator = Validator::make($request->all(), [
             "type" => "required",
             "unit_id" => "required",
             "requisition_no" => "required",
+            "order" => "required",
         ]);
 
         if ($validator->fails()) {
@@ -139,6 +147,7 @@ class DirectIssueController extends Controller
                     'type' => $request->type,
                     'unit_id' => $request->unit_id,
                     'buyer_id' => $request->buyer_id??'',
+                    'order_id' => $request->order['order_id']??$request->po['order_id'],
                     'po_id' => $request->po['po_id']??'',
                     'style_no' => $request->style_no??'',
                     'remarks' => $request->remarks,
@@ -217,9 +226,11 @@ class DirectIssueController extends Controller
         $data["unitList"] = unit_by_id();
         $data['select_unit'] = auth()->user()->employee->as_unit_id??1;
         $data["buyer_list"] = buyer_by_id();
-        $data['issue'] = DB::table('st_dir_issue')->select('st_dir_issue.id', 'st_dir_issue.issue_no', 'st_dir_issue.requisition_no', 'mr_purchase_order.po_no', 'st_dir_issue.issue_date', 'st_dir_issue.unit_id', 'st_dir_issue.buyer_id', 'st_dir_issue.style_no', 'st_dir_issue.created_by', 'st_dir_issue.remarks')
-                            ->leftJoin('mr_purchase_order', 'mr_purchase_order.po_id', 'st_dir_issue.po_id')
-                            ->where('st_dir_issue.id', $id)->first();
+        $data['issue'] = DB::table('st_dir_issue')
+            ->select('st_dir_issue.id', 'st_dir_issue.issue_no', 'st_dir_issue.requisition_no', 'mr_purchase_order.po_no', 'mr_order_entry.order_code', 'st_dir_issue.issue_date', 'st_dir_issue.unit_id', 'st_dir_issue.buyer_id', 'st_dir_issue.style_no', 'st_dir_issue.created_by', 'st_dir_issue.remarks')
+            ->leftJoin('mr_order_entry', 'mr_order_entry.order_id', 'st_dir_issue.order_id')
+            ->leftJoin('mr_purchase_order', 'mr_purchase_order.po_id', 'st_dir_issue.po_id')
+            ->where('st_dir_issue.id', $id)->first();
         $data['issue_details'] = DB::table('st_dir_issue_details')->select('id', 'item_name', 'issue_qty', 'item_description', 'stock_qty', 'uom')->where('issue_id', $id)->orderBy('id', 'asc')->get();
         $data['total_qty'] = collect($data['issue_details'])->sum('issue_qty')??0;
         $data['user'] = DB::table('users')->pluck('name', 'id');
@@ -389,8 +400,8 @@ class DirectIssueController extends Controller
                             'key' => 'Style No',
                             'value' => $request->style_no
                         ],[
-                            'key' => 'PO No',
-                            'value' => $request->po['po_no']??''
+                            'key' => 'Order No',
+                            'value' => $request->order['order_code']??''
                         ],[
                             'key' => 'Item Category',
                             'value' => $request->type == 1?'Fabric':'Trims & Accessories'
@@ -405,6 +416,14 @@ class DirectIssueController extends Controller
                             'value' => $value['unit_price']
                         ]
                     ];
+
+                    if (isset($request->po) && count($request->po) > 0 && $request->po['po_no']) {
+                        array_splice($journalInfo['item_details'], 5, 0, [[
+                            'key' => 'PO No',
+                            'value' => $request->po['po_no']??''
+                        ]]);
+                    }
+
                     $journal = $this->issueJournal($journalInfo);
                     if($journal['type'] == 'error'){
                         DB::rollback();

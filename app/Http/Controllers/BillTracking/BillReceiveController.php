@@ -11,9 +11,12 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\File;
 use DB, Validator, Excel, ZipArchive;
 use App\Models\BillTracking\BtInvoice;
+use App\Models\Commercial\Bank\CmFile;
 use App\Services\Common\CommonService;
 use App\Models\BillTracking\AccountHead;
 use App\Models\BillTracking\BillReceive;
+use App\Models\PmsModels\Accounts\Entry;
+use App\Services\Finance\FinanceService;
 use Illuminate\Database\Eloquent\Builder;
 use App\Models\BillTracking\accountJournal;
 use App\Models\BillTracking\Setup\BillType;
@@ -27,16 +30,20 @@ use App\Models\BillTracking\BtCommercialInvoice;
 use App\Models\BillTracking\Setup\TransportName;
 use App\Models\Commercial\ImportBillCategoryType;
 use App\Exports\BillReceive\BillReceiveReportExport;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Http\Resources\BillTracking\BillReceiveDataTableCollection;
 
 class BillReceiveController extends Controller
 {
     protected $commService;
-
-    public function __construct(CommonService $commService)
+    protected $financeService;
+    public function __construct(CommonService $commService,FinanceService $financeService)
     {
         $this->commService = $commService;
+        $this->financeService = $financeService;
+        ini_set('zlib.output_compression', 1);
     }
+
 
     /**
      * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\View\View
@@ -246,13 +253,12 @@ class BillReceiveController extends Controller
 
     public function list(Request $request)
     {
-
         $departmentId = isset(auth()->user()->employee) && auth()->user()->employee != null ? auth()->user()->employee->as_department_id : '';
         $query = BillReceive::query()->with('truck_no', 'bill_receive_history', 'supplier', 'bill_receive_file', 'transport_name', 'invoice', 'com_invoice');
 
-        if ($departmentId != '') {
-            $query->where('department_id', $departmentId);
-        }
+        // if ($departmentId != '') {
+        //     $query->where('department_id', $departmentId);
+        // }
         if ($request->has('status')) {
             $query->whereIn('status', $request->get('status'));
         }
@@ -620,6 +626,8 @@ class BillReceiveController extends Controller
                 }
             }
 
+
+
             $data['status'] = true;
             $data['message'] = 'Data Update Successfully';
 
@@ -747,70 +755,326 @@ class BillReceiveController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            dd($request->all());
-            $bill_no_exist_check = DB::table('mbmcomm.cf_import_bill_master')->where('bill_no', $request->bill_no)->when(!empty($request->id), function ($q) use ($request) {
-                $q->where('id', '<>', $request->id);
+            $input = json_decode($request->fields);
+            $bill_no_exist_check = DB::table('mbmcomm.cf_import_bill_master')->where('bill_no', $input->bill_no)->when(!empty($input->subject_id), function ($q) use ($input) {
+                $q->where('id', '<>', $input->subject_id);
             })->exists();
             if ($bill_no_exist_check) {
                 $data['message'] = "This B/E Number already exist!";
                 return response()->json($data);
             }
 
-            $collection = collect($request->all())->only(['bill_no', 'file_id', 'import_master_id', 'total_micellaneous_cost', 'total_charge', 'grand_total','type']);
-            $collection = empty($request->id) ? $collection->merge(['created_by' => auth()->user()->id]) : $collection->merge([
-                'miscellaneous_coa_id' => isset($request->internal) ? $request->internal['miscellaneous_account_id'] : null,
+            $collection = collect($input)->only(['bill_no', 'file_id', 'import_master_id','type']);
+            $collection = empty($input->subject_id) ? $collection->merge(['created_by' => auth()->user()->id]) : $collection->merge([
+                'miscellaneous_coa_id' => isset($input->internal) ? $input->internal['miscellaneous_account_id'] : null,
                 'updated_by' => auth()->user()->id
             ]);
-            if (!empty($request->id)) {
-                $bill_master = CFImportBillMaster::with('bill_child')->findOrFail($request->id);
+            $grand_total = 0;
+            if($input->type == 'Internal')
+            {
+                $collection = collect($collection)->merge([
+                    'total_micellaneous_cost' => $input->internal->total_miscellaneous_cost,
+                    'total_charge' => $input->internal->total_charge,
+                    'grand_total' => $input->internal->grand_total,
+                ]);
+                $grand_total = $input->internal->grand_total;
+            }else{
+                $collection = collect($collection)->merge([
+                    'grand_total' => $input->external->grand_total,
+                ]);
+                $grand_total = $input->external->grand_total;
+            }
+            if (!empty($input->subject_id)) {
+                $bill_master = CFImportBillMaster::with('bill_child')->findOrFail($input->id);
                 $bill_master->update($collection->all());
             } else {
                 $bill_master = CFImportBillMaster::create($collection->all());
-
                 $bill_master = CFImportBillMaster::with('bill_child')->find($bill_master->id);
             }
             if ($bill_master) {
-                if (empty($request->id)) {
-                    DB::table('mbmcomm.import_master')->where('id', $request->import_master_id)->update(['cf_bill_status' => '1']);
+                if (empty($input->id)) {
+                    DB::table('mbmcomm.import_master')->where('id', $input->import_master_id)->update(['cf_bill_status' => '1']);
                 }
+                $import_charge = collect(Entry::where('subject_id',$input->import_master_id)->whereIn('subject_type',[
+                    'git_cnf_commission',
+                    'git_custom_duties',
+                    'git_port_charge',
+                    'git_demmurrage_charge',
+                    'git_micellaneous_cost',
+                    'git_freight_charge',
+                    'git_terminal_handling_charge'])->orderBy('id')->get())->groupBy('subject_type')->map(function($q){
+                        return collect($q)->first();
+                    });
+                //3020305 = Provision for LC Related charges,15010104 = COGS manual charges
+                $coa = collect(DB::table('pms.chart_of_accounts')
+                    ->whereIn('code',[3020305,15010104])->select('id','code','name')->get())->groupBy('code')->map(function($q){
+                        return collect($q)->first();
+                    });
+                $exchange_rate = $this->financeService->current_exchange_rate('USD');
+
+                $billType = BillType::find($input->bill_receive_type);
+                $file = CmFile::find($input->file_id);
+
+                $billReceive = BillReceive::updateOrCreate(['id' => $input->id],[
+                    'bill_receive_type' => $input->bill_receive_type,
+                    'department_id' => $billType->department_id,
+                    'amount' => $grand_total,
+                    'currency' => 2,//2=BDT
+                    'unit_id' => $file->hr_unit,
+                    'file_path' => $request->hasFile("files") ? 1 : null,
+                    'bill_of_date' => date('Y-m-d'),
+                    'status' => 0,
+                    'created_by' => auth()->user()->id,
+                    'subject_id' => $bill_master->id,
+                    'subject_type' => 'cf_import_bill_master'
+                ]);
+
+                $billReceiveHistory = BillReceiveHistory::create([
+                    'bill_recieve_id' => $billReceive->id,
+                    'status' => 0,
+                    'receive_status' => 0,
+                    'comment' => 'Create New C&F Import Bill',
+                    'date' => date('Y-m-d'),
+                    'created_by' => auth()->user()->id,
+                    'created_at' => date('Y-m-d H:i:s'),
+                ]);
 
                 $types = [];
-                if($request->type == 'Internal')
+                $provision_types = [
+                    61 => ['git_cnf_commission','C&F COMMISSION'],
+                    33 => ['git_port_charge','PORT CHARGE'],
+                    34 => ['git_custom_duties','CUSTOM DUTIES'],
+                    62 => ['git_custom_duties','CUSTOM DUTIES'],
+                    35 => ['git_demmurrage_charge','DEMMURRAGE CHARGE'],
+                    36 => ['git_terminal_handling_charge','TERMINAL HANDLING CHARGES'],
+                    64 => ['git_terminal_handling_charge','TERMINAL HANDLING CHARGES'],
+                    60 => ['git_freight_charge','FREIGHT CHARGE'],
+                    63 => ['git_micellaneous_cost','MICELLANEOUS COST'],
+                ];
+                if($input->type == 'Internal')
                 {
-                    foreach ($request->internal['category_groups'] as $group) {
+                    if($input->internal->total_miscellaneous_cost > 0 && $input->internal->miscellaneous_account_id)
+                    {
+                        $misc_provision_cost = isset($import_charge['git_micellaneous_cost']) ? $import_charge['git_micellaneous_cost']->debit : 0;
+                        $misc_cost_diff = $input->internal->total_miscellaneous_cost - $misc_provision_cost;
+                        $total_amount = number_format($input->internal->total_miscellaneous_cost,2,'.','');
+                        $json_data = (object)[
+                            'source_point' => "C&F Import Charge (Miscellanous Cost) Payable Create ",
+                            'show_json_data' => 1,
+                            'details' => [
+                                ['key'=> 'SOURCE','value'=> 'Miscellanous Cost Payable'],
+                                ['key'=> 'B/L NO.','value'=> $input->bill_no],
+                                ['key'=> 'AMOUNT','value'=> $total_amount],
+                                ['key'=> 'PCP','value'=> 'YES'],//PCP = Provision Charges Payable
+                            ],
+                            'subject_id' => $billReceive->id,
+                            'subject_type' => 'pcp_micellaneous_cost',
+                        ];
+
+                        $item_data = [];
+                        array_push($item_data, [
+                            'cost_centre_id' => 2,
+                            'chart_of_account_id' => $coa[3020305]->id,
+                            'debit' => $total_amount,
+                            'credit' => 0,
+                            'narration' => "Provision Charge Payable :: [B/L NO.:$input->bill_no] Miscellanous Cost",
+                            'type' => 'pcp',
+                            'source' => $input->import_master_id,
+                        ]);
+                        array_push($item_data, [
+                            'cost_centre_id' => 2,
+                            'chart_of_account_id' => $input->internal->miscellaneous_account_id,
+                            'debit' => 0,
+                            'credit' => $total_amount,
+                            'narration' => "Provision Charge Payable :: [B/L NO.:$input->bill_no] Miscellanous Cost",
+                            'type' => 'pcp',
+                            'source' => $input->import_master_id
+                        ]);
+                        if($misc_cost_diff < 0)
+                        {
+                            array_push($item_data, [
+                                'cost_centre_id' => 2,
+                                'chart_of_account_id' => $coa[15010104]->id,
+                                'debit' => number_format(str_replace('-','',$misc_cost_diff),2,'.',''),
+                                'credit' => 0,
+                                'narration' => "Provision Charge Payable :: [B/L NO.:$input->bill_no] Miscellanous Cost",
+                                'type' => 'pcp',
+                                'source' => $input->import_master_id,
+                            ]);
+                        }elseif ($misc_cost_diff > 0) {
+                            array_push($item_data, [
+                                'cost_centre_id' => 2,
+                                'chart_of_account_id' => $coa[15010104]->id,
+                                'debit' => 0,
+                                'credit' => number_format($misc_cost_diff,2,'.',''),
+                                'narration' => "Provision Charge Payable :: [B/L NO.:$input->bill_no] Miscellanous Cost",
+                                'type' => 'pcp',
+                                'source' => $input->import_master_id,
+                            ]);
+                        }
+                        $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'PCP', $item_data, $exchange_rate->id, 0, 0, 0, 0, $json_data);
+                    }
+
+                    foreach ($input->internal->category_groups as $group) {
                         foreach ($group as $category) {
-                            // dd($category);
-                            foreach ($category['type_list'] as $type) {
-                                if (!empty($type['amount']) && ($type['amount'] > 0)) {
+                            foreach ($category->type_list as $type) {
+
+                                if (!empty($type->amount) && ($type->amount > 0)) {
+
                                     $types[] = [
                                         'bill_master_id' => $bill_master->id,
-                                        'imp_bill_cat_id' => $category['imp_bill_cat_id'],
-                                        'imp_bill_type_id' => $type['type_id'],
-                                        'calculation' => $type['calculation'],
-                                        'amount' => $type['amount'],
-                                        'coa_id' => isset($type['account_id']) ? $type['account_id'] : null,
+                                        'imp_bill_cat_id' => $category->imp_bill_cat_id,
+                                        'imp_bill_type_id' => $type->type_id,
+                                        'calculation' => $type->calculation,
+                                        'amount' => $type->amount,
+                                        'coa_id' => isset($type->account_id) ? $type->account_id : null,
                                         'created_by' => auth()->user()->id
                                     ];
+
+                                    if($type->amount > 0 && (isset($type->account_id) && !empty($type->account_id)))
+                                    {
+                                        $provision_cost = isset($import_charge[$provision_types[$type->type_id][0]]) ? $import_charge[$provision_types[$type->type_id][0]]->debit : 0;
+                                        $misc_cost_diff = $type->amount - $provision_cost;
+                                        $total_amount = number_format($type->amount,2,'.','');
+                                        $json_data = (object)[
+                                            'source_point' => "C&F Import Charge (".$provision_types[$type->type_id][1].") Payable Create ",
+                                            'show_json_data' => 1,
+                                            'details' => [
+                                                ['key'=> 'SOURCE','value'=> $provision_types[$type->type_id][1].' Payable'],
+                                                ['key'=> 'B/L NO.','value'=> $input->bill_no],
+                                                ['key'=> 'AMOUNT','value'=> $total_amount],
+                                                ['key'=> 'PCP','value'=> 'YES'],//PCP = Provision Charges Payable
+                                            ],
+                                            'subject_id' => $billReceive->id,
+                                            'subject_type' => 'pcp_'.str_replace(' ','_',str_replace('&','n',strtolower($provision_types[$type->type_id][1]))),
+                                        ];
+
+                                        $item_data = [];
+                                        array_push($item_data, [
+                                            'cost_centre_id' => 2,
+                                            'chart_of_account_id' => $coa[3020305]->id,
+                                            'debit' => $total_amount,
+                                            'credit' => 0,
+                                            'narration' => "Provision Charge Payable :: [B/L NO.:$input->bill_no] ".$provision_types[$type->type_id][1],
+                                            'type' => 'pcp',
+                                            'source' => $input->import_master_id,
+                                        ]);
+                                        array_push($item_data, [
+                                            'cost_centre_id' => 2,
+                                            'chart_of_account_id' => $type->account_id,
+                                            'debit' => 0,
+                                            'credit' => $total_amount,
+                                            'narration' => "Provision Charge Payable :: [B/L NO.:$input->bill_no] ".$provision_types[$type->type_id][1],
+                                            'type' => 'pcp',
+                                            'source' => $input->import_master_id
+                                        ]);
+                                        if($misc_cost_diff < 0)
+                                        {
+                                            array_push($item_data, [
+                                                'cost_centre_id' => 2,
+                                                'chart_of_account_id' => $coa[15010104]->id,
+                                                'debit' => number_format(str_replace('-','',$misc_cost_diff),2,'.',''),
+                                                'credit' => 0,
+                                                'narration' => "Provision Charge Payable :: [B/L NO.:$input->bill_no] ".$provision_types[$type->type_id][1],
+                                                'type' => 'pcp',
+                                                'source' => $input->import_master_id,
+                                            ]);
+                                        }elseif ($misc_cost_diff > 0) {
+                                            array_push($item_data, [
+                                                'cost_centre_id' => 2,
+                                                'chart_of_account_id' => $coa[15010104]->id,
+                                                'debit' => 0,
+                                                'credit' => number_format($misc_cost_diff,2,'.',''),
+                                                'narration' => "Provision Charge Payable :: [B/L NO.:$input->bill_no] ".$provision_types[$type->type_id][1],
+                                                'type' => 'pcp',
+                                                'source' => $input->import_master_id,
+                                            ]);
+                                        }
+                                        $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'PCP', $item_data, $exchange_rate->id, 0, 0, 0, 0, $json_data);
+
+                                    }
                                 }
                             }
                         }
                     }
                 }else{
-                    foreach ($request->external['category'] as $type) {
-                        if (!empty($type['amount']) && ($type['amount'] > 0)) {
+                    foreach ($input->external->category as $type) {
+                        if (!empty($type->amount) && ($type->amount > 0)) {
                             $types[] = [
                                 'bill_master_id' => $bill_master->id,
-                                'imp_bill_cat_id' => $type['imp_bill_cat_id'],
-                                'imp_bill_type_id' => $type['id'],
-                                'calculation' => $type['calculation'],
-                                'amount' => $type['amount'],
-                                'coa_id' => isset($type['account_id']) ? $type['account_id'] : null,
+                                'imp_bill_cat_id' => $type->imp_bill_cat_id,
+                                'imp_bill_type_id' => $type->id,
+                                'calculation' => $type->calculation,
+                                'amount' => $type->amount,
+                                'coa_id' => isset($type->account_id) ? $type->account_id : null,
                                 'created_by' => auth()->user()->id
                             ];
+
+                            if($type->amount > 0 && (isset($type->account_id) && !empty($type->account_id)))
+                            {
+                                $provision_cost = isset($import_charge[$provision_types[$type->id][0]]) ? $import_charge[$provision_types[$type->id][0]]->debit : 0;
+                                $misc_cost_diff = $type->amount - $provision_cost;
+                                $total_amount = number_format($type->amount,2,'.','');
+                                $json_data = (object)[
+                                    'source_point' => "C&F Import Charge (".$provision_types[$type->id][1].") Payable Create ",
+                                    'show_json_data' => 1,
+                                    'details' => [
+                                        ['key'=> 'SOURCE','value'=> $provision_types[$type->id][1].' Payable'],
+                                        ['key'=> 'B/L NO.','value'=> $input->bill_no],
+                                        ['key'=> 'AMOUNT','value'=> $total_amount],
+                                        ['key'=> 'PCP','value'=> 'YES'],//PCP = Provision Charges Payable
+                                    ],
+                                    'subject_id' => $billReceive->id,
+                                    'subject_type' => 'pcp_'.str_replace(' ','_',str_replace('&','n',strtolower($provision_types[$type->id][1]))),
+                                ];
+
+                                $item_data = [];
+                                array_push($item_data, [
+                                    'cost_centre_id' => 2,
+                                    'chart_of_account_id' => $coa[3020305]->id,
+                                    'debit' => $total_amount,
+                                    'credit' => 0,
+                                    'narration' => "Provision Charge Payable :: [B/L NO.:$input->bill_no] ".$provision_types[$type->id][1],
+                                    'type' => 'pcp',
+                                    'source' => $input->import_master_id,
+                                ]);
+                                array_push($item_data, [
+                                    'cost_centre_id' => 2,
+                                    'chart_of_account_id' =>$type->account_id,
+                                    'debit' => 0,
+                                    'credit' => $total_amount,
+                                    'narration' => "Provision Charge Payable :: [B/L NO.:$input->bill_no] ".$provision_types[$type->id][1],
+                                    'type' => 'pcp',
+                                    'source' => $input->import_master_id
+                                ]);
+                                if($misc_cost_diff < 0)
+                                {
+                                    array_push($item_data, [
+                                        'cost_centre_id' => 2,
+                                        'chart_of_account_id' => $coa[15010104]->id,
+                                        'debit' => number_format(str_replace('-','',$misc_cost_diff),2,'.',''),
+                                        'credit' => 0,
+                                        'narration' => "Provision Charge Payable :: [B/L NO.:$input->bill_no] ".$provision_types[$type->id][1],
+                                        'type' => 'pcp',
+                                        'source' => $input->import_master_id,
+                                    ]);
+                                }elseif ($misc_cost_diff > 0) {
+                                    array_push($item_data, [
+                                        'cost_centre_id' => 2,
+                                        'chart_of_account_id' => $coa[15010104]->id,
+                                        'debit' => 0,
+                                        'credit' => number_format($misc_cost_diff,2,'.',''),
+                                        'narration' => "Provision Charge Payable :: [B/L NO.:$input->bill_no] ".$provision_types[$type->id][1],
+                                        'type' => 'pcp',
+                                        'source' => $input->import_master_id,
+                                    ]);
+                                }
+                                $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'PCP', $item_data, $exchange_rate->id, 0, 0, 0, 0, $json_data);
+                            }
                         }
                     }
                 }
-                
+
                 if (count($types) > 0) {
                     $bill_child = [];
                     foreach ($types as $key => $value) {
@@ -819,18 +1083,38 @@ class BillReceiveController extends Controller
                     $bill_master->bill_child()->sync($bill_child);
                 }
 
+                if ($request->hasFile("files")) {
+                    foreach ($request->files as $files) {
+                        $bill_receive_file = [];
+                        foreach ($files as $file) {
+                            $filename = time() . "-" . $file->getClientOriginalName();
+                            $directory = 'assets/files/BillTracking/BillReceive/' . date('ymdHis') . '/';
+                            if (!is_dir($directory)) {
+                                mkdir($directory, 0755, true);
+                            }
+                            $file->move(public_path($directory), $filename);
+                            $dir = $directory . $filename;
+                            $bill_receive_file[] = [
+                                'bill_receive_id' => $billReceive->id,
+                                'file_path' => $dir,
+                                'file_name' => $file->getClientOriginalName(),
+                                'extension' => $file->getClientOriginalExtension()
+                            ];
+                        }
+                        DB::table('mbm_bt.bill_receive_file')->insert($bill_receive_file);
+                    }
+                }
 
-                
                 $data['type'] = 'success';
                 $data['message'] = 'Data saved successfully';
 
-                $data['value'] =  DB::table('mbmcomm.cf_import_bill_master AS a')
-                    ->join('mbmcomm.import_master as im', 'a.import_master_id', '=', 'im.id')
-                    ->join('cm_file as f', 'a.file_id', '=', 'f.id')
-                    ->where('a.id', $bill_master->id)
-                    ->orderBy('a.id', 'DESC')
-                    ->select('a.*', 'f.file_no', 'im.transp_doc_no1 as bl_no', 'im.transp_doc_date as bl_date', 'im.package', 'im.pkg_value')
-                    ->first();
+                // $data['value'] =  DB::table('mbmcomm.cf_import_bill_master AS a')
+                //     ->join('mbmcomm.import_master as im', 'a.import_master_id', '=', 'im.id')
+                //     ->join('cm_file as f', 'a.file_id', '=', 'f.id')
+                //     ->where('a.id', $bill_master->id)
+                //     ->orderBy('a.id', 'DESC')
+                //     ->select('a.*', 'f.file_no', 'im.transp_doc_no1 as bl_no', 'im.transp_doc_date as bl_date', 'im.package', 'im.pkg_value')
+                //     ->first();
             } else {
                 $data['message'] = 'Failed to save data';
             }

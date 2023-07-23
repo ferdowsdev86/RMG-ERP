@@ -7713,6 +7713,7 @@ __webpack_require__.r(__webpack_exports__);
         style_no: "",
         requisition_no: "",
         buyer_id: "",
+        order: {},
         po: {},
         remarks: "",
         unit_id: null,
@@ -7737,8 +7738,11 @@ __webpack_require__.r(__webpack_exports__);
       }],
       categoryList: ['niddle', 'electric', 'spare'],
       loading: false,
+      displayOrderField: false,
       displayPOField: false,
+      orderOptions: [],
       poOptions: [],
+      allowedTypeForDisplayOrderField: [1, 2],
       allowedTypeForDisplayPOField: [1, 2]
     };
   },
@@ -7749,6 +7753,13 @@ __webpack_require__.r(__webpack_exports__);
     this.fields.unit_id = parseInt(this.attributes.select_unit);
   },
   methods: {
+    displayOrderFieldCond: function displayOrderFieldCond() {
+      this.displayOrderField = false;
+      this.orderOptions = [];
+      if ((parseInt(this.fields.type) == 1 || parseInt(this.fields.type) == 2) && parseInt(this.fields.buyer_id) > 0) {
+        this.displayOrderField = true;
+      }
+    },
     displayPOFieldCond: function displayPOFieldCond() {
       this.displayPOField = false;
       this.poOptions = [];
@@ -7756,17 +7767,48 @@ __webpack_require__.r(__webpack_exports__);
         this.displayPOField = true;
       }
     },
-    onSearch: function onSearch(search, loading) {
+    onSearchOrder: function onSearchOrder(search, loading) {
       var _this = this;
       if (search.length) {
-        this.poOptions = [];
+        this.orderOptions = [];
         loading(true);
-        axios.post(this.url + "/store_inventory/get-po-with-buyer", {
+        axios.post(this.url + "/store_inventory/get-order-with-buyer", {
           buyer_id: this.fields.buyer_id,
           limit: 20,
           search: search
         }).then(function (response) {
-          _this.poOptions = response.data;
+          _this.orderOptions = response.data;
+        })["catch"](function (error) {
+          console.log(error);
+        })["finally"](function () {
+          loading(false);
+        });
+      }
+    },
+    onSearchPO: function onSearchPO(search, loading) {
+      var _this2 = this;
+      if (search.length) {
+        this.poOptions = [];
+        loading(true);
+        axios.post(this.url + "/store_inventory/get-po-with-buyer-n-order", {
+          buyer_id: this.fields.buyer_id,
+          order_id: this.fields.order.value,
+          limit: 20,
+          search: search
+        }).then(function (response) {
+          _this2.poOptions = response.data;
+          // console.log('i');
+          // console.log(this.fields.order.order_id);
+          // console.log('j');
+          // console.log(response.data.length)
+          if (_this2.fields.order.order_id == undefined && response.data.length > 0) {
+            _this2.fields.order = Object.assign({}, {
+              'label': response.data[0].order_code,
+              'value': response.data[0].order_id,
+              'order_id': response.data[0].order_id,
+              'order_code': response.data[0].order_code
+            });
+          }
         })["catch"](function (error) {
           console.log(error);
         })["finally"](function () {
@@ -7801,11 +7843,14 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.buyer_id = '';
       this.fields.style_no = '';
       this.selected_items = [];
+      this.orderOptions = [];
       this.poOptions = [];
+      this.displayOrderFieldCond();
       this.displayPOFieldCond();
     },
     dataChange: function dataChange(stage) {
-      var _this2 = this;
+      var _this3 = this;
+      this.displayOrderFieldCond();
       this.displayPOFieldCond();
       var flag = 0;
       if (this.fields.unit_id === null) {
@@ -7835,15 +7880,15 @@ __webpack_require__.r(__webpack_exports__);
             stage: stage
           }
         }).then(function (response) {
-          _this2.loading = false;
+          _this3.loading = false;
           var data = response.data;
           // console.log(response.data);
           if (stage == 1) {
-            _this2.styleList = [];
-            _this2.styleList = response.data;
+            _this3.styleList = [];
+            _this3.styleList = response.data;
           } else if (stage == 2) {
-            _this2.loadItems = [];
-            _this2.loadItems = response.data;
+            _this3.loadItems = [];
+            _this3.loadItems = response.data;
           }
         })["catch"](function (error) {
           // $.notify("Something wrong, please try again!", "error");
@@ -8363,16 +8408,15 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
             switch (_context4.prev = _context4.next) {
               case 0:
                 _this4.loading = true;
-                self = _this4;
-                _this4.search = {
-                  unit: null,
-                  category: null,
-                  item: null,
-                  model: null,
-                  type: null,
-                  uom: null
-                };
-                _context4.next = 5;
+                self = _this4; // this.search = {
+                //     unit: null,
+                //     category: null,
+                //     item: null,
+                //     model: null,
+                //     type: null,
+                //     uom: null,
+                // };
+                _context4.next = 4;
                 return axios.post("/direct-inventory/machinary-stocks", {
                   params: {
                     page: _this4.page
@@ -8387,7 +8431,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                   $.notify("Something wrong, please try again!", "error");
                   console.log(error);
                 });
-              case 5:
+              case 4:
               case "end":
                 return _context4.stop();
             }
@@ -8957,20 +9001,20 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             switch (_context4.prev = _context4.next) {
               case 0:
                 _this4.loading = true;
-                self = _this4;
-                _this4.search = {
-                  unit: null,
-                  category: null,
-                  buyer: null,
-                  item: null,
-                  style: null,
-                  article: null,
-                  color: null,
-                  order: null,
-                  po: null
-                };
-                _context4.next = 5;
+                self = _this4; // this.search = {
+                //     unit: null,
+                //     category: null,
+                //     buyer: null,
+                //     item: null,
+                //     style: null,
+                //     article: null,
+                //     color: null,
+                //     order: null,
+                //     po: null
+                // };
+                _context4.next = 4;
                 return axios.post("/direct-inventory/material-stocks", {
+                  'search': _this4.search,
                   params: {
                     page: _this4.page
                   }
@@ -8984,7 +9028,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   $.notify("Something wrong, please try again!", "error");
                   console.log(error);
                 });
-              case 5:
+              case 4:
               case "end":
                 return _context4.stop();
             }
@@ -9403,14 +9447,13 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
             switch (_context4.prev = _context4.next) {
               case 0:
                 _this4.loading = true;
-                self = _this4;
-                _this4.search = {
-                  unit: null,
-                  category: null,
-                  item: null,
-                  uom: null
-                };
-                _context4.next = 5;
+                self = _this4; // this.search = {
+                //     unit: null,
+                //     category: null,
+                //     item: null,
+                //     uom: null
+                // };
+                _context4.next = 4;
                 return axios.post("/direct-inventory/stationary-stocks", {
                   params: {
                     page: _this4.page
@@ -9425,7 +9468,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                   $.notify("Something wrong, please try again!", "error");
                   console.log(error);
                 });
-              case 5:
+              case 4:
               case "end":
                 return _context4.stop();
             }
@@ -28536,7 +28579,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-xs-12 col-sm-4 pr0"
+    staticClass: "col-xs-12 col-sm-2 pr0"
   }, [_c("div", {
     staticClass: "form-group has-float-label mb-0"
   }, [_c("textarea", {
@@ -28565,9 +28608,37 @@ var render = function render() {
       "for": "remarks"
     }
   }, [_vm._v("Remarks")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-xs-12 col-sm-4 pr0"
-  }, [_vm.displayPOField ? _c("div", {
+    staticClass: "col-xs-12 col-sm-2 pr0"
+  }, [_vm.displayOrderField ? _c("div", {
     staticClass: "form-group has-float-label has-required"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.orderOptions,
+      label: "label",
+      reduce: function reduce(order) {
+        return order;
+      },
+      placeholder: "Choose Order...",
+      id: "order"
+    },
+    on: {
+      search: _vm.onSearchOrder
+    },
+    model: {
+      value: _vm.fields.order,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "order", $$v);
+      },
+      expression: "fields.order"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "order"
+    }
+  }, [_vm._v("Order")])], 1) : _vm._e()]), _vm._v(" "), _c("div", {
+    staticClass: "col-xs-12 col-sm-2 pr0"
+  }, [_vm.displayPOField ? _c("div", {
+    staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     attrs: {
       options: _vm.poOptions,
@@ -28579,7 +28650,7 @@ var render = function render() {
       id: "po"
     },
     on: {
-      search: _vm.onSearch
+      search: _vm.onSearchPO
     },
     model: {
       value: _vm.fields.po,

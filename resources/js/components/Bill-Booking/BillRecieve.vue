@@ -794,7 +794,7 @@
         </div>
         <!-- bill Receive history modal -->
 
-        <CNFChargeImportModal v-if="CNFChargeImport" @hideModal="CNFChargeImport = false" />
+        <CNFChargeImportModal v-if="CNFChargeImport"  :fields="fields" @hideModal="CNFChargeImport = false" />
     </div>
 </template>
 <script>
@@ -936,22 +936,6 @@ export default {
                         modifier: (item) => item?.bill_type,
                         isVisible: true,
                         orderable: true
-                    },
-                    {
-                        title: 'Expense Head',
-                        type: 'object',
-                        key: 'acc_head',
-                        modifier: (item) => item?.head_name,
-                        isVisible: true,
-                        orderable: true,
-                    },
-                    {
-                        title: 'Cost Center',
-                        type: 'object',
-                        key: 'costcenter',
-                        modifier: (item) => item?.hr_department_name,
-                        isVisible: true,
-                        orderable: true,
                     },
                     {
                         title: 'Amount',

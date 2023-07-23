@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->storeDirBulkMantanUpload();
+        // return $this->productionEntry();
         return "";
     }
 
@@ -5963,6 +5963,32 @@ class TestXYZController extends Controller
         }
         dd(count($insert), count($update));
 
+    }
+
+    public function productionEntry($value='')
+    {
+        $data = [];
+        $x = [];
+        foreach ($data as $key => $value) {
+            $p = [
+                'prod_qty' => $value['prod_qty']
+            ];
+            $x[] =
+            [
+                'data' => $p,
+                'keyval' => $value['id']
+            ];
+        }
+        $chunked = array_chunk($x, 100);
+        // dd($chunked);
+        foreach ($chunked as $key => $update) {
+            if(count($update) > 0){
+                (new QueryExtra)
+                ->table('daily_productions')
+                ->whereKey('id')
+                ->bulkup($update);
+            }
+        }
     }
 } 
 

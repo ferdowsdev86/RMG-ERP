@@ -11950,6 +11950,7 @@ __webpack_require__.r(__webpack_exports__);
   computed: {},
   created: function created() {
     this.fields = this.data;
+    this.fields.issue_date = this.currentDate();
   },
   methods: {
     rollEntry: function rollEntry(item) {
@@ -12023,6 +12024,12 @@ __webpack_require__.r(__webpack_exports__);
         $.notify("Something wrong, please try again!", 'error');
         console.log(error);
       });
+    },
+    currentDate: function currentDate() {
+      var current = new Date();
+      var month = ("0" + (current.getMonth() + 1)).slice(-2);
+      var date = current.getFullYear() + '-' + month + '-' + current.getDate();
+      return date;
     }
   },
   mounted: function mounted() {}
@@ -41958,6 +41965,43 @@ var render = function render() {
       }
     })]) : _vm._e(), _vm._v(" "), _vm.fields.item_type === "1" ? _c("td", [_c("p", [_vm._v(_vm._s(item.roll_count))])]) : _vm._e()]);
   }), 0)])]), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-6 pr-0"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "col-3 pr-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required mb-0"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.issue_date,
+      expression: "fields.issue_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "issueDate",
+      placeholder: "Issue Date",
+      required: ""
+    },
+    domProps: {
+      value: _vm.fields.issue_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "issue_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "issueDate"
+    }
+  }, [_vm._v(" Issue Date")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-3 pr-0"
+  }, [_c("div", {
     staticClass: "submit-invoice text-right"
   }, [_c("button", {
     staticClass: "btn btn-outline-success",
@@ -41971,7 +42015,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-save"
-  }), _vm._v(" Save")])])])])])]);
+  }), _vm._v(" Save")])])])])])])])]);
 };
 var staticRenderFns = [];
 render._withStripped = true;
@@ -198769,7 +198813,7 @@ var app = new Vue({
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
 
 
 /***/ })

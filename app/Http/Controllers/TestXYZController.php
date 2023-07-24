@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->productionEntry();
+        return $this->jobcardupdate();
         return "";
     }
 
@@ -2305,11 +2305,12 @@ class TestXYZController extends Controller
         $tb = 'hr_attendance_mbm';
         $data = DB::table($tb)
             // ->where('in_date', 'like', '2023-06-%')
-            ->whereIn('in_date', ['2023-06-27', '2023-06-27'])
+            ->whereIn('in_date', ['2023-07-22', '2023-07-22'])
             // ->where('remarks', '!=', 'DSI')
             ->whereNotNull('in_time')
             ->whereNotNull('out_time')
-            ->whereIn('hr_shift_code', ['U1M'])
+            ->where('remarks', 'BM')
+            // ->whereIn('hr_shift_code', ['U1M'])
             // ->where('ot_hour', 4)
             // ->whereNoTNull('o_time')
             // ->take(2000)
@@ -2796,6 +2797,41 @@ class TestXYZController extends Controller
             }
         }
         return 'success';
+    }
+    public function manualAutoInPunch()
+    {
+        $startDate = '2023-07-22';
+        $endDate = '2023-07-22';
+        $data = [];
+        $tb = 'hr_attendance_mbm';
+        $getAtt = DB::table('hr_attendance_mbm AS m')
+            ->select('m.*')
+            ->join('hr_as_basic_info AS b', 'm.as_id', 'b.as_id')
+            ->whereNull('in_time')
+            ->whereIn('b.associate_id', $data)
+            ->whereBetween('m.in_date', [$startDate, $endDate])
+            ->get();
+        // dd($getAtt);
+        $d = [];
+        foreach ($getAtt as $v) {
+            $inTime = date('Y-m-d H:i:s', strtotime('-1 minutes', strtotime($v->shift_start)));
+            // dd($inTime);
+            $inTime = Carbon::parse($inTime)->subSeconds(rand(0,539))->format('Y-m-d H:i:s');
+            $d[] = $inTime;
+            DB::table('hr_attendance_mbm')
+                ->where('id', $v->id)
+                ->update([
+                    'in_time' => $inTime,
+                ]);
+
+            if ($v->out_time) {
+                $queue = (new ProcessAttendanceOuttime($tb, $v->id, 1))
+                    ->delay(Carbon::now()->addSeconds(2));
+                dispatch($queue);
+            }
+        }
+        dd($d);
+        return $d;
     }
     public function manualInPunch()
     {

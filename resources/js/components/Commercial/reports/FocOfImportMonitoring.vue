@@ -45,7 +45,62 @@
                         <div class="headline">
                             <div class="row">
                                 <div class="col-sm-3">
-                                    
+                                    <!-- <button
+                                        type="button"
+                                        class="btn btn-sm btn-success hidden-print"
+                                        @click="availableColumnSection = !availableColumnSection"
+                                        data-toggle="tooltip"
+                                        data-placement="top"
+                                        title=""
+                                        data-original-title="Available Column"
+                                        style="font-size: 14px"
+                                    >
+                                        <i class="las la-bars"></i>
+                                    </button> -->
+                                    <button
+                                        @click="downloadExcel(`${urldata}&foc=1`)"
+                                        class="btn btn-sm btn-info hidden-print"
+                                        data-toggle="tooltip"
+                                        data-placement="top"
+                                        title=""
+                                        data-original-title="Excel Download"
+                                        style="font-size: 14px;">
+                                        <i
+                                            class="fa fa-file-excel-o"
+                                        ></i>
+                                    </button>
+                                    <!-- <a
+                                        :href="urldata+'&print=true'"
+                                        target="_blank"
+                                        class="btn btn-sm btn-secondary hidden-print"
+                                        data-toggle="tooltip"
+                                        data-placement="top"
+                                        title=""
+                                        data-original-title="Excel Download"
+                                        style="
+                                                                font-size: 14px;
+                                                            "
+                                    >
+                                        <i
+                                            class="fa fa-print"
+                                        ></i>
+                                    </a>
+                                    <a
+                                        :href="urldata+'&pdf=true'"
+                                        target="_blank"
+                                        class="btn btn-sm btn-danger hidden-print"
+                                        data-toggle="tooltip"
+                                        data-placement="top"
+                                        title=""
+                                        data-original-title="Excel Download"
+                                        style="
+                                                                font-size: 14px;
+                                                            "
+                                    >
+                                        <i
+                                            class="fa fa-file-pdf-o"
+                                        ></i>
+                                    </a> -->
                                 </div>
                                 <div class="col-sm-6">
                                     <h4 style="margin: 4px 10px; font-weight: bold; text-align: center; text-transform: capitalize;">
@@ -71,43 +126,44 @@
                                                 <tr>
                                                     <th>File No.</th>
                                                     <th>Buyer</th>
-                                                    <th>Country</th>
                                                     <th>Supplier</th>
-                                                    <th>CBM</th>
-                                                    <th>Challan No.</th>
-                                                    <th>Bl No.</th>
-                                                    <th>Bl Date</th>
+                                                    <th>Value</th>
+                                                    <th>Package</th>
+                                                    <th>MAWB</th>
+                                                    <th>HAWB</th>
+                                                    <th>Item</th>
+                                                    <th>Weight</th>
+                                                    <th>Quantity</th>
+                                                    <th>Fac Arrive Date</th>
+                                                    <th>Doc. Dispatch Date</th>
+                                                    <th>ETA Cgt</th>
+                                                    <th>Outer VSL</th>
+                                                    <th>Conteiner Unstuff Date</th>
+                                                    <th>Goods Unstuff Date</th>
+                                                    <th>Noting Date</th>
                                                     <th>Assesment Date</th>
+                                                    <th>Examine Date</th>
+                                                    <th>Delivery Date</th>
+                                                    <th>Country</th>
+                                                    <!-- <th>CBM</th>
+                                                    <th>Challan No.</th> -->
+                                                    <th>Bl Date</th>
                                                     <th>Bank Sub Date</th>
                                                     <th>Berth Date</th>
-                                                    <th>Delivery Date</th>
                                                     <th>Doc. Date</th>
-                                                    <th>Doc. Dispatch Date</th>
                                                     <th>Doc. Entry Date</th>
                                                     <th>Doc. Recv. Date</th>
                                                     <th>Doc. Type</th>
-                                                    <th>ETA Cgt</th>
-                                                    <th>Examine Date</th>
-                                                    <th>Fac Arrive Date</th>
                                                     <th>Freight</th>
                                                     <th>Invoice Date</th>
                                                     <th>Invoice No.</th>
-                                                    <th>Noting Date</th>
-                                                    <th>Conteiner Unstuff Date</th>
                                                     <th>Feeder Vessel Name</th>
                                                     <th>Feeder Voyage No</th>
-                                                    <th>Goods Unstuff Date</th>
-                                                    <th>HBL No.</th>
                                                     <th>Mother Vessel Name</th>
                                                     <th>Mother Voyage No.</th>
-                                                    <th>Outer VSL</th>
                                                     <th>VSL Berth</th>
-                                                    <th>Item</th>
                                                     <th>Loading Port</th>
-                                                    <th>Quantity</th>
-                                                    <th>Value</th>
                                                     <th>Currency</th>
-                                                    <th>Weight</th>
                                                     <th>Shipping Mode</th>
                                                 </tr>
                                             </thead>
@@ -115,43 +171,44 @@
                                                 <tr v-for="(item, key) in data" :key="key" :style="item.delivery_date?'background-color: rgba(197, 225, 194, 0.6)':''">
                                                     <td>{{ item.file_no }}</td>
                                                     <td>{{ item.b_shortname }}</td>
-                                                    <td>{{ item.country }}</td>
                                                     <td>{{ item.sup_name }}</td>
-                                                    <td>{{ item.cbm }}</td>
-                                                    <td>{{ item.challan_no }}</td>
+                                                    <td>{{ item.value }}</td>
+                                                    <td>{{ item.package }}</td>
                                                     <td>{{ item.bl_no }}</td>
-                                                    <td>{{ item.bl_date }}</td>
+                                                    <td>{{ item.hbl_no }}</td>
+                                                    <td>{{ item.item }}</td>
+                                                    <td>{{ item.weight }}</td>
+                                                    <td>{{ item.quantity }}</td>
+                                                    <td>{{ item.fac_arrive_date }}</td>
+                                                    <td>{{ item.doc_dispatch_date }}</td>
+                                                    <td>{{ item.eta_ctg }}</td>
+                                                    <td>{{ item.outer_vsl }}</td>
+                                                    <td>{{ item.container_unstuff_date }}</td>
+                                                    <td>{{ item.goods_unstuff_date }}</td>
+                                                    <td>{{ item.noting_date }}</td>
                                                     <td>{{ item.assesment_date }}</td>
+                                                    <td>{{ item.examine_date }}</td>
+                                                    <td>{{ item.delivery_date }}</td>
+                                                    <td>{{ item.country }}</td>
+                                                    <!-- <td>{{ item.cbm }}</td>
+                                                    <td>{{ item.challan_no }}</td> -->
+                                                    <td>{{ item.bl_date }}</td>
                                                     <td>{{ item.bank_sub_date }}</td>
                                                     <td>{{ item.berth_date }}</td>
-                                                    <td>{{ item.delivery_date }}</td>
                                                     <td>{{ item.doc_date }}</td>
-                                                    <td>{{ item.doc_dispatch_date }}</td>
                                                     <td>{{ item.doc_entry_date }}</td>
                                                     <td>{{ item.doc_recv_date }}</td>
                                                     <td>{{ item.doc_type }}</td>
-                                                    <td>{{ item.eta_ctg }}</td>
-                                                    <td>{{ item.examine_date }}</td>
-                                                    <td>{{ item.fac_arrive_date }}</td>
                                                     <td>{{ item.freight }}</td>
                                                     <td>{{ item.invoice_date }}</td>
                                                     <td>{{ item.invoice_no }}</td>
-                                                    <td>{{ item.noting_date }}</td>
-                                                    <td>{{ item.container_unstuff_date }}</td>
                                                     <td>{{ item.feeder_vessel_name }}</td>
                                                     <td>{{ item.feeder_voyage_no }}</td>
-                                                    <td>{{ item.goods_unstuff_date }}</td>
-                                                    <td>{{ item.hbl_no }}</td>
                                                     <td>{{ item.mother_vessel_name }}</td>
                                                     <td>{{ item.mother_voyage_no }}</td>
-                                                    <td>{{ item.outer_vsl }}</td>
                                                     <td>{{ item.vsl_berth }}</td>
-                                                    <td>{{ item.item }}</td>
                                                     <td>{{ item.loading_port }}</td>
-                                                    <td>{{ item.quantity }}</td>
-                                                    <td>{{ item.value }}</td>
                                                     <td>{{ item.currency }}</td>
-                                                    <td>{{ item.weight }}</td>
                                                     <td>{{ item.shipping_mode_name }}</td>
                                                 </tr>
                                             </tbody>
@@ -168,6 +225,9 @@
 </template>
 
 <script>
+import axios from 'axios';
+import { xhrReq } from '../../../http';
+
 export default {
     name: "FocOfImportMonitoring",
     data(){
@@ -225,6 +285,17 @@ export default {
         },
     },
     methods:{
+        downloadExcel(url) {
+            xhrReq.get(url)
+                .then(response => {
+                    // console.log(response.status)
+                    // console.log(response.data.download);
+                    if (response.status == 200) {
+                        window.open(response.data.download);
+                    }
+                })
+                .catch(error => console.log(error));
+        },
         tileMake(text) {
             return text.replace(/(?:_)/g, " ");
         },

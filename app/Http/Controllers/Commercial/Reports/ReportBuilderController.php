@@ -10,6 +10,7 @@ use App\Models\Merch\OrderEntry;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\Setup\Epz;
+use Rap2hpoutre\FastExcel\FastExcel;
 use App\Models\Commercial\Bank\CmFile;
 use App\Models\Commercial\ImportMaster;
 use App\Models\Commercial\SalesContract;
@@ -21,6 +22,7 @@ use App\Exports\Commercial\CanadaCustomsInvoice;
 use App\Models\Commercial\BudgetForcastingDetail;
 use App\Models\Commercial\Setup\SetupShippingMode;
 use Excel, DateTime, DatePeriod, DateInterval, stdClass, PDF;
+use Box\Spout\Writer\Style\Style as DesignStyle;
 
 class ReportBuilderController extends Controller
 {
@@ -401,9 +403,13 @@ class ReportBuilderController extends Controller
                 $result['input']    = $input;
                 return response()->json($result);
             }elseif ($input['report_type'] == 'consignment_import_monitoring'){
-                $data = $this->consignmentMonitoringReport($input);
+                if (!isset($input['foc']) || (isset($input['foc']) && $input['foc'] != "1")) {
+                    $data = $this->consignmentMonitoringReport($input);
+                    $result['data'] = $data;
+                }
+                
+
                 $focData = $this->consignmentMonitoringReportFoc($input);
-                $result['data'] = $data;
                 $result['foc_data'] = $focData;
                 $result['input'] = $input;
                 if (isset($input['pdf']) && $input['pdf'] == 'true'){
@@ -413,14 +419,73 @@ class ReportBuilderController extends Controller
 
                     return $pdf->download($filename.'.pdf');
 
-                }else if (isset($input['print']) && $input['print'] == 'true'){
+                } else if (isset($input['print']) && $input['print'] == 'true'){
 
                     return view('commercial.reports.consignment_monitoring_report_print', $result);
 
-                }else if (isset($input['export']) && $input['export'] == 'excel'){
+                } else if (isset($input['export']) && $input['export'] == 'excel' && !isset($input['foc'])) {
                     $filename = $input['monitoring_type'];
                     $filename .= '.xlsx';
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                } else if (isset($input['export']) && $input['export'] == 'excel' && isset($input['foc']) && $input['foc'] == "1") {
+                    $filename = $input['monitoring_type'].'_foc';
+                    $filename .= '.xlsx';
+                  
+                    $headerStyle = (new DesignStyle())
+                                    ->setFontBold()
+                                    ->setShouldWrapText()
+                                    ->setBackgroundColor("EDEDED");
+
+                    $exportedFilePath = (new FastExcel($focData))->headerStyle($headerStyle)->export($filename, function($focData) {
+                        // dd($focData);
+                        return [
+                            'File No.' => $focData->file_no,
+                            'Buyer' => $focData->b_shortname,
+                            'Supplier' => $focData->sup_name,
+                            'Value' => $focData->value,
+                            'Package' => $focData->package,
+                            'MAWB' => $focData->bl_no,
+                            'HAWB' => $focData->hbl_no,
+                            'Item' => $focData->item,
+                            'Weight' => $focData->weight,
+                            'Quantity' => $focData->quantity,
+                            'Fac Arrive Date' => $focData->fac_arrive_date,
+                            'Doc. Dispatch Date' => $focData->doc_dispatch_date,
+                            'ETA Cgt' => $focData->eta_ctg,
+                            'Outer VSL' => $focData->outer_vsl,
+                            'Conteiner Unstuff Date' => $focData->container_unstuff_date,
+                            'Goods Unstuff Date' => $focData->goods_unstuff_date,
+                            'Noting Date' => $focData->noting_date,
+                            'Assesment Date' => $focData->assesment_date,
+                            'Examine Date' => $focData->examine_date,
+                            'Delivery Date' => $focData->delivery_date,
+                            'Country' => $focData->country,
+                            'Bl Date' => $focData->bl_date,
+                            'Bank Sub Date' => $focData->bank_sub_date,
+                            'Berth Date' => $focData->berth_date,
+                            'Doc. Date' => $focData->doc_date,
+                            'Doc. Entry Date' => $focData->doc_entry_date,
+                            'Doc. Recv. Date' => $focData->doc_recv_date,
+                            'Doc. Type' => $focData->doc_type,
+                            'Freight' => $focData->freight,
+                            'Invoice Date' => $focData->invoice_date,
+                            'Invoice No.' => $focData->invoice_no,
+                            'Feeder Vessel Name' => $focData->feeder_vessel_name,
+                            'Feeder Voyage No' => $focData->feeder_voyage_no,
+                            'Mother Vessel Name' => $focData->mother_vessel_name,
+                            'Mother Voyage No' => $focData->mother_voyage_no,
+                            'VSL Berth' => $focData->vsl_berth,
+                            'Loading Port' => $focData->loading_port,
+                            'Currency' => $focData->currency,
+                            'Shipping Mode' => $focData->shipping_mode_name,
+                        ];
+                    });
+                    $explodedPath = explode('/', $exportedFilePath);
+                    $fileName = $explodedPath[count($explodedPath) - 1];
+    
+                    return response()->json(['download' => config('app.url').'/'.$fileName], 200);
+
+                    // return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
             }
@@ -930,25 +995,28 @@ class ReportBuilderController extends Controller
         $monitoring_type = array_key_exists('monitoring_type', $input) ? $input['monitoring_type'] : '';
         
         if ($monitoring_type == 'land_road_wise_report') {
-            $foc_list = $foc_list->where('ship_mode_id', 4);
+            $foc_list->where('imfc.ship_mode_id', 4);
         } elseif ($monitoring_type == 'sea_ship_wise_report') {
-            $foc_list = $foc_list->where('ship_mode_id', 2);
+            $foc_list->where('imfc.ship_mode_id', 2);
+            
         } elseif ($monitoring_type == 'air_wise_report') {
-            $foc_list = $foc_list->where('ship_mode_id', 1);
+            $foc_list->where('imfc.ship_mode_id', 1);
         } elseif ($monitoring_type == 'depz_wise_report') {
-            $foc_list = $foc_list->where('ship_mode_id', 5);
+            $foc_list->where('imfc.ship_mode_id', 5);
         } elseif ($monitoring_type == 'buyer_wise_report') {
-            // $foc_list = $foc_list->where('ship_mode_id', 5);
+            // $foc_list->where('ship_mode_id', 5);
         }
-
+        
         // Delivery Date
         if (isset($input['delivery_date']) && $input['delivery_date'] != '') {
             if ($input['delivery_date'] == 'already_delivered') {
-                $foc_list = $foc_list->where('delivery_date', '<', date('Y-m-d'));
+                $foc_list->where('imfc.delivery_date', '<', date('Y-m-d'));
             }
             if ($input['delivery_date'] == 'not_delivered') {
-                $foc_list = $foc_list->where('delivery_date', '>=', date('Y-m-d'))
-                    ->orWhere('delivery_date', '=', null);
+                $foc_list->where(function($q){
+                    $q->where('imfc.delivery_date', '>=', date('Y-m-d'))
+                    ->orWhere('imfc.delivery_date', '=', null);
+                });
             }
         }
 

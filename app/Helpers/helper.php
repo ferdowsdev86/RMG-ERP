@@ -1989,3 +1989,12 @@ if (!function_exists('get_operation_id_by_name')) {
         // });
     }
 }
+
+if (!function_exists('get_ship_mode_id_by_name')) {
+    function get_ship_mode_id_by_name(string $name): int
+    {
+        // return Cache::remember('get_ship_mode_id_by_name', 100000000, function() {
+            return DB::table('mbmcomm.setup_shipping_mode')->select('id')->where('shipping_mode_name', $name)->first()->id;
+        // });
+    }
+}

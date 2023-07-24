@@ -4133,6 +4133,7 @@ import BuyerWiseImportMonitoring from "./BuyerWiseImportMonitoring.vue";
 import BFDetailsReport from "./BFDetailsReport.vue";
 import ExportMonitoringDetailsReport from "./ExportMonitoringDetailsReport.vue";
 import FocOfImportMonitoring from "./FocOfImportMonitoring.vue";
+import { xhrReq } from "../../../http";
 
 export default {
     name: "filterReport",
@@ -4298,8 +4299,7 @@ export default {
             this.current_balance = 0;
             this.deposit_balance = 0;
             this.withdrawl_balance = 0;
-            axios
-                .get("/commercial/reports/builder/data", {
+            xhrReq.get("/commercial/reports/builder/data", {
                     params: self.fields,
                 })
                 .then((response) => {
@@ -4354,6 +4354,62 @@ export default {
                 .catch((error) => {
                     console.log(error);
                 });
+            // axios
+            //     .get("/commercial/reports/builder/data", {
+            //         params: self.fields,
+            //     })
+            //     .then((response) => {
+            //         self.resultData = [];
+            //         if (response.data.type === "success") {
+            //             setTimeout(function () {
+            //                 self.availableColumnChagne();
+            //                 self.getData = response.data;
+            //              //  console.log(Object.values(response.data));
+            //                 self.resultData = response.data.data;
+            //                 self.focData = response.data.foc_data;
+            //                 // console.log(response.data.foc_data);
+            //                 self.loader = false;
+            //                 self.dataCount = self.dataLimit;
+
+            //                 var query = $.param(self.fields);
+            //                 self.urldata =
+            //                     "/commercial/reports/builder/data?" +
+            //                     query +
+            //                     "&global_search=" +
+            //                     encodeURIComponent(this.searchValue) +
+            //                     "&export=excel";
+
+            //                 if (
+            //                     self.staticReports.includes(
+            //                         self.getData.input.report_type
+            //                     )
+            //                 ) {
+            //                     //Check report name exist
+            //                     $(".app-loader").hide();
+            //                 }
+            //                 if (
+            //                     self.getData.input.report_type ===
+            //                     "certificate_of_origin"
+            //                 ) {
+            //                     console.log(self.resultData);
+            //                     self.calculateTotalCartons(self.resultData);
+            //                 }
+            //                 if (
+            //                     self.getData.input.report_type ===
+            //                     "dad_transaction"
+            //                 ) {
+            //                     this.previous_balance = parseFloat(
+            //                         self.resultData.previous_balance
+            //                     ).toFixed(2);
+            //                 }
+            //             }, 1000);
+            //         } else {
+            //             $.notify(response.data.message, response.data.type);
+            //         }
+            //     })
+            //     .catch((error) => {
+            //         console.log(error);
+            //     });
         },
         availableColumnChagne() {
             $(".app-loader").show();

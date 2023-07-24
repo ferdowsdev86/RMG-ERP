@@ -8408,16 +8408,15 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
             switch (_context4.prev = _context4.next) {
               case 0:
                 _this4.loading = true;
-                self = _this4;
-                _this4.search = {
-                  unit: null,
-                  category: null,
-                  item: null,
-                  model: null,
-                  type: null,
-                  uom: null
-                };
-                _context4.next = 5;
+                self = _this4; // this.search = {
+                //     unit: null,
+                //     category: null,
+                //     item: null,
+                //     model: null,
+                //     type: null,
+                //     uom: null,
+                // };
+                _context4.next = 4;
                 return axios.post("/direct-inventory/machinary-stocks", {
                   params: {
                     page: _this4.page
@@ -8432,7 +8431,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                   $.notify("Something wrong, please try again!", "error");
                   console.log(error);
                 });
-              case 5:
+              case 4:
               case "end":
                 return _context4.stop();
             }
@@ -9002,20 +9001,20 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             switch (_context4.prev = _context4.next) {
               case 0:
                 _this4.loading = true;
-                self = _this4;
-                _this4.search = {
-                  unit: null,
-                  category: null,
-                  buyer: null,
-                  item: null,
-                  style: null,
-                  article: null,
-                  color: null,
-                  order: null,
-                  po: null
-                };
-                _context4.next = 5;
+                self = _this4; // this.search = {
+                //     unit: null,
+                //     category: null,
+                //     buyer: null,
+                //     item: null,
+                //     style: null,
+                //     article: null,
+                //     color: null,
+                //     order: null,
+                //     po: null
+                // };
+                _context4.next = 4;
                 return axios.post("/direct-inventory/material-stocks", {
+                  'search': _this4.search,
                   params: {
                     page: _this4.page
                   }
@@ -9029,7 +9028,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   $.notify("Something wrong, please try again!", "error");
                   console.log(error);
                 });
-              case 5:
+              case 4:
               case "end":
                 return _context4.stop();
             }
@@ -9448,14 +9447,13 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
             switch (_context4.prev = _context4.next) {
               case 0:
                 _this4.loading = true;
-                self = _this4;
-                _this4.search = {
-                  unit: null,
-                  category: null,
-                  item: null,
-                  uom: null
-                };
-                _context4.next = 5;
+                self = _this4; // this.search = {
+                //     unit: null,
+                //     category: null,
+                //     item: null,
+                //     uom: null
+                // };
+                _context4.next = 4;
                 return axios.post("/direct-inventory/stationary-stocks", {
                   params: {
                     page: _this4.page
@@ -9470,7 +9468,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                   $.notify("Something wrong, please try again!", "error");
                   console.log(error);
                 });
-              case 5:
+              case 4:
               case "end":
                 return _context4.stop();
             }
@@ -198771,7 +198769,7 @@ var app = new Vue({
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
 
 
 /***/ })

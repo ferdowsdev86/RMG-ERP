@@ -2263,19 +2263,22 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true,
         sortable: false
-      }, {
-        text: "Expense Head",
-        value: "acc_head.head_name",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Cost Center",
-        value: "costcenter.hr_department_name",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
+      },
+      // {
+      //     text: "Expense Head",
+      //     value: "acc_head.head_name",
+      //     align: "center",
+      //     filterable: true,
+      //     divider: true,
+      // },
+      // {
+      //     text: "Cost Center",
+      //     value: "costcenter.hr_department_name",
+      //     align: "center",
+      //     filterable: true,
+      //     divider: true,
+      // },
+      {
         text: "Amount",
         value: "amount",
         align: "center",
@@ -2654,19 +2657,22 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true,
         sortable: false
-      }, {
-        text: "Expense Head",
-        value: "acc_head.head_name",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Cost Center",
-        value: "costcenter.hr_department_name",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
+      },
+      // {
+      //     text: "Expense Head",
+      //     value: "acc_head.head_name",
+      //     align: "center",
+      //     filterable: true,
+      //     divider: true,
+      // },
+      // {
+      //     text: "Cost Center",
+      //     value: "costcenter.hr_department_name",
+      //     align: "center",
+      //     filterable: true,
+      //     divider: true,
+      // },
+      {
         text: "Amount",
         value: "amount",
         align: "center",
@@ -3033,19 +3039,22 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true,
         sortable: false
-      }, {
-        text: "Expense Head",
-        value: "expense_head",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Cost Center",
-        value: "cost_center",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
+      },
+      // {
+      //     text: "Expense Head",
+      //     value: "expense_head",
+      //     align: "center",
+      //     filterable: true,
+      //     divider: true,
+      // },
+      // {
+      //     text: "Cost Center",
+      //     value: "cost_center",
+      //     align: "center",
+      //     filterable: true,
+      //     divider: true,
+      // },
+      {
         text: "Bill Date",
         value: "bill_of_date",
         align: "center",
@@ -3422,24 +3431,6 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           key: 'bill',
           modifier: function modifier(item) {
             return item === null || item === void 0 ? void 0 : item.bill_type;
-          },
-          isVisible: true,
-          orderable: true
-        }, {
-          title: 'Expense Head',
-          type: 'object',
-          key: 'acc_head',
-          modifier: function modifier(item) {
-            return item === null || item === void 0 ? void 0 : item.head_name;
-          },
-          isVisible: true,
-          orderable: true
-        }, {
-          title: 'Cost Center',
-          type: 'object',
-          key: 'costcenter',
-          modifier: function modifier(item) {
-            return item === null || item === void 0 ? void 0 : item.hr_department_name;
           },
           isVisible: true,
           orderable: true
@@ -3934,6 +3925,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   data: function data() {
     return {
       files: [],
+      bill_files: [],
       consignments: [],
       chart_of_accounts: [],
       alphabets: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M'],
@@ -3961,10 +3953,12 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     };
   },
-  props: ["row_data"],
+  props: ["fields"],
   mounted: function mounted() {},
   created: function created() {
     this.getCategories();
+    _.merge(this.inputField, this.fields);
+    console.log(this.inputField);
   },
   computed: {},
   methods: {
@@ -4096,7 +4090,20 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         $.notify('Grand Total value must be greater than 0!', 'error');
         this.btn_loader = false;
       } else {
-        axios.post("/bill_tracking/bill_receive/cnf_bill_store", this.inputField).then(function (res) {
+        var config = {
+          headers: {
+            "content-type": "multipart/form-data"
+          }
+        };
+        var formData = new FormData();
+        if (this.bill_files) {
+          for (var i = 0; i < this.bill_files.length; i++) {
+            var file = this.bill_files[i];
+            formData.append("files[" + i + "]", file);
+          }
+        }
+        formData.append("fields", JSON.stringify(this.inputField));
+        axios.post("/bill_tracking/bill_receive/cnf_bill_store", formData, config).then(function (res) {
           if (res.data.type === 'success') {
             _this5.$emit('hideModal');
           }
@@ -4106,6 +4113,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           console.log(err);
         });
       }
+    },
+    onFileChange: function onFileChange(event) {
+      this.bill_files = event.target.files;
     }
   }
 });
@@ -4219,19 +4229,22 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true,
         sortable: false
-      }, {
-        text: "Expense Head",
-        value: "expense_head",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Cost Center",
-        value: "cost_center",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
+      },
+      // {
+      //     text: "Expense Head",
+      //     value: "expense_head",
+      //     align: "center",
+      //     filterable: true,
+      //     divider: true,
+      // },
+      // {
+      //     text: "Cost Center",
+      //     value: "cost_center",
+      //     align: "center",
+      //     filterable: true,
+      //     divider: true,
+      // },
+      {
         text: "Bill Date",
         value: "bill_of_date",
         align: "center",
@@ -15095,6 +15108,9 @@ var render = function render() {
       staticClass: "d-inline-block w-100 text-success"
     }, [_vm._v("\n                                            " + _vm._s(history.comment) + "\n                                        ")])]);
   }), 0)])])])])])])]) : _vm._e(), _vm._v(" "), _vm.CNFChargeImport ? _c("CNFChargeImportModal", {
+    attrs: {
+      fields: _vm.fields
+    },
     on: {
       hideModal: function hideModal($event) {
         _vm.CNFChargeImport = false;
@@ -15247,7 +15263,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-3"
+    staticClass: "col-2"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("v-select", {
@@ -15267,7 +15283,32 @@ var render = function render() {
     attrs: {
       "for": "type"
     }
-  }, [_vm._v(" Type ")])], 1)])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(" Type ")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-4"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    ref: "files",
+    staticClass: "form-control",
+    staticStyle: {
+      "line-height": "17px",
+      "margin-bottom": "0px"
+    },
+    attrs: {
+      type: "file",
+      id: "files",
+      multiple: "multiple"
+    },
+    on: {
+      change: function change($event) {
+        return _vm.onFileChange($event);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "file_path"
+    }
+  }, [_vm._v("File")])])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-md-2 col-sm-4"
@@ -15436,7 +15477,7 @@ var render = function render() {
       value: _vm.inputField.bill_no,
       expression: "inputField.bill_no"
     }],
-    staticClass: "form-control text-right",
+    staticClass: "form-control",
     attrs: {
       type: "text",
       id: "bill_no"
@@ -15487,7 +15528,8 @@ var render = function render() {
             selectable: function selectable(acc) {
               return acc.selectable;
             },
-            placeholder: "Select Account..."
+            placeholder: "Select Account...",
+            required: type.amount > 0 ? true : false
           },
           model: {
             value: type.account_id,
@@ -15571,7 +15613,8 @@ var render = function render() {
         selectable: function selectable(acc) {
           return acc.selectable;
         },
-        placeholder: "Select Account..."
+        placeholder: "Select Account...",
+        required: _vm.inputField.internal.total_miscellaneous_cost > 0 ? true : false
       },
       model: {
         value: _vm.inputField.internal.miscellaneous_account_id,
@@ -173627,7 +173670,7 @@ Vue.component('operation-library', __webpack_require__(/*! ../components/Machine
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\others_app.js */"./resources/js/others_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\others_app.js */"./resources/js/others_app.js");
 
 
 /***/ })

@@ -22,7 +22,7 @@ use App\Exports\Commercial\CanadaCustomsInvoice;
 use App\Models\Commercial\BudgetForcastingDetail;
 use App\Models\Commercial\Setup\SetupShippingMode;
 use Excel, DateTime, DatePeriod, DateInterval, stdClass, PDF;
-use Box\Spout\Writer\Style\Style as DesignStyle;
+// use Box\Spout\Writer\Style\Style as DesignStyle;
 
 class ReportBuilderController extends Controller
 {
@@ -431,12 +431,14 @@ class ReportBuilderController extends Controller
                     $filename = $input['monitoring_type'].'_foc';
                     $filename .= '.xlsx';
                   
-                    $headerStyle = (new DesignStyle())
-                                    ->setFontBold()
-                                    ->setShouldWrapText()
-                                    ->setBackgroundColor("EDEDED");
+                    // $headerStyle = (new DesignStyle())
+                    //                 ->setFontBold()
+                    //                 ->setShouldWrapText()
+                    //                 ->setBackgroundColor("EDEDED");
 
-                    $exportedFilePath = (new FastExcel($focData))->headerStyle($headerStyle)->export($filename, function($focData) {
+                    $exportedFilePath = (new FastExcel($focData))
+                                        // ->headerStyle($headerStyle)
+                                        ->export($filename, function($focData) {
                         // dd($focData);
                         return [
                             'File No.' => $focData->file_no,

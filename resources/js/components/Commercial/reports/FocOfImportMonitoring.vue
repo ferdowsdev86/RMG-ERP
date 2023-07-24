@@ -56,8 +56,8 @@
                                 </div>
                                 <div class="col-md-12 d-flex justify-content-center pt-0">
                                     <div style="width: 20px;height: 20px;background-color:rgba(197, 225, 194, 0.6);box-shadow: 0 1px 2px 1px rgba(0,0,0,0.5);"></div><div class="ml-2 mr-3"> Delivered </div>
-                                    <div style="width: 20px;height: 20px;background-color:rgb(115 175 255 / 50%);box-shadow: 0 1px 2px 1px rgba(0,0,0,0.5);"></div><div class="ml-2 mr-3"> Document Dispatch</div>
-                                    <div style="width: 20px;height: 20px;background-color:rgb(245 255 123 / 50%);box-shadow: 0 1px 2px 1px rgba(0,0,0,0.5);"></div><div class="ml-2 mr-3"> Vessel Berth </div>
+                                    <!-- <div style="width: 20px;height: 20px;background-color:rgb(115 175 255 / 50%);box-shadow: 0 1px 2px 1px rgba(0,0,0,0.5);"></div><div class="ml-2 mr-3"> Document Dispatch</div>
+                                    <div style="width: 20px;height: 20px;background-color:rgb(245 255 123 / 50%);box-shadow: 0 1px 2px 1px rgba(0,0,0,0.5);"></div><div class="ml-2 mr-3"> Vessel Berth </div> -->
                                 </div>
                             </div>
                         </div>
@@ -74,7 +74,7 @@
                                                     <th>Country</th>
                                                     <th>Supplier</th>
                                                     <th>CBM</th>
-                                                    <th>Channan No.</th>
+                                                    <th>Challan No.</th>
                                                     <th>Bl No.</th>
                                                     <th>Bl Date</th>
                                                     <th>Assesment Date</th>
@@ -112,7 +112,7 @@
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                <tr v-for="(item, key) in data" :key="key">
+                                                <tr v-for="(item, key) in data" :key="key" :style="item.delivery_date?'background-color: rgba(197, 225, 194, 0.6)':''">
                                                     <td>{{ item.file_no }}</td>
                                                     <td>{{ item.b_shortname }}</td>
                                                     <td>{{ item.country }}</td>

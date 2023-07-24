@@ -55,7 +55,7 @@ require('./resources/globalSetting');
 
 // Data table Core Component
 // require('./resources/datatable');
-import { xhrReq } from './http';
+// import { xhrReq } from './http';
 Vue.use(xhrReq);
 
 const app = new Vue({

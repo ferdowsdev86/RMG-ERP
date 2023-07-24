@@ -1,3 +1,4 @@
+@push('css')
 <style>
     .checkbox label, .radio label {
         font-size: 12px !important;
@@ -6,6 +7,7 @@
         border: 0 !important;
     }
 </style>
+@endpush
 <div class="">
     <div class="row">
         <div class="col">

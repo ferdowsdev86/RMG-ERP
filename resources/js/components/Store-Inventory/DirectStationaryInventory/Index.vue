@@ -204,14 +204,18 @@ export default {
     },
     methods: {
         async addStationaryInventory() {
+            this.itemLoading = true;
+            this.errors = {};
             await axios
                 .post('/direct-inventory/stationary-receives', this.passDataToForm.fields)
                 .then(response => {
                     $.notify(response.data.message, response.data.type);
+                    this.itemLoading = false;
                     this.getDataLoad();
                     $("#addNewDirectStationaryModal").modal('hide');
                 })
                 .catch(error => {
+                    this.itemLoading = false;
                     if (error && error.response && error.response.status == 422) {
                         this.errors = error.response.data.errors
                     }

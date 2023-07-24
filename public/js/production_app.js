@@ -23262,13 +23262,13 @@ var render = function render() {
       }
     }, [_vm._v(" ")]), _vm._v(" "), _c("td", {
       attrs: {
-        colspan: "4"
+        colspan: "3"
       }
     }, [_c("h4", {
       staticClass: "capilize"
     }, [_vm._v("Floor: " + _vm._s(_vm.attributes.floors[fk]))])]), _vm._v(" "), _c("td", {
       attrs: {
-        colspan: "3"
+        colspan: "2"
       }
     }), _vm._v(" "), _vm.show_out ? _c("td", {
       staticClass: "text-left fwb",
@@ -23283,7 +23283,7 @@ var render = function render() {
         colspan: "2",
         "data-ref-value": _vm.floorWiseTotalOut(tar_data)
       }
-    }, [_vm._v("\n                                                    " + _vm._s(_vm.floorWiseTotalOut(tar_data)) + "\n                                                ")]) : _vm._e()])]), _vm._v(" "), _c("tbody", [_vm._l(tar_data, function (prd_data, lk) {
+    }, [_vm._v("\n                                                    " + _vm._s(_vm.floorWiseTotalOut(tar_data)) + "\n                                                ")]) : _vm._e(), _vm._v(" "), _c("td")])]), _vm._v(" "), _c("tbody", [_vm._l(tar_data, function (prd_data, lk) {
       return [_c("tr", {
         staticClass: "type-active"
       }, [_c("td", {
@@ -23849,7 +23849,7 @@ var render = function render() {
         attrs: {
           colspan: "2"
         }
-      }, [_vm._v(" ")]), _vm._v(" "), _vm._m(2, true), _vm._v(" "), _vm._m(3, true), _vm._v(" "), _c("td", [_c("h5", [_vm._v(_vm._s(prd_data.target_qty))])]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm.show_out ? _c("h5", [_vm._v(_vm._s(prd_data.in_qty))]) : _vm._e()]), _vm._v(" "), _c("td", [_vm.show_in ? _c("h5", {
+      }, [_vm._v(" ")]), _vm._v(" "), _vm._m(2, true), _vm._v(" "), _vm._m(3, true), _vm._v(" "), _c("td", [_c("h5", [_vm._v(_vm._s(prd_data.target_qty))])]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm.show_out ? _c("h5", [_vm._v(_vm._s(prd_data.in_qty))]) : _vm._e()]), _vm._v(" "), _c("td", [_vm.show_in ? _c("h5", {
         ref: "lineTotal_" + lk,
         refInFor: true,
         attrs: {

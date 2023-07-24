@@ -56,7 +56,7 @@ require('./resources/globalSetting');
 // Data table Core Component
 // require('./resources/datatable');
 // import { xhrReq } from './http';
-Vue.use(xhrReq);
+// Vue.use(xhrReq);
 
 const app = new Vue({
     el: '#app',
@@ -65,7 +65,7 @@ const app = new Vue({
             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
         }
     },
-    xhrReq: xhrReq,
+    // xhrReq: xhrReq,
     vuetify: new Vuetify(),
 });
 

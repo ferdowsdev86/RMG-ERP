@@ -127054,7 +127054,8 @@ __webpack_require__(/*! ./resources/globalSetting */ "./resources/js/resources/g
 // Data table Core Component
 // require('./resources/datatable');
 // import { xhrReq } from './http';
-Vue.use(xhrReq);
+// Vue.use(xhrReq);
+
 var app = new Vue({
   el: '#app',
   http: {
@@ -127062,7 +127063,7 @@ var app = new Vue({
       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
     }
   },
-  xhrReq: xhrReq,
+  // xhrReq: xhrReq,
   vuetify: new vuetify__WEBPACK_IMPORTED_MODULE_5___default.a()
 });
 

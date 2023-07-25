@@ -12,24 +12,15 @@ class PSFController extends Controller
 {
     public function index()
     {
-        $sales_contracts = collect(DB::table('cm_sales_contract as s')
-        ->select("s.id","s.file_no_id","s.lc_contract_no","s.mr_buyer_b_id",
+        $data['sales_contracts'] =  DB::table('cm_sales_contract as s')
+        ->join('cm_file as f','s.file_no_id','f.id')
+        ->join('bank as b','s.lc_open_bank_id','b.id')
+        ->select('s.id','s.lc_contract_no','s.mr_buyer_b_id as buyer_id','s.file_no_id as file_id',"f.file_no","f.hr_unit as unit_id",
+        'b.bank_name','s.lc_open_bank_id as bank_id',
         DB::raw("(SELECT IFNULL(sa.contract_value,0) FROM cm_sales_contract_amend as sa WHERE
          sa.cm_sales_contract_id = s.id AND sa.lock_status = 1 ORDER BY sa.id DESC LIMIT 1) as sc_value"))
-         ->whereNull('close_date')
-        ->get())->groupBy('file_no_id')->all();
-        $files = collect(DB::select("SELECT f.id, f.file_no, f.hr_unit as unit_id,
-        (SELECT sc.lc_open_bank_id
-         FROM cm_sales_contract as sc WHERE sc.file_no_id = f.id LIMIT 1) as bank_id FROM cm_file as f WHERE type=1"))->whereNotNull('bank_id')->map(function($q) use ($sales_contracts){
-            $q->sales_contracts = isset($sales_contracts[$q->id]) ? $sales_contracts[$q->id] : [];
-            return $q;
-         })->groupBy('bank_id')->all();
-
-        $data['banks'] = collect(Bank::select('bank_name', 'id')->where('status',1)->get())->map(function($q) use ($files){
-             $q->files = isset($files[$q->id]) ? $files[$q->id] : [];
-             return $q;
-        });
-
+         ->whereNotNull('s.file_no_id')
+        ->get();
         return view('general_setting.psf', compact('data'));
     }
 
@@ -78,7 +69,7 @@ class PSFController extends Controller
             $result = BankPSF::updateOrCreate([
                 'id' => $request->id,
             ],
-            collect($request->all())->except(['id'])->merge([
+            collect($request->all())->except(['id','bank','file_no'])->merge([
                 'created_by'=>auth()->user()->id,
                 'updated_by'=> $request->id ? auth()->user()->id : null,
                 'created_at' => date('Y-m-d H:i:s'),

@@ -170,7 +170,7 @@
   <div class="modal-dialog modal-lg" role="document">
     <div class="modal-content">
       
-      <div class="modal-body" style="">
+      <div class="modal-body" >
         @foreach($sizeModalData AS $modalData)
         {!! $modalData !!}
         @endforeach
@@ -183,7 +183,7 @@
   </div>
 </div>
 
-
+@push('js')
 <script type="text/javascript">
 $(document).ready(function(){
 
@@ -193,26 +193,6 @@ $(document).ready(function(){
         dom: "<'row'<'col-sm-6'l><'col-sm-6'f>>tp",
     });
 
-
-    //Show Selected Sizes from Modal
-    // var modal = $("#sizeModal");
-    // $("body").on("click", "#sizeModalDone", function(e) {
-
-    //     var data="";
-    //     //-------- modal actions ------------------
-    //     modal.find('.modal-body input[type=checkbox]').each(function(i,v) {
-    //         if ($(this).prop("checked") == true)
-    //         {
-    //         console.log($(this).next().text());
-    //         data+= '<button type="button" class="btn btn-sm" style="margin:2px; padding:2px;">'+$(this).next().text()+'</button>';
-    //         data+= '<input type="hidden" name="seleted_sizes[]" value="'+$(this).next().text()+'"></input>';
-
-    //         }
-    //     });
-    //     modal.modal('hide');
-    //     $("#show_selected_sizes").html(data);
-    // });
-///
 //Show Selected sizes from modal
 var modal = $("#sizeModal");
     $("body").on("click", "#sizeModalDone", function(e) {
@@ -257,5 +237,6 @@ var modal = $("#sizeModal");
     });
 });
 </script>
+@endpush
 
 @endsection

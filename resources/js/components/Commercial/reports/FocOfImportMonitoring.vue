@@ -226,7 +226,7 @@
 
 <script>
 import axios from 'axios';
-import { xhrReq } from '../../../http';
+// import { xhrReq } from '../../../http';
 
 export default {
     name: "FocOfImportMonitoring",
@@ -286,7 +286,7 @@ export default {
     },
     methods:{
         downloadExcel(url) {
-            xhrReq.get(url)
+            axios.get(url)
                 .then(response => {
                     // console.log(response.status)
                     // console.log(response.data.download);

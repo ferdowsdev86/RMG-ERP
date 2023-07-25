@@ -154,7 +154,7 @@ class ProductionStateFinancialService extends BaseService
         $cuttingOrderId = array_unique(array_column($cuttingInfo->toArray(), 'order_id'));
        
         $getFabric = DB::table('mr_order_bom_costing_booking as bcost')
-                        ->select('bcost.order_id', 'bcost.mr_material_category_mcat_id', 'bcost.uom', 'bcost.consumption', 'bcost.extra_percent', 'bcost.precost_unit_price', 'mpo.po_id', 'mpo.po_no', 'dp.prod_qty')
+                        ->select('bcost.order_id', 'bcost.mr_material_category_mcat_id', 'bcost.uom', 'bcost.consumption', 'bcost.extra_percent', 'bcost.precost_unit_price', 'mpo.po_id', 'mpo.po_no', 'dp.prod_qty', 'bcost.issue_price')
                         ->leftJoin('mr_purchase_order as mpo', 'mpo.mr_order_entry_order_id', 'bcost.order_id')
                         ->leftJoin('daily_productions as dp', 'dp.order_id', 'bcost.order_id')
                         ->whereIn('bcost.order_id', $cuttingOrderId)
@@ -170,14 +170,15 @@ class ProductionStateFinancialService extends BaseService
             // (consumption + consumption * extra percent / 100) * per unit cost
             $p->per_unit_price = (floatval($getF->consumption) + floatval($getF->consumption) * (floatval($getF->extra_percent)/100)) * floatval($getF->precost_unit_price);
             $p->per_unit_consumption = (floatval($getF->consumption) + floatval($getF->consumption) * (floatval($getF->extra_percent)/100));
-
+            $p->issue_price = $getF->issue_price;
             return $p;
         })->keyBy('order_id');
 
         $cuttingInfo = collect($cuttingInfo)->map(function($q)use($getFabric){
             $price = isset($getFabric[$q->order_id]) && isset($getFabric[$q->order_id]->per_unit_price) ? $getFabric[$q->order_id]->per_unit_price : 0;
+            $issue_price = isset($getFabric[$q->order_id]) && isset($getFabric[$q->order_id]->issue_price) ? $getFabric[$q->order_id]->issue_price : 0;
             $q->per_unit_consumption = isset($getFabric[$q->order_id]) && isset($getFabric[$q->order_id]->per_unit_consumption) ? $getFabric[$q->order_id]->per_unit_consumption : 0;
-            $q->cost = $q->prod_qty * $price;
+            $q->cost = $q->prod_qty * $issue_price;
             $q->po_no = isset($getFabric[$q->order_id]) && isset($getFabric[$q->order_id]->po_no) ? $getFabric[$q->order_id]->po_no : '';
             return $q;
         });
@@ -235,7 +236,7 @@ class ProductionStateFinancialService extends BaseService
         }
         $financialOrdIds = array_unique(array_column($financialData, 'order_id'));
         $financialBomData = DB::table('mr_order_bom_costing_booking')
-            ->select('id', 'order_id', 'uom', 'consumption', 'extra_percent', 'precost_unit_price', 'issue_flag', 'issue_opr', DB::raw('FORMAT((((consumption / 100) * extra_percent) + consumption) * precost_unit_price, 4) as unit_cost'), DB::raw('FORMAT(((consumption / 100) * extra_percent) + consumption, 4) as unit_consumption'))
+            ->select('id', 'order_id', 'uom', 'consumption', 'extra_percent', 'precost_unit_price', 'issue_price', 'issue_flag', 'issue_opr', DB::raw('FORMAT((((consumption / 100) * extra_percent) + consumption) * precost_unit_price, 4) as unit_cost'), DB::raw('FORMAT(((consumption / 100) * extra_percent) + consumption, 4) as unit_consumption'))
             ->whereIn('order_id', $financialOrdIds)
             ->where('issue_flag', 1)
             ->get();
@@ -334,7 +335,7 @@ class ProductionStateFinancialService extends BaseService
         }else{
             $whereData = ['cutting'];
         }
-        $unit_price = collect($bomData)->whereIn('issue_opr', $whereData)->sum('unit_cost')??0;
+        $unit_price = collect($bomData)->whereIn('issue_opr', $whereData)->sum('issue_price')??0;
         $unit_price += $incPrice;
         return $unit_price;
     }

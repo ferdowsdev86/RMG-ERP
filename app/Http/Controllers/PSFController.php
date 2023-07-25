@@ -48,6 +48,7 @@ class PSFController extends Controller
                 ->orWhere('b.short_code', 'like', "%{$request->search}%")
                 ->orWhere('f.file_no', 'like', "%{$request->search}%")
                 ->orWhere('u.hr_unit_short_name', 'like', "%{$request->search}%")
+                ->orWhere('s.lc_contract_no', 'like', "%{$request->search}%")
                 ->orWhere('br.b_shortname', 'like', "%{$request->search}%")
                 ->orWhere('br.b_name', 'like', "%{$request->search}%");
             });

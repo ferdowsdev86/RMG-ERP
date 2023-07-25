@@ -110,10 +110,10 @@
                                             <tbody class="auto_fixed_sec">
                                                 <tr class="type-active">
                                                     <td colspan="2">&nbsp;</td>
-                                                    <td colspan="4">
+                                                    <td colspan="3">
                                                         <h4 class="capilize">Floor: {{ attributes.floors[fk] }}</h4>
                                                     </td>
-                                                    <td colspan="3"> </td>
+                                                    <td colspan="2"> </td>
                                                     <td v-if="show_out" colspan="3" class="text-left fwb">
                                                         {{ floorWiseTotalIn(tar_data) }}
                                                     </td>
@@ -122,6 +122,7 @@
                                                     <td v-if="show_in" colspan="2" class="text-left fwb" :ref="'floorTotal_' + fk" :data-ref-value="floorWiseTotalOut(tar_data)">
                                                         {{ floorWiseTotalOut(tar_data) }}
                                                     </td>
+                                                    <td></td>
                                                 </tr>
                                             </tbody>
                                             <tbody>
@@ -400,7 +401,6 @@
                                                         <td>
                                                             <h5>{{ prd_data.target_qty }}</h5>
                                                         </td>
-                                                        <td></td>
                                                         <td></td>
                                                         <td>
                                                             <h5 v-if="show_out">{{ prd_data.in_qty }}</h5>

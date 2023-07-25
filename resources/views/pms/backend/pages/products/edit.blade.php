@@ -155,7 +155,7 @@
                                         >
                                     </div>
                                 </div>
-                                <div class="col-md-3 {{ freezeProduct($product) ? 'd-none' : '' }}">
+                                <div class="col-md-3 {{ freezeProduct($product) ? 'd-none' : '' }} attribute-active">
                                     <label for="attributes">Attributes</label>
                                     <div class="input-group input-group-md mb-3 d-">
                                         <select name="productAttributes[]" id="attributes" class="form-control rounded product-attributes" multiple data-placeholder="Choose Item Attributes" onchange="updateAttributes()">
@@ -194,7 +194,7 @@
                                         @endif
                                     </div>
                                 </div>
-                                <div class="col-md-12">
+                                <div class="col-md-12 supplier-active">
                                     <p class="mb-1 font-weight-bold"><label for="supplier">{{ __('Supplier') }}</label> {!! $errors->has('supplier')? '<span class="text-danger text-capitalize">'. $errors->first('supplier').'</span>':'' !!}</p>
                                     <div class="select-search-group input-group input-group-md mb-3 d-">
                                         <select name="supplier[]" id="supplier" class="form-control rounded select2" multiple style="width: 100%">
@@ -369,9 +369,9 @@
                           <div class="tab-pane fade" id="nav-attributes" role="tabpanel" aria-labelledby="nav-attributes-tab"> --}}
 
                           {{-- </div> --}}
-                          <div class="col-md-12 pb-5">
+                          <div class="col-md-12 pb-5"> 
                             <a class="btn btn-danger rounded pull-right ml-2" href="{{ url('pms/product-management/product') }}"><i class="la la-times"></i>&nbsp;{{ __('Close') }}</a>
-                              <button type="submit" class="btn btn-success rounded pull-right save-button"><i class="fa fa-check"></i>&nbsp;Save Item Information</button>
+                              <button type="submit" class="btn btn-success rounded pull-right save-button" id="UpdateButton"><i class="fa fa-check"></i>&nbsp;Save Item Information</button>
                           </div>
                         </div>
                     </form>
@@ -448,6 +448,19 @@
               return option.text;
            }
         });
+
+         //select 2 issue
+    $("#UpdateButton").click(function()
+    {
+    $("#attributes").prop('disabled', false);
+    });
+    $(".supplier-active").click(function(){
+    $("#attributes").prop('disabled', true);
+    });
+    $(".attribute-active").click(function(){
+    $("#attributes").prop('disabled', false);
+    });
+
     });
 
     function checkAttributes() {

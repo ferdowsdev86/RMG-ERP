@@ -13,6 +13,7 @@ use App\Support\Collection;
 use App\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
+use Validator;
 
 class StoreIssueController extends Controller
 {
@@ -71,8 +72,6 @@ class StoreIssueController extends Controller
         return (new Collection($getRequisition))->paginate($perPage);
     }
 
-
-
     /**
      * Show the form for creating a new resource.
      *
@@ -92,63 +91,65 @@ class StoreIssueController extends Controller
     public function store(Request $request)
     {
         $data['type'] = 'error';
+        $validator = Validator::make($request->all(), [
+            'issue_date' => 'required',
+        ]);
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
+                $result['message'] = $message;
+                return $result;
+            } 
+        }
         $getItem = item_by_id();
         DB::beginTransaction();
+        // dd($request->all());
         try {
             $issueNo = $this->getIssueNo($request->unit_id);
-            // $issueNo = date('ymdHs').rand(0,100);
-            //
-            $issue = [
-                'requisition_id' => $request->id,
+            $issue = collect($request)->only([
+                "unit_id", "po_no", "buyer_id", "po_id","issue_date",
+            ])->merge([
                 'issue_no' => $issueNo,
+                'requisition_id' => $request->id,
                 'type' => $request->item_type,
-                'unit_id' => $request->unit_id,
-                'po_no' => $request->po_no,
-                'order_no' => $request->order_code,
                 'style_no' => $request->stl_no,
-                'buyer_id' => $request->buyer_id,
-                'po_id' => $request->po_id,
-                'issue_date' => date('Y-m-d'),
+                'order_no' => $request->order_code,
                 'created_by' => auth()->user()->id
-            ];
-            
+            ])->all();
+            // get issue id
             $issueId = DB::table('mbm_store_inventory.st_issue')->insertGetId($issue);
-            //
+            $itemDetails = collect($request->details)->where('qty', '>', 0)->values();
+            // get issue details
+            $inv_details = [];
             $details = [];
-            foreach ($request->details as $value) {
-                $bomFlag = 0;
-                if($value['item_name'] == 'Zipper' || $value['item_name'] == 'Hidden Zipper'){
-                    // stock get / update
-                    $stock = DB::table('mbm_store_inventory.st_stocks')
-                        ->where('order_id', $request->order_id)
-                        ->where('item_id', $value['item_id'])
-                        ->where('clr_id', $value['clr_id'])
-                        ->where('size_length', $value['size_length'])
-                        ->where('tape_id', $value['tape_id'])
-                        ->first();
-                    // st inventory update
-                    $getStInv = DB::table('mbm_store_inventory.st_inventory')
-                        ->where('order_id', $request->order_id)
-                        ->where('item_id', $value['item_id'])
-                        ->where('clr_id', $value['clr_id'])
-                        ->where('size_length', $value['size_length'])
-                        ->where('tape_id', $value['tape_id'])
-                        ->where('remaining_qty', '>', 0)
-                        ->orderBy('id', 'desc')
-                        ->get();
+            foreach ($itemDetails as $value) {
+                $stock = $this->getStockRequestWise($value, $request);
+                $checkQty = $stock->qty - $value['qty'];
+                if($stock == null || $checkQty < 0){
+                    DB::rollback();
+                    $data['message'] = $value['item_name'].' - '.$value['qty'].' stock qty not found';
+                    return $data;
+                }
+                if(count($value['qty_inv_seg']) == 0){
+                    $getInv = $this->getInventoryRequestWise($value, $request);
+                    // dd($getInv);
+                    if($getInv == null){
+                        DB::rollback();
+                        $data['message'] = $value['item_name'].' - '.$value['qty'].' stock qty not found';
+                        return $data;
+                    }
                     $reQty = $value['qty'];
                     $qty_inv_seg = [];
-                    foreach ($getStInv as $inv) {
+                    foreach ($getInv as $inv) {
                         if($reQty > 0){
                             $remainQty = 0;
                             if((float)$inv->remaining_qty >= (float)$reQty){
                                 $remainQty = (float)$inv->remaining_qty - (float)$reQty;
                                 $reQty = 0;
-                                $qty_inv_seg[] = $inv;
+                                $qty_inv_seg[] = (array)$inv;
                             }else{
                                 $reQty = (float)$reQty - (float)$inv->remaining_qty;
                                 $remainQty = 0;
-                                $qty_inv_seg[] = $inv;
+                                $qty_inv_seg[] = (array)$inv;
                             }
                             DB::table('mbm_store_inventory.st_inventory')
                             ->where('id', $inv->id)
@@ -158,41 +159,20 @@ class StoreIssueController extends Controller
                             }
                         }
                     }
-
                 }else{
                     $qty_inv_seg = $value['qty_inv_seg'];
-                    // stock get / update
-                    $stock = DB::table('mbm_store_inventory.st_stocks')
-                        ->where('order_id', $request->order_id)
-                        ->where('item_id', $value['item_id'])
-                        ->where('clr_id', $value['clr_id'])
-                        ->where('item_type', $request->item_type)
-                        ->first();
-                    // st inventory update
                     foreach ($value['qty_inv_seg'] as $key => $inv) {
                         $stInv = StInventory::findOrFail($inv['id']);
-                        $stInv->update(['remaining_qty' => 0]);
-                    }
-                    // get gate in details id
-                    $gateInDes = array_values(array_column($value['qty_inv_seg'], 'gate_in_details_id'));
-                    
-                    if(isset($gateInDes[0])){
-                        $getBomId = DB::table('mbm_store_inventory.gate_in_details as gi')
-                            ->leftJoin('cm_pi_details as pid', 'gi.cm_pi_details_id', 'pid.id')
-                            ->where('gi.id', $gateInDes[0])
-                            ->pluck('pid.mr_order_bom_costing_booking_id')->first()??null;
-                        if($getBomId != null){
-                            $bomFlag = 1;
-                        }
+                        $stInv->update(['remaining_qty' => 0]); // remaining 0
                     }
                 }
-                if($bomFlag == 1){
-                    $getBom = DB::table('mr_order_bom_costing_booking')->select('id', 'precost_unit_price')->where('id', $getBomId)->first();
-                }else{
-                    $getBomData = DB::table('mr_order_bom_costing_booking')->select('id', 'precost_unit_price')->where('order_id', $request->order_id)->where('mr_cat_item_id', $value['item_id'])->get();
-                    $getBom = $getBomData[0];
-                    $getBomIds = array_column($getBomData->toArray(), 'id');
-                }
+
+                $inv_segment = $qty_inv_seg;
+                $singleInv = array_values($inv_segment)[0];
+                $singleInv['group'] = $singleInv['order_id'].$singleInv['item_id'];
+                $singleInv['issue_qty'] = $value['qty'];
+                $inv_details[] = $singleInv;
+                // issue update
                 $issueDetails = [
                     'issue_id' => $issueId,
                     'order_id' => $request->order_id,
@@ -200,86 +180,15 @@ class StoreIssueController extends Controller
                     'uom_id' => $value['uom_id'],
                     'qty' => $value['qty'],
                     'req_qty' => $value['req_qty'],
-                    'qty_seg' => json_encode($qty_inv_seg),
+                    'qty_seg' => json_encode($inv_segment),
                     'requisition_details_id' => $value['id']
                 ];
-                $dId = DB::table('mbm_store_inventory.st_issue_details')->insert($issueDetails);
                 $details[] = $issueDetails;
-                
-                $orderPrice = $getBom->precost_unit_price??0;
-                if($orderPrice > 0){
-                    // account journal
-                    $journalInfo = [];
-                    $journalInfo['item_name'] = $value['item_name'];
-                    $journalInfo['price'] = ($orderPrice*$value['qty']);
-                    $debitAccount = $getItem[$value['item_id']]->debit_account??null;
-                    $debitAccountInfo = $debitAccount!=null?$debitAccount:'102010301';
-                    $debitAcc = coa_info($debitAccountInfo);
-                    $issueOpr = strtolower($debitAcc->name)??'';
-                    $journalInfo['debit_account_id'] = $debitAcc->id??'';
-                    $journalInfo['credit_account_id'] = $request->item_type == 1?coa_info('102010201')->id??'':coa_info('102010202')->id??'';
-                    $journalInfo['master_id'] = $issueId;
-                    $journalInfo['details_id'] = $dId;
-                    $journalInfo['name'] = 'Issue';
-                    $journalInfo['des'] = 'Issue To '.$debitAcc->name??'';
-                    $journalInfo['item_details'] = [
-                        [
-                            'key' => 'Unit',
-                            'value' => $request->unit_name
-                        ],[
-                            'key' => 'Buyer',
-                            'value' => $request->buyer_name
-                        ],[
-                            'key' => 'Style No',
-                            'value' => $request->stl_no
-                        ],[
-                            'key' => 'Order No',
-                            'value' => $request->order_code
-                        ],[
-                            'key' => 'PO No',
-                            'value' => $request->po_no??''
-                        ],[
-                            'key' => 'Item Category',
-                            'value' => $request->item_type == 1?'Fabric':'Trims & Accessories'
-                        ],[
-                            'key' => 'Item Name',
-                            'value' => $value['item_name']
-                        ],[
-                            'key' => 'Issue Qty',
-                            'value' => $value['qty'].' '.$value['uom_name']
-                        ],[
-                            'key' => 'Unit Price',
-                            'value' => $orderPrice
-                        ]
-                    ];
-                    $journal = $this->issueJournal($journalInfo);
-                    if($journal['type'] == 'error'){
-                        DB::rollback();
-                        return $journal;
-                    }
-                    // update bom costing table
-                    if($bomFlag == 1){
-                        DB::table('mr_order_bom_costing_booking')->where('id', $getBom->id)->update(['issue_flag' => 1, 'issue_opr'=> $issueOpr]);
-                    }else{
-                        DB::table('mr_order_bom_costing_booking')->whereIn('id', $getBomIds)->update(['issue_flag' => 1, 'issue_opr'=> $issueOpr]);
-                    }
-                }else{
-                    DB::rollback();
-                    $data['message'] = $value['item_name'].' - '.' costing price issue, Please contact responsible merchandising person';
-                    return $data;
-                }
-
                 // stock update
-                if($stock != '' && $stock->qty >= $value['qty']){
-                    $qty = $stock->qty - $value['qty'];
-                    DB::table('mbm_store_inventory.st_stocks')->where('id', $stock->id)->update(['qty' => $qty]);
-                }else{
-                    DB::rollback();
-                    $data['message'] = $value['item_name'].' - '.$value['qty'].' stock qty not found';
-                    return $data;
-                }
+                $qty = $stock->qty - $value['qty'];
+                DB::table('mbm_store_inventory.st_stocks')->where('id', $stock->id)->update(['qty' => $qty]);
             }
-            // st issue details
+            // issue details insert
             if(count($details) > 0){
                 $chunk = collect($details)->chunk(10);
                 foreach ($chunk as $key => $n) {
@@ -288,6 +197,22 @@ class StoreIssueController extends Controller
             }
             // requisition update
             DB::table('mbm_store_inventory.st_requisition')->where('id', $request->id)->update(['delivery_status'=>1]);
+
+            // create journal item wise
+            $inv_journal = collect($inv_details)->groupBy('group', true);
+            foreach ($inv_journal as $key => $invJour) {
+                $itemJournal = (object)[];
+                $itemJournal = collect($invJour)->where('unit_price', '>', 0)->first()??'';
+                if($itemJournal != ''){
+                    $itemJournal['issue_qty'] = collect($invJour)->sum('issue_qty')??0;
+                    // dd($itemJournal);
+                    $journal = $this->storeIssueJournal($issueId, $issueNo, $itemJournal, $request);
+                    if($journal['type'] == 'error'){
+                        DB::rollback();
+                        return $journal;
+                    }
+                }
+            }
 
             DB::commit();
             $data['type'] = 'success';
@@ -299,6 +224,66 @@ class StoreIssueController extends Controller
             $data['message'] = $e->getMessage();
             return $data;
         }
+    }
+
+    public function getInventoryRequestWise($value, $request)
+    {
+        $query = DB::table('mbm_store_inventory.st_inventory')
+            ->select('id', 'item_inspection_id', 'ware_house_id', 'bin_id', 'roll', 'inspection_id', 'gate_in_id', 'inspection_type', 'clr_id', 'sup_id', 'style_id', 'buyer_id', 'challan_no', 'order_id', 'item_id', 'uom_id', 'qty', 'stock_qty', 'remaining_qty', 'depends_on', 'tape_id', 'size_length', 'acc_code', 'shade_id', 'tex_id', 'size_id', 'gate_in_details_id', 'pi_details_id', 'unit_price')
+            ->where('order_id', $request->order_id)
+            ->where('item_id', $value['item_id'])
+            ->where('remaining_qty', '>', 0);
+        if(isset($value['clr_id']) && $value['clr_id'] != null){
+            $query->where('clr_id', $value['clr_id']);
+        }
+        if(isset($value['size_id']) && $value['size_id'] != null){
+            $query->where('size_id', $value['size_id']);
+        }
+        if(isset($value['size_length']) && $value['size_length'] != null){
+            $query->where('size_length', $value['size_length']);
+        }
+        if(isset($value['tape_id']) && $value['tape_id'] != null){
+            $query->where('tape_id', $value['tape_id']);
+        }
+        if(isset($value['shade_id']) && $value['shade_id'] != null){
+            $query->where('shade_id', $value['shade_id']);
+        }
+        if(isset($value['tex_id']) && $value['tex_id'] != null){
+            $query->where('tex_id', $value['tex_id']);
+        }
+        $data = $query->get()->toArray();
+        return $data;
+    }
+
+    public function getStockRequestWise($value, $request)
+    {
+        $query = DB::table('mbm_store_inventory.st_stocks')
+            ->where('order_id', $request->order_id)
+            ->where('item_id', $value['item_id'])
+            ->where('qty', '>', 0);
+        if(isset($value['item_type']) && $value['item_type'] != null){
+            $query->where('item_type', $value['item_type']);
+        }
+        if(isset($value['clr_id']) && $value['clr_id'] != null){
+            $query->where('clr_id', $value['clr_id']);
+        }
+        if(isset($value['size_id']) && $value['size_id'] != null){
+            $query->where('size_id', $value['size_id']);
+        }
+        if(isset($value['size_length']) && $value['size_length'] != null){
+            $query->where('size_length', $value['size_length']);
+        }
+        if(isset($value['tape_id']) && $value['tape_id'] != null){
+            $query->where('tape_id', $value['tape_id']);
+        }
+        if(isset($value['shade_id']) && $value['shade_id'] != null){
+            $query->where('shade_id', $value['shade_id']);
+        }
+        if(isset($value['tex_id']) && $value['tex_id'] != null){
+            $query->where('tex_id', $value['tex_id']);
+        }
+        $data = $query->first();
+        return $data;
     }
 
     /**
@@ -597,6 +582,109 @@ class StoreIssueController extends Controller
         }
 
 
+    }
+
+    public function storeIssueJournal($issueId, $issueNo, $value, $request)
+    {
+        $data['type'] = 'success';
+        // dd($value);
+        try {
+            $getItem = item_by_id();
+            // account journal
+            $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
+            $exchangeRateId = $systemExchangeRates->id;
+            $exchangeRate = $systemExchangeRates->rate;
+            $journalInfo = [];
+            $journalInfo['item_name'] = $getItem[$value['item_id']]->item_name??null;
+            $journalInfo['price'] = ($value['unit_price']*$value['issue_qty']);
+            $debitAccount = $getItem[$value['item_id']]->debit_account??null;
+            $debitAccountInfo = $debitAccount!=null?$debitAccount:'102010301';
+            $debitAcc = coa_info($debitAccountInfo);
+            $issueOpr = strtolower($debitAcc->name)??'';
+            $journalInfo['debit_account_id'] = $debitAcc->id??'';
+            $journalInfo['credit_account_id'] = $getItem[$value['item_id']]->mcat_id == 1?coa_info('102010201')->id??'':coa_info('102010202')->id??'';
+            $journalInfo['master_id'] = $issueId;
+            $journalInfo['details_id'] = $issueId;
+            $journalInfo['name'] = 'Issue';
+            $journalInfo['des'] = 'Issue To '.$debitAcc->name??'';
+            $journalInfo['item_details'] = [
+                [
+                    'key' => 'Unit',
+                    'value' => $request->unit_name
+                ],[
+                    'key' => 'Buyer',
+                    'value' => $request->buyer_name
+                ],[
+                    'key' => 'Style No',
+                    'value' => $request->stl_no
+                ],[
+                    'key' => 'Order No',
+                    'value' => $request->order_code
+                ],[
+                    'key' => 'PO No',
+                    'value' => $request->po_no??''
+                ],[
+                    'key' => 'Item Category',
+                    'value' => $getItem[$value['item_id']]->mcat_id == 1?'Fabric':'Trims & Accessories'
+                ],[
+                    'key' => 'Item Name',
+                    'value' => $journalInfo['item_name']
+                ],[
+                    'key' => 'Issue No',
+                    'value' => $issueNo
+                ],[
+                    'key' => 'Issue Qty',
+                    'value' => $value['issue_qty']
+                ],[
+                    'key' => 'Unit Price',
+                    'value' => $value['unit_price']
+                ],[
+                    'key' => 'Exchange rate',
+                    'value' => $exchangeRate
+                ]
+            ];
+            
+            $total_amount = number_format($journalInfo['price'] * $exchangeRate, 2, '.', '');
+            $json_details = $journalInfo['item_details'];
+            $item_data = [];
+            $json_data = (object)[
+                'source_point' => $journalInfo['des'],
+                'show_json_data' => 1,
+                'details' => $json_details,
+                'subject_id' => $journalInfo['master_id'],
+                'subject_type' => 'mbm_store_inventory.st_issue',
+            ];
+            array_push($item_data, [
+                'cost_centre_id' => 2,
+                'chart_of_account_id' => $journalInfo['debit_account_id'],
+                'debit' => $total_amount,
+                'credit' => 0,
+                'narration' => '',
+                'type' => 'mbm_store_inventory.st_issue_details',
+                'source' => $journalInfo['details_id'],
+            ]);
+
+            array_push($item_data, [
+                'cost_centre_id' => 2,
+                'chart_of_account_id' => $journalInfo['credit_account_id'],
+                'debit' => 0,
+                'credit' => $total_amount,
+                'narration' => 'Item :: '.$journalInfo['item_name'],
+                'type' => 'mbm_store_inventory.st_issue_details',
+                'source' => $journalInfo['details_id']
+            ]);
+
+            $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
+            // update bom costing table
+            $bomId = DB::table('cm_pi_details')->where('id', $value['pi_details_id'])->pluck('mr_order_bom_costing_booking_id')->first();
+            DB::table('mr_order_bom_costing_booking')->where('id', $bomId)->update(['issue_flag' => 1, 'issue_opr'=> $issueOpr]);
+            
+            $data['message'] = 'Successfully journal created';
+        } catch (\Exception $e) {
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+        }
+        return $data;
     }
 
     public function issueJournal($journalInfo)

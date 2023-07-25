@@ -244,7 +244,6 @@ class EntryController extends Controller
                 })->get(),
                 'advanceCategories' => AdvanceCategory::all()
             ];
-
             return view('accounting.backend.pages.entries.create', $data);
         }catch (\Throwable $th){
             return $this->backWithError($th->getMessage());

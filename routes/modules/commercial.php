@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
+
 #--------- Dashboard ------------------ #
 // Route::group(['middleware' => ['role:Super Admin']], function () {
 Route::group(['prefix' => 'commercial'], function () {

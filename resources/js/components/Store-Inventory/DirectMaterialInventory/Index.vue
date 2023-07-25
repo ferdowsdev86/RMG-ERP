@@ -255,15 +255,18 @@ export default {
     },
     methods: {
         async saveDailyLineTarget() {
+            this.itemLoading = true;
             this.errors = {};
             await axios
                 .post('/direct-inventory/material-receives', this.passDataToForm.fields)
                 .then(response => {
                     $.notify(response.data.message, response.data.type);
+                    this.itemLoading = false;
                     this.getDataLoad();
                     $("#addNewDirectMaterialModal").modal('hide');
                 })
                 .catch(error => {
+                    this.itemLoading = false;
                     if (error && error.response && error.response.status == 422) {
                         this.errors = error.response.data.errors
                     }

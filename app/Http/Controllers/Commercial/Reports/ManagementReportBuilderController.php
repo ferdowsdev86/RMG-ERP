@@ -2361,23 +2361,29 @@ class ManagementReportBuilderController extends Controller
         ->join('bank as b','s.lc_open_bank_id','b.id')
         ->select("f.file_no as fno","u.hr_unit_short_name as unit",
         DB::raw("(CASE WHEN b.short_code='DBL' THEN 'DBM' WHEN b.short_code='HSBC'
-        THEN 'HBC' WHEN b.short_code='CITI' THEN 'CTB' ELSE b.short_code END) as bnk"),DB::raw("(SELECT IFNULL(sa.contract_value,0) FROM
-        cm_sales_contract_amend as sa WHERE sa.cm_sales_contract_id = s.id ORDER BY sa.id DESC LIMIT 1) as sc_value"))
+        THEN 'HBC' WHEN b.short_code='CITI' THEN 'CTB' ELSE b.short_code END) as bnk"),
+        DB::raw("(SELECT IFNULL(sa.contract_value,0) FROM cm_sales_contract_amend as sa WHERE
+         sa.cm_sales_contract_id = s.id AND sa.lock_status = 1 ORDER BY sa.id DESC LIMIT 1) as sc_value"),
+         DB::raw("(SELECT sa.elc_amend_date FROM cm_sales_contract_amend as sa WHERE
+         sa.cm_sales_contract_id = s.id AND sa.lock_status = 1 ORDER BY sa.id DESC LIMIT 1) as lsd"))
         ->get();
 
-        SalesContract::with('last_locked_amend')->whereHas('last_locked_amend')
-        // ->when($unit_id != '',function($q) use ($unit_id){
-        //     $q->where('hr_unit_id',$unit_id);
-        // })
-        // ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
-        //     $q->whereIn('mr_buyer_b_id',$buyer_ids);
-        // })
-        ->whereNull('close_date')
-        ->orderBy('hr_unit_id','asc')
-        ->orderBy('mr_buyer_b_id','asc')
-        ->orderBy('id','asc')
+        $psf_data = DB::table('mbmcomm.bank_psf as p')
+        ->select('p.withdrawal_amount as value',DB::raw("(CASE WHEN b.short_code='DBL' THEN 'DBM' WHEN b.short_code='HSBC'
+        THEN 'HBC' WHEN b.short_code='CITI' THEN 'CTB' ELSE b.short_code END) as bnk"), DB::raw("(CASE WHEN byr.b_shortname = 'LEVIS' THEN 'LVI'
+        WHEN byr.b_shortname = 'H&M' THEN 'HNM'
+        WHEN byr.b_shortname = 'G-STAR' THEN 'GST'
+        WHEN byr.b_shortname = 'TOPTEN' THEN 'TEN'
+        WHEN byr.b_shortname = 'SANMAR' THEN 'SMR'
+        WHEN byr.b_shortname = 'JAAGO' THEN 'JGO'
+        WHEN byr.b_shortname = 'Next' THEN 'NXT'
+         ELSE byr.b_shortname END) as byr"),'u.hr_unit_short_name as unit','f.file_no as fno')
+        ->leftJoin('cm_file as f','p.file_id','=','f.id')
+        ->leftJoin('cm_sales_contract as s','p.sales_contract_id','=','s.id')
+        ->leftJoin('bank as b','p.bank_id','=','b.id')
+        ->leftJoin('mr_buyer as byr','p.buyer_id','=','byr.b_id')
+        ->leftJoin('hr_unit as u','p.unit_id','=','u.hr_unit_id')
         ->get();
-
 
         $elcFiles = [];
         foreach ($elc_files as $file) {
@@ -2399,7 +2405,6 @@ class ManagementReportBuilderController extends Controller
             }
 
             $btb_amount = number_format(collect($btb)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('amount'),2,'.','');
-
             $btb_amount += number_format(collect($erp_btb)->where('fno',$file->fno)->where('bnk',$file->bank)->unique('lc_number')->sum('total_amend_amount'),2,'.','');
 
             $lcAmount = $oracleDB->select("SELECT SUM(elc_amount) AS lc_amount
@@ -2412,6 +2417,14 @@ class ManagementReportBuilderController extends Controller
 
             $btb_percentage = $lc_amount > 0 && $btb_amount > 0 ? (int) round(($btb_amount * 100) / $lc_amount) : 0;
 
+            $bills_paid = number_format(collect($bills)
+            ->where('fno',$file->fno)
+            ->where('bnk',$file->bank)
+            ->whereNotNull('pmtdt')
+            ->where('ilc_nbr','<>','FOC')
+            ->sum('value'),2,'.','');
+            $bills_paid += number_format(collect($erp_btb)->where('fno',$file->fno)->where('bnk',$file->bank)->whereNotNull('dad_date')->sum('value'),2,'.','');
+
             $bills_due = number_format(collect($bills)
             ->where('fno',$file->fno)
             ->where('bnk',$file->bank)
@@ -2421,29 +2434,22 @@ class ManagementReportBuilderController extends Controller
             ->sum('value'),2,'.','');
             $bills_due += number_format(collect($erp_btb)->where('fno',$file->fno)->where('bnk',$file->bank)->whereNull('dad_date')->sum('value'),2,'.','');
 
-            $bills_paid = number_format(collect($bills)
-            ->where('fno',$file->fno)
-            ->where('bnk',$file->bank)
-            ->whereNotNull('pmtdt')
-            ->where('ilc_nbr','<>','FOC')
-            ->sum('value'),2,'.','');
-            $bills_paid += number_format(collect($erp_btb)->where('fno',$file->fno)->where('bnk',$file->bank)->whereNotNull('dad_date')->sum('value'),2,'.','');
-
             $accp_due = $btb_amount - $bills_paid - $bills_due;
 
-            $export_done = number_format(collect($export)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('value'),2,'.','');
-            $export_done += number_format(collect($erp_exports)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('value'),2,'.','');
+            // $export_done = number_format(collect($export)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('value'),2,'.','');
+            // $export_done += number_format(collect($erp_exports)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('value'),2,'.','');
 
             $export_realize = number_format(collect($export)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('ram'),2,'.','');
             $export_realize += number_format(collect($erp_exports)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('ram'),2,'.','');
 
-            $exp_percentage = $lc_amount > 0 && $export_done > 0 ? (int) round(($export_done * 100) / $lc_amount) : 0;
 
-            $ex_percentage = $exp_percentage >= 80 ? 0 : 75;
 
-            $x = $ex_percentage - $btb_percentage;
+            // $ex_percentage = $exp_percentage >= 80 ? 0 : 75;
+            $ex_percentage = $lc_amount > 0 ? number_format($lc_amount * 0.75,2,'.','') : 0;
+            // $x = $ex_percentage - $btb_percentage;
 
-            $btb_due = $x > 0 ? (($lc_amount) * ($x/100)) : 0;
+            // $btb_due = $x > 0 ? (($lc_amount) * ($x/100)) : 0;
+            $btb_due = ($ex_percentage - $btb_amount) > 0 ? ($ex_percentage - $btb_amount) : 0;
 
             $total_lib = $bills_due + $accp_due + $btb_due;
 
@@ -2499,48 +2505,78 @@ class ManagementReportBuilderController extends Controller
             ->where('dad_status',2)
             ->sum('value'),2,'.','');
 
+            $export_done = $export_realize + $dm + $xf + $xbd + $sfp;
+            $exp_percentage = $lc_amount > 0 && $export_done > 0 ? (int) round(($export_done * 100) / $lc_amount) : 0;
+
             $exp_s_ship = 0;
-            if($exp_percentage >= 79)
-            {
-                $ss = $lc_amount - $export_done;
-                if($ss < 0)
-                {
-                    $exp_s_ship = 0;
-                }else{
-                    $exp_s_ship = $ss;
-                }
-            }
-            $y = $lc_amount - ($export_done + $exp_s_ship);
-            $export_due = $y > 0 ? ($y * .95) : 0;
+
+            // if($exp_percentage >= 79)
+            // {
+            //     $ss = $lc_amount - $export_done;
+            //     if($ss < 0)
+            //     {
+            //         $exp_s_ship = 0;
+            //     }else{
+            //         $exp_s_ship = $ss;
+            //     }
+            // }
+            // $y = $lc_amount - ($export_done + $exp_s_ship);
+            // $export_due = $y > 0 ? ($y * .95) : 0;
+            $export_due = $lc_amount - $export_done;
 
             $dad_balance = number_format(collect($dad)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('amount'),2,'.','');
-            $dad_balance += number_format(collect($erp_exports)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('dad_amount'),2,'.','');
+            // $dad_balance += number_format(collect($erp_exports)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('dad_amount'),2,'.','');
 
-            $total_fund = (($sfp + $xbd + $xf + $dm + $export_due)  * .90) + $dad_balance;
+            // $total_fund = (($sfp + $xbd + $xf + $dm + $export_due)  * .90) + $dad_balance;
+            $psf = number_format(collect($psf_data)
+            ->where('fno',$file->fno)
+            ->where('bnk',$file->bank)
+            ->sum('value'),2,'.','');
+
+            $total_fund = ($export_done + $dad_balance) - $psf;
 
             $net_position = $total_fund - $total_lib;
 
-            $file->btb_opened = (int) round($btb_amount/1000);
+            $reconciled_btb = $export_due == 0 ? ($export_done > 0 ? (int) round(($btb_amount/$export_done)*100) : 0) : 0;
+
+            $file_sc_data = collect($erp_sales_contracts)->where('fno',$file->fno)->sortByDesc('lsd')->first();
+            $lsd = '';
+            if(!empty($file_sc_data))
+            {
+                $lsd = $file_sc_data->lsd;
+                $lsd_extend = date('Y-m-d',strtotime($file_sc_data->lsd.' + 15 days')) ;
+
+                if($lsd)
+                {
+                    $exp_s_ship = collect($erp_exports)->whereBetween('invdt',[$lsd,$lsd_extend])->count() > 0 ? $export_due : 0;
+                }
+            }
+
+            $file->btb_opened = number_format($btb_amount,2,'.','');
             $file->btb_percentage = (int) $btb_percentage;
-            $file->ex_percentage = (int) $ex_percentage;
-            $file->bills_due = (int) round($bills_due/1000);
-            $file->bills_paid = (int) round($bills_paid/1000);
-            $file->accp_due = (int) round($accp_due/1000);
-            $file->btb_due = (int) round($btb_due/1000);
-            $file->total_lib = (int) round($total_lib/1000);
-            $file->exp_order_value = (int) round($lc_amount/1000);
-            $file->export_done = (int) round($export_done/1000);
-            $file->export_realize = (int) round($export_realize/1000);
+            $file->ex_percentage = number_format($ex_percentage,2,'.','');
+            $file->bills_due = number_format($bills_due,2,'.','');
+            $file->bills_paid = number_format($bills_paid,2,'.','');
+            $file->accp_due = number_format($accp_due,2,'.','');
+            $file->btb_due = number_format($btb_due,2,'.','');
+            $file->total_lib = number_format($total_lib,2,'.','');
+            $file->exp_order_value = number_format($lc_amount,2,'.','');
+            $file->export_done = number_format($export_done,2,'.','');
+            $file->export_realize = number_format($export_realize,2,'.','');
             $file->exp_percentage = (int) $exp_percentage;
-            $file->sfp = (int) round($sfp/1000);
-            $file->xbd = (int) round($xbd/1000);
-            $file->xf = (int) round($xf/1000);
-            $file->dm = (int) round($dm/1000);
-            $file->exp_s_ship = (int) round($exp_s_ship/1000);
-            $file->export_due = (int) round($export_due/1000);
-            $file->dad_balance = (int) round($dad_balance/1000);
-            $file->total_fund = (int) round($total_fund/1000);
-            $file->net_position = (int) round($net_position/1000);
+            $file->sfp = number_format($sfp,2,'.','');
+            $file->xbd = number_format($xbd,2,'.','');
+            $file->xf = number_format($xf,2,'.','');
+            $file->dm = number_format($dm,2,'.','');
+            $file->exp_s_ship = number_format($exp_s_ship,2,'.','');
+            $file->export_due = number_format($export_due,2,'.','');
+            $file->psf = number_format($psf,2,'.','');
+            $file->dad_balance = number_format($dad_balance,2,'.','');
+            $file->total_fund = number_format($total_fund,2,'.','');
+            $file->net_position = number_format($net_position,2,'.','');
+            $file->reconciled_btb = $reconciled_btb;
+            $file->lsd = $lsd;
+
 
             // dd($file);
             if(isset($input['units'])){
@@ -2562,56 +2598,74 @@ class ManagementReportBuilderController extends Controller
                 $unit = new stdClass;
                 $unit->unit_name = collect($u)->first()->unit_name;
                 $unit->files = collect($u)->all();
-                $unit->unit_total_btb_opened = collect($u)->sum('btb_opened');
-                $unit->unit_total_bills_due = collect($u)->sum('bills_due');
-                $unit->unit_total_lib = collect($u)->sum('total_lib');
-                $unit->unit_total_exp_order_value = collect($u)->sum('exp_order_value');
-                $unit->unit_total_sfp = collect($u)->sum('sfp');
-                $unit->unit_total_xbd = collect($u)->sum('xbd');
-                $unit->unit_total_xf = collect($u)->sum('xf');
-                $unit->unit_total_dm = collect($u)->sum('dm');
-                $unit->unit_total_exp_s_ship = collect($u)->sum('exp_s_ship');
-                $unit->unit_total_export_due = collect($u)->sum('export_due');
-                $unit->unit_total_dad_balance = collect($u)->sum('dad_balance');
-                $unit->unit_total_total_fund = collect($u)->sum('total_fund');
-                $unit->unit_total_net_position = collect($u)->sum('net_position');
+                $unit->unit_total_btb_opened = number_format(collect($u)->sum('btb_opened'),2,'.','');
+                $unit->unit_total_ex_percentage = number_format(collect($u)->sum('ex_percentage'),2,'.','');
+                $unit->unit_total_bills_due = number_format(collect($u)->sum('bills_due'),2,'.','');
+                $unit->unit_total_bills_paid = number_format(collect($u)->sum('bills_paid'),2,'.','');
+                $unit->unit_total_accp_due = number_format(collect($u)->sum('accp_due'),2,'.','');
+                $unit->unit_total_btb_due = number_format(collect($u)->sum('btb_due'),2,'.','');
+                $unit->unit_total_lib = number_format(collect($u)->sum('total_lib'),2,'.','');
+                $unit->unit_total_exp_order_value = number_format(collect($u)->sum('exp_order_value'),2,'.','');
+                $unit->unit_total_export_done = number_format(collect($u)->sum('export_done'),2,'.','');
+                $unit->unit_total_export_realize = number_format(collect($u)->sum('export_realize'),2,'.','');
+                $unit->unit_total_sfp = number_format(collect($u)->sum('sfp'),2,'.','');
+                $unit->unit_total_xbd = number_format(collect($u)->sum('xbd'),2,'.','');
+                $unit->unit_total_xf = number_format(collect($u)->sum('xf'),2,'.','');
+                $unit->unit_total_dm = number_format(collect($u)->sum('dm'),2,'.','');
+                $unit->unit_total_exp_s_ship = number_format(collect($u)->sum('exp_s_ship'),2,'.','');
+                $unit->unit_total_export_due = number_format(collect($u)->sum('export_due'),2,'.','');
+                $unit->unit_total_psf = number_format(collect($u)->sum('psf'),2,'.','');
+                $unit->unit_total_dad_balance = number_format(collect($u)->sum('dad_balance'),2,'.','');
+                $unit->unit_total_total_fund = number_format(collect($u)->sum('total_fund'),2,'.','');
+                $unit->unit_total_net_position = number_format(collect($u)->sum('net_position'),2,'.','');
                 return $unit;
 
             })->filter()->all();
-            $bank->bank_total_btb_opened = collect($q)->sum('btb_opened');
-            $bank->bank_total_bills_due = collect($q)->sum('bills_due');
-            $bank->bank_total_lib = collect($q)->sum('total_lib');
-            $bank->bank_total_exp_order_value = collect($q)->sum('exp_order_value');
-            $bank->bank_total_sfp = collect($q)->sum('sfp');
-            $bank->bank_total_xbd = collect($q)->sum('xbd');
-            $bank->bank_total_xf = collect($q)->sum('xf');
-            $bank->bank_total_dm = collect($q)->sum('dm');
-            $bank->bank_total_exp_s_ship = collect($q)->sum('exp_s_ship');
-            $bank->bank_total_export_due = collect($q)->sum('export_due');
-            $bank->bank_total_dad_balance = collect($q)->sum('dad_balance');
-            $bank->bank_total_total_fund = collect($q)->sum('total_fund');
-            $bank->bank_total_net_position = collect($q)->sum('net_position');
+            $bank->bank_total_btb_opened = number_format(collect($q)->sum('btb_opened'),2,'.','');
+            $bank->bank_total_ex_percentage = number_format(collect($q)->sum('ex_percentage'),2,'.','');
+            $bank->bank_total_bills_due = number_format(collect($q)->sum('bills_due'),2,'.','');
+            $bank->bank_total_bills_paid = number_format(collect($q)->sum('bills_paid'),2,'.','');
+            $bank->bank_total_accp_due = number_format(collect($q)->sum('accp_due'),2,'.','');
+            $bank->bank_total_btb_due = number_format(collect($q)->sum('btb_due'),2,'.','');
+            $bank->bank_total_lib = number_format(collect($q)->sum('total_lib'),2,'.','');
+            $bank->bank_total_exp_order_value = number_format(collect($q)->sum('exp_order_value'),2,'.','');
+            $bank->bank_total_export_done = number_format(collect($q)->sum('export_done'),2,'.','');
+            $bank->bank_total_export_realize = number_format(collect($q)->sum('export_realize'),2,'.','');
+            $bank->bank_total_sfp = number_format(collect($q)->sum('sfp'),2,'.','');
+            $bank->bank_total_xbd = number_format(collect($q)->sum('xbd'),2,'.','');
+            $bank->bank_total_xf = number_format(collect($q)->sum('xf'),2,'.','');
+            $bank->bank_total_dm = number_format(collect($q)->sum('dm'),2,'.','');
+            $bank->bank_total_exp_s_ship = number_format(collect($q)->sum('exp_s_ship'),2,'.','');
+            $bank->bank_total_export_due = number_format(collect($q)->sum('export_due'),2,'.','');
+            $bank->bank_total_psf = number_format(collect($q)->sum('psf'),2,'.','');
+            $bank->bank_total_dad_balance = number_format(collect($q)->sum('dad_balance'),2,'.','');
+            $bank->bank_total_total_fund = number_format(collect($q)->sum('total_fund'),2,'.','');
+            $bank->bank_total_net_position = number_format(collect($q)->sum('net_position'),2,'.','');
             return $bank;
-
-
-
         })->filter()->all();
 
         $fund_position_report = new stdClass;
         $fund_position_report->banks = $report_data;
-        $fund_position_report->grand_total_btb_opened = collect($report_data)->sum('bank_total_btb_opened');
-        $fund_position_report->grand_total_bills_due = collect($report_data)->sum('bank_total_bills_due');
-        $fund_position_report->grand_total_lib = collect($report_data)->sum('bank_total_lib');
-        $fund_position_report->grand_total_exp_order_value = collect($report_data)->sum('bank_total_exp_order_value');
-        $fund_position_report->grand_total_sfp = collect($report_data)->sum('bank_total_sfp');
-        $fund_position_report->grand_total_xbd = collect($report_data)->sum('bank_total_xbd');
-        $fund_position_report->grand_total_xf = collect($report_data)->sum('bank_total_xf');
-        $fund_position_report->grand_total_dm = collect($report_data)->sum('bank_total_dm');
-        $fund_position_report->grand_total_exp_s_ship = collect($report_data)->sum('bank_total_exp_s_ship');
-        $fund_position_report->grand_total_export_due = collect($report_data)->sum('bank_total_export_due');
-        $fund_position_report->grand_total_dad_balance = collect($report_data)->sum('bank_total_dad_balance');
-        $fund_position_report->grand_total_total_fund = collect($report_data)->sum('bank_total_total_fund');
-        $fund_position_report->grand_total_net_position = collect($report_data)->sum('bank_total_net_position');
+        $fund_position_report->grand_total_btb_opened = number_format(collect($report_data)->sum('bank_total_btb_opened'),2,'.','');
+        $fund_position_report->grand_total_ex_percentage = number_format(collect($report_data)->sum('bank_total_ex_percentage'),2,'.','');
+        $fund_position_report->grand_total_bills_due = number_format(collect($report_data)->sum('bank_total_bills_due'),2,'.','');
+        $fund_position_report->grand_total_bills_paid = number_format(collect($report_data)->sum('bank_total_bills_paid'),2,'.','');
+        $fund_position_report->grand_total_accp_due = number_format(collect($report_data)->sum('bank_total_accp_due'),2,'.','');
+        $fund_position_report->grand_total_btb_due = number_format(collect($report_data)->sum('bank_total_btb_due'),2,'.','');
+        $fund_position_report->grand_total_lib = number_format(collect($report_data)->sum('bank_total_lib'),2,'.','');
+        $fund_position_report->grand_total_exp_order_value = number_format(collect($report_data)->sum('bank_total_exp_order_value'),2,'.','');
+        $fund_position_report->grand_total_export_done = number_format(collect($report_data)->sum('bank_total_export_done'),2,'.','');
+        $fund_position_report->grand_total_export_realize = number_format(collect($report_data)->sum('bank_total_export_realize'),2,'.','');
+        $fund_position_report->grand_total_sfp = number_format(collect($report_data)->sum('bank_total_sfp'),2,'.','');
+        $fund_position_report->grand_total_xbd = number_format(collect($report_data)->sum('bank_total_xbd'),2,'.','');
+        $fund_position_report->grand_total_xf = number_format(collect($report_data)->sum('bank_total_xf'),2,'.','');
+        $fund_position_report->grand_total_dm = number_format(collect($report_data)->sum('bank_total_dm'),2,'.','');
+        $fund_position_report->grand_total_exp_s_ship = number_format(collect($report_data)->sum('bank_total_exp_s_ship'),2,'.','');
+        $fund_position_report->grand_total_export_due = number_format(collect($report_data)->sum('bank_total_export_due'),2,'.','');
+        $fund_position_report->grand_total_psf = number_format(collect($report_data)->sum('bank_total_psf'),2,'.','');
+        $fund_position_report->grand_total_dad_balance = number_format(collect($report_data)->sum('bank_total_dad_balance'),2,'.','');
+        $fund_position_report->grand_total_total_fund = number_format(collect($report_data)->sum('bank_total_total_fund'),2,'.','');
+        $fund_position_report->grand_total_net_position = number_format(collect($report_data)->sum('bank_total_net_position'),2,'.','');
         $fund_position_report->run_time = date('l, F d Y').' '.date('h:i A');
         return $fund_position_report;
     }

@@ -107,7 +107,7 @@ class CostCentreController extends Controller
                 })
 
                 ->addColumn('ledger', function ($costCentre) {
-                    return '['.$costCentre->chartOfAccount->code.'] '.$costCentre->chartOfAccount->name;
+                    return '['.optional($costCentre->chartOfAccount)->code.'] '.optional($costCentre->chartOfAccount)->name;
                 })
                 ->filterColumn('ledger', function ($query, $keyword) {
                     return $query->whereHas('chartOfAccount', function ($query) use ($keyword) {

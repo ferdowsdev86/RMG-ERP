@@ -4133,7 +4133,7 @@ import BuyerWiseImportMonitoring from "./BuyerWiseImportMonitoring.vue";
 import BFDetailsReport from "./BFDetailsReport.vue";
 import ExportMonitoringDetailsReport from "./ExportMonitoringDetailsReport.vue";
 import FocOfImportMonitoring from "./FocOfImportMonitoring.vue";
-import { xhrReq } from "../../../http";
+// import { xhrReq } from "../../../http";
 
 export default {
     name: "filterReport",
@@ -4299,7 +4299,7 @@ export default {
             this.current_balance = 0;
             this.deposit_balance = 0;
             this.withdrawl_balance = 0;
-            xhrReq.get("/commercial/reports/builder/data", {
+            axios.get("/commercial/reports/builder/data", {
                     params: self.fields,
                 })
                 .then((response) => {

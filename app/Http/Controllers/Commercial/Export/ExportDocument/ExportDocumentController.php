@@ -744,13 +744,13 @@ class ExportDocumentController extends Controller
                 ->pluck('unit_price', 'mr_order_entry_order_id');
   
             $ordBomData = DB::table('mr_order_bom_costing_booking')
-                ->select('id', 'order_id', DB::raw('FORMAT((((consumption / 100) * extra_percent) + consumption) * precost_unit_price, 4) as unit_cost'))
+                ->select('id', 'order_id', 'issue_price', DB::raw('FORMAT((((consumption / 100) * extra_percent) + consumption) * precost_unit_price, 4) as unit_cost'))
                 ->whereIn('order_id', $ordIds)
                 ->where('issue_flag', 1)
                 ->get();
             $ordWisePrice = collect($ordBomData)->groupBy('order_id', true)
                 ->map(function($q, $ordKey)use($washPrice){
-                    $price = collect($q)->sum('unit_cost')??0;
+                    $price = collect($q)->sum('issue_price')??0;
                     $washPrice = $washPrice[$ordKey]??0;
                     $price += $washPrice;
                     return $price;

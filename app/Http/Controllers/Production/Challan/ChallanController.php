@@ -199,10 +199,24 @@ class ChallanController extends Controller
                     ];
                     $pr_challan_child[] = $childInsert;
 
-                    $price = DB::table('mr_purchase_order as p')
+                    /*$price = DB::table('mr_purchase_order as p')
                         ->leftJoin('mr_order_bom_other_costing as c', 'p.mr_order_entry_order_id', 'c.mr_order_entry_order_id')
                         ->where('p.po_id', $order['po_id'])
-                        ->pluck('c.agent_fob')->first()??0;
+                        ->pluck('c.agent_fob')->first()??0;*/
+
+                    $washPrice = DB::table('mr_order_operation_n_cost')
+                        ->where('mr_order_entry_order_id', $order['mr_order_entry_order_id'])
+                        ->where('mr_operation_opr_id', 9)
+                        ->pluck('unit_price')
+                        ->first()??0;
+          
+                    $ordBomData = DB::table('mr_order_bom_costing_booking')
+                        ->select('id', 'order_id', 'issue_price')
+                        ->where('order_id', $order['mr_order_entry_order_id'])
+                        ->where('issue_flag', 1)
+                        ->get();
+                    $price = collect($ordBomData)->sum('issue_price')??0;
+                    $price += $washPrice;
                     $qty = $order['shift_qty']??0;
                     $price = $price*$qty;
                     $totalQty += $qty;

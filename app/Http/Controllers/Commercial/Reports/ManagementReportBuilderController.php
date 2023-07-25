@@ -2548,7 +2548,7 @@ class ManagementReportBuilderController extends Controller
 
                 if($lsd)
                 {
-                    $exp_s_ship = collect($erp_exports)->whereBetween('invdt',[$lsd,$lsd_extend])->count() > 0 ? $export_due : 0;
+                    $exp_s_ship = collect($erp_exports)->whereBetween('invdt',[$lsd,$lsd_extend])->count() > 0 ? 0 : $export_due;
                 }
             }
 

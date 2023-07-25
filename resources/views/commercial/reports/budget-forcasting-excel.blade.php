@@ -6,7 +6,7 @@
 
                     <table style="width:100%;border:1px solid #ccc;margin-bottom:0;font-size:14px;text-align:left" border="1">
                         <tr>
-                            <td colspan="8" style="margin:4px 10px; font-weight: bold; text-align: center; "><h4 style="text-transform: capitalize;"> {{ ucwords(str_replace('_',' ',$input['report_type'])).' Report' }} </h4> </td>
+                            <td colspan="8" style="margin:4px 10px; font-weight: bold; text-align: center; "><h4 style="text-transform: capitalize;"> {{ 'Budgeting And Forecasting Report' }} </h4> </td>
                         </tr>
                         <tr>
                             <td colspan="8" style="margin:4px 10px; font-weight: bold; text-align: center; "><h6 style="text-transform: capitalize;"> Date : {{$data->start_month.' To '.$data->end_month}} </h6> </td>

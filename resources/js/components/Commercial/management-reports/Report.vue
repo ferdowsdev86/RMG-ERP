@@ -818,126 +818,126 @@
                                                                 <td v-if="fileKey === 0" :rowspan="unit.files.length > 0 ? unit.files.length : 1"  style="text-align:center;">{{ unit.unit_name }}</td>
                                                                 <td style="text-align:center;">{{ file.fno }}</td>
                                                                 <td style="text-align:center;">{{ file.byr }}</td>
-                                                                <td style="text-align:right;">${{ parseFloat(file.btb_opened) }}</td>
+                                                                <td style="text-align:right;">${{ parseFloat(file.btb_opened).toLocaleString('en-US') }}</td>
                                                                 <td style="text-align:center;">{{ file.btb_percentage }}%</td>
-                                                                <td style="text-align:right;">{{ parseFloat(file.ex_percentage) }}</td>
-                                                                <td style="text-align:right;">${{ parseFloat(file.bills_paid) }}</td>
-                                                                <td style="text-align:right;">${{ parseFloat(file.bills_due) }}</td>
-                                                                <td style="text-align:right;">${{ parseFloat(file.accp_due) }}</td>
-                                                                <td style="text-align:right;">${{ parseFloat(file.btb_due) }}</td>
-                                                                <td style="text-align:right;background: #d6f5b0;">$ {{ parseFloat(file.total_lib) }}</td>
+                                                                <td style="text-align:right;">{{ parseFloat(file.ex_percentage).toLocaleString('en-US') }}</td>
+                                                                <td style="text-align:right;">${{ parseFloat(file.bills_paid).toLocaleString('en-US') }}</td>
+                                                                <td style="text-align:right;">${{ parseFloat(file.bills_due).toLocaleString('en-US') }}</td>
+                                                                <td style="text-align:right;">${{ parseFloat(file.accp_due).toLocaleString('en-US') }}</td>
+                                                                <td style="text-align:right;">${{ parseFloat(file.btb_due).toLocaleString('en-US') }}</td>
+                                                                <td style="text-align:right;background: #d6f5b0;">${{ parseFloat(file.total_lib).toLocaleString('en-US') }}</td>
 
-                                                                <td style="text-align:right;">${{ parseFloat(file.exp_order_value) }}</td>
-                                                                <td style="text-align:right;">${{ parseFloat(file.export_done) }}</td>
-                                                                <td style="text-align:right;">${{ parseFloat(file.export_realize) }}</td>
+                                                                <td style="text-align:right;">${{ parseFloat(file.exp_order_value).toLocaleString('en-US') }}</td>
+                                                                <td style="text-align:right;">${{ parseFloat(file.export_done).toLocaleString('en-US') }}</td>
+                                                                <td style="text-align:right;">${{ parseFloat(file.export_realize).toLocaleString('en-US') }}</td>
                                                                 <!-- <td style="text-align:right;">{{ parseFloat(file.exp_percentage) }}%</td> -->
-                                                                <td style="text-align:right;">${{ parseFloat(file.sfp) }}</td>
-                                                                <td style="text-align:right;">${{ parseFloat(file.xbd) }}</td>
-                                                                <td style="text-align:right;">${{ parseFloat(file.xf) }}</td>
-                                                                <td style="text-align:right;">${{ parseFloat(file.dm) }}</td>
-                                                                <td style="text-align:right;">${{ parseFloat(file.exp_s_ship) }}</td>
-                                                                <td style="text-align:right;">${{ parseFloat(file.export_due) }}</td>
-                                                                <td style="text-align:right;background: #d6f5b0;">${{ parseFloat(file.export_done) }}</td>
+                                                                <td style="text-align:right;">${{ parseFloat(file.sfp).toLocaleString('en-US') }}</td>
+                                                                <td style="text-align:right;">${{ parseFloat(file.xbd).toLocaleString('en-US') }}</td>
+                                                                <td style="text-align:right;">${{ parseFloat(file.xf).toLocaleString('en-US') }}</td>
+                                                                <td style="text-align:right;">${{ parseFloat(file.dm).toLocaleString('en-US') }}</td>
+                                                                <td style="text-align:right;">${{ parseFloat(file.exp_s_ship).toLocaleString('en-US') }}</td>
+                                                                <td style="text-align:right;">${{ parseFloat(file.export_due).toLocaleString('en-US') }}</td>
+                                                                <td style="text-align:right;background: #d6f5b0;">${{ parseFloat(file.export_done).toLocaleString('en-US') }}</td>
 
-                                                                <td style="text-align:right; background: #ffcb6c;">${{ parseFloat(file.psf) }}</td>
-                                                                <td style="text-align:right;">${{ parseFloat(file.dad_balance) }}</td>
-                                                                <td style="text-align:right;background: #a6c5ff;">${{ parseFloat(file.total_fund) }}</td>
-                                                                <td style="text-align:right;">${{ parseFloat(file.net_position) }}</td>
+                                                                <td style="text-align:right; background: #ffcb6c;">${{ parseFloat(file.psf).toLocaleString('en-US') }}</td>
+                                                                <td style="text-align:right;">${{ parseFloat(file.dad_balance).toLocaleString('en-US') }}</td>
+                                                                <td style="text-align:right;background: #a6c5ff;">${{ parseFloat(file.total_fund).toLocaleString('en-US') }}</td>
+                                                                <td style="text-align:right;">${{ parseFloat(file.net_position).toLocaleString('en-US') }}</td>
                                                                 <td style="text-align:center;">{{ file.reconciled_btb }}%</td>
                                                                 <td style="text-align:center;">{{ file.lsd }}</td>
                                                         </tr>
                                                         <tr :key="bankey+unitkey+'1'+unit.unit_total_btb_opened">
                                                             <td colspan="3"><b>{{ unit.unit_name }} UNIT TOTAL</b></td>
-                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_btb_opened) }}</b></td>
+                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_btb_opened).toLocaleString('en-US') }}</b></td>
                                                             <td></td>
                                                             <td></td>
-                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_bills_due) }}</b></td>
-                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_bills_paid) }}</b></td>
-                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_accp_due) }}</b></td>
-                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_btb_due) }}</b></td>
-                                                            <td style="text-align:right;background: #d6f5b0;"><b>${{ parseFloat(unit.unit_total_lib) }}</b></td>
+                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_bills_due).toLocaleString('en-US') }}</b></td>
+                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_bills_paid).toLocaleString('en-US') }}</b></td>
+                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_accp_due).toLocaleString('en-US') }}</b></td>
+                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_btb_due).toLocaleString('en-US') }}</b></td>
+                                                            <td style="text-align:right;background: #d6f5b0;"><b>${{ parseFloat(unit.unit_total_lib).toLocaleString('en-US') }}</b></td>
 
-                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_exp_order_value) }}</b></td>
-                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_export_done) }}</b></td>
-                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_export_realize) }}</b></td>
+                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_exp_order_value).toLocaleString('en-US') }}</b></td>
+                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_export_done).toLocaleString('en-US') }}</b></td>
+                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_export_realize).toLocaleString('en-US') }}</b></td>
 
                                                             <!-- <td></td> -->
-                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_sfp) }}</b></td>
-                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_xbd) }}</b></td>
-                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_xf) }}</b></td>
-                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_dm) }}</b></td>
-                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_exp_s_ship) }}</b></td>
-                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_export_due) }}</b></td>
-                                                            <td style="text-align:right;background: #d6f5b0;"><b>${{ parseFloat(unit.unit_total_export_done) }}</b></td>
+                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_sfp).toLocaleString('en-US') }}</b></td>
+                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_xbd).toLocaleString('en-US') }}</b></td>
+                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_xf).toLocaleString('en-US') }}</b></td>
+                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_dm).toLocaleString('en-US') }}</b></td>
+                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_exp_s_ship).toLocaleString('en-US') }}</b></td>
+                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_export_due).toLocaleString('en-US') }}</b></td>
+                                                            <td style="text-align:right;background: #d6f5b0;"><b>${{ parseFloat(unit.unit_total_export_done).toLocaleString('en-US') }}</b></td>
 
-                                                            <td style="text-align:right; background: #ffcb6c;"><b>${{ parseFloat(unit.unit_total_psf) }}</b></td>
-                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_dad_balance) }}</b></td>
-                                                            <td style="text-align:right;background: #a6c5ff;"><b>${{ parseFloat(unit.unit_total_total_fund) }}</b></td>
-                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_net_position) }}</b></td>
+                                                            <td style="text-align:right; background: #ffcb6c;"><b>${{ parseFloat(unit.unit_total_psf).toLocaleString('en-US') }}</b></td>
+                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_dad_balance).toLocaleString('en-US') }}</b></td>
+                                                            <td style="text-align:right;background: #a6c5ff;"><b>${{ parseFloat(unit.unit_total_total_fund).toLocaleString('en-US') }}</b></td>
+                                                            <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_net_position).toLocaleString('en-US') }}</b></td>
                                                             <td></td>
                                                             <td></td>
                                                         </tr>
                                                     </template>
                                                     <tr :key="bankey+'2'">
                                                         <td colspan="3" style="background:#eee;"><b>{{bank.name}} BANK TOTAL</b></td>
-                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_btb_opened) }}</b></td>
+                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_btb_opened).toLocaleString('en-US') }}</b></td>
                                                         <td style="background:#eee;"></td>
                                                         <td style="background:#eee;"></td>
-                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_bills_due) }}</b></td>
-                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_bills_paid) }}</b></td>
-                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_accp_due) }}</b></td>
-                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_btb_due) }}</b></td>
-                                                        <td style="text-align:right;background: #d6f5b0;"><b>${{ parseFloat(bank.bank_total_lib) }}</b></td>
+                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_bills_due).toLocaleString('en-US') }}</b></td>
+                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_bills_paid).toLocaleString('en-US') }}</b></td>
+                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_accp_due).toLocaleString('en-US') }}</b></td>
+                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_btb_due).toLocaleString('en-US') }}</b></td>
+                                                        <td style="text-align:right;background: #d6f5b0;"><b>${{ parseFloat(bank.bank_total_lib).toLocaleString('en-US') }}</b></td>
 
-                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_exp_order_value) }}</b></td>
-                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_export_done) }}</b></td>
-                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_export_realize) }}</b></td>
+                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_exp_order_value).toLocaleString('en-US') }}</b></td>
+                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_export_done).toLocaleString('en-US') }}</b></td>
+                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_export_realize).toLocaleString('en-US') }}</b></td>
 
                                                         <!-- <td style="background:#eee;"></td> -->
-                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_sfp) }}</b></td>
-                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_xbd) }}</b></td>
-                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_xf) }}</b></td>
-                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_dm) }}</b></td>
-                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_exp_s_ship) }}</b></td>
-                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_export_due) }}</b></td>
+                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_sfp).toLocaleString('en-US') }}</b></td>
+                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_xbd).toLocaleString('en-US') }}</b></td>
+                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_xf).toLocaleString('en-US') }}</b></td>
+                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_dm).toLocaleString('en-US') }}</b></td>
+                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_exp_s_ship).toLocaleString('en-US') }}</b></td>
+                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_export_due).toLocaleString('en-US') }}</b></td>
                                                         <td style="text-align:right;background: #d6f5b0;"></td>
 
-                                                        <td style="text-align:right; background: #ffcb6c;"><b>${{ parseFloat(bank.bank_total_psf) }}</b></td>
-                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_dad_balance) }}</b></td>
-                                                        <td style="background: #a6c5ff;text-align:right;"><b>${{ parseFloat(bank.bank_total_total_fund) }}</b></td>
-                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_net_position) }}</b></td>
+                                                        <td style="text-align:right; background: #ffcb6c;"><b>${{ parseFloat(bank.bank_total_psf).toLocaleString('en-US') }}</b></td>
+                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_dad_balance).toLocaleString('en-US') }}</b></td>
+                                                        <td style="background: #a6c5ff;text-align:right;"><b>${{ parseFloat(bank.bank_total_total_fund).toLocaleString('en-US') }}</b></td>
+                                                        <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_net_position).toLocaleString('en-US') }}</b></td>
                                                         <td></td>
                                                         <td></td>
                                                     </tr>
                                                 </template>
                                                 <tr>
                                                     <td class="bg-primary" colspan="3" style=""><b>GRAND TOTAL</b></td>
-                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_btb_opened) }}</b></td>
+                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_btb_opened).toLocaleString('en-US') }}</b></td>
                                                     <td class="bg-primary" style="text-align:right;"></td>
                                                     <td class="bg-primary" style="text-align:right;"></td>
-                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_bills_due) }}</b></td>
-                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_bills_paid) }}</b></td>
-                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_accp_due) }}</b></td>
-                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_btb_due) }}</b></td>
-                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_lib) }}</b></td>
+                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_bills_due).toLocaleString('en-US') }}</b></td>
+                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_bills_paid).toLocaleString('en-US') }}</b></td>
+                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_accp_due).toLocaleString('en-US') }}</b></td>
+                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_btb_due).toLocaleString('en-US') }}</b></td>
+                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_lib).toLocaleString('en-US') }}</b></td>
 
-                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_exp_order_value) }}</b></td>
-                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_export_done) }}</b></td>
-                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_export_realize) }}</b></td>
+                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_exp_order_value).toLocaleString('en-US') }}</b></td>
+                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_export_done).toLocaleString('en-US') }}</b></td>
+                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_export_realize).toLocaleString('en-US') }}</b></td>
 
                                                     <!-- <td class="bg-primary" style="text-align:right;"></td> -->
-                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_sfp) }}</b></td>
-                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_xbd) }}</b></td>
-                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_xf) }}</b></td>
-                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_dm) }}</b></td>
-                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_exp_s_ship) }}</b></td>
-                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_export_due) }}</b></td>
+                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_sfp).toLocaleString('en-US') }}</b></td>
+                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_xbd).toLocaleString('en-US') }}</b></td>
+                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_xf).toLocaleString('en-US') }}</b></td>
+                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_dm).toLocaleString('en-US') }}</b></td>
+                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_exp_s_ship).toLocaleString('en-US') }}</b></td>
+                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_export_due).toLocaleString('en-US') }}</b></td>
                                                     <td class="bg-primary" style="text-align:right;"></td>
 
-                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_psf) }}</b></td>
-                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_dad_balance) }}</b></td>
-                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_total_fund) }}</b></td>
-                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_net_position) }}</b></td>
+                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_psf).toLocaleString('en-US') }}</b></td>
+                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_dad_balance).toLocaleString('en-US') }}</b></td>
+                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_total_fund).toLocaleString('en-US') }}</b></td>
+                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_net_position).toLocaleString('en-US') }}</b></td>
                                                     <td class="bg-primary"></td>
                                                     <td class="bg-primary"></td>
                                                 </tr>

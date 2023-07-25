@@ -2844,6 +2844,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       modalType: 'Add',
       modalTitle: '',
       files: [],
+      sales_contracts: [],
       fields: {},
       editIndex: '',
       top: "0px",
@@ -2892,6 +2893,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           orderable: true,
           textAlign: 'right'
         }, {
+          title: "Sales Contract NO.",
+          type: "text",
+          key: "lc_contract_no",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'left'
+        }, {
           title: "Total Amount",
           type: "text",
           key: "total_amount",
@@ -2902,13 +2910,6 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           title: "Withdrawal Amount",
           type: "text",
           key: "withdrawal_amount",
-          isVisible: true,
-          orderable: true,
-          textAlign: 'right'
-        }, {
-          title: "Remaining Amount",
-          type: "text",
-          key: "remaining_amount",
           isVisible: true,
           orderable: true,
           textAlign: 'right'
@@ -3081,12 +3082,12 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.fields = {
         id: "",
         bank_id: "",
+        file_id: "",
+        sales_contract_id: "",
         unit_id: "",
         buyer_id: "",
-        file_id: "",
         total_amount: "",
-        withdrawal_amount: "",
-        remaining_amount: ""
+        withdrawal_amount: ""
       };
       this.dialog = true;
       this.modalType = 'Add';
@@ -3096,15 +3097,27 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     save: function save() {
       var _this3 = this;
       if (this.fields.bank_id) {
-        this.btnLoader = true;
-        axios.post('psf', this.fields).then(function (res) {
-          _this3.btnLoader = false;
-          $.notify(res.data.message, res.data.status);
-          _this3.dialog = false;
-          _this3.getListData();
-        })["catch"](function (err) {
-          console.log(err);
-        });
+        if (this.fields.file_id) {
+          if (this.fields.sales_contract_id) {
+            if (this.fields.withdrawal_amount) {
+              this.btnLoader = true;
+              axios.post('psf', this.fields).then(function (res) {
+                _this3.btnLoader = false;
+                $.notify(res.data.message, res.data.status);
+                _this3.dialog = false;
+                _this3.getListData();
+              })["catch"](function (err) {
+                console.log(err);
+              });
+            } else {
+              $.notify('Withdrawal amount is required', 'error');
+            }
+          } else {
+            $.notify('Please select contract', 'error');
+          }
+        } else {
+          $.notify('Please select file', 'error');
+        }
       } else {
         $.notify('Please select bank', 'error');
       }
@@ -3117,9 +3130,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         unit_id: parseInt(data.unit_id),
         buyer_id: parseInt(data.buyer_id),
         file_id: data.file_id,
+        sales_contract_id: data.sales_contract_id,
         total_amount: data.total_amount,
-        withdrawal_amount: data.withdrawal_amount,
-        remaining_amount: data.remaining_amount
+        withdrawal_amount: data.withdrawal_amount
       };
       this.setBankFiles();
       this.dialog = true;
@@ -3137,18 +3150,31 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         })[0].files;
       }
     },
-    setFileData: function setFileData() {
+    setFileConracts: function setFileConracts() {
       var _this5 = this;
-      if (this.fields.file_id) {
-        var data = this.files.filter(function (file) {
+      this.sales_contracts = [];
+      if (this.files.filter(function (file) {
+        return parseInt(file.id) == parseInt(_this5.fields.file_id);
+      })[0].sales_contracts.length > 0) {
+        this.sales_contracts = this.files.filter(function (file) {
           return parseInt(file.id) == parseInt(_this5.fields.file_id);
-        })[0];
-        this.fields.buyer_id = data.buyer_id;
-        this.fields.unit_id = data.unit_id;
+        })[0].sales_contracts;
       }
     },
-    calculateValue: function calculateValue() {
-      this.fields.remaining_amount = (this.fields.total_amount ? parseFloat(this.fields.total_amount) : 0) - (this.fields.withdrawal_amount ? parseFloat(this.fields.withdrawal_amount) : 0);
+    setSCData: function setSCData() {
+      var _this6 = this;
+      this.fields.total_amount = '';
+      if (this.fields.sales_contract_id) {
+        var file = this.files.filter(function (file) {
+          return parseInt(file.id) == parseInt(_this6.fields.file_id);
+        })[0];
+        var sc = this.sales_contracts.filter(function (sc) {
+          return parseInt(sc.id) == parseInt(_this6.fields.sales_contract_id);
+        })[0];
+        this.fields.buyer_id = sc.mr_buyer_b_id;
+        this.fields.unit_id = file.unit_id;
+        this.fields.total_amount = parseFloat(sc.sc_value).toFixed(2);
+      }
     }
   }
 });
@@ -5917,7 +5943,7 @@ var render = function render() {
       "aria-modal": "true"
     }
   }, [_c("div", {
-    staticClass: "modal-dialog modal-lg right-modal-width",
+    staticClass: "modal-dialog modal-md right-modal-width",
     attrs: {
       role: "document"
     }
@@ -5949,7 +5975,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-md-6"
+    staticClass: "col-md-12"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("v-select", {
@@ -5977,7 +6003,7 @@ var render = function render() {
       "for": "bank_id"
     }
   }, [_vm._v("Bank")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-6"
+    staticClass: "col-md-12"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("v-select", {
@@ -5991,7 +6017,7 @@ var render = function render() {
       placeholder: "Select Please"
     },
     on: {
-      input: _vm.setFileData
+      input: _vm.setFileConracts
     },
     model: {
       value: _vm.fields.file_id,
@@ -6005,7 +6031,35 @@ var render = function render() {
       "for": "bank_id"
     }
   }, [_vm._v("File")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-4"
+    staticClass: "col-md-12"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.sales_contracts,
+      label: "lc_contract_no",
+      reduce: function reduce(sc) {
+        return sc.id;
+      },
+      id: "lc_contract_no",
+      placeholder: "Select Please"
+    },
+    on: {
+      input: _vm.setSCData
+    },
+    model: {
+      value: _vm.fields.sales_contract_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "sales_contract_id", $$v);
+      },
+      expression: "fields.sales_contract_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "bank_id"
+    }
+  }, [_vm._v("Contracts")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-12"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
@@ -6025,17 +6079,17 @@ var render = function render() {
       value: _vm.fields.total_amount
     },
     on: {
-      input: [function ($event) {
+      input: function input($event) {
         if ($event.target.composing) return;
         _vm.$set(_vm.fields, "total_amount", $event.target.value);
-      }, _vm.calculateValue]
+      }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
       "for": "total_amount"
     }
   }, [_vm._v("Total Amount")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-4"
+    staticClass: "col-md-12"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
@@ -6055,47 +6109,16 @@ var render = function render() {
       value: _vm.fields.withdrawal_amount
     },
     on: {
-      input: [function ($event) {
+      input: function input($event) {
         if ($event.target.composing) return;
         _vm.$set(_vm.fields, "withdrawal_amount", $event.target.value);
-      }, _vm.calculateValue]
+      }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
       "for": "withdrawal_amount"
     }
-  }, [_vm._v("Withdrawal Amount")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-4"
-  }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.remaining_amount,
-      expression: "fields.remaining_amount"
-    }],
-    staticClass: "form-control text-right",
-    attrs: {
-      type: "number",
-      min: "0",
-      id: "remaining_amount",
-      readonly: ""
-    },
-    domProps: {
-      value: _vm.fields.remaining_amount
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "remaining_amount", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "remaining_amount"
-    }
-  }, [_vm._v("Remaining Amount")])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Withdrawal Amount")])])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-md-12 text-right"

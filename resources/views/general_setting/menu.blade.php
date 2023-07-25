@@ -120,6 +120,9 @@
                 @if( auth()->user()->can('Bank Interest'))
                 <li class="@if($segment1 == 'bank-interest') active @endif"><a href="{{ url('bank-interest') }}"><i class="las la-folder-plus"></i>Bank Interest</a></li>
                 @endif
+                @if( auth()->user()->can('PSF'))
+                <li class="@if($segment1 == 'psf') active @endif"><a href="{{ url('psf') }}"><i class="las la-folder-plus"></i>PSF</a></li>
+                @endif
                 <li class="@if($segment1 == 'uom_convertion') active @endif"><a href="{{ url('uom_convertion') }}"><i class="fa fa-balance-scale"></i>UOM Conversion</a></li>
             </ul>
         </li>

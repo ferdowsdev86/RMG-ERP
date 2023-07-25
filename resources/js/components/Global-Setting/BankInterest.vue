@@ -206,7 +206,7 @@
 <script>
 import moment from 'moment';
 export default {
-    name: "TTPayment",
+    name: "BankInterest",
     data() {
         return {
             btnLoader:false,

@@ -970,7 +970,7 @@ class ReportBuilderController extends Controller
 
     public function consignmentMonitoringReportFoc($input)
     {
-        $foc_list = DB::table('mbmcomm.import_foc as imfc')
+        $foc_lists = DB::table('mbmcomm.import_foc as imfc')
                             ->join('mr_foc as mrfc','imfc.mr_foc_id','mrfc.id')
                             ->join('cm_file as f','imfc.file_id','f.id')
                             ->join('mr_buyer as b','mrfc.buyer_id','b.b_id')
@@ -997,14 +997,14 @@ class ReportBuilderController extends Controller
         $monitoring_type = array_key_exists('monitoring_type', $input) ? $input['monitoring_type'] : '';
         
         if ($monitoring_type == 'land_road_wise_report') {
-            $foc_list->where('imfc.ship_mode_id', 4);
+            $foc_lists = $foc_lists->where('imfc.ship_mode_id', 4);
         } elseif ($monitoring_type == 'sea_ship_wise_report') {
-            $foc_list->where('imfc.ship_mode_id', 2);
+            $foc_lists = $foc_lists->where('imfc.ship_mode_id', 2);
             
         } elseif ($monitoring_type == 'air_wise_report') {
-            $foc_list->where('imfc.ship_mode_id', 1);
+            $foc_lists = $foc_lists->where('imfc.ship_mode_id', 1);
         } elseif ($monitoring_type == 'depz_wise_report') {
-            $foc_list->where('imfc.ship_mode_id', 5);
+            $foc_lists = $foc_lists->where('imfc.ship_mode_id', 5);
         } elseif ($monitoring_type == 'buyer_wise_report') {
             // $foc_list->where('ship_mode_id', 5);
         }
@@ -1012,10 +1012,10 @@ class ReportBuilderController extends Controller
         // Delivery Date
         if (isset($input['delivery_date']) && $input['delivery_date'] != '') {
             if ($input['delivery_date'] == 'already_delivered') {
-                $foc_list->where('imfc.delivery_date', '<', date('Y-m-d'));
+                $foc_lists = $foc_lists->where('imfc.delivery_date', '<', date('Y-m-d'));
             }
             if ($input['delivery_date'] == 'not_delivered') {
-                $foc_list->where(function($q){
+                $foc_lists = $foc_lists->where(function($q){
                     $q->where('imfc.delivery_date', '>=', date('Y-m-d'))
                     ->orWhere('imfc.delivery_date', '=', null);
                 });
@@ -1024,17 +1024,71 @@ class ReportBuilderController extends Controller
 
         // freight
         if (isset($input['freight']) && $input['freight'] != '') {
-            $foc_list = $foc_list->where('freight', $input['freight']);
+            $foc_lists = $foc_lists->where('freight', $input['freight']);
         }
 
         // bill date
         if (isset($input['from_month_year']) && isset($input['to_month_year']) && $input['from_month_year'] != '' && $input['to_month_year'] != '') {
-            $foc_list = $foc_list->whereBetween('bl_date', [$input['from_month_year'], $input['to_month_year']]);
+            $foc_lists = $foc_lists->whereBetween('bl_date', [$input['from_month_year'], $input['to_month_year']]);
         }
 
-        $foc_list = $foc_list->get();
+        $foc_lists = $foc_lists->get();
 
-        return $foc_list;
+        // Age calculation
+        $now = Carbon::now();
+            // dump($now);
+        $foc_lists = $foc_lists->map(function($foc) use ($now) {
+            $foc->age = 0;
+            if ($foc->ship_mode_id == 1) { // Air: now - fac_arrive_date
+                if (!is_null($foc->fac_arrive_date)) {
+                    $date = Carbon::createFromFormat('Y-m-d', $foc->fac_arrive_date);
+                    $foc->age = $now->diffInDays($date);
+                }
+            }
+            if ($foc->ship_mode_id == 2) { // ship: now - berth_date
+                if (!is_null($foc->berth_date)) {
+                    $date = Carbon::createFromFormat('Y-m-d', $foc->berth_date);
+                    $foc->age = $now->diffInDays($date);
+                }
+                // dump($foc->berth_date);
+            }
+            if ($foc->ship_mode_id == 5) { // Epz: now - doc_dispatch_date
+                if (!is_null($foc->doc_dispatch_date)) {
+                    $date = Carbon::createFromFormat('Y-m-d', $foc->doc_dispatch_date);
+                    $foc->age = $now->diffInDays($date);
+                }
+                // dump($foc->doc_dispatch_date);
+            }
+
+            if ($foc->ship_mode_id == 4) { // Land: now - fac_arrive_date
+                if (!is_null($foc->fac_arrive_date)) {
+                    $date = Carbon::createFromFormat('Y-m-d', $foc->fac_arrive_date);
+                    $foc->age = $now->diffInDays($date);
+                }
+                // dump($foc->$foc->fac_arrive_date);
+            }
+            // dump($foc);
+            // dump($foc);
+            // $foc = $foc->sortBy('age', [], true);
+            return $foc;
+        });
+        
+        $foc_lists = $foc_lists->sortByDesc('age');
+        // dd($foc_lists);
+        // if ($monitoring_type == 'land_road_wise_report') {
+        //     $foc_list->where('imfc.ship_mode_id', 4);
+        // } elseif ($monitoring_type == 'sea_ship_wise_report') {
+        //     $foc_list->where('imfc.ship_mode_id', 2);
+            
+        // } elseif ($monitoring_type == 'air_wise_report') {
+        //     $foc_list->where('imfc.ship_mode_id', 1);
+        // } elseif ($monitoring_type == 'depz_wise_report') {
+        //     $foc_list->where('imfc.ship_mode_id', 5);
+        // } elseif ($monitoring_type == 'buyer_wise_report') {
+        //     // $foc_list->where('ship_mode_id', 5);
+        // }
+
+        return $foc_lists;
     }
 
     public function consignmentMonitoringReport($input)

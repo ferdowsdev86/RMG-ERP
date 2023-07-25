@@ -5,7 +5,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class BankPSF extends Model
 {
-	protected $table = 'bank_psf';
+	protected $table = 'mbmcomm.bank_psf';
 	protected $primaryKey = 'id';
     protected $guarded = [];
     protected $dates = [

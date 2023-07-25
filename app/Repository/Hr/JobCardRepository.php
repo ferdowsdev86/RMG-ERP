@@ -160,12 +160,22 @@ class JobCardRepository
 
     public function employeePreviousBasicInfo($value='')
     {
-        $salary = HrMonthlySalary::
-        select('as_id', 'designation_id', 'sub_section_id', 'unit_id', 'ot_status', 'ot_hour', 'present', 'absent', 'roaster_status')
-        ->where('as_id', $value['associate_id'])
-        ->where('month', $value['month'])
-        ->where('year', $value['year'])
-        ->first();
+        if($value['as_unit_id'] == 2 && $value['month'] == '06'){
+            $salary = DB::table('hr_salary_temp')
+            ->select('as_id', 'designation_id', 'sub_section_id', 'unit_id', 'ot_status', 'ot_hour', 'present', 'absent', 'roaster_status')
+            ->where('as_id', $value['associate_id'])
+            ->where('month', $value['month'])
+            ->where('year', $value['year'])
+            ->first();
+        }else{
+            $salary = HrMonthlySalary::
+            select('as_id', 'designation_id', 'sub_section_id', 'unit_id', 'ot_status', 'ot_hour', 'present', 'absent', 'roaster_status')
+            ->where('as_id', $value['associate_id'])
+            ->where('month', $value['month'])
+            ->where('year', $value['year'])
+            ->first();
+        }
+        
         if($salary != null){
             $subSection = subSection_by_id();
             $value['as_designation_id'] = $salary->designation_id??$value['as_designation_id'];

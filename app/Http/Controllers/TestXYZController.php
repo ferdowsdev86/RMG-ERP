@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->jobcardupdate();
+        // return $this->jobcardupdate();
         return "";
     }
 
@@ -2315,7 +2315,7 @@ class TestXYZController extends Controller
             // ->whereNoTNull('o_time')
             // ->take(2000)
             ->get();
-        dd($data);
+        // dd($data);
         foreach ($data as $key => $v) {
             if ($v->in_time && $v->out_time) {
                 $queue = (new ProcessAttendanceOuttime($tb, $v->id, 1))

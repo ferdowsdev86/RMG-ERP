@@ -35790,8 +35790,8 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _http__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../http */ "./resources/js/http.js");
 
+// import { xhrReq } from '../../../http';
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "FocOfImportMonitoring",
@@ -35847,7 +35847,7 @@ __webpack_require__.r(__webpack_exports__);
   },
   methods: {
     downloadExcel: function downloadExcel(url) {
-      _http__WEBPACK_IMPORTED_MODULE_1__["xhrReq"].get(url).then(function (response) {
+      axios__WEBPACK_IMPORTED_MODULE_0___default.a.get(url).then(function (response) {
         // console.log(response.status)
         // console.log(response.data.download);
         if (response.status == 200) {
@@ -38222,7 +38222,6 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _BFDetailsReport_vue__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! ./BFDetailsReport.vue */ "./resources/js/components/Commercial/reports/BFDetailsReport.vue");
 /* harmony import */ var _ExportMonitoringDetailsReport_vue__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! ./ExportMonitoringDetailsReport.vue */ "./resources/js/components/Commercial/reports/ExportMonitoringDetailsReport.vue");
 /* harmony import */ var _FocOfImportMonitoring_vue__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! ./FocOfImportMonitoring.vue */ "./resources/js/components/Commercial/reports/FocOfImportMonitoring.vue");
-/* harmony import */ var _http__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! ../../../http */ "./resources/js/http.js");
 
 
 
@@ -38240,6 +38239,7 @@ __webpack_require__.r(__webpack_exports__);
 
 
 
+// import { xhrReq } from "../../../http";
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "filterReport",
@@ -38369,7 +38369,7 @@ __webpack_require__.r(__webpack_exports__);
       this.current_balance = 0;
       this.deposit_balance = 0;
       this.withdrawl_balance = 0;
-      _http__WEBPACK_IMPORTED_MODULE_17__["xhrReq"].get("/commercial/reports/builder/data", {
+      axios.get("/commercial/reports/builder/data", {
         params: self.fields
       }).then(function (response) {
         self.resultData = [];
@@ -309412,46 +309412,6 @@ __webpack_require__.r(__webpack_exports__);
 
 /* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_Pagination_vue_vue_type_template_id_d7acf176___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
 
-
-
-/***/ }),
-
-/***/ "./resources/js/http.js":
-/*!******************************!*\
-  !*** ./resources/js/http.js ***!
-  \******************************/
-/*! exports provided: xhrReq, uri */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "xhrReq", function() { return xhrReq; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "uri", function() { return uri; });
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_0__);
-
-var uri = window.location.origin;
-var setNextRoutePath = function setNextRoutePath() {
-  localStorage.setItem("_next", router.currentRoute.value.path);
-};
-var xhrReq = axios__WEBPACK_IMPORTED_MODULE_0___default.a.create({
-  baseURL: uri,
-  headers: {
-    'X-Requested-With': 'XMLHttpRequest',
-    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-  }
-});
-xhrReq.interceptors.response.use(function (response) {
-  return response;
-}, function (error) {
-  if (error.response && error.response.status === 401) {
-    $.notify("Your session has expired! Redirecting to login in 3 sec.", "error");
-    setTimeout(function () {
-      window.location.href = uri;
-    }, 3000);
-  }
-  return Promise.reject(error);
-});
 
 
 /***/ }),

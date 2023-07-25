@@ -131,7 +131,6 @@ class StoreIssueController extends Controller
                 }
                 if(count($value['qty_inv_seg']) == 0){
                     $getInv = $this->getInventoryRequestWise($value, $request);
-                    // dd($getInv);
                     if($getInv == null){
                         DB::rollback();
                         $data['message'] = $value['item_name'].' - '.$value['qty'].' stock qty not found';
@@ -677,7 +676,7 @@ class StoreIssueController extends Controller
             $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
             // update bom costing table
             $bomId = DB::table('cm_pi_details')->where('id', $value['pi_details_id'])->pluck('mr_order_bom_costing_booking_id')->first();
-            DB::table('mr_order_bom_costing_booking')->where('id', $bomId)->update(['issue_flag' => 1, 'issue_opr'=> $issueOpr]);
+            DB::table('mr_order_bom_costing_booking')->where('id', $bomId)->update(['issue_flag' => 1, 'issue_opr'=> $issueOpr, 'issue_price'=>$value['unit_price']]);
             
             $data['message'] = 'Successfully journal created';
         } catch (\Exception $e) {

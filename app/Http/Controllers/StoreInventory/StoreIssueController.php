@@ -123,8 +123,18 @@ class StoreIssueController extends Controller
             $details = [];
             foreach ($itemDetails as $value) {
                 $stock = $this->getStockRequestWise($value, $request);
-                $checkQty = $stock->qty - $value['qty'];
-                if($stock == null || $checkQty < 0){
+                $checkQty = -1;
+                $stockFlag = 0;
+                if($stock == null){
+                    $stockFlag = 1;
+                }
+                if($stockFlag == 0){
+                    $checkQty = $stock->qty - $value['qty'];
+                }
+                if($checkQty < 0){
+                    $stockFlag = 1;
+                }
+                if($stockFlag == 1){
                     DB::rollback();
                     $data['message'] = $value['item_name'].' - '.$value['qty'].' stock qty not found';
                     return $data;
@@ -196,7 +206,6 @@ class StoreIssueController extends Controller
             }
             // requisition update
             DB::table('mbm_store_inventory.st_requisition')->where('id', $request->id)->update(['delivery_status'=>1]);
-
             // create journal item wise
             $inv_journal = collect($inv_details)->groupBy('group', true);
             foreach ($inv_journal as $key => $invJour) {
@@ -212,7 +221,6 @@ class StoreIssueController extends Controller
                     }
                 }
             }
-
             DB::commit();
             $data['type'] = 'success';
             $data['url'] = url('/store_inventory/store-issue');
@@ -606,6 +614,13 @@ class StoreIssueController extends Controller
             $journalInfo['details_id'] = $issueId;
             $journalInfo['name'] = 'Issue';
             $journalInfo['des'] = 'Issue To '.$debitAcc->name??'';
+            $costCenter = $this->financeService->cost_center_by_unit_dept($request->unit_id, 65); // 65 = production department
+            if($costCenter == null){
+                $data['type'] = 'error';
+                $data['message'] = 'This Unit '.$request->unit_name.' and Department Production cost center not found, Please contract Finance/IT team';
+                return $data;
+            }
+            $journalInfo['cost_centre_id'] = $costCenter;
             $journalInfo['item_details'] = [
                 [
                     'key' => 'Unit',
@@ -642,7 +657,6 @@ class StoreIssueController extends Controller
                     'value' => $exchangeRate
                 ]
             ];
-            
             $total_amount = number_format($journalInfo['price'] * $exchangeRate, 2, '.', '');
             $json_details = $journalInfo['item_details'];
             $item_data = [];
@@ -654,7 +668,7 @@ class StoreIssueController extends Controller
                 'subject_type' => 'mbm_store_inventory.st_issue',
             ];
             array_push($item_data, [
-                'cost_centre_id' => 2,
+                'cost_centre_id' => $journalInfo['cost_centre_id'],
                 'chart_of_account_id' => $journalInfo['debit_account_id'],
                 'debit' => $total_amount,
                 'credit' => 0,
@@ -664,7 +678,7 @@ class StoreIssueController extends Controller
             ]);
 
             array_push($item_data, [
-                'cost_centre_id' => 2,
+                'cost_centre_id' => $journalInfo['cost_centre_id'],
                 'chart_of_account_id' => $journalInfo['credit_account_id'],
                 'debit' => 0,
                 'credit' => $total_amount,

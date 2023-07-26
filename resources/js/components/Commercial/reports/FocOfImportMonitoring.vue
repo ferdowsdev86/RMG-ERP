@@ -22,12 +22,12 @@
                             >
                                 <input
                                     type="checkbox"
-                                    v-model="fields.columns"
+                                    v-model="fields.focColumns"
                                     :value="column"
                                     :id="column.sl"
                                     checked="checked"
                                     class="custom-control-input bg-primary sta"
-                                    @change="$parent.availableColumnChagne"
+                                    @change="$parent.availableFocColumnChagne"
                                 />
                                 <label
                                     :for="column.sl"
@@ -39,13 +39,13 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-12">
+            <div :class="availableColumnSection === true ? 'col-md-10' : 'col-md-12'">
                 <div class="panel">
                     <div class="panel-body" id="printDad">
                         <div class="headline">
                             <div class="row">
                                 <div class="col-sm-3">
-                                    <!-- <button
+                                    <button
                                         type="button"
                                         class="btn btn-sm btn-success hidden-print"
                                         @click="availableColumnSection = !availableColumnSection"
@@ -56,10 +56,8 @@
                                         style="font-size: 14px"
                                     >
                                         <i class="las la-bars"></i>
-                                    </button> -->
-                                    <button
-                                        @click="downloadExcel(`${urldata}&foc=1`)"
-                                        class="btn btn-sm btn-info hidden-print"
+                                    </button>
+                                    <a :href="`${urldata}&foc=1`" class="btn btn-sm btn-info hidden-print"
                                         data-toggle="tooltip"
                                         data-placement="top"
                                         title=""
@@ -68,39 +66,35 @@
                                         <i
                                             class="fa fa-file-excel-o"
                                         ></i>
-                                    </button>
-                                    <!-- <a
-                                        :href="urldata+'&print=true'"
+                                    </a>
+                                    <a
+                                        :href="urldata+'&print=true&foc=1'"
                                         target="_blank"
                                         class="btn btn-sm btn-secondary hidden-print"
                                         data-toggle="tooltip"
                                         data-placement="top"
                                         title=""
-                                        data-original-title="Excel Download"
-                                        style="
-                                                                font-size: 14px;
-                                                            "
+                                        data-original-title="Print"
+                                        style="font-size: 14px;"
                                     >
                                         <i
                                             class="fa fa-print"
                                         ></i>
                                     </a>
                                     <a
-                                        :href="urldata+'&pdf=true'"
+                                        :href="urldata+'&pdf=true&foc=1'"
                                         target="_blank"
                                         class="btn btn-sm btn-danger hidden-print"
                                         data-toggle="tooltip"
                                         data-placement="top"
                                         title=""
-                                        data-original-title="Excel Download"
-                                        style="
-                                                                font-size: 14px;
-                                                            "
+                                        data-original-title="PDF Download"
+                                        style="font-size: 14px;"
                                     >
                                         <i
                                             class="fa fa-file-pdf-o"
                                         ></i>
-                                    </a> -->
+                                    </a>
                                 </div>
                                 <div class="col-sm-6">
                                     <h4 style="margin: 4px 10px; font-weight: bold; text-align: center; text-transform: capitalize;">
@@ -111,8 +105,8 @@
                                 </div>
                                 <div class="col-md-12 d-flex justify-content-center pt-0">
                                     <div style="width: 20px;height: 20px;background-color:rgba(197, 225, 194, 0.6);box-shadow: 0 1px 2px 1px rgba(0,0,0,0.5);"></div><div class="ml-2 mr-3"> Delivered </div>
-                                    <!-- <div style="width: 20px;height: 20px;background-color:rgb(115 175 255 / 50%);box-shadow: 0 1px 2px 1px rgba(0,0,0,0.5);"></div><div class="ml-2 mr-3"> Document Dispatch</div>
-                                    <div style="width: 20px;height: 20px;background-color:rgb(245 255 123 / 50%);box-shadow: 0 1px 2px 1px rgba(0,0,0,0.5);"></div><div class="ml-2 mr-3"> Vessel Berth </div> -->
+                                    <div style="width: 20px;height: 20px;background-color:rgb(115 175 255 / 50%);box-shadow: 0 1px 2px 1px rgba(0,0,0,0.5);"></div><div class="ml-2 mr-3"> Document Dispatch</div>
+                                    <div style="width: 20px;height: 20px;background-color:rgb(245 255 123 / 50%);box-shadow: 0 1px 2px 1px rgba(0,0,0,0.5);"></div><div class="ml-2 mr-3"> Vessel Berth </div>
                                 </div>
                             </div>
                         </div>
@@ -121,98 +115,60 @@
                             <div class="row">
                                 <div class="col-sm-12">
                                     <div style="height: calc(100vh - 247px);padding-bottom: 10px;overflow: auto;top: 0;">
-                                        <table class="table table-bordered table-head table-sm" style="white-space: nowrap;">
-                                            <thead>
-                                                <tr>
-                                                    <th>File No.</th>
-                                                    <th>Buyer</th>
-                                                    <th>Supplier</th>
-                                                    <th>Value</th>
-                                                    <th>Package</th>
-                                                    <th>MAWB</th>
-                                                    <th>HAWB</th>
-                                                    <th>Item</th>
-                                                    <th>Weight</th>
-                                                    <th>Quantity</th>
-                                                    <th>Fac Arrive Date</th>
-                                                    <th>Doc. Dispatch Date</th>
-                                                    <th>ETA Cgt</th>
-                                                    <th>Outer VSL</th>
-                                                    <th>Conteiner Unstuff Date</th>
-                                                    <th>Goods Unstuff Date</th>
-                                                    <th>Noting Date</th>
-                                                    <th>Assesment Date</th>
-                                                    <th>Examine Date</th>
-                                                    <th>Delivery Date</th>
-                                                    <th>Country</th>
-                                                    <!-- <th>CBM</th>
-                                                    <th>Challan No.</th> -->
-                                                    <th>Bl Date</th>
-                                                    <th>Bank Sub Date</th>
-                                                    <th>Berth Date</th>
-                                                    <th>Doc. Date</th>
-                                                    <th>Doc. Entry Date</th>
-                                                    <th>Doc. Recv. Date</th>
-                                                    <th>Doc. Type</th>
-                                                    <th>Freight</th>
-                                                    <th>Invoice Date</th>
-                                                    <th>Invoice No.</th>
-                                                    <th>Feeder Vessel Name</th>
-                                                    <th>Feeder Voyage No</th>
-                                                    <th>Mother Vessel Name</th>
-                                                    <th>Mother Voyage No.</th>
-                                                    <th>VSL Berth</th>
-                                                    <th>Loading Port</th>
-                                                    <th>Currency</th>
-                                                    <th>Shipping Mode</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr v-for="(item, key) in data" :key="key" :style="item.delivery_date?'background-color: rgba(197, 225, 194, 0.6)':''">
-                                                    <td>{{ item.file_no }}</td>
-                                                    <td>{{ item.b_shortname }}</td>
-                                                    <td>{{ item.sup_name }}</td>
-                                                    <td>{{ item.value }}</td>
-                                                    <td>{{ item.package }}</td>
-                                                    <td>{{ item.bl_no }}</td>
-                                                    <td>{{ item.hbl_no }}</td>
-                                                    <td>{{ item.item }}</td>
-                                                    <td>{{ item.weight }}</td>
-                                                    <td>{{ item.quantity }}</td>
-                                                    <td>{{ item.fac_arrive_date }}</td>
-                                                    <td>{{ item.doc_dispatch_date }}</td>
-                                                    <td>{{ item.eta_ctg }}</td>
-                                                    <td>{{ item.outer_vsl }}</td>
-                                                    <td>{{ item.container_unstuff_date }}</td>
-                                                    <td>{{ item.goods_unstuff_date }}</td>
-                                                    <td>{{ item.noting_date }}</td>
-                                                    <td>{{ item.assesment_date }}</td>
-                                                    <td>{{ item.examine_date }}</td>
-                                                    <td>{{ item.delivery_date }}</td>
-                                                    <td>{{ item.country }}</td>
-                                                    <!-- <td>{{ item.cbm }}</td>
-                                                    <td>{{ item.challan_no }}</td> -->
-                                                    <td>{{ item.bl_date }}</td>
-                                                    <td>{{ item.bank_sub_date }}</td>
-                                                    <td>{{ item.berth_date }}</td>
-                                                    <td>{{ item.doc_date }}</td>
-                                                    <td>{{ item.doc_entry_date }}</td>
-                                                    <td>{{ item.doc_recv_date }}</td>
-                                                    <td>{{ item.doc_type }}</td>
-                                                    <td>{{ item.freight }}</td>
-                                                    <td>{{ item.invoice_date }}</td>
-                                                    <td>{{ item.invoice_no }}</td>
-                                                    <td>{{ item.feeder_vessel_name }}</td>
-                                                    <td>{{ item.feeder_voyage_no }}</td>
-                                                    <td>{{ item.mother_vessel_name }}</td>
-                                                    <td>{{ item.mother_voyage_no }}</td>
-                                                    <td>{{ item.vsl_berth }}</td>
-                                                    <td>{{ item.loading_port }}</td>
-                                                    <td>{{ item.currency }}</td>
-                                                    <td>{{ item.shipping_mode_name }}</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
+                                        <template v-if="!isBuyerWise">
+                                            <table class="table table-bordered table-head table-sm" style="white-space: nowrap;">
+                                                <thead>
+                                                    <tr>
+                                                        <template v-for="(col, key) in columnSequence">
+                                                            <th :key="key"
+                                                                class="capitalize text-center bg-primary text-white"
+                                                                @click="sortBy(col.name)">
+                                                                <span class="header_column">{{ columnName(col) }}</span>
+                                                            </th>
+                                                        </template>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr v-for="(item, key) in data" :key="key" 
+                                                        :style="item.delivery_date?'background-color: rgba(197, 225, 194, 0.6)':item.doc_dispatch_date?'background-color: rgb(115 175 255 / 50%)':item.vsl_berth?'background-color: rgb(245 255 123 / 50%)':''">
+                                                        <template v-for="(col, key2) in columnSequence">
+                                                            <td class="text-center">
+                                                                {{ item[col.name] }}
+                                                            </td>
+                                                        </template>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </template>
+                                        <template v-else>
+                                            <template  v-for="(buyerItem, buyerKey) in data">
+                                                <h3 v-text="buyerKey"></h3>
+                                                <table class="table table-bordered table-head table-sm" style="white-space: nowrap;" :key="buyerKey">
+                                                    <thead>
+                                                        <tr>
+                                                            <template v-for="(col, key) in columnSequence">
+                                                                <th :key="key"
+                                                                    class="capitalize text-center bg-primary text-white"
+                                                                    @click="sortBy(col.name)">
+                                                                    <span class="header_column">{{ columnName(col) }}</span>
+                                                                </th>
+                                                            </template>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr v-for="(item, key) in buyerItem" :key="key" 
+                                                            :style="item.delivery_date?'background-color: rgba(197, 225, 194, 0.6)':item.doc_dispatch_date?'background-color: rgb(115 175 255 / 50%)':item.vsl_berth?'background-color: rgb(245 255 123 / 50%)':''">
+                                                            <template v-for="(col, key2) in columnSequence">
+                                                                <td class="text-center">
+                                                                    {{ item[col.name] }}
+                                                                </td>
+                                                            </template>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </template>
+                                        </template>
+                                        
                                     </div>
                                 </div>
                             </div>
@@ -242,11 +198,11 @@ export default {
           columns_info: this.fields_columns
       }
     },
-    props:["fields_columns", "data", "monitoring_type", "availcolumn", 'fields', "urldata"],
+    props:["fields_columns", "data", "monitoring_type", "availcolumn", 'fields', "urldata", "isBuyerWise"],
     computed: {
         columnSequence() {
             $(".app-loader").hide();
-            return _.orderBy(this.fields.columns, "sl", "asc");
+            return _.orderBy(this.fields.focColumns, "sl", "asc");
         },
         sortedData: function () {
             let self = this;
@@ -286,15 +242,16 @@ export default {
     },
     methods:{
         downloadExcel(url) {
-            axios.get(url)
-                .then(response => {
-                    // console.log(response.status)
-                    // console.log(response.data.download);
-                    if (response.status == 200) {
-                        window.open(response.data.download);
-                    }
-                })
-                .catch(error => console.log(error));
+            console.log(url);
+            // axios.get(url)
+            //     .then(response => {
+            //         // console.log(response.status)
+            //         // console.log(response.data.download);
+            //         if (response.status == 200) {
+            //             window.open(response.data.download);
+            //         }
+            //     })
+            //     .catch(error => console.log(error));
         },
         tileMake(text) {
             return text.replace(/(?:_)/g, " ");

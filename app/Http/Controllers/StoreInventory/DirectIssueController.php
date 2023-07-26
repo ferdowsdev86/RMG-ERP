@@ -140,6 +140,14 @@ class DirectIssueController extends Controller
                     $totalAmount += number_format((float)($qty * $price), 2, '.', '');
                 } 
             }
+            if(isset($request->order['order_id']) && $request->order['order_id'] != ''){
+                $orderId = $request->order['order_id']??'';
+            }elseif(isset($request->po['order_id']) && $request->po['order_id'] != ''){
+                $orderId = $request->po['order_id']??'';
+            }else{
+                $orderId = '';
+            }
+            
             $issueId = DB::table('st_dir_issue')
                 ->insertGetId([
                     'issue_no' => $issue_no,
@@ -147,7 +155,7 @@ class DirectIssueController extends Controller
                     'type' => $request->type,
                     'unit_id' => $request->unit_id,
                     'buyer_id' => $request->buyer_id??'',
-                    'order_id' => $request->order['order_id']??$request->po['order_id'],
+                    'order_id' => $orderId,
                     'po_id' => $request->po['po_id']??'',
                     'style_no' => $request->style_no??'',
                     'remarks' => $request->remarks,

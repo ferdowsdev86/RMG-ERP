@@ -490,6 +490,14 @@ class ProductionStateFinancialService extends BaseService
         // dd($operationOut);
         DB::beginTransaction();
         try {
+            $unitName = Unit::select('hr_unit_short_name')->where('hr_unit_id', $unitId)->first()->hr_unit_short_name;
+            $costCenterId = $financeService->cost_center_by_unit_dept($unitId, 65); // 65 = production department
+            if($costCenterId == null){
+                return [
+                    'success' => false,
+                    'message' => 'This Unit '.$unitName.' and Department Production cost center not found, Please contract Finance/IT team'
+                ];
+            }
 
             $systemExchangeRates = $financeService->current_exchange_rate('USD');
             $exchangeRateId = $systemExchangeRates->id;
@@ -506,7 +514,7 @@ class ProductionStateFinancialService extends BaseService
                 'subject_type' => 'table',
             ];
             array_push($item_data, [
-                'cost_centre_id' => 2,
+                'cost_centre_id' => $costCenterId,
                 'chart_of_account_id' => $journalInfo['debit_account_id'],
                 'debit' => $total_amount,
                 'credit' => 0,
@@ -517,7 +525,7 @@ class ProductionStateFinancialService extends BaseService
             ]);
 
             array_push($item_data, [
-                'cost_centre_id' => 2,
+                'cost_centre_id' => $costCenterId,
                 'chart_of_account_id' => $journalInfo['credit_account_id'],
                 'debit' => 0,
                 'credit' => $total_amount,
@@ -538,10 +546,10 @@ class ProductionStateFinancialService extends BaseService
             // dump($productionDate);dump($notes);
             // dd($allUnitJournalEntries);
 
-            $unitName = Unit::select('hr_unit_short_name')->where('hr_unit_id', $unitId)->first()->hr_unit_short_name;
+            
 
             $isUpdatable = false;
-            $unitMatch = false;
+            $unitMatch = false; // unit wise cost center same
             $productionDateMatch = false;
             $operationMatch = false;
             foreach($allUnitJournalEntries as $entries) {

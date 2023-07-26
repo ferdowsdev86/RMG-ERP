@@ -22,7 +22,7 @@
                                     'manufacturers_decleration' &&
                                 fields.report_type !== 'ldc' &&  fields.report_type !== 'budgeting_and_forcasting' && fields.report_type !== 'canada_customs_invoice'
                                  && fields.report_type !== 'export_monitoring'
-                                 && fields.report_type !== 'sales_contract_monitoring'
+
                             "
                         >
                             <div class="col-sm-3">
@@ -194,7 +194,7 @@
                                  && fields.report_type !== 'file_wise_sales_contract_monitoring'
                                  && fields.report_type !== 'file_wise_import_monitoring'
                                  && fields.report_type !== 'cash_incentive_monitoring'
-                                 && fields.report_type !== 'sales_contract_monitoring'
+
                             "
                         >
                             <div class="col-sm-3">
@@ -369,7 +369,6 @@
                                 v-if="fields.report_type === 'dad_transaction' || fields.report_type === 'fcy_transaction' ||
                                 fields.report_type === 'po_wise_ex_fty'
                                  || fields.report_type === 'po_wise_ex_bd'
-                                 || fields.report_type === 'sales_contract_monitoring'
                                   "
                             >
                                 <v-select
@@ -385,7 +384,6 @@
                                 v-if="fields.report_type === 'import_monitoring' || fields.report_type === 'po_wise_ex_fty'
                                  || fields.report_type === 'po_wise_ex_bd'
                                   || fields.report_type === 'export_history'
-                                  || fields.report_type === 'sales_contract_monitoring'
                                   "
                             >
                                 <v-select
@@ -577,7 +575,6 @@
                                  && fields.report_type !== 'file_wise_sales_contract_monitoring'
                                  && fields.report_type !== 'file_wise_import_monitoring'
                                  && fields.report_type !== 'cash_incentive_monitoring'
-                                 && fields.report_type !== 'sales_contract_monitoring'
                                 "
                             >
                                 <div class="col">
@@ -1097,7 +1094,7 @@ export default {
             reportWiseColumn: [],
             getType: [
                 { key: "Budgeting And Forecasting", value: "budgeting_and_forcasting" },
-                { key: "Sales Contract Monitoring", value: "sales_contract_monitoring" },
+                // { key: "Sales Contract Monitoring", value: "sales_contract_monitoring" },
                 { key: "File Wise Sales Contract Monitoring", value: "file_wise_sales_contract_monitoring" },
                 { key: "Import Monitoring", value: "import_monitoring" },
                 { key: "File Wise Import Monitoring", value: "file_wise_import_monitoring" },
@@ -1766,10 +1763,6 @@ export default {
                 this.columnSection = false;
             }
             if(this.fields.report_type ==='file_wise_export_monitoring')
-            {
-                this.columnSection = false;
-            }
-            if(this.fields.report_type ==='sales_contract_monitoring')
             {
                 this.columnSection = false;
             }

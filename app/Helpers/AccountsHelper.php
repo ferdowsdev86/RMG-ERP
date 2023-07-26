@@ -844,7 +844,7 @@ function getActiveFiscalYear($company_id = 0){
     return \App\Models\PmsModels\Accounts\FiscalYear::whereDoesntHave('fromFiscalYearClosing', function($query) use($company_id){
         return $query->where('company_id', ($company_id == 0 ? (isset(auth()->user()->costCentre->company_id) ? auth()->user()->costCentre->company_id : 0) : $company_id));
     })
-    ->first();
+    ->orderBy('id', 'desc')->first();
 }
 
 function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, $items, $exchange_rate_id = 3, $is_advance = 0, $advance_category_id = 0, $is_manual = 0, $company_id = 0){

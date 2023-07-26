@@ -3,10 +3,20 @@
         <h5 class="floating-title">{{ $text }} {{ isset($account->code) ? '('.$account->code.')' : '' }}</h5>
         <div class="row">
             <div class="col-md-12">
+                @if(isset($accountGroupOptions))
+                <label for="chart_of_account_id"><strong>{{ __('Bank Ledger') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                <div class="input-group input-group-md mb-3 d-">
+                    <select name="chart_of_account_id" id="chart_of_account_id" class="form-control rounded" placeholder="- Select -">
+                        <option value="">- Select -</option>
+                        {!! $accountGroupOptions !!}
+                    </select>
+                </div>
+                @else
                 <label for="{{ $field }}_name"><strong>{{ __('Ledger Name') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                 <div class="input-group input-group-md mb-3 d-">
                     <input type="text" name="ledger_name[{{ $field }}]" id="{{ $field }}_name" value="{{ old('ledger_name.'.$field, (isset($account->name) ? $account->name : '')) }}" class="form-control rounded">
                 </div>
+                @endif
             </div>
             <div class="col-md-12">
                 <div class="row">

@@ -220,8 +220,9 @@ export default {
                 { key: "Monthly Receivable Monitoring", value: "monthly_receivable_monitoring"},
                 { key: "Cash Incentive Monitoring", value: "cash_incentive_monitoring"},
                 { key: "Fund Position Summary", value: "fund_position_summary" },
+                { key: "Overdue", value: "overdue" },
             ],
-            static_layout_reports:['sales_contract_monitoring','monthly_payable_monitoring','monthly_receivable_monitoring','cash_incentive_monitoring','fund_position_summary'],
+            static_layout_reports:['sales_contract_monitoring','monthly_payable_monitoring','monthly_receivable_monitoring','cash_incentive_monitoring','fund_position_summary','overdue'],
             dynamic_layout_reports:[]
         };
     },

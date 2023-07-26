@@ -948,8 +948,8 @@
             </div>
             <!-- End :: Cash Incentive Monitoring Report -->
 
-             <!-- Start :: Fund Position Summary Report -->
-             <div v-else-if="fields.report_type === 'fund_position_summary'">
+            <!-- Start :: Fund Position Summary Report -->
+            <div v-else-if="fields.report_type === 'fund_position_summary'">
                 <div class="row" v-if="loader">
                     <div class="col">
                         <div class="panel">
@@ -1219,6 +1219,137 @@
                 </div>
             </div>
             <!-- End :: Fund Position Summary Report -->
+
+            <!-- Start :: Monthly Receivable Monitoring Report -->
+            <div v-else-if="fields.report_type === 'overdue'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row">
+                    <div class="col-sm-12 pt-0" id="printImportMonitoringArea">
+                        <div class="panel">
+                            <div class="panel-body pt-0" id="report-section">
+                                <div class="col-md-12 pb-0" style="width:100%;">
+                                    <table class="table table-borderless" style="width:100%;margin:0 !important;">
+                                        <tbody>
+                                            <tr>
+                                                <td width="20%">
+                                                    <button
+                                                        type="button"
+                                                        class="btn btn-sm btn-warning hidden-print"
+                                                        @click="printCustomReport()"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Print Report"
+                                                        style="font-size: 14px"
+                                                    >
+                                                        <i class="las la-print"></i>
+                                                    </button>
+                                                    <!-- <a :href="urldata" target="_blank"
+                                                        type="button"
+                                                        class="btn btn-sm btn-success hidden-print"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Excel Download"
+                                                        style="font-size: 14px"
+                                                    >
+                                                        <i class="fa fa-file-excel-o"></i>
+                                                    </a> -->
+                                                </td>
+                                                <td width="60%" colspan="3" style="text-align:center;" class="report-head">
+                                                    <h5 class="report-title"
+                                                    style="
+                                                        margin: 0;
+                                                        font-weight: bold;
+                                                        text-align: center;
+                                                        text-transform: uppercase;
+                                                    "
+                                                >
+                                                    {{ reportName }} Report
+                                                </h5>
+                                                </td>
+                                                <td width="20%"></td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="5"><b>Run Time:</b> {{resultData.run_time}}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="report-section-fixed">
+                                    <table class="table table-bordered table-sm custom-table" style="width:100%;margin:0 !important;">
+                                        <thead>
+                                            <tr>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">SL.</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Buyer</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Bank</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">File No.</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Invoice No.</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Invoice Date</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Order No.</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO No.</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">BL Date</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Expected Receive Date</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Overdue Days</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Value</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(po,i) in Object.values(resultData.master_data)" :key="i">
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ i+1 }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.byr }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.bnk }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.fno }}</td>
+                                                <td style="border: 1px solid #dee2e6;">{{ po.invno }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.invdt }}</td>
+                                                <td style="border: 1px solid #dee2e6;">{{ po.mbm_order }}</td>
+                                                <td style="border: 1px solid #dee2e6;">{{ po.br4 ? po.br4 : po.febric_code }}</td>
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.vsl_sail }}</td>
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.expected_dt }}</td>
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;" :class="countDays(po.expected_dt) > 15 ? 'text-danger' : ''">{{ countDays(po.expected_dt) }}</td>
+                                                <td class="text-right" style="border: 1px solid #dee2e6;text-align: right;">${{ parseFloat(po.po_value).toLocaleString('en-US') }}</td>
+                                            </tr>
+
+                                            <tr class="bg-primary text-white">
+                                                <th colspan="11" class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>Total PO Value</b></th>
+                                                <th class="text-right" style="border: 1px solid #dee2e6;text-align: right;">${{parseFloat(resultData.po_value).toLocaleString('en-US')}}</th>
+                                            </tr>
+                                            <tr class="bg-primary text-white">
+                                                <th colspan="11" class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>Total Invoice Value</b></th>
+                                                <th class="text-right" style="border: 1px solid #dee2e6;text-align: right;">${{parseFloat(resultData.invoice_value).toLocaleString('en-US')}}</th>
+                                            </tr>
+                                            <tr class="bg-primary text-white">
+                                                <th colspan="11" class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>Total Difference</b></th>
+                                                <th class="text-right" style="border: 1px solid #dee2e6;text-align: right;">${{parseFloat(resultData.diff_value).toLocaleString('en-US')}}</th>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End :: Monthly Receivable Monitoring Report -->
 
             <!-- Start :: Dynamic Report Builder (Arman)-->
             <div v-else>
@@ -1762,6 +1893,14 @@ export default {
             });
 
             print.render(document.getElementById("report-section"));
+        },
+        countDays(exp_date)
+        {
+            var now = moment(new Date()); //todays date
+            var end = moment(exp_date); // another date
+            var duration = moment.duration(now.diff(end));
+            var days = duration.asDays();
+            return parseInt(days);
         }
     },
     mounted() {

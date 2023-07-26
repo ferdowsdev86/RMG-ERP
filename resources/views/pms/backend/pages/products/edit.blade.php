@@ -194,7 +194,7 @@
                                         @endif
                                     </div>
                                 </div>
-                                <div class="col-md-12 supplier-active">
+                                <div class="col-md-10 supplier-active">
                                     <p class="mb-1 font-weight-bold"><label for="supplier">{{ __('Supplier') }}</label> {!! $errors->has('supplier')? '<span class="text-danger text-capitalize">'. $errors->first('supplier').'</span>':'' !!}</p>
                                     <div class="select-search-group input-group input-group-md mb-3 d-">
                                         <select name="supplier[]" id="supplier" class="form-control rounded select2" multiple style="width: 100%">
@@ -203,6 +203,15 @@
                                             <option value="{{ $supplier->id }}" {{ in_array($supplier->id, $existedSuppliers) ? 'selected' : '' }}>{{ $supplier->name }}</option>
                                             @endforeach
                                             @endif
+                                        </select>
+                                    </div>
+                                </div>
+                                  <div class="col-md-2">
+                                    <p class="mb-1 font-weight-bold"><label for="supplier_check_id">Supplier Check</label></p>
+                                    <div class="select-search-group input-group input-group-md mb-3 d-">
+                                         <select name="supplier_check" id="supplier_check_id" class="form-control ">
+                                           <option value="0" {{ $product->supplier_check==0 ? 'selected' : '' }}>NO</option>
+                                           <option value="1" {{ $product->supplier_check==1 ? 'selected' : '' }}>YES</option>
                                         </select>
                                     </div>
                                 </div>

@@ -129,7 +129,7 @@ class ManagementReportBuilderController extends Controller
                 }
                 return response()->json($result);
             }
-            if ($input['report_type'] == 'overdue') {
+            if ($input['report_type'] == 'overdue_monitoring') {
                 $data = $this->overdue_report($input);
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
@@ -2861,6 +2861,8 @@ class ManagementReportBuilderController extends Controller
     public function overdue_report($input)
     {
         $from_date = date('Y-m-01');
+        $buyer = isset($input['buyers']) ? $input['buyers'] : [];
+        $files = isset($input['files']) ? $input['files'] : [];
         $oracleDB = oracle_db();
         $oracle_overdue_po = $oracleDB->table('EXPORT123_ERP_INT')
                 ->leftJoin('EXPORT01B', function($q) {
@@ -3091,6 +3093,19 @@ class ManagementReportBuilderController extends Controller
                     ELSE DATE_ADD(e.vessel_sail, INTERVAL mr_buyer.ageing DAY) END) BETWEEN ? AND ?",['2023-01-01',date('Y-m-d',strtotime('-1 day', strtotime($from_date)))])
                     ->get();
         $overdue_po = collect($oracle_overdue_po)->merge($erp_overdue_po)->sortByDesc('po_value')->values();
+        if(count($files) > 0)
+        {
+            $overdue_po = collect($overdue_po)->whereIn('fno',$files);
+        }
+        if(count($buyer) > 0)
+        {
+            $byr = [];
+            $buyers = collect(buyer_by_id())->whereIn('b_id',$buyer)->pluck('b_shortname')->all();
+            foreach ($buyers as  $value) {
+                $byr[]=$this->buyer_names($value,'oracle');
+            }
+            $overdue_po = collect($overdue_po)->whereIn('byr',$byr);
+        }
         $data['master_data'] = $overdue_po;
         $data['po_value'] = number_format(collect($overdue_po)->sum('po_value'),2,'.','');
         $data['invoice_value'] = number_format(array_sum(collect($overdue_po)->groupBy('invno')->map(function($q){

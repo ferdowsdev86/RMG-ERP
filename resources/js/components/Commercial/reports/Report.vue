@@ -3708,9 +3708,10 @@
                         :data="getData.foc_data"
                         :fields_columns="fields.columns"
                         :fields="fields"
-                        :availcolumn="availcolumn"
+                        :availcolumn="focColumn"
                         :urldata="urldata"
                         :monitoring_type="fields.monitoring_type"
+                        :isBuyerWise="isBuyerWise"
                     >
                     </FocOfImportMonitoring>
                 </template>
@@ -4088,9 +4089,10 @@ export default {
             bf_from_date:"",
             bf_buyer_data:[],
             withFoc: true,
+            isBuyerWise: false,
         };
     },
-    props: ["attributes", "fields", "availcolumn"],
+    props: ["attributes", "fields", "availcolumn", "focColumn"],
 
     computed: {
         columnSequence() {
@@ -4177,6 +4179,7 @@ export default {
                          //  console.log(Object.values(response.data));
                             self.resultData = response.data.data;
                             self.focData = response.data.foc_data;
+                            self.isBuyerWise = response.data.input.monitoring_type == 'buyer_wise_report'
                             // console.log(response.data.foc_data);
                             self.loader = false;
                             self.dataCount = self.dataLimit;
@@ -4278,6 +4281,17 @@ export default {
             //     });
         },
         availableColumnChagne() {
+            $(".app-loader").show();
+            let self = this;
+            var query = $.param(self.fields);
+            self.urldata =
+                "/commercial/reports/builder/data?" +
+                query +
+                "&global_search=" +
+                encodeURIComponent(this.searchValue) +
+                "&export=excel";
+        },
+        availableFocColumnChagne() {
             $(".app-loader").show();
             let self = this;
             var query = $.param(self.fields);

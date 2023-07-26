@@ -129,7 +129,7 @@ class JobCardRepository
     }
     public function employeePreviousInfo($value='')
     {
-        if($value['as_unit_id'] == 2 && $value['month'] == '06'){
+        /*if($value['as_unit_id'] == 2 && $value['month'] == '06'){
             $salary = DB::table('hr_salary_temp')
             ->where('as_id', $value['associate_id'])
             ->where('month', $value['month'])
@@ -141,7 +141,12 @@ class JobCardRepository
             ->where('month', $value['month'])
             ->where('year', $value['year'])
             ->first();
-        }
+        }*/
+        $salary = HrMonthlySalary::
+            where('as_id', $value['associate_id'])
+            ->where('month', $value['month'])
+            ->where('year', $value['year'])
+            ->first();
         
         if($salary != null){
             $subSection = subSection_by_id();
@@ -160,7 +165,7 @@ class JobCardRepository
 
     public function employeePreviousBasicInfo($value='')
     {
-        if($value['as_unit_id'] == 2 && $value['month'] == '06'){
+        /*if($value['as_unit_id'] == 2 && $value['month'] == '06'){
             $salary = DB::table('hr_salary_temp')
             ->select('as_id', 'designation_id', 'sub_section_id', 'unit_id', 'ot_status', 'ot_hour', 'present', 'absent', 'roaster_status')
             ->where('as_id', $value['associate_id'])
@@ -174,7 +179,13 @@ class JobCardRepository
             ->where('month', $value['month'])
             ->where('year', $value['year'])
             ->first();
-        }
+        }*/
+        $salary = HrMonthlySalary::
+            select('as_id', 'designation_id', 'sub_section_id', 'unit_id', 'ot_status', 'ot_hour', 'present', 'absent', 'roaster_status')
+            ->where('as_id', $value['associate_id'])
+            ->where('month', $value['month'])
+            ->where('year', $value['year'])
+            ->first();
         
         if($salary != null){
             $subSection = subSection_by_id();

@@ -290,6 +290,13 @@ class ChallanController extends Controller
             $journalInfo['credit_account_id'] = coa_info('1020104')->id??'';
             $journalInfo['name'] = 'Challan Export';
             $journalInfo['des'] = 'FG to GITE';
+            $costCenter = $this->financeService->cost_center_by_unit_dept($request->unit, 62); // 62 = store department
+            if($costCenter == null){
+                $data['type'] = 'error';
+                $data['message'] = 'This Unit '.$unit[$request->unit]['hr_unit_name'].' and Department Production cost center not found, Please contract Finance/IT team';
+                return $data;
+            }
+            $journalInfo['cost_centre_id'] = $costCenter;
             $journalInfo['item_details'] = [
                 [
                     'key' => 'Unit',
@@ -333,7 +340,7 @@ class ChallanController extends Controller
                 'subject_type' => 'mbm_production.pr_challan_master',
             ];
             array_push($item_data, [
-                'cost_centre_id' => 2,
+                'cost_centre_id' => $journalInfo['cost_centre_id'],
                 'chart_of_account_id' => $journalInfo['debit_account_id'],
                 'debit' => $total_amount,
                 'credit' => 0,
@@ -343,7 +350,7 @@ class ChallanController extends Controller
             ]);
 
             array_push($item_data, [
-                'cost_centre_id' => 2,
+                'cost_centre_id' => $journalInfo['cost_centre_id'],
                 'chart_of_account_id' => $journalInfo['credit_account_id'],
                 'debit' => 0,
                 'credit' => $total_amount,

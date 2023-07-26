@@ -319,6 +319,8 @@ class VesselBookingController extends Controller
 
         $vesselBooking = VesselBookingDetails::orderBy('id', 'desc')->get();
 
+      
+
         $unit = DB::table('mr_order_entry as oe')
                 ->leftJoin('hr_unit as u', 'oe.unit_id', 'u.hr_unit_id')
                 ->pluck('u.hr_unit_short_name','oe.order_id');
@@ -330,8 +332,6 @@ class VesselBookingController extends Controller
                 ->pluck('vbd.po_id','ecp.mr_purchase_order_id');
 
         $data['vesselBooking']  = collect($vesselBooking)->map(function ($item, $key) use ($unit,$deleteCondition,$buyer,$getCountry) { 
-
-        
 
             $key_value = [];
 
@@ -345,12 +345,12 @@ class VesselBookingController extends Controller
                     $key_value[] = $value->key.'-'.$value->value;
                 }
             }
+            $item->po_ex_fty = isset($item->po->po_ex_fty)?$item->po->po_ex_fty:'';
             $item->key_value = implode(',',$key_value);
             $item->buyer = isset($item->vessel_booking->buyer_id)?$buyer[$item->vessel_booking->buyer_id]->b_shortname:'';
             $item->country = isset($item->po->po_delivery_country)?$getCountry[$item->po->po_delivery_country]:'';
             return $item;
         });
-
         
 
         //dd(collect($data['vesselBooking'])->where('deleteButton',true)->all());
@@ -453,6 +453,7 @@ class VesselBookingController extends Controller
                 $item->unit = $unit[$item->po->mr_order_entry_order_id];
                 $item->country =   $item->po->po_delivery_country !=null? $getCountry[$item->po->po_delivery_country]:'';
                 $item->buyer = $item->vessel_booking->buyer_id !=null? $buyer[$item->vessel_booking->buyer_id]->b_name:'';
+                $item->po_ex_fty = isset($item->po->po_ex_fty)?$item->po->po_ex_fty:'';
                 return $item;
             });
            

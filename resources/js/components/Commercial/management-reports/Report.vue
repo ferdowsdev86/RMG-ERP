@@ -588,90 +588,358 @@
                                         </tbody>
                                     </table>
                                 </div>
-                                <div class="report-section-fixed">
+                                <div class="cash-incentive-section">
                                     <table class="table table-bordered table-sm custom-table" style="width:100%;margin:0 !important;">
                                         <thead>
                                             <tr>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>FILE</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>BANK</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>BUYER</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>INCENTIVE(%)</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>TOTAL INVOICE</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>APPLIED INVOICE</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>APPLIED INVOICE VALUE</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>APPLIED RIM VALUE</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>APPLIED NET FOB VALUE</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>APPLIED INCENTIVE VALUE</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>APPLICABLE INVOICE</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>APPLICABLE INVOICE VALUE</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>APPLICABLE RIM VALUE</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>APPLICABLE NET FOB VALUE</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>APPLICABLE INCENTIVE VALUE</b></td>
+                                                <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>FILE</b></td>
+                                                <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>BANK</b></td>
+                                                <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>BUYER</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;" colspan="2"><b>AVAILABLE INVOICE</b></td>
+                                                <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>REALIZE<br> AMOUNT</b></td>
+                                                <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>FREIGHT<br> CHARGE</b></td>
+                                                <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>INSURANCE<br> AMOUNT</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;" colspan="3"><b>INCENTIVE AMOUNT</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;" colspan="2"><b>MISSED INVOICE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;" colspan="2"><b>APPLIED INVOICE</b></td>
+                                                <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>APPLIED<br> INCENTIVE VALUE</b></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>4%</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>1%</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>4%</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>1%</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>TOTAL</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>4%</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>1%</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>4%</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>1%</b></td>
                                             </tr>
                                         </thead>
                                         <tbody>
 
                                             <template v-for="(file, i) in Object.values(resultData.incentives)">
-                                                <tr :key="i+'_1'">
-                                                    <td :rowspan="2" style="text-align:center;vertical-align:top !important;">{{ file.file_no }}</td>
-                                                    <td :rowspan="2" style="text-align:center;vertical-align:top !important;">{{ file.bank }}</td>
-                                                    <td :rowspan="2" style="text-align:center;vertical-align:top !important;">{{ file.buyer }}</td>
-                                                    <td style="text-align:center;vertical-align:top !important;">1</td>
-                                                    <td style="text-align:center;vertical-align:top !important;">{{ file.total_one_percent_invoices }}</td>
-                                                    <td style="text-align:center;vertical-align:top !important;background: beige;">{{ file.one_percent_applied_invoices }}</td>
-                                                    <td style="text-align:right;vertical-align:top !important;background: beige;">${{ file.one_percent_total_invoice_value }}</td>
-                                                    <td style="text-align:right;vertical-align:top !important;background: beige;">${{ file.one_percent_total_rim_value }}</td>
-                                                    <td style="text-align:right;vertical-align:top !important;background: beige;">${{ file.one_percent_total_net_fob_value }}</td>
-                                                    <td style="text-align:right;vertical-align:top !important;background: beige;">${{ file.one_percent_total_incentive_value }}</td>
-                                                    <td style="text-align:center;vertical-align:top !important;background: #d3ffd3;">{{ file.one_percent_remaining_invoices }}</td>
-                                                    <td style="text-align:right;vertical-align:top !important;background: #d3ffd3;">${{ file.one_percent_remaining_invoice_value }}</td>
-                                                    <td style="text-align:right;vertical-align:top !important;background: #d3ffd3;">${{ file.one_percent_remaining_rim_value }}</td>
-                                                    <td style="text-align:right;vertical-align:top !important;background: #d3ffd3;">${{ file.one_percent_remaining_net_fob_value }}</td>
-                                                    <td style="text-align:right;vertical-align:top !important;background: #d3ffd3;">${{ file.one_percent_remaining_incentive_value }}</td>
+                                                <tr :key="i">
+                                                    <td style="text-align:center;vertical-align:top !important;">{{ file.file_no }}</td>
+                                                    <td style="text-align:center;vertical-align:top !important;">{{ file.bank }}</td>
+                                                    <td style="text-align:center;vertical-align:top !important;">{{ file.buyer }}</td>
+                                                    <td style="text-align:center;vertical-align:top !important;background: beige;">{{ file.total_four_percent_invoices }}</td>
+                                                    <td style="text-align:center;vertical-align:top !important;background: beige;">{{ file.total_one_percent_invoices }}</td>
+                                                    <td style="text-align:right;vertical-align:top !important;background: beige;">${{ parseFloat(file.total_rim_value).toLocaleString('en-US') }}</td>
+                                                    <td style="text-align:right;vertical-align:top !important;background: beige;">${{ parseFloat(file.total_freight_value).toLocaleString('en-US') }}</td>
+                                                    <td style="text-align:right;vertical-align:top !important;background: beige;">${{ parseFloat(file.total_insurance_value).toLocaleString('en-US') }}</td>
+                                                    <td style="text-align:right;vertical-align:top !important;background: beige;">${{ parseFloat(file.total_four_percent_incentive_value).toLocaleString('en-US') }}</td>
+                                                    <td style="text-align:right;vertical-align:top !important;background: beige;">${{ parseFloat(file.total_one_percent_incentive_value).toLocaleString('en-US') }}</td>
+                                                    <td style="text-align:right;vertical-align:top !important;background: beige;">${{ parseFloat(file.total_incentive_value).toLocaleString('en-US') }}</td>
+                                                    <td style="text-align:center;vertical-align:top !important;background: #ffc1d3;">{{ file.four_percent_missed_invoices }}</td>
+                                                    <td style="text-align:center;vertical-align:top !important;background: #ffc1d3;">{{ file.one_percent_missed_invoices }}</td>
+                                                    <td style="text-align:right;vertical-align:top !important;background: #d3ffd3;">{{ file.four_percent_applied_invoices }}</td>
+                                                    <td style="text-align:right;vertical-align:top !important;background: #d3ffd3;">{{ file.one_percent_applied_invoices }}</td>
+                                                    <td style="text-align:right;vertical-align:top !important;background: #d3ffd3;">${{ parseFloat(file.applied_incentive_value).toLocaleString('en-US') }}</td>
                                                 </tr>
-                                                <tr :key="i+'_2'">
-                                                    <td style="text-align:center;vertical-align:top !important;">4</td>
-                                                    <td style="text-align:center;vertical-align:top !important;">{{ file.total_four_percent_invoices }}</td>
-                                                    <td style="text-align:center;vertical-align:top !important;background: beige;">{{ file.four_percent_applied_invoices }}</td>
-                                                    <td style="text-align:right;vertical-align:top !important;background: beige;">${{ file.four_percent_total_invoice_value }}</td>
-                                                    <td style="text-align:right;vertical-align:top !important;background: beige;">${{ file.four_percent_total_rim_value }}</td>
-                                                    <td style="text-align:right;vertical-align:top !important;background: beige;">${{ file.four_percent_total_net_fob_value }}</td>
-                                                    <td style="text-align:right;vertical-align:top !important;background: beige;">${{ file.four_percent_total_incentive_value }}</td>
-                                                    <td style="text-align:center;vertical-align:top !important;background: #d3ffd3;">{{ file.four_percent_remaining_invoices }}</td>
-                                                    <td style="text-align:right;vertical-align:top !important;background: #d3ffd3;">${{ file.four_percent_remaining_invoice_value }}</td>
-                                                    <td style="text-align:right;vertical-align:top !important;background: #d3ffd3;">${{ file.four_percent_remaining_rim_value }}</td>
-                                                    <td style="text-align:right;vertical-align:top !important;background: #d3ffd3;">${{ file.four_percent_remaining_net_fob_value }}</td>
-                                                    <td style="text-align:right;vertical-align:top !important;background: #d3ffd3;">${{ file.four_percent_remaining_incentive_value }}</td>
-                                                </tr>
-                                                <tr :key="i+'_3'">
-                                                    <td style="text-align:left;" colspan="5"><b>{{ file.file_no }} Total</b></td>
-                                                    <td style="background: beige;"></td>
-                                                    <td style="text-align:right;background: beige;"><b>${{ file.total_invoice_value }}</b></td>
-                                                    <td style="text-align:right;background: beige;"><b>${{ file.total_rim_value }}</b></td>
-                                                    <td style="text-align:right;background: beige;"><b>${{ file.total_net_fob_value }}</b></td>
-                                                    <td style="text-align:right;background: beige;"><b>${{ file.total_incentive_value }}</b></td>
-                                                    <td style="text-align:right;background: #d3ffd3;"></td>
-                                                    <td style="text-align:right;background: #d3ffd3;"><b>${{ file.total_remaining_invoice_value }}</b></td>
-                                                    <td style="text-align:right;background: #d3ffd3;"><b>${{ file.total_remaining_rim_value }}</b></td>
-                                                    <td style="text-align:right;background: #d3ffd3;"><b>${{ file.total_remaining_net_fob_value }}</b></td>
-                                                    <td style="text-align:right;background: #d3ffd3;"><b>${{ file.total_remaining_incentive_value }}</b></td>
-                                                </tr>
+
                                             </template>
 
-                                            <tr>
-                                                <td class="bg-primary" style="text-align:left;" colspan="6"><b>Grand Total</b></td>
-                                                <td class="bg-primary" style="text-align:right;"><b>${{ resultData.total_invoice_value }}</b></td>
+                                            <tr class="sticky-footer">
+                                                <td class="bg-primary" style="text-align:left;" colspan="3"><b>Total</b></td>
+                                                <td class="bg-primary" style="text-align:center;"><b>{{ resultData.total_four_percent_invoices }}</b></td>
+                                                <td class="bg-primary" style="text-align:center;"><b>{{ resultData.total_one_percent_invoices }}</b></td>
                                                 <td class="bg-primary" style="text-align:right;"><b>${{ resultData.total_rim_value }}</b></td>
-                                                <td class="bg-primary" style="text-align:right;"><b>${{ resultData.total_net_fob_value }}</b></td>
+                                                <td class="bg-primary" style="text-align:right;"><b>${{ resultData.total_freight_value }}</b></td>
+                                                <td class="bg-primary" style="text-align:right;"><b>${{ resultData.total_insurance_value }}</b></td>
+                                                <td class="bg-primary" style="text-align:right;"><b>${{ resultData.total_four_percent_incentive_value }}</b></td>
+                                                <td class="bg-primary" style="text-align:right;"><b>${{ resultData.total_one_percent_incentive_value }}</b></td>
                                                 <td class="bg-primary" style="text-align:right;"><b>${{ resultData.total_incentive_value }}</b></td>
-                                                <td class="bg-primary" style="text-align:right;"></td>
-                                                <td class="bg-primary" style="text-align:right;"><b>${{ resultData.total_remaining_invoice_value }}</b></td>
-                                                <td class="bg-primary" style="text-align:right;"><b>${{ resultData.total_remaining_rim_value }}</b></td>
-                                                <td class="bg-primary" style="text-align:right;"><b>${{ resultData.total_remaining_net_fob_value }}</b></td>
-                                                <td class="bg-primary" style="text-align:right;"><b>${{ resultData.total_remaining_incentive_value }}</b></td>
+                                                <td class="bg-primary" style="text-align:center;"><b>{{ resultData.four_percent_missed_invoices }}</b></td>
+                                                <td class="bg-primary" style="text-align:center;"><b>{{ resultData.one_percent_missed_invoices }}</b></td>
+                                                <td class="bg-primary" style="text-align:right;"><b>{{ resultData.four_percent_applied_invoices }}</b></td>
+                                                <td class="bg-primary" style="text-align:right;"><b>{{ resultData.one_percent_applied_invoices }}</b></td>
+                                                <td class="bg-primary" style="text-align:right;"><b>${{ resultData.applied_incentive_value }}</b></td>
                                             </tr>
                                         </tbody>
                                     </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-12 pt-0">
+                        <div class="col-md-12 pt-0">
+                            <ul class="nav nav-pills mb-2 mt-2" id="pills-tab" role="tablist">
+                                <li class="nav-item" style="position:relative;margin-right: 20px;">
+                                    <a data-toggle="tab" class="active amend-active-tav nav-link" role="tab" aria-controls="home" aria-selected="true"
+                                        href="#tab_1">
+                                        WIP (Applicable To Submit)
+                                    </a>
+                                </li>
+                                <li class="nav-item" style="position:relative;margin-right: 20px;">
+                                    <a data-toggle="tab" class="amend-active-tav nav-link" role="tab" aria-controls="home" aria-selected="true"
+                                        href="#tab_2">
+                                        Submitted To Lean Bank
+                                    </a>
+                                </li>
+                                <li class="nav-item" style="position:relative;margin-right: 20px;">
+                                    <a data-toggle="tab" class="amend-active-tav nav-link" role="tab" aria-controls="home" aria-selected="true"
+                                        href="#tab_3">
+                                        Submitted To Audit
+                                    </a>
+                                </li>
+                                <li class="nav-item" style="position:relative;margin-right: 20px;">
+                                    <a data-toggle="tab" class="amend-active-tav nav-link" role="tab" aria-controls="home" aria-selected="true"
+                                        href="#tab_4">
+                                        Submitted To Bangladesh Bank
+                                    </a>
+                                </li>
+                                <li class="nav-item" style="position:relative;margin-right: 20px;">
+                                    <a data-toggle="tab" class="amend-active-tav nav-link" role="tab" aria-controls="home" aria-selected="true"
+                                        href="#tab_5">
+                                        Cash Received
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="cash-incentive-section">
+                            <div class="tabbable">
+                                <div class="tab-content no-border">
+                                    <div id="tab_1" class="tab-pane in active">
+                                        <div class="panel-body pt-0">
+                                            <table class="table table-bordered table-sm custom-table" style="width:100%;margin:0 !important;">
+                                                <thead>
+                                                    <tr>
+                                                        <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>FILE</b></td>
+                                                        <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>BANK</b></td>
+                                                        <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>BUYER</b></td>
+                                                        <td class="bg-primary sticky-head" style="text-align:center;" colspan="2"><b>AVAILABLE INVOICE</b></td>
+                                                        <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>INVOICE AMOUNT</b></td>
+                                                        <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>REALIZE AMOUNT</b></td>
+                                                        <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>INCENTIVE AMOUNT</b></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="bg-primary sticky-head2" style="text-align:center;"><b>4%</b></td>
+                                                        <td class="bg-primary sticky-head2" style="text-align:center;"><b>1%</b></td>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <template v-if="Object.values(resultData.wip_incentives).length > 0">
+                                                        <tr v-for="(file, i) in Object.values(resultData.wip_incentives)" :key="i">
+                                                            <td style="text-align:center;vertical-align:top !important;">{{ file.file_no }}</td>
+                                                            <td style="text-align:center;vertical-align:top !important;">{{ file.bank }}</td>
+                                                            <td style="text-align:center;vertical-align:top !important;">{{ file.buyer }}</td>
+                                                            <td style="text-align:center;vertical-align:top !important;">{{ file.four_percent_remaining_invoices }}</td>
+                                                            <td style="text-align:center;vertical-align:top !important;">{{ file.one_percent_remaining_invoices }}</td>
+                                                            <td style="text-align:right;vertical-align:top !important;">${{ parseFloat(file.total_remaining_invoice_value).toLocaleString('en-US') }}</td>
+                                                            <td style="text-align:right;vertical-align:top !important;">${{ parseFloat(file.total_remaining_rim_value).toLocaleString('en-US') }}</td>
+                                                            <td style="text-align:right;vertical-align:top !important;">${{ parseFloat(file.total_remaining_incentive_value).toLocaleString('en-US') }}</td>
+                                                        </tr>
+
+                                                        <tr class="sticky-footer">
+                                                            <td class="bg-primary" style="text-align:left;" colspan="3"><b>Total</b></td>
+                                                            <td class="bg-primary" style="text-align:center;"><b>{{ resultData.four_percent_remaining_invoices }}</b></td>
+                                                            <td class="bg-primary" style="text-align:center;"><b>{{ resultData.one_percent_remaining_invoices }}</b></td>
+                                                            <td class="bg-primary" style="text-align:right;"><b>${{ resultData.total_remaining_invoice_value }}</b></td>
+                                                            <td class="bg-primary" style="text-align:right;"><b>${{ resultData.total_remaining_rim_value }}</b></td>
+                                                            <td class="bg-primary" style="text-align:right;"><b>${{ resultData.total_remaining_incentive_value }}</b></td>
+                                                        </tr>
+                                                    </template>
+                                                    <template v-else>
+                                                        <tr><td colspan="8" class="text-center text-danger">No Data Found</td></tr>
+                                                    </template>
+
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    <div id="tab_2" class="tab-pane">
+                                        <div class="panel-body pt-0">
+                                            <table class="table table-bordered table-sm custom-table" style="width:100%;margin:0 !important;">
+                                                <thead>
+                                                    <tr>
+                                                        <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>FILE</b></td>
+                                                        <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>BANK</b></td>
+                                                        <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>BUYER</b></td>
+                                                        <td class="bg-primary sticky-head" style="text-align:center;" colspan="2"><b>INVOICE</b></td>
+                                                        <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>INVOICE AMOUNT</b></td>
+                                                        <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>REALIZE AMOUNT</b></td>
+                                                        <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>INCENTIVE AMOUNT</b></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="bg-primary sticky-head2" style="text-align:center;"><b>4%</b></td>
+                                                        <td class="bg-primary sticky-head2" style="text-align:center;"><b>1%</b></td>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <template v-if="Object.values(resultData.bs_incentives).length > 0">
+                                                        <tr v-for="(file, i) in Object.values(resultData.bs_incentives)" :key="i">
+                                                            <td style="text-align:center;vertical-align:top !important;">{{ file.file_no }}</td>
+                                                            <td style="text-align:center;vertical-align:top !important;">{{ file.bank }}</td>
+                                                            <td style="text-align:center;vertical-align:top !important;">{{ file.buyer }}</td>
+                                                            <td style="text-align:center;vertical-align:top !important;">{{ file.bs_four_percent_applied_invoices }}</td>
+                                                            <td style="text-align:center;vertical-align:top !important;">{{ file.bs_one_percent_applied_invoices }}</td>
+                                                            <td style="text-align:right;vertical-align:top !important;">${{ parseFloat(file.bs_total_invoice_value).toLocaleString('en-US') }}</td>
+                                                            <td style="text-align:right;vertical-align:top !important;">${{ parseFloat(file.bs_total_rim_value).toLocaleString('en-US') }}</td>
+                                                            <td style="text-align:right;vertical-align:top !important;">${{ parseFloat(file.bs_total_incentive_value).toLocaleString('en-US') }}</td>
+                                                        </tr>
+
+                                                        <tr class="sticky-footer">
+                                                            <td class="bg-primary" style="text-align:left;" colspan="3"><b>Total</b></td>
+                                                            <td class="bg-primary" style="text-align:center;"><b>{{ resultData.bs_four_percent_applied_invoices }}</b></td>
+                                                            <td class="bg-primary" style="text-align:center;"><b>{{ resultData.bs_one_percent_applied_invoices }}</b></td>
+                                                            <td class="bg-primary" style="text-align:right;"><b>${{ resultData.bs_total_invoice_value }}</b></td>
+                                                            <td class="bg-primary" style="text-align:right;"><b>${{ resultData.bs_total_rim_value }}</b></td>
+                                                            <td class="bg-primary" style="text-align:right;"><b>${{ resultData.bs_total_incentive_value }}</b></td>
+                                                        </tr>
+                                                    </template>
+                                                    <template v-else>
+                                                        <tr><td colspan="8" class="text-center text-danger">No Data Found</td></tr>
+                                                    </template>
+
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    <div id="tab_3" class="tab-pane">
+                                        <div class="panel-body pt-0">
+                                            <table class="table table-bordered table-sm custom-table" style="width:100%;margin:0 !important;">
+                                                <thead>
+                                                    <tr>
+                                                        <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>FILE</b></td>
+                                                        <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>BANK</b></td>
+                                                        <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>BUYER</b></td>
+                                                        <td class="bg-primary sticky-head" style="text-align:center;" colspan="2"><b>INVOICE</b></td>
+                                                        <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>INVOICE AMOUNT</b></td>
+                                                        <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>REALIZE AMOUNT</b></td>
+                                                        <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>INCENTIVE AMOUNT</b></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="bg-primary sticky-head2" style="text-align:center;"><b>4%</b></td>
+                                                        <td class="bg-primary sticky-head2" style="text-align:center;"><b>1%</b></td>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <template v-if="Object.values(resultData.as_incentives).length > 0">
+                                                        <tr v-for="(file, i) in Object.values(resultData.as_incentives)" :key="i">
+                                                            <td style="text-align:center;vertical-align:top !important;">{{ file.file_no }}</td>
+                                                            <td style="text-align:center;vertical-align:top !important;">{{ file.bank }}</td>
+                                                            <td style="text-align:center;vertical-align:top !important;">{{ file.buyer }}</td>
+                                                            <td style="text-align:center;vertical-align:top !important;">{{ file.as_four_percent_applied_invoices }}</td>
+                                                            <td style="text-align:center;vertical-align:top !important;">{{ file.as_one_percent_applied_invoices }}</td>
+                                                            <td style="text-align:right;vertical-align:top !important;">${{ parseFloat(file.as_total_invoice_value).toLocaleString('en-US') }}</td>
+                                                            <td style="text-align:right;vertical-align:top !important;">${{ parseFloat(file.as_total_rim_value).toLocaleString('en-US') }}</td>
+                                                            <td style="text-align:right;vertical-align:top !important;">${{ parseFloat(file.as_total_incentive_value).toLocaleString('en-US') }}</td>
+                                                        </tr>
+
+                                                        <tr class="sticky-footer">
+                                                            <td class="bg-primary" style="text-align:left;" colspan="3"><b>Total</b></td>
+                                                            <td class="bg-primary" style="text-align:center;"><b>{{ resultData.as_four_percent_applied_invoices }}</b></td>
+                                                            <td class="bg-primary" style="text-align:center;"><b>{{ resultData.as_one_percent_applied_invoices }}</b></td>
+                                                            <td class="bg-primary" style="text-align:right;"><b>${{ resultData.as_total_invoice_value }}</b></td>
+                                                            <td class="bg-primary" style="text-align:right;"><b>${{ resultData.as_total_rim_value }}</b></td>
+                                                            <td class="bg-primary" style="text-align:right;"><b>${{ resultData.as_total_incentive_value }}</b></td>
+                                                        </tr>
+                                                    </template>
+                                                    <template v-else>
+                                                        <tr><td colspan="8" class="text-center text-danger">No Data Found</td></tr>
+                                                    </template>
+
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    <div id="tab_4" class="tab-pane">
+                                        <div class="panel-body pt-0">
+                                            <table class="table table-bordered table-sm custom-table" style="width:100%;margin:0 !important;">
+                                                <thead>
+                                                    <tr>
+                                                        <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>FILE</b></td>
+                                                        <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>BANK</b></td>
+                                                        <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>BUYER</b></td>
+                                                        <td class="bg-primary sticky-head" style="text-align:center;" colspan="2"><b>INVOICE</b></td>
+                                                        <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>INVOICE AMOUNT</b></td>
+                                                        <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>REALIZE AMOUNT</b></td>
+                                                        <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>INCENTIVE AMOUNT</b></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="bg-primary sticky-head2" style="text-align:center;"><b>4%</b></td>
+                                                        <td class="bg-primary sticky-head2" style="text-align:center;"><b>1%</b></td>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <template v-if="Object.values(resultData.bbs_incentives).length > 0">
+                                                        <tr v-for="(file, i) in Object.values(resultData.bbs_incentives)" :key="i">
+                                                            <td style="text-align:center;vertical-align:top !important;">{{ file.file_no }}</td>
+                                                            <td style="text-align:center;vertical-align:top !important;">{{ file.bank }}</td>
+                                                            <td style="text-align:center;vertical-align:top !important;">{{ file.buyer }}</td>
+                                                            <td style="text-align:center;vertical-align:top !important;">{{ file.bbs_four_percent_applied_invoices }}</td>
+                                                            <td style="text-align:center;vertical-align:top !important;">{{ file.bbs_one_percent_applied_invoices }}</td>
+                                                            <td style="text-align:right;vertical-align:top !important;">${{ parseFloat(file.bbs_total_invoice_value).toLocaleString('en-US') }}</td>
+                                                            <td style="text-align:right;vertical-align:top !important;">${{ parseFloat(file.bbs_total_rim_value).toLocaleString('en-US') }}</td>
+                                                            <td style="text-align:right;vertical-align:top !important;">${{ parseFloat(file.bbs_total_incentive_value).toLocaleString('en-US') }}</td>
+                                                        </tr>
+
+                                                        <tr class="sticky-footer">
+                                                            <td class="bg-primary" style="text-align:left;" colspan="3"><b>Total</b></td>
+                                                            <td class="bg-primary" style="text-align:center;"><b>{{ resultData.bbs_four_percent_applied_invoices }}</b></td>
+                                                            <td class="bg-primary" style="text-align:center;"><b>{{ resultData.bbs_one_percent_applied_invoices }}</b></td>
+                                                            <td class="bg-primary" style="text-align:right;"><b>${{ resultData.bbs_total_invoice_value }}</b></td>
+                                                            <td class="bg-primary" style="text-align:right;"><b>${{ resultData.bbs_total_rim_value }}</b></td>
+                                                            <td class="bg-primary" style="text-align:right;"><b>${{ resultData.bbs_total_incentive_value }}</b></td>
+                                                        </tr>
+                                                    </template>
+                                                    <template v-else>
+                                                        <tr><td colspan="8" class="text-center text-danger">No Data Found</td></tr>
+                                                    </template>
+
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    <div id="tab_5" class="tab-pane">
+                                        <div class="panel-body pt-0">
+                                            <table class="table table-bordered table-sm custom-table" style="width:100%;margin:0 !important;">
+                                                <thead>
+                                                    <tr>
+                                                        <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>FILE</b></td>
+                                                        <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>BANK</b></td>
+                                                        <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>BUYER</b></td>
+                                                        <td class="bg-primary sticky-head" style="text-align:center;" colspan="2"><b>INVOICE</b></td>
+                                                        <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>INVOICE AMOUNT</b></td>
+                                                        <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>REALIZE AMOUNT</b></td>
+                                                        <td rowspan="2" class="bg-primary sticky-head" style="text-align:center;"><b>INCENTIVE AMOUNT</b></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="bg-primary sticky-head2" style="text-align:center;"><b>4%</b></td>
+                                                        <td class="bg-primary sticky-head2" style="text-align:center;"><b>1%</b></td>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <template v-if="Object.values(resultData.crs_incentives).length > 0">
+                                                        <tr v-for="(file, i) in Object.values(resultData.crs_incentives)" :key="i">
+                                                            <td style="text-align:center;vertical-align:top !important;">{{ file.file_no }}</td>
+                                                            <td style="text-align:center;vertical-align:top !important;">{{ file.bank }}</td>
+                                                            <td style="text-align:center;vertical-align:top !important;">{{ file.buyer }}</td>
+                                                            <td style="text-align:center;vertical-align:top !important;">{{ file.crs_four_percent_applied_invoices }}</td>
+                                                            <td style="text-align:center;vertical-align:top !important;">{{ file.crs_one_percent_applied_invoices }}</td>
+                                                            <td style="text-align:right;vertical-align:top !important;">${{ parseFloat(file.crs_total_invoice_value).toLocaleString('en-US') }}</td>
+                                                            <td style="text-align:right;vertical-align:top !important;">${{ parseFloat(file.crs_total_rim_value).toLocaleString('en-US') }}</td>
+                                                            <td style="text-align:right;vertical-align:top !important;">${{ parseFloat(file.crs_total_incentive_value).toLocaleString('en-US') }}</td>
+                                                        </tr>
+
+                                                        <tr class="sticky-footer">
+                                                            <td class="bg-primary" style="text-align:left;" colspan="3"><b>Total</b></td>
+                                                            <td class="bg-primary" style="text-align:center;"><b>{{ resultData.crs_four_percent_applied_invoices }}</b></td>
+                                                            <td class="bg-primary" style="text-align:center;"><b>{{ resultData.crs_one_percent_applied_invoices }}</b></td>
+                                                            <td class="bg-primary" style="text-align:right;"><b>${{ resultData.crs_total_invoice_value }}</b></td>
+                                                            <td class="bg-primary" style="text-align:right;"><b>${{ resultData.crs_total_rim_value }}</b></td>
+                                                            <td class="bg-primary" style="text-align:right;"><b>${{ resultData.crs_total_incentive_value }}</b></td>
+                                                        </tr>
+                                                    </template>
+                                                    <template v-else>
+                                                        <tr><td colspan="8" class="text-center text-danger">No Data Found</td></tr>
+                                                    </template>
+
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -680,8 +948,8 @@
             </div>
             <!-- End :: Cash Incentive Monitoring Report -->
 
-             <!-- Start :: Fund Position Summary Report -->
-             <div v-else-if="fields.report_type === 'fund_position_summary'">
+            <!-- Start :: Fund Position Summary Report -->
+            <div v-else-if="fields.report_type === 'fund_position_summary'">
                 <div class="row" v-if="loader">
                     <div class="col">
                         <div class="panel">
@@ -951,6 +1219,137 @@
                 </div>
             </div>
             <!-- End :: Fund Position Summary Report -->
+
+            <!-- Start :: Monthly Receivable Monitoring Report -->
+            <div v-else-if="fields.report_type === 'overdue_monitoring'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row">
+                    <div class="col-sm-12 pt-0" id="printImportMonitoringArea">
+                        <div class="panel">
+                            <div class="panel-body pt-0" id="report-section">
+                                <div class="col-md-12 pb-0" style="width:100%;">
+                                    <table class="table table-borderless" style="width:100%;margin:0 !important;">
+                                        <tbody>
+                                            <tr>
+                                                <td width="20%">
+                                                    <button
+                                                        type="button"
+                                                        class="btn btn-sm btn-warning hidden-print"
+                                                        @click="printCustomReport()"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Print Report"
+                                                        style="font-size: 14px"
+                                                    >
+                                                        <i class="las la-print"></i>
+                                                    </button>
+                                                    <!-- <a :href="urldata" target="_blank"
+                                                        type="button"
+                                                        class="btn btn-sm btn-success hidden-print"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Excel Download"
+                                                        style="font-size: 14px"
+                                                    >
+                                                        <i class="fa fa-file-excel-o"></i>
+                                                    </a> -->
+                                                </td>
+                                                <td width="60%" colspan="3" style="text-align:center;" class="report-head">
+                                                    <h5 class="report-title"
+                                                    style="
+                                                        margin: 0;
+                                                        font-weight: bold;
+                                                        text-align: center;
+                                                        text-transform: uppercase;
+                                                    "
+                                                >
+                                                    {{ reportName }} Report
+                                                </h5>
+                                                </td>
+                                                <td width="20%"></td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="5"><b>Run Time:</b> {{resultData.run_time}}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="report-section-fixed">
+                                    <table class="table table-bordered table-sm custom-table" style="width:100%;margin:0 !important;">
+                                        <thead>
+                                            <tr>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">SL.</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Buyer</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Bank</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">File No.</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Invoice No.</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Invoice Date</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Order No.</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO No.</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">BL Date</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Expected Receive Date</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Overdue Days</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Value</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(po,i) in Object.values(resultData.master_data)" :key="i">
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ i+1 }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.byr }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.bnk }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.fno }}</td>
+                                                <td style="border: 1px solid #dee2e6;">{{ po.invno }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.invdt }}</td>
+                                                <td style="border: 1px solid #dee2e6;">{{ po.mbm_order }}</td>
+                                                <td style="border: 1px solid #dee2e6;">{{ po.br4 ? po.br4 : po.febric_code }}</td>
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.vsl_sail }}</td>
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.expected_dt }}</td>
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;" :class="countDays(po.expected_dt) > 15 ? 'text-danger' : ''">{{ countDays(po.expected_dt) }}</td>
+                                                <td class="text-right" style="border: 1px solid #dee2e6;text-align: right;">${{ parseFloat(po.po_value).toLocaleString('en-US') }}</td>
+                                            </tr>
+
+                                            <tr class="bg-primary text-white">
+                                                <th colspan="11" class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>Total PO Value</b></th>
+                                                <th class="text-right" style="border: 1px solid #dee2e6;text-align: right;">${{parseFloat(resultData.po_value).toLocaleString('en-US')}}</th>
+                                            </tr>
+                                            <tr class="bg-primary text-white">
+                                                <th colspan="11" class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>Total Invoice Value</b></th>
+                                                <th class="text-right" style="border: 1px solid #dee2e6;text-align: right;">${{parseFloat(resultData.invoice_value).toLocaleString('en-US')}}</th>
+                                            </tr>
+                                            <tr class="bg-primary text-white">
+                                                <th colspan="11" class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>Total Difference</b></th>
+                                                <th class="text-right" style="border: 1px solid #dee2e6;text-align: right;">${{parseFloat(resultData.diff_value).toLocaleString('en-US')}}</th>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End :: Monthly Receivable Monitoring Report -->
 
             <!-- Start :: Dynamic Report Builder (Arman)-->
             <div v-else>
@@ -1494,6 +1893,14 @@ export default {
             });
 
             print.render(document.getElementById("report-section"));
+        },
+        countDays(exp_date)
+        {
+            var now = moment(new Date()); //todays date
+            var end = moment(exp_date); // another date
+            var duration = moment.duration(now.diff(end));
+            var days = duration.asDays();
+            return parseInt(days);
         }
     },
     mounted() {
@@ -1531,6 +1938,12 @@ td {
     top: 0;
 }
 
+.cash-incentive-section{
+    overflow: auto;
+    top: 0;
+    max-height: 500px;
+}
+
 #report-section table thead tr th {
     position: sticky;
     top: 0;
@@ -1546,10 +1959,20 @@ td {
     top: 25px;
     background: white;
 }
+.sticky-head4 {
+    position: sticky;
+    top: 29px;
+    background: white;
+}
 .sticky-head3 {
     position: sticky;
     top: 50px;
     background: white;
+}
+.sticky-footer {
+    position: sticky;
+    bottom: 0px;
+    left:0px;
 }
 
 #printArea table thead tr th {
@@ -1620,5 +2043,16 @@ td {
 .hover-bg:hover{
     background: rgb(255,255,0,0.5);
     cursor: pointer;
+}
+.nav-pills .nav-link {
+    color: #089bab;
+    background: #ceebee;
+    border-radius: 25px;
+}
+.nav-pills .nav-link.active, .nav-pills .show>.nav-link,.nav-pills .nav-link:hover {
+    color: #ffffff;
+    background: #099fb0;
+    border-radius: 25px;
+    box-shadow: 0px 0px 5px rgba(0,0,0,0.5);
 }
 </style>

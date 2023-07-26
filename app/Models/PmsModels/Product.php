@@ -54,7 +54,7 @@ class Product extends Model
         'sales_account_id',
         'depreciation_cost_account_id',
         'depreciation_disposal_account_id',
-
+        'supplier_check',
         'status',
         'created_by',
         'updated_by',

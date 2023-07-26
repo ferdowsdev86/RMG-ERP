@@ -119,7 +119,7 @@ class DirectIssueController extends Controller
             "type" => "required",
             "unit_id" => "required",
             "requisition_no" => "required",
-            "order" => "required",
+            // "order" => "required",
         ]);
 
         if ($validator->fails()) {

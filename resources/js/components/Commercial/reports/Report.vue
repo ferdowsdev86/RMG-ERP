@@ -1707,7 +1707,7 @@
                                                     text-transform: capitalize;
                                                 "
                                             >
-                                                {{ reportName }} Report
+                                            Budgeting And Forecasting Report
                                             </h4>
                                             <p><b>Date:</b> {{resultData.start_month}} To {{resultData.end_month}}</p>
                                         </div>

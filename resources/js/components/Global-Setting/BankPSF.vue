@@ -143,7 +143,7 @@
         <!-- start :: modal -->
         <div id="splTrack-modal" v-if="dialog" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
             class="modal fade show" style="display: block;padding-left: 0px;background: rgba(0, 0, 0, 0.5);overflow: scroll;" aria-modal="true">
-            <div class="modal-dialog modal-lg right-modal-width" role="document" >
+            <div class="modal-dialog modal-md right-modal-width" role="document" >
                 <div class="modal-content">
                     <div class="modal-header bg-primary text-white">
                         <h5 class="modal-title right-modal-title text-center capitalize text-white" id="modal-title-right"> {{ modalTitle }} </h5>
@@ -156,36 +156,36 @@
                             <div class="modal-body" style="padding: 10px 0 0 0;">
                                 <div class="container-fluid pt-3">
                                     <div class="row">
-                                        <div class="col-md-6">
+                                        <div class="col-md-12">
                                             <div class="form-group has-required has-float-label">
-                                                <v-select v-model="fields.bank_id" :options="attributes.banks" @input="setBankFiles" label="bank_name" :reduce="(bank) => bank.id" id="bank_id" placeholder="Select Please">
+                                                <v-select v-model="fields.sales_contract_id" @input="setSCData" :options="attributes.sales_contracts" label="lc_contract_no" :reduce="(sc) => sc.id" id="lc_contract_no" placeholder="Select Please">
                                                 </v-select>
-                                                <label for="bank_id">Bank</label>
+                                                <label for="bank_id">Contracts</label>
                                             </div>
                                         </div>
-                                        <div class="col-md-6">
+
+                                        <div class="col-md-12">
                                             <div class="form-group has-required has-float-label">
-                                                <v-select v-model="fields.file_id" @input="setFileData" :options="files" label="file_no" :reduce="(file) => file.id" id="file_id" placeholder="Select Please">
-                                                </v-select>
-                                                <label for="bank_id">File</label>
+                                                <input type="text" id="file_no" class="form-control" v-model="fields.file_no" readonly/>
+                                                <label for="file_no">File No.</label>
                                             </div>
                                         </div>
-                                        <div class="col-md-4">
+                                        <div class="col-md-12">
                                             <div class="form-group has-required has-float-label">
-                                                <input type="number" min="0" id="total_amount" class="form-control text-right" @input="calculateValue" v-model="fields.total_amount"/>
+                                                <input type="text" id="bank" class="form-control" v-model="fields.bank" readonly/>
+                                                <label for="bank">Bank</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12">
+                                            <div class="form-group has-required has-float-label">
+                                                <input type="number" min="0" id="total_amount" class="form-control text-right" v-model="fields.total_amount" disabled/>
                                                 <label for="total_amount">Total Amount</label>
                                             </div>
                                         </div>
-                                        <div class="col-md-4">
+                                        <div class="col-md-12">
                                             <div class="form-group has-required has-float-label">
-                                                <input type="number" min="0" id="withdrawal_amount" class="form-control text-right" @input="calculateValue" v-model="fields.withdrawal_amount"  />
+                                                <input type="number" min="0" id="withdrawal_amount" class="form-control text-right" v-model="fields.withdrawal_amount"  />
                                                 <label for="withdrawal_amount">Withdrawal Amount</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-4">
-                                            <div class="form-group has-required has-float-label">
-                                                <input type="number" min="0" id="remaining_amount" class="form-control text-right" v-model="fields.remaining_amount" readonly />
-                                                <label for="remaining_amount">Remaining Amount</label>
                                             </div>
                                         </div>
                                     </div>
@@ -221,7 +221,6 @@ export default {
             viewModal: false,
             modalType:'Add',
             modalTitle:'',
-            files:[],
             fields:{},
             editIndex:'',
 
@@ -278,6 +277,14 @@ export default {
                         textAlign:'right'
                     },
                     {
+                        title: "Sales Contract NO.",
+                        type: "text",
+                        key: "lc_contract_no",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'left'
+                    },
+                    {
                         title: "Total Amount",
                         type: "text",
                         key: "total_amount",
@@ -293,16 +300,6 @@ export default {
                         orderable: true,
                         textAlign:'right'
                     },
-                    {
-                        title: "Remaining Amount",
-                        type: "text",
-                        key: "remaining_amount",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign:'right'
-                    },
-
-
                     {
                         title: "Action",
                         type: "action",
@@ -447,12 +444,14 @@ export default {
             this.fields = {
                 id:"",
                 bank_id:"",
+                bank:"",
+                file_id:"",
+                file_no:"",
+                sales_contract_id:"",
                 unit_id:"",
                 buyer_id:"",
-                file_id:"",
                 total_amount:"",
                 withdrawal_amount:"",
-                remaining_amount:""
             };
             this.dialog = true;
             this.modalType = 'Add';
@@ -462,23 +461,29 @@ export default {
 
 
         save(){
-            if(this.fields.bank_id)
-            {
-                this.btnLoader = true;
-                axios.post('psf',this.fields)
-                .then(res => {
-                    this.btnLoader = false;
-                    $.notify(res.data.message,res.data.status);
-                    this.dialog=false;
-                    this.getListData();
-                })
-                .catch(err=>{
-                    console.log(err);
-                });
 
+            if(this.fields.sales_contract_id)
+            {
+                if(this.fields.withdrawal_amount)
+                {
+                    this.btnLoader = true;
+                    axios.post('psf',this.fields)
+                    .then(res => {
+                        this.btnLoader = false;
+                        $.notify(res.data.message,res.data.status);
+                        this.dialog=false;
+                        this.getListData();
+                    })
+                    .catch(err=>{
+                        console.log(err);
+                    });
+                }else{
+                    $.notify('Withdrawal amount is required','error');
+                }
             }else{
-                $.notify('Please select bank','error');
+                $.notify('Please select contract','error');
             }
+
         },
         editItem(data)
         {
@@ -489,36 +494,34 @@ export default {
                 unit_id:parseInt(data.unit_id),
                 buyer_id:parseInt(data.buyer_id),
                 file_id:data.file_id,
+                file_no:data.file_no,
+                bank:data.bank_name,
+                sales_contract_id:data.sales_contract_id,
                 total_amount:data.total_amount,
-                withdrawal_amount:data.withdrawal_amount,
-                remaining_amount:data.remaining_amount
+                withdrawal_amount:data.withdrawal_amount
             };
-            this.setBankFiles();
             this.dialog = true;
             this.modalType = 'Edit';
             this.modalTitle = `PSF`;
         },
 
-        setBankFiles()
+
+        setSCData()
         {
-            this.files = [];
-            if (this.attributes.banks.filter((bank) => parseInt(bank.id) == parseInt(this.fields.bank_id) )[0].files.length > 0) {
-                this.files = this.attributes.banks.filter((bank) =>parseInt(bank.id) == parseInt(this.fields.bank_id))[0].files;
-            }
-        },
-        setFileData()
-        {
-            if(this.fields.file_id)
+            this.fields.total_amount = '';
+            if(this.fields.sales_contract_id)
             {
-                let data = this.files.filter((file) =>parseInt(file.id) == parseInt(this.fields.file_id))[0];
+                let data   = this.attributes.sales_contracts.filter((sc) => parseInt(sc.id) == parseInt(this.fields.sales_contract_id))[0];
+                console.log(data);
+                this.fields.file_no = data.file_no;
+                this.fields.file_id = data.file_id;
+                this.fields.bank = data.bank_name;
+                this.fields.bank_id = data.bank_id;
                 this.fields.buyer_id = data.buyer_id;
-                this.fields.unit_id = data.unit_id;
+                this.fields.unit_id  = data.unit_id;
+                this.fields.total_amount = parseFloat(data.sc_value).toFixed(2);
             }
         },
-        calculateValue()
-        {
-            this.fields.remaining_amount = (this.fields.total_amount ? parseFloat(this.fields.total_amount) : 0) - (this.fields.withdrawal_amount ? parseFloat(this.fields.withdrawal_amount) : 0);
-        }
 
     }
 };

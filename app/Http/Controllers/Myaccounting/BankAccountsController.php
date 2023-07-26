@@ -124,14 +124,15 @@ class BankAccountsController extends Controller
 
     public function create()
     {
+        $groups = AccountGroup::get();
         $data = [
             'title' => 'New Bank Account',
             'code' => uniqueCodeWithoutPrefix(2,'pms.bank_accounts','code'),
             'banks' => BankAccount::groupBy('bank_name')->pluck('bank_name')->toArray(),
             'currencyTypes' => CurrencyType::with(['currencies'])->get(),
             'accountDefaultSettings' => accountDefaultSettings(),
+            'accountGroupOptions' => chartOfAccountsOptions(!$groups->isEmpty() ? $groups : [], 0, 2, getAllGroupAndLedgers()),
         ];
-
         return view('accounting.backend.pages.bankAccounts.create', $data);
     }
 
@@ -144,11 +145,10 @@ class BankAccountsController extends Controller
             'number' => 'required',
             'bank_name' => 'required',
             'bank_address' => 'required',
-
-            'ledger_name' => ['required'],
+            //'ledger_name' => ['required'],
             'ledger_type' => ['required'],
+            'chart_of_account_id' => ['required'],
             'opening_balance' => ['required'],
-
             'currency_id' => ['required'],
         ]);
 
@@ -156,9 +156,14 @@ class BankAccountsController extends Controller
         try{
             $bank_account = BankAccount::create($request->all());
             reviewStatus($bank_account);
-
-            $ledgerGroup = $this->getLedgerGroup($bank_account);
-            saveGLForObjects($bank_account, $bank_account->chartOfAccount, $request, 'chart_of_account_id', $ledgerGroup);
+            // update chart of account
+            $chart = ChartOfAccount::findOrFail($request->chart_of_account_id);
+            $chart->update([
+                'opening_balance'=>$request->opening_balance['chart_of_account_id']??0,
+                'type'=>$request->ledger_type['chart_of_account_id']??'D',
+            ]);
+            // $ledgerGroup = $this->getLedgerGroup($bank_account);
+            // saveGLForObjects($bank_account, $bank_account->chartOfAccount, $request, 'chart_of_account_id', $ledgerGroup);
 
             // saveGLForObjects($bank_account, $bank_account->bankChargesAccount, $request, 'bank_charges_account', $ledgerGroup);
 
@@ -213,6 +218,7 @@ class BankAccountsController extends Controller
 
     public function edit($id)
     {
+        $groups = AccountGroup::get();
         $bankAccount = BankAccount::with([
             'chartOfAccount', 'bankChargesAccount'
         ])->findOrFail($id);
@@ -221,6 +227,7 @@ class BankAccountsController extends Controller
             'bankAccount' => $bankAccount,
             'banks' => BankAccount::groupBy('bank_name')->pluck('bank_name')->toArray(),
             'currencyTypes' => CurrencyType::with(['currencies'])->get(),
+            'accountGroupOptions' => chartOfAccountsOptions(!$groups->isEmpty() ? $groups : [], 0, 2, getAllGroupAndLedgers()),
         ];
 
         return view('accounting.backend.pages.bankAccounts.edit', $data);
@@ -236,7 +243,8 @@ class BankAccountsController extends Controller
             'bank_name' => 'required',
             'bank_address' => 'required',
 
-            'ledger_name' => ['required'],
+            // 'ledger_name' => ['required'],
+            'chart_of_account_id' => ['required'],
             'ledger_type' => ['required'],
             'opening_balance' => ['required'],
 
@@ -250,8 +258,13 @@ class BankAccountsController extends Controller
             $bank_account->save();
             reviewStatus($bank_account);
 
-            $ledgerGroup = $this->getLedgerGroup($bank_account);
-            saveGLForObjects($bank_account, $bank_account->chartOfAccount, $request, 'chart_of_account_id', $ledgerGroup);
+            $chart = ChartOfAccount::findOrFail($request->chart_of_account_id);
+            $chart->update([
+                'opening_balance'=>$request->opening_balance['chart_of_account_id']??0,
+                'type'=>$request->ledger_type['chart_of_account_id']??'D',
+            ]);
+            // $ledgerGroup = $this->getLedgerGroup($bank_account);
+            // saveGLForObjects($bank_account, $bank_account->chartOfAccount, $request, 'chart_of_account_id', $ledgerGroup);
             // saveGLForObjects($bank_account, $bank_account->bankChargesAccount, $request, 'bank_charges_account', $ledgerGroup);
 
             \DB::commit();

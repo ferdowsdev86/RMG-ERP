@@ -38,6 +38,7 @@ class ProductController extends Controller
             // ['sub_asset', 'sub_asset', 'text-center'],
             ['final_asset', 'final_asset', 'text-center'],
             ['service', 'service', 'text-center'],
+            ['supplier_check', 'supplier_check', 'text-center'],
             ['status', 'status', 'text-center'],
             ['actions', 'actions', 'text-center']
         );
@@ -63,6 +64,7 @@ class ProductController extends Controller
                 return $query->orderby('sku', 'desc');
             });
 
+            //dd($products->get()[0]);
             $options = [
                 'Purchase-Department' => auth()->user()->hasRole('Purchase-Department'),
                 'product-edit' => auth()->user()->hasPermissionTo('product-edit'),
@@ -188,6 +190,9 @@ class ProductController extends Controller
                     ->addColumn('service', function ($product){
                         return $product->is_service == 1 ? '<a class="btn btn-success btn-xs">Yes</a>' : '<a class="btn btn-dark btn-xs">No</a>';
                     })
+                    ->addColumn('supplier_check', function($product){
+                        return $product->supplier_check == 1 ?  '<a class="btn btn-xs btn-success">Yes</a>' : '<a class="btn btn-xs btn-dark">No</a>';
+                    })
                     ->editColumn('status', function($product) use($options){
                         $status = '';
                         if($product->status == 'pending'){
@@ -227,7 +232,7 @@ class ProductController extends Controller
 
                         return $actions;
                     })
-                    ->rawColumns(['status', 'actions', 'final_asset', 'service'])
+                    ->rawColumns(['status', 'actions', 'final_asset', 'service','supplier_check'])
                     ->make(true);
             }
 

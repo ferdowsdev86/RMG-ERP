@@ -1221,7 +1221,7 @@
             <!-- End :: Fund Position Summary Report -->
 
             <!-- Start :: Monthly Receivable Monitoring Report -->
-            <div v-else-if="fields.report_type === 'overdue'">
+            <div v-else-if="fields.report_type === 'overdue_monitoring'">
                 <div class="row" v-if="loader">
                     <div class="col">
                         <div class="panel">

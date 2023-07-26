@@ -16,7 +16,7 @@
 
         <div class="report-section bg-white" id="report-section-container" style="min-height: 500px;">
             <div class="row px-3">
-                <div class="col-md-2 pb-0" v-if="!(['cash_incentive_monitoring','fund_position_summary']).includes(fields.report_type)">
+                <div class="col-md-2 pb-0" v-if="!(['cash_incentive_monitoring','fund_position_summary','overdue_monitoring']).includes(fields.report_type)">
                     <div class="form-group has-float-label select-search-group">
                         <v-select
                             v-model="fields.unit_id"
@@ -40,7 +40,7 @@
                         <label for="unit"> Unit </label>
                     </div>
                 </div>
-                <div class="col-md-2 pb-0" v-if="fields.report_type === 'fund_position_summary'">
+                <div class="col-md-2 pb-0" v-if="(['fund_position_summary','overdue_monitoring']).includes(fields.report_type)">
                     <div class="form-group has-float-label select-search-group">
                         <v-select
                             v-model="fields.files"
@@ -220,9 +220,9 @@ export default {
                 { key: "Monthly Receivable Monitoring", value: "monthly_receivable_monitoring"},
                 { key: "Cash Incentive Monitoring", value: "cash_incentive_monitoring"},
                 { key: "Fund Position Summary", value: "fund_position_summary" },
-                { key: "Overdue", value: "overdue" },
+                { key: "Overdue Monitoring", value: "overdue_monitoring" },
             ],
-            static_layout_reports:['sales_contract_monitoring','monthly_payable_monitoring','monthly_receivable_monitoring','cash_incentive_monitoring','fund_position_summary','overdue'],
+            static_layout_reports:['sales_contract_monitoring','monthly_payable_monitoring','monthly_receivable_monitoring','cash_incentive_monitoring','fund_position_summary','overdue_monitoring'],
             dynamic_layout_reports:[]
         };
     },

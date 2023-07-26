@@ -2101,13 +2101,14 @@ class ManagementReportBuilderController extends Controller
         ->join('mbmcomm.export_master as em','bac.export_master_id','em.id')
         ->join('cm_file as f', 'em.file_id', 'f.id')
         ->join('mr_country as des', 'em.country_id', 'des.cnt_id')
-        ->select('em.total_invoice_value','des.incentive_type','f.file_no','bac.rim_value',
+        ->select('em.total_invoice_value','des.incentive_type','f.file_no','bac.rim_value',DB::raw("DATE_ADD(bac.rdt, INTERVAL 180 DAY) as rdt"),
         'em.feeder_dollar_amount as fread_amount','em.insurance_dollar_amount as insurance_amount',
         DB::raw("REPLACE(FORMAT(bac.rim_value - (IFNULL(em.feeder_dollar_amount,0) + IFNULL(em.insurance_dollar_amount,0)),2),',','') as net_fob_value"),
         DB::raw("REPLACE(FORMAT(bac.rim_value - (IFNULL(em.feeder_dollar_amount,0) + IFNULL(em.insurance_dollar_amount,0)) * 0.01,2),',','') as incentive_value")
         )
         ->where('em.incentive_1','0')
         ->whereNotNull('bac.rim_value')
+        // ->whereRaw("DATE_ADD(bac.rdt, INTERVAL 180 DAY) >= ?",[date('Y-m-d')])
         ->when(count($file_id) > 0,function($q) use ($file_id){
             $q->whereIn('em.file_id',$file_id);
         })
@@ -2119,11 +2120,19 @@ class ManagementReportBuilderController extends Controller
         {
             $incentive_one_not_submitted_invoices = collect($incentive_one_not_submitted_invoices)->groupBy('file_no')->map(function($q){
                 $inv = (object)[];
-                $inv->total_invoice = collect($q)->count();
-                $inv->total_invoice_value = number_format(collect($q)->sum('total_invoice_value'),2,'.','');
-                $inv->total_rim_value = number_format(collect($q)->sum('rim_value'),2,'.','');
-                $inv->net_fob_value = number_format(collect($q)->sum('net_fob_value'),2,'.','');
-                $inv->incentive_value = number_format(collect($q)->sum('incentive_value'),2,'.','');
+                $inv->total_missed_invoice = collect($q)->where('rdt','<',date('Y-m-d'))->count();
+                $inv->total_missed_rim_value = number_format(collect($q)->where('rdt','<',date('Y-m-d'))->sum('rim_value'),2,'.','');
+                $inv->total_missed_freight_value = number_format(collect($q)->where('rdt','<',date('Y-m-d'))->sum('fread_amount'),2,'.','');
+                $inv->total_missed_insurance_value = number_format(collect($q)->where('rdt','<',date('Y-m-d'))->sum('insurance_amount'),2,'.','');
+                $inv->missed_incentive_value = number_format(collect($q)->where('rdt','<',date('Y-m-d'))->sum('incentive_value'),2,'.','');
+
+                $inv->total_available_invoice = collect($q)->where('rdt','>=',date('Y-m-d'))->count();
+                $inv->total_invoice_value = number_format(collect($q)->where('rdt','>=',date('Y-m-d'))->sum('total_invoice_value'),2,'.','');
+                $inv->total_rim_value = number_format(collect($q)->where('rdt','>=',date('Y-m-d'))->sum('rim_value'),2,'.','');
+                $inv->total_freight_value = number_format(collect($q)->where('rdt','>=',date('Y-m-d'))->sum('fread_amount'),2,'.','');
+                $inv->total_insurance_value = number_format(collect($q)->where('rdt','>=',date('Y-m-d'))->sum('insurance_amount'),2,'.','');
+                $inv->net_fob_value = number_format(collect($q)->where('rdt','>=',date('Y-m-d'))->sum('net_fob_value'),2,'.','');
+                $inv->incentive_value = number_format(collect($q)->where('rdt','>=',date('Y-m-d'))->sum('incentive_value'),2,'.','');
                 return $inv;
             });
         }else{
@@ -2135,13 +2144,14 @@ class ManagementReportBuilderController extends Controller
         ->join('cm_file as f', 'em.file_id', 'f.id')
         ->join('mr_country as des', 'em.country_id', 'des.cnt_id')
         ->select('em.total_invoice_value','des.incentive_type','f.file_no','bac.rim_value',
-        'em.feeder_dollar_amount as fread_amount','em.insurance_dollar_amount as insurance_amount',
+        'em.feeder_dollar_amount as fread_amount','em.insurance_dollar_amount as insurance_amount',DB::raw("DATE_ADD(bac.rdt, INTERVAL 180 DAY) as rdt"),
         DB::raw("REPLACE(FORMAT(bac.rim_value - (IFNULL(em.feeder_dollar_amount,0) + IFNULL(em.insurance_dollar_amount,0)),2),',','') as net_fob_value"),
         DB::raw("REPLACE(FORMAT(bac.rim_value - (IFNULL(em.feeder_dollar_amount,0) + IFNULL(em.insurance_dollar_amount,0)) * 0.01,2),',','') as incentive_value")
         )
         ->where('des.incentive_type',4)
         ->where('em.incentive_4','0')
         ->whereNotNull('bac.rim_value')
+        // ->whereRaw("DATE_ADD(bac.rdt, INTERVAL 180 DAY) >= ?",[date('Y-m-d')])
         ->when(count($file_id) > 0,function($q) use ($file_id){
             $q->whereIn('em.file_id',$file_id);
         })
@@ -2154,11 +2164,19 @@ class ManagementReportBuilderController extends Controller
         {
             $incentive_four_not_submitted_invoices = collect($incentive_four_not_submitted_invoices)->groupBy('file_no')->map(function($q){
                 $inv = (object)[];
-                $inv->total_invoice = collect($q)->count();
-                $inv->total_invoice_value = number_format(collect($q)->sum('total_invoice_value'),2,'.','');
-                $inv->total_rim_value = number_format(collect($q)->sum('rim_value'),2,'.','');
-                $inv->net_fob_value = number_format(collect($q)->sum('net_fob_value'),2,'.','');
-                $inv->incentive_value = number_format(collect($q)->sum('incentive_value'),2,'.','');
+                $inv->total_missed_invoice = collect($q)->where('rdt','<',date('Y-m-d'))->count();
+                $inv->total_missed_rim_value = number_format(collect($q)->where('rdt','<',date('Y-m-d'))->sum('rim_value'),2,'.','');
+                $inv->total_missed_freight_value = number_format(collect($q)->where('rdt','<',date('Y-m-d'))->sum('fread_amount'),2,'.','');
+                $inv->total_missed_insurance_value = number_format(collect($q)->where('rdt','<',date('Y-m-d'))->sum('insurance_amount'),2,'.','');
+                $inv->missed_incentive_value = number_format(collect($q)->where('rdt','<',date('Y-m-d'))->sum('incentive_value'),2,'.','');
+
+                $inv->total_available_invoice = collect($q)->where('rdt','>=',date('Y-m-d'))->count();
+                $inv->total_invoice_value = number_format(collect($q)->where('rdt','>=',date('Y-m-d'))->sum('total_invoice_value'),2,'.','');
+                $inv->total_rim_value = number_format(collect($q)->where('rdt','>=',date('Y-m-d'))->sum('rim_value'),2,'.','');
+                $inv->total_freight_value = number_format(collect($q)->where('rdt','>=',date('Y-m-d'))->sum('fread_amount'),2,'.','');
+                $inv->total_insurance_value = number_format(collect($q)->where('rdt','>=',date('Y-m-d'))->sum('insurance_amount'),2,'.','');
+                $inv->net_fob_value = number_format(collect($q)->where('rdt','>=',date('Y-m-d'))->sum('net_fob_value'),2,'.','');
+                $inv->incentive_value = number_format(collect($q)->where('rdt','>=',date('Y-m-d'))->sum('incentive_value'),2,'.','');
                 return $inv;
             });
         }else{
@@ -2173,7 +2191,9 @@ class ManagementReportBuilderController extends Controller
         ->select('f.file_no','cim.incentive_type',
          DB::raw("(SELECT REPLACE(FORMAT(SUM(cc.invoice_value),2),',','') FROM mbmcomm.cm_cash_incentive_child as cc WHERE
           cc.cash_incentive_master_id = cim.id) as total_invoice_value"),'cim.total_rim_value','cim.total_net_fob_value',
-          'cim.total_incentive_value',DB::raw("CONCAT(f.file_no,'_',cim.incentive_type) as file_incentive"))
+          'cim.total_fread_value','cim.total_insurance_value','cim.status','cim.fc_dt',
+          'cim.total_incentive_value',DB::raw("CONCAT(f.file_no,'_',cim.incentive_type) as file_incentive"),
+          DB::raw("(SELECT COUNT(cic.id) FROM mbmcomm.cm_cash_incentive_child as cic WHERE cic.cash_incentive_master_id = cim.id) as total_invoice"))
         ->when(count($file_id) > 0,function($q) use ($file_id){
             $q->whereIn('cim.file_id',$file_id);
         })
@@ -2185,61 +2205,215 @@ class ManagementReportBuilderController extends Controller
             return collect($q)->groupBy('file_incentive');
         });
 
-        // dd($incentives);
+
 
         foreach ($files as $key => $file) {
-            $file->one_percent_applied_invoices = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  collect($incentives[$file->file_no][$file->file_no.'_1'])->count() : 0) : 0;
-            $file->four_percent_applied_invoices = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_4']) ?  collect($incentives[$file->file_no][$file->file_no.'_4'])->count() : 0) : 0;
-            $file->one_percent_remaining_invoices = isset($incentive_one_not_submitted_invoices[$file->file_no]) ? $incentive_one_not_submitted_invoices[$file->file_no]->total_invoice : 0;
-            $file->four_percent_remaining_invoices = isset($incentive_four_not_submitted_invoices[$file->file_no]) ? $incentive_four_not_submitted_invoices[$file->file_no]->total_invoice : 0;
-            $file->total_one_percent_invoices = $file->one_percent_applied_invoices + $file->one_percent_remaining_invoices;
-            $file->total_four_percent_invoices = $file->four_percent_applied_invoices + $file->four_percent_remaining_invoices;
+
+
+            $file->one_percent_applied_invoices = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  collect($incentives[$file->file_no][$file->file_no.'_1'])->sum('total_invoice') : 0) : 0;
+            $file->four_percent_applied_invoices = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_4']) ?  collect($incentives[$file->file_no][$file->file_no.'_4'])->sum('total_invoice') : 0) : 0;
+
+            $file->one_percent_missed_invoices = isset($incentive_one_not_submitted_invoices[$file->file_no]) ? $incentive_one_not_submitted_invoices[$file->file_no]->total_missed_invoice : 0;
+            $file->four_percent_missed_invoices = isset($incentive_four_not_submitted_invoices[$file->file_no]) ? $incentive_four_not_submitted_invoices[$file->file_no]->total_missed_invoice : 0;
+
+            $file->one_percent_remaining_invoices = isset($incentive_one_not_submitted_invoices[$file->file_no]) ? $incentive_one_not_submitted_invoices[$file->file_no]->total_available_invoice : 0;
+            $file->four_percent_remaining_invoices = isset($incentive_four_not_submitted_invoices[$file->file_no]) ? $incentive_four_not_submitted_invoices[$file->file_no]->total_available_invoice : 0;
+
+            $file->total_one_percent_invoices = $file->one_percent_applied_invoices + $file->one_percent_remaining_invoices + $file->one_percent_missed_invoices;
+            $file->total_four_percent_invoices = $file->four_percent_applied_invoices + $file->four_percent_remaining_invoices + $file->four_percent_missed_invoices;
 
             $file->one_percent_total_invoice_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_1'])->sum('total_invoice_value'),2,'.','') : 0) : 0;
             $file->one_percent_total_rim_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_1'])->sum('total_rim_value'),2,'.','') : 0) : 0;
+            $file->one_percent_total_freight_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_1'])->sum('total_fread_value'),2,'.','') : 0) : 0;
+            $file->one_percent_total_insurance_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_1'])->sum('total_insurance_value'),2,'.','') : 0) : 0;
             $file->one_percent_total_net_fob_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_1'])->sum('total_net_fob_value'),2,'.','') : 0) : 0;
             $file->one_percent_total_incentive_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_1'])->sum('total_incentive_value'),2,'.','') : 0) : 0;
 
             $file->one_percent_remaining_invoice_value = isset($incentive_one_not_submitted_invoices[$file->file_no]) ? $incentive_one_not_submitted_invoices[$file->file_no]->total_invoice_value : 0;
             $file->one_percent_remaining_rim_value = isset($incentive_one_not_submitted_invoices[$file->file_no]) ? $incentive_one_not_submitted_invoices[$file->file_no]->total_rim_value : 0;
+            $file->one_percent_remaining_freight_value = isset($incentive_one_not_submitted_invoices[$file->file_no]) ? $incentive_one_not_submitted_invoices[$file->file_no]->total_freight_value : 0;
+            $file->one_percent_remaining_insurance_value = isset($incentive_one_not_submitted_invoices[$file->file_no]) ? $incentive_one_not_submitted_invoices[$file->file_no]->total_insurance_value : 0;
             $file->one_percent_remaining_net_fob_value = isset($incentive_one_not_submitted_invoices[$file->file_no]) ? $incentive_one_not_submitted_invoices[$file->file_no]->net_fob_value : 0;
             $file->one_percent_remaining_incentive_value = isset($incentive_one_not_submitted_invoices[$file->file_no]) ? $incentive_one_not_submitted_invoices[$file->file_no]->incentive_value : 0;
 
-
+            $file->one_percent_missed_rim_value = isset($incentive_one_not_submitted_invoices[$file->file_no]) ? $incentive_one_not_submitted_invoices[$file->file_no]->total_missed_rim_value : 0;
+            $file->one_percent_missed_freight_value = isset($incentive_one_not_submitted_invoices[$file->file_no]) ? $incentive_one_not_submitted_invoices[$file->file_no]->total_missed_freight_value : 0;
+            $file->one_percent_missed_insurance_value = isset($incentive_one_not_submitted_invoices[$file->file_no]) ? $incentive_one_not_submitted_invoices[$file->file_no]->total_missed_insurance_value : 0;
+            $file->one_percent_missed_incentive_value = isset($incentive_one_not_submitted_invoices[$file->file_no]) ? $incentive_one_not_submitted_invoices[$file->file_no]->missed_incentive_value : 0;
 
             $file->four_percent_total_invoice_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_4']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_4'])->sum('total_invoice_value'),2,'.','') : 0) : 0;
             $file->four_percent_total_rim_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_4']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_4'])->sum('total_rim_value'),2,'.','') : 0) : 0;
+            $file->four_percent_total_freight_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_4']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_4'])->sum('total_fread_value'),2,'.','') : 0) : 0;
+            $file->four_percent_total_insurance_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_4']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_4'])->sum('total_insurance_value'),2,'.','') : 0) : 0;
             $file->four_percent_total_net_fob_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_4']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_4'])->sum('total_net_fob_value'),2,'.','') : 0) : 0;
             $file->four_percent_total_incentive_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_4']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_4'])->sum('total_incentive_value'),2,'.','') : 0) : 0;
 
             $file->four_percent_remaining_invoice_value = isset($incentive_four_not_submitted_invoices[$file->file_no]) ? $incentive_four_not_submitted_invoices[$file->file_no]->total_invoice_value : 0;
             $file->four_percent_remaining_rim_value = isset($incentive_four_not_submitted_invoices[$file->file_no]) ? $incentive_four_not_submitted_invoices[$file->file_no]->total_rim_value : 0;
+            $file->four_percent_remaining_freight_value = isset($incentive_four_not_submitted_invoices[$file->file_no]) ? $incentive_four_not_submitted_invoices[$file->file_no]->total_freight_value : 0;
+            $file->four_percent_remaining_insurance_value = isset($incentive_four_not_submitted_invoices[$file->file_no]) ? $incentive_four_not_submitted_invoices[$file->file_no]->total_insurance_value : 0;
             $file->four_percent_remaining_net_fob_value = isset($incentive_four_not_submitted_invoices[$file->file_no]) ? $incentive_four_not_submitted_invoices[$file->file_no]->net_fob_value : 0;
             $file->four_percent_remaining_incentive_value = isset($incentive_four_not_submitted_invoices[$file->file_no]) ? $incentive_four_not_submitted_invoices[$file->file_no]->incentive_value : 0;
 
-            $file->total_invoice_value = number_format((float)$file->one_percent_total_invoice_value + (float)$file->four_percent_total_invoice_value,2,'.','');
-            $file->total_rim_value = number_format((float)$file->one_percent_total_rim_value + (float)$file->four_percent_total_rim_value,2,'.','');
-            $file->total_net_fob_value = number_format((float)$file->one_percent_total_net_fob_value + (float)$file->four_percent_total_net_fob_value,2,'.','');
-            $file->total_incentive_value = number_format((float)$file->one_percent_total_incentive_value + (float)$file->four_percent_total_incentive_value,2,'.','');
+            $file->four_percent_missed_rim_value = isset($incentive_four_not_submitted_invoices[$file->file_no]) ? $incentive_four_not_submitted_invoices[$file->file_no]->total_missed_rim_value : 0;
+            $file->four_percent_missed_freight_value = isset($incentive_four_not_submitted_invoices[$file->file_no]) ? $incentive_four_not_submitted_invoices[$file->file_no]->total_missed_freight_value : 0;
+            $file->four_percent_missed_insurance_value = isset($incentive_four_not_submitted_invoices[$file->file_no]) ? $incentive_four_not_submitted_invoices[$file->file_no]->total_missed_insurance_value : 0;
+            $file->four_percent_missed_incentive_value = isset($incentive_four_not_submitted_invoices[$file->file_no]) ? $incentive_four_not_submitted_invoices[$file->file_no]->missed_incentive_value : 0;
 
+            // $file->total_invoice_value = number_format((float)$file->one_percent_total_invoice_value + (float)$file->four_percent_total_invoice_value,2,'.','');
+            //Summary
+            $file->total_rim_value = number_format(
+                (float)$file->one_percent_total_rim_value + (float)$file->four_percent_total_rim_value + (float) $file->one_percent_remaining_rim_value +
+                (float) $file->one_percent_missed_rim_value + (float) $file->four_percent_remaining_rim_value + (float)$file->four_percent_missed_rim_value
+                ,2,'.','');
+            $file->total_freight_value = number_format(
+                (float)$file->one_percent_total_freight_value + (float)$file->four_percent_total_freight_value + (float) $file->one_percent_remaining_freight_value +
+                (float) $file->one_percent_missed_freight_value + (float) $file->four_percent_remaining_freight_value + (float)$file->four_percent_missed_freight_value
+                ,2,'.','');
+            $file->total_insurance_value = number_format(
+                (float)$file->one_percent_total_insurance_value + (float)$file->four_percent_total_insurance_value + (float) $file->one_percent_remaining_insurance_value +
+                (float) $file->one_percent_missed_insurance_value + (float) $file->four_percent_remaining_insurance_value + (float)$file->four_percent_missed_insurance_value
+                ,2,'.','');
+
+            $file->total_one_percent_incentive_value = number_format(
+                (float)$file->one_percent_total_incentive_value + (float) $file->one_percent_missed_incentive_value + (float) $file->one_percent_remaining_incentive_value
+                ,2,'.','');
+            $file->total_four_percent_incentive_value = number_format(
+                (float)$file->four_percent_total_incentive_value + (float) $file->four_percent_remaining_incentive_value + (float)$file->four_percent_missed_incentive_value
+                ,2,'.','');
+            $file->total_incentive_value = number_format(
+                (float)$file->one_percent_total_incentive_value + (float)$file->four_percent_total_incentive_value + (float) $file->one_percent_remaining_incentive_value +
+                (float) $file->one_percent_missed_incentive_value + (float) $file->four_percent_remaining_incentive_value + (float)$file->four_percent_missed_incentive_value
+                ,2,'.','');
+            // $file->total_net_fob_value = number_format((float)$file->one_percent_total_net_fob_value + (float)$file->four_percent_total_net_fob_value,2,'.','');
+            $file->applied_incentive_value = number_format((float)$file->one_percent_total_incentive_value + (float)$file->four_percent_total_incentive_value,2,'.','');
+
+            //WIP
             $file->total_remaining_invoice_value = number_format((float)$file->one_percent_remaining_invoice_value + (float)$file->four_percent_remaining_invoice_value,2,'.','');
             $file->total_remaining_rim_value = number_format((float)$file->one_percent_remaining_rim_value + (float)$file->four_percent_remaining_rim_value,2,'.','');
             $file->total_remaining_net_value = number_format((float)$file->one_percent_remaining_net_fob_value + (float)$file->four_percent_remaining_net_fob_value,2,'.','');
-            $file->total_remaining_invoicentive_value = number_format((float)$file->one_percent_remaining_incentive_value + (float)$file->four_percent_remaining_incentive_value,2,'.','');
+            $file->total_remaining_incentive_value = number_format((float)$file->one_percent_remaining_incentive_value + (float)$file->four_percent_remaining_incentive_value,2,'.','');
+
+            //Bank Stage
+            $file->bs_one_percent_applied_invoices = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  collect($incentives[$file->file_no][$file->file_no.'_1'])->where('status',2)->whereNull('fc_dt')->sum('total_invoice') : 0) : 0;
+            $file->bs_four_percent_applied_invoices = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_4']) ?  collect($incentives[$file->file_no][$file->file_no.'_4'])->where('status',2)->whereNull('fc_dt')->sum('total_invoice') : 0) : 0;
+            $file->bs_one_percent_total_invoice_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_1'])->where('status',2)->whereNull('fc_dt')->sum('total_invoice_value'),2,'.','') : 0) : 0;
+            $file->bs_one_percent_total_rim_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_1'])->where('status',2)->whereNull('fc_dt')->sum('total_rim_value'),2,'.','') : 0) : 0;
+            $file->bs_one_percent_total_incentive_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_1'])->where('status',2)->whereNull('fc_dt')->sum('total_incentive_value'),2,'.','') : 0) : 0;
+            $file->bs_four_percent_total_invoice_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_4']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_4'])->where('status',2)->whereNull('fc_dt')->sum('total_invoice_value'),2,'.','') : 0) : 0;
+            $file->bs_four_percent_total_rim_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_4']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_4'])->where('status',2)->whereNull('fc_dt')->sum('total_rim_value'),2,'.','') : 0) : 0;
+            $file->bs_four_percent_total_incentive_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_4']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_4'])->where('status',2)->whereNull('fc_dt')->sum('total_incentive_value'),2,'.','') : 0) : 0;
+
+            $file->bs_total_invoice_value =  number_format((float) $file->bs_one_percent_total_invoice_value + (float) $file->bs_four_percent_total_invoice_value,2,'.','');
+            $file->bs_total_rim_value =  number_format((float) $file->bs_one_percent_total_rim_value + (float) $file->bs_four_percent_total_rim_value,2,'.','');
+            $file->bs_total_incentive_value =  number_format((float) $file->bs_one_percent_total_incentive_value + (float) $file->bs_four_percent_total_incentive_value,2,'.','');
+            //Audit Stage
+            $file->as_one_percent_applied_invoices = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  collect($incentives[$file->file_no][$file->file_no.'_1'])->where('status',3)->whereNull('fc_dt')->sum('total_invoice') : 0) : 0;
+            $file->as_four_percent_applied_invoices = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_4']) ?  collect($incentives[$file->file_no][$file->file_no.'_4'])->where('status',3)->whereNull('fc_dt')->sum('total_invoice') : 0) : 0;
+            $file->as_one_percent_total_invoice_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_1'])->where('status',3)->whereNull('fc_dt')->sum('total_invoice_value'),2,'.','') : 0) : 0;
+            $file->as_one_percent_total_rim_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_1'])->where('status',3)->whereNull('fc_dt')->sum('total_rim_value'),2,'.','') : 0) : 0;
+            $file->as_one_percent_total_incentive_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_1'])->where('status',3)->whereNull('fc_dt')->sum('total_incentive_value'),2,'.','') : 0) : 0;
+            $file->as_four_percent_total_invoice_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_4']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_4'])->where('status',3)->whereNull('fc_dt')->sum('total_invoice_value'),2,'.','') : 0) : 0;
+            $file->as_four_percent_total_rim_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_4']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_4'])->where('status',3)->whereNull('fc_dt')->sum('total_rim_value'),2,'.','') : 0) : 0;
+            $file->as_four_percent_total_incentive_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_4']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_4'])->where('status',3)->whereNull('fc_dt')->sum('total_incentive_value'),2,'.','') : 0) : 0;
+
+            $file->as_total_invoice_value =  number_format((float) $file->as_one_percent_total_invoice_value + (float) $file->as_four_percent_total_invoice_value,2,'.','');
+            $file->as_total_rim_value =  number_format((float) $file->as_one_percent_total_rim_value + (float) $file->as_four_percent_total_rim_value,2,'.','');
+            $file->as_total_incentive_value =  number_format((float) $file->as_one_percent_total_incentive_value + (float) $file->as_four_percent_total_incentive_value,2,'.','');
+            //Bangladesh Bank Stage
+            $file->bbs_one_percent_applied_invoices = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  collect($incentives[$file->file_no][$file->file_no.'_1'])->where('status',6)->whereNull('fc_dt')->sum('total_invoice') : 0) : 0;
+            $file->bbs_four_percent_applied_invoices = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_4']) ?  collect($incentives[$file->file_no][$file->file_no.'_4'])->where('status',6)->whereNull('fc_dt')->sum('total_invoice') : 0) : 0;
+            $file->bbs_one_percent_total_invoice_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_1'])->where('status',6)->whereNull('fc_dt')->sum('total_invoice_value'),2,'.','') : 0) : 0;
+            $file->bbs_one_percent_total_rim_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_1'])->where('status',6)->whereNull('fc_dt')->sum('total_rim_value'),2,'.','') : 0) : 0;
+            $file->bbs_one_percent_total_incentive_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_1'])->where('status',6)->whereNull('fc_dt')->sum('total_incentive_value'),2,'.','') : 0) : 0;
+            $file->bbs_four_percent_total_invoice_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_4']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_4'])->where('status',6)->whereNull('fc_dt')->sum('total_invoice_value'),2,'.','') : 0) : 0;
+            $file->bbs_four_percent_total_rim_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_4']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_4'])->where('status',6)->whereNull('fc_dt')->sum('total_rim_value'),2,'.','') : 0) : 0;
+            $file->bbs_four_percent_total_incentive_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_4']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_4'])->where('status',6)->whereNull('fc_dt')->sum('total_incentive_value'),2,'.','') : 0) : 0;
+
+            $file->bbs_total_invoice_value =  number_format((float) $file->bbs_one_percent_total_invoice_value + (float) $file->bbs_four_percent_total_invoice_value,2,'.','');
+            $file->bbs_total_rim_value =  number_format((float) $file->bbs_one_percent_total_rim_value + (float) $file->bbs_four_percent_total_rim_value,2,'.','');
+            $file->bbs_total_incentive_value =  number_format((float) $file->bbs_one_percent_total_incentive_value + (float) $file->bbs_four_percent_total_incentive_value,2,'.','');
+            //Cash Receive Stage
+            $file->crs_one_percent_applied_invoices = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  collect($incentives[$file->file_no][$file->file_no.'_1'])->whereNotNull('fc_dt')->sum('total_invoice') : 0) : 0;
+            $file->crs_four_percent_applied_invoices = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_4']) ?  collect($incentives[$file->file_no][$file->file_no.'_4'])->whereNotNull('fc_dt')->sum('total_invoice') : 0) : 0;
+            $file->crs_one_percent_total_invoice_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_1'])->whereNotNull('fc_dt')->sum('total_invoice_value'),2,'.','') : 0) : 0;
+            $file->crs_one_percent_total_rim_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_1'])->whereNotNull('fc_dt')->sum('total_rim_value'),2,'.','') : 0) : 0;
+            $file->crs_one_percent_total_incentive_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_1'])->whereNotNull('fc_dt')->sum('total_incentive_value'),2,'.','') : 0) : 0;
+            $file->crs_four_percent_total_invoice_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_4']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_4'])->whereNotNull('fc_dt')->sum('total_invoice_value'),2,'.','') : 0) : 0;
+            $file->crs_four_percent_total_rim_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_4']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_4'])->whereNotNull('fc_dt')->sum('total_rim_value'),2,'.','') : 0) : 0;
+            $file->crs_four_percent_total_incentive_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_4']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_4'])->whereNotNull('fc_dt')->sum('total_incentive_value'),2,'.','') : 0) : 0;
+
+            $file->crs_total_invoice_value =  number_format((float) $file->crs_one_percent_total_invoice_value + (float) $file->crs_four_percent_total_invoice_value,2,'.','');
+            $file->crs_total_rim_value =  number_format((float) $file->crs_one_percent_total_rim_value + (float) $file->crs_four_percent_total_rim_value,2,'.','');
+            $file->crs_total_incentive_value =  number_format((float) $file->crs_one_percent_total_incentive_value + (float) $file->crs_four_percent_total_incentive_value,2,'.','');
         }
 
         $data['incentives'] = collect($files)->filter(function($item){
-            return $item->total_invoice_value > 0 || $item->total_remaining_invoice_value > 0;
+            return $item->total_rim_value > 0;
         })->values();
-        $data['total_invoice_value'] = number_format(collect($data['incentives'])->sum('total_invoice_value'),2,'.',',');
-        $data['total_rim_value'] = number_format(collect($data['incentives'])->sum('total_rim_value'),2,'.',',');
-        $data['total_net_fob_value'] = number_format(collect($data['incentives'])->sum('total_net_fob_value'),2,'.',',');
-        $data['total_incentive_value'] = number_format(collect($data['incentives'])->sum('total_incentive_value'),2,'.',',');
 
-        $data['total_remaining_invoice_value'] = number_format(collect($data['incentives'])->sum('total_remaining_invoice_value'),2,'.',',');
-        $data['total_remaining_rim_value'] = number_format(collect($data['incentives'])->sum('total_remaining_rim_value'),2,'.',',');
-        $data['total_remaining_net_fob_value'] = number_format(collect($data['incentives'])->sum('total_remaining_net_value'),2,'.',',');
-        $data['total_remaining_incentive_value'] = number_format(collect($data['incentives'])->sum('total_remaining_invoicentive_value'),2,'.',',');
+        $data['wip_incentives'] = collect($files)->filter(function($item){
+            return $item->total_remaining_incentive_value > 0;
+        })->values();
+
+        $data['bs_incentives'] = collect($files)->filter(function($item){
+            return $item->bs_total_incentive_value > 0;
+        })->values();
+        $data['as_incentives'] = collect($files)->filter(function($item){
+            return $item->as_total_incentive_value > 0;
+        })->values();
+        $data['bbs_incentives'] = collect($files)->filter(function($item){
+            return $item->bbs_total_incentive_value > 0;
+        })->values();
+        $data['crs_incentives'] = collect($files)->filter(function($item){
+            return $item->crs_total_incentive_value > 0;
+        })->values();
+
+
+        $data['total_four_percent_invoices'] = collect($data['incentives'])->sum('total_four_percent_invoices');
+        $data['total_one_percent_invoices'] = collect($data['incentives'])->sum('total_one_percent_invoices');
+        $data['four_percent_missed_invoices'] = collect($data['incentives'])->sum('four_percent_missed_invoices');
+        $data['one_percent_missed_invoices'] = collect($data['incentives'])->sum('one_percent_missed_invoices');
+        $data['one_percent_applied_invoices'] = collect($data['incentives'])->sum('one_percent_applied_invoices');
+        $data['four_percent_applied_invoices'] = collect($data['incentives'])->sum('four_percent_applied_invoices');
+        $data['total_rim_value'] = number_format(collect($data['incentives'])->sum('total_rim_value'),2,'.',',');
+        $data['total_freight_value'] = number_format(collect($data['incentives'])->sum('total_freight_value'),2,'.',',');
+        $data['total_insurance_value'] = number_format(collect($data['incentives'])->sum('total_insurance_value'),2,'.',',');
+        $data['total_one_percent_incentive_value'] = number_format(collect($data['incentives'])->sum('total_one_percent_incentive_value'),2,'.',',');
+        $data['total_four_percent_incentive_value'] = number_format(collect($data['incentives'])->sum('total_four_percent_incentive_value'),2,'.',',');
+        $data['total_incentive_value'] = number_format(collect($data['incentives'])->sum('total_incentive_value'),2,'.',',');
+        $data['applied_incentive_value'] = number_format(collect($data['incentives'])->sum('applied_incentive_value'),2,'.',',');
+
+        $data['one_percent_remaining_invoices'] = collect($data['wip_incentives'])->sum('one_percent_remaining_invoices');
+        $data['four_percent_remaining_invoices'] = collect($data['wip_incentives'])->sum('four_percent_remaining_invoices');
+        $data['total_remaining_invoice_value'] = number_format(collect($data['wip_incentives'])->sum('total_remaining_invoice_value'),2,'.',',');
+        $data['total_remaining_rim_value'] = number_format(collect($data['wip_incentives'])->sum('total_remaining_rim_value'),2,'.',',');
+        $data['total_remaining_incentive_value'] = number_format(collect($data['wip_incentives'])->sum('total_remaining_incentive_value'),2,'.',',');
+
+        //Bank
+        $data['bs_one_percent_applied_invoices'] = collect($data['bs_incentives'])->sum('bs_one_percent_applied_invoices');
+        $data['bs_four_percent_applied_invoices'] = collect($data['bs_incentives'])->sum('bs_four_percent_applied_invoices');
+        $data['bs_total_invoice_value'] = number_format(collect($data['bs_incentives'])->sum('bs_total_invoice_value'),2,'.',',');
+        $data['bs_total_rim_value'] = number_format(collect($data['bs_incentives'])->sum('bs_total_rim_value'),2,'.',',');
+        $data['bs_total_incentive_value'] = number_format(collect($data['bs_incentives'])->sum('bs_total_incentive_value'),2,'.',',');
+        //Audit
+        $data['as_one_percent_applied_invoices'] = collect($data['as_incentives'])->sum('as_one_percent_applied_invoices');
+        $data['as_four_percent_applied_invoices'] = collect($data['as_incentives'])->sum('as_four_percent_applied_invoices');
+        $data['as_total_invoice_value'] = number_format(collect($data['as_incentives'])->sum('as_total_invoice_value'),2,'.',',');
+        $data['as_total_rim_value'] = number_format(collect($data['as_incentives'])->sum('as_total_rim_value'),2,'.',',');
+        $data['as_total_incentive_value'] = number_format(collect($data['as_incentives'])->sum('as_total_incentive_value'),2,'.',',');
+        //Bangladesh Bank
+        $data['bbs_one_percent_applied_invoices'] = collect($data['bbs_incentives'])->sum('bbs_one_percent_applied_invoices');
+        $data['bbs_four_percent_applied_invoices'] = collect($data['bbs_incentives'])->sum('bbs_four_percent_applied_invoices');
+        $data['bbs_total_invoice_value'] = number_format(collect($data['bbs_incentives'])->sum('bbs_total_invoice_value'),2,'.',',');
+        $data['bbs_total_rim_value'] = number_format(collect($data['bbs_incentives'])->sum('bbs_total_rim_value'),2,'.',',');
+        $data['bbs_total_incentive_value'] = number_format(collect($data['bbs_incentives'])->sum('bbs_total_incentive_value'),2,'.',',');
+        //Cash Received
+        $data['crs_one_percent_applied_invoices'] = collect($data['crs_incentives'])->sum('crs_one_percent_applied_invoices');
+        $data['crs_four_percent_applied_invoices'] = collect($data['crs_incentives'])->sum('crs_four_percent_applied_invoices');
+        $data['crs_total_invoice_value'] = number_format(collect($data['crs_incentives'])->sum('crs_total_invoice_value'),2,'.',',');
+        $data['crs_total_rim_value'] = number_format(collect($data['crs_incentives'])->sum('crs_total_rim_value'),2,'.',',');
+        $data['crs_total_incentive_value'] = number_format(collect($data['crs_incentives'])->sum('crs_total_incentive_value'),2,'.',',');
         $data['run_time'] = date('l, F d Y').' '.date('h:i A');
 
         return $data;

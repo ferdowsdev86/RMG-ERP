@@ -56,6 +56,23 @@
                         <label for="buyer">File No. </label>
                     </div>
                 </div>
+                <div class="col-md-2 pb-0" v-if="fields.report_type === 'cash_incentive_monitoring'">
+                    <div class="form-group has-float-label select-search-group">
+                        <v-select
+                            v-model="fields.file_id" multiple
+                            :options="Object.values(attributes.erp_files)"
+                            label="file_no"
+                                        :reduce="(file) => file.id"
+                            placeholder="Type To Search File No. ..."
+                        >
+                            <template slot="no-options"
+                                >Type To Search File No.
+                                ...</template
+                            >
+                        </v-select>
+                        <label for="buyer">File No. </label>
+                    </div>
+                </div>
                 <div class="col-md-2 pb-0" v-if="fields.report_type === 'fund_position_summary'">
                     <div class="form-group has-float-label select-search-group">
                         <v-select  v-model="fields.banks" multiple
@@ -67,17 +84,6 @@
                         <label for="buyer"> Bank </label>
                     </div>
                 </div>
-                <!-- <div class="col-md-2 pb-0" v-if="fields.report_type === 'cash_incentive_monitoring'">
-                    <div class="form-group has-float-label select-search-group">
-                        <v-select  v-model="fields.bank_id" multiple
-                                        :options="attributes.erp_banks"
-                                        label="short_code"
-                                        :reduce="(bank) => bank.id"
-                                        placeholder="Choose Banks..."
-                                    ></v-select>
-                        <label for="buyer"> Bank </label>
-                    </div>
-                </div> -->
 
                 <div class="col-md-2 pb-0" v-if="!(['monthly_payable_monitoring','fund_position_summary']).includes(fields.report_type)">
                     <div class="form-group has-float-label select-search-group">

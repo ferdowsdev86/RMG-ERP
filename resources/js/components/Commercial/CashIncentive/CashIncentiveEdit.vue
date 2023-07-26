@@ -502,6 +502,7 @@ export default {
                     {name:'Observation Received',value:3},
                     {name:'Waiting For Certificate',value:4},
                     {name:'Certificate Received',value:5},
+                    {name:'Submitted To Bangladesh Bank',value:6},
                 ]
         };
     },

@@ -415,8 +415,9 @@ class ReportBuilderController extends Controller
                 $focData = $this->consignmentMonitoringReportFoc($input);
                 $result['foc_data'] = $focData;
                 $result['input'] = $input;
-                if (isset($input['pdf']) && $input['pdf'] == 'true' && !isset($input['foc'])){
-                    $filename = ($input['monitoring_type'] == 'depz_wise_report' ? 'epz_wise_report' : $input['monitoring_type']);
+                if (isset($input['pdf']) && $input['pdf'] == 'true' && !isset($input['foc'])) {
+                    $result['timeRef'] = time();
+                    $filename = 'consignment_monitoring_'.($input['monitoring_type'] == 'depz_wise_report' ? 'epz_wise_report' : $input['monitoring_type']).'_'.$result['timeRef'];
                     $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('commercial.reports.consignment_monitoring_report_pdf', $result)
                         ->setPaper('a4', 'landscape');
 
@@ -427,18 +428,19 @@ class ReportBuilderController extends Controller
                     return view('commercial.reports.consignment_monitoring_report_print', $result);
 
                 } else if (isset($input['export']) && $input['export'] == 'excel' && !isset($input['foc'])) {
-                    $filename = $input['monitoring_type'];
+                    $filename = 'consignment_monitoring_'.$input['monitoring_type'].'_'.time();
                     $filename .= '.xlsx';
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 } else if (isset($input['export']) && $input['export'] == 'excel' && isset($input['foc']) && $input['foc'] == "1" && (!isset($input['pdf']) || (isset($input['pdf']) && $input['pdf'] != 'true')) && (!isset($input['print']) || (isset($input['print']) && $input['print'] != 'true'))) { // foc excel export
-                    $filename = $input['monitoring_type'].'_foc'.'_'.time();
+                    $filename = 'consignment_monitoring_'.$input['monitoring_type'].'_foc'.'_'.time();
                     $filename .= '.xlsx';
                     return FacadesExcel::download(new ConsignmentMonitoringFocReport($focData, $input), $filename);
                 } else if (isset($input['pdf']) && $input['pdf'] == 'true' && isset($input['foc']) && $input['foc'] == "1") { // export foc pdf
-                    $filename = ($input['monitoring_type'] == 'depz_wise_report' ? 'epz_wise_report' : $input['monitoring_type']).'_'.time();
+                    $foc['timeRef'] = time();
+                    $filename = 'consignment_monitoring_'.($input['monitoring_type'] == 'depz_wise_report' ? 'epz_wise_report' : $input['monitoring_type']).'_foc_'.$foc['timeRef'];
                     $foc['data'] = $result['foc_data'];
                     $foc['input'] = $result['input'];
-                    
+                    // return view('commercial.reports.consignment-foc-report-pdf', $foc);
                     $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('commercial.reports.consignment-foc-report-pdf', $foc)
                         ->setPaper('a4', 'landscape');
 
@@ -944,11 +946,12 @@ class ReportBuilderController extends Controller
                             ->leftJoin('mbmcomm.setup_vessel_name as fvn','imfc.feeder_vessel','fvn.id')
                             ->leftJoin('mbmcomm.setup_vessel_name as mvn','imfc.feeder_vessel','mvn.id')
                             ->select('imfc.*',
+                                    'imfc.fac_arrive_date as cargo_arrive_date',
                                     'i.item_name as item',
                                     'cur.currency_name as currency',
                                     'c.cnt_name as country',
                                     'f.file_no',
-                                    'b.b_shortname',
+                                    'b.b_shortname as buyer_name',
                                     's.sup_name',
                                     'sm.shipping_mode_name',
                                     'fvn.vessel_name as feeder_vessel_name',

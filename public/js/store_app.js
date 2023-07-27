@@ -7713,12 +7713,18 @@ __webpack_require__.r(__webpack_exports__);
         style_no: "",
         requisition_no: "",
         buyer_id: "",
+        floor_id: '',
+        line_id: '',
+        employee_id: '',
         order: {},
         po: {},
         remarks: "",
         unit_id: null,
         category: null
       },
+      employees: [],
+      lines: [],
+      floors: [],
       buyerList: [],
       styleList: [],
       itemList: [],
@@ -7751,6 +7757,8 @@ __webpack_require__.r(__webpack_exports__);
     this.buyerList = this.attributes.buyer_list;
     this.uomList = this.attributes.uom_list;
     this.fields.unit_id = parseInt(this.attributes.select_unit);
+    this.getFloors();
+    this.getEmployees();
   },
   methods: {
     displayOrderFieldCond: function displayOrderFieldCond() {
@@ -7960,6 +7968,44 @@ __webpack_require__.r(__webpack_exports__);
         styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/store/direct-issue-report.css"]
       });
       print.render(document.getElementById("printId"));
+    },
+    getEmployees: function getEmployees() {
+      var _this4 = this;
+      var unit_id = this.fields.unit_id;
+      this.employees = [];
+      this.fields.employee_id = '';
+      if (unit_id !== null) {
+        axios.get('/store_inventory/direct-issue-employees?unit_id=' + unit_id).then(function (response) {
+          _this4.employees = response.data;
+        })["catch"](function (err) {
+          console.error(err);
+        });
+      }
+    },
+    getFloors: function getFloors() {
+      var _this5 = this;
+      var unit_id = this.fields.unit_id;
+      this.floors = [];
+      this.lines = [];
+      this.fields.floor_id = '';
+      this.fields.line_id = '';
+      if (unit_id !== null) {
+        axios.get('/production-tracking/floors?unit_id=' + unit_id).then(function (response) {
+          _this5.floors = response.data;
+        })["catch"](function (err) {
+          console.error(err);
+        });
+      }
+    },
+    getFloorLines: function getFloorLines() {
+      var _this6 = this;
+      var floor_id = this.fields.floor_id;
+      this.lines = [];
+      axios.get('/production-tracking/floor-lines?floor_id=' + floor_id).then(function (response) {
+        _this6.lines = response.data;
+      })["catch"](function (err) {
+        console.error(err);
+      });
     }
   },
   mounted: function mounted() {
@@ -28204,7 +28250,11 @@ var render = function render() {
       id: "unit"
     },
     on: {
-      input: _vm.onChangeType
+      input: function input($event) {
+        _vm.onChangeType();
+        _vm.getFloors();
+        _vm.getEmployees();
+      }
     },
     model: {
       value: _vm.fields.unit_id,
@@ -28218,6 +28268,80 @@ var render = function render() {
       "for": "unit"
     }
   }, [_vm._v("Unit")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-2 pr-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      required: "",
+      options: _vm.floors,
+      label: "hr_floor_name",
+      reduce: function reduce(floor) {
+        return floor.hr_floor_id;
+      },
+      id: "unit_floor",
+      placeholder: "Type to search unit floor ..."
+    },
+    on: {
+      input: _vm.getFloorLines
+    },
+    model: {
+      value: _vm.fields.floor_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "floor_id", $$v);
+      },
+      expression: "fields.floor_id"
+    }
+  }, [_c("template", {
+    slot: "no-options"
+  }, [_vm._v("\n                                        Type to search unit floor ...\n                                    ")])], 2), _vm._v(" "), _vm._m(0)], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-2 pr-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      required: "",
+      options: _vm.lines,
+      label: "hr_line_name",
+      reduce: function reduce(line) {
+        return line.hr_line_id;
+      },
+      id: "unit_lines",
+      placeholder: "Type to search unit lines ..."
+    },
+    model: {
+      value: _vm.fields.line_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "line_id", $$v);
+      },
+      expression: "fields.line_id"
+    }
+  }, [_c("template", {
+    slot: "no-options"
+  }, [_vm._v("\n                                        Type to search unit lines ...\n                                    ")])], 2), _vm._v(" "), _vm._m(1)], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-2 pr-0"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.employees,
+      label: "name",
+      reduce: function reduce(employee) {
+        return employee.id;
+      },
+      id: "employee_id",
+      placeholder: "Type to search employee ..."
+    },
+    model: {
+      value: _vm.fields.employee_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "employee_id", $$v);
+      },
+      expression: "fields.employee_id"
+    }
+  }, [_c("template", {
+    slot: "no-options"
+  }, [_vm._v("\n                                    Type to search employee ...\n                                    ")])], 2), _vm._v(" "), _vm._m(2)], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 pr-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -28371,7 +28495,7 @@ var render = function render() {
       "border-radius": "10px",
       "min-height": "100px"
     }
-  }, [_vm._m(0), _vm._v(" "), _c("div", {
+  }, [_vm._m(3), _vm._v(" "), _c("div", {
     staticClass: "content-area p-4"
   }, [_c("div", {
     staticClass: "search_box"
@@ -28418,7 +28542,7 @@ var render = function render() {
     attrs: {
       id: "itemList"
     }
-  }, [_vm._m(1), _vm._v(" "), _vm.loading ? [_vm._m(2)] : _c("tbody", {
+  }, [_vm._m(4), _vm._v(" "), _vm.loading ? [_vm._m(5)] : _c("tbody", {
     staticClass: "xyz-body"
   }, [_vm._l(_vm.loadItems, function (item) {
     return _c("tr", {
@@ -28512,7 +28636,7 @@ var render = function render() {
     attrs: {
       id: "itemList"
     }
-  }, [_vm._m(3), _vm._v(" "), _c("tbody", {
+  }, [_vm._m(6), _vm._v(" "), _c("tbody", {
     staticClass: "xyz-body"
   }, [_vm._l(_vm.selected_items, function (item, i) {
     return _c("tr", {
@@ -28754,7 +28878,7 @@ var render = function render() {
       "border-radius": "10px",
       "min-height": "100px"
     }
-  }, [_vm._m(4), _vm._v(" "), _c("div", {
+  }, [_vm._m(7), _vm._v(" "), _c("div", {
     staticClass: "content-area pt-4 pl-4 pb-0"
   }, [_c("h4", {
     staticClass: "font-weight-bold text-left"
@@ -28777,6 +28901,36 @@ var render = function render() {
   })])])])]);
 };
 var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("label", {
+    attrs: {
+      "for": "unit_floor"
+    }
+  }, [_vm._v("Unit Floors "), _c("span", {
+    staticClass: "text-danger"
+  }, [_vm._v("*")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("label", {
+    attrs: {
+      "for": "unit_lines"
+    }
+  }, [_vm._v("Unit lines "), _c("span", {
+    staticClass: "text-danger"
+  }, [_vm._v("*")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("label", {
+    attrs: {
+      "for": "employee_id"
+    }
+  }, [_vm._v("Employee ID"), _c("span", {
+    staticClass: "text-danger"
+  }, [_vm._v("*")])]);
+}, function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("button", {
@@ -67047,7 +67201,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.table.item-table-head th[data-v-7a18ad85] {\r\n    background: #b3d7f5;\r\n    border-color: #b1b1b1;\n}\r\n", ""]);
+exports.push([module.i, "\n.table.item-table-head th[data-v-7a18ad85] {\n    background: #b3d7f5;\n    border-color: #b1b1b1;\n}\n", ""]);
 
 // exports
 

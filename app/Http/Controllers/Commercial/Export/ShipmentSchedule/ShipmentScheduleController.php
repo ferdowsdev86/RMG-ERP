@@ -39,7 +39,7 @@ class ShipmentScheduleController extends Controller
 
     public function report_data(Request $request)
     {
-       
+
         $data['type'] = 'error';
         try {
             // dd($request->date_type);
@@ -61,7 +61,7 @@ class ShipmentScheduleController extends Controller
                         $to_date = $week_dates['week_end'];
                     }
                 }
-                
+
             }else{
                 if($request->has('from_date') && $request->has('to_date'))
                 {
@@ -112,16 +112,16 @@ class ShipmentScheduleController extends Controller
                 'a.rfid_requirement',
                 'a.buyer_contract',
                 'a.inco_term as inco_term',
-                'a.po_ex_fty as final_inspection_date',
+                'a.po_ex_fty as final_inspection_date','c.stl_garment_description',
                 DB::raw('DATE_ADD(a.po_ex_fty, INTERVAL 1 DAY) as tod'),
                 DB::raw('DATE_SUB(a.po_ex_fty, INTERVAL 7 DAY) as ex_fty_date'),
-                DB::raw('(CASE 
-                WHEN a.selling_fob < "0" THEN a.country_fob 
-                ELSE a.selling_fob 
+                DB::raw('(CASE
+                WHEN a.selling_fob < "0" THEN a.country_fob
+                ELSE a.selling_fob
                 END) as unit_price_po'),
-                DB::raw('(CASE 
-                WHEN d.b_id = "68" THEN a.others 
-                ELSE "" 
+                DB::raw('(CASE
+                WHEN d.b_id = "68" THEN a.others
+                ELSE ""
                 END) as dc_code_plant'),
                 'a.po_ex_fty','a.carton_qty','a.carton_size','a.priority_flag',
                 'g.cm',
@@ -129,7 +129,7 @@ class ShipmentScheduleController extends Controller
                 'c.stl_smv as smv',
                 'c.techpack as techpack',
                 'u.name as sender_name',
-                DB::raw('(CASE 
+                DB::raw('(CASE
                 WHEN b.order_month = "1" THEN "January"
 				WHEN b.order_month = "2" THEN "February"
 				WHEN b.order_month = "3" THEN "March"
@@ -142,7 +142,7 @@ class ShipmentScheduleController extends Controller
 				WHEN b.order_month = "10" THEN "October"
 				WHEN b.order_month = "11" THEN "November"
 				WHEN b.order_month = "12" THEN "December"
-                ELSE "" 
+                ELSE ""
                 END) as order_month'),
                 'wsh.unit_price as wash','elc.elc_no')
             ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
@@ -203,7 +203,7 @@ class ShipmentScheduleController extends Controller
             })
             ->orderByDesc('a.po_ex_fty')
             ->orderByDesc('a.po_id');
-          
+
             $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
             ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
             ->orderBy('a.amend_no', 'desc')
@@ -213,9 +213,9 @@ class ShipmentScheduleController extends Controller
             ->map(function($q){
                 return $q->pluck('id')->first();
             });
-    
+
             $file_info = DB::table('cm_file')->get()->pluck('file_no','id');
-    
+
             $sales_contact_info = DB::table('cm_sales_contract_order as a')
             ->leftJoin('cm_sales_contract as c','a.cm_sales_contract_id','c.id')
             ->select('a.mr_order_entry_order_id', 'c.lc_contract_no', 'c.file_no_id')
@@ -227,13 +227,14 @@ class ShipmentScheduleController extends Controller
                 $p = $q->first();
                 $p->file_no =isset($file_info[$p->file_no_id])? $file_info[$p->file_no_id] : '';
                 return $p;
-            });	
+            });
 
             // if($limit == -1 || $request->excel == 'download')
             // {
             $po_data = $po_data->get();
+
             $po_data = collect($po_data)->map(function ($q, $key)use($sales_contact_info) {
-    
+
                     $order_bom_costing_booking = DB::table('mr_order_bom_costing_booking as mro')
                     ->select('ar.art_name','mrs.sup_name','mrc.cnt_name')
                     ->leftJoin('mr_article as ar', 'mro.mr_article_id', '=', 'ar.id')
@@ -243,11 +244,11 @@ class ShipmentScheduleController extends Controller
                     ->where('mr_material_category_mcat_id',1)
                     ->orderBy('order_id', 'asc')
                     ->first();
-        
+
                     $q->article = $order_bom_costing_booking->art_name;
                     $q->sup_name = $order_bom_costing_booking->sup_name;
                     $q->cnt_name = $order_bom_costing_booking->cnt_name;
-                    
+
                     $q->lc_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
                     $q->file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
                     return $q;
@@ -271,17 +272,17 @@ class ShipmentScheduleController extends Controller
             //     ->where('mr_material_category_mcat_id',1)
             //     ->orderBy('order_id', 'asc')
             //     ->first();
-    
+
             //     $q->article = $order_bom_costing_booking->art_name;
             //     $q->sup_name = $order_bom_costing_booking->sup_name;
             //     $q->cnt_name = $order_bom_costing_booking->cnt_name;
-                
+
             //     $q->lc_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
             //     $q->file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
             //     return $q;
             // });
 
-               
+
             //     $poData = tap($po_data,function($q){
             //         $collection = $q->getCollection();
             //         $q->total_po_qty =  collect($collection)->sum('po_qty');
@@ -293,7 +294,7 @@ class ShipmentScheduleController extends Controller
             //         return $q;
             //     });
 
-              
+
 
             //     $data['total_po_qty'] = $poData->total_po_qty;
             //     $data['total_cm'] = $poData->total_cm;
@@ -301,8 +302,8 @@ class ShipmentScheduleController extends Controller
             //     $data['total_fob'] = $poData->total_fob;
             //     $data['unit'] = $poData->unit;
             // }
-           
-            
+
+
             if ($request->has('excel') && $request->excel == 'download') {
                 $data['type'] = 'success';
                 $data['report'] = ShipmentScheduleResource::collection($po_data);
@@ -315,7 +316,7 @@ class ShipmentScheduleController extends Controller
             $data['message'] = $th->getMessage();
             return response()->json($data);
         }
-        
+
     }
 
     protected function getStartAndEndDate($week, $year) {
@@ -331,11 +332,11 @@ class ShipmentScheduleController extends Controller
     {
         DB::beginTransaction();
         try {
-           
+
             $user = Auth::user();
             $userName = $user->name;
             $history = [];
-            foreach($request->po_id as $x => $val) 
+            foreach($request->po_id as $x => $val)
             {
                 $history[] = [
                     'master_id' => $val,
@@ -348,7 +349,7 @@ class ShipmentScheduleController extends Controller
             DB::table('mbmcomm.return_history')->insert($history);
 
             DB::table('mr_purchase_order')->whereIn('po_id', $request->po_id)->update(['po_status' => 2, 'sent_commercial' => 2, 'comments' => null]);
-           
+
             // Notification
             $mr_purchase_order = DB::table('mr_purchase_order as a')
             ->leftJoin('mr_order_entry as o', 'a.mr_order_entry_order_id', 'o.order_id')
@@ -365,12 +366,12 @@ class ShipmentScheduleController extends Controller
             $user_wise_po = count($mr_purchase_order) > 0 ? collect($mr_purchase_order)->groupBy('sent_by') : [];
 
             $users = User::whereIn('id', $sent_by)->get();
-         
+
             if (!$users->isEmpty() && count($user_wise_po) > 0) {
-              
+
                 foreach ($users as $user) {
                     $notification_data = [];
-                    
+
                     $notification_data['po_list'] = isset($user_wise_po[$user->id]) ? $user_wise_po[$user->id] : [];
                     $notification_data['comment'] = $request->comment;
                     if(count($notification_data['po_list']) > 0)
@@ -381,13 +382,13 @@ class ShipmentScheduleController extends Controller
                             $user->notify((new ShipmentSchedulePoReturn($notification_data))->delay(now()->addSeconds(2)));
                         }
                     }
-             
+
                     Mail::to($user->email)
                     ->send(new ShipmentSchedulePoReturnMail($notification_data));
-                   
+
                 }
             }
-           
+
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Successfully Return to Merchandiser';

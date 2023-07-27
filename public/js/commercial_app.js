@@ -90978,6 +90978,8 @@ var render = function render() {
     staticClass: "cursor-pointer text-center"
   }, [_vm._v("Article")]), _vm._v(" "), _c("th", {
     staticClass: "cursor-pointer text-center"
+  }, [_vm._v("Garment Description")]), _vm._v(" "), _c("th", {
+    staticClass: "cursor-pointer text-center"
   }, [_vm._v("Mill Country")]), _vm._v(" "), _c("th", {
     staticClass: "cursor-pointer text-center"
   }, [_vm._v("Season Code")]), _vm._v(" "), _c("th", {
@@ -91114,6 +91116,8 @@ var render = function render() {
     }, [_vm._v(_vm._s(item.sup_name))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.article))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.stl_garment_description))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.cnt_name))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
@@ -165319,7 +165323,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\ntr>th[data-v-2c329c7c]:first-child,\r\ntr>td[data-v-2c329c7c]:first-child {\r\n    position: sticky !important;\r\n    left: 0;\n}\ntr>td[data-v-2c329c7c]:first-child {\r\n    background: white;\n}\ntr>th[data-v-2c329c7c]:first-child {\r\n    background: #089eaf;\n}\nth[data-v-2c329c7c] {\r\nwhite-space: nowrap !important;\n}\ntd[data-v-2c329c7c] {\r\nwhite-space: nowrap !important;\n}\r\n", ""]);
+exports.push([module.i, "\ntr>th[data-v-2c329c7c]:first-child,\ntr>td[data-v-2c329c7c]:first-child {\n    position: sticky !important;\n    left: 0;\n}\ntr>td[data-v-2c329c7c]:first-child {\n    background: white;\n}\ntr>th[data-v-2c329c7c]:first-child {\n    background: #089eaf;\n}\nth[data-v-2c329c7c] {\nwhite-space: nowrap !important;\n}\ntd[data-v-2c329c7c] {\nwhite-space: nowrap !important;\n}\n", ""]);
 
 // exports
 

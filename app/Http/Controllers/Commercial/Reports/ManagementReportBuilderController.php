@@ -2480,12 +2480,12 @@ class ManagementReportBuilderController extends Controller
                 WHEN b.b_shortname = 'Next' THEN 'NXT'
                 ELSE b.b_shortname END) FROM cm_sales_contract as sc INNER JOIN mr_buyer as b ON sc.mr_buyer_b_id = b.b_id WHERE sc.file_no_id = f.id LIMIT 1) as byr,
         (SELECT  (CASE WHEN b.short_code = 'DBL' THEN 'DBM' WHEN b.short_code = 'HSBC' THEN 'HBC' WHEN b.short_code='CITI' THEN 'CTB' ELSE b.short_code END)
-         FROM cm_sales_contract as sc INNER JOIN bank as b ON sc.lc_open_bank_id = b.id WHERE sc.file_no_id = f.id LIMIT 1) as bnk FROM cm_file as f WHERE type=1"))->whereNotNull('bnk')->all();
+         FROM cm_sales_contract as sc INNER JOIN bank as b ON sc.lc_open_bank_id = b.id WHERE sc.file_no_id = f.id LIMIT 1) as bank FROM cm_file as f WHERE type=1"))->whereNotNull('bank')->all();
         if(count($file_no) > 0){
             $erp_files = collect($erp_files)->whereIn('fno',$file_no)->all();
         }
         if(count($bank) > 0){
-            $erp_files = collect($erp_files)->whereIn('bnk',$bank)->all();
+            $erp_files = collect($erp_files)->whereIn('bank',$bank)->all();
         }
         if(count($unit) > 0){
             $erp_files = collect($erp_files)->whereIn('unit',$unit)->all();
@@ -2574,7 +2574,8 @@ class ManagementReportBuilderController extends Controller
         ->get();
 
         $elcFiles = [];
-        foreach ($elc_files as $file) {
+
+        foreach ($files as $file) {
 
             if($file->unit == 'G' || $file->unit == 'g')
             {
@@ -2584,7 +2585,7 @@ class ManagementReportBuilderController extends Controller
             }elseif ($file->unit == 'A' || $file->unit == 'a') {
                 $file->unit_name = 'AQL';
             }else{
-                if(in_array($file->unit_name,['MBM','CEIL','AQL','FCL','GSL']))
+                if(in_array($file->unit,['MBM','CEIL','AQL','FCL','GSL']))
                 {
                     $file->unit_name = $file->unit;
                 }else{
@@ -2764,7 +2765,6 @@ class ManagementReportBuilderController extends Controller
             $file->net_position = number_format($net_position,2,'.','');
             $file->reconciled_btb = $reconciled_btb;
             $file->lsd = $lsd;
-
 
             // dd($file);
             if(isset($input['units'])){
@@ -3112,7 +3112,7 @@ class ManagementReportBuilderController extends Controller
             return collect($q)->first()->value;
         })->values()->all()),2,'.','');
         $data['diff_value'] = number_format($data['po_value'] - $data['invoice_value'],2,'.','');
-        $data['run_time']           = date('l, F d Y').' '.date('h:i A');
+        $data['run_time']   = date('l, F d Y').' '.date('h:i A');
         return $data;
     }
 

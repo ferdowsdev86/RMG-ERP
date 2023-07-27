@@ -123,8 +123,6 @@ class BankAcceptanceEntryController extends Controller
         return response()->json($data);
     }
 
-
-
     public function update(BankAcceptanceUpdateRequest $request,$id)
     {
         $data['status'] = false;
@@ -274,6 +272,7 @@ class BankAcceptanceEntryController extends Controller
 
                 $startDate = date('Y-m-01');
                 $endDate = $request->date;
+                $endDate = date('Y-m-d',strtotime($endDate.'+ 1 days'));
                 $date1 = new DateTime($startDate);
                 $date2 = new DateTime($endDate);
                 $days  = $date2->diff($date1)->format('%a');
@@ -282,7 +281,10 @@ class BankAcceptanceEntryController extends Controller
 
                 $interest_amount_dollar = number_format($per_day_interest * $days,2,'.','');
 
+
                 $total_amount = number_format($interest_amount_dollar * $exchange_rate->rate,2,'.','');
+
+
                 $json_data = (object)[
                     'source_point' => 'INTEREST CHARGING',
                     'show_json_data' => 1,
@@ -314,11 +316,13 @@ class BankAcceptanceEntryController extends Controller
                     'type' => 'interest_charging',
                     'source' => $import_master->id,
                 ]);
+                // dd($item_data);
+                $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'UPASS INTEREST', $item_data, $exchange_rate->id, 0, 0, 0, 0, $json_data);
             }
 
             $bank_coa_account = coa_info(10208020102);//HSBC
             $upas_coa_account = coa_info(302040101);//HSBC UPAS
-            $upas_expense_coa_account = coa_info(503060102);//UPAS Interest Expense
+            $upas_expense_coa_account = coa_info(503060102);//UPAS Expense
 
             $total_amount = number_format($request->dad_amount * $exchange_rate->rate,2,'.','');
             $json_data = (object)[
@@ -335,19 +339,24 @@ class BankAcceptanceEntryController extends Controller
             ];
 
             $item_data = [];
-            array_push($item_data, [
-                'cost_centre_id' => 2,
-                'chart_of_account_id' => $upas_coa_account->id,
-                'debit' => $total_amount,
-                'credit' => 0,
-                'narration' => "Loan Settlement :: [B/L NO. - $import_master->transp_doc_no1]",
-                'type' => 'loan_settlement',
-                'source' => $import_master->id
-            ]);
+
             if(!in_array($cm_bank_acpt->lc_type_id,[1,7,9]))
             {
+
                 $loan_provision_amount = Entry::where('subject_id',$import_master->id)->whereIn('subject_type',['supplier_loan_creation',
                 'interest_charging'])->sum('debit');
+
+                array_push($item_data, [
+                    'cost_centre_id' => 2,
+                    'chart_of_account_id' => $upas_coa_account->id,
+                    'debit' => number_format($loan_provision_amount,2,'.',''),
+                    'credit' => 0,
+                    'narration' => "Loan Settlement :: [B/L NO. - $import_master->transp_doc_no1]",
+                    'type' => 'loan_settlement',
+                    'source' => $import_master->id
+                ]);
+
+                // dd($total_amount,number_format($request->interest_amount * $exchange_rate->rate,2,'.',''),$loan_provision_amount,$exchange_rate->rate);
 
                 if($loan_provision_amount  > 0 && ($total_amount != number_format($loan_provision_amount,2,'.','')))
                 {
@@ -361,6 +370,33 @@ class BankAcceptanceEntryController extends Controller
                         'source' => $import_master->id
                     ]);
                 }
+
+            }else{
+                $interest_amount = number_format($request->interest_amount * $exchange_rate->rate,2,'.','');
+
+                array_push($item_data, [
+                    'cost_centre_id' => 2,
+                    'chart_of_account_id' => $upas_coa_account->id,
+                    'debit' => $interest_amount > 0 ? ($total_amount-$interest_amount) :  $total_amount,
+                    'credit' => 0,
+                    'narration' => "Loan Settlement :: [B/L NO. - $import_master->transp_doc_no1]",
+                    'type' => 'loan_settlement',
+                    'source' => $import_master->id
+                ]);
+                if($interest_amount > 0)
+                {
+                    array_push($item_data, [
+                        'cost_centre_id' => 2,
+                        'chart_of_account_id' => $upas_expense_coa_account->id,
+                        'debit' => $interest_amount,
+                        'credit' => 0,
+                        'narration' => "Loan Settlement UPAS Expense :: [B/L NO. - $import_master->transp_doc_no1]",
+                        'type' => 'loan_settlement',
+                        'source' => $import_master->id
+                    ]);
+                }
+
+
             }
             array_push($item_data, [
                 'cost_centre_id' => 2,
@@ -373,7 +409,6 @@ class BankAcceptanceEntryController extends Controller
             ]);
 
             $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'LS', $item_data, $exchange_rate->id, 0, 0, 0, 0, $json_data);//LS = Loan Settlement
-
 
             $data['type']    = 'success';
             $data['message'] = 'Sucessfully payment bill stored.';

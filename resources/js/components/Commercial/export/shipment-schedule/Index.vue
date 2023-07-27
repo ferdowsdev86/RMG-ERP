@@ -290,6 +290,7 @@
                                             <th class="cursor-pointer text-center">DC&nbsp;Code&nbsp;/&nbsp;Plant</th>
                                             <th class="cursor-pointer text-center">Mill&nbsp;Name</th>
                                             <th class="cursor-pointer text-center">Article</th>
+                                            <th class="cursor-pointer text-center">Garment Description</th>
                                             <th class="cursor-pointer text-center">Mill&nbsp;Country</th>
                                             <th class="cursor-pointer text-center">Season&nbsp;Code</th>
                                             <th class="cursor-pointer text-center">RFID&nbsp;Requirement</th>
@@ -305,9 +306,9 @@
                                             <th class="cursor-pointer text-center">Vendor&nbsp;Code</th>
                                             <th class="cursor-pointer text-center">
                                                 Ex-fty&nbsp;date<br>(7&nbsp;days&nbsp;earlier)</th>
-                                            <th class="cursor-pointer text-center">Sent&nbsp;Date</th>   
-                                            <th class="cursor-pointer text-center">PO&nbsp;Type</th>   
-                                            <th class="cursor-pointer text-center">Teckpack</th>   
+                                            <th class="cursor-pointer text-center">Sent&nbsp;Date</th>
+                                            <th class="cursor-pointer text-center">PO&nbsp;Type</th>
+                                            <th class="cursor-pointer text-center">Teckpack</th>
                                             <!-- <th class="cursor-pointer text-center">CM</th>
                                                     <th class="cursor-pointer text-center">FOB</th>
                                                     <th class="cursor-pointer text-center">Wash</th>
@@ -351,6 +352,7 @@
                                             <td class="text-center">{{ item.dc_code_plant }}</td>
                                             <td class="text-center">{{ item.sup_name }}</td>
                                             <td class="text-center">{{ item.article }}</td>
+                                            <td class="text-center">{{ item.stl_garment_description }}</td>
                                             <td class="text-center">{{ item.cnt_name }}</td>
                                             <td class="text-center">{{ item.season_code }}</td>
                                             <td class="text-center">{{ item.rfid_requirement }}</td>
@@ -391,7 +393,7 @@
                     </div>
                     <!-- <div class="row">
                     <div class="col-md-12">
-                        <pagination v-if="pagination.last_page > 1" :pagination="pagination" :offset="5" 
+                        <pagination v-if="pagination.last_page > 1" :pagination="pagination" :offset="5"
                         @paginate="getData()"
                         />
                     </div>

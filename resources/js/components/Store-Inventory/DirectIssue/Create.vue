@@ -7,8 +7,51 @@
                         <div class="row">
                             <div class="col-md-2 pr-0">
                                 <div class="form-group has-float-label">
-                                    <v-select v-model="fields.unit_id" :options="attributes.unitList" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="unit" @input="onChangeType"></v-select>
+                                    <v-select v-model="fields.unit_id" :options="attributes.unitList" label="hr_unit_short_name"
+                                     :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="unit" @input="onChangeType();getFloors();getEmployees();"></v-select>
                                     <label for="unit">Unit</label>
+                                </div>
+                            </div>
+                            <div class="col-md-2 pr-0">
+                                <div class="form-group has-float-label">
+                                    <v-select required v-model="fields.floor_id" :options="floors"
+                                            label="hr_floor_name" @input="getFloorLines"
+                                            :reduce="floor=>floor.hr_floor_id" id="unit_floor"
+                                            placeholder="Type to search unit floor ...">
+                                        <template slot="no-options">
+                                            Type to search unit floor ...
+                                        </template>
+                                    </v-select>
+                                    <label for="unit_floor">Unit Floors <span
+                                        class="text-danger">*</span></label>
+                                </div>
+                            </div>
+
+                            <div class="col-md-2 pr-0">
+                                <div class="form-group has-float-label">
+                                    <v-select required v-model="fields.line_id" :options="lines"
+                                            label="hr_line_name"
+                                            :reduce="line=>line.hr_line_id" id="unit_lines"
+
+                                            placeholder="Type to search unit lines ...">
+                                        <template slot="no-options">
+                                            Type to search unit lines ...
+                                        </template>
+                                    </v-select>
+                                    <label for="unit_lines">Unit lines <span
+                                        class="text-danger">*</span></label>
+                                </div>
+                            </div>
+                            <div class="col-md-2 pr-0">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <v-select v-model="fields.employee_id" :options="employees" label="name"
+                                                        :reduce="employee=>employee.id" id="employee_id" placeholder="Type to search employee ...">
+                                        <template slot="no-options">
+                                        Type to search employee ...
+                                        </template>
+                                    </v-select>
+                                    <label for="employee_id">Employee ID<span
+                                        class="text-danger">*</span></label>
                                 </div>
                             </div>
                             <div class="col-md-2 pr-0">
@@ -235,12 +278,18 @@
                     style_no:"",
                     requisition_no:"",
                     buyer_id:"",
+                    floor_id:'',
+                    line_id:'',
+                    employee_id:'',
                     order: {},
                     po: {},
                     remarks:"",
                     unit_id: null,
                     category: null,
                 },
+                employees: [],
+                lines: [],
+                floors: [],
                 buyerList: [],
                 styleList: [],
                 itemList: [],
@@ -261,6 +310,8 @@
             this.buyerList = this.attributes.buyer_list;
             this.uomList = this.attributes.uom_list;
             this.fields.unit_id = parseInt(this.attributes.select_unit);
+            this.getFloors();
+            this.getEmployees();
         },
 
 
@@ -489,7 +540,48 @@
                 });
 
                 print.render(document.getElementById("printId"));
-            }
+            },
+            getEmployees() {
+                let unit_id =  this.fields.unit_id;
+                this.employees = [];
+                this.fields.employee_id = '';
+                if (unit_id !== null) {
+                    axios.get('/store_inventory/direct-issue-employees?unit_id=' + unit_id)
+                        .then(response => {
+                            this.employees = response.data
+                        })
+                        .catch(err => {
+                            console.error(err)
+                        })
+                }
+            },
+            getFloors() {
+                let unit_id =  this.fields.unit_id;
+                this.floors = [];
+                this.lines = [];
+                this.fields.floor_id = '';
+                this.fields.line_id = '';
+                if (unit_id !== null) {
+                    axios.get('/production-tracking/floors?unit_id=' + unit_id)
+                        .then(response => {
+                            this.floors = response.data
+                        })
+                        .catch(err => {
+                            console.error(err)
+                        })
+                }
+            },
+            getFloorLines() {
+                let floor_id = this.fields.floor_id;
+                this.lines = [];
+                axios.get('/production-tracking/floor-lines?floor_id=' + floor_id)
+                    .then(response => {
+                        this.lines = response.data
+                    })
+                    .catch(err => {
+                        console.error(err)
+                    })
+            },
         },
         mounted() {
             if(typeof this.attributes.issue_id !== 'undefined'){

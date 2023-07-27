@@ -118,6 +118,9 @@ class DirectIssueController extends Controller
         $validator = Validator::make($request->all(), [
             "type" => "required",
             "unit_id" => "required",
+            "floor_id" => "required",
+            "line_id" => "required",
+            "employee_id" => "required",
             "requisition_no" => "required",
             // "order" => "required",
         ]);
@@ -128,7 +131,7 @@ class DirectIssueController extends Controller
             }
             return $data;
         }
-        
+
         $issue_no = $this->getIssueNo($request->unit_id);
         DB::beginTransaction();
         try {
@@ -138,7 +141,7 @@ class DirectIssueController extends Controller
                     $qty = $item['stock_qty'];
                     $price = (float)$item['unit_price']??0;
                     $totalAmount += number_format((float)($qty * $price), 2, '.', '');
-                } 
+                }
             }
             if(isset($request->order['order_id']) && $request->order['order_id'] != ''){
                 $orderId = $request->order['order_id']??'';
@@ -147,13 +150,16 @@ class DirectIssueController extends Controller
             }else{
                 $orderId = '';
             }
-            
+
             $issueId = DB::table('st_dir_issue')
                 ->insertGetId([
                     'issue_no' => $issue_no,
                     'requisition_no' => $request->requisition_no,
                     'type' => $request->type,
                     'unit_id' => $request->unit_id,
+                    'floor_id' => $request->floor_id,
+                    'line_id' => $request->line_id,
+                    'employee_id' => $request->employee_id,
                     'buyer_id' => $request->buyer_id??'',
                     'order_id' => $orderId,
                     'po_id' => $request->po['po_id']??'',
@@ -168,7 +174,7 @@ class DirectIssueController extends Controller
                 DB::rollback();
                 return $res;
             }
-            
+
             $data["url"] = url("store_inventory/direct-issue/create?issue_id=$issueId");
             $data["type"] = "success";
             $data["message"] = "Data Saved Successfully";
@@ -235,9 +241,16 @@ class DirectIssueController extends Controller
         $data['select_unit'] = auth()->user()->employee->as_unit_id??1;
         $data["buyer_list"] = buyer_by_id();
         $data['issue'] = DB::table('st_dir_issue')
-            ->select('st_dir_issue.id', 'st_dir_issue.issue_no', 'st_dir_issue.requisition_no', 'mr_purchase_order.po_no', 'mr_order_entry.order_code', 'st_dir_issue.issue_date', 'st_dir_issue.unit_id', 'st_dir_issue.buyer_id', 'st_dir_issue.style_no', 'st_dir_issue.created_by', 'st_dir_issue.remarks')
+            ->select('st_dir_issue.id', 'st_dir_issue.issue_no', 'st_dir_issue.requisition_no',
+            'mr_purchase_order.po_no', 'mr_order_entry.order_code', 'st_dir_issue.issue_date',
+             'st_dir_issue.unit_id', 'st_dir_issue.buyer_id', 'st_dir_issue.style_no',
+             'st_dir_issue.created_by', 'st_dir_issue.remarks','hr_floor.hr_floor_name',
+             'hr_line.hr_line_name','hr_as_basic_info.as_name','hr_as_basic_info.associate_id')
             ->leftJoin('mr_order_entry', 'mr_order_entry.order_id', 'st_dir_issue.order_id')
             ->leftJoin('mr_purchase_order', 'mr_purchase_order.po_id', 'st_dir_issue.po_id')
+            ->leftJoin('hr_floor', 'st_dir_issue.floor_id', 'hr_floor.hr_floor_id')
+            ->leftJoin('hr_line', 'st_dir_issue.line_id', 'hr_line.hr_line_id')
+            ->leftJoin('hr_as_basic_info', 'st_dir_issue.employee_id', 'hr_as_basic_info.as_id')
             ->where('st_dir_issue.id', $id)->first();
         $data['issue_details'] = DB::table('st_dir_issue_details')->select('id', 'item_name', 'issue_qty', 'item_description', 'stock_qty', 'uom')->where('issue_id', $id)->orderBy('id', 'asc')->get();
         $data['total_qty'] = collect($data['issue_details'])->sum('issue_qty')??0;
@@ -438,7 +451,7 @@ class DirectIssueController extends Controller
                         return $journal;
                     }
                 }
-                
+
                 $items[] = $item_data;
             }
             /*if(count($items) > 0)
@@ -548,5 +561,13 @@ class DirectIssueController extends Controller
             $data['message'] = $e->getMessage();
         }
         return $data;
+    }
+
+    public function employees(Request $request)
+    {
+        $employees = DB::table('hr_as_basic_info')->select('as_id as id',DB::raw("CONCAT(associate_id,' | ',as_name) as name"))
+        ->where('as_unit_id',$request->unit_id)
+        ->get();
+        return response()->json($employees);
     }
 }

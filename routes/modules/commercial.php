@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
+
 #--------- Dashboard ------------------ #
 // Route::group(['middleware' => ['role:Super Admin']], function () {
 Route::group(['prefix' => 'commercial'], function () {
@@ -9,6 +11,7 @@ Route::group(['prefix' => 'commercial'], function () {
 
     Route::group(['prefix' => 'management-reports'], function () {
         Route::get('builder', 'Commercial\Reports\ManagementReportBuilderController@index');
+        Route::get('monthly-received-details-report', 'Commercial\Reports\ManagementReportBuilderController@monthly_received_details_report');
         Route::group(['prefix' => 'builder'], function () {
             Route::get('data', 'Commercial\Reports\ManagementReportBuilderController@report_data');
         });
@@ -426,6 +429,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
     Route::group(['namespace' => 'VesselBooking'], function () {
         Route::resource('vessel_booking', VesselBookingController::class);
         Route::get('get_po_data', 'VesselBookingController@getPoData');
+        Route::get('po_data_filter', 'VesselBookingController@getPoDataFilter');
         Route::get('po_wise_booking', 'VesselBookingController@poWiseBooking');
         Route::patch('po_wise_booking/{id}', 'VesselBookingController@poWiseBookingUpdate');
         Route::get('/{type}', 'VesselBookingController@downloadFile');

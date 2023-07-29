@@ -119,10 +119,12 @@ class PoService
                 if ($request->file('size_color_file')) {
                     $extension = $request->size_color_file->getClientOriginalExtension();
                     if (in_array($extension, ['pdf', 'PDF'])) {
-                        $parser = new \Smalot\PdfParser\Parser();
-                        $pdf = $parser->parseFile($request->file('size_color_file'));
-                        $pages = $pdf->getPages();
-
+                        if(in_array($input['b_id'], [68, 47])){
+                            $parser = new \Smalot\PdfParser\Parser();
+                            $pdf = $parser->parseFile($request->file('size_color_file'));
+                            $pages = $pdf->getPages();
+                        }
+                        
                         if ($input['b_id'] == 68) {
                             // purchase order file
                             return $this->levisSizeBreakDownFormat($pages, $request, 'single');
@@ -799,7 +801,7 @@ class PoService
                         $sizeQtyInfo = array();
                         // check exists item description
                         $reFirstS = preg_replace('/\s+/', ' ',$reFirstS);
-                        if (count($reFirstS) == 1 || isset($reFirstS[1]) && strpos($reFirstS[1], $itemDes) !== false) {
+                        if (count($reFirstS) == 1 || (isset($reFirstS[1]) && $itemDes != '' && strpos($reFirstS[1], $itemDes) !== false)) {
                             foreach ($reFirstS as $k => $value) {
                                 $valueExp = array_filter(explode(' ', $value));
                                 if($carFlag == 1){
@@ -814,7 +816,12 @@ class PoService
                                     array_pop($inEXV);
                                     $ship_mode = $inEXV[0]??'';
                                     $inco_term = $inEXV[1]??'';
-                                    break;
+                                    
+                                    if($ship_mode == 'Terms') {
+                                        $ship_mode = '';
+                                    } else {
+                                        break;
+                                    }
                                 }
                             }
                         } else {
@@ -832,7 +839,12 @@ class PoService
                                         array_pop($inEXV);
                                         $ship_mode = $inEXV[0]??'';
                                         $inco_term = $inEXV[1]??'';
-                                        break;
+
+                                        if($ship_mode == 'Terms') {
+                                            $ship_mode = '';
+                                        } else {
+                                            break;
+                                        }
                                     }
                                 }
                             }

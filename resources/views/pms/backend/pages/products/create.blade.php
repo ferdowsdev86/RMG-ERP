@@ -131,13 +131,13 @@
                                         <input type="text" name="tax" step="any" id="tax" class="form-control rounded mask-money" aria-label="Large" placeholder="{{__('Item VAT(%)')}}" aria-describedby="inputGroup-sizing-sm" required value="{{ old('tax') }}" >
                                     </div>
                                 </div>
-                                <div class="col-md-3">
+                                <div class="col-md-3 attribute-active">
                                     <label for="attributes">Attributes:</label>
                                     <div class="input-group input-group-md mb-3 d-">
                                         <select name="productAttributes[]" id="attributes" class="form-control rounded product-attributes" multiple data-placeholder="Choose Item Attributes" onchange="updateAttributes()">
                                             @if(isset($attributes[0]))
                                             @foreach($attributes as $key => $attribute)
-                                                <option value="{{ $attribute->id }}">{{ $attribute->name }}</attribute>
+                                                <option value="{{ $attribute->id }}">{{ $attribute->name }}</option>
                                             @endforeach
                                             @endif
                                         </select>
@@ -170,7 +170,7 @@
                                     @endif
                                     </div>
                                 </div>
-                                <div class="col-md-12">
+                                <div class="col-md-12 supplier-active">
                                     <p class="mb-1 font-weight-bold"><label for="supplier">{{ __('Supplier') }}:</label> {!! $errors->has('supplier')? '<span class="text-danger text-capitalize">'. $errors->first('supplier').'</span>':'' !!}</p>
                                     <div class="select-search-group input-group input-group-md mb-3 d-">
                                         {!! Form::Select('supplier[]',$suppliers,old('supplier'),['id'=>'supplier', 'class'=>'form-control rounded select2','multiple'=>'multiple','style'=>'width:100%']) !!}
@@ -360,7 +360,9 @@
         var save_and_new_button_content = save_and_new_button.html();
 
         form.submit(function(event) {
+           $("#attributes").prop('disabled', false);
             event.preventDefault();
+
 
             save_button.prop('disabled', true).html('<i class="la la-spinner"></i>&nbsp;Please Wait...');
             save_and_new_button.prop('disabled', true).html('<i class="la la-spinner"></i>&nbsp;Please Wait...');
@@ -394,6 +396,16 @@
                 save_and_new_button.prop('disabled', false).html(save_and_new_button_content);
             });
         });
+
+    //select 2 issue
+    $(".supplier-active").click(function(){
+    $("#attributes").prop('disabled', true);
+    });
+    $(".attribute-active").click(function(){
+    $("#attributes").prop('disabled', false);
+    });
+
+        
     });
 
     function saveProduct(where_to_go) {

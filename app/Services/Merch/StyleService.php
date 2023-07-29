@@ -1153,7 +1153,7 @@ class StyleService
                     $style->CM = $style->CM == null?0:number_format((float)$style->CM, 4, '.', '');
                     $oraStl->wsh = $oraStl->wsh == null?0:$oraStl->wsh;
                     $style->WSH = $style->WSH == null?0:$style->WSH;
-                    if($style->BYR_STYLE != $oraStl->byr_style || $style->PRODUCT_ID != $oraStl->product_id || $style->SMV != $oraStl->smv || $style->BYR != $oraStl->byr || $style->CM != $oraStl->cm || $style->WSH != $oraStl->wsh || $style->SESS != $oraStl->sess){
+                    if($style->BYR_STYLE != $oraStl->byr_style || $style->PRODUCT_ID != $oraStl->product_id || $style->SMV != $oraStl->smv || $style->BYR != $oraStl->byr || $style->CM != $oraStl->cm || $style->WSH != $oraStl->wsh || $style->SESS != $oraStl->sess || $style->GARMENT_TYPE != $oraStl->garment_type){
                         $style->AUTO_CODE = $oraStl->auto_code;
                         $update[] = $style;
                     }

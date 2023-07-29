@@ -83,12 +83,13 @@
                                 <div id="seven"></div>
                             </div>
                             <div v-else class="">
+                                
                                 <div class="cost_making">
                                     <table
                                         class="table table-bordered table-hover table-fixed table-head item-table-head table-quick">
                                         <thead>
                                             <tr>
-                                                <th style="vertical-align: middle;" width="5%">Line</th>
+                                                <th style="vertical-align: middle; z-index: 2;" width="5%" colspan="2">Line</th>
                                                 <th style="vertical-align: middle;" width="15%">Style</th>
                                                 <th style="vertical-align: middle;" width="10%">Order No</th>
                                                 <th style="vertical-align: middle;" width="10%">PO No</th>
@@ -108,11 +109,11 @@
                                         <template v-for="(tar_data, fk) in result_data">
                                             <tbody class="auto_fixed_sec">
                                                 <tr class="type-active">
-                                                    <td>&nbsp;</td>
-                                                    <td colspan="2">
+                                                    <td colspan="2">&nbsp;</td>
+                                                    <td colspan="3">
                                                         <h4 class="capilize">Floor: {{ attributes.floors[fk] }}</h4>
                                                     </td>
-                                                    <td colspan="3"> </td>
+                                                    <td colspan="2"> </td>
                                                     <td v-if="show_out" colspan="3" class="text-left fwb">
                                                         {{ floorWiseTotalIn(tar_data) }}
                                                     </td>
@@ -121,6 +122,7 @@
                                                     <td v-if="show_in" colspan="2" class="text-left fwb" :ref="'floorTotal_' + fk" :data-ref-value="floorWiseTotalOut(tar_data)">
                                                         {{ floorWiseTotalOut(tar_data) }}
                                                     </td>
+                                                    <td></td>
                                                 </tr>
                                             </tbody>
                                             <tbody>
@@ -142,6 +144,23 @@
                                                         </td>
                                                     </tr>
                                                     <tr v-for="(pro, key) in prd_data.value" class="type-active" :key="`pro_${lk}_${key}`">
+                                                        <td>
+                                                            <!-- {{ prd_data.deletable }} -->
+                                                            
+                                                            <template v-if="!pro.deletable">
+                                                                <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline disabled-tooltip" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Quantity" @click="notDeletable">
+                                                                    <input type="checkbox" class="custom-control-input bg-danger" :disabled="true">
+                                                                    <label class="custom-control-label">&nbsp;</label>
+                                                                </div>
+                                                            </template>
+                                                            <template v-else>
+                                                                <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                                                                    <input type="checkbox" :name="`customCheck_${lk}_${key}`" class="custom-control-input bg-danger" :id="`customCheck_${lk}_${key}`" :disabled="!pro.deletable" @change="syncDeletablePo(pro)">
+                                                                    <label class="custom-control-label" :for="`customCheck_${lk}_${key}`">&nbsp;</label>
+                                                                </div>
+                                                            </template>
+                                                            
+                                                        </td>
                                                         <td class="prod-relative1">
 
                                                             {{ pro.stl_no }}
@@ -372,6 +391,7 @@
                                                     </tr>
 
                                                     <tr v-if="prd_data.value.length > 1" class="type-active">
+                                                        <td colspan="2">&nbsp;</td>
                                                         <td>
                                                             <h5>Total</h5>
                                                         </td>
@@ -381,7 +401,6 @@
                                                         <td>
                                                             <h5>{{ prd_data.target_qty }}</h5>
                                                         </td>
-                                                        <td></td>
                                                         <td></td>
                                                         <td>
                                                             <h5 v-if="show_out">{{ prd_data.in_qty }}</h5>
@@ -412,8 +431,12 @@
                                 <hr>
                                 <div class="action_but_section">
                                     <div>
+                                        <button v-if="deletable.length > 0" @click="deletePos" type="button" class="btn btn-outline-danger">
+                                            <i class="las la-trash-alt"></i> Delete
+                                        </button>
                                         <button type="button" class="btn btn-outline-primary pull-right" @click="saveProd">
-                                            <i class="fa fa-save"></i> Save </button>
+                                            <i class="fa fa-save"></i> Save 
+                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -422,6 +445,50 @@
                 </div>
             </div>
         </div>
+
+        <!-- Delete Consent -->
+        
+        <div class="modal fade" id="delete-concent-modal" tabindex="-1" aria-labelledby="deleteConcentModal" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="deleteConcentModal">Delete Consent!</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <span v-html="deleteConcentMessage"></span>
+                    </div>
+                    <div class="modal-footer" style="position: inherit;">
+                        <button type="button" class="btn btn-danger" data-dismiss="modal" @click="cancelDelete">No</button>
+                        <button type="button" class="btn btn-success" @click="confirmDelete">Yes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- <div class="modal fade apps-modal" id="delete-concent-modal" tabindex="-1" role="dialog" aria-labelledby="deleteConcentModal"
+            aria-hidden="true" data-backdrop="static" data-keyboard="false">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content"
+                    style="height:auto; width: 75%; left: 8%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 400px;">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="deleteConcentModal">Delete Consent!</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <span>Are you sure you want to Delete?</span>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-danger" data-dismiss="modal" @click="cancelDelete">No</button>
+                        <button type="button" class="btn btn-success" @click="confirmDelete">Yes</button>
+                    </div>
+                </div>
+            </div>
+        </div> -->
 
         <!-- Show Hourly Output Modal -->
         <div class="modal fade apps-modal" id="hourlyOutputModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel"
@@ -643,9 +710,13 @@
         </div>
         <!--END ::  size Qty Edit modal -->
 
-
     </div>
 </template>
+<!-- <script>
+$(function () {
+    $('[data-toggle="tooltip"]').tooltip()
+})
+</script> -->
 
 <script>
 import HoulyOutputTable from './components/HourlyOutputTable.vue'; 
@@ -695,6 +766,8 @@ export default {
             targetFloorKey: null,
             targetLineKey: null,
             firstOperandQty: null,
+            deletable: [],
+            deleteConcentMessage: ''
         }
     },
     computed: {
@@ -723,6 +796,72 @@ export default {
         this.fields.production_date = this.attributes.current_date;
     },
     methods: {
+        notDeletable() {
+            $.notify("Not deletable", "warning");
+        },
+        syncDeletablePo(po) {
+            let index = this.deletable.findIndex(del => {
+                // console.log('inside findindex')
+                // console.log(del.po_id == po.po_id)
+                // console.log(del.line_id == po.pt_daily_line_target_id)
+                return del.po_id == po.po_id && del.line_id == po.pt_daily_line_target_id
+            })
+            console.log(index);
+            if (index != -1) {
+                this.deletable.splice(index, 1);
+            } else {
+                this.deletable.push({
+                    'po_no': po.po_no,
+                    'po_id': po.po_id,
+                    'line_id': po.pt_daily_line_target_id
+                });
+
+                
+            }
+
+            let pos = "";
+            this.deletable.map(del => {
+                pos += "<br />" + del.po_no + ", ";
+            });
+
+            this.deleteConcentMessage = "Are you sure you want to delete the following PO: <br />" + pos.trimEnd();
+            // console.log(this.deletable);
+        },
+
+        deletePos() {
+            $("#delete-concent-modal").modal('show');
+        },
+
+        cancelDelete() {
+            $("#delete-concent-modal").modal('hide');
+        },
+
+        confirmDelete() {
+            $("#delete-concent-modal").modal('hide');
+
+            this.loading = true;
+            axios
+                .post(this.url + '/production-tracking/daily-production/delete-pos', {
+                    pos: this.deletable,
+                    unit_id: this.fields.unit_id,
+                    opr_id: this.fields.opr_id,
+                    status: this.fields.status,
+                    production_date: this.fields.production_date
+                })
+                .then(response => {
+                    if (response.data.type === 'success') {
+                        this.deletable = [];
+                        this.dailyProductionLoad();
+                        $.notify(response.data.message, response.data.type);
+                        // this.result_data = response.data.value;
+                        // // console.log(response.data.value);
+                        // this.loading = false;
+                        // this.loadDisable();
+                    } else {
+                        $.notify(response.data.message, response.data.type);
+                    }
+                });
+        },
         onLoad() {
             //this.fields.status = 'In';
             this.in_disable = false;
@@ -777,8 +916,7 @@ export default {
                     .then(response => {
                         if (response.data.type === 'success') {
                             this.result_data = response.data.value;
-                            console.log(response.data.value);
-                            console.log(this.result_data, 'result_data');
+                            // console.log(response.data.value);
                             this.loading = false;
                             this.loadDisable();
                         } else {
@@ -1217,7 +1355,7 @@ export default {
     box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);
     color: #000;
     background: #f9f9f9;
-    z-index: 1;
+    z-index: 2;
     border-bottom: 1px solid #ccc;
 }
 

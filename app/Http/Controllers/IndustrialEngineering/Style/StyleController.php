@@ -20,6 +20,27 @@ class StyleController extends Controller
      */
     public function index()
     {
+        // $zero_prd_type_id = DB::table('mr_style')->where('prd_type_id', 0)->get();
+        // $zero_gmt_id = DB::table('mr_style')->where('gmt_id', 0)->get();
+        // // dd(DB::table('mr_style')->where('prd_type_id', 0)->get());
+        // // dd(DB::table('mr_style')->where('gmt_id', 0)->pluck('stl_id'));
+        // dd(DB::table('mr_foc')->whereIn('style_id',$zero_gmt_id->pluck('stl_id'))->get());
+        // foreach($zero_gmt_id as $stl){
+        //     $style_activity_log = DB::table('activity_log')->where('log_name', 'style')->where('subject_id', $stl->stl_id)->get();
+        //     // dump($style_activity_log);
+        //     foreach($style_activity_log as $activity){
+        //         if(isset(json_decode($activity->properties)->old->gmt_id)){
+        //             // $gmt_id = json_decode($activity->properties)->old->gmt_id;
+        //             // DB::table('mr_style')->where('stl_id', $stl->stl_id)->update(['gmt_id' => $gmt_id]);
+        //         }
+        //     }
+        //     // dd(DB::table('activity_log')->where('log_name', 'style')->where('subject_id', $stl->stl_id)->get());
+        // }
+        // dd($stl->stl_id);
+        
+        
+        
+        
         //style smv
         // $mr_style = DB::table('mr_style')->where('stl_img_link', '!=', null)->get();
         // foreach ($mr_style as $style) {

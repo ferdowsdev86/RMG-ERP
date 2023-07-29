@@ -43,7 +43,7 @@
                 </div>
                 <div class="col-md-2 py-0">
                     <div class="form-group has-float-label">
-                        <input type="date" id="audit_party_certificate_date" v-model="fields.apc_dt" class="form-control" />
+                        <input type="date" id="audit_party_certificate_date" v-model="fields.cr_dt" class="form-control" />
                         <label for="audit_party_certificate_date">Certificate Receive Date</label>
                     </div>
                 </div>
@@ -502,6 +502,7 @@ export default {
                     {name:'Observation Received',value:3},
                     {name:'Waiting For Certificate',value:4},
                     {name:'Certificate Received',value:5},
+                    {name:'Submitted To Bangladesh Bank',value:6},
                 ]
         };
     },

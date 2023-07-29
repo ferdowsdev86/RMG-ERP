@@ -194,12 +194,11 @@ class AccessoriesController extends Controller
      */
     public function store(Request $request)
     {
-        //dd($request->all());
+        // dd($request->all());
         $ware_house_list = DB::table('mbm_store_inventory.st_warehouse')->get()->pluck('name','id');
         $bin_list = DB::table('mbm_store_inventory.st_bin')->get()->pluck('name','id');
 
         $input = $request->all();
-         //dd($input);
         $data["type"] = "error";
 
         $validator = Validator::make($request->all(), [
@@ -216,6 +215,37 @@ class AccessoriesController extends Controller
 
         DB::beginTransaction();
         try {
+            // get gate in details
+            $getGid = DB::table('mbm_store_inventory.gate_in_details as gd')
+                ->select('gd.id', 'gd.cm_pi_details_id', 'gd.pi_id')
+                ->where('gd.id', $request->inspection_data['gate_in_details_id'])
+                ->first();
+            if($getGid == null || $getGid->pi_id == null){
+                $data["message"] = "PI Info not found!, Please contact IT Team";
+                return $data;
+            }
+            if($getGid->cm_pi_details_id == null){
+                $getPi = DB::table('cm_pi_details')
+                    ->select('id as pi_details_id', 'pi_qty', 'pi_value')
+                    ->where('pi_id', $getGid->pi_id)
+                    ->first();
+                DB::table('mbm_store_inventory.gate_in_details')
+                    ->where('id', $getGid->id)
+                    ->update(['cm_pi_details_id'=>$getPi->pi_details_id]);
+            }else{
+                $getPi = DB::table('cm_pi_details')
+                    ->select('id as pi_details_id', 'pi_qty', 'pi_value')
+                    ->where('id', $getGid->cm_pi_details_id)
+                    ->first();
+            }
+            
+            $pi_qty = $getPi->pi_qty??0;
+            $pi_value = $getPi->pi_value??0;
+            $pi_details_id = $getPi->pi_details_id;
+            $unitPrice = 0;
+            if($pi_qty > 0 && $pi_value > 0){
+                $unitPrice = number_format((float)$pi_value/$pi_qty, 2, '.', '');
+            }
 
             $accesories_detail_info = DB::table('mbm_store_inventory.st_accessories_details')->where('st_acc_inspection_sum_id',$input['inspection_data']['st_inspection_id'])->get();
             $depends_on = collect($accesories_detail_info)->first()->depends_on;
@@ -259,6 +289,8 @@ class AccessoriesController extends Controller
                         [
                             'ware_house_id' => $input['warehouse_id'],
                             'bin_id' => $input['bin_id'],
+                            'pi_details_id' => $pi_details_id,
+                            'unit_price' => $unitPrice,
                             'updated_by' => auth()->user()->id
                         ]
                     );
@@ -276,6 +308,8 @@ class AccessoriesController extends Controller
                                 'bin_id' => $input['bin_id'],
                                 'gate_in_id' => $input['gate_in_id'],
                                 'gate_in_details_id' => $input['inspection_data']['gate_in_details_id'],
+                                'pi_details_id' => $pi_details_id,
+                                'unit_price' => $unitPrice,
                                 'clr_id' => $input['inspection_data']['clr_id'],
                                 'sup_id' => $input['inspection_data']['mr_supplier_id'],
                                 'style_id' => $input['inspection_data']['mr_style_stl_id'],
@@ -385,6 +419,8 @@ class AccessoriesController extends Controller
                         [
                             'ware_house_id' => $input['warehouse_id'],
                             'bin_id' => $input['bin_id'],
+                            'pi_details_id' => $pi_details_id,
+                            'unit_price' => $unitPrice,
                             'updated_by' => auth()->user()->id
                         ]
                     );
@@ -402,6 +438,8 @@ class AccessoriesController extends Controller
                                 'bin_id' => $input['bin_id'],
                                 'gate_in_id' => $input['gate_in_id'],
                                 'gate_in_details_id' => $input['inspection_data']['gate_in_details_id'],
+                                'pi_details_id' => $pi_details_id,
+                                'unit_price' => $unitPrice,
                                 'clr_id' => $input['inspection_data']['clr_id'],
                                 'sup_id' => $input['inspection_data']['mr_supplier_id'],
                                 'style_id' => $input['inspection_data']['mr_style_stl_id'],
@@ -434,7 +472,6 @@ class AccessoriesController extends Controller
                             ->where('tex_id',$accesories_detail_info[$i]->tex_id)
                             ->update(
                                 [
-
                                     'qty' => $updated_stock_qty,
                                     'updated_by' => auth()->user()->id
                                 ]
@@ -503,6 +540,8 @@ class AccessoriesController extends Controller
                             [
                                 'ware_house_id' => $input['warehouse_id'],
                                 'bin_id' => $input['bin_id'],
+                                'pi_details_id' => $pi_details_id,
+                                'unit_price' => $unitPrice,
                                 'updated_by' => auth()->user()->id
                             ]
                         );
@@ -520,6 +559,8 @@ class AccessoriesController extends Controller
                                     'bin_id' => $input['bin_id'],
                                     'gate_in_id' => $input['gate_in_id'],
                                     'gate_in_details_id' => $input['inspection_data']['gate_in_details_id'],
+                                    'pi_details_id' => $pi_details_id,
+                                    'unit_price' => $unitPrice,
                                     'clr_id' => $input['inspection_data']['clr_id'],
                                     'sup_id' => $input['inspection_data']['mr_supplier_id'],
                                     'style_id' => $input['inspection_data']['mr_style_stl_id'],
@@ -547,14 +588,11 @@ class AccessoriesController extends Controller
                                 ->where('size_id',$q->size_id)
                                 ->update(
                                     [
-
                                         'qty' => $updated_stock_qty,
                                         'updated_by' => auth()->user()->id
                                     ]
                                 );
-
                             }else{
-
                                 StStocks::create(
                                     [
                                         'order_id' => $input['inspection_data']['order_id'],
@@ -607,6 +645,8 @@ class AccessoriesController extends Controller
                             [
                                 'ware_house_id' => $input['warehouse_id'],
                                 'bin_id' => $input['bin_id'],
+                                'pi_details_id' => $pi_details_id,
+                                'unit_price' => $unitPrice,
                                 'updated_by' => auth()->user()->id
                             ]
                         );
@@ -624,6 +664,8 @@ class AccessoriesController extends Controller
                                     'bin_id' => $input['bin_id'],
                                     'gate_in_id' => $input['gate_in_id'],
                                     'gate_in_details_id' => $input['inspection_data']['gate_in_details_id'],
+                                    'pi_details_id' => $pi_details_id,
+                                    'unit_price' => $unitPrice,
                                     'clr_id' => $input['inspection_data']['clr_id'],
                                     'sup_id' => $input['inspection_data']['mr_supplier_id'],
                                     'style_id' => $input['inspection_data']['mr_style_stl_id'],
@@ -641,7 +683,6 @@ class AccessoriesController extends Controller
                             );
 
                             if($accesories_detail_info[$i]->current_stock_data != null){
-
                                 $current_stock_qty = $accesories_detail_info[$i]->current_stock_qty ;
                                 $updated_stock_qty = $current_stock_qty + $accesories_detail_info[$i]->receive_qty;
 
@@ -650,14 +691,12 @@ class AccessoriesController extends Controller
                                 ->where('clr_id',$q->clr_id)
                                 ->update(
                                     [
-
                                         'qty' => $updated_stock_qty,
                                         'updated_by' => auth()->user()->id
                                     ]
                                 );
 
                             }else{
-
                                 StStocks::create(
                                     [
                                         'order_id' => $input['inspection_data']['order_id'],
@@ -710,6 +749,8 @@ class AccessoriesController extends Controller
                             [
                                 'ware_house_id' => $input['warehouse_id'],
                                 'bin_id' => $input['bin_id'],
+                                'pi_details_id' => $pi_details_id,
+                                'unit_price' => $unitPrice,
                                 'updated_by' => auth()->user()->id
                             ]
                         );
@@ -727,6 +768,8 @@ class AccessoriesController extends Controller
                                     'bin_id' => $input['bin_id'],
                                     'gate_in_id' => $input['gate_in_id'],
                                     'gate_in_details_id' => $input['inspection_data']['gate_in_details_id'],
+                                    'pi_details_id' => $pi_details_id,
+                                    'unit_price' => $unitPrice,
                                     'clr_id' => $input['inspection_data']['clr_id'],
                                     'sup_id' => $input['inspection_data']['mr_supplier_id'],
                                     'style_id' => $input['inspection_data']['mr_style_stl_id'],
@@ -751,11 +794,10 @@ class AccessoriesController extends Controller
 
                                 StStocks::where('order_id',$input['inspection_data']['order_id'])
                                 ->where('item_id',$input['inspection_data']['mr_cat_item_id'])
-//                                ->where('size_id',$q->size_id)
+                               // ->where('size_id',$q->size_id)
                                 ->where('size_id',$accesories_detail_info[$i]->size_id)
                                 ->update(
                                     [
-
                                         'qty' => $updated_stock_qty,
                                         'updated_by' => auth()->user()->id
                                     ]
@@ -816,6 +858,8 @@ class AccessoriesController extends Controller
                             [
                                 'ware_house_id' => $input['warehouse_id'],
                                 'bin_id' => $input['bin_id'],
+                                'pi_details_id' => $pi_details_id,
+                                'unit_price' => $unitPrice,
                                 'updated_by' => auth()->user()->id
                             ]
                         );
@@ -833,6 +877,8 @@ class AccessoriesController extends Controller
                                     'bin_id' => $input['bin_id'],
                                     'gate_in_id' => $input['gate_in_id'],
                                     'gate_in_details_id' => $input['inspection_data']['gate_in_details_id'],
+                                    'pi_details_id' => $pi_details_id,
+                                    'unit_price' => $unitPrice,
                                     'clr_id' => $input['inspection_data']['clr_id'],
                                     'sup_id' => $input['inspection_data']['mr_supplier_id'],
                                     'style_id' => $input['inspection_data']['mr_style_stl_id'],
@@ -860,7 +906,6 @@ class AccessoriesController extends Controller
                                 ->where('clr_id',$q->clr_id)
                                 ->update(
                                     [
-
                                         'qty' => $updated_stock_qty,
                                         'updated_by' => auth()->user()->id
                                     ]
@@ -898,13 +943,8 @@ class AccessoriesController extends Controller
 
             }
 
-
-
-
             $data["type"] = "success";
             $data["message"] = "Data Saved Successfully";
-
-
 
             DB::commit();
             return response()->json($data);

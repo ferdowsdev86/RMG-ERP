@@ -1953,4 +1953,48 @@ function audio_player($message)
     return $result;
 }
 
+if(!function_exists('get_production_operation_ids_for_journal')) {
+    function get_production_operation_ids_for_journal()
+    {
+        // return Cache::remember('production_operation_for_journal', 100000000, function () {
+            return DB::table('mr_operation')->select('opr_id')->whereIn('opr_name', ['Cutting', 'Sewing', 'Finishing', 'Wash'])->get()->pluck('opr_id');
+        // });
+    }
+}
 
+if(!function_exists('get_production_opr_without_ids_for_journal')) {
+    function get_production_opr_without_ids_for_journal()
+    {
+        // return Cache::remember('production_operation_for_journal', 100000000, function () {
+            return DB::table('mr_operation')->select('opr_id')->whereIn('opr_name', ['Sewing', 'Finishing', 'Wash'])->get()->pluck('opr_id');
+        // });
+    }
+}
+
+if (!function_exists('get_packing_operation_id')) {
+    function get_packing_operation_id()
+    {
+        // return Cache::remember('get_packing_operation', 100000000, function() {
+            return DB::table('mr_operation')->select('opr_id')->where('opr_name', 'Packing')->get()->pluck('opr_id');
+        // });
+    }
+}
+
+
+if (!function_exists('get_operation_id_by_name')) {
+    function get_operation_id_by_name($name)
+    {
+        // return Cache::remember('get_packing_operation', 100000000, function() {
+            return DB::table('mr_operation')->select('opr_id')->where('opr_name', $name)->first()->opr_id;
+        // });
+    }
+}
+
+if (!function_exists('get_ship_mode_id_by_name')) {
+    function get_ship_mode_id_by_name(string $name): int
+    {
+        // return Cache::remember('get_ship_mode_id_by_name', 100000000, function() {
+            return DB::table('mbmcomm.setup_shipping_mode')->select('id')->where('shipping_mode_name', $name)->first()->id;
+        // });
+    }
+}

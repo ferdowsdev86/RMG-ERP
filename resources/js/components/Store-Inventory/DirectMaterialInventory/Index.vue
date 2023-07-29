@@ -37,7 +37,7 @@
                                             </v-card-title>
                                         </div>
 
-                                        <div class="panel-body approval-panel-body web-view">
+                                        <div class="panel-body approval-panel-body web-view horizontal-scroll">
                                             <table class="table table-bordered">
                                                 <thead>
                                                     <tr>
@@ -48,6 +48,7 @@
                                                         <th class="text-center">Item</th>
                                                         <th class="text-center">File</th>
                                                         <th class="text-center">Style</th>
+                                                        <th class="text-center">Article</th>
                                                         <th class="text-center">Order</th>
                                                         <th class="text-center">Color</th>
                                                         <th class="text-center">PO</th>
@@ -74,17 +75,18 @@
                                                             <template v-if="tableData.length > 0">
                                                                 <tr v-for="(row, index) in tableData" :key="index">
                                                                     <td class="text-center" v-html="row.hr_unit_short_name"></td>
-                                                                    <td class="text-center" v-html="row.category"></td>
-                                                                    <td class="text-center" v-html="row.b_name"></td>
-                                                                    <td class="text-center" v-html="row.sup_name"></td>
-                                                                    <td class="text-center" v-html="row.item_name"></td>
-                                                                    <td class="text-center" v-html="row.cm_file_id"></td>
-                                                                    <td class="text-center" v-html="row.mr_style_no"></td>
-                                                                    <td class="text-center" v-html="row.mr_order_no"></td>
-                                                                    <td class="text-center" v-html="row.clr_name"></td>
-                                                                    <td class="text-center" v-html="row.mr_po_no"></td>
+                                                                    <td class="text-center text-wrap" v-html="row.category"></td>
+                                                                    <td class="text-center text-wrap" v-html="row.b_name"></td>
+                                                                    <td class="text-center text-wrap" v-html="row.sup_name"></td>
+                                                                    <td class="text-center text-wrap" v-html="row.item_name"></td>
+                                                                    <td class="text-center text-wrap" v-html="row.cm_file_id"></td>
+                                                                    <td class="text-center text-wrap" v-html="row.mr_style_no"></td>
+                                                                    <td class="text-center text-wrap" v-html="row.art_name"></td>
+                                                                    <td class="text-center text-wrap" v-html="row.mr_order_no"></td>
+                                                                    <td class="text-center text-wrap" v-html="row.clr_name"></td>
+                                                                    <td class="text-center text-wrap" v-html="row.mr_po_no"></td>
                                                                     <td class="text-center">{{ row.size != null ? `Size: ${row.size}`: '' }}{{ row.width != null ? `Width: ${row.width}`: '' }}</td>
-                                                                    <td class="text-center" v-html="`${row.quantity} * ${row.unit_price} = ${row.value}`"></td>
+                                                                    <td class="text-center text-wrap" v-html="`${row.quantity} * ${row.unit_price} = ${row.value}`"></td>
                                                                 </tr>
                                                             </template>
                                                             <template v-else>
@@ -253,15 +255,18 @@ export default {
     },
     methods: {
         async saveDailyLineTarget() {
+            this.itemLoading = true;
             this.errors = {};
             await axios
                 .post('/direct-inventory/material-receives', this.passDataToForm.fields)
                 .then(response => {
                     $.notify(response.data.message, response.data.type);
+                    this.itemLoading = false;
                     this.getDataLoad();
                     $("#addNewDirectMaterialModal").modal('hide');
                 })
                 .catch(error => {
+                    this.itemLoading = false;
                     if (error && error.response && error.response.status == 422) {
                         this.errors = error.response.data.errors
                     }
@@ -385,5 +390,10 @@ th {
 td {
     white-space: nowrap;
     padding: 10px;
+}
+
+.horizontal-scroll {
+    width: 100%;
+    overflow: auto;
 }
 </style>

@@ -2,20 +2,23 @@
 
 namespace App\Http\Controllers\Commercial\Export\ExportDocument;
 
-use PDF;
+use App\Exports\Commercial\BillOfLadingDsvExport;
+use App\Exports\Commercial\BillOfLadingExport;
+use App\Http\Controllers\Controller;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Services\Finance\FinanceService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\Controller;
 use Maatwebsite\Excel\Facades\Excel;
-use App\Exports\Commercial\BillOfLadingExport;
-use App\Exports\Commercial\BillOfLadingDsvExport;
-use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use PDF;
 
 class ExportDocumentController extends Controller
 {
-    public function __construct()
+    protected $financeService;
+    public function __construct(FinanceService $financeService)
     {
         ini_set('zlib.output_compression', 1);
+        $this->financeService = $financeService;
     }
 
     public function index()
@@ -83,8 +86,9 @@ class ExportDocumentController extends Controller
     public function update(Request $request, $id)
     {
         $data['type'] = 'error';
+        DB::beginTransaction();
         try {
-
+            $old_data = DB::table('mbmcomm.export_master')->select('bl_no')->where('id', $id)->first();
             DB::table('mbmcomm.export_master')
                 ->where('id', $id)
                 ->update([
@@ -109,6 +113,7 @@ class ExportDocumentController extends Controller
                     'updated_by' => auth()->user()->id
                 ]);
             $updated_data = DB::table('mbmcomm.export_master')->where('id', $id)->first();
+            
             if (
                 empty($updated_data->cus_noting) &&
                 empty($updated_data->assessment_date) &&
@@ -152,7 +157,6 @@ class ExportDocumentController extends Controller
                 !empty($updated_data->bl_release_date) &&
                 !empty($updated_data->bl_surrender_date)
             ) {
-
                 DB::table('mbmcomm.export_master')
                     ->where('id', $id)
                     ->update([
@@ -165,12 +169,23 @@ class ExportDocumentController extends Controller
                         'doc_info_status' => 1 //partial complete
                     ]);
             }
+            
+            if($old_data->bl_no == null || $old_data->bl_no == ''){
+                // journal create 
+                $accountInfo = [];
+                $accountInfo['debit_account_id'] = coa_info('5010101')->id??'';
+                $accountInfo['credit_account_id'] = coa_info('1020105')->id??'';
+                $accountInfo['des'] = 'GITE to COGS';
+                $this->createChallanJournal($updated_data, $accountInfo, $request);
+            }
+            DB::commit();
             $this->logFileWrite("Export Document Updated", $id);
             $data['value'] = $updated_data;
             $data['type'] = 'success';
             $data['message'] = 'Successfully Updated';
             return response($data);
         } catch (\Exception $e) {
+            DB::rollBack();
             $data['message'] = $e->getMessage();
             return response($data);
         }
@@ -712,6 +727,138 @@ class ExportDocumentController extends Controller
         if ($request['type'] == 'vgm') {
             // return view('commercial.export.export_document.verified_gross_mass',compact('data','total_cartons','gross_weight'));
             return PDF::loadView('commercial.export.export_document.verified_gross_mass', compact('data', 'total_cartons', 'gross_weight'))->download('vgm.pdf');
+        }
+    }
+
+    public function createChallanJournal($data, $accountInfo, $request)
+    {
+        // account journal
+        $journalInfo = [];
+        $buyer = buyer_by_id();
+        if($accountInfo['des'] == 'GITE to COGS'){
+            $getChildPo = DB::table('mbmcomm.export_child_po_info')->select('id', 'mr_order_entry_order_id', 'inv_qty')->where('export_master_id', $data->id)->get();
+            $ordIds = array_column($getChildPo->toArray(), 'mr_order_entry_order_id');
+            $washPrice = DB::table('mr_order_operation_n_cost')
+                ->whereIn('mr_order_entry_order_id', $ordIds)
+                ->where('mr_operation_opr_id', 9)
+                ->pluck('unit_price', 'mr_order_entry_order_id');
+  
+            $ordBomData = DB::table('mr_order_bom_costing_booking')
+                ->select('id', 'order_id', 'issue_price', DB::raw('FORMAT((((consumption / 100) * extra_percent) + consumption) * precost_unit_price, 4) as unit_cost'))
+                ->whereIn('order_id', $ordIds)
+                ->where('issue_flag', 1)
+                ->get();
+            $ordWisePrice = collect($ordBomData)->groupBy('order_id', true)
+                ->map(function($q, $ordKey)use($washPrice){
+                    $price = collect($q)->sum('issue_price')??0;
+                    $washPrice = $washPrice[$ordKey]??0;
+                    $price += $washPrice;
+                    return $price;
+                });
+            
+            $totalAmount = 0;
+            foreach ($getChildPo as $key => $value) {
+                $qty = $value->inv_qty??0;
+                $fob = $ordWisePrice[$value->mr_order_entry_order_id]??0;
+                $poFob = $fob*$qty;
+                $totalAmount += $poFob;
+            }
+            $journalInfo['price'] = $totalAmount;
+        }else{
+            $journalInfo['price'] = $data->total_invoice_value;
+        }
+
+        $journalInfo['debit_account_id'] = $accountInfo['debit_account_id'];
+        $journalInfo['credit_account_id'] = $accountInfo['credit_account_id'];
+        $journalInfo['details_id'] = $data->id;
+        $journalInfo['name'] = 'Export';
+        $journalInfo['des'] = $accountInfo['des'];
+        // get unit by file id 
+        $unit_id = DB::table('cm_file')->where('id', $data->file_id)->pluck('hr_unit')->first();
+        if($unit_id == null){
+            $data['type'] = 'error';
+            $data['message'] = 'This File '.$data->file_id.' id unit not found, Please contract IT team';
+            return $data;
+        }
+        $costCenterId = $this->financeService->cost_center_by_unit_dept($unit_id, 56); // 56 = commercial department
+        if($costCenterId == null){
+            $data['type'] = 'error';
+            $data['message'] = 'This Unit '.$unit_id.' and Department commercial cost center not found, Please contract Finance/IT team';
+            return $data;
+        }
+        $journalInfo['item_details'] = [
+            [
+                'key' => 'Buyer',
+                'value' => $buyer[$data->buyer_id]->b_name??''
+            ],[
+                'key' => 'Invoice No',
+                'value' => $data->invoice_no??''
+            ],[
+                'key' => 'Invoice Date',
+                'value' => $data->invoice_date??''
+            ],[
+                'key' => 'ELC No',
+                'value' => $data->elc_no??''
+            ],[
+                'key' => 'ELC Date',
+                'value' => $data->elc_date??''
+            ],[
+                'key' => 'Export No',
+                'value' => $data->exp_no??''
+            ],[
+                'key' => 'Export Date',
+                'value' => $data->exp_date??''
+            ],[
+                'key' => 'Item',
+                'value' => $data->item??''
+            ]
+        ];
+
+        $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
+        $exchangeRateId = $systemExchangeRates->id;
+        $exchangeRate = $systemExchangeRates->rate;
+        $total_amount = number_format($journalInfo['price'] * $exchangeRate, 2, '.', '');
+        $json_details = $journalInfo['item_details'];
+        $item_data = [];
+        $json_data = (object)[
+            'source_point' => $journalInfo['des'],
+            'show_json_data' => 1,
+            'details' => $json_details,
+            'subject_id' => $data->id,
+            'subject_type' => 'mbmcomm.export_master',
+        ];
+        array_push($item_data, [
+            'cost_centre_id' => $costCenterId,
+            'chart_of_account_id' => $journalInfo['debit_account_id'],
+            'debit' => $total_amount,
+            'credit' => 0,
+            'narration' => '',
+            'type' => 'mbmcomm.export_master',
+            'source' => $data->id,
+        ]);
+
+        array_push($item_data, [
+            'cost_centre_id' => $costCenterId,
+            'chart_of_account_id' => $journalInfo['credit_account_id'],
+            'debit' => 0,
+            'credit' => $total_amount,
+            'narration' => '',
+            'type' => 'mbmcomm.export_master',
+            'source' => $data->id,
+        ]);
+        // check already exists or not
+        /*$checkJournal = $this->financeService->checkLedgerEntries($data->id, 'mbmcomm.export_master', $journalInfo['des']);
+        if($checkJournal == null){
+            $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
+        }else{
+            return 'error';   
+        }*/
+        $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
+        if($accountInfo['des'] == 'GITE to COGS'){
+            $accountInfo['debit_account_id'] = coa_info('1020301')->id??'';
+            $accountInfo['credit_account_id'] = coa_info('40101')->id??'';
+            $accountInfo['des'] = 'TRE to RE';
+            $this->createChallanJournal($data, $accountInfo, $request);
         }
     }
 }

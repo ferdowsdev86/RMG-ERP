@@ -35,7 +35,7 @@
                             <label for="attributes">
                                 <strong>Attributes:</strong>
                             </label>
-                            <div class="input-group input-group-md mb-3 d-">
+                            <div class="input-group input-group-md mb-3 d- attribute-active">
                                 <select name="productAttributes[]" id="attributes" class="form-control rounded select2" multiple data-placeholder="Choose Attributes" onchange="updateAttributes()">
                                     @if(isset($attributes[0]))
                                     @foreach($attributes as $key => $attribute)
@@ -63,13 +63,13 @@
                                     <div class="col-md-12">
                                         <div class="card">
                                             <div class="card-body p-0" style="border: 1px solid #ccc;padding: 5px 10px 5px 10px !important">
-                                                <div class="row">
+                                                <div class="row supplier-active">
                                                     <div class="col-md-9">
                                                         <label class="mb-1" for="attribute-{{ $attribute->id }}">
                                                             <strong>{{ $attribute->name }}:</strong>
                                                         </label>
                                                         <div class="input-group input-group-md mb-3 d-">
-                                                            <select name="attributeOptions[{{ $attribute->id }}][]" id="attribute-{{ $attribute->id }}" class="form-control rounded select2" multiple>
+                                                            <select name="attributeOptions[{{ $attribute->id }}][]" id="attribute-{{ $attribute->id }}" class="form-control rounded select2" multiple >
                                                                 @if(isset($attribute->options[0]))
                                                                 @foreach($attribute->options as $key => $option)
                                                                     <option value="{{ $option->id }}" {{ isset($options[0]) && in_array($option->id, $options) ? 'selected' : '' }}>{{ $option->name }}</option>
@@ -95,7 +95,7 @@
                         @endforeach
                         @endif
                         </div>
-                        <button type="submit" class="btn btn-md btn-success"><i class="la la-edit"></i>&nbsp;Update Sub Category Attributes</button>
+                        <button type="submit" class="btn btn-md btn-success" id="UpdateButton"><i class="la la-edit"></i>&nbsp;Update Sub Category Attributes</button>
                     </form>
                 </div>
             </div>
@@ -114,12 +114,29 @@
         }).get();
 
         $('.attributes').hide();
+
         $.each(attributes, function(index, attribute) {
             $('.attribute-'+attribute).show();
             $('.attribute-serial-'+attribute).show();
 
             $('.select2').select2({width: '100%'});
         });
+
+        $("#UpdateButton").click(function()
+        {
+        $("#attributes").prop('disabled', false);
+        });
+
+        $(".attribute-active").click(function()
+        {
+        $("#attributes").prop('disabled', false);
+        });  
+
+        $(".supplier-active").click(function()
+        {
+        $("#attributes").prop('disabled', true);
+        });
+        
     }
 </script>
 @endsection

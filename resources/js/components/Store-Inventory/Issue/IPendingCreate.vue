@@ -60,7 +60,7 @@
                                     <td>{{ item.available_qty }}</td>
                                     <td>{{ item.req_qty }}</td>
                                     <td>
-                                        <input type="number" class="form-control" v-model="item.qty" :readonly="fields.item_type === '1'" @input="changeQty(item)">
+                                        <input type="number" class="form-control" v-model="item.qty" @input="changeQty(item)">
                                     </td>
                                     <td v-if="fields.item_type === '1'" >
                                         <input type="number" class="form-control" v-model="item.roll" @input="rollEntry(item)" @focus="$event.target.select()" autofocus>
@@ -72,8 +72,19 @@
                             </tbody>
                         </table>
                     </div>
-                    <div class="submit-invoice text-right">
-                        <button type="button" class="btn btn-outline-success " @click="formSubmit()"> <i class="fa fa-save"></i> Save</button> 
+                    <div class="row">
+                        <div class="col-6 pr-0"></div>
+                        <div class="col-3 pr-0">
+                            <div class="form-group has-float-label has-required mb-0">
+                                <input type="date" class="form-control" id="issueDate" placeholder="Issue Date" v-model="fields.issue_date" required>
+                                <label for="issueDate"> Issue Date</label>
+                            </div>
+                        </div>
+                        <div class="col-3 pr-0">
+                            <div class="submit-invoice text-right">
+                                <button type="button" class="btn btn-outline-success " @click="formSubmit()"> <i class="fa fa-save"></i> Save</button> 
+                            </div>
+                        </div>
                     </div>
                 </div>
                 
@@ -99,12 +110,12 @@ export default {
     },
     created(){
         this.fields = this.data;
+        this.fields.issue_date = this.currentDate();
     },
     methods: {
         rollEntry(item){
             
             if(item.roll.length === 10){
-                console.log('hi')
                 if(item.roll_lock === 1){
                     $.notify("Issue quantity cannot exists Requisition quantity", "error");
                     item.roll = '';
@@ -182,6 +193,12 @@ export default {
                 console.log(error)
             })
         },
+        currentDate() {
+            const current = new Date();
+            const month = ("0" + (current.getMonth()+1)).slice(-2);
+            const date = current.getFullYear()+'-'+month+'-'+current.getDate();
+            return date;
+        }
     },
     mounted() {
 

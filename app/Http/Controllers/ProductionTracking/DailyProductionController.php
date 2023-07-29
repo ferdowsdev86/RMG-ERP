@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers\ProductionTracking;
 
-use App\Http\Controllers\Controller;
-use App\Models\Merch\Operation;
-use App\Services\ProductionTracking\DailyProductionListService;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
+use App\Models\Merch\Operation;
 use App\Models\Merch\PoSizeQty;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use App\Http\Controllers\Controller;
 use App\Models\ProductionTracking\Sewing\DailyProduction;
+use App\Services\ProductionTracking\DailyProductionListService;
 
 class DailyProductionController extends Controller
 {
@@ -101,13 +102,15 @@ class DailyProductionController extends Controller
             $poWiseSumIn = DB::table('daily_productions as p')
                             ->select("p.po_id",DB::raw("SUM(p.prod_qty) as prod_qty"))
                             ->where('p.status','In')
+                            ->where('p.mr_operation_type_id', $request->opr_id)
                             ->groupBy('p.po_id')
                             ->pluck('prod_qty','po_id');
 
             $poWiseSumOut = DB::table('daily_productions as p')
                             ->select("p.po_id",DB::raw("SUM(p.prod_qty) as prod_qty"))
                             ->where('p.status','Out')
-                            ->where('p.mr_operation_type_id','!=',1)
+                            // ->where('p.mr_operation_type_id','!=',1)
+                            ->where('p.mr_operation_type_id', $request->opr_id)
                             ->groupBy('p.po_id')
                             ->pluck('prod_qty','po_id');
 
@@ -199,6 +202,7 @@ class DailyProductionController extends Controller
                     $p->in_qty = $p->wpInQty;
                     $p->wp = (int) $p->wpInQty -  $p->out_qty;
                     $p->totalQty = $poWiseSumOut[$p->po_id] ?? 0;
+                    $p->deletable = ($p->in_qty == 0 && $p->out_qty == 0) ? true : false;
                 }
 
                 if($status === 'In' && $operationId != 1) {
@@ -346,7 +350,7 @@ class DailyProductionController extends Controller
             $poWiseSumOut = DB::table('daily_productions as p')
                             ->select("p.po_id",DB::raw("SUM(p.prod_qty) as prod_qty"))
                             ->where('p.status','Out')
-                            ->where('p.mr_operation_type_id','!=',1)
+                            // ->where('p.mr_operation_type_id','!=',1)
                             ->where('p.mr_operation_type_id', $oprId)
                             ->groupBy('p.po_id')
                             ->pluck('prod_qty','po_id');
@@ -535,6 +539,56 @@ class DailyProductionController extends Controller
            });
          
          return collect($poSizeQty)->keyBy("mr_product_size_id");
+    }
+
+    public function deletePos(Request $request)
+    {
+        $data = [
+            'type' => 'error',
+            'message' => 'Something went wrong'
+        ];
+
+        DB::beginTransaction();
+
+        try {
+            $pos = [];
+            $lines = [];
+            $requestData = $request->all();
+
+            collect($requestData['pos'])->map(function($req) use (&$pos, &$lines) {
+                $pos[] = $req['po_id'];
+                $lines[] = $req['line_id'];
+            });
+
+            $productionIds = DB::table('daily_productions')->select('id')
+                ->where('prod_unit_id', $request->unit_id)
+                ->where('status', $request->status)
+                ->where('prod_date', $request->production_date)
+                ->where('prod_qty', 0)
+                ->where('mr_operation_type_id', $request->opr_id)
+                ->whereIn('po_id', $pos)
+                ->whereIn('pt_daily_line_target_id', $lines)->get()->pluck('id')->toArray();
+            
+            $deleted = DailyProduction::whereIn('id', $productionIds)->delete();
+
+            if (!$deleted) {
+                DB::rollBack();
+            }
+
+            DB::commit();
+
+            $data['type'] = 'success';
+            $data['message'] = 'Blank POs are successfully deleted.';
+
+            return $data;
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            Log::debug($e->getMessage());
+
+            return $data;
+        }
+        
     }
    
 }

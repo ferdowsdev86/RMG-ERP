@@ -101,7 +101,7 @@
             <div id="addNewDirectStationaryModal" data-keyboard="false" data-backdrop="static" tabindex="-1" aria-labelledby="right_modal_navbar" class="modal right fade" style="padding-right: 8px;" aria-modal="true" role="dialog">
                 <form @submit.prevent="addStationaryInventory()">
                     <div role="document" class="modal-dialog modal-dialog-right-full" :style="!isEditMode ? 'min-width : 90%' : ''">
-                        <div class="modal-content"  style="padding-right: 160px;">
+                        <div class="modal-content"  style="padding-right: 175px;">
                             <div class="modal-header">
                                 <a class="view prev_btn-job" @click="" data-toggle="tooltip" data-dismiss="modal"
                                    data-placement="top" title="" data-original-title="Back to BTB List">
@@ -204,14 +204,18 @@ export default {
     },
     methods: {
         async addStationaryInventory() {
+            this.itemLoading = true;
+            this.errors = {};
             await axios
                 .post('/direct-inventory/stationary-receives', this.passDataToForm.fields)
                 .then(response => {
                     $.notify(response.data.message, response.data.type);
+                    this.itemLoading = false;
                     this.getDataLoad();
                     $("#addNewDirectStationaryModal").modal('hide');
                 })
                 .catch(error => {
+                    this.itemLoading = false;
                     if (error && error.response && error.response.status == 422) {
                         this.errors = error.response.data.errors
                     }

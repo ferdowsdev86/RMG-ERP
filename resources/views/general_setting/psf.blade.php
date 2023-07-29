@@ -1,0 +1,27 @@
+@extends('general_setting.layout')
+@section('title', 'PSF')
+@push('css')
+<link rel="stylesheet" href="{{ asset('assets/css/custom.css') }}" media='screen,print'>
+@endpush
+@section('main-content')
+<div class="main-content">
+    <div class="main-content-inner">
+        <div class="breadcrumbs ace-save-state" id="breadcrumbs">
+            <ul class="breadcrumb">
+                <li>
+                    <i class="ace-icon fa fa-home home-icon"></i>
+                    <a href="#">Global Setting</a>
+                </li>
+                <li>
+                    <a href="#">PSF</a>
+                </li>
+
+            </ul>
+        </div>
+        <bank-psf  :attributes="{{ json_encode($data) }}" />
+
+    </div>
+</div>
+
+@endsection
+

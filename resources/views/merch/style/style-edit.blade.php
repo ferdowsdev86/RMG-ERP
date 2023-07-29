@@ -215,13 +215,17 @@
                                         </div>
                                         @php
                                             // dd($productType, $style->prd_type_id);
+                                            // dd($style->gmt_id!=null&&$style->gmt_id!="0"&&$ordStatus);
                                         @endphp
+                                        @if ($style->gmt_id!=null&&$style->gmt_id!="0"&&$ordStatus)
+                                            <input type="hidden" name="gmt_id" value="{{ $style->gmt_id }}" />
+                                        @endif
                                         <div class="form-group has-float-label select-search-group has-required">
                                             {{ Form::select('gmt_id', $garmentsType, $style->gmt_id, [
                                                 'placeholder' =>
                                                     'Please                                                                                                                                                                            Select Garments Type',
                                                 'id' => 'gmt_id',
-                                                'class' => 'form-control','disabled' => $ordStatus
+                                                'class' => 'form-control','disabled' => $style->gmt_id!=null&&$style->gmt_id!="0"&&$ordStatus
                                             ]) }}
                                             <label for="gmt_id"> Garments Type </label>
                                             @hasanyrole('Super Admin|Merch Admin')

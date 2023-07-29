@@ -105,7 +105,7 @@
                 <form
                     @submit.prevent="addDirectMachinaryInventory()">
                     <div role="document" class="modal-dialog modal-dialog-right-full" :style="!isEditMode ? 'min-width : 90%' : ''">
-                        <div class="modal-content"  style="padding-right: 160px;">
+                        <div class="modal-content"  style="padding-right: 175px;">
                             <div class="modal-header">
                                 <a class="view prev_btn-job" @click="" data-toggle="tooltip" data-dismiss="modal"
                                    data-placement="top" title="" data-original-title="Back to BTB List">
@@ -229,14 +229,18 @@ export default {
     },
     methods: {
         async addDirectMachinaryInventory() {
+            this.itemLoading = true;
+            this.errors = {};
             await axios
                 .post('/direct-inventory/machinary-receives', this.passDataToForm.fields)
                 .then(response => {
                     $.notify(response.data.message, response.data.type);
+                    this.itemLoading = false;
                     this.getDataLoad();
                     $("#addNewDirectMachinaryModal").modal('hide');
                 })
                 .catch(error => {
+                    this.itemLoading = false;
                     if (error && error.response && error.response.status == 422) {
                         this.errors = error.response.data.errors
                     }

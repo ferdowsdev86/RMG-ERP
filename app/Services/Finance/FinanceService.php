@@ -1,24 +1,25 @@
 <?php
 namespace App\Services\Finance;
 
-use App\User;
-use Illuminate\Support\Facades\DB;
+use App\Models\PmsModels\Accounts\CostCentre;
 use App\Models\PmsModels\Accounts\Entry;
-use App\Models\PmsModels\SupplierLedgers;
 use App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\PmsModels\Accounts\EntryType;
-use App\Models\PmsModels\Accounts\FiscalYear;
 use App\Models\PmsModels\Accounts\ExchangeRate;
+use App\Models\PmsModels\Accounts\FiscalYear;
+use App\Models\PmsModels\SupplierLedgers;
+use App\User;
+use Illuminate\Support\Facades\DB;
 
 class FinanceService
 {
-    public function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, $items, $exchange_rate_id = 3, $is_advance = 0, $advance_category_id = 0, $is_manual = 0, $company_id = 0,$json_data){
+    public function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, $items, $exchange_rate_id = 3, $is_advance = 0, $advance_category_id = 0, $is_manual = 0, $company_id = 0,$json_data, $meta = []){
         if($company_id == 0){
             $company_id = auth()->user()->costCentre ? auth()->user()->costCentre->company_id : 0;
         }
         if(isset($items[0]) && collect($items)->sum('debit')+collect($items)->sum('credit') > 0){
             DB::beginTransaction();
-            try{
+            // try{
                 $entryType = EntryType::findOrFail($entry_type_id);
                 $fiscalYear = FiscalYear::whereDoesntHave('fromFiscalYearClosing', function($query) use($company_id){
                     return $query->where('company_id', $company_id);
@@ -45,7 +46,8 @@ class FinanceService
                     'subject_type' => $json_data->subject_type,
                     'source_point' => $json_data->source_point,
                     'show_json_data' => $json_data->show_json_data,
-                    'json_details' => $json_data->details
+                    'json_details' => $json_data->details,
+                    'meta' => $meta,
                 ]);
 
                 reviewStatus($entry, true);
@@ -79,13 +81,13 @@ class FinanceService
                     'message' => "Entry Has been saved successfully.",
                     'entry' => $entry
                 ];
-            }catch (\Throwable $th){
-                DB::rollback();
-                return [
-                    'success' => false,
-                    'message' => $th->getMessage()
-                ];
-            }
+            // }catch (\Throwable $th){
+            //     DB::rollback();
+            //     return [
+            //         'success' => false,
+            //         'message' => $th->getMessage()
+            //     ];
+            // }
         }
 
         return [
@@ -139,5 +141,25 @@ class FinanceService
             $exchangeRate = isset($systemExchangeRates['rates'][4]['rate']) ? $systemExchangeRates['rates'][4]['rate'] : 0;
         }
         return (object)['id'=>$exchangeRateId,'rate'=>(float) $exchangeRate];
+    }
+
+    public function cost_center_by_unit_dept($unit_id, $department_id)
+    {
+        return CostCentre::where('hr_unit_id', $unit_id)->where('hr_department_id', $department_id)->first();
+    }
+
+    public function checkLedgerEntries($subject_id, $subject_type, $source_point=null)
+    {
+        $query = Entry::where('subject_id', $subject_id)->where('subject_type', $subject_type);
+        if($source_point != null){
+            $query->where('source_point', $source_point);
+        }
+        $data = $query->first();
+        return $data;
+    }
+
+    public function file_info(int $id)
+    {
+        return DB::table('cm_file')->where('id',$id)->first();
     }
 }

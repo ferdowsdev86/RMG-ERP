@@ -992,7 +992,7 @@ class StyleController extends Controller
                 }
                 toastr()->success($data['message']);
                 $stlId = $data['stl_id'];
-                return redirect("merch/style-costing/$stlId");
+                return redirect("merch/style/style_list");
             } else {
                 toastr()->error($data["message"]);
                 return back()->withInput();
@@ -1884,6 +1884,7 @@ class StyleController extends Controller
         $validator = Validator::make($request->all(), [
             "stl_order_type" => "required|max:11",
             "b_id" => "required|max:11",
+            "prd_type_id" => "required",
             // "prd_type_id" => "required|max:11",
             //"stl_product_name" => "required|max:50",
             "stl_smv" => "required|max:20",
@@ -1891,6 +1892,7 @@ class StyleController extends Controller
             "stl_no" =>
             "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id",
             // "stl_no"           => "required",
+            "gmt_id" => "required",
             // "gmt_id" => "required|max:11",
             //"stl_description"  => "required|max:128",
             "se_id" => "required|max:11",
@@ -2123,7 +2125,7 @@ class StyleController extends Controller
             }
 
             // Update operation wise smv smv_opr_id
-            if (is_array($request->opr_id) && sizeof($request->opr_id) > 0) {
+            if (is_array($request->smv_opr_id) && sizeof($request->smv_opr_id) > 0) {
                 // delete previous operations then insert new
                 // dd($request->style_id);
                 DB::table("mr_style_operation_smv")

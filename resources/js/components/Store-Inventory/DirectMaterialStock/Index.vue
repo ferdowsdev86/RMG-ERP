@@ -161,14 +161,14 @@
                                                         <template v-if="tableData.length > 0">
                                                             <tr v-for="(row, index) in tableData" :key="index">
                                                                 <td class="text-center" v-html="row.hr_unit_short_name"></td>
-                                                                <td class="text-center" v-html="row.category"></td>
-                                                                <td class="text-center" v-html="row.b_name"></td>
-                                                                <td class="text-center" v-html="row.item_name"></td>
-                                                                <td class="text-center" v-html="row.mr_style_no"></td>
-                                                                <td class="text-center" v-html="row.art_name"></td>
-                                                                <td class="text-center">{{ row.clr_name ? row.clr_name : '-' }}</td>
-                                                                <td class="text-center">{{ row.mr_order_no ? row.mr_order_no : '-' }}</td>
-                                                                <td class="text-center">{{ row.mr_po_no ? row.mr_po_no : '-' }}</td>
+                                                                <td class="text-center text-wrap" v-html="row.category"></td>
+                                                                <td class="text-center text-wrap" v-html="row.b_name"></td>
+                                                                <td class="text-center text-wrap" v-html="row.item_name"></td>
+                                                                <td class="text-center text-wrap" v-html="row.mr_style_no"></td>
+                                                                <td class="text-center text-wrap" v-html="row.art_name"></td>
+                                                                <td class="text-center text-wrap">{{ row.clr_name ? row.clr_name : '-' }}</td>
+                                                                <td class="text-center text-wrap">{{ row.mr_order_no ? row.mr_order_no : '-' }}</td>
+                                                                <td class="text-center text-wrap">{{ row.mr_po_no ? row.mr_po_no : '-' }}</td>
                                                                 <td class="text-center">{{ row.size ? row.size : '-' }}</td>
                                                                 <td class="text-center" v-html="row.stock_qty"></td>
                                                                 <td class="text-center" v-html="row.unit_price"></td>
@@ -297,19 +297,20 @@ export default {
             this.loading = true;
             let self = this;
 
-            this.search = {
-                unit: null,
-                category: null,
-                buyer: null,
-                item: null,
-                style: null,
-                article: null,
-                color: null,
-                order: null,
-                po: null
-            };
+            // this.search = {
+            //     unit: null,
+            //     category: null,
+            //     buyer: null,
+            //     item: null,
+            //     style: null,
+            //     article: null,
+            //     color: null,
+            //     order: null,
+            //     po: null
+            // };
 
             await axios.post("/direct-inventory/material-stocks", {
+                'search': this.search,
                 params: {
                     page: this.page
                 },

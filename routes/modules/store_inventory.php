@@ -215,11 +215,13 @@ Route::group(['prefix' => 'store_inventory','namespace' => 'StoreInventory'], fu
 // direct issue
 Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], function(){
     Route::resource('direct-issue', 'DirectIssueController');
+    Route::get('direct-issue-employees', 'DirectIssueController@employees');
     Route::get('direct-issue-filter', 'DirectIssueController@filter');
     Route::get('direct-issue-list/{type}', 'DirectIssueController@typeList');
     Route::get('get-direct-issue-list/{type}', 'DirectIssueController@getList');
 
-    Route::post('get-po-with-buyer', 'StoreIssueController@getPoWithBuyer');
+    Route::post('get-order-with-buyer', 'StoreIssueController@getOrderWithBuyer');
+    Route::post('get-po-with-buyer-n-order', 'StoreIssueController@getPoWithBuyerNOrder');
 });
 
 Route::group(['prefix' => 'direct-inventory', 'namespace' => 'DirectInventory'], function() {
@@ -239,4 +241,12 @@ Route::group(['prefix' => 'direct-inventory', 'namespace' => 'DirectInventory'],
     Route::apiResource('stationary-receives', 'DirectStationaryInventoryController');
     Route::get('stationary-stocks', 'DirectStationaryInventoryController@stocks');
     Route::post('stationary-stocks', 'DirectStationaryInventoryController@stockReports');
+});
+
+Route::group(['prefix' => 'machinary-inventory', 'namespace' => 'DirectInventory'], function() {
+    Route::post('get-items-by-category', 'DirectMachinaryInventoryController@getMachinaryItemsByCategory');
+});
+
+Route::group(['prefix' => 'stationary-inventory', 'namespace' => 'DirectInventory'], function() {
+    Route::post('get-items-by-category', 'DirectMachinaryInventoryController@getStationaryItemsByCategory');
 });

@@ -3,15 +3,16 @@
 namespace App\Models\ProductionTracking\Sewing;
 
 use App\Models\Hr\Unit;
-use App\Models\Merch\MaterialColor;
+use App\Models\Merch\Style;
 use App\Models\Merch\Operation;
 use App\Models\Merch\OrderEntry;
+use Illuminate\Support\Facades\DB;
+use App\Models\Merch\MaterialColor;
 use App\Models\Merch\PurchaseOrder;
-use App\Models\Merch\Style;
-use App\Models\ProductionTracking\HourlyProductionOutput;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Models\ProductionTracking\HourlyProductionOutput;
 
 class DailyProduction extends Model
 {
@@ -44,9 +45,12 @@ class DailyProduction extends Model
         parent::boot();
         //commented for temporarily zero output
         // static::retrieved(function ($model) {
-        //     $total_out = $model->outputs()->sum('prod_qty');
-        //     $model->prod_qty = $total_out;
-        //     $model->save();
+        //     $firstHourlyEntryDate = DB::table("hourly_production_outputs")->min('production_date');
+        //     if ($model->prod_date >= $firstHourlyEntryDate && ($model->mr_operation_type_id == 2 || $model->mr_operation_type_id == 3)) {
+        //         $total_out = $model->outputs()->sum('prod_qty');
+        //         $model->prod_qty = $total_out;
+        //         $model->save();
+        //     }
         // });
     }
 
@@ -104,6 +108,11 @@ class DailyProduction extends Model
     public function outputs(): HasMany
     {
         return $this->hasMany(HourlyProductionOutput::class, 'daily_production_id', 'id');
+    }
+
+    public function sizes(): HasMany
+    {
+        return $this->hasMany(DailyProductionSize::class, 'production_id', 'id');
     }
 
     public function get_single_data($id, $selectedField=null)

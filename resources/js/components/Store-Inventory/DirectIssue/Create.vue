@@ -7,8 +7,51 @@
                         <div class="row">
                             <div class="col-md-2 pr-0">
                                 <div class="form-group has-float-label">
-                                    <v-select v-model="fields.unit_id" :options="attributes.unitList" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="unit" @input="onChangeType"></v-select>
+                                    <v-select v-model="fields.unit_id" :options="attributes.unitList" label="hr_unit_short_name"
+                                     :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="unit" @input="onChangeType();getFloors();getEmployees();"></v-select>
                                     <label for="unit">Unit</label>
+                                </div>
+                            </div>
+                            <div class="col-md-2 pr-0">
+                                <div class="form-group has-float-label">
+                                    <v-select required v-model="fields.floor_id" :options="floors"
+                                            label="hr_floor_name" @input="getFloorLines"
+                                            :reduce="floor=>floor.hr_floor_id" id="unit_floor"
+                                            placeholder="Type to search unit floor ...">
+                                        <template slot="no-options">
+                                            Type to search unit floor ...
+                                        </template>
+                                    </v-select>
+                                    <label for="unit_floor">Unit Floors <span
+                                        class="text-danger">*</span></label>
+                                </div>
+                            </div>
+
+                            <div class="col-md-2 pr-0">
+                                <div class="form-group has-float-label">
+                                    <v-select required v-model="fields.line_id" :options="lines"
+                                            label="hr_line_name"
+                                            :reduce="line=>line.hr_line_id" id="unit_lines"
+
+                                            placeholder="Type to search unit lines ...">
+                                        <template slot="no-options">
+                                            Type to search unit lines ...
+                                        </template>
+                                    </v-select>
+                                    <label for="unit_lines">Unit lines <span
+                                        class="text-danger">*</span></label>
+                                </div>
+                            </div>
+                            <div class="col-md-2 pr-0">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <v-select v-model="fields.employee_id" :options="employees" label="name"
+                                                        :reduce="employee=>employee.id" id="employee_id" placeholder="Type to search employee ...">
+                                        <template slot="no-options">
+                                        Type to search employee ...
+                                        </template>
+                                    </v-select>
+                                    <label for="employee_id">Employee ID<span
+                                        class="text-danger">*</span></label>
                                 </div>
                             </div>
                             <div class="col-md-2 pr-0">
@@ -164,15 +207,21 @@
                 <div class="panel panel-info border-panel">
                     <div class="panel-body">
                         <div class="row">
-                            <div class="col-xs-12 col-sm-4 pr0">
+                            <div class="col-xs-12 col-sm-2 pr0">
                                 <div class="form-group has-float-label mb-0">
                                     <textarea v-model="fields.remarks" id="remarks" class="form-control" rows="1"></textarea>
                                     <label for="remarks">Remarks</label>
                                 </div>
                             </div>
-                            <div class="col-xs-12 col-sm-4 pr0">
-                                <div class="form-group has-float-label has-required" v-if="displayPOField">
-                                    <v-select v-model="fields.po" :options="poOptions" label="label" :reduce="(po) => po" @search="onSearch" placeholder="Choose PO..." id="po"></v-select>
+                            <div class="col-xs-12 col-sm-2 pr0">
+                                <div class="form-group has-float-label has-required" v-if="displayOrderField">
+                                    <v-select v-model="fields.order" :options="orderOptions" label="label" :reduce="(order) => order" @search="onSearchOrder" placeholder="Choose Order..." id="order"></v-select>
+                                    <label for="order">Order</label>
+                                </div>
+                            </div>
+                            <div class="col-xs-12 col-sm-2 pr0">
+                                <div class="form-group has-float-label" v-if="displayPOField">
+                                    <v-select v-model="fields.po" :options="poOptions" label="label" :reduce="(po) => po" @search="onSearchPO" placeholder="Choose PO..." id="po"></v-select>
                                     <label for="po">PO</label>
                                 </div>
                             </div>
@@ -229,11 +278,18 @@
                     style_no:"",
                     requisition_no:"",
                     buyer_id:"",
+                    floor_id:'',
+                    line_id:'',
+                    employee_id:'',
+                    order: {},
                     po: {},
                     remarks:"",
                     unit_id: null,
                     category: null,
                 },
+                employees: [],
+                lines: [],
+                floors: [],
                 buyerList: [],
                 styleList: [],
                 itemList: [],
@@ -241,8 +297,11 @@
                 item_type: [{key:"Fabric",value:1},{key:"Accessories",value:2},{key:"General Store",value:3},{key:"Maintenance",value:4}],
                 categoryList: ['niddle', 'electric', 'spare'],
                 loading:false,
+                displayOrderField: false,
                 displayPOField: false,
+                orderOptions: [],
                 poOptions: [],
+                allowedTypeForDisplayOrderField: [1, 2],
                 allowedTypeForDisplayPOField: [1, 2],
             };
         },
@@ -251,10 +310,21 @@
             this.buyerList = this.attributes.buyer_list;
             this.uomList = this.attributes.uom_list;
             this.fields.unit_id = parseInt(this.attributes.select_unit);
+            this.getFloors();
+            this.getEmployees();
         },
 
 
         methods: {
+            displayOrderFieldCond() {
+                this.displayOrderField = false;
+                this.orderOptions = [];
+
+                if ((parseInt(this.fields.type) == 1 || parseInt(this.fields.type) == 2) && parseInt(this.fields.buyer_id) > 0) {
+                    this.displayOrderField = true;
+                }
+            },
+
             displayPOFieldCond() {
                 this.displayPOField = false;
                 this.poOptions = [];
@@ -264,14 +334,44 @@
                 }
             },
 
-            onSearch(search, loading){
+            onSearchOrder(search, loading){
+                if(search.length) {
+                    this.orderOptions = [];
+                    loading(true);
+                    axios
+                        .post(this.url + "/store_inventory/get-order-with-buyer", { buyer_id: this.fields.buyer_id, limit: 20, search: search })
+                        .then(response => {
+                            this.orderOptions = response.data;
+                        })
+                        .catch(error => {
+                            console.log(error)
+                        })
+                        .finally(() => {
+                            loading(false);
+                        })
+                }
+            },
+
+            onSearchPO(search, loading){
                 if(search.length) {
                     this.poOptions = [];
                     loading(true);
                     axios
-                        .post(this.url + "/store_inventory/get-po-with-buyer", { buyer_id: this.fields.buyer_id, limit: 20, search: search })
+                        .post(this.url + "/store_inventory/get-po-with-buyer-n-order", { buyer_id: this.fields.buyer_id, order_id: this.fields.order.value, limit: 20, search: search })
                         .then(response => {
                             this.poOptions = response.data;
+                            // console.log('i');
+                            // console.log(this.fields.order.order_id);
+                            // console.log('j');
+                            // console.log(response.data.length)
+                            if (this.fields.order.order_id == undefined && response.data.length > 0) {
+                                this.fields.order = Object.assign({}, {
+                                    'label': response.data[0].order_code,
+                                    'value': response.data[0].order_id,
+                                    'order_id': response.data[0].order_id,
+                                    'order_code': response.data[0].order_code,
+                                });
+                            }
                         })
                         .catch(error => {
                             console.log(error)
@@ -308,10 +408,14 @@
                 }
                 this.fields.buyer_id = '';
                 this.fields.style_no = '';
-
+                this.selected_items = [];
+                this.orderOptions = [];
+                this.poOptions = [];
+                this.displayOrderFieldCond();
                 this.displayPOFieldCond();
             },
             dataChange(stage) {
+                this.displayOrderFieldCond();
                 this.displayPOFieldCond();
 
                 let flag = 0;
@@ -436,7 +540,48 @@
                 });
 
                 print.render(document.getElementById("printId"));
-            }
+            },
+            getEmployees() {
+                let unit_id =  this.fields.unit_id;
+                this.employees = [];
+                this.fields.employee_id = '';
+                if (unit_id !== null) {
+                    axios.get('/store_inventory/direct-issue-employees?unit_id=' + unit_id)
+                        .then(response => {
+                            this.employees = response.data
+                        })
+                        .catch(err => {
+                            console.error(err)
+                        })
+                }
+            },
+            getFloors() {
+                let unit_id =  this.fields.unit_id;
+                this.floors = [];
+                this.lines = [];
+                this.fields.floor_id = '';
+                this.fields.line_id = '';
+                if (unit_id !== null) {
+                    axios.get('/production-tracking/floors?unit_id=' + unit_id)
+                        .then(response => {
+                            this.floors = response.data
+                        })
+                        .catch(err => {
+                            console.error(err)
+                        })
+                }
+            },
+            getFloorLines() {
+                let floor_id = this.fields.floor_id;
+                this.lines = [];
+                axios.get('/production-tracking/floor-lines?floor_id=' + floor_id)
+                    .then(response => {
+                        this.lines = response.data
+                    })
+                    .catch(err => {
+                        console.error(err)
+                    })
+            },
         },
         mounted() {
             if(typeof this.attributes.issue_id !== 'undefined'){

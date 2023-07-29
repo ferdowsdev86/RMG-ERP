@@ -26,7 +26,7 @@ class CreateHourlyProductionOutputsTable extends Migration
 
             $table->unique(['daily_production_id', 'hr_line_id', 'nth_hour']);
 
-            $table->foreign('daily_production_id')->referance('id')->on('daily_productions');
+            $table->foreign('daily_production_id')->referance('id')->on('daily_productions')->onDelete('cascade');
         });
     }
 

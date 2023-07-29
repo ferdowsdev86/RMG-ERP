@@ -16,7 +16,7 @@
 
         <div class="report-section bg-white" id="report-section-container" style="min-height: 500px;">
             <div class="row px-3">
-                <div class="col-md-2">
+                <div class="col-md-2 pb-0" v-if="!(['cash_incentive_monitoring','fund_position_summary','overdue_monitoring']).includes(fields.report_type)">
                     <div class="form-group has-float-label select-search-group">
                         <v-select
                             v-model="fields.unit_id"
@@ -28,7 +28,64 @@
                         <label for="unit"> Unit </label>
                     </div>
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-2 pb-0" v-if="fields.report_type === 'fund_position_summary'">
+                    <div class="form-group has-float-label select-search-group">
+                        <v-select
+                            v-model="fields.units" multiple
+                            :options="attributes.units"
+                            label="hr_unit_short_name"
+                            :reduce="(unit) => unit.hr_unit_short_name"
+                            placeholder="Choose Unit..."
+                        ></v-select>
+                        <label for="unit"> Unit </label>
+                    </div>
+                </div>
+                <div class="col-md-2 pb-0" v-if="(['fund_position_summary','overdue_monitoring']).includes(fields.report_type)">
+                    <div class="form-group has-float-label select-search-group">
+                        <v-select
+                            v-model="fields.files"
+                            multiple
+                            :options="Object.values(attributes.files)"
+                            placeholder="Type To Search File No. ..."
+                        >
+                            <template slot="no-options"
+                                >Type To Search File No.
+                                ...</template
+                            >
+                        </v-select>
+                        <label for="buyer">File No. </label>
+                    </div>
+                </div>
+                <div class="col-md-2 pb-0" v-if="fields.report_type === 'cash_incentive_monitoring'">
+                    <div class="form-group has-float-label select-search-group">
+                        <v-select
+                            v-model="fields.file_id" multiple
+                            :options="Object.values(attributes.erp_files)"
+                            label="file_no"
+                                        :reduce="(file) => file.id"
+                            placeholder="Type To Search File No. ..."
+                        >
+                            <template slot="no-options"
+                                >Type To Search File No.
+                                ...</template
+                            >
+                        </v-select>
+                        <label for="buyer">File No. </label>
+                    </div>
+                </div>
+                <div class="col-md-2 pb-0" v-if="fields.report_type === 'fund_position_summary'">
+                    <div class="form-group has-float-label select-search-group">
+                        <v-select  v-model="fields.banks" multiple
+                                        :options="attributes.banks"
+                                        label="bank"
+                                        :reduce="(bank) => bank.bank"
+                                        placeholder="Choose Banks..."
+                                    ></v-select>
+                        <label for="buyer"> Bank </label>
+                    </div>
+                </div>
+
+                <div class="col-md-2 pb-0" v-if="!(['monthly_payable_monitoring','fund_position_summary']).includes(fields.report_type)">
                     <div class="form-group has-float-label select-search-group">
                         <v-select
                             v-model="fields.buyers" multiple
@@ -40,7 +97,21 @@
                         <label for="buyer"> Buyer </label>
                     </div>
                 </div>
-                <div class="col-md-2" v-if="fields.report_type === 'monthly_receivable_monitoring'">
+                <div class="col-md-2 pb-0" v-if="fields.report_type === 'monthly_payable_monitoring'">
+                    <div class="form-group has-float-label select-search-group">
+                        <v-select
+                            v-model="fields.suppliers" multiple
+                            :options="Object.values(attributes.suppliers)"
+                            label="sup_name"
+                            :reduce="(sup) => sup.sup_id"
+                            placeholder="Choose Supplier..."
+                        ></v-select>
+                        <label for="supplier"> Supplier </label>
+                    </div>
+                </div>
+
+
+                <div class="col-md-2 pb-0" v-if="(['monthly_payable_monitoring','monthly_receivable_monitoring']).includes(fields.report_type)">
                     <div class="form-group has-float-label select-search-group">
                         <v-select
                             v-model="fields.month"
@@ -50,7 +121,7 @@
                         <label for="buyer"> Month </label>
                     </div>
                 </div>
-                <div :class="fields.report_type === 'monthly_receivable_monitoring' ? 'col-md-6' : 'col-md-8'">
+                <div :class="(['monthly_payable_monitoring','monthly_receivable_monitoring','fund_position_summary']).includes(fields.report_type)  ? 'col-md-6 pb-0' : 'col-md-8 pb-0'">
                     <div class="form-group text-center pull-right mt-2">
                         <button
                             type="button"
@@ -116,8 +187,14 @@ export default {
             fields: {
                 report_type: "sales_contract_monitoring",
                 unit_id:"",
+                units:[],
                 buyers:[],
+                banks:[],
+                suppliers:[],
                 month:"",
+                file_id:[],
+                files:[],
+                bank_id:[],
                 columns: [
                     { sl: 1, name: "file_no" },
                     { sl: 2, name: "import_l_c_number" },
@@ -139,11 +216,13 @@ export default {
             reportWiseColumn: [],
             getType: [
                 { key: "Sales Contract Monitoring", value: "sales_contract_monitoring" },
-                { key: "Sales Contract Status", value: "sales_contract_status" },
-                { key: "Monthly Receivable Monitoring", value: "monthly_receivable_monitoring" },
+                { key: "Monthly Payable Monitoring", value: "monthly_payable_monitoring"},
+                { key: "Monthly Receivable Monitoring", value: "monthly_receivable_monitoring"},
+                { key: "Cash Incentive Monitoring", value: "cash_incentive_monitoring"},
                 { key: "Fund Position Summary", value: "fund_position_summary" },
+                { key: "Overdue Monitoring", value: "overdue_monitoring" },
             ],
-            static_layout_reports:['sales_contract_monitoring','sales_contract_status','monthly_receivable_monitoring','fund_position_summary'],
+            static_layout_reports:['sales_contract_monitoring','monthly_payable_monitoring','monthly_receivable_monitoring','cash_incentive_monitoring','fund_position_summary','overdue_monitoring'],
             dynamic_layout_reports:[]
         };
     },
@@ -209,15 +288,27 @@ export default {
         },
         //On Change Report Type Show Available Columns Checked According to Report Types
         reportChange(report_type) {
+            this.reportShow = false;
             this.fields.report_type = report_type;
             this.fields.unit_id="";
             this.fields.buyers=[];
-            this.fields.month = this.attributes.current_month;
-            this.reportShow = false;
+            this.fields.units=[];
+            this.fields.banks=[];
+            this.fields.files=[];
+            this.fields.file_id=[];
+            this.fields.bank_id=[];
+
             if(this.static_layout_reports.includes(this.fields.report_type))
             {
                 this.columnSection = false;
             }
+
+            setTimeout(() => {
+                this.fields.month = this.attributes.current_month;
+                this.filter();
+            }, 500);
+
+
         },
         setFromDate() {
             if (this.fields.from_date) {
@@ -329,10 +420,10 @@ export default {
         this.fields.month = this.attributes.current_month;
         if (this.attributes.input.report_type !== undefined && this.attributes.input.report_type !== "") {
             this.fields.report_type = this.attributes.input.report_type;
-            this.reportChange(this.fields.report_type);
+            // this.reportChange(this.fields.report_type);
         } else {
             this.fields.report_type = this.getType[0]["value"];
-            this.reportChange(this.fields.report_type);
+            // this.reportChange(this.fields.report_type);
         }
     },
 };

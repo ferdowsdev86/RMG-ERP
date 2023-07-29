@@ -28,6 +28,7 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
 
     // daily production entry
     $router->resource('daily-production', 'DailyProductionController');
+    $router->post('daily-production/delete-pos', 'DailyProductionController@deletePos');
     $router->post('daily-production-po', 'DailyProductionController@getPo');
     $router->post('daily-production-size-qty', 'DailyProductionListController@getDailyProductionSizeQty');
 
@@ -45,22 +46,35 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->post('hourly-production-status', 'HourlyProductionStatusController@getHourlyProductionData');
 
     // daily production report
-   $router->get('daily-production-status', 'DailyProductionStatusController@index');
-   $router->post('daily-production-status', 'DailyProductionStatusController@getDailyProductionData');
-   $router->get('daily-production-status/report-data-excel', 'DailyProductionStatusController@dailyProductionStatusExcel');
-   
+    $router->get('daily-production-status', 'DailyProductionStatusController@index');
+    $router->post('daily-production-status', 'DailyProductionStatusController@getDailyProductionData');
+    $router->get('daily-production-status/report-data-excel', 'DailyProductionStatusController@dailyProductionStatusExcel');
+
     // sewing wip report
     $router->get('sewing_wip_report', 'SewingWIPReportController@index');
     $router->post('sewing_wip_report', 'SewingWIPReportController@getDailyProductionData');
     $router->get('sewing_wip_report/report-data-excel', 'SewingWIPReportController@sewingWIPReportExcel');
-    
-   //color wise report
-   $router->get('color_wise_report', 'DailyProductionListController@colorWiseReport');
 
-   //cutting production report 
-   $router->resource('cutting_production_report', 'CuttingProductionReportController');
-   $router->get('cutting_production_excel_report', 'CuttingProductionReportController@excelReport');
-  
+    //color wise report
+    $router->get('color_wise_report', 'DailyProductionListController@colorWiseReport');
+
+    //cutting production report 
+    $router->resource('cutting_production_report', 'CuttingProductionReportController');
+    $router->get('cutting_production_excel_report', 'CuttingProductionReportController@excelReport');
+
+    //wash production report
+    $router->get('wash_production_report', 'WashProductionReportController@index');
+    $router->post('wash_production_report', 'WashProductionReportController@getDailyProductionData');
+    $router->get('wash_production_report/report-data-excel', 'WashProductionReportController@dailyProductionStatusExcel');
 
 
+
+
+});
+
+Route::prefix('production')->namespace('Production\Finance')->group(function (Router $router) {
+    // production state journal
+   $router->get('production-state-journal', 'ProductionStateJournalController@index');
+   $router->post('production-state-journal/gather-production-financial-data', 'ProductionStateJournalController@gatherProductionFinancialData');
+   $router->post('production-state-journal/generate-journal', 'ProductionStateJournalController@generateJournal');
 });

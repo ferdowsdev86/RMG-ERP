@@ -98,6 +98,12 @@ $segment5 = request()->segment(5);
                 </a>
             </li>
 
+            <li class="{{ $segment2 == 'production-state-journal' ? 'active' : '' }}">
+                <a href="{{ url('production/production-state-journal') }}" class="iq-waves-effect">
+                    <i class="las la-plus-circle"></i><span>Production State Journal </span>
+                </a>
+            </li>
+
         @endif
         @if (auth()->user()->canany(['Daily Production List']))
             <li class="{{ $segment2 == 'daily-production-list' ? 'active' : '' }}">
@@ -129,6 +135,13 @@ $segment5 = request()->segment(5);
             <li class="{{ $segment2 == 'cutting_production_report' ? 'active' : '' }}">
                 <a href="{{ url('/production-tracking/cutting_production_report')}}" class="iq-waves-effect">
                     <i class="las la-calendar-day"></i><span>Cutting Production Report</span>
+                </a>
+            </li>
+         @endif
+          @if (auth()->user()->canany(['Wash Production Report']))
+            <li class="{{ $segment2 == 'wash_production_report' ? 'active' : '' }}">
+                <a href="{{ url('/production-tracking/wash_production_report')}}" class="iq-waves-effect">
+                    <i class="las la-calendar-day"></i><span>Wash Production Report</span>
                 </a>
             </li>
          @endif

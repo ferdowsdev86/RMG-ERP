@@ -166,7 +166,7 @@
                       </div>
                       <div class="form-group  has-float-label">
                         <input
-                          type="number"
+                          type="text"
                           id="passbook_vol_no"
                           placeholder="Enter Passbook Vol No"
                           class="form-control"
@@ -178,7 +178,7 @@
                       </div>
                       <div class="form-group  has-float-label">
                         <input
-                          type="number"
+                          type="text"
                           id="passbook_page_no"
                           placeholder="Enter Passbook Page NO"
                           class="form-control"

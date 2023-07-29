@@ -6,29 +6,20 @@ use App\Models\UOM;
 use App\Models\Hr\Unit;
 use App\Models\Merch\Buyer;
 use App\Models\Merch\Style;
-use App\Models\Merch\MrFile;
 use Illuminate\Http\Request;
-use App\Models\Merch\Supplier;
-use App\Models\Merch\Operation;
-use App\Models\Commercial\CmFile;
 use Illuminate\Support\Facades\DB;
-use App\Models\Inventory\MrArticle;
 use App\Models\Inventory\MrCatItem;
 use App\Models\Merch\MaterialColor;
-use App\Models\Merch\PurchaseOrder;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
-use App\Models\Inventory\MrOrderEntry;
-use Illuminate\Database\Eloquent\Builder;
+use Rap2hpoutre\FastExcel\FastExcel;
 use App\Models\Inventory\MrMatarialCatagory;
 use Illuminate\Http\Resources\Json\JsonResource;
-use App\Models\StoreInventory\StoreDirectMatetialStock;
 use App\Models\StoreInventory\StoreDirectMachinaryStock;
-use App\Models\StoreInventory\StoreDirectMatetialReceive;
+use App\Models\StoreInventory\StoreDirectStationaryStock;
 use App\Models\StoreInventory\StoreDirectMachinaryReceive;
-use App\Http\Requests\DirectInventory\DirectInventoryRequest;
+use App\Models\StoreInventory\StoreDirectStationaryReceive;
 use App\Http\Requests\DirectInventory\DirectMachinaryInventoryRequest;
-use Rap2hpoutre\FastExcel\FastExcel;
 
 class DirectMachinaryInventoryController extends Controller
 {
@@ -47,7 +38,7 @@ class DirectMachinaryInventoryController extends Controller
         $data = [
             'hr_units' => Unit::query()->whereIn('hr_unit_id', explode(",", auth()->user()->unit_permissions))->select('hr_unit_id as value', 'hr_unit_short_name as label')->whereIn('hr_unit_id', [1, 2, 3, 8])->orderBy('hr_unit_name', 'desc')->whereNotIn('hr_unit_id', [4,5,9,16])->get(),
             'uoms' => DB::table('uom')->select('measurement_name as label')->get()->toArray(),
-            'items' => MrCatItem::select('id as value', 'item_name as label')->where('mcat_id', 1)->get()->toArray(),
+            'items' => StoreDirectMachinaryStock::select('item_name as label')->distinct()->where('category', 'niddle')->get()->toArray(),
             'attributes' => [
                 'current_date' => now()->format('Y-m-d')
             ]
@@ -147,6 +138,44 @@ class DirectMachinaryInventoryController extends Controller
         // $queries = DB::getQueryLog();
         // dd($queries);
         return JsonResource::collection($categoreis);
+    }
+
+    public function getMachinaryItemsByCategory(Request $request)
+    {
+        if (!$request->has('category')) {
+            return response()->json([
+                'type' => 'error',
+                'message' => [
+                    'category' => ['Please select valid category.']
+                ],
+            ], 422);
+        }
+
+        if (!in_array($request->category, ['niddle', 'electric', 'spare'])) {
+            return response()->json([
+                'type' => 'error',
+                'message' => [
+                    'category' => ['Please select valid category.']
+                ],
+            ], 422);
+        }
+
+        // DB::connection()->enableQueryLog();
+
+        $categoreis = StoreDirectMachinaryStock::select('item_name as label')->distinct()->where('category', $request->category)->get()->toArray();
+        
+        return JsonResource::collection($categoreis);
+    }
+
+    public function getStationaryItemsByCategory(Request $request)
+    {
+        if ($request->category) {
+            $categoreis = StoreDirectStationaryStock::select('item_name as label')->distinct()->where('category', 'LIKE', '%'.$request->category.'%')->get()->toArray();
+
+            return JsonResource::collection($categoreis);
+        }
+
+        return response()->json(["data" => []]);
     }
 
     function getAllWithPagination()

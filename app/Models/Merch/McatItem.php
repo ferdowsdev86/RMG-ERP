@@ -17,7 +17,7 @@ class McatItem extends Model
 
 	protected static $logName = 'mr_cat_item';
     protected static $logOnlyDirty = true;
-    protected static $logAttributes = ['mcat_id','item_name','item_code','dependent_on','mr_material_sub_cat_id','description','tab_index'];
+    protected static $logAttributes = ['mcat_id','item_name','item_code','dependent_on','mr_material_sub_cat_id','description','tab_index','debit_account'];
 
 	protected static function boot() {
         parent::boot();

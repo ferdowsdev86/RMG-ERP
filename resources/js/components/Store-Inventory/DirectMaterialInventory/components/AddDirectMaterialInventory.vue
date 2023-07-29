@@ -264,7 +264,7 @@
                                             Type to search type ...
                                         </template>
                                     </v-select>
-                                    <label for="article">Atricle/ Code</label>
+                                    <label for="article">Atricle/ Code <span class="text-danger">*</span></label>
                                     <small v-if="$parent.errors.art_name" class="text-danger">{{ $parent.errors.art_name[0] }}</small>
                                 </div>
                             </div>
@@ -397,12 +397,13 @@ export default {
         setValue() {
             console.log(this.$parent.passDataToForm.fields.quantity);
             let quantity = parseInt(this.$parent.passDataToForm.fields.quantity);
-            let unitPrice = parseInt(this.$parent.passDataToForm.fields.unit_price);
+            let unitPrice = parseFloat(this.$parent.passDataToForm.fields.unit_price);
             if (!isNaN(quantity) && !isNaN(unitPrice)) {
-                this.$parent.passDataToForm.fields.value = quantity * unitPrice;
+                this.$parent.passDataToForm.fields.value = (quantity * unitPrice).toFixed(2);
             }
         },
         setUnitPrice() {
+            console.log('de');
             let quantity = parseInt(this.$parent.passDataToForm.fields.quantity);
             let value = parseFloat(this.$parent.passDataToForm.fields.value);
             if (!isNaN(quantity) && !isNaN(value)) {

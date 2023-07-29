@@ -49,15 +49,15 @@
                                                 {{item.vessel_booking.from_date}} To {{item.vessel_booking.to_date}}
                                             </span>
                                         </template> -->
-                                        <template #item.vessel_booking.buyer_id="{ item }">
+                                        <!-- <template #item.vessel_booking.buyer_id="{ item }">
                                             {{item.vessel_booking.buyer_id !=null?data.buyer[item.vessel_booking.buyer_id].b_name:''}}
-                                        </template>
+                                        </template> -->
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) +1 }}
                                         </template>
-                                        <template #item.vessel_booking.unit_id="{ item }">
+                                        <!-- <template #item.vessel_booking.unit_id="{ item }">
                                             {{item.vessel_booking.unit_id !=null? data.unit[item.vessel_booking.unit_id].hr_unit_short_name:''}}
-                                        </template>
+                                        </template> -->
 
                                         <template #item.po_delivery_country="{ item }">
                                             {{item.po !=null? data.getCountry[item.po.po_delivery_country]:''}}
@@ -314,6 +314,7 @@
                                                             :options="Object.values(resultData.buyer)"
                                                             label="b_name"
                                                             :reduce="(b_name) => b_name.b_id"
+                                                            @input="poFiltter"
                                                             placeholder="Select Buyer..."
                                                         ></v-select>
                                                         <label for="buyer">Buyer</label>
@@ -584,7 +585,7 @@
                     },
                     {
                         text: "Buyer",
-                        value: "vessel_booking.buyer_id",
+                        value: "buyer",
                         align: "center",
                         //   width: "20%",
                         filterable: true,
@@ -592,7 +593,7 @@
                     },
                     {
                         text: "Country",
-                        value: "po_delivery_country",
+                        value: "country",
                         align: "center",
                         //   width: "20%",
                         filterable: true,
@@ -601,6 +602,14 @@
                     {
                         text: "PO No",
                         value: "po.po_no",
+                        align: "center",
+                        //   width: "20%",
+                        filterable: true,
+                        divider: true,
+                    },
+                    {
+                        text: "PO Ex-factory Date",
+                        value: "po_ex_fty",
                         align: "center",
                         //   width: "20%",
                         filterable: true,
@@ -664,13 +673,46 @@
                     },
                 ],
                 tableData: [],
+                filteredData:[],
                 errors: {},
             };
         },
         props: ["data"],
+        watch: {
+            // "inputFieldExcel.excel_from_date": function () {
+              
+            //    if (this.inputFieldExcel.excel_from_date === "") {
+            //         $.notify("From date is required", "error");
+            //         this.inputFieldExcel.excel_to_date = null;
+            //     } else if (this.inputFieldExcel.excel_from_date && this.inputFieldExcel.excel_to_date) {
+            //         if (Date.parse(this.inputFieldExcel.excel_to_date) < Date.parse(this.inputFieldExcel.excel_from_date)) {
+            //             $.notify("To date must be greater than or equal from date", "error");
+            //             self.enableReport = false;
+            //         } else {
+
+            //             var startDate = new Date(this.inputFieldExcel.excel_from_date);
+            //             var endDate = new Date(this.inputFieldExcel.excel_to_date);
+            //             var filterData = this.tableData;
+
+            //             this.filteredData = filterData.filter(a => {
+            //                    console.log(a.vessel_booking.good_handover_date,'Hi...');
+            //                    var date = new Date(a.vessel_booking.good_handover_date);
+            //                    if(date >= startDate && date <= endDate){
+            //                     return a;
+            //                    }
+                                
+            //                     });
+
+            //         }
+            //     }
+            // },
+        },
+
         created() {
             this.resultData = this.data;
             this.tableData = this.data.vesselBooking;
+            this.filteredData = this.tableData;
+            // console.log (this.tableData[0]);
             // current week number calculation
             let currentDate = new Date();
             let startDate = new Date(currentDate.getFullYear(), 0, 1);
@@ -693,38 +735,44 @@
                 }
                 return filteredPo;
             },
-
-            filteredData() {
-                let conditions = [];
-
-                if (conditions.length > 0) {
-                    return this.tableData.filter((data) => {
-                        return conditions.every((condition) => {
-                            return condition(data);
-                        });
-                    });
-                }
-                return this.tableData;
-            },
         },
         methods: {
             setExcelFromDate() {
                 this.inputFieldExcel.excel_to_date = null;
                 this.enableReport = false;
+                this.filteredData = this.tableData;
             },
             setExcelToDate() {
                 let self = this;
                 if (this.inputFieldExcel.excel_from_date === "") {
                     $.notify("From date is required", "error");
                     this.inputFieldExcel.excel_to_date = null;
+                    this.filteredData = this.tableData;
                 } else if (this.inputFieldExcel.excel_from_date && this.inputFieldExcel.excel_to_date) {
                     if (Date.parse(this.inputFieldExcel.excel_to_date) < Date.parse(this.inputFieldExcel.excel_from_date)) {
                         $.notify("To date must be greater than or equal from date", "error");
                         self.enableReport = false;
+                        this.filteredData = this.tableData;
                     } else {
+
                         var query = $.param(self.inputFieldExcel);
                         self.enableReport = true;
                         self.urldata = this.url + "/commercial/export/excel?" + query;
+                        var startDate = new Date(this.inputFieldExcel.excel_from_date);
+                        var endDate = new Date(this.inputFieldExcel.excel_to_date);
+
+                        this.filteredData = this.tableData.filter(a => {
+                               console.log(a.vessel_booking.good_handover_date,'Hi...');
+                               var date = new Date(a.vessel_booking.good_handover_date);
+                               if(date >= startDate && date <= endDate)
+                               {
+                               console.log(a);
+                               return a;
+                            }
+                              
+                               }
+                            );
+                            console.log(this.filteredData);
                     }
                 }
             },
@@ -971,6 +1019,19 @@
                     this.poDetails.line_booking_no.splice(index, 1);
                 }
             },
+            poFiltter(){
+
+                axios
+                        .get("/commercial/export/po_data_filter", {
+                            params: {
+                                buyer: this.inputField.buyer,
+                            },
+                        })
+                        .then((response) => {
+                            this.resultData.po_list =  Object.values(response.data);
+                        });
+
+            }
 
         },
     };

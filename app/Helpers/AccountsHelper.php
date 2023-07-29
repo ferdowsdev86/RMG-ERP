@@ -623,7 +623,13 @@ function bankAccountTypes($key = false){
             'name' => 'Fixed deposit account',
         ],
         5 => [
-            'name' => ' Recurring deposit account',
+            'name' => 'Recurring deposit account',
+        ],
+        6 => [
+            'name' => 'Margin account',
+        ],
+        7 => [
+            'name' => 'ERQ account',
         ],
     ];
 

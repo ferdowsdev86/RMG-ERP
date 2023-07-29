@@ -115,7 +115,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('supplier:loan')
         ->dailyAt(6, 23);
         $schedule->command('upas:interest')
-        ->monthlyOn(date('t'), '5:00');
+        ->monthlyOn(date('t'), '20:00');
 
         //  $schedule->command('email:fund-position-report')
         // ->dailyAt('9:00');

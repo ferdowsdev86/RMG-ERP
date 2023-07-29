@@ -491,14 +491,14 @@ class ProductionStateFinancialService extends BaseService
         DB::beginTransaction();
         try {
             $unitName = Unit::select('hr_unit_short_name')->where('hr_unit_id', $unitId)->first()->hr_unit_short_name;
-            $costCenterId = $financeService->cost_center_by_unit_dept($unitId, 65); // 65 = production department
-            if($costCenterId == null){
+            $costCenter = $financeService->cost_center_by_unit_dept($unitId, 65); // 65 = production department
+            if($costCenter == null){
                 return [
                     'success' => false,
                     'message' => 'This Unit '.$unitName.' and Department Production cost center not found, Please contract Finance/IT team'
                 ];
             }
-
+            $costCenterId = $costCenter->id;
             $systemExchangeRates = $financeService->current_exchange_rate('USD');
             $exchangeRateId = $systemExchangeRates->id;
             $exchangeRate = $systemExchangeRates->rate;

@@ -296,7 +296,8 @@ class ChallanController extends Controller
                 $data['message'] = 'This Unit '.$unit[$request->unit]['hr_unit_name'].' and Department Production cost center not found, Please contract Finance/IT team';
                 return $data;
             }
-            $journalInfo['cost_centre_id'] = $costCenter;
+            $costCenterId = $costCenter->id;
+            $journalInfo['cost_centre_id'] = $costCenterId;
             $journalInfo['item_details'] = [
                 [
                     'key' => 'Unit',

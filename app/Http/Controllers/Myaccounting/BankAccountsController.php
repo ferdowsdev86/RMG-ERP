@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Myaccounting;
 
 use App;
 use App\Http\Controllers\Controller;
+use App\Models\Commercial\Bank\Bank;
 use App\Models\PmsModels\Accounts\AccountGroup;
 use App\Models\PmsModels\Accounts\BankAccount;
 use App\Models\PmsModels\Accounts\ChartOfAccount;
@@ -132,7 +133,11 @@ class BankAccountsController extends Controller
             'currencyTypes' => CurrencyType::with(['currencies'])->get(),
             'accountDefaultSettings' => accountDefaultSettings(),
             'accountGroupOptions' => chartOfAccountsOptions(!$groups->isEmpty() ? $groups : [], 0, 2, getAllGroupAndLedgers()),
+            'bank_list' => DB::table('bank')->where('status',1)->select('id','bank_name')->get(),
+            'units'=> unit_by_id(),
+            'bank_types' => DB::table('pms.bank_account_types')->where('status',1)->select('id','type')->get()
         ];
+        // dd($data['bank_list'],$data['units'],$data['bank_types']);
         return view('accounting.backend.pages.bankAccounts.create', $data);
     }
 
@@ -150,6 +155,9 @@ class BankAccountsController extends Controller
             'chart_of_account_id' => ['required'],
             'opening_balance' => ['required'],
             'currency_id' => ['required'],
+            'bank_id' => ['required'],
+            'unit_id' => ['required'],
+            'bat_id' => ['required'],
         ]);
 
         DB::beginTransaction();
@@ -228,8 +236,11 @@ class BankAccountsController extends Controller
             'banks' => BankAccount::groupBy('bank_name')->pluck('bank_name')->toArray(),
             'currencyTypes' => CurrencyType::with(['currencies'])->get(),
             'accountGroupOptions' => chartOfAccountsOptions(!$groups->isEmpty() ? $groups : [], 0, 2, getAllGroupAndLedgers()),
+            'bank_list' => DB::table('bank')->where('status',1)->select('id','bank_name')->get(),
+            'units'=> unit_by_id(),
+            'bank_types' => DB::table('pms.bank_account_types')->where('status',1)->select('id','type')->get()
         ];
-
+        // dd($bankAccount);
         return view('accounting.backend.pages.bankAccounts.edit', $data);
     }
 
@@ -249,6 +260,9 @@ class BankAccountsController extends Controller
             'opening_balance' => ['required'],
 
             'currency_id' => ['required'],
+            'bank_id' => ['required'],
+            'unit_id' => ['required'],
+            'bat_id' => ['required'],
         ]);
 
         DB::beginTransaction();

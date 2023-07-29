@@ -129,6 +129,45 @@
                                                     </datalist>
                                                 </div>
                                             </div>
+                                            <div class="col-md-4">
+                                                <label for="bank_id"><strong>{{ __('Bank') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                                                <div class="input-group input-group-md mb-3 d-">
+                                                    <select name="bank_id" id="bank_id" class="form-control rounded" required>
+                                                        <option value="">Select Please</option>
+                                                        @if(!$bank_list->isEmpty())
+                                                        @foreach($bank_list as $bank)
+                                                        <option value="{{ $bank->id }}">{{ $bank->bank_name }}</option>
+                                                        @endforeach
+                                                        @endif
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label for="unit_id"><strong>{{ __('Unit') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                                                <div class="input-group input-group-md mb-3 d-">
+                                                    <select name="unit_id" id="unit_id" class="form-control rounded" required>
+                                                        <option value="">Select Please</option>
+                                                        @if(count($units) > 0)
+                                                        @foreach($units as $unit)
+                                                        <option value="{{ $unit['hr_unit_id'] }}">{{ $unit['hr_unit_name'] }}</option>
+                                                        @endforeach
+                                                        @endif
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label for="bat_id"><strong>{{ __('Type') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                                                <div class="input-group input-group-md mb-3 d-">
+                                                    <select name="bat_id" id="bat_id" class="form-control rounded" required>
+                                                        <option value="">Select Please</option>
+                                                        @if(!$bank_types->isEmpty())
+                                                        @foreach($bank_types as $bank_type)
+                                                        <option value="{{ $bank_type->id }}">{{ $bank_type->type }}</option>
+                                                        @endforeach
+                                                        @endif
+                                                    </select>
+                                                </div>
+                                            </div>
                                             <div class="col-md-12">
                                                 <label for="bank_address"><strong>{{ __('Bank Address') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                                 <div class="input-group input-group-md mb-3 d-">

@@ -952,11 +952,13 @@ function downloadMPDF($view, $data, $title, $filename, $format = 'a4', $orientat
 }
 
 function printBarcode($barcode, $style='', $letter_spacing='12px'){
-	return '<div class="text-center" style="'.$style.'">
-		<img src="data:image/png;base64,'.DNS1D::getBarcodePNG($barcode, 'C39',1,33).'" alt="'.$barcode.'"/>
-		<br>
-		<span style="letter-spacing: '.$letter_spacing.';">'.$barcode.'</span>
-	</div>';
+	return '';
+	// barcode comment
+	// return '<div class="text-center" style="'.$style.'">
+	// 	<img src="data:image/png;base64,'.DNS1D::getBarcodePNG($barcode, 'C39',1,33).'" alt="'.$barcode.'"/>
+	// 	<br>
+	// 	<span style="letter-spacing: '.$letter_spacing.';">'.$barcode.'</span>
+	// </div>';
 }
 
 function wordRestrictions(){

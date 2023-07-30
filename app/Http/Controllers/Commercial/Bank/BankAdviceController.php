@@ -608,12 +608,13 @@ class BankAdviceController extends Controller
                 return $data;
             }
 
-            $costCenterId = $this->financeService->cost_center_by_unit_dept($unit_id, 56); // 56 = commercial department
-            if($costCenterId == null){
+            $costCenter = $this->financeService->cost_center_by_unit_dept($unit_id, 56); // 56 = commercial department
+            if($costCenter == null){
                 $data['type'] = 'error';
                 $data['message'] = 'This Unit '.$unit_id.' and Department commercial cost center not found, Please contract Finance/IT team';
                 return $data;
             }
+            $costCenterId = $costCenter->id;
             $journalInfo['item_details'] = [
                 [
                     'key' => 'Buyer',

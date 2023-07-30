@@ -215,6 +215,7 @@ Route::group(['prefix' => 'store_inventory','namespace' => 'StoreInventory'], fu
 // direct issue
 Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], function(){
     Route::resource('direct-issue', 'DirectIssueController');
+    Route::get('direct-issue-employees', 'DirectIssueController@employees');
     Route::get('direct-issue-filter', 'DirectIssueController@filter');
     Route::get('direct-issue-list/{type}', 'DirectIssueController@typeList');
     Route::get('get-direct-issue-list/{type}', 'DirectIssueController@getList');

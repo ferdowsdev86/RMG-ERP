@@ -79,6 +79,7 @@ class UpasInterest extends Command
                         $startDate = date('Y-m-d');
                     }
                     $endDate = date("Y-m-t", strtotime($startDate));
+                    $endDate = date('Y-m-d',strtotime($endDate.'+ 1 days'));
                     $date1 = new DateTime($startDate);
                     $date2 = new DateTime($endDate);
                     $days  = $date2->diff($date1)->format('%a');
@@ -124,7 +125,7 @@ class UpasInterest extends Command
                     $datetime = date('Y-m-d H:i:s');
                     $tag_id = 1;
                     $number = '';
-                    $notes = 'UI';
+                    $notes = 'UPASS INTEREST';
                     $items = $item_data;
                     $exchange_rate_id = $exchange_rate->id;
                     $is_advance = 0;

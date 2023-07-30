@@ -145,7 +145,7 @@ class FinanceService
 
     public function cost_center_by_unit_dept($unit_id, $department_id)
     {
-        return CostCentre::where('hr_unit_id', $unit_id)->where('hr_department_id', $department_id)->pluck('id')->first();
+        return CostCentre::where('hr_unit_id', $unit_id)->where('hr_department_id', $department_id)->first();
     }
 
     public function checkLedgerEntries($subject_id, $subject_type, $source_point=null)
@@ -156,5 +156,15 @@ class FinanceService
         }
         $data = $query->first();
         return $data;
+    }
+
+    public function file_info(int $id)
+    {
+        return DB::table('cm_file')->where('id',$id)->first();
+    }
+
+    public function bank_accounts(int $bank_id)
+    {
+        return DB::table('pms.bank_accounts')->where('bank_id',$bank_id)->get();
     }
 }

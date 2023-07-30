@@ -3,7 +3,6 @@
 namespace App\Models\Hr;
 
 use App\Models\Employee;
-use App\Models\Hr\Unit;
 use DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -22,23 +21,23 @@ class Unit extends Model
 
     public static function unitList()
     {
-        return Unit::pluck('hr_unit_name', 'hr_unit_id'); 
-       
+        return Unit::pluck('hr_unit_name', 'hr_unit_id');
+
     }
-    
+
     public static function unitWithSelectedId($id){
       return Unit::where('hr_unit_id', $id)->get();
     }
 
     public static function unitName($id)
     {
-      $unitName= Unit::where('hr_unit_id',$id)->first(['hr_unit_name']); 
+      $unitName= Unit::where('hr_unit_id',$id)->first(['hr_unit_name']);
       return $unitName;
     }
 
     public static function getUnitNameBangla($id)
     {
-      $unitName= Unit::where('hr_unit_id',$id)->first(['hr_unit_name_bn']); 
+      $unitName= Unit::where('hr_unit_id',$id)->first(['hr_unit_name_bn']);
       return $unitName;
     }
 
@@ -54,7 +53,7 @@ class Unit extends Model
 
     public static function unitListAsObject()
     {
-      $unitList = Unit::select('hr_unit_name', 'hr_unit_id')->get(); 
+      $unitList = Unit::select('hr_unit_name', 'hr_unit_id')->get();
       return $unitList;
     }
     public static function getActiveUnit()

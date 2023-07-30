@@ -162,4 +162,9 @@ class FinanceService
     {
         return DB::table('cm_file')->where('id',$id)->first();
     }
+
+    public function bank_accounts(int $bank_id)
+    {
+        return DB::table('pms.bank_accounts')->where('bank_id',$bank_id)->get();
+    }
 }

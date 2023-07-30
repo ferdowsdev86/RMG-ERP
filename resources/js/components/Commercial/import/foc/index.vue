@@ -655,12 +655,12 @@
                                                 errors.berth_date[0]
                                             }}</small>
                                         </div>
-                                        <div class="form-group has-float-label">
+                                        <div class="form-group has-float-label" v-if="selected_ship_mode == 'Sea/Ship'">
                                             <input type="date" v-model="fields.container_unstuff_date" class="form-control"
                                                 autocomplete="off" />
                                             <label for="container_unstuff_date">Container Unstuff Date</label>
                                         </div>
-                                        <div class="form-group has-float-label">
+                                        <div class="form-group has-float-label" v-if="selected_ship_mode == 'Sea/Ship'">
                                             <input type="date" v-model="fields.goods_unstuff_date" class="form-control"
                                                 autocomplete="off" />
                                             <label for="goods_unstuff_date">Goods Unstuff Date</label>

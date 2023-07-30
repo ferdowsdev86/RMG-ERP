@@ -85,6 +85,7 @@ class DiscountingController extends Controller
                 'total_value' => $request->total_export_value,
                 'ref_no' => substr(str_shuffle("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"), 0, 6),
                 'erq' => $request->erq,
+                'fcy' => $request->fcy,
                 'cd' => $request->cd,
                 'discount_date' => $request->discount_date,
                 'tax_at_source' => $request->tax_at_source,
@@ -195,6 +196,7 @@ class DiscountingController extends Controller
             DB::table('mbmcomm.cm_export_discounting_master')->where('id', $id)->update([
                 'total_value' => $request->total_export_value,
                 'erq' => $request->erq,
+                'fcy' => $request->fcy,
                 'cd' => $request->cd,
                 'discount_date' => $request->discount_date,
                 'tax_at_source' => $request->tax_at_source,
@@ -281,7 +283,7 @@ class DiscountingController extends Controller
         }
     }
 
-    public function get_export_info($type,$unit_id = null, $buyer_id = null, $file_id = null, $lc_open_bank_id = null, $lc_bank_branch_id = null,$master_id = null)
+    public function get_export_info($type, $unit_id = null, $buyer_id = null, $file_id = null, $lc_open_bank_id = null, $lc_bank_branch_id = null,$master_id = null)
     {
         try {
 

@@ -242,6 +242,7 @@
                                                 v-model="
                                                     exp_bill.discount_amount
                                                 "
+                                                @keyup="calculate_total_export_value"
                                                 class="form-control"
                                                 autocomplete="off"
                                                 style="text-align: right;"
@@ -287,8 +288,11 @@
                                         <td class="sticky-footer bg-primary text-right text-white">
                                             {{ inputField.total_export_value }}
                                         </td>
+                                        <td class="sticky-footer bg-primary text-right text-white">&nbsp;</td>
+                                        <td class="sticky-footer bg-primary text-right text-white">
+                                            {{ inputField.total_discount_value }}
+                                        </td>
                                         <td
-                                            colspan="4"
                                             class="sticky-footer bg-primary"
                                         ></td>
                                     </tr>
@@ -309,7 +313,22 @@
                                         autocomplete="off"
                                         placeholder="Enter ERQ value"
                                     />
-                                    <label for="erq">FC</label>
+                                    <label for="erq">ERQ</label>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div
+                                    class="form-group has-required has-float-label"
+                                >
+                                    <input
+                                        type="number"
+                                        id="fcy"
+                                        v-model="inputField.fcy"
+                                        class="form-control"
+                                        autocomplete="off"
+                                        placeholder="Enter ERQ value"
+                                    />
+                                    <label for="fcy">FCY</label>
                                 </div>
                             </div>
                             <div class="col-3">
@@ -382,6 +401,7 @@ export default {
             export_select_all: false,
             inputField: {
                 erq: "",
+                fcy: "",
                 cd: "",
                 discount_date: "",
                 // tax_at_source: "",
@@ -389,6 +409,7 @@ export default {
                 // currency_id: null,
                 export_bills: [],
                 total_export_value: null,
+                total_discount_value: null,
                 additional_terms:""
             },
         };
@@ -401,6 +422,8 @@ export default {
         this.calculate_total_export_value();
         this.inputField.erq =
             this.resultData.master_data.erq;
+        this.inputField.fcy =
+            this.resultData.master_data.fcy;
         this.inputField.cd =
             this.resultData.master_data.cd;
         this.inputField.discount_date =
@@ -434,16 +457,21 @@ export default {
         },
         calculate_total_export_value() {
             let totalValue = 0;
+            let discountValue = 0;
             this.inputField.export_bills.forEach((val) => {
                 if (val.check == true) {
                     totalValue += val.value ? parseFloat(val.value) : 0;
+                    discountValue += parseFloat(val.discount_amount);
                 }
             });
             this.inputField.total_export_value = totalValue.toFixed(2);
+            this.inputField.total_discount_value = discountValue.toFixed(2);
         },
         update() {
             if (this.inputField.erq == "") {
                 $.notify("ERQ is required", "error");
+            } else if (this.inputField.fcy == "") {
+                $.notify("FCY is required", "error");
             } else if (this.inputField.cd == "") {
                 $.notify("CD is required", "error");
             } else if (this.inputField.date == "") {
@@ -455,6 +483,7 @@ export default {
                         check = true;
                     }
                 });
+                console.log(check)
 
                 let hasProvidedDiscount = false;
                 if (check) {
@@ -467,10 +496,21 @@ export default {
                         }
                     }
                 });
+
+                let hasTotalDiscountMatch = false;
+                hasTotalDiscountMatch = parseFloat(this.inputField.erq) + parseFloat(this.inputField.fcy) + parseFloat(this.inputField.cd) == parseFloat(this.inputField.total_discount_value);
+
+                console.log(parseFloat(this.inputField.erq), parseFloat(this.inputField.fcy), parseFloat(this.inputField.cd), parseFloat(this.inputField.total_discount_value));
+                if (!hasTotalDiscountMatch) {
+                    $.notify("Value of total discount must be  distributed withing ERQ, FCY and CD", "error");
+                }
                 if (!hasProvidedDiscount) {
                     $.notify("You must provide the discount amount", "error");
                 }
-                if (check) {
+                if (!check)  {
+                    $.notify("Please Check at least one Invoice", "error");
+                }
+                if (check && hasProvidedDiscount && hasTotalDiscountMatch) {
                     axios
                         .put(
                             "/commercial/bank/discounting/" +
@@ -488,8 +528,6 @@ export default {
 
                             $.notify(response.data.message, response.data.type);
                         });
-                } else {
-                    $.notify("Please Check at least one Invoice", "error");
                 }
             }
         },

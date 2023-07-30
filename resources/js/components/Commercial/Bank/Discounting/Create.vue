@@ -176,6 +176,7 @@
                                                 v-model="
                                                     exp_bill.discount_amount
                                                 "
+                                                @keyup="calculate_total_export_value"
                                                 class="form-control"
                                                 autocomplete="off"
                                                 style="text-align: right"
@@ -218,8 +219,11 @@
                                         <td class="sticky-footer bg-primary text-right text-white">
                                             {{ inputField.total_export_value }}
                                         </td>
+                                        <td class="sticky-footer bg-primary text-right text-white">&nbsp;</td>
+                                        <td class="sticky-footer bg-primary text-right text-white">
+                                            {{ inputField.total_discount_value }}
+                                        </td>
                                         <td
-                                            colspan="4"
                                             class="sticky-footer bg-primary"
                                         ></td>
                                     </tr>
@@ -255,6 +259,21 @@
                                         placeholder="Enter ERQ value"
                                     />
                                     <label for="erq">ERQ</label>
+                                </div>
+                            </div>
+                            <div class="col-3 pb-0">
+                                <div
+                                    class="form-group has-required has-float-label mb-0"
+                                >
+                                    <input
+                                        type="number"
+                                        id="fcy"
+                                        v-model="inputField.fcy"
+                                        class="form-control"
+                                        autocomplete="off"
+                                        placeholder="Enter FCY value"
+                                    />
+                                    <label for="fcy">FCY</label>
                                 </div>
                             </div>
                             <div class="col-3 pb-0">
@@ -330,6 +349,7 @@ export default {
             inputField: {
                 // bank: "",
                 erq: "",
+                fcy: "",
                 cd: "",
                 discount_date: "",
                 // unit_id: null,
@@ -340,6 +360,7 @@ export default {
                 // lc_bank_branch_id: null,
                 export_bills: [],
                 total_export_value: null,
+                total_discount_value: null
             },
         };
     },
@@ -407,20 +428,24 @@ export default {
         },
         calculate_total_export_value() {
             let totalValue = 0;
+            let discountValue = 0;
             this.inputField.export_bills.forEach((val) => {
-                if (val.check) {
-                    console.log(val)
-                }
+                val.discount_amount = val.discount_amount == undefined || val.discount_amount == null ? 0 : val.discount_amount
                 if (val.check == true) {
+                    
                     totalValue += val.value ? parseFloat(val.value) : 0;
+                    discountValue += parseFloat(val.discount_amount);
                 }
             });
             this.inputField.total_export_value = totalValue.toFixed(2);
+            this.inputField.total_discount_value = discountValue.toFixed(2);
         },
         store() {
             // console.log(this.inputField);
             if (this.inputField.erq == "") {
                 $.notify("ERQ is required", "error");
+            } else if (this.inputField.fcy == "") {
+                $.notify("FCY is required", "error");
             } else if (this.inputField.cd == "") {
                 $.notify("CD is required", "error");
             } else if (this.inputField.date == "") {
@@ -444,10 +469,18 @@ export default {
                         }
                     }
                 });
+                let hasTotalDiscountMatch = false;
+                hasTotalDiscountMatch = parseFloat(this.inputField.erq) + parseFloat(this.inputField.fcy) + parseFloat(this.inputField.cd) == parseFloat(this.inputField.total_discount_value);
+                if (!hasTotalDiscountMatch) {
+                    $.notify("Value of total discount must be  distributed withing ERQ, FCY and CD", "error");
+                }
                 if (!hasProvidedDiscount) {
                     $.notify("You must provide the discount amount", "error");
                 }
-                if (check) {
+                if (!check) {
+                    $.notify("Please Check at least one Invoice", "error");
+                }
+                if (check && hasProvidedDiscount && hasTotalDiscountMatch) {
                     axios
                         .post(
                             "/commercial/bank/discounting",
@@ -464,8 +497,6 @@ export default {
 
                             $.notify(response.data.message, response.data.type);
                         });
-                } else {
-                    $.notify("Please Check at least one Invoice", "error");
                 }
             }
         },

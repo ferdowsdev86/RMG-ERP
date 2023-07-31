@@ -3825,6 +3825,17 @@
                         :monitoring_type="fields.monitoring_type"
                     ></BuyerWiseImportMonitoring>
                 </template>
+                <template v-else-if="fields.monitoring_type === 'air_wise_report'">
+                    <ConsignmentMonitoringReportAir
+                        :data="getData.data"
+                        :fields_columns="fields.columns"
+                        :fields="fields"
+                        :availcolumn="availcolumn"
+                        :urldata="urldata"
+                        :monitoring_type="fields.monitoring_type"
+                    >
+                    </ConsignmentMonitoringReportAir>
+                </template>
                 <template v-else>
                     <ShipModeWiseImportMonitoring
                         :data="getData.data"
@@ -4134,6 +4145,7 @@ import BuyerWiseImportMonitoring from "./BuyerWiseImportMonitoring.vue";
 import BFDetailsReport from "./BFDetailsReport.vue";
 import ExportMonitoringDetailsReport from "./ExportMonitoringDetailsReport.vue";
 import FocOfImportMonitoring from "./FocOfImportMonitoring.vue";
+import ConsignmentMonitoringReportAir from "./ConsignmentMonitoringReportAir.vue"
 // import { xhrReq } from "../../../http";
 
 export default {
@@ -4142,6 +4154,7 @@ export default {
         BuyerWiseImportMonitoring,
         ShipModeWiseImportMonitoring,
         FocOfImportMonitoring,
+        ConsignmentMonitoringReportAir,
         GspReport,
         ManufacturerReport,
         B255EReport,

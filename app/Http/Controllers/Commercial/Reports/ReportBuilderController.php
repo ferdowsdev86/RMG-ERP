@@ -418,14 +418,24 @@ class ReportBuilderController extends Controller
                 if (isset($input['pdf']) && $input['pdf'] == 'true' && !isset($input['foc'])) {
                     $result['timeRef'] = time();
                     $filename = 'consignment_monitoring_'.($input['monitoring_type'] == 'depz_wise_report' ? 'epz_wise_report' : $input['monitoring_type']).'_'.$result['timeRef'];
-                    $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('commercial.reports.consignment_monitoring_report_pdf', $result)
+                    
+                    $template = 'commercial.reports.consignment_monitoring_report_pdf';
+                    if ($input['monitoring_type'] == 'air_wise_report') {
+                        $template = 'commercial.reports.consignment-monitoring-report.air-wise-report-pdf';
+                    }
+                    $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView($template, $result)
                         ->setPaper('a4', 'landscape');
 
                     return $pdf->download($filename.'.pdf');
 
                 } else if (isset($input['print']) && $input['print'] == 'true' && !isset($input['foc'])){
+                    $template = 'commercial.reports.consignment_monitoring_report_print';
 
-                    return view('commercial.reports.consignment_monitoring_report_print', $result);
+                    if ($input['monitoring_type'] == 'air_wise_report') {
+                        $template = 'commercial.reports.consignment-monitoring-report.air-wise-report-print';
+                    }
+
+                    return view($template, $result);
 
                 } else if (isset($input['export']) && $input['export'] == 'excel' && !isset($input['foc'])) {
                     $filename = 'consignment_monitoring_'.$input['monitoring_type'].'_'.time();
@@ -452,6 +462,7 @@ class ReportBuilderController extends Controller
                     return view('commercial.reports.consignment-foc-report-print', $foc);
 
                 }
+                // dd($result);
                 return response()->json($result);
             }
 
@@ -1212,8 +1223,9 @@ class ReportBuilderController extends Controller
                 })
                 ->get()
                 ->groupBy('ship_mode_id');
-
-            return $this->makeShipModeAndEpzReportData($import_master,$files);
+                // dd($import_master->toArray());
+                return $this->airWiseConsignmentReport($import_master, $files);
+            // return $this->makeShipModeAndEpzReportData($import_master,$files);
         } elseif ($monitoring_type == 'depz_wise_report') {
             $import_master = ImportMaster::query()
                 ->with([
@@ -1323,6 +1335,67 @@ class ReportBuilderController extends Controller
 
             return $this->makeBuyerWiseReport($import_master,$files);
         }
+    }
+
+    private function airWiseConsignmentReport($queryData, $files) {
+        // dd($files);
+        $return = [];
+        $queryData->map(function($data, $key) use ($files, &$return) {
+            // dump($key);
+            collect($data)->map(function($item) use ($files, &$return) {
+                $fclInfo = ['LCL', 'FCL'];
+                $vesselBerth = $item->ship_mode_id == 3 ? Carbon::createFromDate($item->transp_doc_date) : Carbon::createFromDate($item->vsl_berth);
+                $today = Carbon::now();
+                $age = ($item->vsl_berth != '' || $item->transp_doc_date != '') && $vesselBerth < $today ? $vesselBerth->diffInDays($today) : 0;
+
+                // dd($item->toArray());
+                $return[] = [
+                    'file_no' => isset($item->btb_master) && isset($item->btb_master->file) && isset($item->btb_master->file->file_no) ?$item->btb_master->file->file_no : '',
+                    'l_c_number' => optional($item->btb_master)->lc_number,
+                    'buyer_name' => isset($item->btb_master) && isset($item->btb_master->has_btb_child_pi[0]) && isset($item->btb_master->has_btb_child_pi[0]->cm_pi) && isset($item->btb_master->has_btb_child_pi[0]->cm_pi->mr_buyer_b_id) ? get_buyer_name_by_id($item->btb_master->has_btb_child_pi[0]->cm_pi->mr_buyer_b_id) : '',
+                    'age' => $age,
+                    'sup_name' => isset($item->btb_master) && isset($item->btb_master->supplier) && isset($item->btb_master->supplier->sup_name) ? $item->btb_master->supplier->sup_name : '',
+                    'country' => get_country_name_by_id($item->country_id),
+                    'item' => isset($item->btb_master) && isset($item->btb_master->mr_cat_id) ? get_item_cat_name_by_id($item->btb_master->mr_cat_id) : '',
+                    'package' => $item->package ?? "",
+                    'value' => $item->pkg_value ?? "",
+                    'weight' => $item->weight ?? "",
+                    'quantity' => $item->fab_qty ?? "",
+                    'bl_no' => $item->transp_doc_no1 ?? "",
+                    'hbl_no' => $item->transp_doc_no2 ?? "",
+                    'bl_date' => $item->transp_doc_date ?? "",
+                    'doc_type' => $item->doc_type ?? "",
+                    'doc_recv_date' => $item->doc_recv_date ?? "",
+                    'doc_dispatch_date' => $item->document_dsp ?? "",
+                    'bank_sub_date' => $item->bank_sub_date ?? "",
+                    'cargo_arrive_date' => $item->eta_ctg ?? "",
+                    'berth_date' => $item->vsl_berth ?? "",
+                    'noting_date' => $item->noting ?? "",
+                    'assesment_date' => $item->assessment ?? "",
+                    'examine_date' => $item->examine ?? "",
+                    'delivery_date' => $item->delivery ?? "",
+                    'eta_ctg' => $item->eta_ctg ?? "",
+                    'outer_vsl' => $item->outer_vsl ?? "",
+                    // 'consignment_unstuff_date' => '',
+                    // 'goods_unstuff_date' => '',
+                    'doc_date' => $item->original_doc_rcv_date ?? "",
+                    'freight' => $item->freight ?? "",
+                    'invoice_date' => $item->inv_date ?? "",
+                    'feede_vessel_name' => isset($item->feeder_vessel) && isset($item->feeder_vessel->vessel_name) ? $item->feeder_vessel->vessel_name : '',
+                    'feeder_voyage_no' => $item->feeder_voyage_vessel_no ?? "",
+                    // 'mother_vessel_name' => '',
+                    'mother_voyage_no' => $item->mother_voyage_vessel_no ?? "",
+                    'vsl_berth' => $item->vsl_berth ?? "",
+                    'loading_port' => $item->port_id ?? "",
+                    'currency' => get_currency_name_by_id($item->pkg_currency_id)
+
+                ];
+                // dump($x);
+            });
+            
+        });
+        
+        return $return;
     }
 
     private function makeBuyerWiseReport($queryData,$files)

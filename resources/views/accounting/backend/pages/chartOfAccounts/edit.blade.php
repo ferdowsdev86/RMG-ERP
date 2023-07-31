@@ -105,7 +105,7 @@
                                     </div>
                                 </div>
                                 <div class="row">
-                                    <div class="col-md-6">
+                                    <div class="col-md-4">
                                         <label for="type"><strong>{{ __('Opening Balance Type') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                         <div class="input-group input-group-md mb-3 d-">
                                             <select name="type" id="type" class="form-control rounded">
@@ -114,10 +114,23 @@
                                             </select>
                                         </div>
                                     </div>
-                                    <div class="col-md-6">
+                                    <div class="col-md-4">
                                         <label for="opening_balance"><strong>Opening Balance</strong></label>
                                         <div class="input-group input-group-md mb-3 d-">
                                             <input type="number" step="0.01" name="opening_balance" id="opening_balance" value="{{ old('opening_balance', $account->opening_balance) }}" class="form-control text-right rounded">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="unit_id"><strong>{{ __('Unit') }}:</strong></label>
+                                        <div class="input-group input-group-md mb-3 d-">
+                                            <select name="unit_id" id="unit_id" class="form-control rounded">
+                                                <option value="">Select Please</option>
+                                                @if(count($units) > 0)
+                                                @foreach($units as $unit)
+                                                <option value="{{ $unit['hr_unit_id'] }}" {{ $account->unit_id == $unit['hr_unit_id'] ? 'selected' : '' }}>{{ $unit['hr_unit_name'] }}</option>
+                                                @endforeach
+                                                @endif
+                                            </select>
                                         </div>
                                     </div>
                                 </div>

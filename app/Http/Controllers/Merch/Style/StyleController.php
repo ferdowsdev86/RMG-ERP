@@ -966,6 +966,20 @@ class StyleController extends Controller
                     ->withErrors($validator)
                     ->withInput();
             }
+        } else {
+            $chect_style_existency = Style::select('stl_no','mr_season_se_id','stl_year')
+            ->where('stl_no', $request->stl_no)
+            ->where('mr_season_se_id', $request->se_id)
+            ->where('stl_year', $request->stl_year)
+            ->exists();
+            if($chect_style_existency){
+                return back()
+                    ->withInput()
+                    ->with(
+                        "error",
+                        "This Style NO, Season, Year already exists!"
+                    );
+            }
         }
 
         try {
@@ -1924,7 +1938,23 @@ class StyleController extends Controller
                     ->withErrors($validator)
                     ->withInput();
             }
+        } else {
+            $chect_style_existency = Style::select('stl_no','mr_season_se_id','stl_year')
+            ->where('stl_no', $request->stl_no)
+            ->where('mr_season_se_id', $request->se_id)
+            ->where('stl_year', $request->stl_year)
+            ->where('stl_id', '!=', $request->style_id)
+            ->exists();
+            if($chect_style_existency){
+                return back()
+                    ->withInput()
+                    ->with(
+                        "error",
+                        "This Style NO, Season, Year already exists!"
+                    );
+            }
         }
+
         $input = $request->all();
         // return $input;
         DB::beginTransaction();
@@ -4095,6 +4125,20 @@ class StyleController extends Controller
                     ->withErrors($validator)
                     ->withInput()
                     ->with("error", "Incorrect Input!!");
+            }
+        } else {
+            $chect_style_existency = Style::select('stl_no','mr_season_se_id','stl_year')
+            ->where('stl_no', $request->stl_no)
+            ->where('mr_season_se_id', $request->se_id)
+            ->where('stl_year', $request->stl_year)
+            ->exists();
+            if($chect_style_existency){
+                return back()
+                    ->withInput()
+                    ->with(
+                        "error",
+                        "This Style NO, Season, Year already exists!"
+                    );
             }
         }
         DB::beginTransaction();

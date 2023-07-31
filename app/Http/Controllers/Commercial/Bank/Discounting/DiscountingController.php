@@ -59,6 +59,13 @@ class DiscountingController extends Controller
             $data['value']['currencyList'] = Currency::get();
             $data['value']['bank'] = Bank::get();
             $data['value']['export_bills'] = $this->get_export_info(1)['export_bills'] ?? null;
+            
+            $data['value']['export_bills'] = collect($data['value']['export_bills'])->map(function ($bill) {
+                $bill->check = false;
+                $bill->discount_amount = !isset($bill->discount_amount) || $bill->discount_amount == null ? 0 : $bill->discount_amount;
+                return $bill;
+            });
+            
             // $data['value']['bank_coa'] = get_available_banks();
             // $data['value'] = $data;
             $data['type'] = 'success';
@@ -75,10 +82,11 @@ class DiscountingController extends Controller
     public function store(Request $request)
     {
         DB::beginTransaction();
+        // dd($request->all());
         try {
             
             $cm_sales_contact = collect($request->export_bills)->where('check',true)->first();
-            dd($request->export_bills,$cm_sales_contact);
+            // dd($request->export_bills,$cm_sales_contact);
             // dd($cm_sales_contact);
             $year = date("Y");
 
@@ -91,9 +99,9 @@ class DiscountingController extends Controller
                 'branch_id' => $cm_sales_contact['lc_bank_branch_id'] ?? null,
                 'total_value' => $request->total_export_value,
                 'ref_no' => substr(str_shuffle("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"), 0, 6),
-                'erq' => $request->erq,
-                'fcy' => $request->fcy,
-                'cd' => $request->cd,
+                // 'erq' => $request->erq,
+                // 'fcy' => $request->fcy,
+                // 'cd' => $request->cd,
                 'discount_date' => $request->discount_date,
                 'tax_at_source' => $request->tax_at_source,
                 'rmg_fund' => $request->rmg_fund,
@@ -122,35 +130,37 @@ class DiscountingController extends Controller
                         // 'cm_sales_contract_id' => $export_bill['id'],
                         'export_master_id' => $export_bill['export_master_id'] ?? null,
                         'discount_amount' => $export_bill['discount_amount'] ?? null,
-                        'fcc_amount' => $export_bill['value'] - ($export_bill['discount_amount'] ?? 0),
+                        // 'fcc_amount' => $export_bill['value'] - ($export_bill['discount_amount'] ?? 0),
                     ];
+                    // dd($cm_export_discounting_master_id,$export_bill,$cm_sales_contact,$request);
+                    $this->createJournal($cm_export_discounting_master_id,$export_bill,$cm_sales_contact,$request);
 
                 }
                 DB::table('mbmcomm.cm_export_discounting_child')->insert($cm_export_discounting_child);
                 DB::table('mbmcomm.export_master')->whereIn('id',$export_master_id)->update(['discounting_status'=>1]);
             }
-            $this->createJournal($cm_export_discounting_master_id,$cm_sales_contact,$request);
+            
             DB::commit();
 
             $data['type'] = 'success';
             $data['message'] = 'Discounting data inserted successfully';
 
-            return $data;
+            return response()->json($data);
         } catch (\Exception $e) {
             DB::rollback();
 
             $data['type'] = 'error';
             $data['message'] = $e->getMessage();
 
-            return $data;
+            return response()->json($data, 400);
         }
     }
 
-    public function createJournal($mId, $value, $request)
+    private function createJournal($mId,$export_bill, $value, $request)
     {
         $data['type'] = 'success';
         try {
-            // dd($value,$request->all());
+            // dd($export_bill,$value,$request->all());
 
             $fileName = $value['file_no'];
             $unit_id = $this->financeService->file_info($value['file_no_id'])->hr_unit;
@@ -168,20 +178,15 @@ class DiscountingController extends Controller
             // account journal
             $journalInfo = [];
             $buyer = buyer_by_id();
-            $erq_value = number_format(($request->erq ?? 0) * $exchangeRate,2,'.','') ?? 0;//ERQ
-            $cd_value = number_format(($request->cd ?? 0) * $exchangeRate,2,'.','') ?? 0;//CD
-            $fcy_value = number_format(($request->fcy ?? 0) * $exchangeRate,2,'.','') ?? 0;//FCY
+            $dad_value = number_format(($export_bill['discount_amount'] ?? 0) * $exchangeRate,2,'.','') ?? 0;//DAD
 
             $journalInfo['credit_account_id'] = coa_info('302040501')->id??'';//Discount Loan
 
             $journalInfo['details_id'] = $mId;
             $journalInfo['name'] = 'Discount Loan';
             $journalInfo['des'] = 'Discount Loan';
-            $bankName = $request->bank_name;
-
-            // get unit by file no
-
-
+            $bankName = $export_bill['bank_name'];
+          
             $costCenter = $this->financeService->cost_center_by_unit_dept($unit_id, 56); // 56 = commercial department
             if($costCenter == null){
                 $data['type'] = 'error';
@@ -192,10 +197,7 @@ class DiscountingController extends Controller
             $journalInfo['item_details'] = [
                 [
                     'key' => 'Buyer',
-                    'value' => $buyer[$value['buyer_id']]->b_name??''
-                ],[
-                    'key' => 'Bill No',
-                    'value' => $request->bill_no
+                    'value' => $buyer[$value['mr_buyer_b_id']]->b_name??''
                 ],[
                     'key' => 'Bank Name',
                     'value' => $bankName
@@ -208,57 +210,23 @@ class DiscountingController extends Controller
                 ]
             ];
 
-            
-           
-
             $item_data = [];
-
             $total_amount = 0;
-
-            if($cd_value > 0 && isset($bank_coa[1]))
+            if($dad_value > 0 && isset($bank_coa[3]))
             {
                 array_push($item_data, [
                     'cost_centre_id' => $costCenterId,
-                    'chart_of_account_id' => $bank_coa[1]->chart_of_account_id,
-                    'debit' => $cd_value,
+                    'chart_of_account_id' => $bank_coa[3]->chart_of_account_id,
+                    'debit' => $dad_value,
                     'credit' => 0,
-                    'narration' => 'Bank Discount :: '.$bankName.' CD AMOUNT BDT'.$cd_value,
-                    'type' => 'mbmcomm.cm_export_discounting_master',
-                    'source' => $journalInfo['details_id'],
+                    'narration' => 'Bank Discount :: '.$bankName.' DAD AMOUNT BDT'.$dad_value,
+                    'type' => 'mbmcomm.export_master',
+                    'source' => $export_bill['export_master_id'],
                 ]);
-                $total_amount += $cd_value;
-                $journalInfo['item_details'][] = ['key'=> 'CD AMOUNT','value'=> $cd_value];
+                $total_amount += $dad_value;
+                $journalInfo['item_details'][] = ['key'=> 'FCY AMOUNT','value'=> $dad_value];
             }
-            if($erq_value > 0 && isset($bank_coa[2]))
-            {
-                array_push($item_data, [
-                    'cost_centre_id' => $costCenterId,
-                    'chart_of_account_id' => $bank_coa[2]->chart_of_account_id,
-                    'debit' => $erq_value,
-                    'credit' => 0,
-                    'narration' => 'Bank Discount :: '.$bankName.' ERQ AMOUNT BDT'.$erq_value,
-                    'type' => 'mbmcomm.cm_export_discounting_master',
-                    'source' => $journalInfo['details_id'],
-                ]);
-                $total_amount += $erq_value;
-                $journalInfo['item_details'][] = ['key'=> 'ERQ AMOUNT','value'=> $erq_value];
-            }
-            if($fcy_value > 0 && isset($bank_coa[4]))
-            {
-                array_push($item_data, [
-                    'cost_centre_id' => $costCenterId,
-                    'chart_of_account_id' => $bank_coa[4]->chart_of_account_id,
-                    'debit' => $fcy_value,
-                    'credit' => 0,
-                    'narration' => 'Bank Discount :: '.$bankName.' FCY AMOUNT BDT'.$fcy_value,
-                    'type' => 'mbmcomm.cm_export_discounting_master',
-                    'source' => $journalInfo['details_id'],
-                ]);
-                $total_amount += $fcy_value;
-                $journalInfo['item_details'][] = ['key'=> 'FCY AMOUNT','value'=> $fcy_value];
-            }
-           
-
+            
 
             $journalInfo['item_details'][] = ['key'=> 'TOTAL','value'=> number_format($total_amount,2,'.','')];
             $json_details = $journalInfo['item_details'];
@@ -269,16 +237,15 @@ class DiscountingController extends Controller
                 'debit' => 0,
                 'credit' => number_format($total_amount,2,'.',''),
                 'narration' => 'Trade Receivable Export :: BDT '.number_format($total_amount,2,'.',''),
-                'type' => 'mbmcomm.cm_bank_advice_child',
-                'source' => $journalInfo['details_id']
+                'type' => 'mbmcomm.export_master',
+                'source' => $export_bill['export_master_id']
             ]);
-
             $json_data = (object)[
                 'source_point' => $journalInfo['des'],
                 'show_json_data' => 1,
                 'details' => $json_details,
                 'subject_id' => $mId,
-                'subject_type' => 'mbmcomm.cm_bank_advice_master',
+                'subject_type' => 'mbmcomm.cm_export_discounting_master',
             ];
             $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $json_data);
             $data['message'] = 'Successfully journal created';
@@ -314,13 +281,13 @@ class DiscountingController extends Controller
                 $q->check = false;
                 $q->cm_export_discounting_master_id = null;
                 $q->discount_amount = null;
-                $q->fcc_amount = null;
+                // $q->fcc_amount = null;
                 if ($existing_child) {
                     $q->child_data_id = $existing_child->id;
                     $q->check = true;
                     $q->cm_export_discounting_master_id = $existing_child->cm_export_discounting_master_id;
                     $q->discount_amount = $existing_child->discount_amount;
-                    $q->fcc_amount = $existing_child->fcc_amount;
+                    // $q->fcc_amount = $existing_child->fcc_amount;
                 }
 
                 return $q;
@@ -330,12 +297,12 @@ class DiscountingController extends Controller
             $data['child_data'] = $child_all_data;
             $data['type'] = 'success';
 
-            return $data;
+            return response()->json($data, 200);
         } catch (\Exception $e) {
             $data['value'] = [];
             $data['type'] = 'error';
 
-            return $data;
+            return response()->json($data, 400);
         }
     }
 
@@ -346,9 +313,9 @@ class DiscountingController extends Controller
             // dd($request->all());
             DB::table('mbmcomm.cm_export_discounting_master')->where('id', $id)->update([
                 'total_value' => $request->total_export_value,
-                'erq' => $request->erq,
-                'fcy' => $request->fcy,
-                'cd' => $request->cd,
+                // 'erq' => $request->erq,
+                // 'fcy' => $request->fcy,
+                // 'cd' => $request->cd,
                 'discount_date' => $request->discount_date,
                 'tax_at_source' => $request->tax_at_source,
                 'rmg_fund' => $request->rmg_fund,
@@ -383,7 +350,7 @@ class DiscountingController extends Controller
                         // 'cm_sales_contract_id' => $export_bill['id'],
                         'export_master_id' => $export_bill['export_master_id'] ?? null,
                         'discount_amount' => $export_bill['discount_amount'] ?? null,
-                        'fcc_amount' => $export_bill['value'] - ($export_bill['discount_amount'] ?? 0),
+                        // 'fcc_amount' => $export_bill['value'] - ($export_bill['discount_amount'] ?? 0),
                     ]
                 );
             }

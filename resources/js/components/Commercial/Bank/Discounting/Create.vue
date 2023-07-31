@@ -39,6 +39,86 @@
                 </div>
                 <div class="modal-body py-2" style="padding-top: 20px">
                     <div class="container-fluid">
+                        <div class="row pt-5">
+                            <!-- <div class="col-3 pb-0">
+                                <div
+                                    class="form-group has-required has-float-label mb-0"
+                                >
+                                    <v-select v-model="inputField.bank" :options="data.bank_coa" label="bank" :reduce="bank_coa=>bank_coa" placeholder="Choose a bank" >
+                                        <template slot="option.bank" slot-scope="option">
+                                            <div style="display: flex; align-items: baseline">
+                                                <p>{{ option.bank }}</p>
+                                            </div>
+                                        </template>
+                                    </v-select>
+                                    <label for="bank">Bank </label>
+                                </div>
+                            </div> -->
+                            <!-- <div class="col-3 pb-0">
+                                <div
+                                    class="form-group has-required has-float-label mb-0"
+                                >
+                                    <input
+                                        type="number"
+                                        id="erq"
+                                        v-model="inputField.erq"
+                                        class="form-control"
+                                        autocomplete="off"
+                                        placeholder="Enter ERQ value"
+                                    />
+                                    <label for="erq">ERQ</label>
+                                </div>
+                            </div>
+                            <div class="col-3 pb-0">
+                                <div
+                                    class="form-group has-required has-float-label mb-0"
+                                >
+                                    <input
+                                        type="number"
+                                        id="fcy"
+                                        v-model="inputField.fcy"
+                                        class="form-control"
+                                        autocomplete="off"
+                                        placeholder="Enter FCY value"
+                                    />
+                                    <label for="fcy">FCY</label>
+                                </div>
+                            </div>
+                            <div class="col-3 pb-0">
+                                <div
+                                    class="form-group has-required has-float-label mb-0"
+                                >
+                                    <input
+                                        type="number"
+                                        id="cd_percantage"
+                                        v-model="inputField.cd"
+                                        class="form-control"
+                                        autocomplete="off"
+                                        placeholder="Enter CD value"
+                                    />
+                                    <label for="cd_percantage">CD</label>
+                                </div>
+                            </div> -->
+                            <div class="col-3 pb-0">
+                                <div
+                                    class="form-group has-required has-float-label mb-0"
+                                >
+                                    <input
+                                        type="date"
+                                        class="form-control"
+                                        id="discount_date"
+                                        v-model="inputField.discount_date"
+                                        placeholder="Date"
+                                        autocomplete="off"
+                                    />
+                                    <label for="discount_date"
+                                        >Discount Date</label
+                                    >
+                                </div>
+                            </div>
+
+                        </div>
+
                         <div style="display: flex; justify-content: flex-end">
                             <div>
                                 <input
@@ -56,6 +136,7 @@
                         <div class="row">
                             <div class="col pull-right"></div>
                         </div>
+
                         <div class="row" v-if="loader">
                             <div class="col">
                                 <div class="panel">
@@ -122,7 +203,7 @@
                                         <th scope="col" class="text-center bg-primary" style="width: 102px">
                                             Discount Amount
                                         </th>
-                                        <th scope="col" class="text-center bg-primary">FCC</th>
+                                        <!-- <th scope="col" class="text-center bg-primary">FCC</th> -->
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -132,7 +213,7 @@
                                         "
                                         style="text-align: center"
                                     >
-                                        <td colspan="13">No data Found!</td>
+                                        <td colspan="12">No data Found!</td>
                                     </tr>
                                     <tr
                                         v-for="(
@@ -187,7 +268,7 @@
                                                 "
                                             />
                                         </td>
-                                        <td class="text-right">
+                                        <!-- <td class="text-right">
                                             <span
                                                 v-if="
                                                     exp_bill.discount_amount !=
@@ -203,7 +284,7 @@
                                                     ).toFixed(2)
                                                 }}</span
                                             >
-                                        </td>
+                                        </td> -->
                                     </tr>
                                     <tr
                                         v-if="
@@ -223,92 +304,12 @@
                                         <td class="sticky-footer bg-primary text-right text-white">
                                             {{ inputField.total_discount_value }}
                                         </td>
-                                        <td
+                                        <!-- <td
                                             class="sticky-footer bg-primary"
-                                        ></td>
+                                        ></td> -->
                                     </tr>
                                 </tbody>
                             </table>
-                        </div>
-
-                        <div class="row pt-5">
-                            <!-- <div class="col-3 pb-0">
-                                <div
-                                    class="form-group has-required has-float-label mb-0"
-                                >
-                                    <v-select v-model="inputField.bank" :options="data.bank_coa" label="bank" :reduce="bank_coa=>bank_coa" placeholder="Choose a bank" >
-                                        <template slot="option.bank" slot-scope="option">
-                                            <div style="display: flex; align-items: baseline">
-                                                <p>{{ option.bank }}</p>
-                                            </div>
-                                        </template>
-                                    </v-select>
-                                    <label for="bank">Bank </label>
-                                </div>
-                            </div> -->
-                            <div class="col-3 pb-0">
-                                <div
-                                    class="form-group has-required has-float-label mb-0"
-                                >
-                                    <input
-                                        type="number"
-                                        id="erq"
-                                        v-model="inputField.erq"
-                                        class="form-control"
-                                        autocomplete="off"
-                                        placeholder="Enter ERQ value"
-                                    />
-                                    <label for="erq">ERQ</label>
-                                </div>
-                            </div>
-                            <div class="col-3 pb-0">
-                                <div
-                                    class="form-group has-required has-float-label mb-0"
-                                >
-                                    <input
-                                        type="number"
-                                        id="fcy"
-                                        v-model="inputField.fcy"
-                                        class="form-control"
-                                        autocomplete="off"
-                                        placeholder="Enter FCY value"
-                                    />
-                                    <label for="fcy">FCY</label>
-                                </div>
-                            </div>
-                            <div class="col-3 pb-0">
-                                <div
-                                    class="form-group has-required has-float-label mb-0"
-                                >
-                                    <input
-                                        type="number"
-                                        id="cd_percantage"
-                                        v-model="inputField.cd"
-                                        class="form-control"
-                                        autocomplete="off"
-                                        placeholder="Enter CD value"
-                                    />
-                                    <label for="cd_percantage">CD</label>
-                                </div>
-                            </div>
-                            <div class="col-3 pb-0">
-                                <div
-                                    class="form-group has-required has-float-label mb-0"
-                                >
-                                    <input
-                                        type="date"
-                                        class="form-control"
-                                        id="discount_date"
-                                        v-model="inputField.discount_date"
-                                        placeholder="Date"
-                                        autocomplete="off"
-                                    />
-                                    <label for="discount_date"
-                                        >Discount Date</label
-                                    >
-                                </div>
-                            </div>
-
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -362,12 +363,14 @@ export default {
                 total_export_value: null,
                 total_discount_value: null
             },
+            initialCheck: null,
         };
     },
     created() {
-        this.resultData = this.data;
+        // this.resultData = this.data;
+        // console.log(this.data);
         this.inputField.export_bills = Object.values(
-            this.resultData.export_bills
+            this.data.export_bills
         );
     },
     computed: {
@@ -429,12 +432,26 @@ export default {
         calculate_total_export_value() {
             let totalValue = 0;
             let discountValue = 0;
-            this.inputField.export_bills.forEach((val) => {
-                val.discount_amount = val.discount_amount == undefined || val.discount_amount == null ? 0 : val.discount_amount
-                if (val.check == true) {
-                    
-                    totalValue += val.value ? parseFloat(val.value) : 0;
-                    discountValue += parseFloat(val.discount_amount);
+                
+            Object.values(this.filteredExportData).forEach((val) => {
+                // console.log(val)
+                if (this.initialCheck == null && val.check) {
+                    this.initialCheck = val.lc_open_bank_id;
+                }
+                // val.discount_amount = val.discount_amount == undefined || val.discount_amount == null ? 0 : val.discount_amount
+             
+                if (val.check === true) {
+                    if (this.initialCheck != null && val.lc_open_bank_id != this.initialCheck) {
+                        $.notify("Please make sure you select only one \"Vendor Bank\"", "error");
+                    } else {
+                        totalValue += val.value ? parseFloat(val.value) : 0;
+                        discountValue += parseFloat(val.discount_amount);
+                    }
+                }
+                
+                if (parseInt(val.value) < parseInt(val.discount_amount)) {
+                    $.notify("Discount amount can't be greater than value.", "error");
+                    val.discount_amount = val.value
                 }
             });
             this.inputField.total_export_value = totalValue.toFixed(2);
@@ -442,13 +459,14 @@ export default {
         },
         store() {
             // console.log(this.inputField);
-            if (this.inputField.erq == "") {
-                $.notify("ERQ is required", "error");
-            } else if (this.inputField.fcy == "") {
-                $.notify("FCY is required", "error");
-            } else if (this.inputField.cd == "") {
-                $.notify("CD is required", "error");
-            } else if (this.inputField.date == "") {
+            // if (this.inputField.erq == "") {
+            //     $.notify("ERQ is required", "error");
+            // } else if (this.inputField.fcy == "") {
+            //     $.notify("FCY is required", "error");
+            // } else if (this.inputField.cd == "") {
+            //     $.notify("CD is required", "error");
+            // } else 
+            if (this.inputField.discount_date == "") {
                 $.notify("Date is required", "error");
             } else {
                 let check = false;
@@ -464,27 +482,35 @@ export default {
                 }
                 this.inputField.export_bills.map(bill => {
                     if (bill.check) {
-                        if (bill.discount_amount == undefined) {
+                        if (bill.discount_amount == undefined || parseFloat(bill.discount_amount) == 0.0) {
                             hasProvidedDiscount = false;
                         }
                     }
                 });
-                let hasTotalDiscountMatch = false;
-                hasTotalDiscountMatch = parseFloat(this.inputField.erq) + parseFloat(this.inputField.fcy) + parseFloat(this.inputField.cd) == parseFloat(this.inputField.total_discount_value);
-                if (!hasTotalDiscountMatch) {
-                    $.notify("Value of total discount must be  distributed withing ERQ, FCY and CD", "error");
-                }
+                // let hasTotalDiscountMatch = false;
+                // hasTotalDiscountMatch = parseFloat(this.inputField.erq) + parseFloat(this.inputField.fcy) + parseFloat(this.inputField.cd) == parseFloat(this.inputField.total_discount_value);
+                // if (!hasTotalDiscountMatch) {
+                //     $.notify("Value of total discount must be  distributed withing ERQ, FCY and CD", "error");
+                // }
                 if (!hasProvidedDiscount) {
                     $.notify("You must provide the discount amount", "error");
                 }
                 if (!check) {
                     $.notify("Please Check at least one Invoice", "error");
                 }
-                if (check && hasProvidedDiscount && hasTotalDiscountMatch) {
+                if (check && hasProvidedDiscount) {
+                    let inputField = {};
+                    inputField.export_bills = this.inputField.export_bills.filter(bill => {
+                        return bill.check
+                    });
+                    inputField.discount_date = this.discount_date
+                    inputField.total_discount_value = this.inputField.total_discount_value
+                    inputField.total_export_value = this.inputField.total_export_value
+                    // console.log(inputField);
                     axios
                         .post(
                             "/commercial/bank/discounting",
-                            this.inputField
+                            inputField
                         )
                         .then(function (response) {
                             if (response.data.type === "success") {

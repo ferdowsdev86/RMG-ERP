@@ -316,7 +316,7 @@ class DailyProductionController extends Controller
             $country = country_by_id();
             $unitId = $request['input']['unit_id'];
             $start_date = date('Y-m-d', strtotime('-3 month'));
-            $end_date = date('Y-m-d', strtotime('+6 months'));
+            $end_date = date('Y-m-d', strtotime('+8 months'));
             $oprId = $request['input']['opr_id'];
             $status = $request['input']['status'];
             if ((intval($oprId) == 2 || intval($oprId) == 3) && strtolower($status) == 'out') {

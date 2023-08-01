@@ -404,12 +404,21 @@ class DirectIssueController extends Controller
                     $journalInfo = [];
                     $journalInfo['item_name'] = $value['item_name'];
                     $journalInfo['price'] = $item_data['item_price'];
-                    $journalInfo['debit_account_id'] = coa_info('102010301')->id??'';
-                    $journalInfo['credit_account_id'] = $request->type == 1?coa_info('102010201')->id??'':coa_info('102010202')->id??'';
+                    // $journalInfo['debit_account_id'] = coa_info('102010301')->id??'';
+                    $journalInfo['debit_account_id'] = $request->type == 1?coa_info('102010301')->id:coa_info('102010302')->id;
+                    $journalInfo['credit_account_id'] = $request->type == 1?coa_info('102010201')->id:coa_info('102010202')->id;
                     $journalInfo['master_id'] = $issueId;
                     $journalInfo['details_id'] = $dId;
                     $journalInfo['name'] = 'Dir Issue';
                     $journalInfo['des'] = 'Direct Issue To Cutting';
+                    $costCenter = $this->financeService->cost_center_by_unit_dept($request->unit_id, 65); // 65 = production department
+                    if($costCenter == null){
+                        $data['type'] = 'error';
+                        $data['message'] = 'This Unit '.$unit[$request->unit_id]['hr_unit_name'].' and Department Production cost center not found, Please contract Finance/IT team';
+                        return $data;
+                    }
+                    $journalInfo['costCenterId'] = $costCenter->id;
+                    $journalInfo['company_id'] = $costCenter->company_id??0;
                     $journalInfo['item_details'] = [
                         [
                             'key' => 'Unit',
@@ -536,7 +545,7 @@ class DirectIssueController extends Controller
                 'subject_type' => 'st_dir_issue',
             ];
             array_push($item_data, [
-                'cost_centre_id' => 2,
+                'cost_centre_id' => $journalInfo['costCenterId'],
                 'chart_of_account_id' => $journalInfo['debit_account_id'],
                 'debit' => $total_amount,
                 'credit' => 0,
@@ -546,7 +555,7 @@ class DirectIssueController extends Controller
             ]);
 
             array_push($item_data, [
-                'cost_centre_id' => 2,
+                'cost_centre_id' => $journalInfo['costCenterId'],
                 'chart_of_account_id' => $journalInfo['credit_account_id'],
                 'debit' => 0,
                 'credit' => $total_amount,
@@ -554,7 +563,7 @@ class DirectIssueController extends Controller
                 'type' => 'st_dir_issue_details',
                 'source' => $journalInfo['details_id']
             ]);
-            $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
+            $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, $journalInfo['company_id'], $json_data);
             $data['message'] = 'Successfully journal created';
         } catch (\Exception $e) {
             $data['type'] = 'error';

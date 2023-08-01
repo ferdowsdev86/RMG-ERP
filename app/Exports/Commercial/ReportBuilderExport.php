@@ -30,6 +30,7 @@ class ReportBuilderExport extends DefaultValueBinder implements FromView, WithHe
     public function view(): View
     {
         $fields = $this->data;
+        
         if($this->page_type == 'report_builder'){
             if($fields['input']['report_type'] == 'dad_transaction')
             {
@@ -42,9 +43,14 @@ class ReportBuilderExport extends DefaultValueBinder implements FromView, WithHe
 
                 return view('commercial.reports.proceeds-realization-certificate',$fields);
 
-            } else if($fields['input']['report_type'] == 'consignment_import_monitoring'){
-                if (isset($fields['input']['monitoring_type']) && $fields['input']['monitoring_type'] !== ''){
-                    return view('commercial.reports.consignment_monitoring_report', $fields);
+            } else if($fields['input']['report_type'] == 'consignment_import_monitoring') {
+                if (isset($fields['input']['monitoring_type']) && $fields['input']['monitoring_type'] !== '') {
+                    $template = 'commercial.reports.consignment_monitoring_report';
+
+                    if ($fields['input']['monitoring_type'] == 'air_wise_report') {
+                        $template = 'commercial.reports.consignment-monitoring-report.air-wise-report';
+                    }
+                    return view($template, $fields);
                 }
             }else if($fields['input']['report_type'] == 'file_wise_export_monitoring'){
                 return view('commercial.reports.file_wise_export_monitoring', $fields);

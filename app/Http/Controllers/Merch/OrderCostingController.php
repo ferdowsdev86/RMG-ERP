@@ -40,7 +40,7 @@ class OrderCostingController extends Controller
             $orderInfo->buyer_name = $buyer[$orderInfo->mr_buyer_b_id]->b_name??'';
             $orderInfo->season_name = $season[$orderInfo->mr_season_se_id]->se_name??'';
             
-            $orderInfo->style_info = Style::getStyleIdWiseStyleSelectedInfo($orderInfo->mr_style_stl_id, ['stl_no']);
+            $orderInfo->style_info = Style::getStyleIdWiseStyleSelectedInfo($orderInfo->mr_style_stl_id, ['stl_no', 'stl_smv']);
             $data['order_info'] = $orderInfo;
             $cost_ediable = true;
             if(auth()->user()->hasRole('Data Entry')){

@@ -154,6 +154,11 @@ class ManagementReportBuilderController extends Controller
     {
         $unit_id = isset($input['unit_id']) ? $input['unit_id'] : null;
         $buyer_ids = isset($input['buyers']) ? $input['buyers'] : [];
+        $erp_files = collect(DB::select("SELECT f.id,f.file_no as fno,
+        (SELECT  (CASE WHEN b.short_code = 'DBL' THEN 'DBM' WHEN b.short_code = 'HSBC' THEN 'HBC' WHEN b.short_code='CITI' THEN 'CTB' ELSE b.short_code END)
+         FROM cm_sales_contract as sc INNER JOIN bank as b ON sc.lc_open_bank_id = b.id WHERE sc.file_no_id = f.id LIMIT 1) as bnk FROM cm_file as f WHERE type=1"))
+         ->whereNotNull('bnk')->groupBy('id')->map(function($q){ return collect($q)->first();})->all();
+
         $sales_contracts = SalesContract::with('last_locked_amend')
         ->when($unit_id != '',function($q) use ($unit_id){
             $q->where('hr_unit_id',$unit_id);
@@ -234,17 +239,19 @@ class ManagementReportBuilderController extends Controller
         });
 
 
-        $data['sales_contracts'] = collect($sales_contracts)->groupBy('hr_unit_id')->map(function($u,$unit_id) use ($contract_btb_value,$exports,$cm_pi_acceptance,$cm_pi_paid,$sc_po_qty){
+        $data['sales_contracts'] = collect($sales_contracts)->groupBy('hr_unit_id')->map(function($u,$unit_id) use ($contract_btb_value,$exports,$cm_pi_acceptance,$cm_pi_paid,$sc_po_qty,$erp_files){
             $unit = (object)[];
             $unit->id = $unit_id;
             $unit->name = unit_by_id()[$unit_id]['hr_unit_short_name'];
-            $unit->buyers = collect($u)->groupBy('mr_buyer_b_id')->map(function($b,$buyer_id) use ($contract_btb_value,$exports,$cm_pi_acceptance,$cm_pi_paid,$sc_po_qty){
+            $unit->buyers = collect($u)->groupBy('mr_buyer_b_id')->map(function($b,$buyer_id) use ($contract_btb_value,$exports,$cm_pi_acceptance,$cm_pi_paid,$sc_po_qty,$erp_files){
                 $buyer = (object)[];
                 $buyer->id = $buyer_id;
                 $buyer->name = buyer_by_id()[$buyer_id]->b_shortname;
-                $buyer->contracts = collect($b)->map(function($s) use ($contract_btb_value,$exports,$cm_pi_acceptance,$cm_pi_paid,$sc_po_qty){
+                $buyer->contracts = collect($b)->map(function($s) use ($contract_btb_value,$exports,$cm_pi_acceptance,$cm_pi_paid,$sc_po_qty,$erp_files){
                     $sc = (object)[];
                     $sc->sc_no = $s->lc_contract_no;
+                    $sc->fno =  isset($erp_files[$s->file_no_id]) ? $erp_files[$s->file_no_id]->fno : '';
+                    $sc->bnk =  isset($erp_files[$s->file_no_id]) ? $erp_files[$s->file_no_id]->bnk : '';
                     $sc->sc_value = number_format(optional($s->last_locked_amend)->contract_value,2,'.','');
                     $sc->imp_value = number_format(isset($contract_btb_value[$s->id]) ? $contract_btb_value[$s->id] : 0,2,'.','');
                     $sc->imp_due = number_format((($sc->sc_value * 0.75) - $sc->imp_value),2,'.','');

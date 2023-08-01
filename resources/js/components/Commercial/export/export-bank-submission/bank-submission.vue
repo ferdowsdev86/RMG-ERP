@@ -508,6 +508,28 @@
                                                         <label for="statement_date">Value</label>
                                                     </div>
                                                 </div>
+
+                                                <div class="col-6">
+                                                    <div class="form-group has-float-label mb-5" style="margin-bottom: 0px;">
+                                                        <label for="type">Type</label>
+                                                    </div>
+                                                    <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                                        <div class="custom-control custom-radio">
+                                                            <input type="radio" id="factoring" name="type" class="custom-control-input" v-model="fields.type" value="1">
+                                                            <label class="custom-control-label" for="factoring"> Factoring </label>
+                                                        </div>
+                                                        <div class="custom-control custom-radio">
+                                                            <input type="radio" id="discounting" name="type" class="custom-control-input" v-model="fields.type" value="2">
+                                                            <label class="custom-control-label" for="discounting"> Discounting </label>
+                                                        </div>
+                                                        <small
+                                                            v-if="errors.type"
+                                                            class="text-danger"
+                                                        >
+                                                            {{ errors.type[0] }}
+                                                        </small>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -552,6 +574,7 @@
                     statement_date: "",
                     description_date: "",
                     payment_due_date: "",
+                    type: 1,
                 },
                 search: "",
                 headers: [
@@ -739,6 +762,7 @@
                 this.fields.description_date = data.description_date;
                 this.fields.payment_due_date = data.payment_due_date;
                 this.fields.total_invoice_value = data.total_invoice_value;
+                this.fields.type = data.type;
                 this.fields.index = k;
                 this.dialog = true;
             },
@@ -753,6 +777,7 @@
                 this.fields.description_date = data.description_date;
                 this.fields.payment_due_date = data.payment_due_date;
                 this.fields.total_invoice_value = data.total_invoice_value;
+                this.fields.type = data.type;
                 this.fields.index = k;
                 this.dialogView = true;
             },
@@ -769,6 +794,7 @@
                             this.filteredData[k].statement_date = response.data.value.statement_date;
                             this.filteredData[k].description_date = response.data.value.description_date;
                             this.filteredData[k].payment_due_date = response.data.value.payment_due_date;
+                            this.filteredData[k].type = response.data.value.type;
 
                             this.fields = {
                                 bank_sub_date: "",
@@ -778,6 +804,7 @@
                                 statement_date: "",
                                 description_date: "",
                                 payment_due_date: "",
+                                type: 1,
                             };
                             this.dialog = false;
                         }

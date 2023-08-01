@@ -499,6 +499,7 @@ class ProductionStateFinancialService extends BaseService
                 ];
             }
             $costCenterId = $costCenter->id;
+            $companyId = $costCenter->company_id??0;
             $systemExchangeRates = $financeService->current_exchange_rate('USD');
             $exchangeRateId = $systemExchangeRates->id;
             $exchangeRate = $systemExchangeRates->rate;
@@ -605,7 +606,7 @@ class ProductionStateFinancialService extends BaseService
                 ];
             } else {
                 // dump('hi');die;
-                $result = $financeService->saveLedgerEntries(5, $productionDate, 1, '', $operationOut, $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data, $meta);
+                $result = $financeService->saveLedgerEntries(5, $productionDate, 1, '', $operationOut, $item_data, $exchangeRateId, 0, 0, 0, $companyId, $json_data, $meta);
                 DB::commit();
                 return $result;
             }

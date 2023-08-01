@@ -202,6 +202,9 @@
                                             ]) }}
                                             <label for="mr_brand_br_id">Brand</label>
                                         </div>
+                                        @if ($style->prd_type_id!=null&&$style->prd_type_id!='0'&&$ordStatus)
+                                            <input type="hidden" name="prd_type_id" value="{{ $style->gmt_id }}" />
+                                        @endif
 
                                         <div class="form-group has-float-label select-search-group has-required">
 
@@ -209,7 +212,7 @@
                                                 'placeholder' => 'Select Product Type',
                                                 'class' => 'col-xs-12 form-control',
                                                 'id' => 'prd_type_id',
-                                                'required' => 'required','disabled' => $ordStatus
+                                                'required' => 'required','disabled' => $style->prd_type_id!=null&&$style->prd_type_id!='0'&&$ordStatus
                                             ]) }}
                                             <label for="prd_type_id"> Product Type </label>
                                         </div>

@@ -98,7 +98,7 @@
                                 </div>
                                 <div class="col-sm-6">
                                     <h4 style="margin: 4px 10px; font-weight: bold; text-align: center; text-transform: capitalize;">
-                                        FOC Report <small>({{ monitoring_type === 'depz_wise_report' ? 'EPZ Wise Report' : tileMake(monitoring_type) }})</small>
+                                        Consignment Monitoring FOC Report <small>({{ monitoring_type === 'depz_wise_report' ? 'EPZ Wise Report' : tileMake(monitoring_type) }})</small>
                                     </h4>
                                 </div>
                                 <div class="col-sm-3">

@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Commercial\Bank\Discounting;
 
-use NumberFormatter;
+// use NumberFormatter;
 use App\Models\Currency;
 use Illuminate\Http\Request;
 use App\Models\GlobalSetting\Bank;
@@ -33,13 +33,13 @@ class DiscountingController extends Controller
             ->select('a.*', 'b.file_no','c.bank_name')
             ->orderBy('a.id', 'DESC')->get();
 
-        $fmt = new NumberFormatter( 'en_US', NumberFormatter::CURRENCY );
-        $data = collect($data)->map(function($item) use ($fmt) {
-            $item->total_value = $fmt->formatCurrency($item->total_value, "USD");
-            $item->total_discount_value = $fmt->formatCurrency($item->total_discount_value, "USD");
+        // $fmt = new NumberFormatter( 'en_US', NumberFormatter::CURRENCY );
+        // $data = collect($data)->map(function($item) use ($fmt) {
+        //     $item->total_value = $fmt->formatCurrency($item->total_value, "USD");
+        //     $item->total_discount_value = $fmt->formatCurrency($item->total_discount_value, "USD");
 
-            return $item;
-        });
+        //     return $item;
+        // });
         $unit = unit_by_id();
         $buyer = buyer_by_id();
         collect($data)->map(function ($q) use ($unit, $buyer) {

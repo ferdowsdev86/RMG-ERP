@@ -1462,7 +1462,7 @@ class PoService
                             if($row[$styleKey] == null && $styleValue != null){
                                 $row[$styleKey] = $styleValue;
                             }
-                            if($row[$styleKey] != $request->style){
+                            if($row[$styleKey] == $request->style){
                                 // start size color breakdown
                                 if ($row[4] != '') {
                                     $sizeQty = [];
@@ -1515,7 +1515,7 @@ class PoService
                             if($row[$styleKey] == null && $styleValue != null){
                                 $row[$styleKey] = $styleValue;
                             }
-                            if($row[$styleKey] != $request->style){
+                            if($row[$styleKey] == $request->style){
                                 // start size color breakdown
                                 if ($row[2] != '') {
                                     $sizeQty = [];

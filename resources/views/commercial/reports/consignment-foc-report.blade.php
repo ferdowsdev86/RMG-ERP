@@ -9,7 +9,7 @@
 
                         <table style="width:100%;border:1px solid #ccc;margin-bottom:0;font-size:14px;text-align:left" border="1">
                             <tr>
-                                <td colspan="17" style="margin:4px 10px; font-weight: bold; text-align: center; "><h4 style="text-transform: capitalize;"> {{ ucwords(str_replace('_',' ',$input['monitoring_type'])) }} </h4> </td>
+                                <td colspan="17" style="margin:4px 10px; font-weight: bold; text-align: center; "><h4 style="text-transform: capitalize;"> Consignment Monitoring FOC Report ({{ ucwords(str_replace('_',' ',$input['monitoring_type'])) }}) </h4> </td>
                             </tr>
                         </table>
                     </div>
@@ -88,7 +88,7 @@
 
                         <table style="width:100%;border:1px solid #ccc;margin-bottom:0;font-size:14px;text-align:left" border="1">
                             <tr>
-                                <td colspan="{{ count($input['columns']) }}" style="margin:4px 10px; font-weight: bold; text-align: center; "><h4 style="text-transform: capitalize;"> {{ ucwords(str_replace('_',' ',$input['monitoring_type'])) }} </h4> </td>
+                                <td colspan="{{ count($input['columns']) }}" style="margin:4px 10px; font-weight: bold; text-align: center; "><h4 style="text-transform: capitalize;">Consignment Monitoring FOC Report ({{ ucwords(str_replace('_',' ',$input['monitoring_type'])) }}) </h4> </td>
                             </tr>
                         </table>
                     </div>

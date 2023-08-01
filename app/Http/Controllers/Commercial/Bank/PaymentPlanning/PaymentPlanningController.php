@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers\Commercial\Bank\PaymentPlanning;
 
-use App\Http\Controllers\Controller;
-use App\Models\Commercial\Setup\CMFile;
 use App\Models\Currency;
-use App\Models\GlobalSetting\Bank;
-use App\Models\GlobalSetting\Branch;
-use DB;
 use Illuminate\Http\Request;
+use App\Models\GlobalSetting\Bank;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use App\Models\Commercial\ExportMaster;
+use App\Models\GlobalSetting\Branch;
+use App\Models\Commercial\Setup\CMFile;
 
 class PaymentPlanningController extends Controller
 {
@@ -48,14 +49,16 @@ class PaymentPlanningController extends Controller
             $data['file_list'] = CMFile::get();
             $data['currencyList'] = Currency::get();
             $data['bank'] = Bank::get();
-            $data['export_bills'] = $this->get_export_info(1)['export_bills'] ?? null;
+            $data['export_bills'] = $this->get_export_info(1)['export_bills'];
             $data['value'] = $data;
             $data['type'] = 'success';
-            return $data;
+
+            return response()->json($data);
         } catch (\Exception $e) {
             $data['value'] = [];
             $data['type'] = 'error';
-            return $data;
+
+            return response()->json($data);
         }
     }
 
@@ -260,56 +263,71 @@ class PaymentPlanningController extends Controller
         try {
 
             $export_bills = DB::table('mbmcomm.export_master AS b')
-                ->leftJoin('cm_file as f','b.file_id','f.id')
-                ->leftJoin('cm_sales_contract AS a', 'b.cm_sales_contract_id', 'a.id')
-                ->leftJoin('currencies AS c', 'a.currency_id', 'c.id')
-                ->leftJoin('bank as lb','a.lc_open_bank_id','lb.id')
-                ->leftJoin('mbmcomm.elc as elc', 'b.elc_id',  'elc.id')
-                ->leftJoin('bank as leanb', 'elc.lean_bank_id',  'leanb.id')
+                                ->leftJoin('cm_file as f','b.file_id','f.id')
+                                ->leftJoin('cm_sales_contract AS a', 'b.cm_sales_contract_id', 'a.id')
+                                ->leftJoin('currencies AS c', 'a.currency_id', 'c.id')
+                                ->leftJoin('bank as lb','a.lc_open_bank_id','lb.id')
+                                ->leftJoin('mbmcomm.elc as elc', 'b.elc_id',  'elc.id')
+                                ->leftJoin('bank as leanb', 'elc.lean_bank_id',  'leanb.id')
+                                ->when(isset($unit_id), function ($q) use ($unit_id) {
+                                    $q->where('f.hr_unit', $unit_id);
+                                })
+                                ->when(isset($buyer_id), function ($q) use ($buyer_id) {
+                                    $q->whereRaw("COALESCE(a.mr_buyer_b_id,elc.buyer_id) = ?", [$buyer_id]);
+                                })
+                                ->when(isset($file_id), function ($q) use ($file_id) {
+                                    $q->where('b.file_id', $file_id);
+                                })
+                                ->when(isset($lc_open_bank_id), function ($q) use ($lc_open_bank_id) {
+                                    $q->whereRaw("COALESCE(a.lc_open_bank_id,elc.lean_bank_id) = ? ", [$lc_open_bank_id]);
+                                })
+                                ->when(isset($lc_bank_branch_id), function ($q) use ($lc_bank_branch_id) {
+                                    $q->whereRaw("COALESCE(a.lc_bank_branch_id,elc.lean_bank_branch_id) = ?", [$lc_bank_branch_id]);
+                                })
+                                ->when($type == 1, function ($q) {
+                                    $q->where('b.pp_status', '<>',1);
+                                    $q->whereIn('b.type', [ExportMaster::FACTORING, ExportMaster::DISCOUNTING]);
+                                })
+                                ->where('b.statement_date', '!=', null)
+                                ->select('b.type', 'b.discounting_status', 'b.pp_status', 'f.hr_unit', 'b.id as export_master_id','b.elc_no as lc_contract_no', 'b.invoice_no', 'b.invoice_date', 'b.bank_bill_no as bill_no',
+                                'b.bl_date as bill_date', 'b.total_invoice_value as value',DB::raw("COALESCE(c.currency_name,'USD') as currency"),'b.statement_date',
+                                DB::raw("COALESCE(a.mr_buyer_b_id,elc.buyer_id) as mr_buyer_b_id"),
+                                DB::raw("COALESCE(a.lc_open_bank_id,elc.lean_bank_id) as lc_open_bank_id"),
+                                DB::raw("COALESCE(a.lc_bank_branch_id,elc.lean_bank_branch_id) as lc_bank_branch_id"),
+                                DB::raw("COALESCE(lb.bank_name,leanb.bank_name) as bank_name"),
+                                DB::raw("COALESCE(lb.short_code,leanb.short_code) as short_code"),'f.file_no','b.file_id as file_no_id')
+                                ->orderBy('b.statement_date','asc')
+                                //  ->orderBy('lb.bank_name','asc')
+                                ->orderBy('b.id','asc')
+                                ->get();
+                               
+            $export_bills = $export_bills->map(function($bill) {
+                if (intval($bill->type) == ExportMaster::DISCOUNTING && intval($bill->discounting_status) == 1) {
+                    return $bill;
+                }
 
-                ->when(isset($unit_id), function ($q) use ($unit_id) {
-                    $q->where('f.hr_unit', $unit_id);
-                })
-                ->when(isset($buyer_id), function ($q) use ($buyer_id) {
-                    $q->whereRaw("COALESCE(a.mr_buyer_b_id,elc.buyer_id) = ?", [$buyer_id]);
-                })
-                ->when(isset($file_id), function ($q) use ($file_id) {
-                    $q->where('b.file_id', $file_id);
-                })
-                ->when(isset($lc_open_bank_id), function ($q) use ($lc_open_bank_id) {
-                    $q->whereRaw("COALESCE(a.lc_open_bank_id,elc.lean_bank_id) = ? ", [$lc_open_bank_id]);
-                })
-                ->when(isset($lc_bank_branch_id), function ($q) use ($lc_bank_branch_id) {
-                    $q->whereRaw("COALESCE(a.lc_bank_branch_id,elc.lean_bank_branch_id) = ?", [$lc_bank_branch_id]);
-                })
-                ->when($type == 1, function ($q) {
-                    $q->where('b.pp_status', '<>',1);
-                })
-                ->where('b.statement_date', '!=', null)
-                ->select('f.hr_unit', 'b.id as export_master_id','b.elc_no as lc_contract_no', 'b.invoice_no', 'b.invoice_date', 'b.bank_bill_no as bill_no',
-                 'b.bl_date as bill_date', 'b.total_invoice_value as value',DB::raw("COALESCE(c.currency_name,'USD') as currency"),'b.statement_date',
-                 DB::raw("COALESCE(a.mr_buyer_b_id,elc.buyer_id) as mr_buyer_b_id"),
-                 DB::raw("COALESCE(a.lc_open_bank_id,elc.lean_bank_id) as lc_open_bank_id"),
-                 DB::raw("COALESCE(a.lc_bank_branch_id,elc.lean_bank_branch_id) as lc_bank_branch_id"),
-                 DB::raw("COALESCE(lb.bank_name,leanb.bank_name) as bank_name"),
-                 DB::raw("COALESCE(lb.short_code,leanb.short_code) as short_code"),'f.file_no','b.file_id as file_no_id')
-                 ->orderBy('b.statement_date','asc')
-                //  ->orderBy('lb.bank_name','asc')
-                 ->orderBy('b.id','asc')
-                ->get();
+                if (intval($bill->type) == ExportMaster::FACTORING) {
+                    return $bill;
+                }
+            });
 
             $export_master_id = DB::table('mbmcomm.cm_export_payment_planning_child')
-            ->when(!empty($master_id), function ($q) use ($master_id){
-                $q->where('cm_export_payment_planning_master_id','<>',$master_id);
-            })
-            ->whereIn('export_master_id', $export_bills->pluck('export_master_id'))->pluck('export_master_id');
-            // dd($export_master_id);
+                                    ->when(!empty($master_id), function ($q) use ($master_id){
+                                        $q->where('cm_export_payment_planning_master_id', '<>', $master_id);
+                                    })
+                                    ->whereIn('export_master_id', $export_bills->pluck('export_master_id'))->pluck('export_master_id');
+
             if ($export_master_id->count() != 0) {
                 $export_bills = $export_bills->whereNotIn('export_master_id', $export_master_id);
             }
+            $export_bills = collect($export_bills)->filter(function($bill) {
+                return !is_null($bill);
+            });
+            // dd($export_bills);
 
             $data['export_bills'] = $export_bills;
             $data['type'] = 'success';
+
             return $data;
         } catch (\Exception $e) {$data['value'] = [];
             $data['type'] = 'error';

@@ -88,7 +88,6 @@ class BankSubmissionController extends Controller
      */
     public function update(Request $request, $id)
     {
-       //
        $data['status'] = false;
        DB::beginTransaction();
        try {

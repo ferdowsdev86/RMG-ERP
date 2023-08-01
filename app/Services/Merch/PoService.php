@@ -1274,36 +1274,57 @@ class PoService
             $sizeQtyFlag = 0;
             $styleKey = 0;
             $colorKey = 0;
+            $sizeKey = '';
+            $compSizeKey = '';
             $qtyKey = 0;
             $rfidKey = 0;
             $exFactory = '';
+            $color = '';
             $styleValue = '';
             $ship_mode = '';
             $inco_term = '';
             $rfid_requirement = '';
             foreach ($multiSheets as $key => $row) {
-                if ($row[0] == 'Order #') {
-                    $po = (int) $row[3];
+                $row = array_map('trim', $row);
+                // if ($row[0] == 'Order #') {
+                if (array_search('Order #', $row) !== false) {
+                    $poKey = array_search('Order #', $row);
+                    $poData = array_values(array_filter($row));
+                    $po = (int) $poData[$poKey+1];
                 }
-
-                if ($row[0] == 'Location Subtotal') {
+                // if ($row[0] == 'Location Subtotal') {
+                if (array_search('Location Subtotal', $row) !== false) {
                     break;
                 }
                 // ex-factory date
-                if ($row[0] == 'Ship/DCD') {
-                    $variantDate = $row[3];
-                    $UNIX_DATE = ($variantDate - 25569) * 86400;
-                    $exFactory = date("Y-m-d", $UNIX_DATE);
+                // if ($row[0] == 'Ship/DCD') {
+                if (array_search('Ship/DCD', $row) !== false) {
+                    $exFaKey = array_search('Ship/DCD', $row);
+                    $exFactoryData = array_values(array_filter($row));
+                    $variantDate = trim($exFactoryData[$exFaKey+1]);
+                    if(is_numeric($variantDate)){
+                        $UNIX_DATE = (($variantDate - 25569) * 86400);
+                        $exFactory = date("Y-m-d", $UNIX_DATE);
+                    }else{
+                        $exFactory = date("Y-m-d", strtotime($variantDate));
+                    }
                 }
 
                 // location address
                 if (in_array('Whse Loc', $row)) {
-                    $countryName = 'USA, ' . $row[9];
+                    $cntData = array_values(array_filter($row));
+                    $cntDataKey = array_search('Whse Loc', $cntData);
+                    $cntAddKey = $cntDataKey > 0?$cntDataKey+1:3; 
+                    $addressAdd = $cntData[$cntAddKey]??$row[9];// 9 row index
+                    $countryName = 'USA, ' . $addressAdd;
                 }
 
                 // Ship Mode
                 if (in_array('Port Of Origin', $row)) {
-                    $ship_mode = $row[20]??'';
+                    $shipData = array_values(array_filter($row));
+                    $shipDataKey = array_search('Port Of Origin', $shipData);
+                    $shipAddKey = $shipDataKey > 0?$shipDataKey+1:5;
+                    $ship_mode = $shipData[$shipAddKey]??$row[20];
                     if($ship_mode != ''){
                         if(strpos($ship_mode, 'CHITTAGONG BANGLADESH') !== false){
                             $ship_mode = 'Sea';
@@ -1316,10 +1337,126 @@ class PoService
 
                 // buyer contract
                 if (in_array('Contract #', $row) && $buyer_contract == '') {
-                    $buyer_contract = $row[20]??'';
+                    $byrConData = array_values(array_filter($row));
+                    $byrConDataKey = array_search('Contract #', $byrConData);
+                    $byrConAddKey = $byrConDataKey > 0?$byrConDataKey+1:6;
+                    $buyer_contract = $byrConData[$byrConAddKey]??$row[20];
                 }
+                // size qty section
+                if($itemFlag > 0){
+                    $ckClrLevSubTotal = array_search('Color Level Subtotal', $row);
+                    $ckPacItmSubTotal = array_search('Pack item Subtotal', $row);
+                    if(!$ckClrLevSubTotal && !$ckPacItmSubTotal){
+                        if ($itemFlag == 1) {
+                            if($styleKey != 0){
+                                if($row[$styleKey] == null && $styleValue != null){
+                                    $row[$styleKey] = $styleValue;
+                                }
+                                if($row[$styleKey] == $request->style){
+                                    // start size color breakdown
+                                    if ($row[4] != '') {
+                                        $sizeQty = [];
+                                        $colorNot = $sizeQtyFlag == 1?$row[33]:$row[4];
+                                        $color = $colorKey > 0?$row[$colorKey]:$colorNot;
+                                    }
 
-                if ($itemFlag == 1) {
+                                    if ($sizeQtyFlag == 1) {
+                                        // $key = str_replace(' TALL', '', $row[34]);
+                                        $sizeIndex = 34;
+                                        if($sizeKey){
+                                            $sizeIndex = $sizeKey;
+                                        }
+                                        if($compSizeKey){
+                                            $sizeIndex = $compSizeKey;
+                                        }
+                                        $key = $row[$sizeIndex];
+                                        // $key = 34;
+                                        $key = str_replace('X', 'x', $key);
+                                        $qty = $qtyKey > 0?(int) $row[$qtyKey]:(int) $row[42];
+                                        $others = $colorKey > 0?$row[$colorKey]:$row[33];
+                                    } else {
+                                        // $key = str_replace(' TALL', '', $row[24]);
+                                        $sizeIndex = 24;
+                                        if($sizeKey){
+                                            $sizeIndex = $sizeKey;
+                                        }
+                                        if($compSizeKey){
+                                            $sizeIndex = $compSizeKey;
+                                        }
+                                        $key = $row[$sizeIndex];
+                                        // $key = $row[24];
+                                        $key = str_replace('X', 'x', $key);
+                                        $qty = $qtyKey > 0?(int) $row[$qtyKey]:(int) $row[38];
+                                        $others = $color??'';
+                                    }
+                                    if(isset($key) && $key != ''){
+                                        $sizeQty[$key] = $qty;
+                                        $totalPoQty += $qty;
+                                        $styleValue = $row[$styleKey];
+                                    }
+                                    
+                                }
+                            }
+
+                        } else if ($itemFlag == 2) {
+                            if($styleKey != 0){
+                                if($row[$styleKey] == null && $styleValue != null){
+                                    $row[$styleKey] = $styleValue;
+                                }
+                                if($row[$styleKey] == $request->style){
+                                    // start size color breakdown
+                                    if ($row[2] != '') {
+                                        $sizeQty = [];
+                                        $colorNot = $row[2];
+                                        $color = $colorKey > 0?$row[$colorKey]:$colorNot;
+                                    }
+                                    if ($sizeQtyFlag == 1) {
+                                        // $key = str_replace(' TALL', '', $row[34]);
+                                        $sizeIndex = 34;
+                                        if($sizeKey){
+                                            $sizeIndex = $sizeKey;
+                                        }
+                                        if($compSizeKey){
+                                            $sizeIndex = $compSizeKey;
+                                        }
+                                        $key = $row[$sizeIndex];
+                                        // $key = 34;
+                                        $key = str_replace('X', 'x', $key);
+                                        $qty = $qtyKey > 0?(int) $row[$qtyKey]:(int) $row[42];
+                                        $others = $colorKey > 0?$row[$colorKey]:$row[33];
+                                    } else {
+                                        // $key = str_replace(' TALL', '', $row[22]);
+                                        $sizeIndex = 22;
+                                        if($sizeKey){
+                                            $sizeIndex = $sizeKey;
+                                        }
+                                        if($compSizeKey){
+                                            $sizeIndex = $compSizeKey;
+                                        }
+                                        $key = $row[$sizeIndex];
+                                        // $key = $row[22];
+                                        $key = str_replace('X', 'x', $key);
+                                        $qty = $qtyKey > 0?(int) $row[$qtyKey]:(int) $row[39];
+                                        $others = $color??'';
+                                    }
+                                    if(isset($key) && $key != ''){
+                                        $sizeQty[$key] = $qty;
+                                        $totalPoQty += $qty;
+                                        $styleValue = $row[$styleKey];
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if($rfid_requirement == '' && $rfidKey !== false){
+                        $rfid_requirement = $row[$rfidKey]??'';
+                        if($rfid_requirement != ''){
+                            $rfidEx = explode('||', $rfid_requirement);
+                            $rfid_requirement = trim(end($rfidEx))??'';
+                        }
+                    }
+                }
+                /*if ($itemFlag == 1) {
                     if ($row[4] != 'Color Level Subtotal' && $row[1] != 'Pack item Subtotal') {
                         if($styleKey != 0){
                             if($row[$styleKey] == null && $styleValue != null){
@@ -1335,20 +1472,39 @@ class PoService
 
                                 if ($sizeQtyFlag == 1) {
                                     // $key = str_replace(' TALL', '', $row[34]);
-                                    $key = $row[34];
+                                    $sizeIndex = 34;
+                                    if($sizeKey){
+                                        $sizeIndex = $sizeKey;
+                                    }
+                                    if($compSizeKey){
+                                        $sizeIndex = $compSizeKey;
+                                    }
+                                    $key = $row[$sizeIndex];
+                                    // $key = 34;
                                     $key = str_replace('X', 'x', $key);
                                     $qty = $qtyKey > 0?(int) $row[$qtyKey]:(int) $row[42];
-                                    $others = $row[33];
+                                    $others = $colorKey > 0?$row[$colorKey]:$row[33];
                                 } else {
                                     // $key = str_replace(' TALL', '', $row[24]);
-                                    $key = $row[24];
+                                    $sizeIndex = 24;
+                                    if($sizeKey){
+                                        $sizeIndex = $sizeKey;
+                                    }
+                                    if($compSizeKey){
+                                        $sizeIndex = $compSizeKey;
+                                    }
+                                    $key = $row[$sizeIndex];
+                                    // $key = $row[24];
                                     $key = str_replace('X', 'x', $key);
                                     $qty = $qtyKey > 0?(int) $row[$qtyKey]:(int) $row[38];
-                                    $others = $color;
+                                    $others = $color??'';
                                 }
-                                $sizeQty[$key] = $qty;
-                                $totalPoQty += $qty;
-                                $styleValue = $row[$styleKey];
+                                if(isset($key) && $key != ''){
+                                    $sizeQty[$key] = $qty;
+                                    $totalPoQty += $qty;
+                                    $styleValue = $row[$styleKey];
+                                }
+                                
                             }
                         }
                     }
@@ -1366,23 +1522,40 @@ class PoService
                                     $colorNot = $row[2];
                                     $color = $colorKey > 0?$row[$colorKey]:$colorNot;
                                 }
-
                                 if ($sizeQtyFlag == 1) {
                                     // $key = str_replace(' TALL', '', $row[34]);
-                                    $key = $row[34];
+                                    $sizeIndex = 34;
+                                    if($sizeKey){
+                                        $sizeIndex = $sizeKey;
+                                    }
+                                    if($compSizeKey){
+                                        $sizeIndex = $compSizeKey;
+                                    }
+                                    $key = $row[$sizeIndex];
+                                    // $key = 34;
                                     $key = str_replace('X', 'x', $key);
                                     $qty = $qtyKey > 0?(int) $row[$qtyKey]:(int) $row[42];
-                                    $others = $row[33];
+                                    $others = $colorKey > 0?$row[$colorKey]:$row[33];
                                 } else {
                                     // $key = str_replace(' TALL', '', $row[22]);
-                                    $key = $row[22];
+                                    $sizeIndex = 22;
+                                    if($sizeKey){
+                                        $sizeIndex = $sizeKey;
+                                    }
+                                    if($compSizeKey){
+                                        $sizeIndex = $compSizeKey;
+                                    }
+                                    $key = $row[$sizeIndex];
+                                    // $key = $row[22];
                                     $key = str_replace('X', 'x', $key);
                                     $qty = $qtyKey > 0?(int) $row[$qtyKey]:(int) $row[39];
-                                    $others = $color;
+                                    $others = $color??'';
                                 }
-                                $sizeQty[$key] = $qty;
-                                $totalPoQty += $qty;
-                                $styleValue = $row[$styleKey];
+                                if(isset($key) && $key != ''){
+                                    $sizeQty[$key] = $qty;
+                                    $totalPoQty += $qty;
+                                    $styleValue = $row[$styleKey];
+                                }
                             }
                         }
                     }
@@ -1396,10 +1569,13 @@ class PoService
                             $rfid_requirement = trim(end($rfidEx))??'';
                         }
                     }
-                }
-
+                }*/
+                // make po section
                 if ($itemFlag != 0) {
-                    if ($row[4] == 'Color Level Subtotal' || $row[1] == 'Pack item Subtotal' || $row[2] == 'Color Level Subtotal' || $row[1] == 'Pack item Subtotal') {
+                    $clrLevSubTotal = array_search('Color Level Subtotal', $row);
+                    $pacItmSubTotal = array_search('Pack item Subtotal', $row);
+                    // if ($row[4] == 'Color Level Subtotal' || $row[1] == 'Pack item Subtotal' || $row[2] == 'Color Level Subtotal' || $row[3] == 'Pack item Subtotal') {
+                    if($clrLevSubTotal !== false || $pacItmSubTotal !== false) {
                         if(isset($sizeQty) && count($sizeQty) > 0){
                             $colorId = $getColor[$color] ?? '';
                             if ($colorId == '') {
@@ -1427,8 +1603,10 @@ class PoService
                         }
                     }
                 }
-
-                if ($row[1] == 'Item #' || $row[1] == 'Pack Item #' || $row[0] == 'Item #' || $row[0] == 'Pack Item #') {
+                $itemCheckKey = array_search('Item #', $row);
+                $packItemCheckKey = array_search('Pack Item #', $row);
+                // if ($row[1] == 'Item #' || $row[1] == 'Pack Item #' || $row[0] == 'Item #' || $row[0] == 'Pack Item #') {
+                if($itemCheckKey !== false || $packItemCheckKey !== false) {
                     $styleKey = array_search('PPK #', $row);
                     $qtyKey = array_search('Ext Order Qty', $row);
                     if($qtyKey == false){
@@ -1450,8 +1628,11 @@ class PoService
                     } else if ($row[0] == 'Item #' || $row[0] == 'Pack Item #') {
                         $itemFlag = 2;
                     }
-                    $rfidKey = array_search('TSN#||Hanger#||Hanger Type||RFID', $row);
-
+                    $compSizeKey = array_search('Comp Size Desc', $row);
+                    $sizeKey = array_search('Size Desc', $row);
+                    // rfid check
+                    $rfidCheck = preg_grep('/^TSN#\s.*/', $row);
+                    $rfidKey = key($rfidCheck)??array_search('TSN#||Hanger#||Hanger Type||RFID', $row);
                 }
                 $colorWise[] = $row;
             }
@@ -1462,7 +1643,7 @@ class PoService
             $resultData['message'] = $request->style . ' Style Size Not Found!';;
             return $resultData;
         }
-
+        
         $summeryValue = collect($summeryValue)->map(function($q){
             $q['po_group'] = $q['po_no'].'-'.$q['po_delivery_country'].'-'.$q['clr_id'];
             return $q;

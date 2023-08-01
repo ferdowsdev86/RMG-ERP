@@ -95,12 +95,11 @@
                                                 <th style="vertical-align: middle;" width="10%">PO No</th>
                                                 <th style="vertical-align: middle;" width="10%">Color Code</th>
                                                 <th style="vertical-align: middle;" width="10%">Color Qty</th>
-                                                <th style="vertical-align: middle;" width="15%">IN Qty</th>
+                                                <th v-if="fields.status == 'Out' && fields.opr_id == 1" style="vertical-align: middle;" width="15%">Total Output Qty</th>
+                                                <th v-else style="vertical-align: middle;" width="15%">IN Qty</th>
                                                 <th style="vertical-align: middle;" width="15%">OUT Qty</th>
-                                                <th style="vertical-align: middle;" width="8%"
-                                                    v-if="fields.status == 'In' && fields.opr_id != 1">Total In Qty</th>
-                                                <th style="vertical-align: middle;" width="8%"
-                                                    v-if="fields.status == 'Out' && fields.opr_id != 1">Total Out Qty</th>
+                                                <th style="vertical-align: middle;" width="8%" v-if="fields.status == 'In' && fields.opr_id != 1">Total In Qty</th>
+                                                <th style="vertical-align: middle;" width="8%" v-if="fields.status == 'Out' && fields.opr_id != 1">Total Out Qty</th>
                                                 <th v-if="fields.opr_id == 1" style="vertical-align: middle;" width="8%">Balance</th>
                                                 <th v-else style="vertical-align: middle;" width="8%">WP</th>
                                             </tr>
@@ -386,8 +385,9 @@
                                                             {{ pro.totalQty }}</td>
                                                         <td v-if="fields.status == 'Out' && fields.opr_id != 1">
                                                             {{ pro.totalQty }}</td>
-                                                        <td v-if="fields.opr_id == 1">{{ pro.totalOutBalance }}</td>
-                                                        <td v-else>{{ pro.wp }}</td>
+                                                        <!-- <td v-if="fields.opr_id == 1">{{ pro.totalOutBalance }}</td> -->
+                                                        <!-- <td v-else>{{ pro.wp }}</td> -->
+                                                        <td>{{ pro.wp }}</td>
                                                     </tr>
 
                                                     <tr v-if="prd_data.value.length > 1" class="type-active">

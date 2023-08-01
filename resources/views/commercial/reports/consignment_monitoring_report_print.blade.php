@@ -112,7 +112,8 @@
 <body>
 <button class="close-button" type="button" onclick="window.close()">Close</button>
 <button class="print" type="button" onclick="window.print()">Print</button>
-<h3 style="text-transform: capitalize;text-align: center;font-family: 'Arial Black'"> {{ ucwords(str_replace('_',' ',$input['monitoring_type'])) }} </h3>
+<h3 style="text-transform: capitalize;text-align: center;font-family: 'Arial Black'">Consignment Monitoring Report</h3>
+<h5 style="text-transform: capitalize;text-align: center;font-family: 'Arial Black'"> ({{ ucwords(str_replace('_',' ',$input['monitoring_type'])) }}) </h5>
 @if($input['monitoring_type'] == 'buyer_wise_report')
     @foreach($data as $buyer => $reportData)
     <table id="customers" class="table table-bordered" style="margin-bottom: 30px;font-size: 8px;">

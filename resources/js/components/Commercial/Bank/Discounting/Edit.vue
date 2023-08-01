@@ -1,0 +1,592 @@
+<template>
+    <div
+        id="right_modal_item"
+        role="dialog"
+        aria-labelledby="right_modal_item"
+        class="modal right fade show"
+        aria-modal="true"
+        style="display: block; background: rgba(0, 0, 0, 0.5)"
+    >
+        <div class="modal-dialog modal-lg right-modal-width" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <a
+                        class="view prev_btn-job"
+                        @click="$emit('hideModal')"
+                        data-toggle="tooltip"
+                        data-dismiss="modal"
+                        data-placement="top"
+                        title=""
+                        data-original-title="Payment Planning"
+                    >
+                        <i class="las la-chevron-left"></i>
+                    </a>
+                    <h5
+                        class="modal-title right-modal-title text-center capitalize"
+                        id="modal-title-right"
+                    >
+                        Edit
+                    </h5>
+                    <button
+                        type="button"
+                        class="close"
+                        @click="$emit('hideModal')"
+                        data-dismiss="modal"
+                        aria-label="Close"
+                    >
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body py-2" style="padding-top: 20px">
+                    <div class="container-fluid">
+                        <div class="row">
+                            <div class="col-3">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <div class="form-group has-float-label">
+                                            <input
+                                                type="text"
+                                                id="file"
+                                                v-model="
+                                                    resultData.master_data
+                                                        .file_no
+                                                "
+                                                class="form-control"
+                                                autocomplete="off"
+
+                                                readonly
+                                            />
+                                            <label for="file">File No</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="form-group has-float-label">
+                                            <input
+                                                type="text"
+                                                id="unit"
+                                                v-model="resultData.unit"
+                                                class="form-control"
+                                                autocomplete="off"
+                                                readonly
+                                            />
+
+                                            <label for="unit">Unit</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="form-group has-float-label">
+                                    <input
+                                        type="text"
+                                        id="buyer"
+                                        v-model="resultData.buyer"
+                                        class="form-control"
+                                        autocomplete="off"
+                                        readonly
+                                    />
+                                    <label for="buyer">Buyer</label>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="form-group has-float-label">
+                                    <input
+                                        type="text"
+                                        id="lc_bank_branch_id"
+                                        v-model="
+                                            resultData.master_data.branch_name
+                                        "
+                                        class="form-control"
+                                        autocomplete="off"
+                                        readonly
+                                    />
+                                    <label for="lc_bank_branch_id"
+                                        >Bank Branch</label
+                                    >
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="form-group has-float-label">
+                                    <input
+                                        type="text"
+                                        id="supplier_bank"
+                                        v-model="
+                                            resultData.master_data.bank_name
+                                        "
+                                        class="form-control"
+                                        autocomplete="off"
+                                        readonly
+                                    />
+                                    <label for="supplier_bank">Bank</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row pt-5">
+                            <div class="col-3">
+                                <div
+                                    class="form-group has-required has-float-label"
+                                >
+                                <input
+                                        type="date"
+                                        class="form-control"
+                                        id="discount_date"
+                                        v-model="inputField.discount_date"
+                                        placeholder="Date"
+                                        autocomplete="off"
+                                    />
+                                    <label for="discount_date"
+                                        >Discount Date</label
+                                    >
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" v-if="loader">
+                            <div class="col">
+                                <div class="panel">
+                                    <div class="panel-body pt-5">
+                                        <div
+                                            class="pageload report-section-fixed"
+                                        >
+                                            <div class="animationLoading">
+                                                <div id="container-loader">
+                                                    <div id="one"></div>
+                                                    <div id="two"></div>
+                                                    <div id="three"></div>
+                                                </div>
+                                                <div id="four"></div>
+                                                <div id="five"></div>
+                                                <div id="six"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div
+                            v-else
+                            class="w-100 table-responsive"
+                            style="max-height: 260px; z-index: 0"
+                        >
+                            <table
+                                class="table table-sm table-bordered table-hover table-striped custom-table"
+                                style="display: table"
+                            >
+                                <thead>
+                                    <tr
+                                        class="sticky-top"
+                                    >
+                                        <th style="text-align: center" class="bg-primary">
+                                            <input
+                                                v-if="
+                                                    inputField.export_bills
+                                                        .length > 0
+                                                "
+                                                v-model="export_select_all"
+                                                id="export_select_all"
+                                                name="export_select_all"
+                                                @change="export_data_select_all"
+                                                type="checkbox"
+                                                style="vertical-align: middle"
+                                            />
+                                        </th>
+                                        <th scope="col" class="text-center bg-primary">Bank</th>
+                                        <th scope="col" class="text-center bg-primary">L/C No</th>
+                                        <th scope="col" class="text-center bg-primary">Invoice No</th>
+                                        <th scope="col" class="text-center bg-primary">Invoice Date</th>
+                                        <th scope="col" class="text-center bg-primary">Bank Bill No</th>
+                                        <th scope="col" class="text-center bg-primary">Bill Date</th>
+                                        <th scope="col" class="text-center bg-primary">Statement Date</th>
+                                        <th scope="col" class="text-center bg-primary" style="width: 102px">
+                                            Value
+                                        </th>
+                                        <th scope="col" class="text-center bg-primary">Currency</th>
+                                        <th scope="col" class="text-center bg-primary" style="width: 102px">
+                                            Discount Amount
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr
+                                        v-if="
+                                            inputField.export_bills.length == 0
+                                        "
+                                        style="text-align: center"
+                                    >
+                                        <td colspan="10">No data Found!</td>
+                                    </tr>
+                                    <tr
+                                        v-for="(
+                                            exp_bill, index
+                                        ) in inputField.export_bills"
+                                        :key="index"
+                                        :style="
+                                            exp_bill.check
+                                                ? 'background: wheat;'
+                                                : ''
+                                        "
+                                    >
+                                        <td style="text-align: center">
+                                            <input
+                                                type="checkbox"
+                                                v-model="exp_bill.check"
+                                                @change="
+                                                    calculate_total_export_value
+                                                "
+                                                style="vertical-align: middle"
+                                            />
+                                        </td>
+                                        <td>{{ exp_bill.bank_name }}</td>
+                                        <td>{{ exp_bill.lc_contract_no }}</td>
+                                        <td>{{ exp_bill.invoice_no }}</td>
+
+                                        <td class="text-center">{{ exp_bill.invoice_date }}</td>
+                                        <td>{{ exp_bill.bill_no }}</td>
+                                        <td class="text-center">{{ exp_bill.bill_date }}</td>
+                                        <td class="text-center">{{ exp_bill.statement_date }}</td>
+                                        <td>
+                                            <input
+                                                type="number"
+                                                v-model="exp_bill.value"
+                                                class="form-control "
+                                                autocomplete="off"
+                                                style="text-align: right"
+                                                readonly
+                                            />
+                                        </td>
+                                        <td class="text-center">{{ exp_bill.currency }}</td>
+                                        <td class="p-1">
+                                            <input
+                                                type="number"
+                                                v-model="
+                                                    exp_bill.discount_value
+                                                "
+                                                @keyup="calculate_total_export_value"
+                                                class="form-control"
+                                                autocomplete="off"
+                                                style="text-align: right;"
+                                                :readonly="
+                                                    exp_bill.check
+                                                        ? false
+                                                        : true
+                                                "
+                                                :style="
+                                                    exp_bill.check
+                                                        ? 'background: white;'
+                                                        : 'background: wheat;'
+                                                "
+                                            />
+                                        </td>
+                                        <!-- <td class="text-right">
+                                            <span
+                                                v-if="
+                                                    exp_bill.discount_amount !=
+                                                        null &&
+                                                    exp_bill.discount_amount !=
+                                                        ''
+                                                "
+                                            >
+                                                {{
+                                                    parseFloat(exp_bill.value -
+                                                    exp_bill.discount_amount).toFixed(2)
+                                                }}</span
+                                            >
+                                        </td> -->
+                                    </tr>
+                                    <tr
+                                        v-if="
+                                            inputField.export_bills.length > 0
+                                        "
+                                        style="font-weight: bold !important"
+                                    >
+                                        <td
+                                            colspan="7"
+                                            class="sticky-footer bg-primary"
+                                        ></td>
+                                        <td class="sticky-footer bg-primary text-white text-center">Total</td>
+                                        <td class="sticky-footer bg-primary text-right text-white">
+                                            {{ inputField.total_export_value }}
+                                        </td>
+                                        <td class="sticky-footer bg-primary text-right text-white">&nbsp;</td>
+                                        <td class="sticky-footer bg-primary text-right text-white">
+                                            {{ inputField.total_discount_value }}
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button
+                            type="button"
+                            data-dismiss="modal"
+                            class="btn btn-danger btn-sm text-white mr-2"
+                            @click="$emit('hideModal')"
+                        >
+                            <i class="las la-times"></i> Close
+                        </button>
+                        <button
+                            type="button"
+                            id="splTrackDone"
+                            class="btn btn-primary btn-sm text-white"
+                            @click="update"
+                        >
+                            <i class="las la-check"></i> Update
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+export default {
+    name: "Payment_Planning_Create",
+    props: ["data"],
+    data() {
+        return {
+            lc_bank_branch: [],
+            resultData: null,
+            loader: false,
+            export_select_all: false,
+            inputField: {
+                // erq: "",
+                // fcy: "",
+                // cd: "",
+                discount_date: "",
+                // tax_at_source: "",
+                // rmg_fund: "",
+                // currency_id: null,
+                export_bills: [],
+                total_export_value: null,
+                total_discount_value: null,
+                additional_terms:""
+            },
+            initialCheck: null,
+        };
+    },
+    created() {
+        this.resultData = this.data;
+        this.inputField.export_bills = Object.values(
+            this.resultData.child_data
+        );
+        this.calculate_total_export_value();
+        // this.inputField.erq =
+        //     this.resultData.master_data.erq;
+        // this.inputField.fcy =
+        //     this.resultData.master_data.fcy;
+        // this.inputField.cd =
+        //     this.resultData.master_data.cd;
+        this.inputField.discount_date =
+            this.resultData.master_data.discount_date;
+        this.inputField.rmg_fund = this.resultData.master_data.rmg_fund;
+        this.inputField.attn_name = this.resultData.master_data.attn_name;
+        this.inputField.amount = this.resultData.master_data.amount;
+        this.inputField.currency_id = this.resultData.master_data.currency_id
+            ? parseInt(this.resultData.master_data.currency_id)
+            : null;
+        this.inputField.short_note = this.resultData.master_data.short_note;
+        this.inputField.description = this.resultData.master_data.description;
+        this.inputField.additional_terms = this.resultData.master_data.additional_terms;
+
+        this.initialCheck = this.inputField.export_bills[0].lc_open_bank_id
+    },
+
+    methods: {
+        export_data_select_all() {
+            if (this.export_select_all) {
+                let totalValue = 0;
+                this.inputField.export_bills.forEach((val) => {
+                    val.check = true;
+                    totalValue += val.value ? parseFloat(val.value) : 0;
+                });
+                this.inputField.total_export_value = totalValue.toFixed(2);
+            } else {
+                this.inputField.export_bills.forEach((val) => {
+                    val.check = false;
+                });
+                this.inputField.total_export_value = null;
+            }
+        },
+        calculate_total_export_value() {
+            let totalValue = 0;
+            let discountValue = 0;
+            this.inputField.export_bills.forEach((val) => {
+                if (val.check == true) {
+                    if (this.initialCheck != null && val.lc_open_bank_id != this.initialCheck) {
+                        $.notify("Please make sure you select only one \"Vendor Bank\"", "error");
+                    } else {
+                        totalValue += val.value ? parseFloat(val.value) : 0;
+                    discountValue += parseFloat(val.discount_value);
+                    }
+                }
+
+                if (parseInt(val.value) < parseInt(val.discount_value)) {
+                    $.notify("Discount amount can't be greater than value.", "error");
+                    val.discount_value = val.value
+                }
+            });
+            this.inputField.total_export_value = totalValue.toFixed(2);
+            this.inputField.total_discount_value = discountValue.toFixed(2);
+        },
+        update() {
+            // if (this.inputField.erq == "") {
+            //     $.notify("ERQ is required", "error");
+            // } else if (this.inputField.fcy == "") {
+            //     $.notify("FCY is required", "error");
+            // } else if (this.inputField.cd == "") {
+            //     $.notify("CD is required", "error");
+            // } else 
+            if (this.inputField.date == "") {
+                $.notify("Date is required", "error");
+            } else {
+                let check = false;
+                Object.values(this.inputField.export_bills).forEach((val) => {
+                    if (val.check == true) {
+                        check = true;
+                    }
+                });
+
+                let hasProvidedDiscount = false;
+                if (check) {
+                    hasProvidedDiscount = true;
+                }
+                this.inputField.export_bills.map(bill => {
+                    if (bill.check) {
+                        if (bill.discount_value == undefined || parseFloat(bill.discount_value) == 0.0) {
+                            hasProvidedDiscount = false;
+                        }
+                    }
+                });
+
+                // let hasTotalDiscountMatch = false;
+                // hasTotalDiscountMatch = parseFloat(this.inputField.erq) + parseFloat(this.inputField.fcy) + parseFloat(this.inputField.cd) == parseFloat(this.inputField.total_discount_value);
+
+                // console.log(parseFloat(this.inputField.erq), parseFloat(this.inputField.fcy), parseFloat(this.inputField.cd), parseFloat(this.inputField.total_discount_value));
+                // if (!hasTotalDiscountMatch) {
+                //     $.notify("Value of total discount must be  distributed withing ERQ, FCY and CD", "error");
+                // }
+                if (!hasProvidedDiscount) {
+                    $.notify("You must provide the discount amount", "error");
+                }
+                if (!check)  {
+                    $.notify("Please Check at least one Invoice", "error");
+                }
+                if (check && hasProvidedDiscount) {
+                    let inputField = {};
+                    inputField.export_bills = this.inputField.export_bills.filter(bill => {
+                        return bill.check
+                    });
+                    inputField.discount_date = this.discount_date
+                    inputField.total_discount_value = this.inputField.total_discount_value
+                    inputField.total_export_value = this.inputField.total_export_value
+
+                    axios
+                        .put(
+                            "/commercial/bank/discounting/" +
+                                this.resultData.master_data.id,
+                            this.inputField
+                        )
+                        .then(function (response) {
+                            if (response.data.type === "success") {
+                                setTimeout(function () {
+                                    window.location.href =
+                                        window.location.origin +
+                                        "/commercial/bank/discounting";
+                                }, 500);
+                            }
+
+                            $.notify(response.data.message, response.data.type);
+                        });
+                }
+            }
+        },
+    },
+};
+</script>
+<style>
+ul.vs__dropdown-menu {
+    z-index: 1111 !important;
+}
+</style>
+
+<style scoped>
+.modal-header {
+    position: sticky;
+    top: 0;
+    background-color: inherit;
+    z-index: 1055;
+}
+.modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 1rem 1rem;
+    border-bottom: 1px solid #dee2e6;
+    border-top-left-radius: calc(0.3rem - 1px);
+    border-top-right-radius: calc(0.3rem - 1px);
+}
+.modal-footer {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    width: 100%;
+    background-color: inherit;
+    z-index: 1055;
+    background: #fff;
+}
+.modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0.75rem;
+    border-top: 1px solid #dee2e6;
+    border-bottom-right-radius: calc(0.3rem - 1px);
+    border-bottom-left-radius: calc(0.3rem - 1px);
+}
+.form-control {
+    height: 35px !important;
+    width: 100% !important;
+}
+.form-group label {
+    color: black !important;
+}
+
+.vs__search {
+    height: 20px !important;
+}
+/* .v-select.select-data.vs--single.vs--searchable {
+    width: 95px;
+} */
+
+.select-data .vs__selected-options {
+    white-space: nowrap;
+    flex-wrap: nowrap;
+    overflow: hidden;
+}
+
+/* Chrome, Safari, Edge, Opera */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Firefox */
+input[type="number"] {
+    -moz-appearance: textfield;
+}
+.sticky-footer {
+    background: aliceblue;
+    position: sticky;
+    bottom: 0;
+    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);
+    color: #000;
+    z-index: 99;
+}
+.custom-table th,.custom-table td{
+    white-space: nowrap;
+}
+</style>

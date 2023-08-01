@@ -1279,7 +1279,7 @@ class PoService
             $qtyKey = 0;
             $rfidKey = 0;
             $exFactory = '';
-            $color = '';
+            // $color = '';
             $styleValue = '';
             $ship_mode = '';
             $inco_term = '';
@@ -1354,12 +1354,12 @@ class PoService
                                 }
                                 if($row[$styleKey] == $request->style){
                                     // start size color breakdown
-                                    if ($row[4] != '') {
+                                        
+                                    if ($row[4] != '' || (!isset($color) && $row[$colorKey] != '')) {
                                         $sizeQty = [];
                                         $colorNot = $sizeQtyFlag == 1?$row[33]:$row[4];
                                         $color = $colorKey > 0?$row[$colorKey]:$colorNot;
                                     }
-
                                     if ($sizeQtyFlag == 1) {
                                         // $key = str_replace(' TALL', '', $row[34]);
                                         $sizeIndex = 34;
@@ -1405,7 +1405,7 @@ class PoService
                                 }
                                 if($row[$styleKey] == $request->style){
                                     // start size color breakdown
-                                    if ($row[2] != '') {
+                                    if ($row[2] != '' || (!isset($color) && $row[$colorKey] != '')) {
                                         $sizeQty = [];
                                         $colorNot = $row[2];
                                         $color = $colorKey > 0?$row[$colorKey]:$colorNot;
@@ -1643,7 +1643,7 @@ class PoService
             $resultData['message'] = $request->style . ' Style Size Not Found!';;
             return $resultData;
         }
-        
+
         $summeryValue = collect($summeryValue)->map(function($q){
             $q['po_group'] = $q['po_no'].'-'.$q['po_delivery_country'].'-'.$q['clr_id'];
             return $q;

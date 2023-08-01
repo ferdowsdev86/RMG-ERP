@@ -297,6 +297,7 @@ class ChallanController extends Controller
                 return $data;
             }
             $costCenterId = $costCenter->id;
+            $companyId = $costCenter->company_id??0;
             $journalInfo['cost_centre_id'] = $costCenterId;
             $journalInfo['item_details'] = [
                 [
@@ -359,7 +360,7 @@ class ChallanController extends Controller
                 'type' => $masterInsert['pr_challan_master_id'],
                 'source' => 'mbm_production.pr_challan_master'
             ]);
-            $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
+            $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, $companyId, $json_data);
             $data['message'] = 'Successfully journal created';
         } catch (\Exception $e) {
             $data['type'] = 'error';

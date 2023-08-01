@@ -787,6 +787,7 @@ class ExportDocumentController extends Controller
             return $data;
         }
         $costCenterId = $costCenter->id;
+        $companyId = $costCenter->company_id??0;
         $journalInfo['item_details'] = [
             [
                 'key' => 'Buyer',
@@ -854,7 +855,7 @@ class ExportDocumentController extends Controller
         }else{
             return 'error';   
         }*/
-        $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
+        $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, $companyId, $json_data);
         if($accountInfo['des'] == 'GITE to COGS'){
             $accountInfo['debit_account_id'] = coa_info('1020301')->id??'';
             $accountInfo['credit_account_id'] = coa_info('40101')->id??'';

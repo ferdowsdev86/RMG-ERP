@@ -508,7 +508,6 @@ class CashIncentiveController extends Controller
             })->values();
             return $pi_master;
         });
-        dd($cash_incentive_btb,$ci_master->btb_group);
         $ci_master->local_import_qty = number_format(collect($pi_child_list)->where('lc_status', 'Local')->sum('pi_qty'), 2, '.', ',');
         $ci_master->foreign_import_qty = number_format(collect($pi_child_list)->where('lc_status', 'Foreign')->sum('pi_qty'), 2, '.', ',');
         $ci_master->local_import_value = number_format(collect($pi_child_list)->where('lc_status', 'Local')->unique('lc_number')->sum('total_amend_amount'), 2, '.', ',');

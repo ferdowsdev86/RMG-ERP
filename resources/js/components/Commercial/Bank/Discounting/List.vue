@@ -64,23 +64,6 @@
                                                         >Edit</span
                                                     >
                                                 </a>
-                                      
-                                                <a
-                                                    type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip"
-                                                    data-placement="top"
-                                                    title="Latter Print"
-                                                    @click="
-                                                        viewLetterPrint(item)
-                                                    "
-                                                    ><i
-                                                        class="text-warning fa fa-file bigger-120"
-                                                    ></i>
-                                                    <span class="text-black"
-                                                        >Letter Print</span
-                                                    >
-                                                </a>
                                             </div>
                                         </div>
                                     </template>
@@ -118,7 +101,7 @@ import EditModal from "./Edit";
 import LetterPrintModal from "./LetterPrint";
 
 export default {
-    name: "Payment_planning_List",
+    name: "Discounting_List",
     components: {
         CreateModal,
         EditModal,
@@ -139,9 +122,9 @@ export default {
                     class: "custom-header",
                 },
                 {
-                    text: "Letter Code",
-                    value: "payment_code",
-                    align: "center",
+                    text: "Referrance",
+                    value: "ref_no",
+                    align: "left",
                     // width: "60px",
                     filterable: true,
                     divider: true,
@@ -180,17 +163,17 @@ export default {
                     divider: true,
                 },
                 {
-                    text: "Ref No",
-                    value: "ref_no",
-                    align: "center",
+                    text: "Total Value",
+                    value: "total_value",
+                    align: "right",
                     // width: "60px",
                     filterable: true,
                     divider: true,
                 },
                 {
-                    text: "Total Value",
-                    value: "total_value",
-                    align: "center",
+                    text: "Discount Value",
+                    value: "total_discount_value",
+                    align: "right",
                     // width: "60px",
                     filterable: true,
                     divider: true,

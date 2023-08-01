@@ -202,9 +202,8 @@
                                         </th>
                                         <th scope="col" class="text-center bg-primary">Currency</th>
                                         <th scope="col" class="text-center bg-primary" style="width: 102px">
-                                            Realize Amount
+                                            Discount Amount
                                         </th>
-                                        <th scope="col" class="text-center bg-primary">FCC</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -260,7 +259,7 @@
                                             <input
                                                 type="number"
                                                 v-model="
-                                                    exp_bill.discount_amount
+                                                    exp_bill.discount_value
                                                 "
                                                 @keyup="calculate_total_export_value"
                                                 class="form-control"
@@ -278,7 +277,7 @@
                                                 "
                                             />
                                         </td>
-                                        <td class="text-right">
+                                        <!-- <td class="text-right">
                                             <span
                                                 v-if="
                                                     exp_bill.discount_amount !=
@@ -292,7 +291,7 @@
                                                     exp_bill.discount_amount).toFixed(2)
                                                 }}</span
                                             >
-                                        </td>
+                                        </td> -->
                                     </tr>
                                     <tr
                                         v-if="
@@ -312,9 +311,6 @@
                                         <td class="sticky-footer bg-primary text-right text-white">
                                             {{ inputField.total_discount_value }}
                                         </td>
-                                        <td
-                                            class="sticky-footer bg-primary"
-                                        ></td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -422,13 +418,13 @@ export default {
                         $.notify("Please make sure you select only one \"Vendor Bank\"", "error");
                     } else {
                         totalValue += val.value ? parseFloat(val.value) : 0;
-                    discountValue += parseFloat(val.discount_amount);
+                    discountValue += parseFloat(val.discount_value);
                     }
                 }
 
-                if (parseInt(val.value) < parseInt(val.discount_amount)) {
+                if (parseInt(val.value) < parseInt(val.discount_value)) {
                     $.notify("Discount amount can't be greater than value.", "error");
-                    val.discount_amount = val.value
+                    val.discount_value = val.value
                 }
             });
             this.inputField.total_export_value = totalValue.toFixed(2);
@@ -458,7 +454,7 @@ export default {
                 }
                 this.inputField.export_bills.map(bill => {
                     if (bill.check) {
-                        if (bill.discount_amount == undefined || parseFloat(bill.discount_amount) == 0.0) {
+                        if (bill.discount_value == undefined || parseFloat(bill.discount_value) == 0.0) {
                             hasProvidedDiscount = false;
                         }
                     }

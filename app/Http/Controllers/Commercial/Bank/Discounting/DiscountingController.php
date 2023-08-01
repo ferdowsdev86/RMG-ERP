@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Commercial\Bank\Discounting;
 
+use NumberFormatter;
 use App\Models\Currency;
 use Illuminate\Http\Request;
 use App\Models\GlobalSetting\Bank;
@@ -10,6 +11,7 @@ use App\Http\Controllers\Controller;
 use App\Models\GlobalSetting\Branch;
 use App\Models\Commercial\Setup\CMFile;
 use App\Services\Finance\FinanceService;
+
 class DiscountingController extends Controller
 {
 
@@ -21,7 +23,7 @@ class DiscountingController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\View\View 
      */
     public function index()
     {
@@ -30,6 +32,14 @@ class DiscountingController extends Controller
             ->leftJoin('bank as c', 'a.bank_id', 'c.id')
             ->select('a.*', 'b.file_no','c.bank_name')
             ->orderBy('a.id', 'DESC')->get();
+
+        $fmt = new NumberFormatter( 'en_US', NumberFormatter::CURRENCY );
+        $data = collect($data)->map(function($item) use ($fmt) {
+            $item->total_value = $fmt->formatCurrency($item->total_value, "USD");
+            $item->total_discount_value = $fmt->formatCurrency($item->total_discount_value, "USD");
+
+            return $item;
+        });
         $unit = unit_by_id();
         $buyer = buyer_by_id();
         collect($data)->map(function ($q) use ($unit, $buyer) {
@@ -62,7 +72,7 @@ class DiscountingController extends Controller
             
             $data['value']['export_bills'] = collect($data['value']['export_bills'])->map(function ($bill) {
                 $bill->check = false;
-                $bill->discount_amount = !isset($bill->discount_amount) || $bill->discount_amount == null ? 0 : $bill->discount_amount;
+                $bill->discount_value = !isset($bill->discount_value) || $bill->discount_value == null ? 0 : $bill->discount_value;
                 return $bill;
             });
             
@@ -91,25 +101,15 @@ class DiscountingController extends Controller
             $year = date("Y");
 
             $cm_export_discounting_master_id = DB::table('mbmcomm.cm_export_discounting_master')->insertGetId([
-                'payment_code' => $cm_sales_contact['short_code']. substr($year, -2) . date("md") . str_pad(rand(0, pow(10, 3) - 1), 3, '0', STR_PAD_LEFT),
                 'unit_id' => $cm_sales_contact['hr_unit'] ?? null,
                 'buyer_id' => $cm_sales_contact['mr_buyer_b_id'] ?? null,
                 'file_id' => $cm_sales_contact['file_no_id'] ?? null,
                 'bank_id' => $cm_sales_contact['lc_open_bank_id'] ?? null,
                 'branch_id' => $cm_sales_contact['lc_bank_branch_id'] ?? null,
                 'total_value' => $request->total_export_value,
-                'ref_no' => substr(str_shuffle("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"), 0, 6),
-                // 'erq' => $request->erq,
-                // 'fcy' => $request->fcy,
-                // 'cd' => $request->cd,
+                'ref_no' => substr(str_shuffle("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"), 0, 6).'-'.substr(str_shuffle("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"), 0, 4),
                 'discount_date' => $request->discount_date,
-                'tax_at_source' => $request->tax_at_source,
-                'rmg_fund' => $request->rmg_fund,
-                'attn_name' => $request->attn_name,
-                'amount' => $request->amount,
-                'short_note' => $request->short_note,
-                'description' => $request->description,
-                'additional_terms' => $request->additional_terms,
+                'total_discount_value' => $request->total_discount_value ?? null,
                 'created_at' => date('Y-m-d H:i:s'),
                 'created_by' => auth()->user()->id,
             ]);
@@ -127,10 +127,9 @@ class DiscountingController extends Controller
                     $export_master_id[] = $export_bill['export_master_id'];
                     $cm_export_discounting_child[] = [
                         'cm_export_discounting_master_id' => $cm_export_discounting_master_id,
-                        // 'cm_sales_contract_id' => $export_bill['id'],
                         'export_master_id' => $export_bill['export_master_id'] ?? null,
-                        'discount_amount' => $export_bill['discount_amount'] ?? null,
-                        // 'fcc_amount' => $export_bill['value'] - ($export_bill['discount_amount'] ?? 0),
+                        'discount_value' => $export_bill['discount_value'] ?? null,
+                        'created_at' => date('Y-m-d H:i:s')
                     ];
                     // dd($cm_export_discounting_master_id,$export_bill,$cm_sales_contact,$request);
                     $this->createJournal($cm_export_discounting_master_id,$export_bill,$cm_sales_contact,$request);
@@ -178,7 +177,7 @@ class DiscountingController extends Controller
             // account journal
             $journalInfo = [];
             $buyer = buyer_by_id();
-            $dad_value = number_format(($export_bill['discount_amount'] ?? 0) * $exchangeRate,2,'.','') ?? 0;//DAD
+            $dad_value = number_format(($export_bill['discount_value'] ?? 0) * $exchangeRate,2,'.','') ?? 0;//DAD
 
             $journalInfo['credit_account_id'] = coa_info('302040501')->id??'';//Discount Loan
 
@@ -280,13 +279,13 @@ class DiscountingController extends Controller
                 $q->child_data_id = null;
                 $q->check = false;
                 $q->cm_export_discounting_master_id = null;
-                $q->discount_amount = null;
+                $q->discount_value = null;
                 // $q->fcc_amount = null;
                 if ($existing_child) {
                     $q->child_data_id = $existing_child->id;
                     $q->check = true;
                     $q->cm_export_discounting_master_id = $existing_child->cm_export_discounting_master_id;
-                    $q->discount_amount = $existing_child->discount_amount;
+                    $q->discount_value = $existing_child->discount_value;
                     // $q->fcc_amount = $existing_child->fcc_amount;
                 }
 
@@ -313,20 +312,10 @@ class DiscountingController extends Controller
             // dd($request->all());
             DB::table('mbmcomm.cm_export_discounting_master')->where('id', $id)->update([
                 'total_value' => $request->total_export_value,
-                // 'erq' => $request->erq,
-                // 'fcy' => $request->fcy,
-                // 'cd' => $request->cd,
                 'discount_date' => $request->discount_date,
-                'tax_at_source' => $request->tax_at_source,
-                'rmg_fund' => $request->rmg_fund,
-                'attn_name' => $request->attn_name,
-                'amount' => $request->amount,
-                // 'currency_id' => $request->currency_id,
-                'short_note' => $request->short_note,
-                'description' => $request->description,
-                'additional_terms' => $request->additional_terms,
-                'created_at' => date('Y-m-d H:i:s'),
-                'created_by' => auth()->user()->id,
+                'total_discount_value' => $request->total_discount_value,
+                'updated_at' => date('Y-m-d H:i:s'),
+                'updated_by' => auth()->user()->id,
             ]);
 
             $previous_child_ids = DB::table('mbmcomm.cm_export_discounting_child')->where('cm_export_discounting_master_id', $id)->pluck('id')->toArray();
@@ -347,10 +336,10 @@ class DiscountingController extends Controller
                     ['id' => $export_bill['child_data_id']],
                     [
                         'cm_export_discounting_master_id' => $id,
-                        // 'cm_sales_contract_id' => $export_bill['id'],
                         'export_master_id' => $export_bill['export_master_id'] ?? null,
-                        'discount_amount' => $export_bill['discount_amount'] ?? null,
-                        // 'fcc_amount' => $export_bill['value'] - ($export_bill['discount_amount'] ?? 0),
+                        'discount_value' => $export_bill['discount_value'] ?? null,
+                        'created_at' => date('Y-m-d H:i:s'),
+                        'updated_at' => date('Y-m-d H:i:s'),
                     ]
                 );
             }
@@ -367,14 +356,14 @@ class DiscountingController extends Controller
             $data['type'] = 'success';
             $data['message'] = 'Discount data updated successfully!';
 
-            return $data;
+            return response()->json($data);
         } catch (\Exception $e) {
             DB::rollback();
 
             $data['type'] = 'error';
             $data['message'] = $e->getMessage();
 
-            return $data;
+            return response()->json($data, 400);
         }
     }
 
@@ -390,14 +379,14 @@ class DiscountingController extends Controller
             $data['type'] = 'success';
             $data['message'] = 'Discount Data Deleted Successfully';
 
-            return $data;
+            return response()->data($data);
         } catch (\Exception $e) {
             DB::rollback();
 
             $data['type'] = 'error';
             $data['message'] = $e->getMessage();
 
-            return $data;
+            return response()->data($data, 400);
         }
     }
 
@@ -471,51 +460,11 @@ class DiscountingController extends Controller
             $data['value'] = Branch::where('bank_id', $bank_id)->get();
             $data['type'] = 'success';
 
-            return $data;
+            return response()->json($data);
         } catch (\Exception $e) {$data['value'] = [];
             $data['type'] = 'error';
 
-            return $data;
-        }
-
-    }
-
-    public function letter($cm_export_discounting_master_id)
-    {
-        try {
-            $data['master_data'] = DB::table('mbmcomm.cm_export_discounting_master as a')
-                ->join('cm_file as b', 'a.file_id', 'b.id')
-                // ->leftJoin('currencies AS c', 'a.currency_id', 'c.id')
-                ->where('a.id', $cm_export_discounting_master_id)
-                ->select('a.*', 'b.file_no', DB::raw("'USD' as currency_name"), DB::raw("'$' as currency_symbol"))
-                ->first();
-
-            $data['child_data'] = DB::table('mbmcomm.cm_export_discounting_child as a')
-                ->join('mbmcomm.export_master as b', 'a.export_master_id', 'b.id')
-                ->leftJoin('cm_sales_contract as c', 'b.cm_sales_contract_id', 'c.id')
-                ->leftJoin('mbmcomm.elc as elc', 'b.elc_id', 'elc.id')
-                ->leftJoin('currencies AS d', 'c.currency_id', 'd.id')
-                ->where('a.cm_export_discounting_master_id', $cm_export_discounting_master_id)
-                ->select('a.*', 'b.invoice_no', 'b.total_invoice_value', 'b.elc_no as lc_contract_no',
-                DB::raw("COALESCE(d.currency_name,'USD') as currency_name"), DB::raw("COALESCE(d.currency_symbol,'$') as currency_symbol"))
-                ->get();
-
-            $data['lc_contract_no'] = $data['child_data']->pluck('lc_contract_no')->unique();
-
-            $data['buyer'] = buyer_by_id()[$data['master_data']->buyer_id] ?? null;
-            $data['bank'] = Bank::where('id', $data['master_data']->bank_id)->first();
-            $data['branch'] = Branch::where('id', $data['master_data']->branch_id)->first();
-            $data['user'] = auth()->user();
-
-            $data['unit'] = unit_by_id()[$data['master_data']->unit_id] ?? null;
-            $data['type'] = 'success';
-
-            return $data;
-        } catch (\Exception $e) {
-            $data['value'] = [];
-            $data['type'] = 'error';
-
-            return $data;
+            return response()->json($data, 400);
         }
 
     }

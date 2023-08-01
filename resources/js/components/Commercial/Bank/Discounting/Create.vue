@@ -255,7 +255,7 @@
                                             <input
                                                 type="number"
                                                 v-model="
-                                                    exp_bill.discount_amount
+                                                    exp_bill.discount_value
                                                 "
                                                 @keyup="calculate_total_export_value"
                                                 class="form-control"
@@ -445,13 +445,13 @@ export default {
                         $.notify("Please make sure you select only one \"Vendor Bank\"", "error");
                     } else {
                         totalValue += val.value ? parseFloat(val.value) : 0;
-                        discountValue += parseFloat(val.discount_amount);
+                        discountValue += parseFloat(val.discount_value);
                     }
                 }
                 
-                if (parseInt(val.value) < parseInt(val.discount_amount)) {
+                if (parseInt(val.value) < parseInt(val.discount_value)) {
                     $.notify("Discount amount can't be greater than value.", "error");
-                    val.discount_amount = val.value
+                    val.discount_value = val.value
                 }
             });
             this.inputField.total_export_value = totalValue.toFixed(2);
@@ -482,7 +482,7 @@ export default {
                 }
                 this.inputField.export_bills.map(bill => {
                     if (bill.check) {
-                        if (bill.discount_amount == undefined || parseFloat(bill.discount_amount) == 0.0) {
+                        if (bill.discount_value == undefined || parseFloat(bill.discount_value) == 0.0) {
                             hasProvidedDiscount = false;
                         }
                     }
@@ -503,7 +503,7 @@ export default {
                     inputField.export_bills = this.inputField.export_bills.filter(bill => {
                         return bill.check
                     });
-                    inputField.discount_date = this.discount_date
+                    inputField.discount_date = this.inputField.discount_date
                     inputField.total_discount_value = this.inputField.total_discount_value
                     inputField.total_export_value = this.inputField.total_export_value
                     // console.log(inputField);

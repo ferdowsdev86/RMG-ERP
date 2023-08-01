@@ -9,6 +9,7 @@ use App\Models\GlobalSetting\Bank;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\GlobalSetting\Branch;
+use App\Models\Commercial\ExportMaster;
 use App\Models\Commercial\Setup\CMFile;
 use App\Services\Finance\FinanceService;
 
@@ -419,7 +420,7 @@ class DiscountingController extends Controller
                 })
                 ->when($type == 1, function ($q) {
                     $q->where('b.discounting_status', '<>',1);
-                    $q->where('b.type', 2);
+                    $q->where('b.type', ExportMaster::DISCOUNTING);
                 })
                 ->where('b.statement_date', '!=', null)
                 ->select('f.hr_unit', 'b.id as export_master_id','b.elc_no as lc_contract_no', 'b.invoice_no', 'b.invoice_date', 'b.bank_bill_no as bill_no',

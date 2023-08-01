@@ -655,12 +655,12 @@
                                                 errors.berth_date[0]
                                             }}</small>
                                         </div>
-                                        <div class="form-group has-float-label">
+                                        <div class="form-group has-float-label" v-if="selected_ship_mode == 'Sea/Ship'">
                                             <input type="date" v-model="fields.container_unstuff_date" class="form-control"
                                                 autocomplete="off" />
                                             <label for="container_unstuff_date">Container Unstuff Date</label>
                                         </div>
-                                        <div class="form-group has-float-label">
+                                        <div class="form-group has-float-label" v-if="selected_ship_mode == 'Sea/Ship'">
                                             <input type="date" v-model="fields.goods_unstuff_date" class="form-control"
                                                 autocomplete="off" />
                                             <label for="goods_unstuff_date">Goods Unstuff Date</label>
@@ -689,9 +689,17 @@
                                                 errors.examine_date[0]
                                             }}</small>
                                         </div>
+                                        <div class="form-group has-float-label">
+                                            <input type="date" class="form-control" id="delivery_date"
+                                                v-model="fields.delivery_date">
+                                            <label for="delivery_date">Delivery Date</label>
+                                            <small v-if="errors.delivery_date" class="text-danger">{{
+                                                errors.delivery_date[0]
+                                            }}</small>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="row">
+                                <div class="row" v-if="selected_ship_mode != 'AIR'">
                                     <div class="col-md-6">
                                         <table class="table table-hover table-sm table-bordered" style="text-align: center">
                                             <thead>
@@ -731,7 +739,7 @@
                                     </div>
                                 </div>
                                 <div class="row">
-                                    <div class="col-md-3 p-1">
+                                    <!-- <div class="col-md-3 p-1">
                                         <div class="form-group has-float-label">
                                             <input type="date" class="form-control" id="delivery_date"
                                                 v-model="fields.delivery_date">
@@ -740,7 +748,7 @@
                                                 errors.delivery_date[0]
                                             }}</small>
                                         </div>
-                                    </div>
+                                    </div> -->
                                     <div class="col-md-3  p-1">
                                         <div class="form-group has-float-label">
                                             <v-select id="unit_id" class="select-data" v-model="fields.unit_id"

@@ -101,4 +101,12 @@ return [
 
     'prefix' => env('CACHE_PREFIX', Str::slug(env('APP_NAME', 'laravel'), '_').'_cache'),
 
+    'ttl' => [
+        'db_query_primary' => env('CACHE_TTL_DB_QUERY_PRIMARY', 100000000),
+        'db_query_default' => env('CACHE_TTL_DB_QUERY_DEFAULT', 100000000),
+        'jwt' => env('CACHE_TTL_JWT', 3600),
+        'primary' => env('CACHE_TTL_PRIMARY', 60),
+        'default' => env('CACHE_TTL_DEFAULT', 300)
+    ]
+
 ];

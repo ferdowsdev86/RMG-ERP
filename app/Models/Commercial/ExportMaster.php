@@ -16,6 +16,14 @@ class ExportMaster extends Model
 
     protected $appends = ['notify_parties'];
 
+    const FACTORING = 1;
+    const DISCOUNTING = 2;
+
+    public static $type_value = [
+        1 => 'factoring',
+        2 => 'discounting'
+    ];
+
     public function export_po()
     {
         return $this->hasMany(ExportChildPOInfo::class, 'export_master_id', 'id');

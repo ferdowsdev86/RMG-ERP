@@ -419,6 +419,7 @@ class DiscountingController extends Controller
                 })
                 ->when($type == 1, function ($q) {
                     $q->where('b.discounting_status', '<>',1);
+                    $q->where('b.type', 2);
                 })
                 ->where('b.statement_date', '!=', null)
                 ->select('f.hr_unit', 'b.id as export_master_id','b.elc_no as lc_contract_no', 'b.invoice_no', 'b.invoice_date', 'b.bank_bill_no as bill_no',

@@ -2,6 +2,8 @@
 
 namespace App\Models\PmsModels\Accounts;
 
+use App\Models\Hr\Unit;
+use App\Models\GlobalSetting\Bank;
 use Illuminate\Database\Eloquent\Model;
 
 class BankAccount extends Model
@@ -28,6 +30,9 @@ class BankAccount extends Model
         'created_by',
         'updated_by',
         'deleted_at',
+        'bank_id',
+        'unit_id',
+        'bat_id',
     ];
 
     protected $dates = [
@@ -46,6 +51,18 @@ class BankAccount extends Model
 
     public function currency(){
         return $this->belongsTo(Currency::class);
+    }
+
+    public function bank(){
+        return $this->belongsTo(Bank::class,'bank_id','id');
+    }
+
+    public function unit(){
+        return $this->belongsTo(Unit::class,'unit_id','id');
+    }
+
+    public function type(){
+        return $this->belongsTo(BankAccountType::class,'bat_id','id');
     }
 
     public function bankReconciliationStatements()

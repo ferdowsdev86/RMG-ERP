@@ -61,6 +61,7 @@ class ChartOfAccountsController extends Controller
             'currencyTypes' => CurrencyType::all(),
             'groups' => accountGroupOptions([], 0, 0, getAllGroupAndLedgers()),
             'accountDefaultSettings' => accountDefaultSettings(),
+            'units'=> unit_by_id(),
             // 'code' => uniqueCodeWithoutPrefix(4,'chart_of_accounts','code')
         ];
 
@@ -78,6 +79,7 @@ class ChartOfAccountsController extends Controller
             'currency_id' => 'required',
             'date' => 'required',
             'time' => 'required',
+            'unit_id'=> 'nullable'
         ]);
 
         DB::beginTransaction();
@@ -124,7 +126,8 @@ class ChartOfAccountsController extends Controller
             'title' => 'Edit Ledger',
             'currencyTypes' => CurrencyType::all(),
             'groups' => accountGroupOptions([], $account->account_group_id, 0, getAllGroupAndLedgers()),
-            'account' => $account
+            'account' => $account,
+            'units'=> unit_by_id(),
         ];
 
         return view('accounting.backend.pages.chartOfAccounts.edit', $data);
@@ -141,6 +144,7 @@ class ChartOfAccountsController extends Controller
             'currency_id' => 'required',
             'date' => 'required',
             'time' => 'required',
+            'unit_id'=> 'nullable'
         ]);
 
         DB::beginTransaction();

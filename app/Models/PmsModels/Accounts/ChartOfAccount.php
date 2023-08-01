@@ -2,6 +2,7 @@
 
 namespace App\Models\PmsModels\Accounts;
 
+use App\Models\Hr\Unit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -41,6 +42,10 @@ class ChartOfAccount extends Model
     public function exchangeRate()
     {
         return $this->belongsTo(ExchangeRate::class);
+    }
+    public function hr_unit()
+    {
+        return $this->belongsTo(Unit::class,'unit_id','hr_unit_id');
     }
 
     public function entries()

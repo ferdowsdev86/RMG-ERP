@@ -5595,13 +5595,21 @@ class ReportBuilderController extends Controller
                 'SMR' => 'SANMAR'
             ];
             $file_banks = collect($oracleDB->table('v_fno_bnk')->pluck('bnk','fno'))->all();
-            $merch_po = collect($merchandise_po)->map(function($q) use ($mr_order_entries,$buyers,$oracle_buyer,$file_banks){
+            $erp_files = collect(DB::select("SELECT f.file_no as fno,
+        (SELECT  (CASE WHEN b.short_code = 'DBL' THEN 'DBM' WHEN b.short_code = 'HSBC' THEN 'HBC' WHEN b.short_code='CITI' THEN 'CTB' ELSE b.short_code END)
+         FROM cm_sales_contract as sc INNER JOIN bank as b ON sc.lc_open_bank_id = b.id WHERE sc.file_no_id = f.id LIMIT 1) as bnk FROM cm_file as f WHERE type=1"))
+         ->whereNotNull('bnk')->pluck('bnk','fno')->all();
+            $merch_po = collect($merchandise_po)->map(function($q) use ($mr_order_entries,$buyers,$oracle_buyer,$file_banks,$erp_files){
                 $q->erp_po = $q->po_nbr;
                 $q->order_fob = $q->erp_id ?  (isset($mr_order_entries[$q->erp_id]) ? $mr_order_entries[$q->erp_id]->agent_fob : 0) : 0;
                 $q->po_value = $q->qty * $q->order_fob;
                 $q->po_qty = $q->qty;
                 $q->exp_date = $q->expected_date;
                 $q->bnk = !empty($q->fno) ? (isset($file_banks[$q->fno]) ? $file_banks[$q->fno] : '') : '';
+                if(empty($q->bak))
+                {
+                    $q->bnk = !empty($q->fno) ? (isset($erp_files[$q->fno]) ? $erp_files[$q->fno] : '') : '';
+                }
                 if($q->erp_id)
                 {
                     $buyer_id = isset($mr_order_entries[$q->erp_id]) ? $mr_order_entries[$q->erp_id]->mr_buyer_b_id : "";

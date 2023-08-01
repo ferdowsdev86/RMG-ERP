@@ -243,7 +243,8 @@
 	                                    	<td><b>{{ fields.to_summary.agent_fob }}</b></td>
 	                                    </tr>
 	                                    <tr>
-	                                    	<td colspan="4" class="tsticky-bottom"><h4 class="fwb">Total FOB</h4></td>
+	                                    	<td colspan="2" class="tsticky-bottom"><h4 class="fwb">Total FOB</h4></td>
+	                                    	<td colspan="2" class="tsticky-bottom"><strong class="fwb">CPM : <strong v-html="calculateCpm">0</strong></strong></td>
 	                                    	
 	                                    	<td class="tsticky-bottom"><h4 class="fwb">{{ fields.to_summary.total_fob }}</h4></td>
 	                                    </tr>
@@ -274,6 +275,7 @@
                                 	<br>
                                 	<h5 class="text-danger">{{ params.style.costing_history.user_name }} rejecting this style because, </h5><b class="text-danger">{{ params.style.costing_history.comment }}.</b>
                                 </div>
+                                <div v-html="cpmMessage"></div>
                     		</div>
                     	</div>
                     </div>
@@ -766,7 +768,20 @@
 	              	})
 	            }];
 	        },
-	        
+	        calculateCpm(){
+	        	let cpm = parseFloat(this.fields.summary.cm/this.params.style.stl_smv).toFixed(2);
+	        	if(cpm < .04){
+	        		return '<span class="text-red">'+cpm+'</span>'
+	        	}
+		    	return cpm;
+		    },
+		    cpmMessage(){
+		    	let cpm  = parseFloat(this.fields.summary.cm/this.params.style.stl_smv).toFixed(2);
+		    	if(cpm < .04){
+		    		return '<br><h5 class="text-danger">CPM is less then .04, top management approval needed!</h5><br>'
+		    	}
+		    	return '';
+		    }
 	    },
         methods:{
             styleCostingPreview(){
@@ -1243,7 +1258,7 @@
 		    	}else{
 		    		return 'None';
 		    	}
-		    }
+		    },
             
         },
         mounted(){

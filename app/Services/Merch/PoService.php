@@ -1262,7 +1262,6 @@ class PoService
         if ($countryId == '') {
             $countryId = $this->po->insertCountry($countryName, $countryName);
         }
-
         $multiPo = [];
         $summeryValue = [];
         $totalPoQty = 0;
@@ -1279,7 +1278,7 @@ class PoService
             $qtyKey = 0;
             $rfidKey = 0;
             $exFactory = '';
-            $color = '';
+            // $color = '';
             $styleValue = '';
             $ship_mode = '';
             $inco_term = '';
@@ -1292,9 +1291,14 @@ class PoService
                     $poData = array_values(array_filter($row));
                     $po = (int) $poData[$poKey+1];
                 }
+
                 // if ($row[0] == 'Location Subtotal') {
                 if (array_search('Location Subtotal', $row) !== false) {
-                    break;
+                    if(!isset($sizeQty)){
+                        continue;
+                    }else{
+                        break;
+                    }
                 }
                 // ex-factory date
                 // if ($row[0] == 'Ship/DCD') {
@@ -1354,12 +1358,11 @@ class PoService
                                 }
                                 if($row[$styleKey] == $request->style){
                                     // start size color breakdown
-                                    if ($row[4] != '') {
+                                    if ($row[4] != '' || (!isset($color) && $row[$colorKey] != '')) {
                                         $sizeQty = [];
                                         $colorNot = $sizeQtyFlag == 1?$row[33]:$row[4];
                                         $color = $colorKey > 0?$row[$colorKey]:$colorNot;
                                     }
-
                                     if ($sizeQtyFlag == 1) {
                                         // $key = str_replace(' TALL', '', $row[34]);
                                         $sizeIndex = 34;
@@ -1405,7 +1408,7 @@ class PoService
                                 }
                                 if($row[$styleKey] == $request->style){
                                     // start size color breakdown
-                                    if ($row[2] != '') {
+                                    if ($row[2] != '' || (!isset($color) && $row[$colorKey] != '')) {
                                         $sizeQty = [];
                                         $colorNot = $row[2];
                                         $color = $colorKey > 0?$row[$colorKey]:$colorNot;
@@ -1622,7 +1625,6 @@ class PoService
                     } else {
                         $sizeQtyFlag = 0;
                     }
-
                     if ($row[1] == 'Item #' || $row[1] == 'Pack Item #') {
                         $itemFlag = 1;
                     } else if ($row[0] == 'Item #' || $row[0] == 'Pack Item #') {
@@ -1643,7 +1645,6 @@ class PoService
             $resultData['message'] = $request->style . ' Style Size Not Found!';;
             return $resultData;
         }
-        
         $summeryValue = collect($summeryValue)->map(function($q){
             $q['po_group'] = $q['po_no'].'-'.$q['po_delivery_country'].'-'.$q['clr_id'];
             return $q;

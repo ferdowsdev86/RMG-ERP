@@ -244,6 +244,36 @@
                                                 <label for="upas_int_acc_id">UPAS Interest</label>
                                             </div>
                                         </div>
+                                        <div class="col-md-12">
+                                            <div class="form-group has-float-label">
+                                                <v-select v-model="fields.upas_expense_acc_id"
+                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                    placeholder="Select Account...">
+                                                </v-select>
+                                                <label for="upas_expense_acc_id">UPAS Expense</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12">
+                                            <div class="form-group has-float-label">
+                                                <v-select v-model="fields.discount_acc_id"
+                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                    placeholder="Select Account...">
+                                                </v-select>
+                                                <label for="discount_acc_id">Discount</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12">
+                                            <div class="form-group has-float-label">
+                                                <v-select v-model="fields.cf_acc_id"
+                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                    placeholder="Select Account...">
+                                                </v-select>
+                                                <label for="cf_acc_id">Central Fund</label>
+                                            </div>
+                                        </div>
 
                                     </div>
                                     <div class="row">
@@ -337,6 +367,30 @@ export default {
                         title: "UPAS Interest",
                         type: "text",
                         key: "upas_int_acc",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
+                        title: "UPAS Expense",
+                        type: "text",
+                        key: "upas_exp_acc",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
+                        title: "Discount",
+                        type: "text",
+                        key: "dis_acc",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
+                        title: "Central Fund",
+                        type: "text",
+                        key: "central_fund_acc",
                         isVisible: true,
                         orderable: true,
                         textAlign: 'center'
@@ -488,6 +542,9 @@ export default {
                 unit_id: null,
                 upas_acc_id: null,
                 upas_int_acc_id: null,
+                upas_expense_acc_id: null,
+                discount_acc_id: null,
+                cf_acc_id: null,
             };
             this.dialog = true;
             this.modalType = 'Add';
@@ -533,6 +590,9 @@ export default {
                 unit_id: parseInt(data.unit_id),
                 upas_acc_id: parseInt(data.upas_acc_id),
                 upas_int_acc_id: parseInt(data.upas_int_acc_id),
+                cf_acc_id: data.cf_acc_id ? parseInt(data.cf_acc_id) : null,
+                discount_acc_id: data.discount_acc_id ? parseInt(data.discount_acc_id) : null,
+                upas_expense_acc_id: data.upas_expense_acc_id ? parseInt(data.upas_expense_acc_id) : null,
             };
             this.dialog = true;
             this.modalType = 'Edit';

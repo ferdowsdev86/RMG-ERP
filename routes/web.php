@@ -64,6 +64,8 @@ Route::group(['middleware' => 'auth'], function(){
 	Route::resource('bank_account','BankController');
 	Route::resource('bank-interest','BankInterestController');
 	Route::get('bank-interest-list','BankInterestController@dataTable');
+	Route::resource('bank-coa','BankCoaController');
+	Route::get('bank-coa-list','BankCoaController@dataTable');
 	Route::resource('psf','PSFController');
 	Route::get('psf-list','PSFController@dataTable');
 	Route::resource('uom_convertion','UOMConversionController');

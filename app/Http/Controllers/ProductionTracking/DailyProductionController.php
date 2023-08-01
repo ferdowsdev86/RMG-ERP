@@ -103,6 +103,7 @@ class DailyProductionController extends Controller
                             ->select("p.po_id",DB::raw("SUM(p.prod_qty) as prod_qty"))
                             ->where('p.status','In')
                             ->where('p.mr_operation_type_id', $request->opr_id)
+                            ->where('p.prod_unit_id', $request->unit_id)
                             ->groupBy('p.po_id')
                             ->pluck('prod_qty','po_id');
 
@@ -111,6 +112,7 @@ class DailyProductionController extends Controller
                             ->where('p.status','Out')
                             // ->where('p.mr_operation_type_id','!=',1)
                             ->where('p.mr_operation_type_id', $request->opr_id)
+                            ->where('p.prod_unit_id', $request->unit_id)
                             ->groupBy('p.po_id')
                             ->pluck('prod_qty','po_id');
 
@@ -186,15 +188,10 @@ class DailyProductionController extends Controller
             
 
                 if($status === 'Out' && $operationId == 1 ) {
-                    $p->wpInQty = 0;
-                    $p->wp = 0;
-                    $p->totalQty = 0;
-                    $p->totalOutBalance = collect($productionData)
-                    ->where('status','Out')
-                    ->where('po_id',$p->po_id)
-                    ->where('mr_operation_type_id',1)
-                    ->sum('prod_qty');
-                    
+                    $p->wpInQty = $p->clr_qty;
+                    $p->totalQty = $poWiseSumOut[$p->po_id] ?? 0;
+                    $p->wp = (int) $p->wpInQty - $p->totalQty;
+                    $p->in_qty= $p->totalQty;
                 }
 
                 if($status==='Out' && $operationId != 1 ) {
@@ -344,14 +341,15 @@ class DailyProductionController extends Controller
                             ->select("p.po_id",DB::raw("SUM(p.prod_qty) as prod_qty"))
                             ->where('p.status','In')
                             ->where('p.mr_operation_type_id', $oprId)
+                            ->where('p.prod_unit_id', $request->unit_id)
                             ->groupBy('p.po_id')
                             ->pluck('prod_qty','po_id');
 
             $poWiseSumOut = DB::table('daily_productions as p')
                             ->select("p.po_id",DB::raw("SUM(p.prod_qty) as prod_qty"))
                             ->where('p.status','Out')
-                            // ->where('p.mr_operation_type_id','!=',1)
                             ->where('p.mr_operation_type_id', $oprId)
+                            ->where('p.prod_unit_id', $request->unit_id)
                             ->groupBy('p.po_id')
                             ->pluck('prod_qty','po_id');
 
@@ -428,10 +426,10 @@ class DailyProductionController extends Controller
                 $q->washing_status = null;
 
                 if($status === 'Out' && $oprId == 1 ) {
-                    $q->wpInQty = 0;
+                    $q->wpInQty = $q->clr_qty;
+                    $q->totalQty = $poWiseSumOut[$q->po_id] ?? 0;
                     $q->wp = (int)  $q->wpInQty - $q->out_qty;
-                    $q->totalQty = 0;
-                    $q->totalOutBalance = 0;
+                    $q->in_qty=  $q->totalQty;
                 }
 
                 if($status === 'Out' && $oprId != 1 ) {

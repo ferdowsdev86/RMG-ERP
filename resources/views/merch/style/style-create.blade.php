@@ -783,6 +783,21 @@
     //autocomplete placement script
     var smvOperation = @json($operationWiseSmv);
 
+    $('#color_id').on('select2:opening select2:closing', function( event ) {
+        var $searchfield = $('#mr_sample_style').parent().find('.select2-search__field');
+        $searchfield.prop('disabled', true);
+        var $searchfield2 = $( '#'+event.target.id ).parent().find('.select2-search__field');
+        $searchfield2.prop('disabled', false);
+    });
+
+    $('#mr_sample_style').on('select2:opening select2:closing', function( event ) {
+
+        var $searchfield = $('#color_id').parent().find('.select2-search__field');
+        $searchfield.prop('disabled', true);
+        var $searchfield2 = $( '#'+event.target.id ).parent().find('.select2-search__field');
+        $searchfield2.prop('disabled', false);
+    });
+
     $(document).on('focus', '.autocomplete_pla', function() {
         var type = $(this).data('type');
         if (type == 'season') autoTypeNo = 0;

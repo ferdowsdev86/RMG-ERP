@@ -167,4 +167,9 @@ class FinanceService
     {
         return DB::table('pms.bank_accounts')->where('bank_id',$bank_id)->get();
     }
+
+    public function bank_coa(int $bank_id,int $unit_id)
+    {
+        return DB::table('bank_coa')->where('bank_id',$bank_id)->where('unit_id',$unit_id)->first();
+    }
 }

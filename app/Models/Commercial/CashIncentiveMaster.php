@@ -199,7 +199,7 @@ class CashIncentiveMaster extends Model
         ->where('e.file_id',$file_id)
         ->where('impi.status','<>',1)
         ->select('pid.*','e.lc_number',DB::raw('DATE_FORMAT(e.lc_date,"%d-%b-%y") as lc_date'),'e.lc_status','e.total_amend_amount',
-        'i.item_name','uom.measurement_name as uom','s.sup_id','s.sup_name','e.lc_status','e.lc_currency',
+        'i.item_name','uom.measurement_name as uom','s.sup_id','s.sup_name','e.lc_status','e.lc_currency', 'impi.btb_master_id',
         DB::raw("CASE WHEN e.mr_cat_id = '2,3' THEN 'ACC'
         WHEN e.mr_cat_id = '1' THEN 'FAB' WHEN e.mr_cat_id = '2' THEN 'ACC' WHEN e.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS item"))
         ->orderBy('e.lc_status','desc')

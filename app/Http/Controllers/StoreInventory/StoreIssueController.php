@@ -621,6 +621,7 @@ class StoreIssueController extends Controller
                 return $data;
             }
             $costCenterId = $costCenter->id;
+            $companyId = $costCenter->company_id??0;
             $journalInfo['cost_centre_id'] = $costCenterId;
             $journalInfo['item_details'] = [
                 [

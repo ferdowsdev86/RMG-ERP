@@ -215,13 +215,17 @@
                                         </div>
                                         @php
                                             // dd($productType, $style->prd_type_id);
+                                            // dd($style->gmt_id!=null&&$style->gmt_id!="0"&&$ordStatus);
                                         @endphp
+                                        @if ($style->gmt_id!=null&&$style->gmt_id!="0"&&$ordStatus)
+                                            <input type="hidden" name="gmt_id" value="{{ $style->gmt_id }}" />
+                                        @endif
                                         <div class="form-group has-float-label select-search-group has-required">
                                             {{ Form::select('gmt_id', $garmentsType, $style->gmt_id, [
                                                 'placeholder' =>
                                                     'Please                                                                                                                                                                            Select Garments Type',
                                                 'id' => 'gmt_id',
-                                                'class' => 'form-control','disabled' => $ordStatus
+                                                'class' => 'form-control','disabled' => $style->gmt_id!=null&&$style->gmt_id!="0"&&$ordStatus
                                             ]) }}
                                             <label for="gmt_id"> Garments Type </label>
                                             @hasanyrole('Super Admin|Merch Admin')
@@ -828,6 +832,20 @@
             var smvOperation = @json($operationTypeWiseSmv);
             var smv = @json($operationSmv);
 
+            $('#clr_id').on('select2:opening select2:closing', function( event ) {
+                var $searchfield = $('#mr_sample_style').parent().find('.select2-search__field');
+                $searchfield.prop('disabled', true);
+                var $searchfield2 = $( '#'+event.target.id ).parent().find('.select2-search__field');
+                $searchfield2.prop('disabled', false);
+            });
+
+            $('#mr_sample_style').on('select2:opening select2:closing', function( event ) {
+
+                var $searchfield = $('#clr_id').parent().find('.select2-search__field');
+                $searchfield.prop('disabled', true);
+                var $searchfield2 = $( '#'+event.target.id ).parent().find('.select2-search__field');
+                $searchfield2.prop('disabled', false);
+            });
 
             $(document).on('focus', '.autocomplete_pla', function() {
                 var type = $(this).data('type');

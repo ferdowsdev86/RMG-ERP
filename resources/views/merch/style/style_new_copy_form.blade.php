@@ -119,6 +119,7 @@
     }
 </style>
 @endpush
+<!-- <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" /> -->
 <div class="main-content">
     <div class="main-content-inner">
         <div class="breadcrumbs ace-save-state" id="breadcrumbs">
@@ -326,11 +327,19 @@
                                         <div>
                                             <div class="row">
                                                 <div class="col-sm-6">
-                                                    <div class="form-group has-float-label">
+                                                    {{-- <div class="form-group has-float-label">
                                                         <input type="text" id="sewing_smv" name="operation_smv[]" readonly
                                                             placeholder="Enter Value" class=" form-control smv-calculate"
                                                             autocomplete="off" required="number" required-allowing="float"
                                                             value="{{ $sewingSmv[0]->operation_smv ?? '' }}" />
+                                                        <label for="sewing_smv">Sewing SMV </label>
+                                                        <input type="hidden" name="smv_opr_id[]" value="2">
+                                                    </div> --}}
+                                                    <div class="form-group has-float-label">
+                                                        <input type="text" id="sewing_smv" name="operation_smv[]" readonly
+                                                            placeholder="Enter Value" class=" form-control smv-calculate"
+                                                            autocomplete="off" required="number" required-allowing="float"
+                                                            value="0" />
                                                         <label for="sewing_smv">Sewing SMV </label>
                                                         <input type="hidden" name="smv_opr_id[]" value="2">
                                                     </div>
@@ -338,11 +347,18 @@
                                                 <div class="col-sm-6">
                                                     <div class="form-group has-float-label">
                                                         <input type="number" id="total_smv" name="stl_smv"
-                                                            value="{{ $style->stl_smv }}" placeholder="Enter Value"
+                                                            value="0" placeholder="Enter Value"
                                                             class=" form-control" autocomplete="off" required="number"
                                                             required-allowing="float" readonly />
                                                         <label for="total_smv">Total SMV </label>
                                                     </div>
+                                                    {{-- <div class="form-group has-float-label">
+                                                        <input type="number" id="total_smv" name="stl_smv"
+                                                            value="{{ $style->stl_smv }}" placeholder="Enter Value"
+                                                            class=" form-control" autocomplete="off" required="number"
+                                                            required-allowing="float" readonly />
+                                                        <label for="total_smv">Total SMV </label>
+                                                    </div> --}}
                                                 </div>
                                             </div>
                                         </div>
@@ -765,11 +781,29 @@
 @include('merch.modals.add_wash')
 @push('js')
 <script src="{{asset('assets/js/bootstrap4-toggle.min.js')}}"></script>
+{{-- <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.8.1/jquery.min.js"></script> --}}
+    
+<!-- <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script> -->
 <script type="text/javascript">
     var url = "{{ url('/') }}";
 //autocomplete placement script
 var smvOperation = @json($operationTypeWiseSmv);
 var smv = @json($operationSmv);
+
+$('#clr_id').on('select2:opening select2:closing', function( event ) {
+    var $searchfield = $('#mr_sample_style').parent().find('.select2-search__field');
+    $searchfield.prop('disabled', true);
+    var $searchfield2 = $( '#'+event.target.id ).parent().find('.select2-search__field');
+    $searchfield2.prop('disabled', false);
+});
+
+$('#mr_sample_style').on('select2:opening select2:closing', function( event ) {
+
+    var $searchfield = $('#clr_id').parent().find('.select2-search__field');
+    $searchfield.prop('disabled', true);
+    var $searchfield2 = $( '#'+event.target.id ).parent().find('.select2-search__field');
+    $searchfield2.prop('disabled', false);
+});
 
 $(document).on('focus','.autocomplete_pla',function(){
     var type = $(this).data('type');

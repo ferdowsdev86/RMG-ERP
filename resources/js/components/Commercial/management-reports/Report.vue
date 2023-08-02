@@ -1040,7 +1040,7 @@
 
                                                 <td class="bg-primary sticky-head2" style="text-align:center;"><b>BTB Opened</b></td>
                                                 <td class="bg-primary sticky-head2" style="text-align:center;"><b>BTB %</b></td>
-                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>EX Per %</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>EX Per 75%</b></td>
                                                 <td class="bg-primary sticky-head2" style="text-align:center;"><b>Bills Paid</b></td>
                                                 <td class="bg-primary sticky-head2" style="text-align:center;"><b>Bills Due</b></td>
                                                 <td class="bg-primary sticky-head2" style="text-align:center;"><b>Accp Due</b></td>
@@ -1325,7 +1325,7 @@
                                                 <td style="border: 1px solid #dee2e6;">{{ po.br4 ? po.br4 : po.febric_code }}</td>
                                                 <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.vsl_sail }}</td>
                                                 <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.expected_dt }}</td>
-                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;" :class="countDays(po.expected_dt) > 15 ? 'text-danger' : ''">{{ countDays(po.expected_dt) }}</td>
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;" :class="parseInt(po.overdue_days) > 15 ? 'text-danger' : ''">{{ po.overdue_days }}</td>
                                                 <td class="text-right" style="border: 1px solid #dee2e6;text-align: right;">${{ parseFloat(po.po_value).toLocaleString('en-US') }}</td>
                                             </tr>
 

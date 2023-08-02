@@ -3113,7 +3113,14 @@ class ManagementReportBuilderController extends Controller
             }
             $overdue_po = collect($overdue_po)->whereIn('byr',$byr);
         }
-        $data['master_data'] = $overdue_po;
+        $data['master_data'] = collect($overdue_po)->map(function($q){
+            $startDate = $q->expected_dt;
+            $endDate = date('Y-m-d');
+            $date1 = new DateTime($startDate);
+            $date2 = new DateTime($endDate);
+            $q->overdue_days  = $date2->diff($date1)->format('%a');
+            return $q;
+        })->sortByDesc('overdue_days')->values();
         $data['po_value'] = number_format(collect($overdue_po)->sum('po_value'),2,'.','');
         $data['invoice_value'] = number_format(array_sum(collect($overdue_po)->groupBy('invno')->map(function($q){
             return collect($q)->first()->value;

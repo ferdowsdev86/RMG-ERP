@@ -199,10 +199,24 @@ class ChallanController extends Controller
                     ];
                     $pr_challan_child[] = $childInsert;
 
-                    $price = DB::table('mr_purchase_order as p')
+                    /*$price = DB::table('mr_purchase_order as p')
                         ->leftJoin('mr_order_bom_other_costing as c', 'p.mr_order_entry_order_id', 'c.mr_order_entry_order_id')
                         ->where('p.po_id', $order['po_id'])
-                        ->pluck('c.agent_fob')->first()??0;
+                        ->pluck('c.agent_fob')->first()??0;*/
+
+                    $washPrice = DB::table('mr_order_operation_n_cost')
+                        ->where('mr_order_entry_order_id', $order['mr_order_entry_order_id'])
+                        ->where('mr_operation_opr_id', 9)
+                        ->pluck('unit_price')
+                        ->first()??0;
+          
+                    $ordBomData = DB::table('mr_order_bom_costing_booking')
+                        ->select('id', 'order_id', 'issue_price')
+                        ->where('order_id', $order['mr_order_entry_order_id'])
+                        ->where('issue_flag', 1)
+                        ->get();
+                    $price = collect($ordBomData)->sum('issue_price')??0;
+                    $price += $washPrice;
                     $qty = $order['shift_qty']??0;
                     $price = $price*$qty;
                     $totalQty += $qty;
@@ -276,6 +290,15 @@ class ChallanController extends Controller
             $journalInfo['credit_account_id'] = coa_info('1020104')->id??'';
             $journalInfo['name'] = 'Challan Export';
             $journalInfo['des'] = 'FG to GITE';
+            $costCenter = $this->financeService->cost_center_by_unit_dept($request->unit, 62); // 62 = store department
+            if($costCenter == null){
+                $data['type'] = 'error';
+                $data['message'] = 'This Unit '.$unit[$request->unit]['hr_unit_name'].' and Department Production cost center not found, Please contract Finance/IT team';
+                return $data;
+            }
+            $costCenterId = $costCenter->id;
+            $companyId = $costCenter->company_id??0;
+            $journalInfo['cost_centre_id'] = $costCenterId;
             $journalInfo['item_details'] = [
                 [
                     'key' => 'Unit',
@@ -319,7 +342,7 @@ class ChallanController extends Controller
                 'subject_type' => 'mbm_production.pr_challan_master',
             ];
             array_push($item_data, [
-                'cost_centre_id' => 2,
+                'cost_centre_id' => $journalInfo['cost_centre_id'],
                 'chart_of_account_id' => $journalInfo['debit_account_id'],
                 'debit' => $total_amount,
                 'credit' => 0,
@@ -329,7 +352,7 @@ class ChallanController extends Controller
             ]);
 
             array_push($item_data, [
-                'cost_centre_id' => 2,
+                'cost_centre_id' => $journalInfo['cost_centre_id'],
                 'chart_of_account_id' => $journalInfo['credit_account_id'],
                 'debit' => 0,
                 'credit' => $total_amount,
@@ -337,7 +360,7 @@ class ChallanController extends Controller
                 'type' => $masterInsert['pr_challan_master_id'],
                 'source' => 'mbm_production.pr_challan_master'
             ]);
-            $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
+            $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, $companyId, $json_data);
             $data['message'] = 'Successfully journal created';
         } catch (\Exception $e) {
             $data['type'] = 'error';

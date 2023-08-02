@@ -236,6 +236,7 @@
                                                         <td class="text-center"><b>Rmg Fund</b></td>
                                                         <td class="text-center"><b>Fcc Charge</b></td>
                                                         <td class="text-center"><b>Dad Amount</b></td>
+                                                        <td class="text-center"><b>Interest Amount</b></td>
                                                         <td class="text-center" style="width:80px;"><b>Rate</b></td>
                                                         <td class="text-center"><b>RDT</b></td>
                                                         <td class="text-center" v-if="modalType === 'Add'">
@@ -271,6 +272,9 @@
                                                             <input type="text" v-model="invoice.dad_amount" @input="calculateTotalValue()" class="form-control text-right input_size bg-white" style="width:80px;" :id="`dad_amount_${i}`">
                                                         </td>
                                                         <td class="table-warning">
+                                                            <input type="text" v-model="invoice.interest_amount" @input="calculateTotalValue()" class="form-control text-right input_size bg-white" style="width:80px;" :id="`dad_amount_${i}`">
+                                                        </td>
+                                                        <td class="table-warning">
                                                             <input type="text" v-model="invoice.rate" class="form-control text-right input_size bg-white" :id="`rate_${i}`">
                                                         </td>
                                                         <td class="text-center">{{ invoice.rdt }}</td>
@@ -296,6 +300,7 @@
                                                         <td class="text-right"><b>{{ fields.total_rmg_fund }}</b></td>
                                                         <td class="text-right"><b>{{ fields.total_fcc_charge }}</b></td>
                                                         <td class="text-right"><b>{{ fields.total_dad_amount }}</b></td>
+                                                        <td class="text-right"><b>{{ fields.total_interest_amount }}</b></td>
                                                         <td :colspan="modalType === 'Add' ? 3 : 2"></td>
                                                     </tr>
                                                 </tfoot>
@@ -590,6 +595,7 @@ export default {
                 total_rmg_fund: 0,
                 total_fcc_charge: 0,
                 total_dad_amount: 0,
+                total_interest_amount: 0,
 
             };
             this.dialog = true;
@@ -672,6 +678,7 @@ export default {
             let total_rmg_fund = 0;
             let total_fcc_charge = 0;
             let total_dad_amount = 0;
+            let total_interest_amount = 0;
 
             Object.values(this.fields.invoice_list).forEach((item) => {
                 if(item.checked === true)
@@ -685,6 +692,7 @@ export default {
                     total_rmg_fund += item.rmg_fund ? parseFloat(item.rmg_fund) : 0;
                     total_fcc_charge += item.fcc_charge ? parseFloat(item.fcc_charge) : 0;
                     total_dad_amount += item.dad_amount ? parseFloat(item.dad_amount) : 0;
+                    total_interest_amount += item.interest_amount ? parseFloat(item.interest_amount) : 0;
                 }
             });
             this.fields.total_invoice_value = parseFloat(total_invoice_value).toFixed(2);
@@ -696,6 +704,7 @@ export default {
             this.fields.total_rmg_fund = parseFloat(total_rmg_fund).toFixed(2);
             this.fields.total_fcc_charge = parseFloat(total_fcc_charge).toFixed(2);
             this.fields.total_dad_amount = parseFloat(total_dad_amount).toFixed(2);
+            this.fields.total_interest_amount = parseFloat(total_interest_amount).toFixed(2);
         },
         setRDT(){
             Object.values(this.fields.invoice_list).forEach((item) => {
@@ -765,6 +774,7 @@ export default {
                                 total_rmg_fund: bill.total_rmg_fund,
                                 total_fcc_charge: bill.total_fcc_charge,
                                 total_dad_amount: bill.total_dad_amount,
+                                total_interest_amount: bill.total_interest_amount,
                                 invoice_list: bill.invoice_list,
                             };
                             this.dialog = true;

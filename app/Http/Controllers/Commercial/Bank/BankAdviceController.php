@@ -600,6 +600,21 @@ class BankAdviceController extends Controller
             $journalInfo['des'] = 'TRE to Bank';
             $bankName = $request->bank_name;
             $fileName = $value['file_no'];
+            // get unit by file no 
+            $unit_id = DB::table('cm_file')->where('file_no', $fileName)->pluck('hr_unit')->first();
+            if($unit_id == null){
+                $data['type'] = 'error';
+                $data['message'] = 'This File '.$fileName.' unit not found, Please contract IT team';
+                return $data;
+            }
+
+            $costCenter = $this->financeService->cost_center_by_unit_dept($unit_id, 56); // 56 = commercial department
+            if($costCenter == null){
+                $data['type'] = 'error';
+                $data['message'] = 'This Unit '.$unit_id.' and Department commercial cost center not found, Please contract Finance/IT team';
+                return $data;
+            }
+            $costCenterId = $costCenter->id;
             $journalInfo['item_details'] = [
                 [
                     'key' => 'Buyer',
@@ -634,7 +649,7 @@ class BankAdviceController extends Controller
                 'subject_type' => 'mbmcomm.cm_bank_advice_master',
             ];
             array_push($item_data, [
-                'cost_centre_id' => 2,
+                'cost_centre_id' => $costCenterId,
                 'chart_of_account_id' => $journalInfo['debit_account_id'],
                 'debit' => $total_amount,
                 'credit' => 0,
@@ -644,7 +659,7 @@ class BankAdviceController extends Controller
             ]);
 
             array_push($item_data, [
-                'cost_centre_id' => 2,
+                'cost_centre_id' => $costCenterId,
                 'chart_of_account_id' => $journalInfo['credit_account_id'],
                 'debit' => 0,
                 'credit' => $total_amount,

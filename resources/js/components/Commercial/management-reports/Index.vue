@@ -16,7 +16,7 @@
 
         <div class="report-section bg-white" id="report-section-container" style="min-height: 500px;">
             <div class="row px-3">
-                <div class="col-md-2 pb-0" v-if="!(['cash_incentive_monitoring','fund_position_summary']).includes(fields.report_type)">
+                <div class="col-md-2 pb-0" v-if="!(['cash_incentive_monitoring','fund_position_summary','overdue_monitoring']).includes(fields.report_type)">
                     <div class="form-group has-float-label select-search-group">
                         <v-select
                             v-model="fields.unit_id"
@@ -40,12 +40,29 @@
                         <label for="unit"> Unit </label>
                     </div>
                 </div>
-                <div class="col-md-2 pb-0" v-if="fields.report_type === 'fund_position_summary'">
+                <div class="col-md-2 pb-0" v-if="(['fund_position_summary','overdue_monitoring']).includes(fields.report_type)">
                     <div class="form-group has-float-label select-search-group">
                         <v-select
                             v-model="fields.files"
                             multiple
                             :options="Object.values(attributes.files)"
+                            placeholder="Type To Search File No. ..."
+                        >
+                            <template slot="no-options"
+                                >Type To Search File No.
+                                ...</template
+                            >
+                        </v-select>
+                        <label for="buyer">File No. </label>
+                    </div>
+                </div>
+                <div class="col-md-2 pb-0" v-if="fields.report_type === 'cash_incentive_monitoring'">
+                    <div class="form-group has-float-label select-search-group">
+                        <v-select
+                            v-model="fields.file_id" multiple
+                            :options="Object.values(attributes.erp_files)"
+                            label="file_no"
+                                        :reduce="(file) => file.id"
                             placeholder="Type To Search File No. ..."
                         >
                             <template slot="no-options"
@@ -67,17 +84,6 @@
                         <label for="buyer"> Bank </label>
                     </div>
                 </div>
-                <!-- <div class="col-md-2 pb-0" v-if="fields.report_type === 'cash_incentive_monitoring'">
-                    <div class="form-group has-float-label select-search-group">
-                        <v-select  v-model="fields.bank_id" multiple
-                                        :options="attributes.erp_banks"
-                                        label="short_code"
-                                        :reduce="(bank) => bank.id"
-                                        placeholder="Choose Banks..."
-                                    ></v-select>
-                        <label for="buyer"> Bank </label>
-                    </div>
-                </div> -->
 
                 <div class="col-md-2 pb-0" v-if="!(['monthly_payable_monitoring','fund_position_summary']).includes(fields.report_type)">
                     <div class="form-group has-float-label select-search-group">
@@ -214,8 +220,9 @@ export default {
                 { key: "Monthly Receivable Monitoring", value: "monthly_receivable_monitoring"},
                 { key: "Cash Incentive Monitoring", value: "cash_incentive_monitoring"},
                 { key: "Fund Position Summary", value: "fund_position_summary" },
+                { key: "Overdue Monitoring", value: "overdue_monitoring" },
             ],
-            static_layout_reports:['sales_contract_monitoring','monthly_payable_monitoring','monthly_receivable_monitoring','cash_incentive_monitoring','fund_position_summary'],
+            static_layout_reports:['sales_contract_monitoring','monthly_payable_monitoring','monthly_receivable_monitoring','cash_incentive_monitoring','fund_position_summary','overdue_monitoring'],
             dynamic_layout_reports:[]
         };
     },

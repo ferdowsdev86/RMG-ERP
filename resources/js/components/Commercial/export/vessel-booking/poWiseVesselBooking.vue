@@ -608,6 +608,14 @@
                         divider: true,
                     },
                     {
+                        text: "PO Ex-factory Date",
+                        value: "po_ex_fty",
+                        align: "center",
+                        //   width: "20%",
+                        filterable: true,
+                        divider: true,
+                    },
+                    {
                         text: "Good Handover Date",
                         value: "vessel_booking.good_handover_date",
                         align: "center",

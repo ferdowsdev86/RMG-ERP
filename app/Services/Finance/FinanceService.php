@@ -1,14 +1,15 @@
 <?php
 namespace App\Services\Finance;
 
-use App\User;
-use Illuminate\Support\Facades\DB;
+use App\Models\PmsModels\Accounts\CostCentre;
 use App\Models\PmsModels\Accounts\Entry;
-use App\Models\PmsModels\SupplierLedgers;
 use App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\PmsModels\Accounts\EntryType;
-use App\Models\PmsModels\Accounts\FiscalYear;
 use App\Models\PmsModels\Accounts\ExchangeRate;
+use App\Models\PmsModels\Accounts\FiscalYear;
+use App\Models\PmsModels\SupplierLedgers;
+use App\User;
+use Illuminate\Support\Facades\DB;
 
 class FinanceService
 {
@@ -140,5 +141,35 @@ class FinanceService
             $exchangeRate = isset($systemExchangeRates['rates'][4]['rate']) ? $systemExchangeRates['rates'][4]['rate'] : 0;
         }
         return (object)['id'=>$exchangeRateId,'rate'=>(float) $exchangeRate];
+    }
+
+    public function cost_center_by_unit_dept($unit_id, $department_id)
+    {
+        return CostCentre::where('hr_unit_id', $unit_id)->where('hr_department_id', $department_id)->first();
+    }
+
+    public function checkLedgerEntries($subject_id, $subject_type, $source_point=null)
+    {
+        $query = Entry::where('subject_id', $subject_id)->where('subject_type', $subject_type);
+        if($source_point != null){
+            $query->where('source_point', $source_point);
+        }
+        $data = $query->first();
+        return $data;
+    }
+
+    public function file_info(int $id)
+    {
+        return DB::table('cm_file')->where('id',$id)->first();
+    }
+
+    public function bank_accounts(int $bank_id)
+    {
+        return DB::table('pms.bank_accounts')->where('bank_id',$bank_id)->get();
+    }
+
+    public function bank_coa(int $bank_id,int $unit_id)
+    {
+        return DB::table('bank_coa')->where('bank_id',$bank_id)->where('unit_id',$unit_id)->first();
     }
 }

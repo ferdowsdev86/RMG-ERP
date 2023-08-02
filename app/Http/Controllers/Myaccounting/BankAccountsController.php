@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Myaccounting;
 
 use App;
 use App\Http\Controllers\Controller;
+use App\Models\Commercial\Bank\Bank;
 use App\Models\PmsModels\Accounts\AccountGroup;
 use App\Models\PmsModels\Accounts\BankAccount;
 use App\Models\PmsModels\Accounts\ChartOfAccount;
@@ -124,14 +125,19 @@ class BankAccountsController extends Controller
 
     public function create()
     {
+        $groups = AccountGroup::get();
         $data = [
             'title' => 'New Bank Account',
             'code' => uniqueCodeWithoutPrefix(2,'pms.bank_accounts','code'),
             'banks' => BankAccount::groupBy('bank_name')->pluck('bank_name')->toArray(),
             'currencyTypes' => CurrencyType::with(['currencies'])->get(),
             'accountDefaultSettings' => accountDefaultSettings(),
+            'accountGroupOptions' => chartOfAccountsOptions(!$groups->isEmpty() ? $groups : [], 0, 2, getAllGroupAndLedgers()),
+            'bank_list' => DB::table('bank')->where('status',1)->select('id','bank_name')->get(),
+            'units'=> unit_by_id(),
+            'bank_types' => DB::table('pms.bank_account_types')->where('status',1)->select('id','type')->get()
         ];
-
+        // dd($data['bank_list'],$data['units'],$data['bank_types']);
         return view('accounting.backend.pages.bankAccounts.create', $data);
     }
 
@@ -144,21 +150,28 @@ class BankAccountsController extends Controller
             'number' => 'required',
             'bank_name' => 'required',
             'bank_address' => 'required',
-
-            'ledger_name' => ['required'],
+            //'ledger_name' => ['required'],
             'ledger_type' => ['required'],
+            'chart_of_account_id' => ['required'],
             'opening_balance' => ['required'],
-
             'currency_id' => ['required'],
+            'bank_id' => ['required'],
+            'unit_id' => ['required'],
+            'bat_id' => ['required'],
         ]);
 
         DB::beginTransaction();
         try{
             $bank_account = BankAccount::create($request->all());
             reviewStatus($bank_account);
-
-            $ledgerGroup = $this->getLedgerGroup($bank_account);
-            saveGLForObjects($bank_account, $bank_account->chartOfAccount, $request, 'chart_of_account_id', $ledgerGroup);
+            // update chart of account
+            $chart = ChartOfAccount::findOrFail($request->chart_of_account_id);
+            $chart->update([
+                'opening_balance'=>$request->opening_balance['chart_of_account_id']??0,
+                'type'=>$request->ledger_type['chart_of_account_id']??'D',
+            ]);
+            // $ledgerGroup = $this->getLedgerGroup($bank_account);
+            // saveGLForObjects($bank_account, $bank_account->chartOfAccount, $request, 'chart_of_account_id', $ledgerGroup);
 
             // saveGLForObjects($bank_account, $bank_account->bankChargesAccount, $request, 'bank_charges_account', $ledgerGroup);
 
@@ -213,6 +226,7 @@ class BankAccountsController extends Controller
 
     public function edit($id)
     {
+        $groups = AccountGroup::get();
         $bankAccount = BankAccount::with([
             'chartOfAccount', 'bankChargesAccount'
         ])->findOrFail($id);
@@ -221,8 +235,12 @@ class BankAccountsController extends Controller
             'bankAccount' => $bankAccount,
             'banks' => BankAccount::groupBy('bank_name')->pluck('bank_name')->toArray(),
             'currencyTypes' => CurrencyType::with(['currencies'])->get(),
+            'accountGroupOptions' => chartOfAccountsOptions(!$groups->isEmpty() ? $groups : [], 0, 2, getAllGroupAndLedgers()),
+            'bank_list' => DB::table('bank')->where('status',1)->select('id','bank_name')->get(),
+            'units'=> unit_by_id(),
+            'bank_types' => DB::table('pms.bank_account_types')->where('status',1)->select('id','type')->get()
         ];
-
+        // dd($bankAccount);
         return view('accounting.backend.pages.bankAccounts.edit', $data);
     }
 
@@ -236,11 +254,15 @@ class BankAccountsController extends Controller
             'bank_name' => 'required',
             'bank_address' => 'required',
 
-            'ledger_name' => ['required'],
+            // 'ledger_name' => ['required'],
+            'chart_of_account_id' => ['required'],
             'ledger_type' => ['required'],
             'opening_balance' => ['required'],
 
             'currency_id' => ['required'],
+            'bank_id' => ['required'],
+            'unit_id' => ['required'],
+            'bat_id' => ['required'],
         ]);
 
         DB::beginTransaction();
@@ -250,8 +272,13 @@ class BankAccountsController extends Controller
             $bank_account->save();
             reviewStatus($bank_account);
 
-            $ledgerGroup = $this->getLedgerGroup($bank_account);
-            saveGLForObjects($bank_account, $bank_account->chartOfAccount, $request, 'chart_of_account_id', $ledgerGroup);
+            $chart = ChartOfAccount::findOrFail($request->chart_of_account_id);
+            $chart->update([
+                'opening_balance'=>$request->opening_balance['chart_of_account_id']??0,
+                'type'=>$request->ledger_type['chart_of_account_id']??'D',
+            ]);
+            // $ledgerGroup = $this->getLedgerGroup($bank_account);
+            // saveGLForObjects($bank_account, $bank_account->chartOfAccount, $request, 'chart_of_account_id', $ledgerGroup);
             // saveGLForObjects($bank_account, $bank_account->bankChargesAccount, $request, 'bank_charges_account', $ledgerGroup);
 
             \DB::commit();

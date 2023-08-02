@@ -95,12 +95,11 @@
                                                 <th style="vertical-align: middle;" width="10%">PO No</th>
                                                 <th style="vertical-align: middle;" width="10%">Color Code</th>
                                                 <th style="vertical-align: middle;" width="10%">Color Qty</th>
-                                                <th style="vertical-align: middle;" width="15%">IN Qty</th>
+                                                <th v-if="fields.status == 'Out' && fields.opr_id == 1" style="vertical-align: middle;" width="15%">Total Output Qty</th>
+                                                <th v-else style="vertical-align: middle;" width="15%">IN Qty</th>
                                                 <th style="vertical-align: middle;" width="15%">OUT Qty</th>
-                                                <th style="vertical-align: middle;" width="8%"
-                                                    v-if="fields.status == 'In' && fields.opr_id != 1">Total In Qty</th>
-                                                <th style="vertical-align: middle;" width="8%"
-                                                    v-if="fields.status == 'Out' && fields.opr_id != 1">Total Out Qty</th>
+                                                <th style="vertical-align: middle;" width="8%" v-if="fields.status == 'In' && fields.opr_id != 1">Total In Qty</th>
+                                                <th style="vertical-align: middle;" width="8%" v-if="fields.status == 'Out' && fields.opr_id != 1">Total Out Qty</th>
                                                 <th v-if="fields.opr_id == 1" style="vertical-align: middle;" width="8%">Balance</th>
                                                 <th v-else style="vertical-align: middle;" width="8%">WP</th>
                                             </tr>
@@ -110,10 +109,10 @@
                                             <tbody class="auto_fixed_sec">
                                                 <tr class="type-active">
                                                     <td colspan="2">&nbsp;</td>
-                                                    <td colspan="4">
+                                                    <td colspan="3">
                                                         <h4 class="capilize">Floor: {{ attributes.floors[fk] }}</h4>
                                                     </td>
-                                                    <td colspan="3"> </td>
+                                                    <td colspan="2"> </td>
                                                     <td v-if="show_out" colspan="3" class="text-left fwb">
                                                         {{ floorWiseTotalIn(tar_data) }}
                                                     </td>
@@ -122,6 +121,7 @@
                                                     <td v-if="show_in" colspan="2" class="text-left fwb" :ref="'floorTotal_' + fk" :data-ref-value="floorWiseTotalOut(tar_data)">
                                                         {{ floorWiseTotalOut(tar_data) }}
                                                     </td>
+                                                    <td></td>
                                                 </tr>
                                             </tbody>
                                             <tbody>
@@ -385,8 +385,9 @@
                                                             {{ pro.totalQty }}</td>
                                                         <td v-if="fields.status == 'Out' && fields.opr_id != 1">
                                                             {{ pro.totalQty }}</td>
-                                                        <td v-if="fields.opr_id == 1">{{ pro.totalOutBalance }}</td>
-                                                        <td v-else>{{ pro.wp }}</td>
+                                                        <!-- <td v-if="fields.opr_id == 1">{{ pro.totalOutBalance }}</td> -->
+                                                        <!-- <td v-else>{{ pro.wp }}</td> -->
+                                                        <td>{{ pro.wp }}</td>
                                                     </tr>
 
                                                     <tr v-if="prd_data.value.length > 1" class="type-active">
@@ -400,7 +401,6 @@
                                                         <td>
                                                             <h5>{{ prd_data.target_qty }}</h5>
                                                         </td>
-                                                        <td></td>
                                                         <td></td>
                                                         <td>
                                                             <h5 v-if="show_out">{{ prd_data.in_qty }}</h5>

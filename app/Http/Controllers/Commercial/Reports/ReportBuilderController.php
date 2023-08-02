@@ -1,5 +1,6 @@
 <?php
 namespace App\Http\Controllers\Commercial\Reports;
+use App\Exports\Commercial\ConsignmentMonitoringFocReport;
 use Carbon\Carbon;
 use App\Models\Merch\Brand;
 use App\Models\Merch\Buyer;
@@ -10,6 +11,7 @@ use App\Models\Merch\OrderEntry;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\Setup\Epz;
+use Rap2hpoutre\FastExcel\FastExcel;
 use App\Models\Commercial\Bank\CmFile;
 use App\Models\Commercial\ImportMaster;
 use App\Models\Commercial\SalesContract;
@@ -21,6 +23,9 @@ use App\Exports\Commercial\CanadaCustomsInvoice;
 use App\Models\Commercial\BudgetForcastingDetail;
 use App\Models\Commercial\Setup\SetupShippingMode;
 use Excel, DateTime, DatePeriod, DateInterval, stdClass, PDF;
+use Maatwebsite\Excel\Facades\Excel as FacadesExcel;
+
+// use Box\Spout\Writer\Style\Style as DesignStyle;
 
 class ReportBuilderController extends Controller
 {
@@ -401,27 +406,63 @@ class ReportBuilderController extends Controller
                 $result['input']    = $input;
                 return response()->json($result);
             }elseif ($input['report_type'] == 'consignment_import_monitoring'){
-                $data = $this->consignmentMonitoringReport($input);
+                $data = [];
+                if (!isset($input['foc']) || (isset($input['foc']) && $input['foc'] != "1")) {
+                    $data = $this->consignmentMonitoringReport($input);
+                    $result['data'] = $data;
+                }
+
                 $focData = $this->consignmentMonitoringReportFoc($input);
-                $result['data'] = $data;
                 $result['foc_data'] = $focData;
                 $result['input'] = $input;
-                if (isset($input['pdf']) && $input['pdf'] == 'true'){
-                    $filename = ($input['monitoring_type'] == 'depz_wise_report' ? 'epz_wise_report' : $input['monitoring_type']);
-                    $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('commercial.reports.consignment_monitoring_report_pdf', $result)
+                if (isset($input['pdf']) && $input['pdf'] == 'true' && !isset($input['foc'])) {
+                    $result['timeRef'] = time();
+                    $filename = 'consignment_monitoring_'.($input['monitoring_type'] == 'depz_wise_report' ? 'epz_wise_report' : $input['monitoring_type']).'_'.$result['timeRef'];
+
+                    $template = 'commercial.reports.consignment_monitoring_report_pdf';
+                    if ($input['monitoring_type'] == 'air_wise_report') {
+                        $template = 'commercial.reports.consignment-monitoring-report.air-wise-report-pdf';
+                    }
+                    $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView($template, $result)
                         ->setPaper('a4', 'landscape');
 
                     return $pdf->download($filename.'.pdf');
 
-                }else if (isset($input['print']) && $input['print'] == 'true'){
+                } else if (isset($input['print']) && $input['print'] == 'true' && !isset($input['foc'])){
+                    $template = 'commercial.reports.consignment_monitoring_report_print';
 
-                    return view('commercial.reports.consignment_monitoring_report_print', $result);
+                    if ($input['monitoring_type'] == 'air_wise_report') {
+                        $template = 'commercial.reports.consignment-monitoring-report.air-wise-report-print';
+                    }
 
-                }else if (isset($input['export']) && $input['export'] == 'excel'){
-                    $filename = $input['monitoring_type'];
+                    return view($template, $result);
+
+                } else if (isset($input['export']) && $input['export'] == 'excel' && !isset($input['foc'])) {
+                    $filename = 'consignment_monitoring_'.$input['monitoring_type'].'_'.time();
                     $filename .= '.xlsx';
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                } else if (isset($input['export']) && $input['export'] == 'excel' && isset($input['foc']) && $input['foc'] == "1" && (!isset($input['pdf']) || (isset($input['pdf']) && $input['pdf'] != 'true')) && (!isset($input['print']) || (isset($input['print']) && $input['print'] != 'true'))) { // foc excel export
+                    $filename = 'consignment_monitoring_'.$input['monitoring_type'].'_foc'.'_'.time();
+                    $filename .= '.xlsx';
+                    return FacadesExcel::download(new ConsignmentMonitoringFocReport($focData, $input), $filename);
+                } else if (isset($input['pdf']) && $input['pdf'] == 'true' && isset($input['foc']) && $input['foc'] == "1") { // export foc pdf
+                    $foc['timeRef'] = time();
+                    $filename = 'consignment_monitoring_'.($input['monitoring_type'] == 'depz_wise_report' ? 'epz_wise_report' : $input['monitoring_type']).'_foc_'.$foc['timeRef'];
+                    $foc['data'] = $result['foc_data'];
+                    $foc['input'] = $result['input'];
+                    // return view('commercial.reports.consignment-foc-report-pdf', $foc);
+                    $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('commercial.reports.consignment-foc-report-pdf', $foc)
+                        ->setPaper('a4', 'landscape');
+
+                    return $pdf->download($filename.'.pdf');
+                } else if (isset($input['print']) && $input['print'] == 'true' && isset($input['foc']) && $input['foc'] == "1") { // print foc
+
+                    $foc['data'] = $result['foc_data'];
+                    $foc['input'] = $result['input'];
+                    return view('commercial.reports.consignment-foc-report-print', $foc);
+
                 }
+                // dd($result);
                 return response()->json($result);
             }
 
@@ -901,9 +942,9 @@ class ReportBuilderController extends Controller
         return $exports;
     }
 
-    public function consignmentMonitoringReportFoc($input)
+    private function consignmentMonitoringReportFoc($input)
     {
-        $foc_list = DB::table('mbmcomm.import_foc as imfc')
+        $foc_lists = DB::table('mbmcomm.import_foc as imfc')
                             ->join('mr_foc as mrfc','imfc.mr_foc_id','mrfc.id')
                             ->join('cm_file as f','imfc.file_id','f.id')
                             ->join('mr_buyer as b','mrfc.buyer_id','b.b_id')
@@ -916,55 +957,98 @@ class ReportBuilderController extends Controller
                             ->leftJoin('mbmcomm.setup_vessel_name as fvn','imfc.feeder_vessel','fvn.id')
                             ->leftJoin('mbmcomm.setup_vessel_name as mvn','imfc.feeder_vessel','mvn.id')
                             ->select('imfc.*',
+                                    'imfc.fac_arrive_date as cargo_arrive_date',
                                     'i.item_name as item',
                                     'cur.currency_name as currency',
                                     'c.cnt_name as country',
                                     'f.file_no',
-                                    'b.b_shortname',
+                                    'b.b_shortname as buyer_name',
                                     's.sup_name',
                                     'sm.shipping_mode_name',
                                     'fvn.vessel_name as feeder_vessel_name',
-                                    'mvn.vessel_name as mother_vessel_name')->orderBy('b.b_shortname', 'ASC');
-        
+                                    'mvn.vessel_name as mother_vessel_name');
+                                    // ->orderBy('b.b_shortname', 'ASC');
+
         // Ship mode
         $monitoring_type = array_key_exists('monitoring_type', $input) ? $input['monitoring_type'] : '';
-        
+
         if ($monitoring_type == 'land_road_wise_report') {
-            $foc_list = $foc_list->where('ship_mode_id', 4);
+            $foc_lists = $foc_lists->where('imfc.ship_mode_id', 4);
         } elseif ($monitoring_type == 'sea_ship_wise_report') {
-            $foc_list = $foc_list->where('ship_mode_id', 2);
+            $foc_lists = $foc_lists->where('imfc.ship_mode_id', 2);
+
         } elseif ($monitoring_type == 'air_wise_report') {
-            $foc_list = $foc_list->where('ship_mode_id', 1);
+            $foc_lists = $foc_lists->where('imfc.ship_mode_id', 1);
         } elseif ($monitoring_type == 'depz_wise_report') {
-            $foc_list = $foc_list->where('ship_mode_id', 5);
-        } elseif ($monitoring_type == 'buyer_wise_report') {
-            // $foc_list = $foc_list->where('ship_mode_id', 5);
+            $foc_lists = $foc_lists->where('imfc.ship_mode_id', 5);
         }
 
         // Delivery Date
         if (isset($input['delivery_date']) && $input['delivery_date'] != '') {
             if ($input['delivery_date'] == 'already_delivered') {
-                $foc_list = $foc_list->where('delivery_date', '<', date('Y-m-d'));
+                $foc_lists = $foc_lists->where('imfc.delivery_date', '<', date('Y-m-d'));
             }
             if ($input['delivery_date'] == 'not_delivered') {
-                $foc_list = $foc_list->where('delivery_date', '>=', date('Y-m-d'))
-                    ->orWhere('delivery_date', '=', null);
+                $foc_lists = $foc_lists->where(function($q){
+                    $q->where('imfc.delivery_date', '>=', date('Y-m-d'))
+                    ->orWhere('imfc.delivery_date', '=', null);
+                });
             }
         }
 
         // freight
         if (isset($input['freight']) && $input['freight'] != '') {
-            $foc_list = $foc_list->where('freight', $input['freight']);
+            $foc_lists = $foc_lists->where('freight', $input['freight']);
         }
 
         // bill date
         if (isset($input['from_month_year']) && isset($input['to_month_year']) && $input['from_month_year'] != '' && $input['to_month_year'] != '') {
-            $foc_list = $foc_list->whereBetween('bl_date', [$input['from_month_year'], $input['to_month_year']]);
+            $foc_lists = $foc_lists->whereBetween('bl_date', [$input['from_month_year'], $input['to_month_year']]);
         }
 
-        $foc_list = $foc_list->get();
+        $foc_lists = $foc_lists->get();
 
-        return $foc_list;
+        // Age calculation
+        $now = Carbon::now();
+
+        $foc_lists = $foc_lists->map(function($foc) use ($now) {
+            $foc->age = 0;
+            if ($foc->ship_mode_id == 1) { // Air: now - fac_arrive_date
+                if (!is_null($foc->fac_arrive_date)) {
+                    $date = Carbon::createFromFormat('Y-m-d', $foc->fac_arrive_date);
+                    $foc->age = $now->diffInDays($date);
+                }
+            }
+            if ($foc->ship_mode_id == 2) { // ship: now - berth_date
+                if (!is_null($foc->berth_date)) {
+                    $date = Carbon::createFromFormat('Y-m-d', $foc->berth_date);
+                    $foc->age = $now->diffInDays($date);
+                }
+            }
+            if ($foc->ship_mode_id == 5) { // Epz: now - doc_dispatch_date
+                if (!is_null($foc->doc_dispatch_date)) {
+                    $date = Carbon::createFromFormat('Y-m-d', $foc->doc_dispatch_date);
+                    $foc->age = $now->diffInDays($date);
+                }
+            }
+
+            if ($foc->ship_mode_id == 4) { // Land: now - fac_arrive_date
+                if (!is_null($foc->fac_arrive_date)) {
+                    $date = Carbon::createFromFormat('Y-m-d', $foc->fac_arrive_date);
+                    $foc->age = $now->diffInDays($date);
+                }
+            }
+
+            return $foc;
+        });
+
+        $foc_lists = $foc_lists->sortByDesc('age');
+
+        if ($monitoring_type == 'buyer_wise_report') {
+            $foc_lists = $foc_lists->groupBy('b_shortname');
+        }
+
+        return $foc_lists;
     }
 
     public function consignmentMonitoringReport($input)
@@ -1139,8 +1223,9 @@ class ReportBuilderController extends Controller
                 })
                 ->get()
                 ->groupBy('ship_mode_id');
-
-            return $this->makeShipModeAndEpzReportData($import_master,$files);
+                // dd($import_master->toArray());
+                return $this->airWiseConsignmentReport($import_master, $files);
+            // return $this->makeShipModeAndEpzReportData($import_master,$files);
         } elseif ($monitoring_type == 'depz_wise_report') {
             $import_master = ImportMaster::query()
                 ->with([
@@ -1250,6 +1335,67 @@ class ReportBuilderController extends Controller
 
             return $this->makeBuyerWiseReport($import_master,$files);
         }
+    }
+
+    private function airWiseConsignmentReport($queryData, $files) {
+        // dd($files);
+        $return = [];
+        $queryData->map(function($data, $key) use ($files, &$return) {
+            // dump($key);
+            collect($data)->map(function($item) use ($files, &$return) {
+                $fclInfo = ['LCL', 'FCL'];
+                $vesselBerth = $item->ship_mode_id == 3 ? Carbon::createFromDate($item->transp_doc_date) : Carbon::createFromDate($item->vsl_berth);
+                $today = Carbon::now();
+                $age = ($item->vsl_berth != '' || $item->transp_doc_date != '') && $vesselBerth < $today ? $vesselBerth->diffInDays($today) : 0;
+
+                // dd($item->toArray());
+                $return[] = [
+                    'file_no' => isset($item->btb_master) && isset($item->btb_master->file) && isset($item->btb_master->file->file_no) ?$item->btb_master->file->file_no : '',
+                    'l_c_number' => optional($item->btb_master)->lc_number,
+                    'buyer_name' => isset($item->btb_master) && isset($item->btb_master->has_btb_child_pi[0]) && isset($item->btb_master->has_btb_child_pi[0]->cm_pi) && isset($item->btb_master->has_btb_child_pi[0]->cm_pi->mr_buyer_b_id) ? get_buyer_name_by_id($item->btb_master->has_btb_child_pi[0]->cm_pi->mr_buyer_b_id) : '',
+                    'age' => $age,
+                    'sup_name' => isset($item->btb_master) && isset($item->btb_master->supplier) && isset($item->btb_master->supplier->sup_name) ? $item->btb_master->supplier->sup_name : '',
+                    'country' => get_country_name_by_id($item->country_id),
+                    'item' => isset($item->btb_master) && isset($item->btb_master->mr_cat_id) ? get_item_cat_name_by_id($item->btb_master->mr_cat_id) : '',
+                    'package' => $item->package ?? "",
+                    'value' => $item->pkg_value ?? "",
+                    'weight' => $item->weight ?? "",
+                    'quantity' => $item->fab_qty ?? "",
+                    'bl_no' => $item->transp_doc_no1 ?? "",
+                    'hbl_no' => $item->transp_doc_no2 ?? "",
+                    'bl_date' => $item->transp_doc_date ?? "",
+                    'doc_type' => $item->doc_type ?? "",
+                    'doc_recv_date' => $item->doc_recv_date ?? "",
+                    'doc_dispatch_date' => $item->document_dsp ?? "",
+                    'bank_sub_date' => $item->bank_sub_date ?? "",
+                    'cargo_arrive_date' => $item->eta_ctg ?? "",
+                    'berth_date' => $item->vsl_berth ?? "",
+                    'noting_date' => $item->noting ?? "",
+                    'assesment_date' => $item->assessment ?? "",
+                    'examine_date' => $item->examine ?? "",
+                    'delivery_date' => $item->delivery ?? "",
+                    'eta_ctg' => $item->eta_ctg ?? "",
+                    'outer_vsl' => $item->outer_vsl ?? "",
+                    // 'consignment_unstuff_date' => '',
+                    // 'goods_unstuff_date' => '',
+                    'doc_date' => $item->original_doc_rcv_date ?? "",
+                    'freight' => $item->freight ?? "",
+                    'invoice_date' => $item->inv_date ?? "",
+                    'feede_vessel_name' => isset($item->feeder_vessel) && isset($item->feeder_vessel->vessel_name) ? $item->feeder_vessel->vessel_name : '',
+                    'feeder_voyage_no' => $item->feeder_voyage_vessel_no ?? "",
+                    // 'mother_vessel_name' => '',
+                    'mother_voyage_no' => $item->mother_voyage_vessel_no ?? "",
+                    'vsl_berth' => $item->vsl_berth ?? "",
+                    'loading_port' => $item->port_id ?? "",
+                    'currency' => get_currency_name_by_id($item->pkg_currency_id)
+
+                ];
+                // dump($x);
+            });
+
+        });
+
+        return $return;
     }
 
     private function makeBuyerWiseReport($queryData,$files)
@@ -5449,13 +5595,21 @@ class ReportBuilderController extends Controller
                 'SMR' => 'SANMAR'
             ];
             $file_banks = collect($oracleDB->table('v_fno_bnk')->pluck('bnk','fno'))->all();
-            $merch_po = collect($merchandise_po)->map(function($q) use ($mr_order_entries,$buyers,$oracle_buyer,$file_banks){
+            $erp_files = collect(DB::select("SELECT f.file_no as fno,
+        (SELECT  (CASE WHEN b.short_code = 'DBL' THEN 'DBM' WHEN b.short_code = 'HSBC' THEN 'HBC' WHEN b.short_code='CITI' THEN 'CTB' ELSE b.short_code END)
+         FROM cm_sales_contract as sc INNER JOIN bank as b ON sc.lc_open_bank_id = b.id WHERE sc.file_no_id = f.id LIMIT 1) as bnk FROM cm_file as f WHERE type=1"))
+         ->whereNotNull('bnk')->pluck('bnk','fno')->all();
+            $merch_po = collect($merchandise_po)->map(function($q) use ($mr_order_entries,$buyers,$oracle_buyer,$file_banks,$erp_files){
                 $q->erp_po = $q->po_nbr;
                 $q->order_fob = $q->erp_id ?  (isset($mr_order_entries[$q->erp_id]) ? $mr_order_entries[$q->erp_id]->agent_fob : 0) : 0;
                 $q->po_value = $q->qty * $q->order_fob;
                 $q->po_qty = $q->qty;
                 $q->exp_date = $q->expected_date;
                 $q->bnk = !empty($q->fno) ? (isset($file_banks[$q->fno]) ? $file_banks[$q->fno] : '') : '';
+                if(empty($q->bak))
+                {
+                    $q->bnk = !empty($q->fno) ? (isset($erp_files[$q->fno]) ? $erp_files[$q->fno] : '') : '';
+                }
                 if($q->erp_id)
                 {
                     $buyer_id = isset($mr_order_entries[$q->erp_id]) ? $mr_order_entries[$q->erp_id]->mr_buyer_b_id : "";

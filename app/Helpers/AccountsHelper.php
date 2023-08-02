@@ -69,7 +69,7 @@ function getAllGroupAndLedgers(){
     return [
         'groups' => AccountGroup::with(['parent', 'accountClass', 'chartOfAccounts'])->get(),
         'accounts' => ChartOfAccount::with([
-            'exchangeRate.currency'
+            'exchangeRate.currency','hr_unit'
         ])->get(),
     ];
 }
@@ -138,7 +138,7 @@ function accountGroups($groups = 0, $step = 0, $actions = true, $level = 1, $all
                         $approval = ($group->is_approved == 'approved' ? view('accounting.backend.pages.approval',['object' => $account, 'table' => 'chart_of_accounts'])->render() : '');
                         $data .= '<tr class="account-'.$account->id.' levels level-'.($step+1).' coa" data-code="'.$account->code.'" data-name="'.$account->name.'">
                                     <td>'.spaces($step, 1).$account->code.'</td>
-                                    <td>'.spaces($step, 1).$account->name.'</td>
+                                    <td>'.spaces($step, 1).$account->name.($account->unit_id ? '('.optional($account->hr_unit)->hr_unit_short_name.')' : '').'</td>
                                     <td class="text-center" style="text-align: center"></td>
                                     <td class="text-center" style="text-align: center">Ledger</td>
                                     <td class="text-center" style="text-align: center"><strong>'.$group->accountClass->name.'</strong></td>
@@ -623,7 +623,13 @@ function bankAccountTypes($key = false){
             'name' => 'Fixed deposit account',
         ],
         5 => [
-            'name' => ' Recurring deposit account',
+            'name' => 'Recurring deposit account',
+        ],
+        6 => [
+            'name' => 'Margin account',
+        ],
+        7 => [
+            'name' => 'ERQ account',
         ],
     ];
 

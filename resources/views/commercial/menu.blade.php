@@ -245,6 +245,9 @@ $segment5 = request()->segment(5);
                 @endif
                 @if (auth()->user()->canany(['Payment Planning']))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'bank' && $segment3 == 'payment_planning') active @endif">
+                    <a href="{{ url('commercial/bank/discounting') }}"> <i class="las la-folder-plus"></i>Discounting </a>
+                </li>
+                <li class="@if ($segment1 == 'commercial' && $segment2 == 'bank' && $segment3 == 'payment_planning') active @endif">
                     <a href="{{ url('commercial/bank/payment_planning') }}"> <i class="las la-folder-plus"></i>Payment Planning List </a>
                 </li>
                 @endif

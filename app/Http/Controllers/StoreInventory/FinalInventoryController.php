@@ -55,24 +55,20 @@ class FinalInventoryController extends Controller
     {
         $input = $request->all();
         $data['type'] = 'error';
-//         dd($input);
-         $validator = Validator::make($request->all(), [
+        // dd($input);
+        $validator = Validator::make($request->all(), [
              "ware_house_id" => "required",
              "bin_id" => "required",
-         ]);
+        ]);
 
-         if ($validator->fails()) {
+        if ($validator->fails()) {
              foreach ($validator->errors()->all() as $message) {
                  $data["message"][] = $message;
              }
              return $data;
-         }
-
-
-
-         DB::beginTransaction();
-         try {
-
+        }
+        DB::beginTransaction();
+        try {
             $current_st_inventory = StInventory::where('item_inspection_id',$input['item_inspection_id'])
             ->where('inspection_type','Fabric')
             ->first();
@@ -89,11 +85,37 @@ class FinalInventoryController extends Controller
 
             $order_info = DB::table('mr_order_entry')->where('order_id',$input['order_id'])->first();
             $garment_qty = $order_info->order_qty;
+            if($input['cm_pi_details_id'] == null){
+                $getGid = DB::table('mbm_store_inventory.gate_in_details as gd')
+                    ->select('gd.id', 'gd.cm_pi_details_id', 'gd.pi_id')
+                    ->where('gd.id', $input['gate_in_details_id'])
+                    ->first();
+                if($getGid == null || $getGid->pi_id == null){
+                    $data["message"] = "PI Info not found!, Please contact IT Team";
+                    return $data;
+                }
+                if($getGid->cm_pi_details_id == null){
+                    $getPi = DB::table('cm_pi_details')
+                        ->select('id as pi_details_id', 'pi_qty', 'pi_value')
+                        ->where('pi_id', $getGid->pi_id)
+                        ->first();
+                    DB::table('mbm_store_inventory.gate_in_details')
+                        ->where('id', $getGid->id)
+                        ->update(['cm_pi_details_id'=>$getPi->pi_details_id]);
+                    $input['cm_pi_details_id'] = $getPi->pi_details_id;
+                }else{
+                    $input['cm_pi_details_id'] = $getGid->cm_pi_details_id;
+                }
+            }
 
             $pi_details_info = DB::table('cm_pi_details')->where('id',$input['cm_pi_details_id'])->first();
             $pi_consumption= isset($pi_details_info->consumption) ? $pi_details_info->consumption : 0;
-            // dd($current_st_inventory);
-
+            $pi_qty = $pi_details_info->pi_qty??0;
+            $pi_value = $pi_details_info->pi_value??0;
+            $unitPrice = 0;
+            if($pi_qty > 0 && $pi_value > 0){
+                $unitPrice = number_format((float)$pi_value/$pi_qty, 2, '.', '');
+            }
             if($current_st_inventory != null){
                 $lastId = $current_st_inventory['id'];
                 $storeData = StInventory::where('item_inspection_id',$input['item_inspection_id'])
@@ -102,12 +124,12 @@ class FinalInventoryController extends Controller
                     [
                         'ware_house_id' => $input['ware_house_id'],
                         'bin_id' => $input['bin_id'],
+                        'pi_details_id' => $input['cm_pi_details_id'],
+                        'unit_price' => $unitPrice,
                         'updated_by' => auth()->user()->id
                     ]
                 );
-
             }else{
-                // dd('ok');
                 $storeData = StInventory::create(
                     [
                         'inspection_id' => $input['inspection_id'],
@@ -117,6 +139,8 @@ class FinalInventoryController extends Controller
                         'bin_id' => $input['bin_id'],
                         'gate_in_id' => $input['gate_in_id'],
                         'gate_in_details_id' => $input['gate_in_details_id'],
+                        'pi_details_id' => $input['cm_pi_details_id'],
+                        'unit_price' => $unitPrice,
                         'clr_id' => $input['clr_id'],
                         'sup_id' => $input['sup_id'],
                         'style_id' => $input['style_id'],
@@ -134,10 +158,7 @@ class FinalInventoryController extends Controller
                 );
 
                 $lastId = $storeData->id;
-
-
                 if($current_stock_data != null){
-
                     $current_stock_qty = $current_stock_data['qty'];
                     $updated_stock_qty = $current_stock_qty + $input['roll_act_yds'];
 
@@ -151,7 +172,6 @@ class FinalInventoryController extends Controller
                             'updated_by' => auth()->user()->id
                         ]
                     );
-
                 }else{
 
                     StStocks::create(
@@ -170,58 +190,12 @@ class FinalInventoryController extends Controller
                 }
             }
 
-            // $storeData = StInventory::updateOrCreate(
-            //     [
-            //         'item_inspection_id' => $input['item_inspection_id'],
-            //         'inspection_type' => 'Fabric',
-            //     ],
-            //     [
-            //         'inspection_id' => $input['inspection_id'],
-            //         'roll' => $input['roll_no'],
-            //         'item_inspection_id' => $input['item_inspection_id'],
-            //         'ware_house_id' => $input['ware_house_id'],
-            //         'bin_id' => $input['bin_id'],
-            //         'gate_in_id' => $input['gate_in_id'],
-            //         'clr_id' => $input['clr_id'],
-            //         'sup_id' => $input['sup_id'],
-            //         'style_id' => $input['style_id'],
-            //         'buyer_id' => $input['buyer_id'],
-            //         'challan_no' => $input['challan_no'],
-            //         'order_id' => $input['order_id'],
-            //         'item_id' => $input['item_id'],
-            //         'uom_id' => $input['uom_id'],
-            //         'qty' => $input['roll_act_yds'],
-            //         'stock_qty' => $prev_stock_qty,
-            //         'remaining_qty' => $input['roll_act_yds']
-            //     ]
-            // );
 
+            $data['lastId'] = $lastId;
+            $data['type'] = 'success';
+            $data['message'] = 'Data Saved Successfully';
 
-            // $lastId = DB::getPdo()->lastInsertId();
-
-             $data['lastId'] = $lastId;
-             $data['type'] = 'success';
-             $data['message'] = 'Data Saved Successfully';
-
-
-            //  $data["value"] = DB::table('mbm_store_inventory.st_inspection_fabric')
-            //  ->select(
-            //      'mbm_store_inventory.st_inspection_fabric.*',
-            //      'mbm_store_inventory.st_inventory.item_inspection_id',
-            //      'mbm_store_inventory.st_inventory.ware_house_id',
-            //      'mbm_store_inventory.st_inventory.bin_id',
-            //      'mbm_store_inventory.st_warehouse.name as warehouse_name',
-            //      'mbm_store_inventory.st_bin.name as bin_name',
-
-            //  )
-            //  ->leftJoin('mbm_store_inventory.st_inventory','mbm_store_inventory.st_inventory.item_inspection_id','mbm_store_inventory.st_inspection_fabric.id')
-            //  ->leftJoin('mbm_store_inventory.st_warehouse','mbm_store_inventory.st_warehouse.id','mbm_store_inventory.st_inventory.ware_house_id')
-            //  ->leftJoin('mbm_store_inventory.st_bin','mbm_store_inventory.st_bin.id','mbm_store_inventory.st_inventory.bin_id')
-            //  ->where('mbm_store_inventory.st_inspection_fabric.id',$input['item_inspection_id'])
-            //  ->where('mbm_store_inventory.st_inventory.inspection_type','Fabric')
-            //  ->where('mbm_store_inventory.st_inspection_fabric.result',1)->first();
-
-             $data["value"] = DB::table('mbm_store_inventory.st_inventory')
+            $data["value"] = DB::table('mbm_store_inventory.st_inventory')
              ->where('id',$lastId)->first();
 
 
@@ -233,12 +207,8 @@ class FinalInventoryController extends Controller
 
             $data["value"]->ware_house_name = isset($ware_house_list[$ware_house_id]) ? $ware_house_list[$ware_house_id] : '';
             $data["value"]->bin_name =  isset($bin_list[$bin_id]) ? $bin_list[$bin_id] : '';
-            // dd($data["value"]);
-
-             DB::commit();
-
-
-         } catch(\Exception $e) {
+            DB::commit();
+        } catch(\Exception $e) {
             $data['message'] =  $e->getMessage();
         }
         return response()->json($data);

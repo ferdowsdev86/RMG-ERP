@@ -303,6 +303,75 @@
                     </div>
                 </div>
             </div>
+            <div class="card" style="margin-top:30px;">
+                 <div class="card-body bordered">
+                    <h5 class="floating-title">
+                        BTB Information
+                    </h5>
+                    <div class="row py-0">
+
+                        <div class="col-md-12 p-0" style="max-height: 500px;overflow: scroll;">
+                            <table class="table table-bordered table-sm " v-if="Object.values(fields.btb_information).length > 0">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center sticky-head2">SL</th>
+                                        <th class="text-center sticky-head2">
+                                            <input v-model="btb_filter.supplier_name" type="text" name="btb_filter_supplier" id="btb_filter_supplier" class="form-control" autocomplete="off" placeholder="Supplier Name" :readonly="Object.keys(fields.btb_information).length == 0" style="background: white;" />
+                                        </th>
+                                        <th class="text-center sticky-head2">
+                                            <input v-model="btb_filter.items" type="text" name="btb_filter_supplier" id="btb_filter_supplier" class="form-control" autocomplete="off" placeholder="Item Name and Qty" :readonly="Object.keys(fields.btb_information).length == 0" style="background: white;" />
+                                        </th>
+                                        <th class="text-center sticky-head2">
+                                            <input v-model="btb_filter.lc_no" type="text" name="btb_filter_supplier" id="btb_filter_supplier" class="form-control" autocomplete="off" placeholder="LC NO" :readonly="Object.keys(fields.btb_information).length == 0" style="background: white;" />
+                                        </th>
+                                        <th class="text-center sticky-head2">
+                                            <input v-model="btb_filter.lc_date" type="text" name="btb_filter_supplier" id="btb_filter_supplier" class="form-control" autocomplete="off" placeholder="LC Date" :readonly="Object.keys(fields.btb_information).length == 0" style="background: white;" />
+                                        </th>
+                                        <th class="text-center sticky-head2">
+                                            <input v-model="btb_filter.value" type="number" name="btb_filter_supplier" id="btb_filter_supplier" class="form-control" autocomplete="off" placeholder="Value" :readonly="Object.keys(fields.btb_information).length == 0" style="background: white;" />
+                                        </th>
+                                        <th class="text-center sticky-head2">
+                                            <input v-if="Object.keys(fields.btb_information).length > 0" type="checkbox" id="check" v-model="check_all_btb" :value="false" @change="check_all_btb_data()" />
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+
+                                    <tr v-show="!Object.values(fields.btb_information).length">
+                                        <td colspan="7" class="text-center text-danger" style="height:30px;">
+                                            No BTB Data Found
+                                        </td>
+                                    </tr>
+                                    <tr v-show="Object.values(fields.btb_information).length" v-for="(btb, btb_i) in Object.values(filteredBTBData)" :key="btb_i">
+                                        <td class="text-center">
+                                            {{ btb_i+1 }}
+                                        </td>
+                                        <td class="text-center" style="white-space: nowrap;">
+                                            {{ btb.supplier_name }}
+                                        </td>
+                                         <td class="text-center">
+                                            {{ btb.items }}
+                                        </td>
+                                        <td class="text-center">
+                                            {{ btb.lc_number }}
+                                        </td>
+                                        <td class="text-center" style="white-space: nowrap;">
+                                            {{ btb.lc_date }}
+                                        </td>
+                                        <td class="text-center">
+                                            <input type="number"  v-model="btb.lc_value" class="form-control p-1"  autocomplete="off" :readonly="btb.check ? false : true" style="width: 90px; text-align: right;" />
+                                        </td>
+                                        <td>
+                                            <input type="checkbox" id="check" v-model="btb.check" :value="false" @change="check_all_btb_data_are_select_or_not()" />
+                                        </td>
+                                        
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
             <div class="col-md-12 text-right">
                 <button v-if="fields.invoices.length" type="button" class="btn btn-primary btn-md text-white"
@@ -464,6 +533,14 @@ export default {
     name: "OracleCashIncentiveEntry",
     data() {
         return {
+            check_all_btb: false,
+            btb_filter:{
+                supplier_name: null,
+                items: null,
+                lc_no: null,
+                lc_date: null,
+                value: null,
+            },
             invoiceListDataModal:false,
             btnLoader:false,
             incentive_types:[1,4],
@@ -486,6 +563,7 @@ export default {
                 total_net_fob_value:0,
                 total_incentive_value:0,
                 invoices:[],
+                btb_information: [],
                 sc_lc_list:[{sc_lc_no:'',sc_lc_date:'',sc_lc_value:''}],
                 certificate:[{number:'',date:''}],
                 bank_authorizer:''
@@ -508,6 +586,7 @@ export default {
                 {name:'Observation Received',value:3},
                 {name:'Waiting For Certificate',value:4},
                 {name:'Certificate Received',value:5},
+                {name:'Submitted To Bangladesh Bank',value:6},
             ]
         };
     },
@@ -519,6 +598,69 @@ export default {
         this.users = this.attributes.users;
     },
     computed: {
+        filteredBTBData: function () {
+            let filteredBtb = this.fields.btb_information;
+            if (this.btb_filter.supplier_name && this.btb_filter.supplier_name.trim().length != 0) {
+                filteredBtb = filteredBtb.filter((value) => {
+                    return value.supplier_name
+                        ?.toLowerCase()
+                        .includes(
+                            this.btb_filter.supplier_name.trim().toLowerCase().trim()
+                        );
+                });
+            }
+            if (this.btb_filter.items && this.btb_filter.items.trim().length != 0) {
+                filteredBtb = filteredBtb.filter((value) => {
+                    return value.items
+                        ?.toLowerCase()
+                        .includes(
+                            this.btb_filter.items.trim().toLowerCase().trim()
+                        );
+                });
+            }
+            if (this.btb_filter.lc_no && this.btb_filter.lc_no.trim().length != 0) {
+                filteredBtb = filteredBtb.filter((value) => {
+                    return value.lc_number
+                        ?.toLowerCase()
+                        .includes(
+                            this.btb_filter.lc_no.trim().toLowerCase().trim()
+                        );
+                });
+            }
+            if (this.btb_filter.lc_date && this.btb_filter.lc_date.trim().length != 0) {
+                filteredBtb = filteredBtb.filter((value) => {
+                    return value.lc_date
+                        ?.toLowerCase()
+                        .includes(
+                            this.btb_filter.lc_date.trim().toLowerCase().trim()
+                        );
+                });
+            }
+            if (this.btb_filter.value && this.btb_filter.value.trim().length != 0) {
+                filteredBtb = filteredBtb.filter((value) => {
+                    return value.lc_value
+                        ?.toLowerCase()
+                        .includes(
+                            this.btb_filter.value.trim().toLowerCase().trim()
+                        );
+                });
+            }
+            
+            
+            let found_uncheck_btb = false;
+            Object.values(filteredBtb).forEach(function (val) {
+                if (val.check == false) {
+                    found_uncheck_btb = true;
+                }
+            });
+            if (found_uncheck_btb) {
+                this.check_all_btb = false;
+            } else {
+                this.check_all_btb = true;
+            }
+
+            return filteredBtb;
+        },
         invoice_list()
         {
             let resultArray = this.invoiceList;
@@ -607,9 +749,11 @@ export default {
             {
                 $.notify('Please select file!','error');
             }else{
+                this.check_all_btb = false;
                 this.loader = true;
                 this.invoiceList = [];
                 this.fields.invoices = [];
+                this.fields.btb_information = [];
                 this.checkedInvoice = [];
                 this.isCheckAll = false;
                 this.fields.file_no = '';
@@ -639,6 +783,7 @@ export default {
                             {
                                 this.invoiceList = response.data.invoices;
                                 this.tenor_days = response.data.tenor_days;
+                                this.fields.btb_information = response.data.btb_information;
                                 setTimeout(() => {
                                     this.loader = false;
                                 }, 500);
@@ -802,7 +947,31 @@ export default {
                 }
             }
             this.updateCheckAll();
-        }
+        },
+        check_all_btb_data() {
+            if (this.check_all_btb) {
+                Object.values(this.filteredBTBData).forEach(function (val) {
+                    val.check = true;
+                });
+            } else {
+                Object.values(this.filteredBTBData).forEach(function (val) {
+                    val.check = false;
+                });
+            }
+        },
+        check_all_btb_data_are_select_or_not(){
+            let found_uncheck_btb = false;
+            Object.values(this.filteredBTBData).forEach(function (val) {
+                if (val.check == false) {
+                    found_uncheck_btb = true;
+                }
+            });
+            if (found_uncheck_btb) {
+                this.check_all_btb = false;
+            } else {
+                this.check_all_btb = true;
+            }
+        },
     },
 
 };

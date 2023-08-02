@@ -1707,7 +1707,7 @@
                                                     text-transform: capitalize;
                                                 "
                                             >
-                                                {{ reportName }} Report
+                                            Budgeting And Forecasting Report
                                             </h4>
                                             <p><b>Date:</b> {{resultData.start_month}} To {{resultData.end_month}}</p>
                                         </div>
@@ -3825,6 +3825,17 @@
                         :monitoring_type="fields.monitoring_type"
                     ></BuyerWiseImportMonitoring>
                 </template>
+                <template v-else-if="fields.monitoring_type === 'air_wise_report'">
+                    <ConsignmentMonitoringReportAir
+                        :data="getData.data"
+                        :fields_columns="fields.columns"
+                        :fields="fields"
+                        :availcolumn="availcolumn"
+                        :urldata="urldata"
+                        :monitoring_type="fields.monitoring_type"
+                    >
+                    </ConsignmentMonitoringReportAir>
+                </template>
                 <template v-else>
                     <ShipModeWiseImportMonitoring
                         :data="getData.data"
@@ -3841,9 +3852,10 @@
                         :data="getData.foc_data"
                         :fields_columns="fields.columns"
                         :fields="fields"
-                        :availcolumn="availcolumn"
+                        :availcolumn="focColumn"
                         :urldata="urldata"
                         :monitoring_type="fields.monitoring_type"
+                        :isBuyerWise="isBuyerWise"
                     >
                     </FocOfImportMonitoring>
                 </template>
@@ -4133,6 +4145,8 @@ import BuyerWiseImportMonitoring from "./BuyerWiseImportMonitoring.vue";
 import BFDetailsReport from "./BFDetailsReport.vue";
 import ExportMonitoringDetailsReport from "./ExportMonitoringDetailsReport.vue";
 import FocOfImportMonitoring from "./FocOfImportMonitoring.vue";
+import ConsignmentMonitoringReportAir from "./ConsignmentMonitoringReportAir.vue"
+// import { xhrReq } from "../../../http";
 
 export default {
     name: "filterReport",
@@ -4140,6 +4154,7 @@ export default {
         BuyerWiseImportMonitoring,
         ShipModeWiseImportMonitoring,
         FocOfImportMonitoring,
+        ConsignmentMonitoringReportAir,
         GspReport,
         ManufacturerReport,
         B255EReport,
@@ -4221,9 +4236,10 @@ export default {
             bf_from_date:"",
             bf_buyer_data:[],
             withFoc: true,
+            isBuyerWise: false,
         };
     },
-    props: ["attributes", "fields", "availcolumn"],
+    props: ["attributes", "fields", "availcolumn", "focColumn"],
 
     computed: {
         columnSequence() {
@@ -4298,8 +4314,7 @@ export default {
             this.current_balance = 0;
             this.deposit_balance = 0;
             this.withdrawl_balance = 0;
-            axios
-                .get("/commercial/reports/builder/data", {
+            axios.get("/commercial/reports/builder/data", {
                     params: self.fields,
                 })
                 .then((response) => {
@@ -4311,6 +4326,7 @@ export default {
                          //  console.log(Object.values(response.data));
                             self.resultData = response.data.data;
                             self.focData = response.data.foc_data;
+                            self.isBuyerWise = response.data.input.monitoring_type == 'buyer_wise_report'
                             // console.log(response.data.foc_data);
                             self.loader = false;
                             self.dataCount = self.dataLimit;
@@ -4354,8 +4370,75 @@ export default {
                 .catch((error) => {
                     console.log(error);
                 });
+            // axios
+            //     .get("/commercial/reports/builder/data", {
+            //         params: self.fields,
+            //     })
+            //     .then((response) => {
+            //         self.resultData = [];
+            //         if (response.data.type === "success") {
+            //             setTimeout(function () {
+            //                 self.availableColumnChagne();
+            //                 self.getData = response.data;
+            //              //  console.log(Object.values(response.data));
+            //                 self.resultData = response.data.data;
+            //                 self.focData = response.data.foc_data;
+            //                 // console.log(response.data.foc_data);
+            //                 self.loader = false;
+            //                 self.dataCount = self.dataLimit;
+
+            //                 var query = $.param(self.fields);
+            //                 self.urldata =
+            //                     "/commercial/reports/builder/data?" +
+            //                     query +
+            //                     "&global_search=" +
+            //                     encodeURIComponent(this.searchValue) +
+            //                     "&export=excel";
+
+            //                 if (
+            //                     self.staticReports.includes(
+            //                         self.getData.input.report_type
+            //                     )
+            //                 ) {
+            //                     //Check report name exist
+            //                     $(".app-loader").hide();
+            //                 }
+            //                 if (
+            //                     self.getData.input.report_type ===
+            //                     "certificate_of_origin"
+            //                 ) {
+            //                     console.log(self.resultData);
+            //                     self.calculateTotalCartons(self.resultData);
+            //                 }
+            //                 if (
+            //                     self.getData.input.report_type ===
+            //                     "dad_transaction"
+            //                 ) {
+            //                     this.previous_balance = parseFloat(
+            //                         self.resultData.previous_balance
+            //                     ).toFixed(2);
+            //                 }
+            //             }, 1000);
+            //         } else {
+            //             $.notify(response.data.message, response.data.type);
+            //         }
+            //     })
+            //     .catch((error) => {
+            //         console.log(error);
+            //     });
         },
         availableColumnChagne() {
+            $(".app-loader").show();
+            let self = this;
+            var query = $.param(self.fields);
+            self.urldata =
+                "/commercial/reports/builder/data?" +
+                query +
+                "&global_search=" +
+                encodeURIComponent(this.searchValue) +
+                "&export=excel";
+        },
+        availableFocColumnChagne() {
             $(".app-loader").show();
             let self = this;
             var query = $.param(self.fields);

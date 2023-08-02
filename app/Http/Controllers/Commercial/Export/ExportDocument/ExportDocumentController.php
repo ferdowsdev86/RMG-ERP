@@ -113,6 +113,7 @@ class ExportDocumentController extends Controller
                     'updated_by' => auth()->user()->id
                 ]);
             $updated_data = DB::table('mbmcomm.export_master')->where('id', $id)->first();
+            
             if (
                 empty($updated_data->cus_noting) &&
                 empty($updated_data->assessment_date) &&
@@ -731,7 +732,6 @@ class ExportDocumentController extends Controller
 
     public function createChallanJournal($data, $accountInfo, $request)
     {
-        
         // account journal
         $journalInfo = [];
         $buyer = buyer_by_id();
@@ -744,13 +744,13 @@ class ExportDocumentController extends Controller
                 ->pluck('unit_price', 'mr_order_entry_order_id');
   
             $ordBomData = DB::table('mr_order_bom_costing_booking')
-                ->select('id', 'order_id', DB::raw('FORMAT((((consumption / 100) * extra_percent) + consumption) * precost_unit_price, 4) as unit_cost'))
+                ->select('id', 'order_id', 'issue_price', DB::raw('FORMAT((((consumption / 100) * extra_percent) + consumption) * precost_unit_price, 4) as unit_cost'))
                 ->whereIn('order_id', $ordIds)
                 ->where('issue_flag', 1)
                 ->get();
             $ordWisePrice = collect($ordBomData)->groupBy('order_id', true)
                 ->map(function($q, $ordKey)use($washPrice){
-                    $price = collect($q)->sum('unit_cost')??0;
+                    $price = collect($q)->sum('issue_price')??0;
                     $washPrice = $washPrice[$ordKey]??0;
                     $price += $washPrice;
                     return $price;
@@ -773,6 +773,21 @@ class ExportDocumentController extends Controller
         $journalInfo['details_id'] = $data->id;
         $journalInfo['name'] = 'Export';
         $journalInfo['des'] = $accountInfo['des'];
+        // get unit by file id 
+        $unit_id = DB::table('cm_file')->where('id', $data->file_id)->pluck('hr_unit')->first();
+        if($unit_id == null){
+            $data['type'] = 'error';
+            $data['message'] = 'This File '.$data->file_id.' id unit not found, Please contract IT team';
+            return $data;
+        }
+        $costCenter = $this->financeService->cost_center_by_unit_dept($unit_id, 56); // 56 = commercial department
+        if($costCenter == null){
+            $data['type'] = 'error';
+            $data['message'] = 'This Unit '.$unit_id.' and Department commercial cost center not found, Please contract Finance/IT team';
+            return $data;
+        }
+        $costCenterId = $costCenter->id;
+        $companyId = $costCenter->company_id??0;
         $journalInfo['item_details'] = [
             [
                 'key' => 'Buyer',
@@ -783,6 +798,9 @@ class ExportDocumentController extends Controller
             ],[
                 'key' => 'Invoice Date',
                 'value' => $data->invoice_date??''
+            ],[
+                'key' => 'ELC No',
+                'value' => $data->elc_no??''
             ],[
                 'key' => 'ELC Date',
                 'value' => $data->elc_date??''
@@ -812,7 +830,7 @@ class ExportDocumentController extends Controller
             'subject_type' => 'mbmcomm.export_master',
         ];
         array_push($item_data, [
-            'cost_centre_id' => 2,
+            'cost_centre_id' => $costCenterId,
             'chart_of_account_id' => $journalInfo['debit_account_id'],
             'debit' => $total_amount,
             'credit' => 0,
@@ -822,7 +840,7 @@ class ExportDocumentController extends Controller
         ]);
 
         array_push($item_data, [
-            'cost_centre_id' => 2,
+            'cost_centre_id' => $costCenterId,
             'chart_of_account_id' => $journalInfo['credit_account_id'],
             'debit' => 0,
             'credit' => $total_amount,
@@ -830,7 +848,14 @@ class ExportDocumentController extends Controller
             'type' => 'mbmcomm.export_master',
             'source' => $data->id,
         ]);
-        $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
+        // check already exists or not
+        /*$checkJournal = $this->financeService->checkLedgerEntries($data->id, 'mbmcomm.export_master', $journalInfo['des']);
+        if($checkJournal == null){
+            $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
+        }else{
+            return 'error';   
+        }*/
+        $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, $companyId, $json_data);
         if($accountInfo['des'] == 'GITE to COGS'){
             $accountInfo['debit_account_id'] = coa_info('1020301')->id??'';
             $accountInfo['credit_account_id'] = coa_info('40101')->id??'';

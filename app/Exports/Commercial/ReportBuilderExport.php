@@ -16,7 +16,7 @@ use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
 use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Cell\DefaultValueBinder;
-class ReportBuilderExport extends DefaultValueBinder implements FromView, WithHeadingRow, ShouldAutoSize, WithEvents,WithCustomValueBinder, WithColumnFormatting
+class ReportBuilderExport implements FromView, WithHeadingRow, ShouldAutoSize, WithEvents, WithColumnFormatting
 {
     use Exportable;
     public $data = [];
@@ -30,6 +30,7 @@ class ReportBuilderExport extends DefaultValueBinder implements FromView, WithHe
     public function view(): View
     {
         $fields = $this->data;
+
         if($this->page_type == 'report_builder'){
             if($fields['input']['report_type'] == 'dad_transaction')
             {
@@ -42,9 +43,14 @@ class ReportBuilderExport extends DefaultValueBinder implements FromView, WithHe
 
                 return view('commercial.reports.proceeds-realization-certificate',$fields);
 
-            } else if($fields['input']['report_type'] == 'consignment_import_monitoring'){
-                if (isset($fields['input']['monitoring_type']) && $fields['input']['monitoring_type'] !== ''){
-                    return view('commercial.reports.consignment_monitoring_report', $fields);
+            } else if($fields['input']['report_type'] == 'consignment_import_monitoring') {
+                if (isset($fields['input']['monitoring_type']) && $fields['input']['monitoring_type'] !== '') {
+                    $template = 'commercial.reports.consignment_monitoring_report';
+
+                    if ($fields['input']['monitoring_type'] == 'air_wise_report') {
+                        $template = 'commercial.reports.consignment-monitoring-report.air-wise-report';
+                    }
+                    return view($template, $fields);
                 }
             }else if($fields['input']['report_type'] == 'file_wise_export_monitoring'){
                 return view('commercial.reports.file_wise_export_monitoring', $fields);
@@ -62,14 +68,14 @@ class ReportBuilderExport extends DefaultValueBinder implements FromView, WithHe
     }
 
 
-    public function bindValue(Cell $cell, $value)
-    {
-        if (is_numeric($value)) {
-            $cell->setValueExplicit($value, DataType::TYPE_STRING);
-            return true;
-        }
-        return parent::bindValue($cell, $value);
-    }
+    // public function bindValue(Cell $cell, $value)
+    // {
+    //     if (is_numeric($value)) {
+    //         $cell->setValueExplicit($value, DataType::TYPE_STRING);
+    //         return true;
+    //     }
+    //     return parent::bindValue($cell, $value);
+    // }
 
     public function columnFormats(): array
     {
@@ -79,9 +85,16 @@ class ReportBuilderExport extends DefaultValueBinder implements FromView, WithHe
                         'F' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
                         'G' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
                     ];
+        }elseif($this->data['input']['report_type'] == 'file_wise_export_monitoring'){
+            return [
+                        'C' => NumberFormat::FORMAT_DATE_XLSX15,
+                        'D' => NumberFormat::FORMAT_NUMBER,
+                        'R' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'S' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                    ];
         }else{
             return [
-                // 'F' => NumberFormat::FORMAT_DATE_DDMMYYYY,
+
             ];
         }
 

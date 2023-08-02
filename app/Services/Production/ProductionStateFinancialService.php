@@ -154,7 +154,7 @@ class ProductionStateFinancialService extends BaseService
         $cuttingOrderId = array_unique(array_column($cuttingInfo->toArray(), 'order_id'));
        
         $getFabric = DB::table('mr_order_bom_costing_booking as bcost')
-                        ->select('bcost.order_id', 'bcost.mr_material_category_mcat_id', 'bcost.uom', 'bcost.consumption', 'bcost.extra_percent', 'bcost.precost_unit_price', 'mpo.po_id', 'mpo.po_no', 'dp.prod_qty')
+                        ->select('bcost.order_id', 'bcost.mr_material_category_mcat_id', 'bcost.uom', 'bcost.consumption', 'bcost.extra_percent', 'bcost.precost_unit_price', 'mpo.po_id', 'mpo.po_no', 'dp.prod_qty', 'bcost.issue_price')
                         ->leftJoin('mr_purchase_order as mpo', 'mpo.mr_order_entry_order_id', 'bcost.order_id')
                         ->leftJoin('daily_productions as dp', 'dp.order_id', 'bcost.order_id')
                         ->whereIn('bcost.order_id', $cuttingOrderId)
@@ -170,14 +170,15 @@ class ProductionStateFinancialService extends BaseService
             // (consumption + consumption * extra percent / 100) * per unit cost
             $p->per_unit_price = (floatval($getF->consumption) + floatval($getF->consumption) * (floatval($getF->extra_percent)/100)) * floatval($getF->precost_unit_price);
             $p->per_unit_consumption = (floatval($getF->consumption) + floatval($getF->consumption) * (floatval($getF->extra_percent)/100));
-
+            $p->issue_price = $getF->issue_price;
             return $p;
         })->keyBy('order_id');
 
         $cuttingInfo = collect($cuttingInfo)->map(function($q)use($getFabric){
             $price = isset($getFabric[$q->order_id]) && isset($getFabric[$q->order_id]->per_unit_price) ? $getFabric[$q->order_id]->per_unit_price : 0;
+            $issue_price = isset($getFabric[$q->order_id]) && isset($getFabric[$q->order_id]->issue_price) ? $getFabric[$q->order_id]->issue_price : 0;
             $q->per_unit_consumption = isset($getFabric[$q->order_id]) && isset($getFabric[$q->order_id]->per_unit_consumption) ? $getFabric[$q->order_id]->per_unit_consumption : 0;
-            $q->cost = $q->prod_qty * $price;
+            $q->cost = $q->prod_qty * $issue_price;
             $q->po_no = isset($getFabric[$q->order_id]) && isset($getFabric[$q->order_id]->po_no) ? $getFabric[$q->order_id]->po_no : '';
             return $q;
         });
@@ -235,7 +236,7 @@ class ProductionStateFinancialService extends BaseService
         }
         $financialOrdIds = array_unique(array_column($financialData, 'order_id'));
         $financialBomData = DB::table('mr_order_bom_costing_booking')
-            ->select('id', 'order_id', 'uom', 'consumption', 'extra_percent', 'precost_unit_price', 'issue_flag', 'issue_opr', DB::raw('FORMAT((((consumption / 100) * extra_percent) + consumption) * precost_unit_price, 4) as unit_cost'), DB::raw('FORMAT(((consumption / 100) * extra_percent) + consumption, 4) as unit_consumption'))
+            ->select('id', 'order_id', 'uom', 'consumption', 'extra_percent', 'precost_unit_price', 'issue_price', 'issue_flag', 'issue_opr', DB::raw('FORMAT((((consumption / 100) * extra_percent) + consumption) * precost_unit_price, 4) as unit_cost'), DB::raw('FORMAT(((consumption / 100) * extra_percent) + consumption, 4) as unit_consumption'))
             ->whereIn('order_id', $financialOrdIds)
             ->where('issue_flag', 1)
             ->get();
@@ -334,7 +335,7 @@ class ProductionStateFinancialService extends BaseService
         }else{
             $whereData = ['cutting'];
         }
-        $unit_price = collect($bomData)->whereIn('issue_opr', $whereData)->sum('unit_cost')??0;
+        $unit_price = collect($bomData)->whereIn('issue_opr', $whereData)->sum('issue_price')??0;
         $unit_price += $incPrice;
         return $unit_price;
     }
@@ -489,7 +490,16 @@ class ProductionStateFinancialService extends BaseService
         // dd($operationOut);
         DB::beginTransaction();
         try {
-
+            $unitName = Unit::select('hr_unit_short_name')->where('hr_unit_id', $unitId)->first()->hr_unit_short_name;
+            $costCenter = $financeService->cost_center_by_unit_dept($unitId, 65); // 65 = production department
+            if($costCenter == null){
+                return [
+                    'success' => false,
+                    'message' => 'This Unit '.$unitName.' and Department Production cost center not found, Please contract Finance/IT team'
+                ];
+            }
+            $costCenterId = $costCenter->id;
+            $companyId = $costCenter->company_id??0;
             $systemExchangeRates = $financeService->current_exchange_rate('USD');
             $exchangeRateId = $systemExchangeRates->id;
             $exchangeRate = $systemExchangeRates->rate;
@@ -505,7 +515,7 @@ class ProductionStateFinancialService extends BaseService
                 'subject_type' => 'table',
             ];
             array_push($item_data, [
-                'cost_centre_id' => 2,
+                'cost_centre_id' => $costCenterId,
                 'chart_of_account_id' => $journalInfo['debit_account_id'],
                 'debit' => $total_amount,
                 'credit' => 0,
@@ -516,7 +526,7 @@ class ProductionStateFinancialService extends BaseService
             ]);
 
             array_push($item_data, [
-                'cost_centre_id' => 2,
+                'cost_centre_id' => $costCenterId,
                 'chart_of_account_id' => $journalInfo['credit_account_id'],
                 'debit' => 0,
                 'credit' => $total_amount,
@@ -537,10 +547,10 @@ class ProductionStateFinancialService extends BaseService
             // dump($productionDate);dump($notes);
             // dd($allUnitJournalEntries);
 
-            $unitName = Unit::select('hr_unit_short_name')->where('hr_unit_id', $unitId)->first()->hr_unit_short_name;
+            
 
             $isUpdatable = false;
-            $unitMatch = false;
+            $unitMatch = false; // unit wise cost center same
             $productionDateMatch = false;
             $operationMatch = false;
             foreach($allUnitJournalEntries as $entries) {
@@ -596,7 +606,7 @@ class ProductionStateFinancialService extends BaseService
                 ];
             } else {
                 // dump('hi');die;
-                $result = $financeService->saveLedgerEntries(5, $productionDate, 1, '', $operationOut, $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data, $meta);
+                $result = $financeService->saveLedgerEntries(5, $productionDate, 1, '', $operationOut, $item_data, $exchangeRateId, 0, 0, 0, $companyId, $json_data, $meta);
                 DB::commit();
                 return $result;
             }

@@ -65,7 +65,7 @@
                                                     >
                                                         <i class="las la-print"></i>
                                                     </button>
-                                                    <!-- <a :href="urldata" target="_blank"
+                                                    <a :href="urldata" target="_blank"
                                                         type="button"
                                                         class="btn btn-sm btn-success hidden-print"
                                                         data-toggle="tooltip"
@@ -75,7 +75,7 @@
                                                         style="font-size: 14px"
                                                     >
                                                         <i class="fa fa-file-excel-o"></i>
-                                                    </a> -->
+                                                    </a>
                                                 </td>
                                                 <td width="60%" colspan="3" style="text-align:center;" class="report-head">
                                                     <h5 class="report-title"
@@ -221,7 +221,7 @@
                                                     >
                                                         <i class="las la-print"></i>
                                                     </button>
-                                                    <!-- <a :href="urldata" target="_blank"
+                                                    <a :href="urldata" target="_blank"
                                                         type="button"
                                                         class="btn btn-sm btn-success hidden-print"
                                                         data-toggle="tooltip"
@@ -231,7 +231,7 @@
                                                         style="font-size: 14px"
                                                     >
                                                         <i class="fa fa-file-excel-o"></i>
-                                                    </a> -->
+                                                    </a>
                                                 </td>
                                                 <td width="60%" colspan="3" style="text-align:center;" class="report-head">
                                                     <h5 class="report-title"
@@ -378,7 +378,7 @@
                                                     >
                                                         <i class="las la-print"></i>
                                                     </button>
-                                                    <!-- <a :href="urldata" target="_blank"
+                                                    <a :href="urldata" target="_blank"
                                                         type="button"
                                                         class="btn btn-sm btn-success hidden-print"
                                                         data-toggle="tooltip"
@@ -388,7 +388,7 @@
                                                         style="font-size: 14px"
                                                     >
                                                         <i class="fa fa-file-excel-o"></i>
-                                                    </a> -->
+                                                    </a>
                                                 </td>
                                                 <td width="60%" colspan="3" style="text-align:center;" class="report-head">
                                                     <h5 class="report-title"
@@ -435,7 +435,7 @@
 
                                             <template v-for="(unit, i) in Object.values(resultData.master_data)">
                                                 <tr :key="i">
-                                                    <td colspan="10" class="sticky-head3"><b>Unit: {{ unit.name }}</b></td>
+                                                    <td colspan="9" class="sticky-head3"><b>Unit: {{ unit.name }}</b></td>
                                                 </tr>
                                                 <template v-for="(bank, j) in Object.values(unit.banks)">
                                                     <template v-for="(buyer, k) in Object.values(bank.buyers)">
@@ -488,7 +488,7 @@
                                                     <td style="text-align:right;background-color: #eee;"><b>${{ unit.total }}</b></td>
                                                 </tr>
                                                 <tr :key="i+'_unit_name_gap'">
-                                                    <td style="text-align:left;vertical-align:top !important;height:25px;" colspan="10"></td>
+                                                    <td style="text-align:left;vertical-align:top !important;height:25px;" colspan="9"></td>
                                                 </tr>
                                             </template>
 
@@ -556,7 +556,7 @@
                                                     >
                                                         <i class="las la-print"></i>
                                                     </button>
-                                                    <!-- <a :href="urldata" target="_blank"
+                                                    <a :href="urldata" target="_blank"
                                                         type="button"
                                                         class="btn btn-sm btn-success hidden-print"
                                                         data-toggle="tooltip"
@@ -566,7 +566,7 @@
                                                         style="font-size: 14px"
                                                     >
                                                         <i class="fa fa-file-excel-o"></i>
-                                                    </a> -->
+                                                    </a>
                                                 </td>
                                                 <td width="60%" colspan="3" style="text-align:center;" class="report-head">
                                                     <h5 class="report-title"
@@ -991,7 +991,7 @@
                                                     >
                                                         <i class="las la-print"></i>
                                                     </button>
-                                                    <!-- <a :href="urldata" target="_blank"
+                                                    <a :href="urldata" target="_blank"
                                                         type="button"
                                                         class="btn btn-sm btn-success hidden-print"
                                                         data-toggle="tooltip"
@@ -1001,7 +1001,7 @@
                                                         style="font-size: 14px"
                                                     >
                                                         <i class="fa fa-file-excel-o"></i>
-                                                    </a> -->
+                                                    </a>
                                                 </td>
                                                 <td width="60%" colspan="3" style="text-align:center;" class="report-head">
                                                     <h5 class="report-title"
@@ -1069,7 +1069,7 @@
                                         </thead>
                                         <tbody>
                                             <tr v-if="resultData.banks.length === 0">
-                                                <td colspan="10">
+                                                <td colspan="27">
                                                     <p class="text-center">
                                                         No Data Found!
                                                     </p>
@@ -1078,7 +1078,7 @@
                                             <template v-else>
                                                 <template v-for="(bank, bankey) in resultData.banks">
                                                     <tr :key="bankey">
-                                                        <td colspan="24" class="sticky-head3"><b>{{bank.name}}</b></td>
+                                                        <td colspan="27" class="sticky-head3"><b>{{bank.name}}</b></td>
                                                     </tr>
 
                                                     <template v-for="(unit, unitkey) in bank.units">
@@ -1088,7 +1088,7 @@
                                                                 <td style="text-align:center;">{{ file.byr }}</td>
                                                                 <td style="text-align:right;">${{ parseFloat(file.btb_opened).toLocaleString('en-US') }}</td>
                                                                 <td style="text-align:center;">{{ file.btb_percentage }}%</td>
-                                                                <td style="text-align:right;">{{ parseFloat(file.ex_percentage).toLocaleString('en-US') }}</td>
+                                                                <td style="text-align:right;">${{ parseFloat(file.ex_percentage).toLocaleString('en-US') }}</td>
                                                                 <td style="text-align:right;">${{ parseFloat(file.bills_paid).toLocaleString('en-US') }}</td>
                                                                 <td style="text-align:right;">${{ parseFloat(file.bills_due).toLocaleString('en-US') }}</td>
                                                                 <td style="text-align:right;">${{ parseFloat(file.accp_due).toLocaleString('en-US') }}</td>
@@ -1220,7 +1220,7 @@
             </div>
             <!-- End :: Fund Position Summary Report -->
 
-            <!-- Start :: Monthly Receivable Monitoring Report -->
+            <!-- Start :: Overdue Monitoring Report -->
             <div v-else-if="fields.report_type === 'overdue_monitoring'">
                 <div class="row" v-if="loader">
                     <div class="col">
@@ -1263,7 +1263,7 @@
                                                     >
                                                         <i class="las la-print"></i>
                                                     </button>
-                                                    <!-- <a :href="urldata" target="_blank"
+                                                    <a :href="urldata" target="_blank"
                                                         type="button"
                                                         class="btn btn-sm btn-success hidden-print"
                                                         data-toggle="tooltip"
@@ -1273,7 +1273,7 @@
                                                         style="font-size: 14px"
                                                     >
                                                         <i class="fa fa-file-excel-o"></i>
-                                                    </a> -->
+                                                    </a>
                                                 </td>
                                                 <td width="60%" colspan="3" style="text-align:center;" class="report-head">
                                                     <h5 class="report-title"
@@ -1349,7 +1349,7 @@
                     </div>
                 </div>
             </div>
-            <!-- End :: Monthly Receivable Monitoring Report -->
+            <!-- End :: Overdue Monitoring Report -->
 
             <!-- Start :: Dynamic Report Builder (Arman)-->
             <div v-else>

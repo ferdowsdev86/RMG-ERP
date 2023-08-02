@@ -378,6 +378,7 @@
                         <td style="text-align:right;border: 1px solid #000;background: #d6f5b0;">{{ $file->total_receivable }}</td>
 
                         <td style="text-align:right;border: 1px solid #000; background: #ffcb6c;">{{ $file->psf }}</td>
+                        <td style="text-align:right;border: 1px solid #000; background: #ffc1d5;">{{ $file->others_withdraw }}</td>
                         <td style="text-align:right;border: 1px solid #000;">{{ $file->dad_balance }}</td>
                         <td style="text-align:right;border: 1px solid #000;background: #a6c5ff;">{{ $file->total_fund }}</td>
                         <td style="text-align:right;border: 1px solid #000;">{{ $file->net_position }}</td>
@@ -408,6 +409,7 @@
                         <td style="text-align:right;border: 1px solid #000;background: #d6f5b0;">{{ $file->total_receivable }}</td>
 
                         <td style="text-align:right;border: 1px solid #000; background: #ffcb6c;">{{ $file->psf }}</td>
+                        <td style="text-align:right;border: 1px solid #000; background: #ffc1d5;">{{ $file->others_withdraw }}</td>
                         <td style="text-align:right;border: 1px solid #000;">{{ $file->dad_balance }}</td>
                         <td style="text-align:right;border: 1px solid #000;background: #a6c5ff;">{{ $file->total_fund }}</td>
                         <td style="text-align:right;border: 1px solid #000;">{{ $file->net_position }}</td>
@@ -441,6 +443,7 @@
                         <td style="text-align:right;border: 1px solid #000;background: #d6f5b0;"><b>{{ $unit->unit_total_receivable }}</b></td>
 
                         <td style="text-align:right;border: 1px solid #000; background: #ffcb6c;"><b>{{ $unit->unit_total_psf }}</b></td>
+                        <td style="text-align:right;border: 1px solid #000; background: #ffc1d5;"><b>{{ $unit->unit_total_others_withdraw }}</b></td>
                         <td style="text-align:right;border: 1px solid #000;"><b>{{ $unit->unit_total_dad_balance }}</b></td>
                         <td style="text-align:right;border: 1px solid #000;background: #a6c5ff;"><b>{{ $unit->unit_total_total_fund }}</b></td>
                         <td style="text-align:right;border: 1px solid #000;"><b>{{ $unit->unit_total_net_position }}</b></td>
@@ -473,6 +476,7 @@
                     <td style="text-align:right;border: 1px solid #000;background: #d6f5b0;"><b>{{$bank->bank_total_receivable}}</b></td>
 
                     <td style="text-align:right;border: 1px solid #000; background: #ffcb6c;"><b>{{ $bank->bank_total_psf }}</b></td>
+                    <td style="text-align:right;border: 1px solid #000; background: #ffc1d5;"><b>{{ $bank->bank_total_others_withdraw }}</b></td>
                     <td style="border: 1px solid #000;text-align:right;"><b>{{ $bank->bank_total_dad_balance }}</b></td>
                     <td style="background: #a6c5ffborder: 1px solid #000;;text-align:right;"><b>{{ $bank->bank_total_total_fund }}</b></td>
                     <td style="border: 1px solid #000;text-align:right;"><b>{{ $bank->bank_total_net_position }}</b></td>
@@ -508,6 +512,7 @@
                 <td style="text-align:right;border: 1px solid #000;"><b>{{$data->grand_total_receivable}}</b></td>
 
                 <td style="text-align:right;border: 1px solid #000;"><b>{{ $data->grand_total_psf }}</b></td>
+                <td style="text-align:right;border: 1px solid #000;"><b>{{ $data->grand_total_others_withdraw }}</b></td>
                 <td style="text-align:right;border: 1px solid #000;"><b>{{ $data->grand_total_dad_balance }}</b></td>
                 <td style="text-align:right;border: 1px solid #000;"><b>{{ $data->grand_total_total_fund }}</b></td>
                 <td style="text-align:right;border: 1px solid #000;"><b>{{ $data->grand_total_net_position }}</b></td>

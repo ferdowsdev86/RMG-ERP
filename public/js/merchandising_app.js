@@ -3378,7 +3378,7 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
-        text: "Unit",
+        text: "M. Delivery Unit",
         value: "unit_name",
         align: "center",
         // width: "20%",
@@ -3437,10 +3437,26 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "Challan No",
+        value: "challan_no",
+        align: "center",
+        // width: "20%",
+        cellClass: 'text-success',
+        filterable: true,
+        divider: true
+      }, {
+        text: "C. Delivery Unit",
+        value: "delivery_unit",
+        align: "center",
+        // width: "20%",
+        cellClass: 'text-success',
+        filterable: true,
+        divider: true
+      }, {
         text: "Delivery Date",
         value: "delivery_date",
         align: "center",
-        // width: "20%",
+        width: "100px",
         cellClass: 'text-success',
         filterable: true,
         divider: true
@@ -32797,7 +32813,7 @@ var render = function render() {
     attrs: {
       "for": "unit"
     }
-  }, [_vm._v("Unit")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+  }, [_vm._v("Delivery Unit")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-12"
@@ -33499,7 +33515,7 @@ var render = function render() {
     attrs: {
       "for": "unit"
     }
-  }, [_vm._v("Unit")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+  }, [_vm._v("Delivery Unit")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-12"

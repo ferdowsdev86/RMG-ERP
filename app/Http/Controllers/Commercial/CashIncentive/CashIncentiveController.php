@@ -122,6 +122,7 @@ class CashIncentiveController extends Controller
                 }
                 $pi_child->check = false;
                 $pi_child->btb_master_id = $pic->first()->btb_master_id;
+                $pi_child->pi_qty = collect($pic)->sum('pi_qty') ?? 0;
                 $pi_child->items = implode(', ', $pi_child_array);
                 $pi_child->item_type = collect($pic)->first()->item;
                 $pi_child->supplier_id = collect($pic)->first()->sup_id;
@@ -333,6 +334,7 @@ class CashIncentiveController extends Controller
             }
             $pi_child->btb_master_id = $pic->first()->btb_master_id;
             $pi_child->check = isset($cash_incentive_btb[$pi_child->btb_master_id]) ? true : false;
+            $pi_child->pi_qty = isset($cash_incentive_btb[$pi_child->btb_master_id]) ? $cash_incentive_btb[$pi_child->btb_master_id]->pi_qty : collect($pic)->sum('pi_qty');
             $pi_child->cash_incentive_btb_id = isset($cash_incentive_btb[$pi_child->btb_master_id]) ? $cash_incentive_btb[$pi_child->btb_master_id]->id : null;
             $pi_child->items = implode(', ', $pi_child_array);
             $pi_child->item_type = collect($pic)->first()->item;
@@ -419,6 +421,7 @@ class CashIncentiveController extends Controller
                             'items' => $btb_value['items'],
                             'item_type' => $btb_value['item_type'],
                             'lc_value' => $btb_value['lc_value'] ?? null,
+                            'pi_qty' => $btb_value['pi_qty'] ?? null,
                             'updated_at' => date('Y-m-d H:i:s'),
                         ]
                     );
@@ -450,68 +453,84 @@ class CashIncentiveController extends Controller
         $ci_master->invoices = $invoices;
 
         $pi_child_list = CashIncentiveMaster::btb_data($ci_master->file_id);
-
-        $supplier_ids = collect($pi_child_list)->pluck('sup_id')->unique()->all();
-
-        $supplier_addresses = DB::table('mr_supplier_address as sa')
-            ->select('sa.*', 'c.cnt_name')
-            ->leftJoin('mr_country as c', 'sa.country_id', 'c.cnt_id')
-            ->whereIn('mr_supplier_id', $supplier_ids)
-            ->orderBy('id', 'asc')
+        $cash_incentive_btb = DB::table('mbmcomm.cm_cash_incentive_btb as a')
+            ->leftJoin('mbmcomm.btb_master as b', 'a.btb_master_id', 'b.id')
+            ->leftJoin('mr_supplier as c', 'b.mr_supplier_id', 'c.sup_id')
+            ->where('a.cash_incentive_master_id', $id)
+            ->select('a.*', 'b.lc_status', 'b.lc_number', 'b.lc_date', 'b.mr_supplier_id as supplier_id', 'c.sup_name as supplier_name', 'c.sup_address as supplier_address')
             ->get();
 
-        $ci_master->btb_group = collect($pi_child_list)->groupBy('lc_status')->map(function ($pim) use ($supplier_addresses) {
-            $pi_master = (object)[];
-            $pi_master = collect($pim)->groupBy('lc_number')->map(function ($pic) use ($supplier_addresses) {
-                $pi_child = (object)[];
-                $pi_child_array = [];
-                $items = collect($pic)->groupBy('mr_cat_item_mcat_id')->map(function ($q, $key) {
-                    if ($key == 1) {
-                        return (object)[
-                            'name' => 'Fab',
-                            'qty'  => collect($q)->sum('pi_qty'),
-                            'uom' => 'Y/M'
-                        ];
-                    } else {
-                        return collect($q)->groupBy('item_name')->map(function ($u) {
+        if ($cash_incentive_btb->count() > 0) {
+            $ci_master->btb_group = $cash_incentive_btb->groupBy('lc_status');
+            $ci_master->local_import_qty = isset($ci_master->btb_group['Local']) ? number_format($ci_master->btb_group['Local']->sum('pi_qty'), 2, '.', '') : 0;
+            $ci_master->foreign_import_qty = isset($ci_master->btb_group['Foreign']) ? number_format($ci_master->btb_group['Foreign']->sum('pi_qty'), 2, '.', '') : 0;
+            $ci_master->local_import_value = isset($ci_master->btb_group['Local']) ? number_format($ci_master->btb_group['Local']->sum('lc_value'), 2, '.', '') : 0;
+            $ci_master->foreign_import_value = isset($ci_master->btb_group['Foreign']) ? number_format($ci_master->btb_group['Foreign']->sum('lc_value'), 2, '.', '') : 0;;
+        } else {
+            $supplier_ids = collect($pi_child_list)->pluck('sup_id')->unique()->all();
+
+            $supplier_addresses = DB::table('mr_supplier_address as sa')
+                ->select('sa.*', 'c.cnt_name')
+                ->leftJoin('mr_country as c', 'sa.country_id', 'c.cnt_id')
+                ->whereIn('mr_supplier_id', $supplier_ids)
+                ->orderBy('id', 'asc')
+                ->get();
+
+            $ci_master->btb_group = collect($pi_child_list)->groupBy('lc_status')->map(function ($pim) use ($supplier_addresses) {
+                $pi_master = (object)[];
+                $pi_master = collect($pim)->groupBy('lc_number')->map(function ($pic) use ($supplier_addresses) {
+                    $pi_child = (object)[];
+                    $pi_child_array = [];
+                    $items = collect($pic)->groupBy('mr_cat_item_mcat_id')->map(function ($q, $key) {
+                        if ($key == 1) {
                             return (object)[
-                                'name' => collect($u)->first()->item_name,
-                                'qty'  => collect($u)->sum('pi_qty'),
-                                'uom' => collect($u)->first()->uom
+                                'name' => 'Fab',
+                                'qty'  => collect($q)->sum('pi_qty'),
+                                'uom' => 'Y/M'
                             ];
-                        })->values();
-                    }
-                })->values();
+                        } else {
+                            return collect($q)->groupBy('item_name')->map(function ($u) {
+                                return (object)[
+                                    'name' => collect($u)->first()->item_name,
+                                    'qty'  => collect($u)->sum('pi_qty'),
+                                    'uom' => collect($u)->first()->uom
+                                ];
+                            })->values();
+                        }
+                    })->values();
 
-                foreach ($items as $key => $value) {
+                    foreach ($items as $key => $value) {
 
-                    if (isset($value->name)) {
-                        $pi_child_array[] = $value->name . ' : ' . $value->qty . ' ' . $value->uom;
-                    } else {
-                        foreach ($value as $item) {
-                            $pi_child_array[] = $item->name . ' : ' . $item->qty . ' ' . ($item->uom ?? 'Pcs');
+                        if (isset($value->name)) {
+                            $pi_child_array[] = $value->name . ' : ' . $value->qty . ' ' . $value->uom;
+                        } else {
+                            foreach ($value as $item) {
+                                $pi_child_array[] = $item->name . ' : ' . $item->qty . ' ' . ($item->uom ?? 'Pcs');
+                            }
                         }
                     }
-                }
 
-                $pi_child->items = implode(', ', $pi_child_array);
-                $pi_child->item_type = collect($pic)->first()->item;
-                $pi_child->supplier_id = collect($pic)->first()->sup_id;
-                $pi_child->supplier_name = collect($pic)->first()->sup_name;
-                $pi_child->lc_number = collect($pic)->first()->lc_number;
-                $pi_child->lc_date = collect($pic)->first()->lc_date;
-                $pi_child->lc_value = number_format(collect($pic)->first()->total_amend_amount, 2, '.', '');
-                $address = collect($supplier_addresses)->where('mr_supplier_id', $pi_child->supplier_id);
-                $supplier_address = count($address) > 0 ? $address->first()->address : '';
-                $pi_child->supplier_address = in_array($supplier_address, ['N/A', 'NA', 'n/a', 'tba', 'N', 'NA']) ? '' : $supplier_address;
-                return $pi_child;
-            })->values();
-            return $pi_master;
-        });
-        $ci_master->local_import_qty = number_format(collect($pi_child_list)->where('lc_status', 'Local')->sum('pi_qty'), 2, '.', ',');
-        $ci_master->foreign_import_qty = number_format(collect($pi_child_list)->where('lc_status', 'Foreign')->sum('pi_qty'), 2, '.', ',');
-        $ci_master->local_import_value = number_format(collect($pi_child_list)->where('lc_status', 'Local')->unique('lc_number')->sum('total_amend_amount'), 2, '.', ',');
-        $ci_master->foreign_import_value = number_format(collect($pi_child_list)->where('lc_status', 'Foreign')->unique('lc_number')->sum('total_amend_amount'), 2, '.', ',');
+                    $pi_child->items = implode(', ', $pi_child_array);
+                    $pi_child->item_type = collect($pic)->first()->item;
+                    $pi_child->supplier_id = collect($pic)->first()->sup_id;
+                    $pi_child->supplier_name = collect($pic)->first()->sup_name;
+                    $pi_child->lc_number = collect($pic)->first()->lc_number;
+                    $pi_child->lc_date = collect($pic)->first()->lc_date;
+                    $pi_child->lc_value = number_format(collect($pic)->first()->total_amend_amount, 2, '.', '');
+                    $address = collect($supplier_addresses)->where('mr_supplier_id', $pi_child->supplier_id);
+                    $supplier_address = count($address) > 0 ? $address->first()->address : '';
+                    $pi_child->supplier_address = in_array($supplier_address, ['N/A', 'NA', 'n/a', 'tba', 'N', 'NA']) ? '' : $supplier_address;
+                    return $pi_child;
+                })->values();
+                return $pi_master;
+            });
+            $ci_master->local_import_qty = number_format(collect($pi_child_list)->where('lc_status', 'Local')->sum('pi_qty'), 2, '.', ',');
+            $ci_master->foreign_import_qty = number_format(collect($pi_child_list)->where('lc_status', 'Foreign')->sum('pi_qty'), 2, '.', ',');
+            $ci_master->local_import_value = number_format(collect($pi_child_list)->where('lc_status', 'Local')->unique('lc_number')->sum('total_amend_amount'), 2, '.', ',');
+            $ci_master->foreign_import_value = number_format(collect($pi_child_list)->where('lc_status', 'Foreign')->unique('lc_number')->sum('total_amend_amount'), 2, '.', ',');
+        }
+        // dd($cash_incentive_btb->count() > 0, $ci_master->btb_group);
+
 
         $ci_master->export_qty = collect($invoices)->sum('invoice_qty');
         $ci_master->total_invoice_value = number_format(collect($invoices)->sum('invoice_value'), 2, '.', ',');
@@ -561,24 +580,40 @@ class CashIncentiveController extends Controller
 
         $ci_master = CashIncentiveMaster::ci_master((int) $inputs['id']);
 
-        $ci_master->btb_list = DB::table('mbmcomm.btb_master as e')
-            ->leftJoin('mr_supplier as s', 'e.mr_supplier_id', 's.sup_id')
-            ->where('e.file_id', $ci_master->file_id)
-            ->select(
-                'e.lc_number',
-                DB::raw('DATE_FORMAT(e.lc_date,"%d-%b-%y") as lc_date'),
-                DB::raw('DATE_FORMAT(e.lc_date,"%m/%d/%Y") as lcdate'),
-                'e.lc_status',
-                'e.total_amend_amount',
-                's.sup_id',
-                's.sup_name',
-                'e.lc_status',
-                'e.lc_currency',
-                DB::raw("CASE WHEN e.mr_cat_id = '2,3' THEN 'ACC'
-        WHEN e.mr_cat_id = '1' THEN 'FAB' WHEN e.mr_cat_id = '2' THEN 'ACC' WHEN e.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS item")
+        $cash_incentive_btb = DB::table('mbmcomm.cm_cash_incentive_btb as a')
+            ->leftJoin('mbmcomm.btb_master as b', 'a.btb_master_id', 'b.id')
+            ->leftJoin('mr_supplier as c', 'b.mr_supplier_id', 'c.sup_id')
+            ->where('a.cash_incentive_master_id', $inputs['id'])
+            ->select('a.lc_value as total_amend_amount', 'b.lc_status', 'b.lc_number',
+            DB::raw('DATE_FORMAT(b.lc_date,"%d-%b-%y") as lc_date'),
+            DB::raw('DATE_FORMAT(b.lc_date,"%m/%d/%Y") as lcdate'),
+            'b.mr_supplier_id as sup_id', 'c.sup_name', 'b.lc_currency','a.item_type as item'
             )
-            ->orderBy('s.sup_name', 'asc')
+            ->orderBy('a.id', 'asc')
             ->get();
+        if ($cash_incentive_btb->count() > 0) {
+            $ci_master->btb_list = $cash_incentive_btb ;
+        } else {
+            $ci_master->btb_list = DB::table('mbmcomm.btb_master as e')
+                ->leftJoin('mr_supplier as s', 'e.mr_supplier_id', 's.sup_id')
+                ->where('e.file_id', $ci_master->file_id)
+                ->select(
+                    'e.lc_number',
+                    DB::raw('DATE_FORMAT(e.lc_date,"%d-%b-%y") as lc_date'),
+                    DB::raw('DATE_FORMAT(e.lc_date,"%m/%d/%Y") as lcdate'),
+                    'e.lc_status',
+                    'e.total_amend_amount',
+                    's.sup_id',
+                    's.sup_name',
+                    'e.lc_status',
+                    'e.lc_currency',
+                    DB::raw("CASE WHEN e.mr_cat_id = '2,3' THEN 'ACC'
+            WHEN e.mr_cat_id = '1' THEN 'FAB' WHEN e.mr_cat_id = '2' THEN 'ACC' WHEN e.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS item")
+                )
+                ->orderBy('s.sup_name', 'asc')
+                ->get();
+        }
+
 
         $ci_master->import_value = number_format(collect($ci_master->btb_list)->sum('total_amend_amount'), 2, '.', ',');
         $ci_master->invoices = CashIncentiveMaster::invoice_list((int) $inputs['id']);

@@ -154,6 +154,11 @@ class ManagementReportBuilderController extends Controller
     {
         $unit_id = isset($input['unit_id']) ? $input['unit_id'] : null;
         $buyer_ids = isset($input['buyers']) ? $input['buyers'] : [];
+        $erp_files = collect(DB::select("SELECT f.id,f.file_no as fno,
+        (SELECT  (CASE WHEN b.short_code = 'DBL' THEN 'DBM' WHEN b.short_code = 'HSBC' THEN 'HBC' WHEN b.short_code='CITI' THEN 'CTB' ELSE b.short_code END)
+         FROM cm_sales_contract as sc INNER JOIN bank as b ON sc.lc_open_bank_id = b.id WHERE sc.file_no_id = f.id LIMIT 1) as bnk FROM cm_file as f WHERE type=1"))
+         ->whereNotNull('bnk')->groupBy('id')->map(function($q){ return collect($q)->first();})->all();
+
         $sales_contracts = SalesContract::with('last_locked_amend')
         ->when($unit_id != '',function($q) use ($unit_id){
             $q->where('hr_unit_id',$unit_id);
@@ -234,17 +239,19 @@ class ManagementReportBuilderController extends Controller
         });
 
 
-        $data['sales_contracts'] = collect($sales_contracts)->groupBy('hr_unit_id')->map(function($u,$unit_id) use ($contract_btb_value,$exports,$cm_pi_acceptance,$cm_pi_paid,$sc_po_qty){
+        $data['sales_contracts'] = collect($sales_contracts)->groupBy('hr_unit_id')->map(function($u,$unit_id) use ($contract_btb_value,$exports,$cm_pi_acceptance,$cm_pi_paid,$sc_po_qty,$erp_files){
             $unit = (object)[];
             $unit->id = $unit_id;
             $unit->name = unit_by_id()[$unit_id]['hr_unit_short_name'];
-            $unit->buyers = collect($u)->groupBy('mr_buyer_b_id')->map(function($b,$buyer_id) use ($contract_btb_value,$exports,$cm_pi_acceptance,$cm_pi_paid,$sc_po_qty){
+            $unit->buyers = collect($u)->groupBy('mr_buyer_b_id')->map(function($b,$buyer_id) use ($contract_btb_value,$exports,$cm_pi_acceptance,$cm_pi_paid,$sc_po_qty,$erp_files){
                 $buyer = (object)[];
                 $buyer->id = $buyer_id;
                 $buyer->name = buyer_by_id()[$buyer_id]->b_shortname;
-                $buyer->contracts = collect($b)->map(function($s) use ($contract_btb_value,$exports,$cm_pi_acceptance,$cm_pi_paid,$sc_po_qty){
+                $buyer->contracts = collect($b)->map(function($s) use ($contract_btb_value,$exports,$cm_pi_acceptance,$cm_pi_paid,$sc_po_qty,$erp_files){
                     $sc = (object)[];
                     $sc->sc_no = $s->lc_contract_no;
+                    $sc->fno =  isset($erp_files[$s->file_no_id]) ? $erp_files[$s->file_no_id]->fno : '';
+                    $sc->bnk =  isset($erp_files[$s->file_no_id]) ? $erp_files[$s->file_no_id]->bnk : '';
                     $sc->sc_value = number_format(optional($s->last_locked_amend)->contract_value,2,'.','');
                     $sc->imp_value = number_format(isset($contract_btb_value[$s->id]) ? $contract_btb_value[$s->id] : 0,2,'.','');
                     $sc->imp_due = number_format((($sc->sc_value * 0.75) - $sc->imp_value),2,'.','');
@@ -2115,7 +2122,7 @@ class ManagementReportBuilderController extends Controller
         ->join('mbmcomm.export_master as em','bac.export_master_id','em.id')
         ->join('cm_file as f', 'em.file_id', 'f.id')
         ->join('mr_country as des', 'em.country_id', 'des.cnt_id')
-        ->select('em.total_invoice_value','des.incentive_type','f.file_no','bac.rim_value',DB::raw("DATE_ADD(bac.rdt, INTERVAL 180 DAY) as rdt"),
+        ->select('em.total_invoice_value','des.incentive_type','f.file_no','bac.rim_value',DB::raw("DATE_ADD(bac.rdt, INTERVAL 179 DAY) as rdt"),
         'em.feeder_dollar_amount as fread_amount','em.insurance_dollar_amount as insurance_amount',
         DB::raw("REPLACE(FORMAT(bac.rim_value - (IFNULL(em.feeder_dollar_amount,0) + IFNULL(em.insurance_dollar_amount,0)),2),',','') as net_fob_value"),
         DB::raw("REPLACE(FORMAT(bac.rim_value - (IFNULL(em.feeder_dollar_amount,0) + IFNULL(em.insurance_dollar_amount,0)) * 0.01,2),',','') as incentive_value")
@@ -2158,7 +2165,7 @@ class ManagementReportBuilderController extends Controller
         ->join('cm_file as f', 'em.file_id', 'f.id')
         ->join('mr_country as des', 'em.country_id', 'des.cnt_id')
         ->select('em.total_invoice_value','des.incentive_type','f.file_no','bac.rim_value',
-        'em.feeder_dollar_amount as fread_amount','em.insurance_dollar_amount as insurance_amount',DB::raw("DATE_ADD(bac.rdt, INTERVAL 180 DAY) as rdt"),
+        'em.feeder_dollar_amount as fread_amount','em.insurance_dollar_amount as insurance_amount',DB::raw("DATE_ADD(bac.rdt, INTERVAL 179 DAY) as rdt"),
         DB::raw("REPLACE(FORMAT(bac.rim_value - (IFNULL(em.feeder_dollar_amount,0) + IFNULL(em.insurance_dollar_amount,0)),2),',','') as net_fob_value"),
         DB::raw("REPLACE(FORMAT(bac.rim_value - (IFNULL(em.feeder_dollar_amount,0) + IFNULL(em.insurance_dollar_amount,0)) * 0.01,2),',','') as incentive_value")
         )
@@ -2390,44 +2397,44 @@ class ManagementReportBuilderController extends Controller
         $data['one_percent_missed_invoices'] = collect($data['incentives'])->sum('one_percent_missed_invoices');
         $data['one_percent_applied_invoices'] = collect($data['incentives'])->sum('one_percent_applied_invoices');
         $data['four_percent_applied_invoices'] = collect($data['incentives'])->sum('four_percent_applied_invoices');
-        $data['total_rim_value'] = number_format(collect($data['incentives'])->sum('total_rim_value'),2,'.',',');
-        $data['total_freight_value'] = number_format(collect($data['incentives'])->sum('total_freight_value'),2,'.',',');
-        $data['total_insurance_value'] = number_format(collect($data['incentives'])->sum('total_insurance_value'),2,'.',',');
-        $data['total_one_percent_incentive_value'] = number_format(collect($data['incentives'])->sum('total_one_percent_incentive_value'),2,'.',',');
-        $data['total_four_percent_incentive_value'] = number_format(collect($data['incentives'])->sum('total_four_percent_incentive_value'),2,'.',',');
-        $data['total_incentive_value'] = number_format(collect($data['incentives'])->sum('total_incentive_value'),2,'.',',');
-        $data['applied_incentive_value'] = number_format(collect($data['incentives'])->sum('applied_incentive_value'),2,'.',',');
+        $data['total_rim_value'] = number_format(collect($data['incentives'])->sum('total_rim_value'),2,'.','');
+        $data['total_freight_value'] = number_format(collect($data['incentives'])->sum('total_freight_value'),2,'.','');
+        $data['total_insurance_value'] = number_format(collect($data['incentives'])->sum('total_insurance_value'),2,'.','');
+        $data['total_one_percent_incentive_value'] = number_format(collect($data['incentives'])->sum('total_one_percent_incentive_value'),2,'.','');
+        $data['total_four_percent_incentive_value'] = number_format(collect($data['incentives'])->sum('total_four_percent_incentive_value'),2,'.','');
+        $data['total_incentive_value'] = number_format(collect($data['incentives'])->sum('total_incentive_value'),2,'.','');
+        $data['applied_incentive_value'] = number_format(collect($data['incentives'])->sum('applied_incentive_value'),2,'.','');
 
         $data['one_percent_remaining_invoices'] = collect($data['wip_incentives'])->sum('one_percent_remaining_invoices');
         $data['four_percent_remaining_invoices'] = collect($data['wip_incentives'])->sum('four_percent_remaining_invoices');
-        $data['total_remaining_invoice_value'] = number_format(collect($data['wip_incentives'])->sum('total_remaining_invoice_value'),2,'.',',');
-        $data['total_remaining_rim_value'] = number_format(collect($data['wip_incentives'])->sum('total_remaining_rim_value'),2,'.',',');
-        $data['total_remaining_incentive_value'] = number_format(collect($data['wip_incentives'])->sum('total_remaining_incentive_value'),2,'.',',');
+        $data['total_remaining_invoice_value'] = number_format(collect($data['wip_incentives'])->sum('total_remaining_invoice_value'),2,'.','');
+        $data['total_remaining_rim_value'] = number_format(collect($data['wip_incentives'])->sum('total_remaining_rim_value'),2,'.','');
+        $data['total_remaining_incentive_value'] = number_format(collect($data['wip_incentives'])->sum('total_remaining_incentive_value'),2,'.','');
 
         //Bank
         $data['bs_one_percent_applied_invoices'] = collect($data['bs_incentives'])->sum('bs_one_percent_applied_invoices');
         $data['bs_four_percent_applied_invoices'] = collect($data['bs_incentives'])->sum('bs_four_percent_applied_invoices');
-        $data['bs_total_invoice_value'] = number_format(collect($data['bs_incentives'])->sum('bs_total_invoice_value'),2,'.',',');
-        $data['bs_total_rim_value'] = number_format(collect($data['bs_incentives'])->sum('bs_total_rim_value'),2,'.',',');
-        $data['bs_total_incentive_value'] = number_format(collect($data['bs_incentives'])->sum('bs_total_incentive_value'),2,'.',',');
+        $data['bs_total_invoice_value'] = number_format(collect($data['bs_incentives'])->sum('bs_total_invoice_value'),2,'.','');
+        $data['bs_total_rim_value'] = number_format(collect($data['bs_incentives'])->sum('bs_total_rim_value'),2,'.','');
+        $data['bs_total_incentive_value'] = number_format(collect($data['bs_incentives'])->sum('bs_total_incentive_value'),2,'.','');
         //Audit
         $data['as_one_percent_applied_invoices'] = collect($data['as_incentives'])->sum('as_one_percent_applied_invoices');
         $data['as_four_percent_applied_invoices'] = collect($data['as_incentives'])->sum('as_four_percent_applied_invoices');
-        $data['as_total_invoice_value'] = number_format(collect($data['as_incentives'])->sum('as_total_invoice_value'),2,'.',',');
-        $data['as_total_rim_value'] = number_format(collect($data['as_incentives'])->sum('as_total_rim_value'),2,'.',',');
-        $data['as_total_incentive_value'] = number_format(collect($data['as_incentives'])->sum('as_total_incentive_value'),2,'.',',');
+        $data['as_total_invoice_value'] = number_format(collect($data['as_incentives'])->sum('as_total_invoice_value'),2,'.','');
+        $data['as_total_rim_value'] = number_format(collect($data['as_incentives'])->sum('as_total_rim_value'),2,'.','');
+        $data['as_total_incentive_value'] = number_format(collect($data['as_incentives'])->sum('as_total_incentive_value'),2,'.','');
         //Bangladesh Bank
         $data['bbs_one_percent_applied_invoices'] = collect($data['bbs_incentives'])->sum('bbs_one_percent_applied_invoices');
         $data['bbs_four_percent_applied_invoices'] = collect($data['bbs_incentives'])->sum('bbs_four_percent_applied_invoices');
-        $data['bbs_total_invoice_value'] = number_format(collect($data['bbs_incentives'])->sum('bbs_total_invoice_value'),2,'.',',');
-        $data['bbs_total_rim_value'] = number_format(collect($data['bbs_incentives'])->sum('bbs_total_rim_value'),2,'.',',');
-        $data['bbs_total_incentive_value'] = number_format(collect($data['bbs_incentives'])->sum('bbs_total_incentive_value'),2,'.',',');
+        $data['bbs_total_invoice_value'] = number_format(collect($data['bbs_incentives'])->sum('bbs_total_invoice_value'),2,'.','');
+        $data['bbs_total_rim_value'] = number_format(collect($data['bbs_incentives'])->sum('bbs_total_rim_value'),2,'.','');
+        $data['bbs_total_incentive_value'] = number_format(collect($data['bbs_incentives'])->sum('bbs_total_incentive_value'),2,'.','');
         //Cash Received
         $data['crs_one_percent_applied_invoices'] = collect($data['crs_incentives'])->sum('crs_one_percent_applied_invoices');
         $data['crs_four_percent_applied_invoices'] = collect($data['crs_incentives'])->sum('crs_four_percent_applied_invoices');
-        $data['crs_total_invoice_value'] = number_format(collect($data['crs_incentives'])->sum('crs_total_invoice_value'),2,'.',',');
-        $data['crs_total_rim_value'] = number_format(collect($data['crs_incentives'])->sum('crs_total_rim_value'),2,'.',',');
-        $data['crs_total_incentive_value'] = number_format(collect($data['crs_incentives'])->sum('crs_total_incentive_value'),2,'.',',');
+        $data['crs_total_invoice_value'] = number_format(collect($data['crs_incentives'])->sum('crs_total_invoice_value'),2,'.','');
+        $data['crs_total_rim_value'] = number_format(collect($data['crs_incentives'])->sum('crs_total_rim_value'),2,'.','');
+        $data['crs_total_incentive_value'] = number_format(collect($data['crs_incentives'])->sum('crs_total_incentive_value'),2,'.','');
         $data['run_time'] = date('l, F d Y').' '.date('h:i A');
 
         return $data;
@@ -2454,20 +2461,6 @@ class ManagementReportBuilderController extends Controller
         ->orderBy('fno','asc')
         ->get())
         ->unique()->all();
-
-        // dd($oracleDB->select("SELECT SUM(elc_amount) AS lc_amount
-        // FROM ELC_AMND
-        // WHERE elcno IN (SELECT  DISTINCT ELC_NO FROM elc_f_main WHERE fno = 'FA243' AND bbbnk= 'ABB')
-        // "),
-        //     collect($oracleDB->table('ELC_AMND')->select('ELC_AMND.elcno','ELC_AMND.elc_amount','elc_f_main.fno','elc_f_main.bbbnk',
-        //     DB::raw("CONCAT(CONCAT(elc_f_main.fno,'_'),elc_f_main.bbbnk) as file_bank"))
-        //     ->join('elc_f_main','ELC_AMND.elcno','elc_f_main.elc_no')->distinct()->get())->groupBy('file_bank')->map(function($q){
-        //         return collect($q)->groupBy('elcno')->map(function($s){
-        //             return collect($s)->sum('elc_amount');
-        //         });
-        //     })
-
-        //     );
 
         $erp_files = collect(DB::select("SELECT f.file_no as fno,
         (SELECT u.hr_unit_short_name FROM hr_unit as u WHERE f.hr_unit = u.hr_unit_id) as unit,
@@ -2507,7 +2500,7 @@ class ManagementReportBuilderController extends Controller
 
 
         $export = $oracleDB->table('EXPORT123_ERP_INT')->select('fno','bnk','value','ram','bsd','rdt','vsl_sail','ex_fty','REMRKS')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
-        $dad = $oracleDB->table('DAD')->select('fno','bnk','amount')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
+        // $dad = $oracleDB->table('DAD')->select('fno','bnk','amount')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
 
         $erp_exports = DB::table('mbmcomm.export_master as e')
         ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
@@ -2557,6 +2550,23 @@ class ManagementReportBuilderController extends Controller
         ->get();
 
         $psf_data = DB::table('mbmcomm.bank_psf as p')
+        ->select('p.withdrawal_amount as value',DB::raw("(CASE WHEN b.short_code='DBL' THEN 'DBM' WHEN b.short_code='HSBC'
+        THEN 'HBC' WHEN b.short_code='CITI' THEN 'CTB' ELSE b.short_code END) as bnk"), DB::raw("(CASE WHEN byr.b_shortname = 'LEVIS' THEN 'LVI'
+        WHEN byr.b_shortname = 'H&M' THEN 'HNM'
+        WHEN byr.b_shortname = 'G-STAR' THEN 'GST'
+        WHEN byr.b_shortname = 'TOPTEN' THEN 'TEN'
+        WHEN byr.b_shortname = 'SANMAR' THEN 'SMR'
+        WHEN byr.b_shortname = 'JAAGO' THEN 'JGO'
+        WHEN byr.b_shortname = 'Next' THEN 'NXT'
+         ELSE byr.b_shortname END) as byr"),'u.hr_unit_short_name as unit','f.file_no as fno')
+        ->leftJoin('cm_file as f','p.file_id','=','f.id')
+        ->leftJoin('cm_sales_contract as s','p.sales_contract_id','=','s.id')
+        ->leftJoin('bank as b','p.bank_id','=','b.id')
+        ->leftJoin('mr_buyer as byr','p.buyer_id','=','byr.b_id')
+        ->leftJoin('hr_unit as u','p.unit_id','=','u.hr_unit_id')
+        ->get();
+
+        $others_withdrawal_data = DB::table('mbmcomm.bank_others_withdraw as p')
         ->select('p.withdrawal_amount as value',DB::raw("(CASE WHEN b.short_code='DBL' THEN 'DBM' WHEN b.short_code='HSBC'
         THEN 'HBC' WHEN b.short_code='CITI' THEN 'CTB' ELSE b.short_code END) as bnk"), DB::raw("(CASE WHEN byr.b_shortname = 'LEVIS' THEN 'LVI'
         WHEN byr.b_shortname = 'H&M' THEN 'HNM'
@@ -2640,7 +2650,7 @@ class ManagementReportBuilderController extends Controller
             // $btb_due = $x > 0 ? (($lc_amount) * ($x/100)) : 0;
             $btb_due = ($ex_percentage - $btb_amount) > 0 ? ($ex_percentage - $btb_amount) : 0;
 
-            $total_lib = $bills_due + $accp_due + $btb_due;
+            $total_lib = $bills_due + $accp_due;
 
             $dm =  number_format(collect($export)
             ->where('fno',$file->fno)
@@ -2699,6 +2709,25 @@ class ManagementReportBuilderController extends Controller
 
             $exp_s_ship = 0;
 
+            $file_sc_data = collect($erp_sales_contracts)->where('fno',$file->fno)->sortByDesc('lsd')->first();
+            $lsd = '';
+            if(!empty($file_sc_data))
+            {
+                $lsd = $file_sc_data->lsd;
+                $lsd_extend = date('Y-m-d',strtotime($file_sc_data->lsd.' + 15 days')) ;
+                if($lsd)
+                {
+                    if(collect($erp_exports)->whereBetween('invdt',[$lsd,$lsd_extend])->count() == 0 && $xbd == 0 && $xf == 0 && $dm == 0)
+                    {
+                        $exp_s_ship = $lc_amount - $export_done;
+                    }
+                }
+            }
+
+            $export_due = $exp_s_ship > 0 ? 0 : ($lc_amount - $export_done);
+
+            $total_receivable = $sfp + $xbd + $xf + $dm + $export_due;
+
             // if($exp_percentage >= 79)
             // {
             //     $ss = $lc_amount - $export_done;
@@ -2711,9 +2740,12 @@ class ManagementReportBuilderController extends Controller
             // }
             // $y = $lc_amount - ($export_done + $exp_s_ship);
             // $export_due = $y > 0 ? ($y * .95) : 0;
-            $export_due = $lc_amount - $export_done;
 
-            $dad_balance = number_format(collect($dad)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('amount'),2,'.','');
+            $others_withdraw = number_format(collect($others_withdrawal_data)->where('fno',$file->fno)
+            ->where('bnk',$file->bank)
+            ->sum('value'),2,'.','');
+            $dad_balance = $export_realize - ($bills_paid + $others_withdraw);
+            // $dad_balance = number_format(collect($dad)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('amount'),2,'.','');
             // $dad_balance += number_format(collect($erp_exports)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('dad_amount'),2,'.','');
 
             // $total_fund = (($sfp + $xbd + $xf + $dm + $export_due)  * .90) + $dad_balance;
@@ -2728,18 +2760,7 @@ class ManagementReportBuilderController extends Controller
 
             $reconciled_btb = $export_due == 0 ? ($export_done > 0 ? (int) round(($btb_amount/$export_done)*100) : 0) : 0;
 
-            $file_sc_data = collect($erp_sales_contracts)->where('fno',$file->fno)->sortByDesc('lsd')->first();
-            $lsd = '';
-            if(!empty($file_sc_data))
-            {
-                $lsd = $file_sc_data->lsd;
-                $lsd_extend = date('Y-m-d',strtotime($file_sc_data->lsd.' + 15 days')) ;
 
-                if($lsd)
-                {
-                    $exp_s_ship = collect($erp_exports)->whereBetween('invdt',[$lsd,$lsd_extend])->count() > 0 ? 0 : $export_due;
-                }
-            }
 
             $file->btb_opened = number_format($btb_amount,2,'.','');
             $file->btb_percentage = (int) $btb_percentage;
@@ -2759,6 +2780,7 @@ class ManagementReportBuilderController extends Controller
             $file->dm = number_format($dm,2,'.','');
             $file->exp_s_ship = number_format($exp_s_ship,2,'.','');
             $file->export_due = number_format($export_due,2,'.','');
+            $file->total_receivable = number_format($total_receivable,2,'.','');
             $file->psf = number_format($psf,2,'.','');
             $file->dad_balance = number_format($dad_balance,2,'.','');
             $file->total_fund = number_format($total_fund,2,'.','');
@@ -2802,6 +2824,7 @@ class ManagementReportBuilderController extends Controller
                 $unit->unit_total_dm = number_format(collect($u)->sum('dm'),2,'.','');
                 $unit->unit_total_exp_s_ship = number_format(collect($u)->sum('exp_s_ship'),2,'.','');
                 $unit->unit_total_export_due = number_format(collect($u)->sum('export_due'),2,'.','');
+                $unit->unit_total_receivable = number_format(collect($u)->sum('total_receivable'),2,'.','');
                 $unit->unit_total_psf = number_format(collect($u)->sum('psf'),2,'.','');
                 $unit->unit_total_dad_balance = number_format(collect($u)->sum('dad_balance'),2,'.','');
                 $unit->unit_total_total_fund = number_format(collect($u)->sum('total_fund'),2,'.','');
@@ -2825,6 +2848,7 @@ class ManagementReportBuilderController extends Controller
             $bank->bank_total_dm = number_format(collect($q)->sum('dm'),2,'.','');
             $bank->bank_total_exp_s_ship = number_format(collect($q)->sum('exp_s_ship'),2,'.','');
             $bank->bank_total_export_due = number_format(collect($q)->sum('export_due'),2,'.','');
+            $bank->bank_total_receivable = number_format(collect($q)->sum('total_receivable'),2,'.','');
             $bank->bank_total_psf = number_format(collect($q)->sum('psf'),2,'.','');
             $bank->bank_total_dad_balance = number_format(collect($q)->sum('dad_balance'),2,'.','');
             $bank->bank_total_total_fund = number_format(collect($q)->sum('total_fund'),2,'.','');
@@ -2850,6 +2874,7 @@ class ManagementReportBuilderController extends Controller
         $fund_position_report->grand_total_dm = number_format(collect($report_data)->sum('bank_total_dm'),2,'.','');
         $fund_position_report->grand_total_exp_s_ship = number_format(collect($report_data)->sum('bank_total_exp_s_ship'),2,'.','');
         $fund_position_report->grand_total_export_due = number_format(collect($report_data)->sum('bank_total_export_due'),2,'.','');
+        $fund_position_report->grand_total_receivable = number_format(collect($report_data)->sum('bank_total_receivable'),2,'.','');
         $fund_position_report->grand_total_psf = number_format(collect($report_data)->sum('bank_total_psf'),2,'.','');
         $fund_position_report->grand_total_dad_balance = number_format(collect($report_data)->sum('bank_total_dad_balance'),2,'.','');
         $fund_position_report->grand_total_total_fund = number_format(collect($report_data)->sum('bank_total_total_fund'),2,'.','');
@@ -3106,7 +3131,14 @@ class ManagementReportBuilderController extends Controller
             }
             $overdue_po = collect($overdue_po)->whereIn('byr',$byr);
         }
-        $data['master_data'] = $overdue_po;
+        $data['master_data'] = collect($overdue_po)->map(function($q){
+            $startDate = $q->expected_dt;
+            $endDate = date('Y-m-d');
+            $date1 = new DateTime($startDate);
+            $date2 = new DateTime($endDate);
+            $q->overdue_days  = $date2->diff($date1)->format('%a');
+            return $q;
+        })->sortByDesc('overdue_days')->values();
         $data['po_value'] = number_format(collect($overdue_po)->sum('po_value'),2,'.','');
         $data['invoice_value'] = number_format(array_sum(collect($overdue_po)->groupBy('invno')->map(function($q){
             return collect($q)->first()->value;

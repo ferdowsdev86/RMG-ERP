@@ -391,12 +391,12 @@
                                             errors.berth_date[0]
                                         }}</small>
                                     </div>
-                                    <div class="form-group has-float-label">
+                                    <div class="form-group has-float-label" v-if="selected_ship_mode == 'Sea/Ship'">
                                         <input type="date" v-model="fields.container_unstuff_date" class="form-control"
                                             autocomplete="off" />
                                         <label for="container_unstuff_date">Container Unstuff Date</label>
                                     </div>
-                                    <div class="form-group has-float-label">
+                                    <div class="form-group has-float-label" v-if="selected_ship_mode == 'Sea/Ship'">
                                         <input type="date" v-model="fields.goods_unstuff_date" class="form-control"
                                             autocomplete="off" />
                                         <label for="goods_unstuff_date">Goods Unstuff Date</label>
@@ -423,6 +423,14 @@
                                         <label for="examine_date">Examine Date</label>
                                         <small v-if="errors.examine_date" class="text-danger">{{
                                             errors.examine_date[0]
+                                        }}</small>
+                                    </div>
+                                    <div class="form-group has-float-label">
+                                        <input type="date" class="form-control" id="delivery_date"
+                                            v-model="fields.delivery_date">
+                                        <label for="delivery_date">Delivery Date</label>
+                                        <small v-if="errors.delivery_date" class="text-danger">{{
+                                            errors.delivery_date[0]
                                         }}</small>
                                     </div>
                                 </div>
@@ -466,7 +474,7 @@
                                 </div>
                             </div>
                             <div class="row">
-                                <div class="col-md-3 p-1">
+                                <!-- <div class="col-md-3 p-1">
                                     <div class="form-group has-float-label">
                                         <input type="date" class="form-control" id="delivery_date"
                                             v-model="fields.delivery_date">
@@ -475,7 +483,7 @@
                                             errors.delivery_date[0]
                                         }}</small>
                                     </div>
-                                </div>
+                                </div> -->
                                 <div class="col-md-3  p-1">
                                     <div class="form-group has-float-label">
                                         <v-select id="unit_id" class="select-data" v-model="fields.unit_id" :options="units"
@@ -1282,6 +1290,7 @@ export default {
             this.fields.sales_contract_wise_file = [];
             this.fields.all_foc_checked = false;
             this.fields.supplier_sup_id = null;
+            this.fields.unit_id = null;
             if (this.fields.mr_foc_id) {
                 axios
                     .get("/commercial/import/foc/get_foc_list/" + this.fields.mr_foc_id)
@@ -1290,6 +1299,7 @@ export default {
                             this.fields.foc_data = Object.values(response.data.value);
                             this.fields.sales_contract_wise_file = Object.values(response.data.sales_contract_wise_file);
                             this.fields.supplier_sup_id = response.data.foc.supplier_id;
+                            this.fields.unit_id = response.data.foc.unit_id;
                             this.foc_dialog = true;
                         }
                     });

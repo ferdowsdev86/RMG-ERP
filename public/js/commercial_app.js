@@ -30495,12 +30495,14 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.sales_contract_wise_file = [];
       this.fields.all_foc_checked = false;
       this.fields.supplier_sup_id = null;
+      this.fields.unit_id = null;
       if (this.fields.mr_foc_id) {
         axios.get("/commercial/import/foc/get_foc_list/" + this.fields.mr_foc_id).then(function (response) {
           if (response.data.type == 'success') {
             _this18.fields.foc_data = Object.values(response.data.value);
             _this18.fields.sales_contract_wise_file = Object.values(response.data.sales_contract_wise_file);
             _this18.fields.supplier_sup_id = response.data.foc.supplier_id;
+            _this18.fields.unit_id = response.data.foc.unit_id;
             _this18.foc_dialog = true;
           }
         });
@@ -30820,12 +30822,14 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.sales_contract_wise_file = [];
       this.fields.all_foc_checked = false;
       this.fields.supplier_sup_id = null;
+      this.fields.unit_id = null;
       if (this.fields.mr_foc_id) {
         axios.get("/commercial/import/foc/get_foc_list/" + this.fields.mr_foc_id).then(function (response) {
           if (response.data.type == 'success') {
             _this6.fields.foc_data = Object.values(response.data.value);
             _this6.fields.sales_contract_wise_file = Object.values(response.data.sales_contract_wise_file);
             _this6.fields.supplier_sup_id = response.data.foc.supplier_id;
+            _this6.fields.unit_id = response.data.foc.unit_id;
             _this6.foc_dialog = true;
           }
         });

@@ -123,7 +123,7 @@
                                                     @input="onChangeUnit" :options="unit" label="hr_unit_short_name"
                                                     :reduce="(unit) => unit.hr_unit_id" placeholder="Choose Unit...">
                                                 </v-select>
-                                                <label for="unit">Unit</label>
+                                                <label for="unit">Delivery Unit</label>
                                             </div>
                                         </div>
                                     </div>

@@ -2483,8 +2483,7 @@ class ManagementReportBuilderController extends Controller
         if(count($unit) > 0){
             $erp_files = collect($erp_files)->whereIn('unit',$unit)->all();
         }
-        $files = array_unique(array_merge($elc_files,$erp_files), SORT_REGULAR);
-
+        $files = collect($elc_files)->merge($erp_files)->unique('fno')->sortBy('fno');
 
         $btb = $oracleDB->table('BTB_CHILD')->select('amount','fno','bnk')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
         $bills = $oracleDB->table('IMPORT')->select('fno','bnk','pmtdt','duedt','ilc_nbr','value')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();

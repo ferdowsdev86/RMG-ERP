@@ -3,3 +3,4 @@ Vue.component('uom-conversion-view', require('../components/Global-Setting/UOMCo
 Vue.component('bank-interest', require('../components/Global-Setting/BankInterest.vue').default);
 Vue.component('bank-coa', require('../components/Global-Setting/BankCoa.vue').default);
 Vue.component('bank-psf', require('../components/Global-Setting/BankPSF.vue').default);
+Vue.component('bank-others-withdraw', require('../components/Global-Setting/BankOthersWithdraw.vue').default);

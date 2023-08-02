@@ -3437,10 +3437,26 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "Challan No",
+        value: "challan_no",
+        align: "center",
+        // width: "20%",
+        cellClass: 'text-success',
+        filterable: true,
+        divider: true
+      }, {
+        text: "Delivery Unit",
+        value: "delivery_unit",
+        align: "center",
+        // width: "20%",
+        cellClass: 'text-success',
+        filterable: true,
+        divider: true
+      }, {
         text: "Delivery Date",
         value: "delivery_date",
         align: "center",
-        // width: "20%",
+        width: "100px",
         cellClass: 'text-success',
         filterable: true,
         divider: true

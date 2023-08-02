@@ -1290,6 +1290,7 @@ export default {
             this.fields.sales_contract_wise_file = [];
             this.fields.all_foc_checked = false;
             this.fields.supplier_sup_id = null;
+            this.fields.unit_id = null;
             if (this.fields.mr_foc_id) {
                 axios
                     .get("/commercial/import/foc/get_foc_list/" + this.fields.mr_foc_id)
@@ -1298,6 +1299,7 @@ export default {
                             this.fields.foc_data = Object.values(response.data.value);
                             this.fields.sales_contract_wise_file = Object.values(response.data.sales_contract_wise_file);
                             this.fields.supplier_sup_id = response.data.foc.supplier_id;
+                            this.fields.unit_id = response.data.foc.unit_id;
                             this.foc_dialog = true;
                         }
                     });

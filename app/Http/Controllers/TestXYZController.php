@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->incrementEntryManual();
+        // return $this->salaryDeduction();
         return "";
     }
 
@@ -3897,106 +3897,7 @@ class TestXYZController extends Controller
         //     '16F075016L' => array('amount' => '11424'),
         // );
         $ruleId = 30;
-        $associateId = [
-            '22H010098B',
-            '22H020042C',
-            '22J010099B',
-            '22L000781A',
-            '19F102887N',
-            '11A102613N',
-            '16A102674N',
-            '18A075056L',
-            '18A075065L',
-            '12A999911Q',
-            '15A065111K',
-            '18A500396O',
-            '16L500440O',
-            '11A500540O',
-            '19A040004G',
-            '13A055024J',
-            '09A500580O',
-            '13A075074L',
-            '16A075080L',
-            '19A000363A',
-            '08A105480N',
-            '17L500690O',
-            '18C500721O',
-            '21A108930N',
-            '21A109216N',
-            '21A109218N',
-            '21A109221N',
-            '21A075127L',
-            '21A055054J',
-            '22A075200L',
-            '22A075201L',
-            '22A075202L',
-            '22A075203L',
-            '22A010086B',
-            '22A502205O',
-            '22A502226O',
-            '22A045059I',
-            '17G500687O',
-            '16G500707O',
-            '13L103161N',
-            '15B102587N',
-            '11B090018M',
-            '21B045046I',
-            '18B075090L',
-            '22B075209L',
-            '19B103720N',
-            '21B110415N',
-            '19B102630N',
-            '15B500506O',
-            '22B075208L',
-            '11B500534O',
-            '21B501278O',
-            '16D103155N',
-            '18B055042J',
-            '20B055046J',
-            '22B055071J',
-            '13B102597N',
-            '11B102610N',
-            '19B075099L',
-            '18B000376A',
-            '22B000699A',
-            '22B090061M',
-            '22B075210L',
-            '17B010042B',
-            '22B010089B',
-            '12B025010D',
-            '21B501275O',
-            '21B501276O',
-            '21B501280O',
-            '09B075058L',
-            '15C055015J',
-            '10C075100L',
-            '20C500941O',
-            '21C110880N',
-            '22C118367N',
-            '21C111162N',
-            '22C118370N',
-            '21C501353O',
-            '21C055059J',
-            '22C118337N',
-            '22C118446N',
-            '22C502328O',
-            '21C110878N',
-            '21C055058J',
-            '12C075071L',
-            '07C075079L',
-            '21C010071B',
-            '18C025008D',
-            '09C500546O',
-            '09C500778O',
-            '09C065110K',
-            '14C075060L',
-            '11C075066L',
-            '15C090015M',
-            '21G020037C',
-            '11M103152N',
-            '19K500967O',
-
-        ];
+        $associateId = [];
         $data = DB::table('hr_bonus_sheet')
             ->select('associate_id', 'net_payable as amount')
             ->where('bonus_rule_id', $ruleId)
@@ -4049,6 +3950,36 @@ class TestXYZController extends Controller
             }
         }
         return $e;
+        return "success";
+
+    }
+
+    public function salaryDeduction()
+    {
+        $month = 7;
+        $year = 2023;
+        $data = [];
+        $insert = [];
+        foreach ($data as $key => $a) {
+            $insert[] = [
+                'associate_id' => $a['associate_id'],
+                'month' => $month,
+                'year' => $year,
+                'tiffin_deduct' => $a['tiffin_deduct'],
+                'dinner_deduct' => $a['dinner_deduct'],
+                'production_deduct' => $a['production_deduct'],
+            ];
+        }
+
+        // dd(collect($insert)->where('associate_id', '22A117867N'));
+        // dd($insert);
+        if (count($insert) > 0) {
+            $chunk = collect($insert)->chunk(100);
+            foreach ($chunk as $key => $n) {
+                DB::table('hr_salary_add_deduct')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
+        // return $e;
         return "success";
 
     }
@@ -4906,9 +4837,9 @@ class TestXYZController extends Controller
     }
     public function slaryjob()
     {
-        $asId = 29270; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
+        $asId = 18990; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
         $year = 2023;
-        $month = '03';
+        $month = '07';
         $totalDay = 31;
         $d = $this->salary->employeeMonthlySalaryProcess($asId, $month, $year, $totalDay);
         dd($d);

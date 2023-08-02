@@ -2122,7 +2122,7 @@ class ManagementReportBuilderController extends Controller
         ->join('mbmcomm.export_master as em','bac.export_master_id','em.id')
         ->join('cm_file as f', 'em.file_id', 'f.id')
         ->join('mr_country as des', 'em.country_id', 'des.cnt_id')
-        ->select('em.total_invoice_value','des.incentive_type','f.file_no','bac.rim_value',DB::raw("DATE_ADD(bac.rdt, INTERVAL 180 DAY) as rdt"),
+        ->select('em.total_invoice_value','des.incentive_type','f.file_no','bac.rim_value',DB::raw("DATE_ADD(bac.rdt, INTERVAL 179 DAY) as rdt"),
         'em.feeder_dollar_amount as fread_amount','em.insurance_dollar_amount as insurance_amount',
         DB::raw("REPLACE(FORMAT(bac.rim_value - (IFNULL(em.feeder_dollar_amount,0) + IFNULL(em.insurance_dollar_amount,0)),2),',','') as net_fob_value"),
         DB::raw("REPLACE(FORMAT(bac.rim_value - (IFNULL(em.feeder_dollar_amount,0) + IFNULL(em.insurance_dollar_amount,0)) * 0.01,2),',','') as incentive_value")
@@ -2165,7 +2165,7 @@ class ManagementReportBuilderController extends Controller
         ->join('cm_file as f', 'em.file_id', 'f.id')
         ->join('mr_country as des', 'em.country_id', 'des.cnt_id')
         ->select('em.total_invoice_value','des.incentive_type','f.file_no','bac.rim_value',
-        'em.feeder_dollar_amount as fread_amount','em.insurance_dollar_amount as insurance_amount',DB::raw("DATE_ADD(bac.rdt, INTERVAL 180 DAY) as rdt"),
+        'em.feeder_dollar_amount as fread_amount','em.insurance_dollar_amount as insurance_amount',DB::raw("DATE_ADD(bac.rdt, INTERVAL 179 DAY) as rdt"),
         DB::raw("REPLACE(FORMAT(bac.rim_value - (IFNULL(em.feeder_dollar_amount,0) + IFNULL(em.insurance_dollar_amount,0)),2),',','') as net_fob_value"),
         DB::raw("REPLACE(FORMAT(bac.rim_value - (IFNULL(em.feeder_dollar_amount,0) + IFNULL(em.insurance_dollar_amount,0)) * 0.01,2),',','') as incentive_value")
         )
@@ -2462,20 +2462,6 @@ class ManagementReportBuilderController extends Controller
         ->get())
         ->unique()->all();
 
-        // dd($oracleDB->select("SELECT SUM(elc_amount) AS lc_amount
-        // FROM ELC_AMND
-        // WHERE elcno IN (SELECT  DISTINCT ELC_NO FROM elc_f_main WHERE fno = 'FA243' AND bbbnk= 'ABB')
-        // "),
-        //     collect($oracleDB->table('ELC_AMND')->select('ELC_AMND.elcno','ELC_AMND.elc_amount','elc_f_main.fno','elc_f_main.bbbnk',
-        //     DB::raw("CONCAT(CONCAT(elc_f_main.fno,'_'),elc_f_main.bbbnk) as file_bank"))
-        //     ->join('elc_f_main','ELC_AMND.elcno','elc_f_main.elc_no')->distinct()->get())->groupBy('file_bank')->map(function($q){
-        //         return collect($q)->groupBy('elcno')->map(function($s){
-        //             return collect($s)->sum('elc_amount');
-        //         });
-        //     })
-
-        //     );
-
         $erp_files = collect(DB::select("SELECT f.file_no as fno,
         (SELECT u.hr_unit_short_name FROM hr_unit as u WHERE f.hr_unit = u.hr_unit_id) as unit,
         (SELECT (CASE WHEN b.b_shortname = 'LEVIS' THEN 'LVI'
@@ -2514,7 +2500,7 @@ class ManagementReportBuilderController extends Controller
 
 
         $export = $oracleDB->table('EXPORT123_ERP_INT')->select('fno','bnk','value','ram','bsd','rdt','vsl_sail','ex_fty','REMRKS')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
-        $dad = $oracleDB->table('DAD')->select('fno','bnk','amount')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
+        // $dad = $oracleDB->table('DAD')->select('fno','bnk','amount')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
 
         $erp_exports = DB::table('mbmcomm.export_master as e')
         ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
@@ -2564,6 +2550,23 @@ class ManagementReportBuilderController extends Controller
         ->get();
 
         $psf_data = DB::table('mbmcomm.bank_psf as p')
+        ->select('p.withdrawal_amount as value',DB::raw("(CASE WHEN b.short_code='DBL' THEN 'DBM' WHEN b.short_code='HSBC'
+        THEN 'HBC' WHEN b.short_code='CITI' THEN 'CTB' ELSE b.short_code END) as bnk"), DB::raw("(CASE WHEN byr.b_shortname = 'LEVIS' THEN 'LVI'
+        WHEN byr.b_shortname = 'H&M' THEN 'HNM'
+        WHEN byr.b_shortname = 'G-STAR' THEN 'GST'
+        WHEN byr.b_shortname = 'TOPTEN' THEN 'TEN'
+        WHEN byr.b_shortname = 'SANMAR' THEN 'SMR'
+        WHEN byr.b_shortname = 'JAAGO' THEN 'JGO'
+        WHEN byr.b_shortname = 'Next' THEN 'NXT'
+         ELSE byr.b_shortname END) as byr"),'u.hr_unit_short_name as unit','f.file_no as fno')
+        ->leftJoin('cm_file as f','p.file_id','=','f.id')
+        ->leftJoin('cm_sales_contract as s','p.sales_contract_id','=','s.id')
+        ->leftJoin('bank as b','p.bank_id','=','b.id')
+        ->leftJoin('mr_buyer as byr','p.buyer_id','=','byr.b_id')
+        ->leftJoin('hr_unit as u','p.unit_id','=','u.hr_unit_id')
+        ->get();
+
+        $others_withdrawal_data = DB::table('mbmcomm.bank_others_withdraw as p')
         ->select('p.withdrawal_amount as value',DB::raw("(CASE WHEN b.short_code='DBL' THEN 'DBM' WHEN b.short_code='HSBC'
         THEN 'HBC' WHEN b.short_code='CITI' THEN 'CTB' ELSE b.short_code END) as bnk"), DB::raw("(CASE WHEN byr.b_shortname = 'LEVIS' THEN 'LVI'
         WHEN byr.b_shortname = 'H&M' THEN 'HNM'
@@ -2647,7 +2650,7 @@ class ManagementReportBuilderController extends Controller
             // $btb_due = $x > 0 ? (($lc_amount) * ($x/100)) : 0;
             $btb_due = ($ex_percentage - $btb_amount) > 0 ? ($ex_percentage - $btb_amount) : 0;
 
-            $total_lib = $bills_due + $accp_due + $btb_due;
+            $total_lib = $bills_due + $accp_due;
 
             $dm =  number_format(collect($export)
             ->where('fno',$file->fno)
@@ -2706,6 +2709,25 @@ class ManagementReportBuilderController extends Controller
 
             $exp_s_ship = 0;
 
+            $file_sc_data = collect($erp_sales_contracts)->where('fno',$file->fno)->sortByDesc('lsd')->first();
+            $lsd = '';
+            if(!empty($file_sc_data))
+            {
+                $lsd = $file_sc_data->lsd;
+                $lsd_extend = date('Y-m-d',strtotime($file_sc_data->lsd.' + 15 days')) ;
+                if($lsd)
+                {
+                    if(collect($erp_exports)->whereBetween('invdt',[$lsd,$lsd_extend])->count() == 0 && $xbd == 0 && $xf == 0 && $dm == 0)
+                    {
+                        $exp_s_ship = $lc_amount - $export_done;
+                    }
+                }
+            }
+
+            $export_due = $exp_s_ship > 0 ? 0 : ($lc_amount - $export_done);
+
+            $total_receivable = $sfp + $xbd + $xf + $dm + $export_due;
+
             // if($exp_percentage >= 79)
             // {
             //     $ss = $lc_amount - $export_done;
@@ -2718,9 +2740,12 @@ class ManagementReportBuilderController extends Controller
             // }
             // $y = $lc_amount - ($export_done + $exp_s_ship);
             // $export_due = $y > 0 ? ($y * .95) : 0;
-            $export_due = $lc_amount - $export_done;
 
-            $dad_balance = number_format(collect($dad)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('amount'),2,'.','');
+            $others_withdraw = number_format(collect($others_withdrawal_data)->where('fno',$file->fno)
+            ->where('bnk',$file->bank)
+            ->sum('value'),2,'.','');
+            $dad_balance = $export_realize - ($bills_paid + $others_withdraw);
+            // $dad_balance = number_format(collect($dad)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('amount'),2,'.','');
             // $dad_balance += number_format(collect($erp_exports)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('dad_amount'),2,'.','');
 
             // $total_fund = (($sfp + $xbd + $xf + $dm + $export_due)  * .90) + $dad_balance;
@@ -2735,18 +2760,7 @@ class ManagementReportBuilderController extends Controller
 
             $reconciled_btb = $export_due == 0 ? ($export_done > 0 ? (int) round(($btb_amount/$export_done)*100) : 0) : 0;
 
-            $file_sc_data = collect($erp_sales_contracts)->where('fno',$file->fno)->sortByDesc('lsd')->first();
-            $lsd = '';
-            if(!empty($file_sc_data))
-            {
-                $lsd = $file_sc_data->lsd;
-                $lsd_extend = date('Y-m-d',strtotime($file_sc_data->lsd.' + 15 days')) ;
 
-                if($lsd)
-                {
-                    $exp_s_ship = collect($erp_exports)->whereBetween('invdt',[$lsd,$lsd_extend])->count() > 0 ? 0 : $export_due;
-                }
-            }
 
             $file->btb_opened = number_format($btb_amount,2,'.','');
             $file->btb_percentage = (int) $btb_percentage;
@@ -2766,6 +2780,7 @@ class ManagementReportBuilderController extends Controller
             $file->dm = number_format($dm,2,'.','');
             $file->exp_s_ship = number_format($exp_s_ship,2,'.','');
             $file->export_due = number_format($export_due,2,'.','');
+            $file->total_receivable = number_format($total_receivable,2,'.','');
             $file->psf = number_format($psf,2,'.','');
             $file->dad_balance = number_format($dad_balance,2,'.','');
             $file->total_fund = number_format($total_fund,2,'.','');
@@ -2809,6 +2824,7 @@ class ManagementReportBuilderController extends Controller
                 $unit->unit_total_dm = number_format(collect($u)->sum('dm'),2,'.','');
                 $unit->unit_total_exp_s_ship = number_format(collect($u)->sum('exp_s_ship'),2,'.','');
                 $unit->unit_total_export_due = number_format(collect($u)->sum('export_due'),2,'.','');
+                $unit->unit_total_receivable = number_format(collect($u)->sum('total_receivable'),2,'.','');
                 $unit->unit_total_psf = number_format(collect($u)->sum('psf'),2,'.','');
                 $unit->unit_total_dad_balance = number_format(collect($u)->sum('dad_balance'),2,'.','');
                 $unit->unit_total_total_fund = number_format(collect($u)->sum('total_fund'),2,'.','');
@@ -2832,6 +2848,7 @@ class ManagementReportBuilderController extends Controller
             $bank->bank_total_dm = number_format(collect($q)->sum('dm'),2,'.','');
             $bank->bank_total_exp_s_ship = number_format(collect($q)->sum('exp_s_ship'),2,'.','');
             $bank->bank_total_export_due = number_format(collect($q)->sum('export_due'),2,'.','');
+            $bank->bank_total_receivable = number_format(collect($q)->sum('total_receivable'),2,'.','');
             $bank->bank_total_psf = number_format(collect($q)->sum('psf'),2,'.','');
             $bank->bank_total_dad_balance = number_format(collect($q)->sum('dad_balance'),2,'.','');
             $bank->bank_total_total_fund = number_format(collect($q)->sum('total_fund'),2,'.','');
@@ -2857,6 +2874,7 @@ class ManagementReportBuilderController extends Controller
         $fund_position_report->grand_total_dm = number_format(collect($report_data)->sum('bank_total_dm'),2,'.','');
         $fund_position_report->grand_total_exp_s_ship = number_format(collect($report_data)->sum('bank_total_exp_s_ship'),2,'.','');
         $fund_position_report->grand_total_export_due = number_format(collect($report_data)->sum('bank_total_export_due'),2,'.','');
+        $fund_position_report->grand_total_receivable = number_format(collect($report_data)->sum('bank_total_receivable'),2,'.','');
         $fund_position_report->grand_total_psf = number_format(collect($report_data)->sum('bank_total_psf'),2,'.','');
         $fund_position_report->grand_total_dad_balance = number_format(collect($report_data)->sum('bank_total_dad_balance'),2,'.','');
         $fund_position_report->grand_total_total_fund = number_format(collect($report_data)->sum('bank_total_total_fund'),2,'.','');

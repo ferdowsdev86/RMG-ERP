@@ -119,7 +119,7 @@ export default {
                     divider: true,
                 },
                 {
-                    text: "Unit",
+                    text: "M. Delivery Unit",
                     value: "unit_name",
                     align: "center",
                     // width: "20%",
@@ -192,7 +192,7 @@ export default {
                     divider: true,
                 },
                 {
-                    text: "Delivery Unit",
+                    text: "C. Delivery Unit",
                     value: "delivery_unit",
                     align: "center",
                     // width: "20%",

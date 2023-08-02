@@ -2397,44 +2397,44 @@ class ManagementReportBuilderController extends Controller
         $data['one_percent_missed_invoices'] = collect($data['incentives'])->sum('one_percent_missed_invoices');
         $data['one_percent_applied_invoices'] = collect($data['incentives'])->sum('one_percent_applied_invoices');
         $data['four_percent_applied_invoices'] = collect($data['incentives'])->sum('four_percent_applied_invoices');
-        $data['total_rim_value'] = number_format(collect($data['incentives'])->sum('total_rim_value'),2,'.',',');
-        $data['total_freight_value'] = number_format(collect($data['incentives'])->sum('total_freight_value'),2,'.',',');
-        $data['total_insurance_value'] = number_format(collect($data['incentives'])->sum('total_insurance_value'),2,'.',',');
-        $data['total_one_percent_incentive_value'] = number_format(collect($data['incentives'])->sum('total_one_percent_incentive_value'),2,'.',',');
-        $data['total_four_percent_incentive_value'] = number_format(collect($data['incentives'])->sum('total_four_percent_incentive_value'),2,'.',',');
-        $data['total_incentive_value'] = number_format(collect($data['incentives'])->sum('total_incentive_value'),2,'.',',');
-        $data['applied_incentive_value'] = number_format(collect($data['incentives'])->sum('applied_incentive_value'),2,'.',',');
+        $data['total_rim_value'] = number_format(collect($data['incentives'])->sum('total_rim_value'),2,'.','');
+        $data['total_freight_value'] = number_format(collect($data['incentives'])->sum('total_freight_value'),2,'.','');
+        $data['total_insurance_value'] = number_format(collect($data['incentives'])->sum('total_insurance_value'),2,'.','');
+        $data['total_one_percent_incentive_value'] = number_format(collect($data['incentives'])->sum('total_one_percent_incentive_value'),2,'.','');
+        $data['total_four_percent_incentive_value'] = number_format(collect($data['incentives'])->sum('total_four_percent_incentive_value'),2,'.','');
+        $data['total_incentive_value'] = number_format(collect($data['incentives'])->sum('total_incentive_value'),2,'.','');
+        $data['applied_incentive_value'] = number_format(collect($data['incentives'])->sum('applied_incentive_value'),2,'.','');
 
         $data['one_percent_remaining_invoices'] = collect($data['wip_incentives'])->sum('one_percent_remaining_invoices');
         $data['four_percent_remaining_invoices'] = collect($data['wip_incentives'])->sum('four_percent_remaining_invoices');
-        $data['total_remaining_invoice_value'] = number_format(collect($data['wip_incentives'])->sum('total_remaining_invoice_value'),2,'.',',');
-        $data['total_remaining_rim_value'] = number_format(collect($data['wip_incentives'])->sum('total_remaining_rim_value'),2,'.',',');
-        $data['total_remaining_incentive_value'] = number_format(collect($data['wip_incentives'])->sum('total_remaining_incentive_value'),2,'.',',');
+        $data['total_remaining_invoice_value'] = number_format(collect($data['wip_incentives'])->sum('total_remaining_invoice_value'),2,'.','');
+        $data['total_remaining_rim_value'] = number_format(collect($data['wip_incentives'])->sum('total_remaining_rim_value'),2,'.','');
+        $data['total_remaining_incentive_value'] = number_format(collect($data['wip_incentives'])->sum('total_remaining_incentive_value'),2,'.','');
 
         //Bank
         $data['bs_one_percent_applied_invoices'] = collect($data['bs_incentives'])->sum('bs_one_percent_applied_invoices');
         $data['bs_four_percent_applied_invoices'] = collect($data['bs_incentives'])->sum('bs_four_percent_applied_invoices');
-        $data['bs_total_invoice_value'] = number_format(collect($data['bs_incentives'])->sum('bs_total_invoice_value'),2,'.',',');
-        $data['bs_total_rim_value'] = number_format(collect($data['bs_incentives'])->sum('bs_total_rim_value'),2,'.',',');
-        $data['bs_total_incentive_value'] = number_format(collect($data['bs_incentives'])->sum('bs_total_incentive_value'),2,'.',',');
+        $data['bs_total_invoice_value'] = number_format(collect($data['bs_incentives'])->sum('bs_total_invoice_value'),2,'.','');
+        $data['bs_total_rim_value'] = number_format(collect($data['bs_incentives'])->sum('bs_total_rim_value'),2,'.','');
+        $data['bs_total_incentive_value'] = number_format(collect($data['bs_incentives'])->sum('bs_total_incentive_value'),2,'.','');
         //Audit
         $data['as_one_percent_applied_invoices'] = collect($data['as_incentives'])->sum('as_one_percent_applied_invoices');
         $data['as_four_percent_applied_invoices'] = collect($data['as_incentives'])->sum('as_four_percent_applied_invoices');
-        $data['as_total_invoice_value'] = number_format(collect($data['as_incentives'])->sum('as_total_invoice_value'),2,'.',',');
-        $data['as_total_rim_value'] = number_format(collect($data['as_incentives'])->sum('as_total_rim_value'),2,'.',',');
-        $data['as_total_incentive_value'] = number_format(collect($data['as_incentives'])->sum('as_total_incentive_value'),2,'.',',');
+        $data['as_total_invoice_value'] = number_format(collect($data['as_incentives'])->sum('as_total_invoice_value'),2,'.','');
+        $data['as_total_rim_value'] = number_format(collect($data['as_incentives'])->sum('as_total_rim_value'),2,'.','');
+        $data['as_total_incentive_value'] = number_format(collect($data['as_incentives'])->sum('as_total_incentive_value'),2,'.','');
         //Bangladesh Bank
         $data['bbs_one_percent_applied_invoices'] = collect($data['bbs_incentives'])->sum('bbs_one_percent_applied_invoices');
         $data['bbs_four_percent_applied_invoices'] = collect($data['bbs_incentives'])->sum('bbs_four_percent_applied_invoices');
-        $data['bbs_total_invoice_value'] = number_format(collect($data['bbs_incentives'])->sum('bbs_total_invoice_value'),2,'.',',');
-        $data['bbs_total_rim_value'] = number_format(collect($data['bbs_incentives'])->sum('bbs_total_rim_value'),2,'.',',');
-        $data['bbs_total_incentive_value'] = number_format(collect($data['bbs_incentives'])->sum('bbs_total_incentive_value'),2,'.',',');
+        $data['bbs_total_invoice_value'] = number_format(collect($data['bbs_incentives'])->sum('bbs_total_invoice_value'),2,'.','');
+        $data['bbs_total_rim_value'] = number_format(collect($data['bbs_incentives'])->sum('bbs_total_rim_value'),2,'.','');
+        $data['bbs_total_incentive_value'] = number_format(collect($data['bbs_incentives'])->sum('bbs_total_incentive_value'),2,'.','');
         //Cash Received
         $data['crs_one_percent_applied_invoices'] = collect($data['crs_incentives'])->sum('crs_one_percent_applied_invoices');
         $data['crs_four_percent_applied_invoices'] = collect($data['crs_incentives'])->sum('crs_four_percent_applied_invoices');
-        $data['crs_total_invoice_value'] = number_format(collect($data['crs_incentives'])->sum('crs_total_invoice_value'),2,'.',',');
-        $data['crs_total_rim_value'] = number_format(collect($data['crs_incentives'])->sum('crs_total_rim_value'),2,'.',',');
-        $data['crs_total_incentive_value'] = number_format(collect($data['crs_incentives'])->sum('crs_total_incentive_value'),2,'.',',');
+        $data['crs_total_invoice_value'] = number_format(collect($data['crs_incentives'])->sum('crs_total_invoice_value'),2,'.','');
+        $data['crs_total_rim_value'] = number_format(collect($data['crs_incentives'])->sum('crs_total_rim_value'),2,'.','');
+        $data['crs_total_incentive_value'] = number_format(collect($data['crs_incentives'])->sum('crs_total_incentive_value'),2,'.','');
         $data['run_time'] = date('l, F d Y').' '.date('h:i A');
 
         return $data;

@@ -318,10 +318,10 @@
             <td style="text-align:center;border: 1px solid #000;"><b>BTB Opened</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>BTB %</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>EX Per 75%</b></td>
-            <td style="text-align:center;border: 1px solid #000;"><b>Bills Paid</b></td>
-            <td style="text-align:center;border: 1px solid #000;"><b>Bills Due</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>Paid Amount</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>Payment Due</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>Accp Due</b></td>
-            <td style="text-align:center;border: 1px solid #000;"><b>BTB Due</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>BTB Available Amount</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>Total Liability</b></td>
 
             <td style="text-align:center;border: 1px solid #000;"><b>Exp Order Value</b></td>
@@ -338,8 +338,8 @@
 
             <td style="text-align:center;border: 1px solid #000;"><b>PSF</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>DAD</b></td>
-            <td style="text-align:center;border: 1px solid #000;"><b>Total Fund</b></td>
-            <td style="text-align:center;border: 1px solid #000;"><b>Net Available</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>Total Available Fund</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>Net Available Fund</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>Reconciled BTB %</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>L.S.D</b></td>
         </tr>
@@ -375,7 +375,7 @@
                         <td style="text-align:right;border: 1px solid #000;">{{ $file->dm }}</td>
                         <td style="text-align:right;border: 1px solid #000;">{{ $file->exp_s_ship }}</td>
                         <td style="text-align:right;border: 1px solid #000;">{{ $file->export_due }}</td>
-                        <td style="text-align:right;border: 1px solid #000;background: #d6f5b0;">{{ $file->export_done }}</td>
+                        <td style="text-align:right;border: 1px solid #000;background: #d6f5b0;">{{ $file->total_receivable }}</td>
 
                         <td style="text-align:right;border: 1px solid #000; background: #ffcb6c;">{{ $file->psf }}</td>
                         <td style="text-align:right;border: 1px solid #000;">{{ $file->dad_balance }}</td>
@@ -405,7 +405,7 @@
                         <td style="text-align:right;border: 1px solid #000;">{{ $file->dm }}</td>
                         <td style="text-align:right;border: 1px solid #000;">{{ $file->exp_s_ship }}</td>
                         <td style="text-align:right;border: 1px solid #000;">{{ $file->export_due }}</td>
-                        <td style="text-align:right;border: 1px solid #000;background: #d6f5b0;">{{ $file->export_done }}</td>
+                        <td style="text-align:right;border: 1px solid #000;background: #d6f5b0;">{{ $file->total_receivable }}</td>
 
                         <td style="text-align:right;border: 1px solid #000; background: #ffcb6c;">{{ $file->psf }}</td>
                         <td style="text-align:right;border: 1px solid #000;">{{ $file->dad_balance }}</td>
@@ -438,7 +438,7 @@
                         <td style="text-align:right;border: 1px solid #000;"><b>{{ $unit->unit_total_dm }}</b></td>
                         <td style="text-align:right;border: 1px solid #000;"><b>{{ $unit->unit_total_exp_s_ship }}</b></td>
                         <td style="text-align:right;border: 1px solid #000;"><b>{{ $unit->unit_total_export_due }}</b></td>
-                        <td style="text-align:right;border: 1px solid #000;background: #d6f5b0;"><b>{{ $unit->unit_total_export_done }}</b></td>
+                        <td style="text-align:right;border: 1px solid #000;background: #d6f5b0;"><b>{{ $unit->unit_total_receivable }}</b></td>
 
                         <td style="text-align:right;border: 1px solid #000; background: #ffcb6c;"><b>{{ $unit->unit_total_psf }}</b></td>
                         <td style="text-align:right;border: 1px solid #000;"><b>{{ $unit->unit_total_dad_balance }}</b></td>
@@ -470,7 +470,7 @@
                     <td style="border: 1px solid #000;text-align:right;"><b>{{ $bank->bank_total_dm }}</b></td>
                     <td style="border: 1px solid #000;text-align:right;"><b>{{ $bank->bank_total_exp_s_ship }}</b></td>
                     <td style="border: 1px solid #000;text-align:right;"><b>{{ $bank->bank_total_export_due }}</b></td>
-                    <td style="text-align:right;border: 1px solid #000;background: #d6f5b0;"></td>
+                    <td style="text-align:right;border: 1px solid #000;background: #d6f5b0;"><b>{{$bank->bank_total_receivable}}</b></td>
 
                     <td style="text-align:right;border: 1px solid #000; background: #ffcb6c;"><b>{{ $bank->bank_total_psf }}</b></td>
                     <td style="border: 1px solid #000;text-align:right;"><b>{{ $bank->bank_total_dad_balance }}</b></td>
@@ -505,7 +505,7 @@
                 <td style="text-align:right;border: 1px solid #000;"><b>{{ $data->grand_total_dm }}</b></td>
                 <td style="text-align:right;border: 1px solid #000;"><b>{{ $data->grand_total_exp_s_ship }}</b></td>
                 <td style="text-align:right;border: 1px solid #000;"><b>{{ $data->grand_total_export_due }}</b></td>
-                <td style="text-align:right;border: 1px solid #000;"></td>
+                <td style="text-align:right;border: 1px solid #000;"><b>{{$data->grand_total_receivable}}</b></td>
 
                 <td style="text-align:right;border: 1px solid #000;"><b>{{ $data->grand_total_psf }}</b></td>
                 <td style="text-align:right;border: 1px solid #000;"><b>{{ $data->grand_total_dad_balance }}</b></td>
@@ -590,24 +590,24 @@
             <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>BANK</b></td>
             <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>BUYER</b></td>
             <td style="text-align:center;border: 1px solid #000;" colspan="2"><b>AVAILABLE INVOICE</b></td>
-            <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>REALIZE<br> AMOUNT</b></td>
+            <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>RECEIVED<br> AMOUNT</b></td>
             <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>FREIGHT<br> CHARGE</b></td>
-            <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>INSURANCE<br> AMOUNT</b></td>
+            <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>INSURANCE<br> CHARGE</b></td>
             <td style="text-align:center;border: 1px solid #000;" colspan="3"><b>INCENTIVE AMOUNT</b></td>
             <td style="text-align:center;border: 1px solid #000;" colspan="2"><b>MISSED INVOICE</b></td>
             <td style="text-align:center;border: 1px solid #000;" colspan="2"><b>APPLIED INVOICE</b></td>
             <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>APPLIED<br> INCENTIVE VALUE</b></td>
         </tr>
         <tr>
-            <td style="text-align:center;border: 1px solid #000;"><b>4%</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>1%</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>4%</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>1%</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>4%</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>TOTAL</b></td>
-            <td style="text-align:center;border: 1px solid #000;"><b>4%</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>1%</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>4%</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>1%</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>4%</b></td>
         </tr>
         @if (count($data['incentives']) > 0)
             @foreach ($data['incentives'] as $i => $file)
@@ -615,18 +615,18 @@
                 <td style="text-align:center;border: 1px solid #000;">{{ $file->file_no }}</td>
                 <td style="text-align:center;border: 1px solid #000;">{{ $file->bank }}</td>
                 <td style="text-align:center;border: 1px solid #000;">{{ $file->buyer }}</td>
-                <td style="text-align:center;border: 1px solid #000;background: beige;">{{ $file->total_four_percent_invoices }}</td>
                 <td style="text-align:center;border: 1px solid #000;background: beige;">{{ $file->total_one_percent_invoices }}</td>
+                <td style="text-align:center;border: 1px solid #000;background: beige;">{{ $file->total_four_percent_invoices }}</td>
                 <td style="text-align:right;border: 1px solid #000;background: beige;">${{ $file->total_rim_value }}</td>
                 <td style="text-align:right;border: 1px solid #000;background: beige;">${{ $file->total_freight_value }}</td>
                 <td style="text-align:right;border: 1px solid #000;background: beige;">${{ $file->total_insurance_value }}</td>
-                <td style="text-align:right;border: 1px solid #000;background: beige;">${{ $file->total_four_percent_incentive_value }}</td>
                 <td style="text-align:right;border: 1px solid #000;background: beige;">${{ $file->total_one_percent_incentive_value }}</td>
+                <td style="text-align:right;border: 1px solid #000;background: beige;">${{ $file->total_four_percent_incentive_value }}</td>
                 <td style="text-align:right;border: 1px solid #000;background: beige;">${{ $file->total_incentive_value }}</td>
-                <td style="text-align:center;border: 1px solid #000;background: #ffc1d3;">{{ $file->four_percent_missed_invoices }}</td>
                 <td style="text-align:center;border: 1px solid #000;background: #ffc1d3;">{{ $file->one_percent_missed_invoices }}</td>
-                <td style="text-align:right;border: 1px solid #000;background: #d3ffd3;">{{ $file->four_percent_applied_invoices }}</td>
+                <td style="text-align:center;border: 1px solid #000;background: #ffc1d3;">{{ $file->four_percent_missed_invoices }}</td>
                 <td style="text-align:right;border: 1px solid #000;background: #d3ffd3;">{{ $file->one_percent_applied_invoices }}</td>
+                <td style="text-align:right;border: 1px solid #000;background: #d3ffd3;">{{ $file->four_percent_applied_invoices }}</td>
                 <td style="text-align:right;border: 1px solid #000;background: #d3ffd3;">${{ $file->applied_incentive_value }}</td>
             </tr>
 
@@ -634,18 +634,18 @@
             @endforeach
             <tr class="sticky-footer">
                 <td style="text-align:left;border: 1px solid #000;" colspan="3"><b>Total</b></td>
-                <td style="text-align:center;border: 1px solid #000;"><b>{{ $data['total_four_percent_invoices'] }}</b></td>
                 <td style="text-align:center;border: 1px solid #000;"><b>{{ $data['total_one_percent_invoices'] }}</b></td>
+                <td style="text-align:center;border: 1px solid #000;"><b>{{ $data['total_four_percent_invoices'] }}</b></td>
                 <td style="text-align:right;border: 1px solid #000;"><b>${{ $data['total_rim_value'] }}</b></td>
                 <td style="text-align:right;border: 1px solid #000;"><b>${{ $data['total_freight_value'] }}</b></td>
                 <td style="text-align:right;border: 1px solid #000;"><b>${{ $data['total_insurance_value'] }}</b></td>
-                <td style="text-align:right;border: 1px solid #000;"><b>${{ $data['total_four_percent_incentive_value'] }}</b></td>
                 <td style="text-align:right;border: 1px solid #000;"><b>${{ $data['total_one_percent_incentive_value'] }}</b></td>
+                <td style="text-align:right;border: 1px solid #000;"><b>${{ $data['total_four_percent_incentive_value'] }}</b></td>
                 <td style="text-align:right;border: 1px solid #000;"><b>${{ $data['total_incentive_value'] }}</b></td>
-                <td style="text-align:center;border: 1px solid #000;"><b>{{ $data['four_percent_missed_invoices'] }}</b></td>
                 <td style="text-align:center;border: 1px solid #000;"><b>{{ $data['one_percent_missed_invoices'] }}</b></td>
-                <td style="text-align:right;border: 1px solid #000;"><b>{{ $data['four_percent_applied_invoices'] }}</b></td>
+                <td style="text-align:center;border: 1px solid #000;"><b>{{ $data['four_percent_missed_invoices'] }}</b></td>
                 <td style="text-align:right;border: 1px solid #000;"><b>{{ $data['one_percent_applied_invoices'] }}</b></td>
+                <td style="text-align:right;border: 1px solid #000;"><b>{{ $data['four_percent_applied_invoices'] }}</b></td>
                 <td style="text-align:right;border: 1px solid #000;"><b>${{ $data['applied_incentive_value'] }}</b></td>
             </tr>
         @endif
@@ -661,12 +661,12 @@
             <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>BUYER</b></td>
             <td style="text-align:center;border: 1px solid #000;" colspan="2"><b>AVAILABLE INVOICE</b></td>
             <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>INVOICE AMOUNT</b></td>
-            <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>REALIZE AMOUNT</b></td>
+            <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>RECEIVED AMOUNT</b></td>
             <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>INCENTIVE AMOUNT</b></td>
         </tr>
         <tr>
-            <td class="bg-primary sticky-head2" style="text-align:center;border: 1px solid #000;"><b>4%</b></td>
             <td class="bg-primary sticky-head2" style="text-align:center;border: 1px solid #000;"><b>1%</b></td>
+            <td class="bg-primary sticky-head2" style="text-align:center;border: 1px solid #000;"><b>4%</b></td>
         </tr>
         @if (count($data['wip_incentives']) > 0)
             @foreach ($data['wip_incentives'] as $i => $file)
@@ -674,8 +674,8 @@
                 <td style="text-align:center;border: 1px solid #000;">{{ $file->file_no }}</td>
                 <td style="text-align:center;border: 1px solid #000;">{{ $file->bank }}</td>
                 <td style="text-align:center;border: 1px solid #000;">{{ $file->buyer }}</td>
-                <td style="text-align:center;border: 1px solid #000;">{{ $file->four_percent_remaining_invoices }}</td>
                 <td style="text-align:center;border: 1px solid #000;">{{ $file->one_percent_remaining_invoices }}</td>
+                <td style="text-align:center;border: 1px solid #000;">{{ $file->four_percent_remaining_invoices }}</td>
                 <td style="text-align:right;border: 1px solid #000;">${{ $file->total_remaining_invoice_value }}</td>
                 <td style="text-align:right;border: 1px solid #000;">${{ $file->total_remaining_rim_value }}</td>
                 <td style="text-align:right;border: 1px solid #000;">${{ $file->total_remaining_incentive_value }}</td>
@@ -685,8 +685,8 @@
             @endforeach
             <tr class="sticky-footer">
                 <td style="text-align:left;border: 1px solid #000;" colspan="3"><b>Total</b></td>
-                <td style="text-align:center;border: 1px solid #000;"><b>{{ $data['four_percent_remaining_invoices'] }}</b></td>
                 <td style="text-align:center;border: 1px solid #000;"><b>{{ $data['one_percent_remaining_invoices'] }}</b></td>
+                <td style="text-align:center;border: 1px solid #000;"><b>{{ $data['four_percent_remaining_invoices'] }}</b></td>
                 <td style="text-align:right;border: 1px solid #000;"><b>${{ $data['total_remaining_invoice_value'] }}</b></td>
                 <td style="text-align:right;border: 1px solid #000;"><b>${{ $data['total_remaining_rim_value'] }}</b></td>
                 <td style="text-align:right;border: 1px solid #000;"><b>${{ $data['total_remaining_incentive_value'] }}</b></td>
@@ -705,12 +705,12 @@
             <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>BUYER</b></td>
             <td style="text-align:center;border: 1px solid #000;" colspan="2"><b>INVOICE</b></td>
             <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>INVOICE AMOUNT</b></td>
-            <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>REALIZE AMOUNT</b></td>
+            <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>RECEIVED AMOUNT</b></td>
             <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>INCENTIVE AMOUNT</b></td>
         </tr>
         <tr>
-            <td style="text-align:center;border: 1px solid #000;"><b>4%</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>1%</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>4%</b></td>
         </tr>
         @if (count($data['bs_incentives']) > 0)
             @foreach ($data['bs_incentives'] as $i => $file)
@@ -718,8 +718,8 @@
                 <td style="text-align:center;border: 1px solid #000;">{{ $file->file_no }}</td>
                 <td style="text-align:center;border: 1px solid #000;">{{ $file->bank }}</td>
                 <td style="text-align:center;border: 1px solid #000;">{{ $file->buyer }}</td>
-                <td style="text-align:center;border: 1px solid #000;">{{ $file->bs_four_percent_applied_invoices }}</td>
                 <td style="text-align:center;border: 1px solid #000;">{{ $file->bs_one_percent_applied_invoices }}</td>
+                <td style="text-align:center;border: 1px solid #000;">{{ $file->bs_four_percent_applied_invoices }}</td>
                 <td style="text-align:right;border: 1px solid #000;">${{ $file->bs_total_invoice_value }}</td>
                 <td style="text-align:right;border: 1px solid #000;">${{ $file->bs_total_rim_value }}</td>
                 <td style="text-align:right;border: 1px solid #000;">${{ $file->bs_total_incentive_value }}</td>
@@ -727,8 +727,8 @@
             @endforeach
             <tr class="sticky-footer">
                 <td style="text-align:left;border: 1px solid #000;" colspan="3"><b>Total</b></td>
-                <td style="text-align:center;border: 1px solid #000;"><b>{{ $data['bs_four_percent_applied_invoices'] }}</b></td>
                 <td style="text-align:center;border: 1px solid #000;"><b>{{ $data['bs_one_percent_applied_invoices'] }}</b></td>
+                <td style="text-align:center;border: 1px solid #000;"><b>{{ $data['bs_four_percent_applied_invoices'] }}</b></td>
                 <td style="text-align:right;border: 1px solid #000;"><b>${{ $data['bs_total_invoice_value'] }}</b></td>
                 <td style="text-align:right;border: 1px solid #000;"><b>${{ $data['bs_total_rim_value'] }}</b></td>
                 <td style="text-align:right;border: 1px solid #000;"><b>${{ $data['bs_total_incentive_value'] }}</b></td>
@@ -747,12 +747,12 @@
             <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>BUYER</b></td>
             <td style="text-align:center;border: 1px solid #000;" colspan="2"><b>INVOICE</b></td>
             <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>INVOICE AMOUNT</b></td>
-            <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>REALIZE AMOUNT</b></td>
+            <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>RECEIVED AMOUNT</b></td>
             <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>INCENTIVE AMOUNT</b></td>
         </tr>
         <tr>
-            <td style="text-align:center;border: 1px solid #000;"><b>4%</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>1%</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>4%</b></td>
         </tr>
         @if (count($data['as_incentives']) > 0)
         @foreach ($data['as_incentives'] as $i => $file)
@@ -760,8 +760,8 @@
             <td style="text-align:center;border: 1px solid #000;">{{ $file->file_no }}</td>
             <td style="text-align:center;border: 1px solid #000;">{{ $file->bank }}</td>
             <td style="text-align:center;border: 1px solid #000;">{{ $file->buyer }}</td>
-            <td style="text-align:center;border: 1px solid #000;">{{ $file->as_four_percent_applied_invoices }}</td>
             <td style="text-align:center;border: 1px solid #000;">{{ $file->as_one_percent_applied_invoices }}</td>
+            <td style="text-align:center;border: 1px solid #000;">{{ $file->as_four_percent_applied_invoices }}</td>
             <td style="text-align:right;border: 1px solid #000;">${{ $file->as_total_invoice_value }}</td>
             <td style="text-align:right;border: 1px solid #000;">${{ $file->as_total_rim_value }}</td>
             <td style="text-align:right;border: 1px solid #000;">${{ $file->as_total_incentive_value }}</td>
@@ -771,8 +771,8 @@
         @endforeach
         <tr class="sticky-footer">
             <td style="text-align:left;border: 1px solid #000;" colspan="3"><b>Total</b></td>
-            <td style="text-align:center;border: 1px solid #000;"><b>{{ $data['as_four_percent_applied_invoices'] }}</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>{{ $data['as_one_percent_applied_invoices'] }}</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>{{ $data['as_four_percent_applied_invoices'] }}</b></td>
             <td style="text-align:right;border: 1px solid #000;"><b>${{ $data['as_total_invoice_value'] }}</b></td>
             <td style="text-align:right;border: 1px solid #000;"><b>${{ $data['as_total_rim_value'] }}</b></td>
             <td style="text-align:right;border: 1px solid #000;"><b>${{ $data['as_total_incentive_value'] }}</b></td>
@@ -790,12 +790,12 @@
             <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>BUYER</b></td>
             <td style="text-align:center;border: 1px solid #000;" colspan="2"><b>INVOICE</b></td>
             <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>INVOICE AMOUNT</b></td>
-            <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>REALIZE AMOUNT</b></td>
+            <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>RECEIVED AMOUNT</b></td>
             <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>INCENTIVE AMOUNT</b></td>
         </tr>
         <tr>
-            <td style="text-align:center;border: 1px solid #000;"><b>4%</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>1%</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>4%</b></td>
         </tr>
         @if (count($data['bbs_incentives']) > 0)
         @foreach ($data['bbs_incentives'] as $i => $file)
@@ -803,8 +803,8 @@
             <td style="text-align:center;border: 1px solid #000;">{{ $file->file_no }}</td>
             <td style="text-align:center;border: 1px solid #000;">{{ $file->bank }}</td>
             <td style="text-align:center;border: 1px solid #000;">{{ $file->buyer }}</td>
-            <td style="text-align:center;border: 1px solid #000;">{{ $file->bbs_four_percent_applied_invoices }}</td>
             <td style="text-align:center;border: 1px solid #000;">{{ $file->bbs_one_percent_applied_invoices }}</td>
+            <td style="text-align:center;border: 1px solid #000;">{{ $file->bbs_four_percent_applied_invoices }}</td>
             <td style="text-align:right;border: 1px solid #000;">${{ $file->bbs_total_invoice_value }}</td>
             <td style="text-align:right;border: 1px solid #000;">${{ $file->bbs_total_rim_value }}</td>
             <td style="text-align:right;border: 1px solid #000;">${{ $file->bbs_total_incentive_value }}</td>
@@ -812,8 +812,8 @@
         @endforeach
         <tr class="sticky-footer">
             <td style="text-align:left;border: 1px solid #000;" colspan="3"><b>Total</b></td>
-            <td style="text-align:center;border: 1px solid #000;"><b>{{ $data['bbs_four_percent_applied_invoices'] }}</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>{{ $data['bbs_one_percent_applied_invoices'] }}</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>{{ $data['bbs_four_percent_applied_invoices'] }}</b></td>
             <td style="text-align:right;border: 1px solid #000;"><b>${{ $data['bbs_total_invoice_value'] }}</b></td>
             <td style="text-align:right;border: 1px solid #000;"><b>${{ $data['bbs_total_rim_value'] }}</b></td>
             <td style="text-align:right;border: 1px solid #000;"><b>${{ $data['bbs_total_incentive_value'] }}</b></td>
@@ -832,12 +832,12 @@
             <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>BUYER</b></td>
             <td style="text-align:center;border: 1px solid #000;" colspan="2"><b>INVOICE</b></td>
             <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>INVOICE AMOUNT</b></td>
-            <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>REALIZE AMOUNT</b></td>
+            <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>RECEIVED AMOUNT</b></td>
             <td rowspan="2" style="text-align:center;border: 1px solid #000;"><b>INCENTIVE AMOUNT</b></td>
         </tr>
         <tr>
-            <td style="text-align:center;border: 1px solid #000;"><b>4%</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>1%</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>4%</b></td>
         </tr>
         @if (count($data['crs_incentives']) > 0)
         @foreach ($data['crs_incentives'] as $i => $file)
@@ -845,8 +845,8 @@
             <td style="text-align:center;border: 1px solid #000;">{{ $file->file_no }}</td>
             <td style="text-align:center;border: 1px solid #000;">{{ $file->bank }}</td>
             <td style="text-align:center;border: 1px solid #000;">{{ $file->buyer }}</td>
-            <td style="text-align:center;border: 1px solid #000;">{{ $file->crs_four_percent_applied_invoices }}</td>
             <td style="text-align:center;border: 1px solid #000;">{{ $file->crs_one_percent_applied_invoices }}</td>
+            <td style="text-align:center;border: 1px solid #000;">{{ $file->crs_four_percent_applied_invoices }}</td>
             <td style="text-align:right;border: 1px solid #000;">${{ $file->crs_total_invoice_value }}</td>
             <td style="text-align:right;border: 1px solid #000;">${{ $file->crs_total_rim_value }}</td>
             <td style="text-align:right;border: 1px solid #000;">${{ $file->crs_total_incentive_value }}</td>
@@ -856,8 +856,8 @@
         @endforeach
         <tr class="sticky-footer">
             <td style="text-align:left;border: 1px solid #000;" colspan="3"><b>Total</b></td>
-            <td style="text-align:center;border: 1px solid #000;"><b>{{ $data['crs_four_percent_applied_invoices'] }}</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>{{ $data['crs_one_percent_applied_invoices'] }}</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>{{ $data['crs_four_percent_applied_invoices'] }}</b></td>
             <td style="text-align:right;border: 1px solid #000;"><b>${{ $data['crs_total_invoice_value'] }}</b></td>
             <td style="text-align:right;border: 1px solid #000;"><b>${{ $data['crs_total_rim_value'] }}</b></td>
             <td style="text-align:right;border: 1px solid #000;"><b>${{ $data['crs_total_incentive_value'] }}</b></td>

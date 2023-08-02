@@ -93,6 +93,7 @@
                             </div>
                         </div>
                         @endif
+
                         <input type="hidden" name="type" id="type" value="{{ $type }}">
                         @if(in_array($type, ['salary', 'holiday-roster', 'shift-issue', 'lefty-process', 'rocket-account']))
                         @php
@@ -138,7 +139,19 @@
                             </a>
                         </div>
                         @endif
-                        <div class="col-3">
+                        @if($type == 'tiffin-dinner')
+                        <div class="col-2">
+                            <div class="form-group has-float-label has-required select-search-group">
+                                <select name="bill_type" class="form-control capitalize select-search" id="bill_type" required="">
+                                    @foreach($bill_type as $key => $value)
+                                    <option value="{{ $key }}">{{ $value }}</option>
+                                    @endforeach
+                                </select>
+                              <label for="bill_type">Unit</label>
+                            </div>
+                        </div>
+                        @endif
+                        <div class="col-2">
                             <div class="form-group">
                               <button onclick="generate()" class="btn btn-primary nextBtn btn-lg pull-right" type="button" id="unitFromBtn"><i class="fa fa-search"></i> Process</button>
                             </div>

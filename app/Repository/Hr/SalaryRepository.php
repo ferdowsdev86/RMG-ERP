@@ -161,7 +161,7 @@ class SalaryRepository implements SalaryInterface
     {
         $yearMonthExp = explode('-', $yearMonth);
         return DB::table('hr_salary_add_deduct')
-        ->select('associate_id', 'month', 'year', 'food_deduct', DB::raw('(advp_deduct+cg_deduct+others_deduct) as other_deduct'))
+        ->select('associate_id', 'month', 'year', 'food_deduct', DB::raw('(advp_deduct+cg_deduct+others_deduct+tiffin_deduct+dinner_deduct+production_deduct) as other_deduct'))
         ->where('year', $yearMonthExp[0])
         ->where('month', $yearMonthExp[1])
         ->get()

@@ -3,6 +3,7 @@ namespace App\Http\Controllers;
 
 use DB;
 use Illuminate\Http\Request;
+use App\Models\Commercial\CmDad;
 use App\Models\GlobalSetting\Bank;
 use App\Http\Controllers\Controller;
 use App\Models\GlobalSetting\BankOthersWithdraw;
@@ -12,15 +13,25 @@ class OthersWithdrawController extends Controller
 {
     public function index()
     {
-        $data['sales_contracts'] =  DB::table('cm_sales_contract as s')
+        $data['files'] = collect( DB::table('cm_sales_contract as s')
         ->join('cm_file as f','s.file_no_id','f.id')
         ->join('bank as b','s.lc_open_bank_id','b.id')
         ->select('s.id','s.lc_contract_no','s.mr_buyer_b_id as buyer_id','s.file_no_id as file_id',"f.file_no","f.hr_unit as unit_id",
-        'b.bank_name','s.lc_open_bank_id as bank_id',
-        DB::raw("(SELECT IFNULL(sa.contract_value,0) FROM cm_sales_contract_amend as sa WHERE
-         sa.cm_sales_contract_id = s.id AND sa.lock_status = 1 ORDER BY sa.id DESC LIMIT 1) as sc_value"))
+        'b.bank_name','s.lc_open_bank_id as bank_id')
          ->whereNotNull('s.file_no_id')
-        ->get();
+        ->get())->groupBy('file_no')->map(function($q,$file_no){
+            $fdata = collect($q)->first();
+            $file = (object)[];
+            $file->id = $fdata->file_id;
+            $file->file_no = $file_no;
+            // $file->value = number_format(collect($dad)->where('fno',$file->file_no)->sum('amount'),2,'.','');
+            $file->unit_id = $fdata->unit_id;
+            $file->buyer_id = $fdata->buyer_id;
+            $file->bank_id = $fdata->bank_id;
+            $file->bank_name = $fdata->bank_name;
+            $file->sales_contracts = $q;
+           return $file;
+        })->values();
         return view('general_setting.others-withdraw', compact('data'));
     }
 
@@ -90,5 +101,10 @@ class OthersWithdrawController extends Controller
     }
 
 
-
+    public function file_dad_balance($file_no)
+    {
+        $oracleDB = oracle_db();
+        $dad = $oracleDB->table('DAD')->where('fno',$file_no)->sum('amount');
+        return response()->json(number_format($dad,2,'.',''));
+    }
 }

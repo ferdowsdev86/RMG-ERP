@@ -1031,7 +1031,7 @@
                                                 <td colspan="3" class="bg-primary sticky-head"></td>
                                                 <td colspan="8" class="bg-primary sticky-head" style="text-align:center;"><b>Import</b></td>
                                                 <td colspan="10" class="bg-primary sticky-head" style="text-align:center;"><b>Export</b></td>
-                                                <td colspan="6" class="bg-primary sticky-head" style="text-align:center;"> <b>Fund Position</b></td>
+                                                <td colspan="7" class="bg-primary sticky-head" style="text-align:center;"> <b>Fund Position</b></td>
                                             </tr>
                                             <tr>
                                                 <td class="bg-primary sticky-head2" style="text-align:center;"><b>Unit</b></td>

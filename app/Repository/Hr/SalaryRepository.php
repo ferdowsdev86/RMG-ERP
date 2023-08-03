@@ -44,12 +44,14 @@ class SalaryRepository implements SalaryInterface
                 $sum->ot            = $q->where('ot_status', 1)->count();
                 
                 $sum->nonot         = $q->where('ot_status', 0)->count();
-                $sum->nonotAmount   = $q->where('ot_status', 0)->sum('total_payable');
+                $sum->nonotAdjust   = $q->where('ot_status', 0)->sum('others_adjust')??0;
+                $sum->otAdjust   = $q->where('ot_status', 1)->sum('others_adjust')??0;
+                $sum->nonotAmount   = $q->where('ot_status', 0)->sum('total_payable')-$sum->nonotAdjust;
                 $sum->otHour        = $q->where('ot_status', 1)->sum('ot_hour');
                 $sum->otHourAmount  = $q->sum(function ($s) {
                                         return ($s->ot_hour * $s->ot_rate);
                                     });
-                $sum->otAmount      = $q->where('ot_status', 1)->sum('total_payable') - $sum->otHourAmount;
+                $sum->otAmount      = $q->where('ot_status', 1)->sum('total_payable') - ($sum->otHourAmount + $sum->otAdjust);
                 $sum->cashPayable   = $q->sum('cash_payable');
                 $sum->bankPayable   = $q->sum('bank_payable');
                 $sum->stamp         = $q->sum('stamp');
@@ -62,6 +64,7 @@ class SalaryRepository implements SalaryInterface
                 $sum->totalPayable  = $q->sum('total_payable');
                 $sum->foodAmount    = $q->sum('food_deduct');
                 $sum->deductAmount  = $q->sum('others_deduct')??0;
+                $sum->adjustAmount  = $q->sum('others_adjust')??0;
                 return $sum;
             })->all();
         }
@@ -120,6 +123,7 @@ class SalaryRepository implements SalaryInterface
             $q->as_designation_id = $q->designation_id;
             $q->food_deduct = $getDeduct[$q->as_id]->food_deduct??0;
             $q->others_deduct = $getDeduct[$q->as_id]->other_deduct??0;
+            $q->others_adjust = ($q->tiffin_adjust+$q->dinner_adjust+$q->incentive_adjust);
             $q->serial = $q->temp_id;
             $q->as_doj = date('Y-m-d', strtotime($q->as_doj));
             $q->service_length = Carbon::createFromFormat('Y-m-d', $q->as_doj)->diff(Carbon::now())->format('%y')??'';
@@ -238,7 +242,9 @@ class SalaryRepository implements SalaryInterface
         $sum->totalOt          = $data->where('ot_status', 1)->count();
         
         $sum->totalNonot       = $data->where('ot_status', 0)->count();
-        $sum->totalNonotAmount = $data->where('ot_status', 0)->sum('total_payable');
+        $sum->totalOtAdjust = $data->where('ot_status', 1)->sum('others_adjust')??0;
+        $sum->totalNonOtAdjust = $data->where('ot_status', 0)->sum('others_adjust')??0;
+        $sum->totalNonotAmount = $data->where('ot_status', 0)->sum('total_payable')-$sum->totalNonOtAdjust;
         $sum->totalOtHour      = $data->where('ot_status', 1)->sum('ot_hour');
         $sum->totalGrossPay    = $data->sum('gross');
         $sum->totalSalary      = $data->sum('total_payable');
@@ -254,10 +260,11 @@ class SalaryRepository implements SalaryInterface
         $sum->totalEmployees   = $data->count();
         $sum->totalFood        = $data->sum('food_deduct');
         $sum->totalDeduct      = $data->sum('others_deduct')??0;
+        $sum->totalAdjust      = $data->sum('others_adjust')??0;
         $sum->totalOTHourAmount   = $data->sum(function ($s) {
                                     return ($s->ot_hour * $s->ot_rate);
                                 });
-        $sum->totalOtAmount    = $data->where('ot_status', 1)->sum('total_payable') - $sum->totalOTHourAmount;
+        $sum->totalOtAmount    = $data->where('ot_status', 1)->sum('total_payable') - ($sum->totalOTHourAmount+$sum->totalOtAdjust);
         return $sum;
     }
 

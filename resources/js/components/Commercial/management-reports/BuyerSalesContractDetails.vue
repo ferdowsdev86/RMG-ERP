@@ -76,8 +76,8 @@
                                                 <td style="text-align:right;vertical-align:top !important;" v-if="columnShow">{{ data.bnk }}</td>
                                                 <td style="text-align:right;vertical-align:top !important;">${{ data.sc_value }}</td>
                                                 <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 1">${{ data.imp_value }}</td>
-                                                <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 1">{{ data.sc_percentage }}%</td>
-                                                <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 1">${{ data.imp_due }}</td>
+                                                <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 1" :style="parseFloat(data.sc_percentage) > 75 ? 'color:red !important;' : ''">{{ data.sc_percentage }}%</td>
+                                                <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 1" :style="parseFloat(data.imp_due) < 0 ? 'color:red !important;' : ''">${{ data.imp_due }}</td>
                                                 <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 1">${{ data.accpt_value }}</td>
                                                 <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 1">${{ data.paid_value }}</td>
                                                 <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 1">${{ data.payment_due_value }}</td>
@@ -94,7 +94,7 @@
 
                                                 <td style="text-align:right;" v-if="imp_exp === 1"><b>${{ buyer.imp_value }}</b></td>
                                                 <td v-if="imp_exp === 1"></td>
-                                                <td style="text-align:right;" v-if="imp_exp === 1"><b>${{ buyer.imp_due }}</b></td>
+                                                <td style="text-align:right;" v-if="imp_exp === 1" :style="parseFloat(buyer.imp_due) < 0 ? 'color:red !important;' : ''"><b>${{ buyer.imp_due }}</b></td>
                                                 <td style="text-align:right;" v-if="imp_exp === 1"><b>${{ buyer.accpt_value }}</b></td>
                                                 <td style="text-align:right;" v-if="imp_exp === 1"><b>${{ buyer.paid_value }}</b></td>
                                                 <td style="text-align:right;" v-if="imp_exp === 1"><b>${{ buyer.payment_due_value }}</b></td>
@@ -113,7 +113,7 @@
                                             <td style="text-align:right;"><b>${{ sc_data.data.sc_value }}</b></td>
                                             <td style="text-align:right;" v-if="imp_exp === 1"><b>${{ sc_data.data.imp_value }}</b></td>
                                             <td v-if="imp_exp === 1"></td>
-                                            <td style="text-align:right;" v-if="imp_exp === 1"><b>${{ sc_data.data.imp_due }}</b></td>
+                                            <td style="text-align:right;" v-if="imp_exp === 1" :style="parseFloat(sc_data.data.imp_due) < 0 ? 'color:red !important;' : ''"><b>${{ sc_data.data.imp_due }}</b></td>
                                             <td style="text-align:right;" v-if="imp_exp === 1"><b>${{ sc_data.data.accpt_value }}</b></td>
                                             <td style="text-align:right;" v-if="imp_exp === 1"><b>${{ sc_data.data.paid_value }}</b></td>
                                             <td style="text-align:right;" v-if="imp_exp === 1"><b>${{ sc_data.data.payment_due_value }}</b></td>
@@ -153,8 +153,8 @@
                                                 <td style="text-align:right;vertical-align:top !important;" v-if="columnShow">{{ data.bnk }}</td>
                                                 <td style="text-align:right;vertical-align:top !important;">${{ data.sc_value }}</td>
                                                 <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 1">${{ data.imp_value }}</td>
-                                                <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 1">{{ data.sc_percentage }}%</td>
-                                                <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 1">${{ data.imp_due }}</td>
+                                                <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 1" :style="parseFloat(data.sc_percentage) > 75 ? 'color:red !important;' : ''">{{ data.sc_percentage }}%</td>
+                                                <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 1" :style="parseFloat(data.imp_due) < 0 ? 'color:red !important;' : ''">${{ data.imp_due }}</td>
                                                 <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 1">${{ data.accpt_value }}</td>
                                                 <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 1">${{ data.paid_value }}</td>
                                                 <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 1">${{ data.payment_due_value }}</td>
@@ -169,7 +169,7 @@
                                                 <td style="text-align:right;"><b>${{ sc_data.data.sc_value }}</b></td>
                                                 <td style="text-align:right;" v-if="imp_exp === 1"><b>${{ sc_data.data.imp_value }}</b></td>
                                                 <td v-if="imp_exp === 1"></td>
-                                                <td style="text-align:right;" v-if="imp_exp === 1"><b>${{ sc_data.data.imp_due }}</b></td>
+                                                <td style="text-align:right;" v-if="imp_exp === 1" :style="parseFloat(sc_data.data.imp_due) < 0 ? 'color:red !important;' : ''"><b>${{ sc_data.data.imp_due }}</b></td>
                                                 <td style="text-align:right;" v-if="imp_exp === 1"><b>${{ sc_data.data.accpt_value }}</b></td>
                                                 <td style="text-align:right;" v-if="imp_exp === 1"><b>${{ sc_data.data.paid_value }}</b></td>
                                                 <td style="text-align:right;" v-if="imp_exp === 1"><b>${{ sc_data.data.payment_due_value }}</b></td>

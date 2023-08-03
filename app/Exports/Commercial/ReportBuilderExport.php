@@ -101,7 +101,6 @@ class ReportBuilderExport implements FromView, WithHeadingRow, ShouldAutoSize, W
     }
 
     public function registerEvents(): array
-
     {
 
         return [

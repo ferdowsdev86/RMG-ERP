@@ -1240,6 +1240,12 @@ class TestController extends Controller
         $unit = unit_by_id();
         $disctrict = district_by_id();
         $upzilla = upzila_by_id();
+        $empDeduct = DB::table('hr_salary_add_deduct')
+        ->select('associate_id', 'month', 'year', 'food_deduct', DB::raw('(advp_deduct+cg_deduct+others_deduct+tiffin_deduct+dinner_deduct+production_deduct) as other_deduct'))
+        ->where('year', $year)
+        ->where('month', $month)
+        ->get()
+        ->keyBy('associate_id');
 
         $data = DB::table('hr_monthly_salary AS s')
                     ->leftJoin('hr_as_basic_info AS b','b.associate_id','s.as_id' )
@@ -1252,6 +1258,7 @@ class TestController extends Controller
                     ->get();
 
         foreach ($data as $key => $e) {
+            $otherDeduct = $empDeduct[$e->associate_id]->other_deduct??0;
             $sal[] = array(
                 'Name' =>  $e->as_name,
                 'Associate ID' =>  $e->associate_id,
@@ -1269,6 +1276,10 @@ class TestController extends Controller
                 'Att Bonus' => $e->attendance_bonus,
                 'Advance Salary' => $e->partial_amount,
                 'Leave Adjust' => $e->leave_adjust,
+                'Tiffin Adjust' => $e->tiffin_adjust,
+                'Dinner Adjust' => $e->dinner_adjust,
+                'Production bonus Adjust' => $e->incentive_adjust,
+                'Other Deduct' => $otherDeduct,
                 'Absent Deduct' => $e->absent_deduct,
                 'Stamp' => $e->stamp,
                 'Total Salary' => $e->total_payable,

@@ -2563,6 +2563,7 @@ class ManagementReportBuilderController extends Controller
         ->leftJoin('bank as b','p.bank_id','=','b.id')
         ->leftJoin('mr_buyer as byr','p.buyer_id','=','byr.b_id')
         ->leftJoin('hr_unit as u','p.unit_id','=','u.hr_unit_id')
+        ->where('p.status','<>',1)
         ->get();
 
         $others_withdrawal_data = DB::table('mbmcomm.bank_others_withdraw as p')

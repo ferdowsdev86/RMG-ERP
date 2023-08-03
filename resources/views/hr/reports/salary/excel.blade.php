@@ -91,6 +91,10 @@
                                 <th style=" font-weight: bold; font-size:13px;">Bonus Adjustment</th>
                                 <th style=" font-weight: bold; font-size:13px;">Attendance Bonus</th>
                                 <th style=" font-weight: bold; font-size:13px;">Salary advance</th>
+                                <th style=" font-weight: bold; font-size:13px;">Production Bonus</th>
+                                <th style=" font-weight: bold; font-size:13px;">Tiffin Bill</th>
+                                <th style=" font-weight: bold; font-size:13px;">Dinner Bill</th>
+                                <th style=" font-weight: bold; font-size:13px;">Total Deduct</th>
                                 <th style=" font-weight: bold; font-size:13px;">Payable Salary</th>
                                 @if($input['pay_status'] == 'all' || ($input['pay_status'] != 'cash' && $input['pay_status'] != null))
                                 <th style=" font-weight: bold; font-size:13px;">Bank Amount</th>
@@ -173,6 +177,10 @@
                                     </td>
                                     <td>{{ $employee->attendance_bonus }}</td>
                                     <td>{{ $employee->partial_amount??0 }}</td>
+                                    <td>{{ ($employee->production_bonus+$employee->incentive_adjust) }}</td>
+                                    <td>{{ $employee->tiffin_adjust }}</td>
+                                    <td>{{ $employee->dinner_adjust }}</td>
+                                    <td>{{ $employee->others_deduct+ $employee->food_deduct}}</td>
                                     <td>
                                         @php $totalPay = $employee->total_payable + $employee->stamp; @endphp
                                         {{ ($totalPay) }}
@@ -273,6 +281,10 @@
                                     </td>
                                     <td>{{ $employee->attendance_bonus }}</td>
                                     <td>{{ $employee->partial_amount??0 }}</td>
+                                    <td>{{ ($employee->production_bonus+$employee->incentive_adjust) }}</td>
+                                    <td>{{ $employee->tiffin_adjust }}</td>
+                                    <td>{{ $employee->dinner_adjust }}</td>
+                                    <td>{{ $employee->others_deduct+ $employee->food_deduct}}</td>
                                     <td>
                                         @php $totalPay = $employee->total_payable + $employee->stamp; @endphp
                                         {{ ($totalPay) }}

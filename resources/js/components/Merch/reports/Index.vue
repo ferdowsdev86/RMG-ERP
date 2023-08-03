@@ -143,7 +143,7 @@
                         <!-- start :: product type Select Box -->
                         <div class="row pt-3" v-if="prodTypeSection">
                             <div class="col-sm-3">
-                                <button class="btn btn-sm w-100p" :class="fields.prod_type.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('prod_type', 'click')" @mouseover="openNav('prod_type', 'mouseover')" @mouseleave="openNav('prod_type', 'mouseleave')">Prod Type</button> 
+                                <button class="btn btn-sm w-100p" :class="fields.prod_type.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('prod_type', 'click')" @mouseover="openNav('prod_type', 'mouseover')" @mouseleave="openNav('prod_type', 'mouseleave')">Prod Type</button>
                             </div>
                             <div class="col-sm-9">
                                 <div class="row w-100">
@@ -163,7 +163,7 @@
                                     </div>
                                 </div>
                             </div>
-                                 
+
                         </div>
                         <!-- end :: product type Select Box -->
                     </div>
@@ -194,14 +194,14 @@
                         <div class="report_format_section">
                             <hr />
                             <div v-if="fields.report_type === 'capacity_utilization'">
-                                
+
                                 <div class="row" id="range-form">
                                     <div class="col">
                                         <div class="form-group has-float-label">
                                             <input
                                                 type="month"
                                                 v-model="fields.from_month"
-                                                
+
                                                 class="report_date form-control"
                                                 id="from_date"
                                                 placeholder="Y-m"
@@ -216,7 +216,7 @@
                                             <input
                                                 type="month"
                                                 v-model="fields.to_month"
-                                                
+
                                                 class="report_date form-control"
                                                 id="to_date"
                                                 placeholder="Y-m"
@@ -502,6 +502,20 @@
                             </div>
                             <!-- End :: PO Number Input Box -->
 
+                            <div v-if="fields.report_type === 'cutting_to_ship'">
+                                Category
+                                <div class="form-inline mb-3">
+                                    <div class="custom-control custom-radio custom-control-inline">
+                                        <input type="radio" id="cutting_to_ship_order_type" class=" custom-control-input" v-model="fields.cutting_to_ship_type" value="1" />
+                                        <label class="custom-control-label cursor-pointer" for="cutting_to_ship_order_type"> Order Wise</label>
+                                    </div>
+                                    <div class="custom-control custom-radio custom-control-inline" >
+                                        <input type="radio" id="cutting_to_ship_po_type" class=" custom-control-input" v-model="fields.cutting_to_ship_type" value="2"/>
+                                        <label class="custom-control-label cursor-pointer" for="cutting_to_ship_po_type"> PO Wise</label>
+                                    </div>
+                                </div>
+                            </div>
+
                             <div class="month_section" v-if="monthSection">
                                 <div class="form-inline mb-3 mt-10">
                                     <div
@@ -509,7 +523,7 @@
                                         v-if="
                                             fields.report_type !=
                                             'shipment_schedule' && fields.report_type !=
-                                            'shipment_plan'
+                                            'shipment_plan' &&  fields.report_type !== 'cutting_to_ship'
                                         "
                                     >
                                         <input
@@ -518,7 +532,7 @@
                                             class="date_type custom-control-input"
                                             v-model="fields.date_type"
                                             value="year"
-                                            
+
                                         />
                                         <label
                                             class="custom-control-label cursor-pointer"
@@ -531,7 +545,7 @@
                                         class="custom-control custom-radio custom-control-inline"
                                         v-if="
                                             fields.report_type !=
-                                            'shipment_schedule'
+                                            'shipment_schedule' &&  fields.report_type != 'cutting_to_ship'
                                         "
                                     >
                                         <input
@@ -560,7 +574,8 @@
                                             fields.report_type !=
                                                 'order_po_details' &&
                                             fields.report_type !=
-                                                'pi_details'
+                                                'pi_details' &&
+                                            fields.report_type != 'cutting_to_ship'
                                         "
                                     >
                                         <input
@@ -585,7 +600,7 @@
                                         fields.report_type !=
                                             'shipment_schedule' &&
                                         fields.report_type !=
-                                            'shipment_plan'
+                                            'shipment_plan' &&  fields.report_type != 'cutting_to_ship'
                                     "
                                 >
                                     <input
@@ -614,7 +629,7 @@
                                     <label for="month">Month</label>
                                 </div>
                                 <div v-else-if="fields.date_type === 'range'">
-                                    <div v-if="fields.report_type === 'shipment_schedule'">
+                                    <div v-if="fields.report_type === 'shipment_schedule' || fields.report_type === 'cutting_to_ship'">
                                         <div class="form-inline mb-3">
                                             <div class="custom-control custom-radio custom-control-inline" >
                                                 <input type="radio" id="range_po_type" class=" custom-control-input" v-model="fields.range_type" value="po"/>
@@ -624,7 +639,7 @@
                                                 <input type="radio" id="range_order_type" class=" custom-control-input" v-model="fields.range_type" value="order" />
                                                 <label class="custom-control-label cursor-pointer" for="range_order_type"> Order </label>
                                             </div>
-                                            
+
                                         </div>
                                     </div>
                                     <div class="row" id="range-form">
@@ -640,7 +655,7 @@
                                                     autocomplete="off"
                                                 />
                                                 <label for="from_date" v-if="fields.report_type ===
-                                                    'shipment_schedule'">From Delivery Date</label>
+                                                    'shipment_schedule' || fields.report_type === 'cutting_to_ship'">From Delivery Date</label>
                                                 <label for="from_date" v-else-if="fields.report_type ===
                                                     'bom_monitoring' && fields.monitoring_type==='ORDER'">From Order Delivery Date</label>
                                                 <label for="from_date" v-else>From Date</label>
@@ -658,7 +673,7 @@
                                                     autocomplete="off"
                                                 />
                                                 <label for="to_date" v-if="fields.report_type ===
-                                                    'shipment_schedule'">To Delivery Date</label>
+                                                    'shipment_schedule' || fields.report_type === 'cutting_to_ship'">To Delivery Date</label>
                                                 <label for="to_date" v-else-if="fields.report_type ===
                                                     'bom_monitoring' && fields.monitoring_type==='ORDER'">To Order Delivery Date</label>
                                                 <label for="to_date" v-else>To Date</label>
@@ -668,7 +683,7 @@
                                 </div>
 
                             </div>
-                            
+
                             <!-- Start :: Year Input Box -->
                             <div
                                 class="form-group has-float-label select-search-group"
@@ -760,8 +775,9 @@
                                     fields.report_type !== 'order_po_details'  &&
                                     fields.report_type !== 'pi_details' &&
                                     fields.report_type !== 'sample' &&
-                                    fields.report_type !== 'bom_monitoring'&&
-                                    fields.report_type !== 'bom_monitoring_detail_report'
+                                    fields.report_type !== 'bom_monitoring' &&
+                                    fields.report_type !== 'bom_monitoring_detail_report' &&
+                                    fields.report_type !== 'cutting_to_ship'
                                 "
                             >
                                 <hr class="mt-2" />
@@ -882,6 +898,7 @@ export default {
             tna_templates: [],
             fields: {
                 report_type: "style_details",
+                cutting_to_ship_type: '1',
                 unit: [],
                 prod_type: [],
                 buyer: [],
@@ -953,6 +970,7 @@ export default {
                 { key: "TNA", value: "tna" },
                 { key: "BOM Monitoring", value: "bom_monitoring" },
                 { key: "BOM Monitoring Detail Report", value: "bom_monitoring_detail_report" },
+                { key: "Cutting To Ship", value: "cutting_to_ship" },
             ],
         };
     },
@@ -1184,6 +1202,28 @@ export default {
                         $.notify("Provide PO NO or Delivery field", "error");
                     }
                 }
+            } else if (this.fields.report_type === "cutting_to_ship") {
+                    if (this.fields.from_date === "") {
+                        $.notify("From date is required", "error");
+                    } else if (this.fields.to_date === "") {
+                        $.notify("To date is required", "error");
+                    } else {
+                        if (
+                            Date.parse(this.fields.to_date) <
+                            Date.parse(this.fields.from_date)
+                        ) {
+                            $.notify(
+                                "To date must be greater than or equal from date",
+                                "error"
+                            );
+                        } else {
+                            this.reportShow = true;
+                            this.$router.push({
+                                name: "filterReport",
+                                params: { report_type: data },
+                            });
+                        }
+                    }
             }  else if (this.fields.report_type === "bom_monitoring") {
                 let bom_monitoring_submit = true;
                 if (!this.fields.monitoring_type) {
@@ -1609,6 +1649,16 @@ export default {
             } else if (this.fields.report_type === "bom_monitoring") {
                 this.fields.monitoring_type = null;
             } else if (this.fields.report_type === "bom_monitoring_detail_report") {
+            } else if (this.fields.report_type === "cutting_to_ship") {
+                this.styleSection = true;
+                this.orderSection = true;
+                this.poSection = true;
+                this.styles = styles;
+                this.orders = orders;
+                this.monthSection = true;
+                this.fields.date_type = 'range';
+                this.fields.range_type = 'order';
+                this.availableColumn = [];
             }
             if (this.fields.report_type !== "shipment_schedule") {
                 this.availableColumn = this.fields.columns;
@@ -1648,7 +1698,7 @@ export default {
                 this.monthSection = true;
                 this.multipleOrderSection = true;
             }
-            
+
         }
     },
     mounted() {

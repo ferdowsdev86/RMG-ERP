@@ -238,6 +238,9 @@ class BankAcceptanceEntryController extends Controller
 
             $import_master = DB::table('mbmcomm.import_master')->where('cm_bank_acpt_id',$request->id)->first();
 
+            $file_info = $this->financeService->file_info($cm_bank_acpt->file_id);
+            $cost_center = $this->financeService->cost_center_by_unit_dept($file_info->hr_unit,56);//56=Commercial Department
+
             DB::table('mbmcomm.cm_dad')
             ->updateOrInsert( ['bank_acceptance_id' => $request->id],
             [
@@ -264,151 +267,162 @@ class BankAcceptanceEntryController extends Controller
                 'dad_status'=>1
             ]);
             $exchange_rate = $this->financeService->current_exchange_rate('USD');
+            $bank_coa =  $this->financeService->bank_coa($cm_bank_acpt->bank_id,$file_info->hr_unit);
             if(!in_array($cm_bank_acpt->lc_type_id,[1,7,9]) && (date('Y-m-d') != date("Y-m-t", strtotime(date('Y-m-01')))))
             {
-                $bank_upas_coa_account = coa_info(302040101);//HSBC UPAS
-                $upas_interest_coa_account = coa_info(503060101);//HSBC UPAS A/C-XXXXX
-                $bank_interest = DB::table('bank_interest')->where([['bank_id',$cm_bank_acpt->bank_id],['int_month',date('M')],['int_year',date('Y')]])->first();
 
-                $startDate = date('Y-m-01');
-                $endDate = $request->date;
-                $endDate = date('Y-m-d',strtotime($endDate.'+ 1 days'));
-                $date1 = new DateTime($startDate);
-                $date2 = new DateTime($endDate);
-                $days  = $date2->diff($date1)->format('%a');
+                $bank_upas_coa_account = $bank_coa ? $bank_coa->upas_acc_id : null;//UPAS ACCOUNT
+                $upas_interest_coa_account = $bank_coa ? $bank_coa->upas_int_acc_id : null;;//UPAS INTEREST ACCOUNT
 
-                $per_day_interest = number_format((($cm_bank_acpt->value * ($bank_interest ? (($bank_interest->so_for ?? 0) + ($bank_interest->fixed_amount ?? 0)) : 0))/360)/100,4,'.','');
+                if($bank_upas_coa_account && $upas_interest_coa_account)
+                {
+                    $bank_interest = DB::table('bank_interest')->where([['bank_id',$cm_bank_acpt->bank_id],['int_month',date('M')],['int_year',date('Y')]])->first();
 
-                $interest_amount_dollar = number_format($per_day_interest * $days,2,'.','');
+                    $startDate = date('Y-m-01');
+                    $endDate = $request->date;
+                    $endDate = date('Y-m-d',strtotime($endDate.' +1 day'));
+                    $date1 = new DateTime($startDate);
+                    $date2 = new DateTime($endDate);
+                    $days  = $date2->diff($date1)->format('%a');
 
+                    $per_day_interest = number_format((($cm_bank_acpt->value * ($bank_interest ? (($bank_interest->so_for ?? 0) + ($bank_interest->fixed_amount ?? 0)) : 0))/360)/100,4,'.','');
+                    $interest_amount_dollar = number_format($per_day_interest * $days,2,'.','');
+                    $total_amount = number_format($interest_amount_dollar * $exchange_rate->rate,2,'.','');
 
-                $total_amount = number_format($interest_amount_dollar * $exchange_rate->rate,2,'.','');
+                    $json_data = (object)[
+                        'source_point' => 'INTEREST CHARGING',
+                        'show_json_data' => 1,
+                        'details' => [
+                            ['key'=> 'B/L NO.','value'=> $import_master->transp_doc_no1],
+                            ['key'=> 'AMOUNT','value'=> $total_amount],
+                            ['key'=> 'INTEREST CHARGING','value'=> 'YES'],
+                        ],
+                        'subject_id' => $import_master->id,
+                        'subject_type' => 'interest_charging',
+                    ];
 
+                    $item_data = [];
+                    array_push($item_data, [
+                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                        'chart_of_account_id' => $upas_interest_coa_account,
+                        'debit' => $total_amount,
+                        'credit' => 0,
+                        'narration' => "UPAS Interest :: [B/L NO. - $import_master->transp_doc_no1]",
+                        'type' => 'interest_charging',
+                        'source' => $import_master->id
+                    ]);
+                    array_push($item_data, [
+                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                        'chart_of_account_id' => $bank_upas_coa_account,
+                        'debit' => 0,
+                        'credit' => $total_amount,
+                        'narration' => "UPAS :: [B/L NO. - $import_master->transp_doc_no1]",
+                        'type' => 'interest_charging',
+                        'source' => $import_master->id,
+                    ]);
+                    // dd($item_data);
+                    $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'UPASS INTEREST', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+                }
 
+            }
+            $bank_accounts =  $this->financeService->bank_accounts($cm_bank_acpt->bank_id);
+            //1	= CD, 2=ERQ, 3=DAD,4=FCY,5=FDR,6=CD-NONDEG,6=NONE
+            $bank_accounts = !$bank_accounts->isEmpty() ? collect($bank_accounts)->where('unit_id',$file_info->hr_unit)->sortBy('bat_id')->groupBy('bat_id')->map(function($q){
+                return collect($q)->first();
+            }) : [];
+            $bank_coa_account = isset($bank_accounts[3]) ? $bank_accounts[3]->chart_of_account_id : null;//HSBC
+            $upas_coa_account = $bank_coa ? $bank_coa->upas_acc_id : null;//HSBC UPAS
+            $upas_expense_coa_account = $bank_coa ? $bank_coa->upas_expense_acc_id : null;;//UPAS Expense
+
+            if($bank_coa_account && $upas_coa_account)
+            {
+                $total_amount = number_format($request->dad_amount * $exchange_rate->rate,2,'.','');
                 $json_data = (object)[
-                    'source_point' => 'INTEREST CHARGING',
+                    'source_point' => 'LOAN SETTLEMENT',
                     'show_json_data' => 1,
                     'details' => [
                         ['key'=> 'B/L NO.','value'=> $import_master->transp_doc_no1],
+                        ['key'=> 'BANK','value'=> $cm_bank_acpt->bank_name],
                         ['key'=> 'AMOUNT','value'=> $total_amount],
-                        ['key'=> 'INTEREST CHARGING','value'=> 'YES'],
+                        ['key'=> 'LOAN SETTLEMENT','value'=> 'YES'],
                     ],
                     'subject_id' => $import_master->id,
-                    'subject_type' => 'interest_charging',
+                    'subject_type' => 'loan_settlement',
                 ];
 
                 $item_data = [];
+
+                if(!in_array($cm_bank_acpt->lc_type_id,[1,7,9]))
+                {
+
+                    $loan_provision_amount = Entry::where('subject_id',$import_master->id)->whereIn('subject_type',['supplier_loan_creation',
+                    'interest_charging'])->sum('debit');
+
+                    array_push($item_data, [
+                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                        'chart_of_account_id' => $upas_coa_account,
+                        'debit' => number_format($loan_provision_amount,2,'.',''),
+                        'credit' => 0,
+                        'narration' => "Loan Settlement :: [B/L NO. - $import_master->transp_doc_no1]",
+                        'type' => 'loan_settlement',
+                        'source' => $import_master->id
+                    ]);
+
+                    // dd($total_amount,number_format($request->interest_amount * $exchange_rate->rate,2,'.',''),$loan_provision_amount,$exchange_rate->rate);
+
+                    if($loan_provision_amount  > 0 && ($total_amount != number_format($loan_provision_amount,2,'.','')))
+                    {
+                        array_push($item_data, [
+                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                            'chart_of_account_id' => $upas_expense_coa_account,
+                            'debit' => $total_amount > number_format($loan_provision_amount,2,'.','') ? number_format($total_amount - $loan_provision_amount,2,'.','') : 0,
+                            'credit' => $total_amount < number_format($loan_provision_amount,2,'.','') ? number_format($loan_provision_amount - $total_amount,2,'.','') : 0,
+                            'narration' => "Loan Settlement UPAS Interest Expense :: [B/L NO. - $import_master->transp_doc_no1]",
+                            'type' => 'loan_settlement',
+                            'source' => $import_master->id
+                        ]);
+                    }
+
+                }else{
+                    $interest_amount = number_format($request->interest_amount * $exchange_rate->rate,2,'.','');
+
+                    array_push($item_data, [
+                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                        'chart_of_account_id' => $upas_coa_account,
+                        'debit' => $interest_amount > 0 ? ($total_amount-$interest_amount) :  $total_amount,
+                        'credit' => 0,
+                        'narration' => "Loan Settlement :: [B/L NO. - $import_master->transp_doc_no1]",
+                        'type' => 'loan_settlement',
+                        'source' => $import_master->id
+                    ]);
+                    if($interest_amount > 0)
+                    {
+                        array_push($item_data, [
+                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                            'chart_of_account_id' => $upas_expense_coa_account,
+                            'debit' => $interest_amount,
+                            'credit' => 0,
+                            'narration' => "Loan Settlement UPAS Expense :: [B/L NO. - $import_master->transp_doc_no1]",
+                            'type' => 'loan_settlement',
+                            'source' => $import_master->id
+                        ]);
+                    }
+
+
+                }
                 array_push($item_data, [
-                    'cost_centre_id' => 2,
-                    'chart_of_account_id' => $upas_interest_coa_account->id,
-                    'debit' => $total_amount,
-                    'credit' => 0,
-                    'narration' => "UPAS Interest :: [B/L NO. - $import_master->transp_doc_no1]",
-                    'type' => 'interest_charging',
-                    'source' => $import_master->id
-                ]);
-                array_push($item_data, [
-                    'cost_centre_id' => 2,
-                    'chart_of_account_id' => $bank_upas_coa_account->id,
+                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                    'chart_of_account_id' => $bank_coa_account,
                     'debit' => 0,
                     'credit' => $total_amount,
-                    'narration' => "UPAS :: [B/L NO. - $import_master->transp_doc_no1]",
-                    'type' => 'interest_charging',
+                    'narration' => "Loan Settlement ::  [B/L NO. - $import_master->transp_doc_no1 and Bank - $cm_bank_acpt->bank_name]",
+                    'type' => 'loan_settlement',
                     'source' => $import_master->id,
                 ]);
-                // dd($item_data);
-                $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'UPASS INTEREST', $item_data, $exchange_rate->id, 0, 0, 0, 0, $json_data);
-            }
 
-            $bank_coa_account = coa_info(10208020102);//HSBC
-            $upas_coa_account = coa_info(302040101);//HSBC UPAS
-            $upas_expense_coa_account = coa_info(503060102);//UPAS Expense
-
-            $total_amount = number_format($request->dad_amount * $exchange_rate->rate,2,'.','');
-            $json_data = (object)[
-                'source_point' => 'LOAN SETTLEMENT',
-                'show_json_data' => 1,
-                'details' => [
-                    ['key'=> 'B/L NO.','value'=> $import_master->transp_doc_no1],
-                    ['key'=> 'BANK','value'=> $cm_bank_acpt->bank_name],
-                    ['key'=> 'AMOUNT','value'=> $total_amount],
-                    ['key'=> 'LOAN SETTLEMENT','value'=> 'YES'],
-                ],
-                'subject_id' => $import_master->id,
-                'subject_type' => 'loan_settlement',
-            ];
-
-            $item_data = [];
-
-            if(!in_array($cm_bank_acpt->lc_type_id,[1,7,9]))
-            {
-
-                $loan_provision_amount = Entry::where('subject_id',$import_master->id)->whereIn('subject_type',['supplier_loan_creation',
-                'interest_charging'])->sum('debit');
-
-                array_push($item_data, [
-                    'cost_centre_id' => 2,
-                    'chart_of_account_id' => $upas_coa_account->id,
-                    'debit' => number_format($loan_provision_amount,2,'.',''),
-                    'credit' => 0,
-                    'narration' => "Loan Settlement :: [B/L NO. - $import_master->transp_doc_no1]",
-                    'type' => 'loan_settlement',
-                    'source' => $import_master->id
-                ]);
-
-                // dd($total_amount,number_format($request->interest_amount * $exchange_rate->rate,2,'.',''),$loan_provision_amount,$exchange_rate->rate);
-
-                if($loan_provision_amount  > 0 && ($total_amount != number_format($loan_provision_amount,2,'.','')))
-                {
-                    array_push($item_data, [
-                        'cost_centre_id' => 2,
-                        'chart_of_account_id' => $upas_expense_coa_account->id,
-                        'debit' => $total_amount > number_format($loan_provision_amount,2,'.','') ? number_format($total_amount - $loan_provision_amount,2,'.','') : 0,
-                        'credit' => $total_amount < number_format($loan_provision_amount,2,'.','') ? number_format($loan_provision_amount - $total_amount,2,'.','') : 0,
-                        'narration' => "Loan Settlement UPAS Interest Expense :: [B/L NO. - $import_master->transp_doc_no1]",
-                        'type' => 'loan_settlement',
-                        'source' => $import_master->id
-                    ]);
-                }
-
-            }else{
-                $interest_amount = number_format($request->interest_amount * $exchange_rate->rate,2,'.','');
-
-                array_push($item_data, [
-                    'cost_centre_id' => 2,
-                    'chart_of_account_id' => $upas_coa_account->id,
-                    'debit' => $interest_amount > 0 ? ($total_amount-$interest_amount) :  $total_amount,
-                    'credit' => 0,
-                    'narration' => "Loan Settlement :: [B/L NO. - $import_master->transp_doc_no1]",
-                    'type' => 'loan_settlement',
-                    'source' => $import_master->id
-                ]);
-                if($interest_amount > 0)
-                {
-                    array_push($item_data, [
-                        'cost_centre_id' => 2,
-                        'chart_of_account_id' => $upas_expense_coa_account->id,
-                        'debit' => $interest_amount,
-                        'credit' => 0,
-                        'narration' => "Loan Settlement UPAS Expense :: [B/L NO. - $import_master->transp_doc_no1]",
-                        'type' => 'loan_settlement',
-                        'source' => $import_master->id
-                    ]);
-                }
-
+                $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'LS', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
 
             }
-            array_push($item_data, [
-                'cost_centre_id' => 2,
-                'chart_of_account_id' => $bank_coa_account->id,
-                'debit' => 0,
-                'credit' => $total_amount,
-                'narration' => "Loan Settlement ::  [B/L NO. - $import_master->transp_doc_no1 and Bank - $cm_bank_acpt->bank_name]",
-                'type' => 'loan_settlement',
-                'source' => $import_master->id,
-            ]);
-
-            $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'LS', $item_data, $exchange_rate->id, 0, 0, 0, 0, $json_data);//LS = Loan Settlement
 
             $data['type']    = 'success';
             $data['message'] = 'Sucessfully payment bill stored.';
@@ -429,9 +443,12 @@ class BankAcceptanceEntryController extends Controller
 
             $btb_master = DB::table('mbmcomm.btb_master as btb')
                 ->join('mr_supplier as s','btb.mr_supplier_id','s.sup_id')
-                ->select('btb.id','btb.lc_number','s.sup_id','s.sup_name','s.sup_code','s.payable_account_id')
+                ->select('btb.id','btb.lc_number','btb.file_id','s.sup_id','s.sup_name','s.sup_code','s.payable_account_id')
                 ->where('btb.id',$bank_acceptance->btb_master_id)
                 ->first();
+
+            $file_info = $this->financeService->file_info($btb_master->file_id);
+            $cost_center = $this->financeService->cost_center_by_unit_dept($file_info->hr_unit,56);//56=Commercial Department
 
             $import_master = DB::table('mbmcomm.import_master')->where('cm_bank_acpt_id',$bank_acceptance->id)->first();
 
@@ -452,7 +469,7 @@ class BankAcceptanceEntryController extends Controller
 
             $item_data = [];
             array_push($item_data, [
-                'cost_centre_id' => 2,
+                'cost_centre_id' => $cost_center ? $cost_center->id : null,
                 'chart_of_account_id' => $git_coa_account->id,
                 'debit' => $total_amount,
                 'credit' => 0,
@@ -461,7 +478,7 @@ class BankAcceptanceEntryController extends Controller
                 'source' => $bank_acceptance->id,
             ]);
             array_push($item_data, [
-                'cost_centre_id' => 2,
+                'cost_centre_id' => $cost_center ? $cost_center->id : null,
                 'chart_of_account_id' => $btb_master->payable_account_id,
                 'debit' => 0,
                 'credit' => $total_amount,
@@ -469,7 +486,7 @@ class BankAcceptanceEntryController extends Controller
                 'type' => 'git',
                 'source' => $bank_acceptance->id
             ]);
-            $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, 0, $json_data);
+            $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
             $supplier_ledger = (object)[
                 'supplier_id' => $btb_master->sup_id,
                 'date' => date('Y-m-d'),
@@ -496,7 +513,7 @@ class BankAcceptanceEntryController extends Controller
     {
         $loan = DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
         ->select('acc.*','s.sup_id',
-        's.sup_name','s.sup_code','s.payable_account_id','btb.lc_number','btb.lc_type_id','btb.company_id','btb.bank_id','imp.transp_doc_no1 as bl_no','imp.id as import_master_id',
+        's.sup_name','s.sup_code','s.payable_account_id','btb.lc_number','btb.lc_type_id','btb.company_id','btb.bank_id','btb.file_id','imp.transp_doc_no1 as bl_no','imp.id as import_master_id',
         DB::raw("(REPLACE(FORMAT(IFNULL(acc.value,0), 2), ',', '')) AS value"))
         ->join('mbmcomm.btb_master as btb','acc.btb_master_id','=','btb.id')
         ->join('mbmcomm.import_master as imp','acc.id','=','imp.cm_bank_acpt_id')
@@ -506,61 +523,67 @@ class BankAcceptanceEntryController extends Controller
         if($loan->lc_type_id == 1)
         {
             try {
-                $bank_coa_account = coa_info(302040101);//HSBC UPAS
+
+                // $bank_coa_account = coa_info(302040101);//HSBC UPAS
                 $exchange_rate = $this->financeService->current_exchange_rate('USD');
+                $file_info = $this->financeService->file_info($loan->file_id);
+                $cost_center = $this->financeService->cost_center_by_unit_dept($file_info->hr_unit,56);//56=Commercial Department
+                $bank_accounts =  $this->financeService->bank_coa($loan->bank_id,$file_info->hr_unit);
+                $bank_coa_account = $bank_accounts ? $bank_accounts->upas_acc_id : null;
+                if($bank_coa_account && $loan->payable_account_id)
+                {
+                    DB::table('mbmcomm.cm_bank_acceptance_imp')->where('id',$loan->id)->update(['loan_journal_status'=>1]);
+                    $total_amount = number_format($loan->value * $exchange_rate->rate,2,'.','');
+                    $json_data = (object)[
+                        'source_point' => 'SUPPLIER PAYMENT & LOAN CREATION',
+                        'show_json_data' => 1,
+                        'details' => [
+                            ['key'=> 'B/L NO.','value'=> $loan->bl_no],
+                            ['key'=> 'SUPPLIER','value'=> $loan->sup_name.' ['.$loan->sup_code.']'],
+                            ['key'=> 'AMOUNT','value'=> $total_amount],
+                            ['key'=> 'SUPPLIER PAYMENT & LOAN CREATION','value'=> 'YES'],
+                        ],
+                        'subject_id' => $loan->import_master_id,
+                        'subject_type' => 'supplier_payment_loan_creation',
+                    ];
 
-                DB::table('mbmcomm.cm_bank_acceptance_imp')->where('id',$loan->id)->update(['loan_journal_status'=>1]);
-                $total_amount = number_format($loan->value * $exchange_rate->rate,2,'.','');
-                $json_data = (object)[
-                    'source_point' => 'SUPPLIER PAYMENT & LOAN CREATION',
-                    'show_json_data' => 1,
-                    'details' => [
-                        ['key'=> 'B/L NO.','value'=> $loan->bl_no],
-                        ['key'=> 'SUPPLIER','value'=> $loan->sup_name.' ['.$loan->sup_code.']'],
-                        ['key'=> 'AMOUNT','value'=> $total_amount],
-                        ['key'=> 'SUPPLIER PAYMENT & LOAN CREATION','value'=> 'YES'],
-                    ],
-                    'subject_id' => $loan->import_master_id,
-                    'subject_type' => 'supplier_payment_loan_creation',
-                ];
+                    $item_data = [];
+                    array_push($item_data, [
+                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                        'chart_of_account_id' => $loan->payable_account_id,
+                        'debit' => $total_amount,
+                        'credit' => 0,
+                        'narration' => $loan->sup_name.' ['.$loan->sup_code.']',
+                        'type' => 'supplier_payment_loan_creation',
+                        'source' => $loan->import_master_id
+                    ]);
+                    array_push($item_data, [
+                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                        'chart_of_account_id' => $bank_coa_account->id,
+                        'debit' => 0,
+                        'credit' => $total_amount,
+                        'narration' => "B/L NO :: $loan->bl_no",
+                        'type' => 'supplier_payment_loan_creation',
+                        'source' => $loan->import_master_id,
+                    ]);
 
-                $item_data = [];
-                array_push($item_data, [
-                    'cost_centre_id' => 2,
-                    'chart_of_account_id' => $loan->payable_account_id,
-                    'debit' => $total_amount,
-                    'credit' => 0,
-                    'narration' => $loan->sup_name.' ['.$loan->sup_code.']',
-                    'type' => 'supplier_payment_loan_creation',
-                    'source' => $loan->import_master_id
-                ]);
-                array_push($item_data, [
-                    'cost_centre_id' => 2,
-                    'chart_of_account_id' => $bank_coa_account->id,
-                    'debit' => 0,
-                    'credit' => $total_amount,
-                    'narration' => "B/L NO :: $loan->bl_no",
-                    'type' => 'supplier_payment_loan_creation',
-                    'source' => $loan->import_master_id,
-                ]);
+                    $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'SPLC', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
 
-                $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'SPLC', $item_data, $exchange_rate->id, 0, 0, 0, 0, $json_data);
-
-                $supplier_ledger = (object)[
-                    'supplier_id' => $loan->sup_id,
-                    'date' => date('Y-m-d'),
-                    'debit' => $total_amount,
-                    'credit' => 0,
-                    'payment_type' => 'bank-transfer',
-                    'payment_details' => 'Supplier Payment & Loan Creation',
-                    'notes' =>  "B/L NO :: $loan->bl_no",
-                    'bank_account_id' => $bank_coa_account->id,
-                    'supplier_payment_id' => 0,
-                    'exchange_rate_id' =>  $exchange_rate->id
-                ];
-                $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger);
-                return $supplier_ledger_data ? true : false;
-
+                    $supplier_ledger = (object)[
+                        'supplier_id' => $loan->sup_id,
+                        'date' => date('Y-m-d'),
+                        'debit' => $total_amount,
+                        'credit' => 0,
+                        'payment_type' => 'bank-transfer',
+                        'payment_details' => 'Supplier Payment & Loan Creation',
+                        'notes' =>  "B/L NO :: $loan->bl_no",
+                        'bank_account_id' => $bank_coa_account->id,
+                        'supplier_payment_id' => 0,
+                        'exchange_rate_id' =>  $exchange_rate->id
+                    ];
+                    $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger);
+                    return $supplier_ledger_data ? true : false;
+                }
             } catch (\Throwable $th) {
                 DB::rollBack();
             }

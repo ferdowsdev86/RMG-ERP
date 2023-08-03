@@ -19428,6 +19428,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       tna_templates: [],
       fields: (_fields = {
         report_type: "style_details",
+        cutting_to_ship_type: '1',
         unit: [],
         prod_type: [],
         buyer: [],
@@ -19557,6 +19558,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       }, {
         key: "BOM Monitoring Detail Report",
         value: "bom_monitoring_detail_report"
+      }, {
+        key: "Cutting To Ship",
+        value: "cutting_to_ship"
       }]
     };
   },
@@ -19770,6 +19774,24 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
             });
           } else {
             $.notify("Provide PO NO or Delivery field", "error");
+          }
+        }
+      } else if (this.fields.report_type === "cutting_to_ship") {
+        if (this.fields.from_date === "") {
+          $.notify("From date is required", "error");
+        } else if (this.fields.to_date === "") {
+          $.notify("To date is required", "error");
+        } else {
+          if (Date.parse(this.fields.to_date) < Date.parse(this.fields.from_date)) {
+            $.notify("To date must be greater than or equal from date", "error");
+          } else {
+            this.reportShow = true;
+            this.$router.push({
+              name: "filterReport",
+              params: {
+                report_type: data
+              }
+            });
           }
         }
       } else if (this.fields.report_type === "bom_monitoring") {
@@ -20494,7 +20516,17 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         this.styleSection = true;
       } else if (this.fields.report_type === "bom_monitoring") {
         this.fields.monitoring_type = null;
-      } else if (this.fields.report_type === "bom_monitoring_detail_report") {}
+      } else if (this.fields.report_type === "bom_monitoring_detail_report") {} else if (this.fields.report_type === "cutting_to_ship") {
+        this.styleSection = true;
+        this.orderSection = true;
+        this.poSection = true;
+        this.styles = styles;
+        this.orders = orders;
+        this.monthSection = true;
+        this.fields.date_type = 'range';
+        this.fields.range_type = 'order';
+        this.availableColumn = [];
+      }
       if (this.fields.report_type !== "shipment_schedule") {
         this.availableColumn = this.fields.columns;
       }
@@ -21489,7 +21521,7 @@ $(document).on('click', '.order-new', function () {
       dataLimit: 100,
       clientHeight: 0,
       urldata: "",
-      staticReports: ["po_cutting_sheet", "capacity_utilization", "load_vs_capacity", "order_po_details", "tna", "sample", "bom_monitoring", "bom_monitoring_detail_report", "shipment_plan"],
+      staticReports: ["po_cutting_sheet", "capacity_utilization", "load_vs_capacity", "order_po_details", "tna", "sample", "bom_monitoring", "bom_monitoring_detail_report", "shipment_plan", "cutting_to_ship"],
       order_details_search_params: {},
       reservation_search_params: {},
       washType: []
@@ -74179,11 +74211,69 @@ var render = function render() {
     attrs: {
       "for": "po_no"
     }
-  }, [_vm._v("PO No.")])]) : _vm._e(), _vm._v(" "), _vm.monthSection ? _c("div", {
+  }, [_vm._v("PO No.")])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type === "cutting_to_ship" ? _c("div", [_vm._v("\n                            Category\n                            "), _c("div", {
+    staticClass: "form-inline mb-3"
+  }, [_c("div", {
+    staticClass: "custom-control custom-radio custom-control-inline"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.cutting_to_ship_type,
+      expression: "fields.cutting_to_ship_type"
+    }],
+    staticClass: "custom-control-input",
+    attrs: {
+      type: "radio",
+      id: "cutting_to_ship_order_type",
+      value: "1"
+    },
+    domProps: {
+      checked: _vm._q(_vm.fields.cutting_to_ship_type, "1")
+    },
+    on: {
+      change: function change($event) {
+        return _vm.$set(_vm.fields, "cutting_to_ship_type", "1");
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    staticClass: "custom-control-label cursor-pointer",
+    attrs: {
+      "for": "cutting_to_ship_order_type"
+    }
+  }, [_vm._v(" Order Wise")])]), _vm._v(" "), _c("div", {
+    staticClass: "custom-control custom-radio custom-control-inline"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.cutting_to_ship_type,
+      expression: "fields.cutting_to_ship_type"
+    }],
+    staticClass: "custom-control-input",
+    attrs: {
+      type: "radio",
+      id: "cutting_to_ship_po_type",
+      value: "2"
+    },
+    domProps: {
+      checked: _vm._q(_vm.fields.cutting_to_ship_type, "2")
+    },
+    on: {
+      change: function change($event) {
+        return _vm.$set(_vm.fields, "cutting_to_ship_type", "2");
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    staticClass: "custom-control-label cursor-pointer",
+    attrs: {
+      "for": "cutting_to_ship_po_type"
+    }
+  }, [_vm._v(" PO Wise")])])])]) : _vm._e(), _vm._v(" "), _vm.monthSection ? _c("div", {
     staticClass: "month_section"
   }, [_c("div", {
     staticClass: "form-inline mb-3 mt-10"
-  }, [_vm.fields.report_type != "shipment_schedule" && _vm.fields.report_type != "shipment_plan" ? _c("div", {
+  }, [_vm.fields.report_type != "shipment_schedule" && _vm.fields.report_type != "shipment_plan" && _vm.fields.report_type !== "cutting_to_ship" ? _c("div", {
     staticClass: "custom-control custom-radio custom-control-inline"
   }, [_c("input", {
     directives: [{
@@ -74211,7 +74301,7 @@ var render = function render() {
     attrs: {
       "for": "form-year"
     }
-  }, [_vm._v("\n                                        Year\n                                    ")])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type != "shipment_schedule" ? _c("div", {
+  }, [_vm._v("\n                                        Year\n                                    ")])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type != "shipment_schedule" && _vm.fields.report_type != "cutting_to_ship" ? _c("div", {
     staticClass: "custom-control custom-radio custom-control-inline"
   }, [_c("input", {
     directives: [{
@@ -74239,7 +74329,7 @@ var render = function render() {
     attrs: {
       "for": "form-month"
     }
-  }, [_vm._v("\n                                        Month\n                                    ")])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type != "order_details" && _vm.fields.report_type != "pcd_incorrect" && _vm.fields.report_type != "shipment_schedule" && _vm.fields.report_type != "order_po_details" && _vm.fields.report_type != "pi_details" ? _c("div", {
+  }, [_vm._v("\n                                        Month\n                                    ")])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type != "order_details" && _vm.fields.report_type != "pcd_incorrect" && _vm.fields.report_type != "shipment_schedule" && _vm.fields.report_type != "order_po_details" && _vm.fields.report_type != "pi_details" && _vm.fields.report_type != "cutting_to_ship" ? _c("div", {
     staticClass: "custom-control custom-radio custom-control-inline"
   }, [_c("input", {
     directives: [{
@@ -74267,7 +74357,7 @@ var render = function render() {
     attrs: {
       "for": "form-range"
     }
-  }, [_vm._v("\n                                        Range\n                                    ")])]) : _vm._e()]), _vm._v(" "), _vm.fields.date_type === "year" && _vm.fields.report_type != "shipment_schedule" && _vm.fields.report_type != "shipment_plan" ? _c("div", {
+  }, [_vm._v("\n                                        Range\n                                    ")])]) : _vm._e()]), _vm._v(" "), _vm.fields.date_type === "year" && _vm.fields.report_type != "shipment_schedule" && _vm.fields.report_type != "shipment_plan" && _vm.fields.report_type != "cutting_to_ship" ? _c("div", {
     staticClass: "form-group has-float-label select-search-group"
   }, [_c("input", {
     directives: [{
@@ -74326,7 +74416,7 @@ var render = function render() {
     attrs: {
       "for": "month"
     }
-  }, [_vm._v("Month")])]) : _vm.fields.date_type === "range" ? _c("div", [_vm.fields.report_type === "shipment_schedule" ? _c("div", [_c("div", {
+  }, [_vm._v("Month")])]) : _vm.fields.date_type === "range" ? _c("div", [_vm.fields.report_type === "shipment_schedule" || _vm.fields.report_type === "cutting_to_ship" ? _c("div", [_c("div", {
     staticClass: "form-inline mb-3"
   }, [_c("div", {
     staticClass: "custom-control custom-radio custom-control-inline"
@@ -74417,7 +74507,7 @@ var render = function render() {
         _vm.$set(_vm.fields, "from_date", $event.target.value);
       }
     }
-  }), _vm._v(" "), _vm.fields.report_type === "shipment_schedule" ? _c("label", {
+  }), _vm._v(" "), _vm.fields.report_type === "shipment_schedule" || _vm.fields.report_type === "cutting_to_ship" ? _c("label", {
     attrs: {
       "for": "from_date"
     }
@@ -74457,7 +74547,7 @@ var render = function render() {
         _vm.$set(_vm.fields, "to_date", $event.target.value);
       }
     }
-  }), _vm._v(" "), _vm.fields.report_type === "shipment_schedule" ? _c("label", {
+  }), _vm._v(" "), _vm.fields.report_type === "shipment_schedule" || _vm.fields.report_type === "cutting_to_ship" ? _c("label", {
     attrs: {
       "for": "to_date"
     }
@@ -74591,7 +74681,7 @@ var render = function render() {
     attrs: {
       "for": "file_no"
     }
-  }, [_vm._v("File No.")])], 1) : _vm._e(), _vm._v(" "), _vm.columnSection && _vm.fields.report_type !== "po_cutting_sheet" && _vm.fields.report_type !== "capacity_utilization" && _vm.fields.report_type !== "shipment_plan" && _vm.fields.report_type !== "load_vs_capacity" && _vm.fields.report_type !== "tna" && _vm.fields.report_type !== "order_po_details" && _vm.fields.report_type !== "pi_details" && _vm.fields.report_type !== "sample" && _vm.fields.report_type !== "bom_monitoring" && _vm.fields.report_type !== "bom_monitoring_detail_report" ? _c("div", {
+  }, [_vm._v("File No.")])], 1) : _vm._e(), _vm._v(" "), _vm.columnSection && _vm.fields.report_type !== "po_cutting_sheet" && _vm.fields.report_type !== "capacity_utilization" && _vm.fields.report_type !== "shipment_plan" && _vm.fields.report_type !== "load_vs_capacity" && _vm.fields.report_type !== "tna" && _vm.fields.report_type !== "order_po_details" && _vm.fields.report_type !== "pi_details" && _vm.fields.report_type !== "sample" && _vm.fields.report_type !== "bom_monitoring" && _vm.fields.report_type !== "bom_monitoring_detail_report" && _vm.fields.report_type !== "cutting_to_ship" ? _c("div", {
     staticClass: "column_section"
   }, [_c("hr", {
     staticClass: "mt-2"
@@ -77821,9 +77911,265 @@ var render = function render() {
     }), _vm._v(" "), _c("tr", [_vm._m(22, true), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(b_data.b_qty))])]), _vm._v(" "), _vm._l(_vm.resultData.weeks, function (w_sum, wk) {
       return [_c("td", [_c("b", [_vm._v(_vm._s(b_data.weeks[wk]))])])];
     })], 2)];
-  }), _vm._v(" "), _vm.resultData.values.length === 0 ? _c("tr", [_vm._m(23)]) : _vm._e()], 2)])])])])])]) : _c("div", [_vm.loader ? _c("div", {
+  }), _vm._v(" "), _vm.resultData.values.length === 0 ? _c("tr", [_vm._m(23)]) : _vm._e()], 2)])])])])])]) : _vm.fields.report_type === "cutting_to_ship" ? _c("div", [_vm.loader ? _c("div", {
     staticClass: "row"
   }, [_vm._m(24)]) : _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-sm-12",
+    attrs: {
+      id: "printarea"
+    }
+  }, [_c("div", {
+    staticClass: "panel"
+  }, [_c("div", {
+    staticClass: "panel-body table-responsive",
+    attrs: {
+      id: "report-section"
+    }
+  }, [_c("div", {
+    staticClass: "headline"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-sm-3",
+    staticStyle: {
+      width: "25%",
+      "float": "left"
+    }
+  }, [_c("button", {
+    staticClass: "btn btn-sm btn-primary hidden-print",
+    staticStyle: {
+      "font-size": "14px"
+    },
+    attrs: {
+      type: "button",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Print Report"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.printFunction();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-print"
+  })]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-sm btn-info hidden-print",
+    attrs: {
+      href: _vm.urldata,
+      target: "_blank",
+      id: "excel",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Excel Download"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o"
+  })])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-6",
+    staticStyle: {
+      width: "50%",
+      "float": "left"
+    }
+  }, [_c("h4", {
+    staticStyle: {
+      margin: "4px 10px",
+      "font-weight": "bold",
+      "text-align": "center",
+      "text-transform": "capitalize"
+    }
+  }, [_vm._v("\n                                        " + _vm._s(_vm.reportName) + " Report\n                                    ")])])]), _vm._v(" "), _c("h6", {
+    staticStyle: {
+      "font-weight": "bold",
+      "text-align": "center",
+      "text-transform": "capitalize"
+    }
+  }, [_vm._v("\n                                " + _vm._s(parseInt(_vm.resultData.category) === 1 ? "Order Delivery " : "PO Ex-Fty ") + " Date: " + _vm._s(_vm.fields.from_date) + " To " + _vm._s(_vm.fields.to_date) + "\n                            ")])]), _vm._v(" "), _c("table", {
+    staticClass: "table table-bordered table-hover table-sm example-test",
+    attrs: {
+      border: "1",
+      cellpadding: "5",
+      id: "example"
+    }
+  }, [_c("thead", [_c("th", {
+    staticClass: "sticky-head bg-primary",
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("Unit")]), _vm._v(" "), _c("th", {
+    staticClass: "sticky-head bg-primary",
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("Buyer")]), _vm._v(" "), _c("th", {
+    staticClass: "sticky-head bg-primary",
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("Style")]), _vm._v(" "), _c("th", {
+    staticClass: "sticky-head bg-primary",
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("Order No.")]), _vm._v(" "), _c("th", {
+    staticClass: "sticky-head bg-primary",
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("Order Qty")]), _vm._v(" "), _vm.resultData.category === "2" ? _c("th", {
+    staticClass: "sticky-head bg-primary",
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("PO No.")]) : _vm._e(), _vm._v(" "), _vm.resultData.category === "2" ? _c("th", {
+    staticClass: "sticky-head bg-primary",
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("PO Qty")]) : _vm._e(), _vm._v(" "), _c("th", {
+    staticClass: "sticky-head bg-primary",
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("Cutting")]), _vm._v(" "), _c("th", {
+    staticClass: "sticky-head bg-primary",
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("Sweing")]), _vm._v(" "), _c("th", {
+    staticClass: "sticky-head bg-primary",
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("Wash")]), _vm._v(" "), _c("th", {
+    staticClass: "sticky-head bg-primary",
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("Finishing")]), _vm._v(" "), _c("th", {
+    staticClass: "sticky-head bg-primary",
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("Packing")])]), _vm._v(" "), _c("tbody", [_vm.resultData.master_data.length > 0 ? [parseInt(_vm.resultData.category) === 1 ? [_vm._l(_vm.resultData.master_data, function (order, i) {
+    return [_c("tr", {
+      key: i
+    }, [_c("td", {
+      staticStyle: {
+        "text-align": "center"
+      }
+    }, [_vm._v(_vm._s(order.unit))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "center"
+      }
+    }, [_vm._v(_vm._s(order.buyer))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order.stl_no))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "center"
+      }
+    }, [_vm._v(_vm._s(order.order_no))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "center"
+      }
+    }, [_vm._v(_vm._s(order.order_qty))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "center"
+      }
+    }, [_vm._v(_vm._s(order.order_cutting > 0 ? order.order_cutting : 0))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "center"
+      }
+    }, [_vm._v(_vm._s(order.order_sewing > 0 ? order.order_sewing : 0))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "center"
+      }
+    }, [_vm._v(_vm._s(order.order_wash > 0 ? order.order_wash : 0))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "center"
+      }
+    }, [_vm._v(_vm._s(order.order_finishing > 0 ? order.order_finishing : 0))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "center"
+      }
+    }, [_vm._v(_vm._s(order.order_packing > 0 ? order.order_packing : 0))])])];
+  })] : [_vm._l(_vm.resultData.master_data, function (order, i) {
+    return _vm._l(order.po_list, function (po, j) {
+      return _c("tr", {
+        key: i + "_" + j
+      }, [j === 0 ? _c("td", {
+        staticStyle: {
+          "vertical-align": "top",
+          "text-align": "center"
+        },
+        attrs: {
+          rowspan: parseInt(order.rows)
+        }
+      }, [_vm._v(_vm._s(order.unit))]) : _vm._e(), _vm._v(" "), j === 0 ? _c("td", {
+        staticStyle: {
+          "vertical-align": "top",
+          "text-align": "center"
+        },
+        attrs: {
+          rowspan: parseInt(order.rows)
+        }
+      }, [_vm._v(_vm._s(order.buyer))]) : _vm._e(), _vm._v(" "), j === 0 ? _c("td", {
+        staticStyle: {
+          "vertical-align": "top"
+        },
+        attrs: {
+          rowspan: parseInt(order.rows)
+        }
+      }, [_vm._v(_vm._s(order.stl_no))]) : _vm._e(), _vm._v(" "), j === 0 ? _c("td", {
+        staticStyle: {
+          "vertical-align": "top",
+          "text-align": "center"
+        },
+        attrs: {
+          rowspan: parseInt(order.rows)
+        }
+      }, [_vm._v(_vm._s(order.order_no))]) : _vm._e(), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "text-align": "center"
+        }
+      }, [_vm._v(_vm._s(po.po_no))]), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "text-align": "center"
+        }
+      }, [_vm._v(_vm._s(po.po_qty))]), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "text-align": "center"
+        }
+      }, [_vm._v(_vm._s(po.po_cutting > 0 ? po.po_cutting : 0))]), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "text-align": "center"
+        }
+      }, [_vm._v(_vm._s(po.po_sewing > 0 ? po.po_sewing : 0))]), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "text-align": "center"
+        }
+      }, [_vm._v(_vm._s(po.po_wash > 0 ? po.po_wash : 0))]), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "text-align": "center"
+        }
+      }, [_vm._v(_vm._s(po.po_finishing > 0 ? po.po_finishing : 0))]), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "text-align": "center"
+        }
+      }, [_vm._v(_vm._s(po.po_packing > 0 ? po.po_packing : 0))])]);
+    });
+  })]] : [_c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "center"
+    },
+    attrs: {
+      colspan: _vm.resultData.category === "1" ? 10 : 11
+    }
+  }, [_vm._v("No Data Found")])])]], 2)])])])])])]) : _c("div", [_vm.loader ? _c("div", {
+    staticClass: "row"
+  }, [_vm._m(25)]) : _c("div", {
     staticClass: "row"
   }, [_vm.availableColumnSection ? _c("div", {
     staticClass: "pr-0",
@@ -77837,7 +78183,7 @@ var render = function render() {
     staticClass: "panel-body"
   }, [_c("div", {
     staticClass: "form-group mb-2 report-section-fixed"
-  }, [_vm._m(25), _vm._v(" "), _c("hr", {
+  }, [_vm._m(26), _vm._v(" "), _c("hr", {
     staticClass: "mt-2"
   }), _vm._v(" "), _vm._l(_vm.availcolumn, function (column) {
     return _c("div", {
@@ -77925,7 +78271,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-bars"
-  })]), _vm._v(" "), _vm._m(26), _vm._v(" "), _c("a", {
+  })]), _vm._v(" "), _vm._m(27), _vm._v(" "), _c("a", {
     staticClass: "btn btn-sm btn-info hidden-print",
     attrs: {
       href: _vm.urldata,
@@ -78168,7 +78514,7 @@ var render = function render() {
         _vm.washTypeModal = false;
       }
     }
-  }, [_vm._v("\n                            Close\n                        ")])])])])])]) : _vm._e(), _vm._v(" "), _vm._m(27), _vm._v(" "), _vm._m(28), _vm._v(" "), _vm.trafficLightModal ? _c("TrafficLightModal", {
+  }, [_vm._v("\n                            Close\n                        ")])])])])])]) : _vm._e(), _vm._v(" "), _vm._m(28), _vm._v(" "), _vm._m(29), _vm._v(" "), _vm.trafficLightModal ? _c("TrafficLightModal", {
     attrs: {
       tnaData: _vm.tnaData,
       tnaReportType: _vm.tnaReportType
@@ -78733,6 +79079,48 @@ var staticRenderFns = [function () {
   }, [_c("p", {
     staticClass: "text-center"
   }, [_vm._v("\n                                            No Data Found!\n                                        ")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "panel"
+  }, [_c("div", {
+    staticClass: "panel-body pt-5"
+  }, [_c("div", {
+    staticClass: "pageload report-section-fixed"
+  }, [_c("div", {
+    staticClass: "animationLoading"
+  }, [_c("div", {
+    attrs: {
+      id: "container-loader"
+    }
+  }, [_c("div", {
+    attrs: {
+      id: "one"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "two"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "three"
+    }
+  })]), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "four"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "five"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "six"
+    }
+  })])])])])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;

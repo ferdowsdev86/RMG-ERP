@@ -418,7 +418,7 @@ class ReportBuilderController extends Controller
                 if (isset($input['pdf']) && $input['pdf'] == 'true' && !isset($input['foc'])) {
                     $result['timeRef'] = time();
                     $filename = 'consignment_monitoring_'.($input['monitoring_type'] == 'depz_wise_report' ? 'epz_wise_report' : $input['monitoring_type']).'_'.$result['timeRef'];
-                    
+
                     $template = 'commercial.reports.consignment_monitoring_report_pdf';
                     if ($input['monitoring_type'] == 'air_wise_report') {
                         $template = 'commercial.reports.consignment-monitoring-report.air-wise-report-pdf';
@@ -968,21 +968,21 @@ class ReportBuilderController extends Controller
                                     'fvn.vessel_name as feeder_vessel_name',
                                     'mvn.vessel_name as mother_vessel_name');
                                     // ->orderBy('b.b_shortname', 'ASC');
-        
+
         // Ship mode
         $monitoring_type = array_key_exists('monitoring_type', $input) ? $input['monitoring_type'] : '';
-        
+
         if ($monitoring_type == 'land_road_wise_report') {
             $foc_lists = $foc_lists->where('imfc.ship_mode_id', 4);
         } elseif ($monitoring_type == 'sea_ship_wise_report') {
             $foc_lists = $foc_lists->where('imfc.ship_mode_id', 2);
-            
+
         } elseif ($monitoring_type == 'air_wise_report') {
             $foc_lists = $foc_lists->where('imfc.ship_mode_id', 1);
         } elseif ($monitoring_type == 'depz_wise_report') {
             $foc_lists = $foc_lists->where('imfc.ship_mode_id', 5);
         }
-        
+
         // Delivery Date
         if (isset($input['delivery_date']) && $input['delivery_date'] != '') {
             if ($input['delivery_date'] == 'already_delivered') {
@@ -1041,7 +1041,7 @@ class ReportBuilderController extends Controller
 
             return $foc;
         });
-        
+
         $foc_lists = $foc_lists->sortByDesc('age');
 
         if ($monitoring_type == 'buyer_wise_report') {
@@ -1392,9 +1392,9 @@ class ReportBuilderController extends Controller
                 ];
                 // dump($x);
             });
-            
+
         });
-        
+
         return $return;
     }
 

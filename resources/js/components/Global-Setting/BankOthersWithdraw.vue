@@ -158,16 +158,9 @@
                                     <div class="row">
                                         <div class="col-md-12">
                                             <div class="form-group has-required has-float-label">
-                                                <v-select v-model="fields.sales_contract_id" @input="setSCData" :options="attributes.sales_contracts" label="lc_contract_no" :reduce="(sc) => sc.id" id="lc_contract_no" placeholder="Select Please">
+                                                <v-select v-model="fields.file_id" @input="setFileData" :options="attributes.files" label="file_no" :reduce="(file) => file.id" id="file_id" placeholder="Select Please">
                                                 </v-select>
-                                                <label for="bank_id">Contracts</label>
-                                            </div>
-                                        </div>
-
-                                        <div class="col-md-12">
-                                            <div class="form-group has-required has-float-label">
-                                                <input type="text" id="file_no" class="form-control" v-model="fields.file_no" readonly/>
-                                                <label for="file_no">File No.</label>
+                                                <label for="file_id">File No.</label>
                                             </div>
                                         </div>
                                         <div class="col-md-12">
@@ -178,8 +171,16 @@
                                         </div>
                                         <div class="col-md-12">
                                             <div class="form-group has-required has-float-label">
+                                                <v-select v-model="fields.sales_contract_id" @input="setSCData" :options="sales_contracts" label="lc_contract_no" :reduce="(sc) => sc.id" id="lc_contract_no" placeholder="Select Please">
+                                                </v-select>
+                                                <label for="bank_id">Contracts</label>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-12">
+                                            <div class="form-group has-required has-float-label">
                                                 <input type="number" min="0" id="total_amount" class="form-control text-right" v-model="fields.total_amount" disabled/>
-                                                <label for="total_amount">Total Amount</label>
+                                                <label for="total_amount">Dad Amount</label>
                                             </div>
                                         </div>
                                         <div class="col-md-12">
@@ -222,6 +223,7 @@ export default {
             modalType:'Add',
             modalTitle:'',
             fields:{},
+            sales_contracts:[],
             editIndex:'',
             top: "0px",
             left: "0px",
@@ -244,20 +246,28 @@ export default {
                     },
 
                     {
-                        title: "Bank",
-                        type: "text",
-                        key: "bank_name",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign:'center'
-                    },
-                    {
                         title: "Unit",
                         type: "text",
                         key: "hr_unit_short_name",
                         isVisible: true,
                         orderable: true,
-                        textAlign:'right'
+                        textAlign:'center'
+                    },
+                    {
+                        title: "File No.",
+                        type: "text",
+                        key: "file_no",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Bank",
+                        type: "text",
+                        key: "bank_name",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'left'
                     },
                     {
                         title: "Buyer",
@@ -265,18 +275,11 @@ export default {
                         key: "b_shortname",
                         isVisible: true,
                         orderable: true,
-                        textAlign:'right'
+                        textAlign:'center'
                     },
+
                     {
-                        title: "File NO.",
-                        type: "text",
-                        key: "file_no",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign:'right'
-                    },
-                    {
-                        title: "Sales Contract NO.",
+                        title: "Sales Contract No.",
                         type: "text",
                         key: "lc_contract_no",
                         isVisible: true,
@@ -284,7 +287,7 @@ export default {
                         textAlign:'left'
                     },
                     {
-                        title: "Total Amount",
+                        title: "Dad Amount",
                         type: "text",
                         key: "total_amount",
                         isVisible: true,
@@ -460,33 +463,36 @@ export default {
 
 
         save(){
-
-            if(this.fields.sales_contract_id)
+            if(this.fields.file_id)
             {
-                if(this.fields.withdrawal_amount)
+                if(this.fields.sales_contract_id)
                 {
-                    this.btnLoader = true;
-                    axios.post('others-withdraw',this.fields)
-                    .then(res => {
-                        this.btnLoader = false;
-                        $.notify(res.data.message,res.data.status);
-                        this.dialog=false;
-                        this.getListData();
-                    })
-                    .catch(err=>{
-                        console.log(err);
-                    });
+                    if(this.fields.withdrawal_amount)
+                    {
+                        this.btnLoader = true;
+                        axios.post('others-withdraw',this.fields)
+                        .then(res => {
+                            this.btnLoader = false;
+                            $.notify(res.data.message,res.data.status);
+                            this.dialog=false;
+                            this.getListData();
+                        })
+                        .catch(err=>{
+                            console.log(err);
+                        });
+                    }else{
+                        $.notify('Withdrawal amount is required','error');
+                    }
                 }else{
-                    $.notify('Withdrawal amount is required','error');
+                    $.notify('Sales Contract is required','error');
                 }
             }else{
                 $.notify('Please select contract','error');
             }
-
         },
         editItem(data)
         {
-            this.files = [];
+            this.sales_contracts = [];
             this.fields = {
                 id:data.id,
                 bank_id:parseInt(data.bank_id),
@@ -499,26 +505,36 @@ export default {
                 total_amount:data.total_amount,
                 withdrawal_amount:data.withdrawal_amount
             };
+            let file_data   = this.attributes.files.filter((file) => parseInt(file.id) == parseInt(this.fields.file_id))[0];
+            this.sales_contracts = file_data.sales_contracts;
             this.dialog = true;
             this.modalType = 'Edit';
             this.modalTitle = `Others Withdraw`;
         },
-
-
-        setSCData()
+        setFileData()
         {
             this.fields.total_amount = '';
-            if(this.fields.sales_contract_id)
+            this.fields.sales_contract_id = '';
+            this.sales_contracts = [];
+            if(this.fields.file_id)
             {
-                let data   = this.attributes.sales_contracts.filter((sc) => parseInt(sc.id) == parseInt(this.fields.sales_contract_id))[0];
-                console.log(data);
+                let data   = this.attributes.files.filter((file) => parseInt(file.id) == parseInt(this.fields.file_id))[0];
                 this.fields.file_no = data.file_no;
-                this.fields.file_id = data.file_id;
                 this.fields.bank = data.bank_name;
                 this.fields.bank_id = data.bank_id;
                 this.fields.buyer_id = data.buyer_id;
                 this.fields.unit_id  = data.unit_id;
-                this.fields.total_amount = parseFloat(data.sc_value).toFixed(2);
+                this.sales_contracts = data.sales_contracts;
+                if(this.fields.file_no)
+                {
+                    axios.get(`file_dad_balance/${data.file_no}`,this.fields)
+                        .then(res => {
+                            this.fields.total_amount = res.data;
+                        })
+                        .catch(err=>{
+                            console.log(err);
+                        });
+                }
             }
         },
 

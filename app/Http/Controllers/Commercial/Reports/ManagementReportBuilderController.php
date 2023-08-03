@@ -2483,8 +2483,7 @@ class ManagementReportBuilderController extends Controller
         if(count($unit) > 0){
             $erp_files = collect($erp_files)->whereIn('unit',$unit)->all();
         }
-        $files = array_unique(array_merge($elc_files,$erp_files), SORT_REGULAR);
-
+        $files = collect($elc_files)->merge($erp_files)->unique('fno')->sortBy('fno');
 
         $btb = $oracleDB->table('BTB_CHILD')->select('amount','fno','bnk')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
         $bills = $oracleDB->table('IMPORT')->select('fno','bnk','pmtdt','duedt','ilc_nbr','value')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
@@ -2782,6 +2781,7 @@ class ManagementReportBuilderController extends Controller
             $file->export_due = number_format($export_due,2,'.','');
             $file->total_receivable = number_format($total_receivable,2,'.','');
             $file->psf = number_format($psf,2,'.','');
+            $file->others_withdraw = number_format($others_withdraw,2,'.','');
             $file->dad_balance = number_format($dad_balance,2,'.','');
             $file->total_fund = number_format($total_fund,2,'.','');
             $file->net_position = number_format($net_position,2,'.','');
@@ -2826,6 +2826,7 @@ class ManagementReportBuilderController extends Controller
                 $unit->unit_total_export_due = number_format(collect($u)->sum('export_due'),2,'.','');
                 $unit->unit_total_receivable = number_format(collect($u)->sum('total_receivable'),2,'.','');
                 $unit->unit_total_psf = number_format(collect($u)->sum('psf'),2,'.','');
+                $unit->unit_total_others_withdraw = number_format(collect($u)->sum('others_withdraw'),2,'.','');
                 $unit->unit_total_dad_balance = number_format(collect($u)->sum('dad_balance'),2,'.','');
                 $unit->unit_total_total_fund = number_format(collect($u)->sum('total_fund'),2,'.','');
                 $unit->unit_total_net_position = number_format(collect($u)->sum('net_position'),2,'.','');
@@ -2850,6 +2851,7 @@ class ManagementReportBuilderController extends Controller
             $bank->bank_total_export_due = number_format(collect($q)->sum('export_due'),2,'.','');
             $bank->bank_total_receivable = number_format(collect($q)->sum('total_receivable'),2,'.','');
             $bank->bank_total_psf = number_format(collect($q)->sum('psf'),2,'.','');
+            $bank->bank_total_others_withdraw = number_format(collect($q)->sum('others_withdraw'),2,'.','');
             $bank->bank_total_dad_balance = number_format(collect($q)->sum('dad_balance'),2,'.','');
             $bank->bank_total_total_fund = number_format(collect($q)->sum('total_fund'),2,'.','');
             $bank->bank_total_net_position = number_format(collect($q)->sum('net_position'),2,'.','');
@@ -2876,6 +2878,7 @@ class ManagementReportBuilderController extends Controller
         $fund_position_report->grand_total_export_due = number_format(collect($report_data)->sum('bank_total_export_due'),2,'.','');
         $fund_position_report->grand_total_receivable = number_format(collect($report_data)->sum('bank_total_receivable'),2,'.','');
         $fund_position_report->grand_total_psf = number_format(collect($report_data)->sum('bank_total_psf'),2,'.','');
+        $fund_position_report->grand_total_others_withdraw = number_format(collect($report_data)->sum('bank_total_others_withdraw'),2,'.','');
         $fund_position_report->grand_total_dad_balance = number_format(collect($report_data)->sum('bank_total_dad_balance'),2,'.','');
         $fund_position_report->grand_total_total_fund = number_format(collect($report_data)->sum('bank_total_total_fund'),2,'.','');
         $fund_position_report->grand_total_net_position = number_format(collect($report_data)->sum('bank_total_net_position'),2,'.','');

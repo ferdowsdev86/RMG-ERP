@@ -1031,7 +1031,7 @@
                                                 <td colspan="3" class="bg-primary sticky-head"></td>
                                                 <td colspan="8" class="bg-primary sticky-head" style="text-align:center;"><b>Import</b></td>
                                                 <td colspan="10" class="bg-primary sticky-head" style="text-align:center;"><b>Export</b></td>
-                                                <td colspan="6" class="bg-primary sticky-head" style="text-align:center;"> <b>Fund Position</b></td>
+                                                <td colspan="7" class="bg-primary sticky-head" style="text-align:center;"> <b>Fund Position</b></td>
                                             </tr>
                                             <tr>
                                                 <td class="bg-primary sticky-head2" style="text-align:center;"><b>Unit</b></td>
@@ -1060,6 +1060,7 @@
                                                 <td class="bg-primary sticky-head2" style="text-align:center;"><b>Total Receivable</b></td>
 
                                                 <td class="bg-primary sticky-head2" style="text-align:center;"><b>PSF</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>Others Withdraw</b></td>
                                                 <td class="bg-primary sticky-head2" style="text-align:center;"><b>DAD</b></td>
                                                 <td class="bg-primary sticky-head2" style="text-align:center;"><b>Total Available Fund</b></td>
                                                 <td class="bg-primary sticky-head2" style="text-align:center;"><b>Net Available Fund</b></td>
@@ -1069,7 +1070,7 @@
                                         </thead>
                                         <tbody>
                                             <tr v-if="resultData.banks.length === 0">
-                                                <td colspan="27">
+                                                <td colspan="28">
                                                     <p class="text-center">
                                                         No Data Found!
                                                     </p>
@@ -1108,6 +1109,7 @@
                                                                 <td style="text-align:right;background: #d6f5b0;">${{ parseFloat(file.total_receivable).toLocaleString('en-US') }}</td>
 
                                                                 <td style="text-align:right; background: #ffcb6c;">${{ parseFloat(file.psf).toLocaleString('en-US') }}</td>
+                                                                <td style="text-align:right; background: #ffc1d5;">${{ parseFloat(file.others_withdraw).toLocaleString('en-US') }}</td>
                                                                 <td style="text-align:right;">${{ parseFloat(file.dad_balance).toLocaleString('en-US') }}</td>
                                                                 <td style="text-align:right;background: #a6c5ff;">${{ parseFloat(file.total_fund).toLocaleString('en-US') }}</td>
                                                                 <td style="text-align:right;">${{ parseFloat(file.net_position).toLocaleString('en-US') }}</td>
@@ -1139,6 +1141,7 @@
                                                             <td style="text-align:right;background: #d6f5b0;"><b>${{ parseFloat(unit.unit_total_receivable).toLocaleString('en-US') }}</b></td>
 
                                                             <td style="text-align:right; background: #ffcb6c;"><b>${{ parseFloat(unit.unit_total_psf).toLocaleString('en-US') }}</b></td>
+                                                            <td style="text-align:right; background: #ffc1d5;"><b>${{ parseFloat(unit.unit_total_others_withdraw).toLocaleString('en-US') }}</b></td>
                                                             <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_dad_balance).toLocaleString('en-US') }}</b></td>
                                                             <td style="text-align:right;background: #a6c5ff;"><b>${{ parseFloat(unit.unit_total_total_fund).toLocaleString('en-US') }}</b></td>
                                                             <td style="text-align:right;"><b>${{ parseFloat(unit.unit_total_net_position).toLocaleString('en-US') }}</b></td>
@@ -1171,6 +1174,7 @@
                                                         <td style="text-align:right;background: #d6f5b0;"><b>${{ parseFloat(bank.bank_total_receivable).toLocaleString('en-US') }}</b></td>
 
                                                         <td style="text-align:right; background: #ffcb6c;"><b>${{ parseFloat(bank.bank_total_psf).toLocaleString('en-US') }}</b></td>
+                                                        <td style="text-align:right; background: #ffc1d5;"><b>${{ parseFloat(bank.bank_total_others_withdraw).toLocaleString('en-US') }}</b></td>
                                                         <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_dad_balance).toLocaleString('en-US') }}</b></td>
                                                         <td style="background: #a6c5ff;text-align:right;"><b>${{ parseFloat(bank.bank_total_total_fund).toLocaleString('en-US') }}</b></td>
                                                         <td style="background:#eee;text-align:right;"><b>${{ parseFloat(bank.bank_total_net_position).toLocaleString('en-US') }}</b></td>
@@ -1203,6 +1207,7 @@
                                                     <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_receivable).toLocaleString('en-US') }}</b></td>
 
                                                     <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_psf).toLocaleString('en-US') }}</b></td>
+                                                    <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_others_withdraw).toLocaleString('en-US') }}</b></td>
                                                     <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_dad_balance).toLocaleString('en-US') }}</b></td>
                                                     <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_total_fund).toLocaleString('en-US') }}</b></td>
                                                     <td class="bg-primary" style="text-align:right;"><b>${{ parseFloat(resultData.grand_total_net_position).toLocaleString('en-US') }}</b></td>

@@ -113,7 +113,6 @@ class OrderController extends Controller
     public function store(Request $request)
     {
         $input = $request->all();
-        // dd($input);
         $data["type"] = "error";
         $data["stl_size_group"] = "";
         $input["created_by"] = auth()->user()->id;
@@ -145,6 +144,9 @@ class OrderController extends Controller
             if ($input['order_type'] != '2') {
                 $input["res_quantity"] = $input["res_quantity"] + $orderQty;
                 // check reservation exists
+                if(isset($request->new_prd_type_id) && $request->new_prd_type_id != ''){
+                    $input['prd_type_id'] = $request->new_prd_type_id;
+                }
                 $getRes = Reservation::checkReservationExists($input);
                 // dd($input);
                 if ($getRes == true) {

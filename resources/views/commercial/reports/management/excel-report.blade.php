@@ -308,7 +308,7 @@
             <td colspan="3" style="border: 1px solid #000;"></td>
             <td colspan="8" style="text-align:center;border: 1px solid #000;"><b>Import</b></td>
             <td colspan="10" style="text-align:center;border: 1px solid #000;"><b>Export</b></td>
-            <td colspan="6" style="text-align:center;border: 1px solid #000;"> <b>Fund Position</b></td>
+            <td colspan="7" style="text-align:center;border: 1px solid #000;"> <b>Fund Position</b></td>
         </tr>
         <tr>
             <td style="text-align:center;border: 1px solid #000;"><b>Unit</b></td>
@@ -337,6 +337,7 @@
             <td style="text-align:center;border: 1px solid #000;"><b>Total Receivable</b></td>
 
             <td style="text-align:center;border: 1px solid #000;"><b>PSF</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>Others Withdraw</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>DAD</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>Total Available Fund</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>Net Available Fund</b></td>

@@ -19,12 +19,12 @@ class TestController extends Controller
         // return $this->orderPoQtyCheck();
         // $this->check_res_id_and_update();
         // $this->check_mismatched_res_id_with_order();
-        // $data = $this->check_res_id_and_update();
+        $data = $this->check_res_id_and_update();
 
         // $data = $this->update_sales_id_in_order_table();
         //  $this->garment_qty_update();
         // dd($data);
-        // return view("merch.test", compact("data"));
+        return view("merch.test", compact("data"));
     }
 
     public function update_bom_id_booking(){
@@ -84,6 +84,8 @@ class TestController extends Controller
         ->select('a.order_id','a.unit_id','a.order_code','a.order_qty','a.res_id','a.order_month',
         'a.order_year', 'r.res_month', 'r.res_year','a.mr_buyer_b_id','s.prd_type_id','r.prd_type_id as res_prd_id','s.stl_id','s.stl_no',
         DB::raw("CONCAT_WS('-', res_year, res_month) AS resMonthYear"))
+        ->where('a.order_qty','>',0)
+        ->where('a.order_year','=','2023')
         ->get();
         // dd($orders);
         $d = [];
@@ -102,8 +104,8 @@ class TestController extends Controller
 
         // dd($d);
         $d = collect($d)->map(function($q) use($productType){
-            $q->prd_name = $productType[$q->prd_type_id]->prd_type_name;
-            $q->res_prd_name = $productType[$q->res_prd_id]->prd_type_name;
+            $q->prd_name = isset($productType[$q->prd_type_id]->prd_type_name)?$productType[$q->prd_type_id]->prd_type_name:'';
+            $q->res_prd_name = isset($productType[$q->res_prd_id]->prd_type_name)?$productType[$q->res_prd_id]->prd_type_name:'';
             return $q;
         });
         // dd($d);

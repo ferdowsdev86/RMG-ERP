@@ -467,7 +467,7 @@
 								@else
 									<th rowspan="2">Payable Salary</th>
 								@endif
-								<th colspan="6">Salary segmentation (BDT)</th>
+								<th colspan="7">Salary segmentation (BDT)</th>
 								<th rowspan="2">Net Pay Amount</th>
 								<th colspan="3">Cash & Bank (BDT)</th>
 							</tr>
@@ -483,6 +483,7 @@
 								<th>Salary</th>
 								<th>Wages</th>
 								<th>OT Amount</th>
+								<th>Other Adjust</th>
 								<th>Food Deduct</th>
 								<th>Other Deduct</th>
 								<th>stamp</th>
@@ -577,6 +578,7 @@
 									{{ bn_money(round($groupSal->otHourAmount)) }}
 								</td>
 								
+								<td class="text-right">{{ bn_money(round($groupSal->adjustAmount))}}</td>
 								<td class="text-right">{{ bn_money(round($groupSal->foodAmount))}}</td>
 								<td class="text-right">{{ bn_money(round($groupSal->deductAmount))}}</td>
 								
@@ -618,6 +620,7 @@
 								<td class="text-right fwb">{{ bn_money(round($summary->totalOtAmount)) }}</td>
 								<td class="text-right fwb">{{ bn_money(round($summary->totalOTHourAmount)) }}</td>
 								
+								<td class="text-right fwb">{{ bn_money(round($summary->totalAdjust)) }}</td>
 								<td class="text-right fwb">{{ bn_money(round($summary->totalFood)) }}</td>
 								<td class="text-right fwb">{{ bn_money(round($summary->totalDeduct)) }}</td>
 								
@@ -632,13 +635,10 @@
 							 
 							@else
 							<tr>
-				            	<td colspan="17" class="text-center">No Data Found!</td>
-				            </tr>
+	            	<td colspan="18" class="text-center">No Data Found!</td>
+	            </tr>
 							@endif
 						</tbody>
-						
-						
-						
 					</table>
 				@endif
 			</div>

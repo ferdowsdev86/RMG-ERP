@@ -2164,7 +2164,7 @@
                                                         fields.report_type ===
                                                             'order_po_details'
                                                                 " v-html="item.button">
-                                                            
+
                                                         </td>
                                                     </tr>
                                                 </template>
@@ -2436,7 +2436,7 @@
                                                         fields.report_type ===
                                                             'order_po_details'
                                                                 " v-html="item.button">
-                                                            
+
                                                         </td>
                                                     </tr>
                                                 </template>
@@ -2856,6 +2856,7 @@
             </div>
         </div>
         <!-- End :: BOM Monitoring Report -->
+
         <!-- Start :: Shipment Plan Report ()-->
         <div v-else-if="fields.report_type === 'shipment_plan'">
             <div class="row" v-if="loader">
@@ -2898,7 +2899,7 @@
                                         >
                                             <i class="las la-print"></i>
                                         </button>
-                                        
+
                                         <!-- <a
                                             :href="urldata"
                                             target="_blank"
@@ -2976,7 +2977,7 @@
                                             </template>
                                         </tr>
                                     </template>
-                                    
+
                                     <tr v-if="resultData.values.length === 0">
                                         <td colspan="4">
                                             <p class="text-center">
@@ -2992,6 +2993,158 @@
             </div>
         </div>
         <!-- End :: Shipment Plan Report -->
+
+        <!-- Start :: Shipment Plan Report ()-->
+        <div v-else-if="fields.report_type === 'cutting_to_ship'">
+            <div class="row" v-if="loader">
+                <div class="col">
+                    <div class="panel">
+                        <div class="panel-body pt-5">
+                            <div class="pageload report-section-fixed">
+                                <div class="animationLoading">
+                                    <div id="container-loader">
+                                        <div id="one"></div>
+                                        <div id="two"></div>
+                                        <div id="three"></div>
+                                    </div>
+                                    <div id="four"></div>
+                                    <div id="five"></div>
+                                    <div id="six"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div v-else class="row">
+                <div class="col-sm-12" id="printarea">
+                    <div class="panel">
+                        <div class="panel-body table-responsive" id="report-section">
+                            <div class="headline">
+                                <div class="row">
+                                    <div class="col-sm-3"
+                                        style="width: 25%; float: left">
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-primary hidden-print"
+                                            @click="printFunction()"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title=""
+                                            data-original-title="Print Report"
+                                            style="font-size: 14px"
+                                        >
+                                            <i class="las la-print"></i>
+                                        </button>
+
+                                        <a
+                                            :href="urldata"
+                                            target="_blank"
+                                            class="btn btn-sm btn-info hidden-print"
+                                            id="excel"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title=""
+                                            data-original-title="Excel Download"
+                                            ><i class="fa fa-file-excel-o"></i
+                                        ></a>
+                                        <!-- <a
+                                            :href="urldata + '&export_type=pdf'"
+                                            target="_blank"
+                                            class="btn btn-sm btn-danger hidden-print"
+                                            id="pdf"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title=""
+                                            data-original-title="PDF Download"
+                                            ><i class="fa fa-file-pdf-o"></i>
+                                        </a> -->
+                                    </div>
+                                    <div class="col-sm-6" style="width: 50%; float: left">
+                                        <h4
+                                            style="
+                                                margin: 4px 10px;
+                                                font-weight: bold;
+                                                text-align: center;
+                                                text-transform: capitalize;
+                                            "
+                                        >
+                                            {{ reportName }} Report
+                                        </h4>
+                                    </div>
+                                </div>
+                                <h6 style=" font-weight: bold; text-align: center; text-transform: capitalize;">
+                                    {{ parseInt(resultData.category) === 1 ? 'Order Delivery ': 'PO Ex-Fty ' }} Date: {{ fields.from_date }} To {{ fields.to_date }}
+                                </h6>
+                            </div>
+
+                            <table class="table table-bordered table-hover table-sm example-test" border="1" cellpadding="5" id="example">
+                                <thead>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Unit</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Buyer</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Style</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Order No.</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Order Qty</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;" v-if="resultData.category === '2'">PO No.</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;" v-if="resultData.category === '2'">PO Qty</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Cutting</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Sweing</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Wash</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Finishing</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Packing</th>
+                                </thead>
+                                <tbody>
+
+
+                                    <template v-if="resultData.master_data.length > 0">
+                                        <template v-if="parseInt(resultData.category) === 1">
+                                            <template v-for="(order,i) in resultData.master_data">
+                                                <tr :key="i">
+                                                    <td style="text-align:center;">{{ order.unit }}</td>
+                                                    <td style="text-align:center;">{{ order.buyer }}</td>
+                                                    <td>{{ order.stl_no }}</td>
+                                                    <td style="text-align:center;">{{ order.order_no }}</td>
+                                                    <td style="text-align:center;">{{ order.order_qty }}</td>
+                                                    <td style="text-align:center;">{{ order.order_cutting > 0 ? order.order_cutting : 0 }}</td>
+                                                    <td style="text-align:center;">{{ order.order_sewing > 0 ? order.order_sewing : 0 }}</td>
+                                                    <td style="text-align:center;">{{ order.order_wash > 0 ? order.order_wash : 0 }}</td>
+                                                    <td style="text-align:center;">{{ order.order_finishing > 0 ? order.order_finishing : 0 }}</td>
+                                                    <td style="text-align:center;">{{ order.order_packing > 0 ? order.order_packing : 0 }}</td>
+                                                </tr>
+                                            </template>
+                                        </template>
+                                        <template v-else>
+                                            <template v-for="(order,i) in resultData.master_data">
+                                                <tr v-for="(po,j) in order.po_list" :key="i+'_'+j">
+                                                    <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.unit }}</td>
+                                                    <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.buyer }}</td>
+                                                    <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;">{{ order.stl_no }}</td>
+                                                    <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.order_no }}</td>
+                                                    <td style="text-align:center;">{{ po.po_no }}</td>
+                                                    <td style="text-align:center;">{{ po.po_qty }}</td>
+                                                    <td style="text-align:center;">{{ po.po_cutting > 0 ? po.po_cutting : 0 }}</td>
+                                                    <td style="text-align:center;">{{ po.po_sewing > 0 ? po.po_sewing : 0 }}</td>
+                                                    <td style="text-align:center;">{{ po.po_wash > 0 ? po.po_wash : 0 }}</td>
+                                                    <td style="text-align:center;">{{ po.po_finishing > 0 ? po.po_finishing : 0 }}</td>
+                                                    <td style="text-align:center;">{{ po.po_packing > 0 ? po.po_packing : 0 }}</td>
+                                                </tr>
+                                            </template>
+                                        </template>
+
+                                    </template>
+                                    <template v-else>
+                                        <tr><td style="text-align:center;" :colspan="resultData.category === '1' ? 10 : 11">No Data Found</td></tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- End :: Shipment Plan Report -->
+
+
         <!-- Start :: Dynamic Report Builder (Arman)-->
         <div v-else>
             <div class="row" v-if="loader">
@@ -3772,6 +3925,7 @@ export default {
                 "sample",
                 "bom_monitoring",
                 "shipment_plan",
+                "cutting_to_ship"
             ],
             order_details_search_params: {},
             reservation_search_params: {},

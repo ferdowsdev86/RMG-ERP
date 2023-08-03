@@ -3164,6 +3164,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       modalType: 'Add',
       modalTitle: '',
       fields: {},
+      sales_contracts: [],
       editIndex: '',
       top: "0px",
       left: "0px",
@@ -3183,42 +3184,42 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           orderable: true,
           textAlign: 'center'
         }, {
-          title: "Bank",
-          type: "text",
-          key: "bank_name",
-          isVisible: true,
-          orderable: true,
-          textAlign: 'center'
-        }, {
           title: "Unit",
           type: "text",
           key: "hr_unit_short_name",
           isVisible: true,
           orderable: true,
-          textAlign: 'right'
+          textAlign: 'center'
+        }, {
+          title: "File No.",
+          type: "text",
+          key: "file_no",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
+          title: "Bank",
+          type: "text",
+          key: "bank_name",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'left'
         }, {
           title: "Buyer",
           type: "text",
           key: "b_shortname",
           isVisible: true,
           orderable: true,
-          textAlign: 'right'
+          textAlign: 'center'
         }, {
-          title: "File NO.",
-          type: "text",
-          key: "file_no",
-          isVisible: true,
-          orderable: true,
-          textAlign: 'right'
-        }, {
-          title: "Sales Contract NO.",
+          title: "Sales Contract No.",
           type: "text",
           key: "lc_contract_no",
           isVisible: true,
           orderable: true,
           textAlign: 'left'
         }, {
-          title: "Total Amount",
+          title: "Dad Amount",
           type: "text",
           key: "total_amount",
           isVisible: true,
@@ -3416,26 +3417,31 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     save: function save() {
       var _this3 = this;
-      if (this.fields.sales_contract_id) {
-        if (this.fields.withdrawal_amount) {
-          this.btnLoader = true;
-          axios.post('others-withdraw', this.fields).then(function (res) {
-            _this3.btnLoader = false;
-            $.notify(res.data.message, res.data.status);
-            _this3.dialog = false;
-            _this3.getListData();
-          })["catch"](function (err) {
-            console.log(err);
-          });
+      if (this.fields.file_id) {
+        if (this.fields.sales_contract_id) {
+          if (this.fields.withdrawal_amount) {
+            this.btnLoader = true;
+            axios.post('others-withdraw', this.fields).then(function (res) {
+              _this3.btnLoader = false;
+              $.notify(res.data.message, res.data.status);
+              _this3.dialog = false;
+              _this3.getListData();
+            })["catch"](function (err) {
+              console.log(err);
+            });
+          } else {
+            $.notify('Withdrawal amount is required', 'error');
+          }
         } else {
-          $.notify('Withdrawal amount is required', 'error');
+          $.notify('Sales Contract is required', 'error');
         }
       } else {
         $.notify('Please select contract', 'error');
       }
     },
     editItem: function editItem(data) {
-      this.files = [];
+      var _this4 = this;
+      this.sales_contracts = [];
       this.fields = {
         id: data.id,
         bank_id: parseInt(data.bank_id),
@@ -3448,25 +3454,36 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         total_amount: data.total_amount,
         withdrawal_amount: data.withdrawal_amount
       };
+      var file_data = this.attributes.files.filter(function (file) {
+        return parseInt(file.id) == parseInt(_this4.fields.file_id);
+      })[0];
+      this.sales_contracts = file_data.sales_contracts;
       this.dialog = true;
       this.modalType = 'Edit';
       this.modalTitle = "Others Withdraw";
     },
-    setSCData: function setSCData() {
-      var _this4 = this;
+    setFileData: function setFileData() {
+      var _this5 = this;
       this.fields.total_amount = '';
-      if (this.fields.sales_contract_id) {
-        var data = this.attributes.sales_contracts.filter(function (sc) {
-          return parseInt(sc.id) == parseInt(_this4.fields.sales_contract_id);
+      this.fields.sales_contract_id = '';
+      this.sales_contracts = [];
+      if (this.fields.file_id) {
+        var data = this.attributes.files.filter(function (file) {
+          return parseInt(file.id) == parseInt(_this5.fields.file_id);
         })[0];
-        console.log(data);
         this.fields.file_no = data.file_no;
-        this.fields.file_id = data.file_id;
         this.fields.bank = data.bank_name;
         this.fields.bank_id = data.bank_id;
         this.fields.buyer_id = data.buyer_id;
         this.fields.unit_id = data.unit_id;
-        this.fields.total_amount = parseFloat(data.sc_value).toFixed(2);
+        this.sales_contracts = data.sales_contracts;
+        if (this.fields.file_no) {
+          axios.get("file_dad_balance/".concat(data.file_no), this.fields).then(function (res) {
+            _this5.fields.total_amount = res.data;
+          })["catch"](function (err) {
+            console.log(err);
+          });
+        }
       }
     }
   }
@@ -7211,59 +7228,29 @@ var render = function render() {
     staticClass: "form-group has-required has-float-label"
   }, [_c("v-select", {
     attrs: {
-      options: _vm.attributes.sales_contracts,
-      label: "lc_contract_no",
-      reduce: function reduce(sc) {
-        return sc.id;
+      options: _vm.attributes.files,
+      label: "file_no",
+      reduce: function reduce(file) {
+        return file.id;
       },
-      id: "lc_contract_no",
+      id: "file_id",
       placeholder: "Select Please"
     },
     on: {
-      input: _vm.setSCData
+      input: _vm.setFileData
     },
     model: {
-      value: _vm.fields.sales_contract_id,
+      value: _vm.fields.file_id,
       callback: function callback($$v) {
-        _vm.$set(_vm.fields, "sales_contract_id", $$v);
+        _vm.$set(_vm.fields, "file_id", $$v);
       },
-      expression: "fields.sales_contract_id"
+      expression: "fields.file_id"
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "bank_id"
+      "for": "file_id"
     }
-  }, [_vm._v("Contracts")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-12"
-  }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.file_no,
-      expression: "fields.file_no"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      id: "file_no",
-      readonly: ""
-    },
-    domProps: {
-      value: _vm.fields.file_no
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "file_no", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "file_no"
-    }
-  }, [_vm._v("File No.")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("File No.")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-md-12"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
@@ -7297,6 +7284,34 @@ var render = function render() {
     staticClass: "col-md-12"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.sales_contracts,
+      label: "lc_contract_no",
+      reduce: function reduce(sc) {
+        return sc.id;
+      },
+      id: "lc_contract_no",
+      placeholder: "Select Please"
+    },
+    on: {
+      input: _vm.setSCData
+    },
+    model: {
+      value: _vm.fields.sales_contract_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "sales_contract_id", $$v);
+      },
+      expression: "fields.sales_contract_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "bank_id"
+    }
+  }, [_vm._v("Contracts")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-12"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -7324,7 +7339,7 @@ var render = function render() {
     attrs: {
       "for": "total_amount"
     }
-  }, [_vm._v("Total Amount")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Dad Amount")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-12"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
@@ -12698,7 +12713,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.report-header[data-v-6eec0718]{display: none;}\n.wd100[data-v-6eec0718]{width: 100px !important;}\n.form-control[data-v-6eec0718]{\r\n    height: 35px !important;\n}\n.form-group label[data-v-6eec0718]{\r\n    color:black !important;\n}\n.vs__search[data-v-6eec0718]{\r\n    height: 20px !important;\n}\n.modal-header[data-v-6eec0718] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.modal-header[data-v-6eec0718] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-6eec0718] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-6eec0718] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 99999;\n}\n#amendment_section td[data-v-6eec0718]{\r\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-6eec0718],#charge_section td[data-v-6eec0718]{\r\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-6eec0718]{border: 1px solid #eee;}\n.cursor-pointer[data-v-6eec0718]{\r\n    cursor: pointer;\n}\n.font12[data-v-6eec0718]{\r\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-6eec0718],\r\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-6eec0718],\r\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-6eec0718]{\r\n    font-size: 12px !important;\n}\n.delete_title[data-v-6eec0718]{\r\n    width: 400px;\r\n    margin: 0 auto;\r\n    font-weight: bold;\n}\n.action-btn[data-v-6eec0718]::after\r\n{\r\n    display: none !important;\n}\n.card[data-v-6eec0718] {\r\n    z-index: 0;\r\n    border: none;\r\n    position: relative;\r\n    display: flex;\r\n    flex-direction: column;\r\n    min-width: 0;\r\n    word-wrap: break-word;\r\n    background-color: #fff;\r\n    background-clip: border-box;\r\n    border-radius: 0.25rem;\n}\n.card-body[data-v-6eec0718] {\r\n    flex: 1 1 auto;\r\n    min-height: 1px;\r\n    padding-top: 20px !important;\r\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-6eec0718] {\r\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-6eec0718] {\r\n  position: absolute;\r\n  top: -13px;\r\n  left: 15px;\r\n  background: white;\r\n  padding: 0px 5px 5px 5px;\r\n  font-weight: 500;\n}\n.form-group[data-v-6eec0718]{\r\n    margin-bottom: 0px !important;\n}\n.bt-1[data-v-6eec0718] {\r\n  border-top: 1px solid #000;\r\n  width:137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-6eec0718]{\r\n    border:1px solid #000;\n}\n.bb-2[data-v-6eec0718] {\r\n  border-bottom: 2px solid #000;\n}\n.bb-2 p[data-v-6eec0718]{\r\n  margin-left: 10px !important;\r\n  font-family: \"Z003\";\r\n  font-size: 20px !important;\n}\n.br-2[data-v-6eec0718] {\r\n  border-right: 3px solid #000;\r\n  margin-top: 5px;\n}\n.fixed-a4-height[data-v-6eec0718]{\r\n  height:800px !important;\r\n  min-height:800px !important;\n}\n.icon-input[data-v-6eec0718] {\r\n    position: relative;\n}\n.icon-input i[data-v-6eec0718] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.sticky-head[data-v-6eec0718]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\n.table-title[data-v-6eec0718] {\r\n    background-color: #089bab;\r\n    color: #ffffff;\n}\n.per_page[data-v-6eec0718] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-6eec0718] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-6eec0718] {\r\n    position: absolute;\r\n    width: 25px;\r\n    height: 25px;\r\n    pointer-events: none;\r\n    color: #aaa;\r\n    background: white;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    margin-top: 5px;\r\n    margin-left: 2px;\r\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-6eec0718] {\r\n    position: relative;\r\n    /*z-index: 2;*/\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-6eec0718] {\r\n    border-radius: 5px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-6eec0718]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-6eec0718] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-6eec0718]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-6eec0718]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-6eec0718]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-6eec0718]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-6eec0718]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-6eec0718] {\r\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-6eec0718] {\r\n    left: -50px !important;\n}\r\n\r\n/*Scrollable and fixed column table*/\n.table-container[data-v-6eec0718] {\r\n    width: 100%;\r\n    height: 550px;\r\n    overflow: scroll;\n}\ntable#app-table th[data-v-6eec0718],\r\ntable#app-table td[data-v-6eec0718] {\r\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-6eec0718]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 11;\r\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-6eec0718]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable#app-table tr th[data-v-6eec0718] {\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\n.custom-label-warning[data-v-6eec0718] {\r\n    background: orange !important;\r\n    color: #fff !important;\n}\n.custom-label-success[data-v-6eec0718] {\r\n    background: #2fa360 !important;\r\n    color: #fff !important;\n}\r\n", ""]);
+exports.push([module.i, "\n.report-header[data-v-6eec0718]{display: none;}\n.wd100[data-v-6eec0718]{width: 100px !important;}\n.form-control[data-v-6eec0718]{\n    height: 35px !important;\n}\n.form-group label[data-v-6eec0718]{\n    color:black !important;\n}\n.vs__search[data-v-6eec0718]{\n    height: 20px !important;\n}\n.modal-header[data-v-6eec0718] {\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 1055;\n}\n.modal-header[data-v-6eec0718] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-6eec0718] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-6eec0718] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n  z-index: 99999;\n}\n#amendment_section td[data-v-6eec0718]{\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-6eec0718],#charge_section td[data-v-6eec0718]{\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-6eec0718]{border: 1px solid #eee;}\n.cursor-pointer[data-v-6eec0718]{\n    cursor: pointer;\n}\n.font12[data-v-6eec0718]{\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-6eec0718],\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-6eec0718],\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-6eec0718]{\n    font-size: 12px !important;\n}\n.delete_title[data-v-6eec0718]{\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-6eec0718]::after\n{\n    display: none !important;\n}\n.card[data-v-6eec0718] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-6eec0718] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-6eec0718] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-6eec0718] {\n  position: absolute;\n  top: -13px;\n  left: 15px;\n  background: white;\n  padding: 0px 5px 5px 5px;\n  font-weight: 500;\n}\n.form-group[data-v-6eec0718]{\n    margin-bottom: 0px !important;\n}\n.bt-1[data-v-6eec0718] {\n  border-top: 1px solid #000;\n  width:137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-6eec0718]{\n    border:1px solid #000;\n}\n.bb-2[data-v-6eec0718] {\n  border-bottom: 2px solid #000;\n}\n.bb-2 p[data-v-6eec0718]{\n  margin-left: 10px !important;\n  font-family: \"Z003\";\n  font-size: 20px !important;\n}\n.br-2[data-v-6eec0718] {\n  border-right: 3px solid #000;\n  margin-top: 5px;\n}\n.fixed-a4-height[data-v-6eec0718]{\n  height:800px !important;\n  min-height:800px !important;\n}\n.icon-input[data-v-6eec0718] {\n    position: relative;\n}\n.icon-input i[data-v-6eec0718] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.sticky-head[data-v-6eec0718]{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.table-title[data-v-6eec0718] {\n    background-color: #089bab;\n    color: #ffffff;\n}\n.per_page[data-v-6eec0718] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-6eec0718] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-6eec0718] {\n    position: absolute;\n    width: 25px;\n    height: 25px;\n    pointer-events: none;\n    color: #aaa;\n    background: white;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    margin-top: 5px;\n    margin-left: 2px;\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-6eec0718] {\n    position: relative;\n    /*z-index: 2;*/\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-6eec0718] {\n    border-radius: 5px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-6eec0718]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-6eec0718] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-6eec0718]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-6eec0718]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-6eec0718]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-6eec0718]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-6eec0718]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-6eec0718] {\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-6eec0718] {\n    left: -50px !important;\n}\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-6eec0718] {\n    width: 100%;\n    height: 550px;\n    overflow: scroll;\n}\ntable#app-table th[data-v-6eec0718],\ntable#app-table td[data-v-6eec0718] {\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-6eec0718]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 11;\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-6eec0718]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable#app-table tr th[data-v-6eec0718] {\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    background: #089bab;\n}\n.custom-label-warning[data-v-6eec0718] {\n    background: orange !important;\n    color: #fff !important;\n}\n.custom-label-success[data-v-6eec0718] {\n    background: #2fa360 !important;\n    color: #fff !important;\n}\n", ""]);
 
 // exports
 
@@ -12736,7 +12751,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.report-header[data-v-478f0e2e]{display: none;}\n.wd100[data-v-478f0e2e]{width: 100px !important;}\n.form-control[data-v-478f0e2e]{\r\n    height: 35px !important;\n}\n.form-group label[data-v-478f0e2e]{\r\n    color:black !important;\n}\n.vs__search[data-v-478f0e2e]{\r\n    height: 20px !important;\n}\n.modal-header[data-v-478f0e2e] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.modal-header[data-v-478f0e2e] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-478f0e2e] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-478f0e2e] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 99999;\n}\n#amendment_section td[data-v-478f0e2e]{\r\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-478f0e2e],#charge_section td[data-v-478f0e2e]{\r\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-478f0e2e]{border: 1px solid #eee;}\n.cursor-pointer[data-v-478f0e2e]{\r\n    cursor: pointer;\n}\n.font12[data-v-478f0e2e]{\r\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-478f0e2e],\r\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-478f0e2e],\r\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-478f0e2e]{\r\n    font-size: 12px !important;\n}\n.delete_title[data-v-478f0e2e]{\r\n    width: 400px;\r\n    margin: 0 auto;\r\n    font-weight: bold;\n}\n.action-btn[data-v-478f0e2e]::after\r\n{\r\n    display: none !important;\n}\n.card[data-v-478f0e2e] {\r\n    z-index: 0;\r\n    border: none;\r\n    position: relative;\r\n    display: flex;\r\n    flex-direction: column;\r\n    min-width: 0;\r\n    word-wrap: break-word;\r\n    background-color: #fff;\r\n    background-clip: border-box;\r\n    border-radius: 0.25rem;\n}\n.card-body[data-v-478f0e2e] {\r\n    flex: 1 1 auto;\r\n    min-height: 1px;\r\n    padding-top: 20px !important;\r\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-478f0e2e] {\r\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-478f0e2e] {\r\n  position: absolute;\r\n  top: -13px;\r\n  left: 15px;\r\n  background: white;\r\n  padding: 0px 5px 5px 5px;\r\n  font-weight: 500;\n}\n.form-group[data-v-478f0e2e]{\r\n    margin-bottom: 0px !important;\n}\n.bt-1[data-v-478f0e2e] {\r\n  border-top: 1px solid #000;\r\n  width:137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-478f0e2e]{\r\n    border:1px solid #000;\n}\n.bb-2[data-v-478f0e2e] {\r\n  border-bottom: 2px solid #000;\n}\n.bb-2 p[data-v-478f0e2e]{\r\n  margin-left: 10px !important;\r\n  font-family: \"Z003\";\r\n  font-size: 20px !important;\n}\n.br-2[data-v-478f0e2e] {\r\n  border-right: 3px solid #000;\r\n  margin-top: 5px;\n}\n.fixed-a4-height[data-v-478f0e2e]{\r\n  height:800px !important;\r\n  min-height:800px !important;\n}\n.icon-input[data-v-478f0e2e] {\r\n    position: relative;\n}\n.icon-input i[data-v-478f0e2e] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.sticky-head[data-v-478f0e2e]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\n.table-title[data-v-478f0e2e] {\r\n    background-color: #089bab;\r\n    color: #ffffff;\n}\n.per_page[data-v-478f0e2e] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-478f0e2e] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-478f0e2e] {\r\n    position: absolute;\r\n    width: 25px;\r\n    height: 25px;\r\n    pointer-events: none;\r\n    color: #aaa;\r\n    background: white;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    margin-top: 5px;\r\n    margin-left: 2px;\r\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-478f0e2e] {\r\n    position: relative;\r\n    /*z-index: 2;*/\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-478f0e2e] {\r\n    border-radius: 5px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-478f0e2e]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-478f0e2e] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-478f0e2e]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-478f0e2e]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-478f0e2e]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-478f0e2e]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-478f0e2e]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-478f0e2e] {\r\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-478f0e2e] {\r\n    left: -50px !important;\n}\r\n\r\n/*Scrollable and fixed column table*/\n.table-container[data-v-478f0e2e] {\r\n    width: 100%;\r\n    height: 550px;\r\n    overflow: scroll;\n}\ntable#app-table th[data-v-478f0e2e],\r\ntable#app-table td[data-v-478f0e2e] {\r\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-478f0e2e]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 11;\r\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-478f0e2e]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable#app-table tr th[data-v-478f0e2e] {\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\n.custom-label-warning[data-v-478f0e2e] {\r\n    background: orange !important;\r\n    color: #fff !important;\n}\n.custom-label-success[data-v-478f0e2e] {\r\n    background: #2fa360 !important;\r\n    color: #fff !important;\n}\r\n", ""]);
+exports.push([module.i, "\n.report-header[data-v-478f0e2e]{display: none;}\n.wd100[data-v-478f0e2e]{width: 100px !important;}\n.form-control[data-v-478f0e2e]{\n    height: 35px !important;\n}\n.form-group label[data-v-478f0e2e]{\n    color:black !important;\n}\n.vs__search[data-v-478f0e2e]{\n    height: 20px !important;\n}\n.modal-header[data-v-478f0e2e] {\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 1055;\n}\n.modal-header[data-v-478f0e2e] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-478f0e2e] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-478f0e2e] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n  z-index: 99999;\n}\n#amendment_section td[data-v-478f0e2e]{\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-478f0e2e],#charge_section td[data-v-478f0e2e]{\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-478f0e2e]{border: 1px solid #eee;}\n.cursor-pointer[data-v-478f0e2e]{\n    cursor: pointer;\n}\n.font12[data-v-478f0e2e]{\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-478f0e2e],\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-478f0e2e],\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-478f0e2e]{\n    font-size: 12px !important;\n}\n.delete_title[data-v-478f0e2e]{\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-478f0e2e]::after\n{\n    display: none !important;\n}\n.card[data-v-478f0e2e] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-478f0e2e] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-478f0e2e] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-478f0e2e] {\n  position: absolute;\n  top: -13px;\n  left: 15px;\n  background: white;\n  padding: 0px 5px 5px 5px;\n  font-weight: 500;\n}\n.form-group[data-v-478f0e2e]{\n    margin-bottom: 0px !important;\n}\n.bt-1[data-v-478f0e2e] {\n  border-top: 1px solid #000;\n  width:137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-478f0e2e]{\n    border:1px solid #000;\n}\n.bb-2[data-v-478f0e2e] {\n  border-bottom: 2px solid #000;\n}\n.bb-2 p[data-v-478f0e2e]{\n  margin-left: 10px !important;\n  font-family: \"Z003\";\n  font-size: 20px !important;\n}\n.br-2[data-v-478f0e2e] {\n  border-right: 3px solid #000;\n  margin-top: 5px;\n}\n.fixed-a4-height[data-v-478f0e2e]{\n  height:800px !important;\n  min-height:800px !important;\n}\n.icon-input[data-v-478f0e2e] {\n    position: relative;\n}\n.icon-input i[data-v-478f0e2e] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.sticky-head[data-v-478f0e2e]{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.table-title[data-v-478f0e2e] {\n    background-color: #089bab;\n    color: #ffffff;\n}\n.per_page[data-v-478f0e2e] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-478f0e2e] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-478f0e2e] {\n    position: absolute;\n    width: 25px;\n    height: 25px;\n    pointer-events: none;\n    color: #aaa;\n    background: white;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    margin-top: 5px;\n    margin-left: 2px;\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-478f0e2e] {\n    position: relative;\n    /*z-index: 2;*/\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-478f0e2e] {\n    border-radius: 5px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-478f0e2e]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-478f0e2e] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-478f0e2e]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-478f0e2e]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-478f0e2e]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-478f0e2e]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-478f0e2e]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-478f0e2e] {\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-478f0e2e] {\n    left: -50px !important;\n}\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-478f0e2e] {\n    width: 100%;\n    height: 550px;\n    overflow: scroll;\n}\ntable#app-table th[data-v-478f0e2e],\ntable#app-table td[data-v-478f0e2e] {\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-478f0e2e]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 11;\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-478f0e2e]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable#app-table tr th[data-v-478f0e2e] {\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    background: #089bab;\n}\n.custom-label-warning[data-v-478f0e2e] {\n    background: orange !important;\n    color: #fff !important;\n}\n.custom-label-success[data-v-478f0e2e] {\n    background: #2fa360 !important;\n    color: #fff !important;\n}\n", ""]);
 
 // exports
 
@@ -130222,14 +130237,15 @@ __webpack_require__.r(__webpack_exports__);
 /*!***********************************************************************!*\
   !*** ./resources/js/components/Global-Setting/BankOthersWithdraw.vue ***!
   \***********************************************************************/
-/*! exports provided: default */
+/*! no static exports found */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _BankOthersWithdraw_vue_vue_type_template_id_0db3c452_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./BankOthersWithdraw.vue?vue&type=template&id=0db3c452&scoped=true& */ "./resources/js/components/Global-Setting/BankOthersWithdraw.vue?vue&type=template&id=0db3c452&scoped=true&");
 /* harmony import */ var _BankOthersWithdraw_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./BankOthersWithdraw.vue?vue&type=script&lang=js& */ "./resources/js/components/Global-Setting/BankOthersWithdraw.vue?vue&type=script&lang=js&");
-/* empty/unused harmony star reexport *//* harmony import */ var _BankOthersWithdraw_vue_vue_type_style_index_0_id_0db3c452_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./BankOthersWithdraw.vue?vue&type=style&index=0&id=0db3c452&scoped=true&lang=css& */ "./resources/js/components/Global-Setting/BankOthersWithdraw.vue?vue&type=style&index=0&id=0db3c452&scoped=true&lang=css&");
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _BankOthersWithdraw_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _BankOthersWithdraw_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+/* harmony import */ var _BankOthersWithdraw_vue_vue_type_style_index_0_id_0db3c452_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./BankOthersWithdraw.vue?vue&type=style&index=0&id=0db3c452&scoped=true&lang=css& */ "./resources/js/components/Global-Setting/BankOthersWithdraw.vue?vue&type=style&index=0&id=0db3c452&scoped=true&lang=css&");
 /* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
 
 
@@ -130261,7 +130277,7 @@ component.options.__file = "resources/js/components/Global-Setting/BankOthersWit
 /*!************************************************************************************************!*\
   !*** ./resources/js/components/Global-Setting/BankOthersWithdraw.vue?vue&type=script&lang=js& ***!
   \************************************************************************************************/
-/*! exports provided: default */
+/*! no static exports found */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
@@ -130513,8 +130529,8 @@ Vue.component('bank-others-withdraw', __webpack_require__(/*! ../components/Glob
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! E:\projects\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

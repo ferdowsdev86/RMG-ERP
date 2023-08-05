@@ -379,7 +379,7 @@ class OrderBookingController extends Controller
             $color_id = $q->clr_id == null ? 'N/A' : $q->clr_id;
             $size = $q->size == null ? 'N/A' : $q->size;
             $tex_count = $q->tex_count == null ? 'N/A' : $q->tex_count;
-            $q->item_group = $q->order_id . '-' . $q->mr_cat_item_id . '-' . $article_id . '-' . $color_id . '-' . $size . '-' . $tex_count;
+            $q->item_group = $q->booking_id.'-'.$q->order_id . '-' . $q->mr_cat_item_id . '-' . $article_id . '-' . $color_id . '-' . $size . '-' . $tex_count;
             $extraQty = ($q->consumption * $q->extra_percent) / 100;
             $q->extra_qty = number_format((float)$extraQty, 4, '.', '');
             $q->unit_consumption = number_format((float)$q->extra_qty + $q->consumption, 4, '.', '');
@@ -2254,7 +2254,7 @@ class OrderBookingController extends Controller
 
                 if (!$size_measurements->isEmpty()) {
                     $style_reference = DB::table('mr_style')->where('stl_id', $bd->mr_style_stl_id)->value('stl_product_name');
-                   
+
                     if($bd->zipper_type == 0)
                     {
                         $size = preg_split("/(\/| \?|=|X|x|-)/", $k)[0];
@@ -5428,14 +5428,14 @@ class OrderBookingController extends Controller
                 $data['message'] = $getBookItems['message'];
                 return response()->json($data);
             }
-            // 
+            //
             $data['new_item_keys'] = array_column($request->items, 'id');
             // $data['new_item_keys'] = $getBookItems['new_item_keys']??[];
             if(count($request->old_exists_key) > 0 && count($data['new_item_keys']) > 0){
                 $request->old_exists_key = array_diff($request->old_exists_key, $data['new_item_keys']);
             }
             $getBookFinali = $this->makeFinalizationItems($getBookItems['value'], $request->pi_details, $request->old_exists_key);
-            
+
             $data['pi_details'] = $getBookFinali;
             /*$data['shades'] = count($selected_data->items) > 0 ? MrSupplierShade::select('id', 'shade_name')
                 ->where('supplier_id', $booking_supplier_id)->get() : [];

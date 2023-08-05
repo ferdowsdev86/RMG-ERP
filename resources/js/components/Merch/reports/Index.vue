@@ -631,15 +631,15 @@
                                 <div v-else-if="fields.date_type === 'range'">
                                     <div v-if="fields.report_type === 'shipment_schedule' || fields.report_type === 'cutting_to_ship'">
                                         <div class="form-inline mb-3">
-                                            <div class="custom-control custom-radio custom-control-inline" >
-                                                <input type="radio" id="range_po_type" class=" custom-control-input" v-model="fields.range_type" value="po"/>
-                                                <label class="custom-control-label cursor-pointer" for="range_po_type"> PO </label>
-                                            </div>
+
                                             <div class="custom-control custom-radio custom-control-inline">
                                                 <input type="radio" id="range_order_type" class=" custom-control-input" v-model="fields.range_type" value="order" />
                                                 <label class="custom-control-label cursor-pointer" for="range_order_type"> Order </label>
                                             </div>
-
+                                            <div class="custom-control custom-radio custom-control-inline" >
+                                                <input type="radio" id="range_po_type" class=" custom-control-input" v-model="fields.range_type" value="po"/>
+                                                <label class="custom-control-label cursor-pointer" for="range_po_type"> PO </label>
+                                            </div>
                                         </div>
                                     </div>
                                     <div class="row" id="range-form">

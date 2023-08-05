@@ -27,7 +27,7 @@ class FocTrackingController extends Controller
     public function index()
     {
         $buyer = buyer_by_id();
-        $unit = unit_by_id();
+        $unit = DB::table('hr_unit')->get()->keyBy('hr_unit_id');
         $supplier = supplier_by_id();
         $import_foc = DB::table('mbmcomm.import_foc')->where('mr_foc_id', '!=', null)->get()->keyBy('mr_foc_id');
         $data = DB::table('mr_foc as a')
@@ -41,14 +41,14 @@ class FocTrackingController extends Controller
             ->orderBy('a.id', 'desc')
             ->get();
 
-        collect($data)->map(function ($q) use ($buyer, $unit, $supplier, $import_foc) {
+            collect($data)->map(function ($q) use ($buyer, $unit, $supplier, $import_foc) {
             $q->buyer_name = $buyer[$q->buyer_id]->b_name ?? null;
-            $q->unit_name = $unit[$q->unit_id]['hr_unit_short_name'] ?? null;
+            $q->unit_name = $unit[$q->unit_id]->hr_unit_short_name ?? null;
             $q->supplier_name = $supplier[$q->supplier_id]->sup_name ?? null;
             $q->status = $import_foc->contains('mr_foc_id', $q->id);
             $q->delivery_date = $import_foc[$q->id]->delivery_date ?? null;
             $q->challan_no = $import_foc[$q->id]->challan_no ?? null;
-            $q->delivery_unit = isset($import_foc[$q->id]->unit_id) ? $unit[$import_foc[$q->id]->unit_id]['hr_unit_short_name'] : null;
+            $q->delivery_unit = isset($import_foc[$q->id]->unit_id) ? $unit[$import_foc[$q->id]->unit_id]->hr_unit_short_name : null;
             return $q;
         });
         return view('merch.foc_booking.index', compact('data'));

@@ -3084,14 +3084,17 @@
                                         <th class="sticky-head bg-primary" style="text-align:center;">Buyer</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Style</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Order No.</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Order Delivery Date</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Order Qty</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;" v-if="resultData.category === '2'">PO No.</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;" v-if="resultData.category === '2'">PO Ex-Fty Date</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;" v-if="resultData.category === '2'">PO Qty</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Cutting</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Sweing</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Wash</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Finishing</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Packing</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Ship</th>
                                 </thead>
                                 <tbody>
 
@@ -3099,17 +3102,19 @@
                                     <template v-if="resultData.master_data.length > 0">
                                         <template v-if="parseInt(resultData.category) === 1">
                                             <template v-for="(order,i) in resultData.master_data">
-                                                <tr :key="i">
+                                                <tr :key="i" :style="order.bg_color">
                                                     <td style="text-align:center;">{{ order.unit }}</td>
                                                     <td style="text-align:center;">{{ order.buyer }}</td>
                                                     <td>{{ order.stl_no }}</td>
                                                     <td style="text-align:center;">{{ order.order_no }}</td>
+                                                    <td style="text-align:center;">{{ order.order_delivery_date }}</td>
                                                     <td style="text-align:center;">{{ order.order_qty }}</td>
                                                     <td style="text-align:center;">{{ order.order_cutting > 0 ? order.order_cutting : 0 }}</td>
                                                     <td style="text-align:center;">{{ order.order_sewing > 0 ? order.order_sewing : 0 }}</td>
                                                     <td style="text-align:center;">{{ order.order_wash > 0 ? order.order_wash : 0 }}</td>
                                                     <td style="text-align:center;">{{ order.order_finishing > 0 ? order.order_finishing : 0 }}</td>
                                                     <td style="text-align:center;">{{ order.order_packing > 0 ? order.order_packing : 0 }}</td>
+                                                    <td style="text-align:center;">{{ order.order_packing > 0 ? order.order_ship_qty : 0 }}</td>
                                                 </tr>
                                             </template>
                                         </template>
@@ -3120,20 +3125,27 @@
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.buyer }}</td>
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;">{{ order.stl_no }}</td>
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.order_no }}</td>
-                                                    <td style="text-align:center;">{{ po.po_no }}</td>
-                                                    <td style="text-align:center;">{{ po.po_qty }}</td>
-                                                    <td style="text-align:center;">{{ po.po_cutting > 0 ? po.po_cutting : 0 }}</td>
-                                                    <td style="text-align:center;">{{ po.po_sewing > 0 ? po.po_sewing : 0 }}</td>
-                                                    <td style="text-align:center;">{{ po.po_wash > 0 ? po.po_wash : 0 }}</td>
-                                                    <td style="text-align:center;">{{ po.po_finishing > 0 ? po.po_finishing : 0 }}</td>
-                                                    <td style="text-align:center;">{{ po.po_packing > 0 ? po.po_packing : 0 }}</td>
+                                                    <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.order_delivery_date }}</td>
+                                                    <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.order_qty }}</td>
+                                                    <td style="text-align:center;" :style="po.bg_color">{{ po.po_no }}</td>
+                                                    <td style="text-align:center;" :style="po.bg_color">
+                                                        {{ po.po_ex_fty }}
+                                                        <!-- <br>BF1-{{ po.before_one_day }}<br>PD-{{ po.po_packing_date }} -->
+                                                    </td>
+                                                    <td style="text-align:center;" :style="po.bg_color">{{ po.po_qty }}</td>
+                                                    <td style="text-align:center;" :style="po.bg_color">{{ po.po_cutting > 0 ? po.po_cutting : 0 }}</td>
+                                                    <td style="text-align:center;" :style="po.bg_color">{{ po.po_sewing > 0 ? po.po_sewing : 0 }}</td>
+                                                    <td style="text-align:center;" :style="po.bg_color">{{ po.po_wash > 0 ? po.po_wash : 0 }}</td>
+                                                    <td style="text-align:center;" :style="po.bg_color">{{ po.po_finishing > 0 ? po.po_finishing : 0 }}</td>
+                                                    <td style="text-align:center;" :style="po.bg_color">{{ po.po_packing > 0 ? po.po_packing : 0 }}</td>
+                                                    <td style="text-align:center;" :style="po.bg_color">{{ po.po_ship_qty > 0 ? po.po_ship_qty : 0 }}</td>
                                                 </tr>
                                             </template>
                                         </template>
 
                                     </template>
                                     <template v-else>
-                                        <tr><td style="text-align:center;" :colspan="resultData.category === '1' ? 10 : 11">No Data Found</td></tr>
+                                        <tr><td style="text-align:center;" :colspan="resultData.category === '1' ? 11 : 12">No Data Found</td></tr>
                                     </template>
                                 </tbody>
                             </table>

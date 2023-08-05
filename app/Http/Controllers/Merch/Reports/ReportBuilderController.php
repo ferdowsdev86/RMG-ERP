@@ -3837,7 +3837,7 @@ class ReportBuilderController extends Controller
             $from_date = date('Y-m-d', strtotime($input['from_date']));
             $to_date = date('Y-m-d', strtotime($input['to_date']));
         }
-        $master_data = collect(DB::table('mr_purchase_order as a')
+        $master_data = DB::table('mr_purchase_order as a')
         ->select(
             'e.hr_unit_short_name as unit',
             'd.b_name as buyer',
@@ -3857,7 +3857,9 @@ class ReportBuilderController extends Controller
             DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '2') as po_sewing"),
             DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '9') as po_wash"),
             DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '3') as po_finishing"),
-            DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '4') as po_packing"),
+            DB::raw("(SELECT SUM(dp.packing_qty) FROM mbm_production.pr_po_packing as dp WHERE dp.po_id = a.po_id AND dp.lock_status = '1') as po_packing"),
+            DB::raw("(SELECT DATE_FORMAT(dp.packing_date,'%Y-%m-%d') FROM mbm_production.pr_po_packing as dp WHERE dp.po_id = a.po_id AND dp.lock_status = '1' ORDER BY dp.id ASC LIMIT 1) as po_packing_date"),
+            DB::raw("(SELECT SUM(dp.shift_qty) FROM mbm_production.pr_challan_child as dp WHERE dp.po_id = a.po_id) as po_ship_qty"),
         )
         ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', 'b.order_id')
         ->join('mr_style as c', 'b.mr_style_stl_id', 'c.stl_id')
@@ -3887,26 +3889,45 @@ class ReportBuilderController extends Controller
                 $q->whereBetween('a.po_ex_fty', [$from_date, $to_date]);
             }
         })
-        //  ->when($from_date && $to_date, function ($q) use ($from_date, $to_date) {
-        //     $q->whereBetween('b.order_delivery_date', [$from_date, $to_date]);
-        // })
-        ->orderBy('a.po_ex_fty','asc')
-        ->get())->groupBy('order_id')->map(function($q){
+        ->orderBy('b.unit_id','asc');
+        if($input['cutting_to_ship_type'] == 1)
+        {
+            $master_data->orderBy('b.order_delivery_date','asc');
+        }else{
+            $master_data->orderBy('a.po_ex_fty','asc');
+        }
+
+        $master_data = collect($master_data->get())->groupBy('order_id')->map(function($q){
             $order_data = collect($q)->first();
-            $order = (object)[
-                'unit' => $order_data->unit,
-                'buyer' => $order_data->buyer,
-                'stl_no' => $order_data->stl_no,
-                'order_no' => $order_data->order_no,
-                'order_qty' => $order_data->order_qty,
-                'po_list' => $q,
-                'order_cutting' => collect($q)->sum('po_cutting'),
-                'order_sewing' => collect($q)->sum('po_sewing'),
-                'order_wash' => collect($q)->sum('po_wash'),
-                'order_finishing' => collect($q)->sum('po_finishing'),
-                'order_packing' => collect($q)->sum('po_packing'),
-                'rows' => collect($q)->count()
-            ];
+            $order = (object)[];
+            $order->unit =  $order_data->unit;
+            $order->buyer =  $order_data->buyer;
+            $order->stl_no =  $order_data->stl_no;
+            $order->order_no =  $order_data->order_no;
+            $order->order_delivery_date =  $order_data->order_delivery_date;
+            $order->order_qty =  $order_data->order_qty;
+            $order->po_list =  collect($q)->map(function($p){
+                    $p->before_one_day = date('Y-m-d',strtotime($p->po_ex_fty.' -1 day'));
+                    // $p->before_three_day = date('Y-m-d',strtotime($p->po_ex_fty.' -3 day'));
+                    $p->bg_color = '';
+                    if(empty($p->po_packing_date))
+                    {
+                        $p->bg_color = 'background:#ffb7b7;';
+                    }elseif ($p->po_packing_date <= $p->before_one_day) {
+                        $p->bg_color = '';
+                    }else{
+                        $p->bg_color = 'background:#ffb7b7;';
+                    }
+                    return $p;
+                })->values();
+            $order->order_cutting =  collect($q)->sum('po_cutting');
+            $order->order_sewing =  collect($q)->sum('po_sewing');
+            $order->order_wash =  collect($q)->sum('po_wash');
+            $order->order_finishing =  collect($q)->sum('po_finishing');
+            $order->order_packing =  collect($q)->sum('po_packing');
+            $order->order_ship_qty =  collect($q)->sum('po_ship_qty');
+            $order->rows =  collect($q)->count();
+            $order->bg_color = $order->order_ship_qty < collect($q)->sum('po_qty')  ? 'background:#d9f1f7;' : '';
             return $order;
 
         })->values();

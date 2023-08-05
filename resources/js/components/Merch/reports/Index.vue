@@ -13,7 +13,8 @@
                                 fields.report_type !== 'load_vs_capacity' &&
                                 fields.report_type !== 'tna' &&
                                 fields.report_type !== 'sample' &&
-                                fields.report_type !== 'bom_monitoring'">
+                                fields.report_type !== 'bom_monitoring' &&
+                                fields.report_type !== 'bom_monitoring_detail_report'">
                             <div class="col-sm-3">
                                 <button
                                     class="btn btn-sm w-100p btn-outline-primary"
@@ -91,7 +92,8 @@
                                 fields.report_type !== 'load_vs_capacity' &&
                                 fields.report_type !== 'tna' &&
                                 fields.report_type !== 'sample' &&
-                                fields.report_type !== 'bom_monitoring'
+                                fields.report_type !== 'bom_monitoring' &&
+                                fields.report_type !== 'bom_monitoring_detail_report'
                             "
                         >
                             <div class="col-sm-3">
@@ -439,11 +441,10 @@
 
                             <!-- Start :: Order Delivery Date -->
                             <div
-                                v-if="fields.report_type === 'po_cutting_sheet'"
+                                v-if="fields.report_type === 'po_cutting_sheet' || fields.report_type === 'bom_monitoring_detail_report'"
                             >
-                                <label for="delivery_date"
-                                    >Delivery Date:</label
-                                >
+                                <label for="delivery_date" v-if="fields.report_type === 'bom_monitoring_detail_report'">PCD Date <span style="font-weight: bold; color: red;">*</span>:</label>
+                                <label for="delivery_date" v-else>Delivery Date:</label>
                                 <div class="row" id="range-form">
                                     <div class="col">
                                         <div class="form-group has-float-label">
@@ -456,8 +457,8 @@
                                                 placeholder="Y-m-d"
                                                 autocomplete="off"
                                             />
-                                            <label for="from_date"
-                                                >From Date</label
+                                            <label for="from_date" v-if="fields.report_type === 'bom_monitoring_detail_report'">From PCD Date</label>
+                                            <label for="from_date" v-else>From Date</label
                                             >
                                         </div>
                                     </div>
@@ -472,7 +473,8 @@
                                                 placeholder="Y-m-d"
                                                 autocomplete="off"
                                             />
-                                            <label for="to_date">To Date</label>
+                                            <label for="to_date" v-if="fields.report_type === 'bom_monitoring_detail_report'">To PCD Date</label>
+                                            <label for="to_date" v-else>To Date</label>
                                         </div>
                                     </div>
                                 </div>
@@ -774,6 +776,7 @@
                                     fields.report_type !== 'pi_details' &&
                                     fields.report_type !== 'sample' &&
                                     fields.report_type !== 'bom_monitoring' &&
+                                    fields.report_type !== 'bom_monitoring_detail_report' &&
                                     fields.report_type !== 'cutting_to_ship'
                                 "
                             >
@@ -966,6 +969,7 @@ export default {
                 { key: "Sample Status", value: "sample" },
                 { key: "TNA", value: "tna" },
                 { key: "BOM Monitoring", value: "bom_monitoring" },
+                { key: "BOM Monitoring Detail Report", value: "bom_monitoring_detail_report" },
                 { key: "Cutting To Ship", value: "cutting_to_ship" },
             ],
         };
@@ -1282,6 +1286,39 @@ export default {
                 }
 
                 if (bom_monitoring_submit) {
+                    this.reportShow = true;
+                    this.$router.push({
+                        name: "filterReport",
+                        params: { report_type: data },
+                    });
+                }
+
+            } else if (this.fields.report_type === "bom_monitoring_detail_report") {
+                let bom_monitoring_detail_report_submit = true;
+                if (this.fields.from_date == '') {
+                    bom_monitoring_detail_report_submit = false;
+                    $.notify(
+                        "from Date is required!",
+                        "error"
+                    );
+                } else if (this.fields.to_date == '') {
+                    bom_monitoring_detail_report_submit = false;
+                    $.notify(
+                        "To Date is required!",
+                        "error"
+                    );
+                } else if (
+                    Date.parse(this.fields.to_date) <
+                    Date.parse(this.fields.from_date)
+                ) {
+                    bom_monitoring_detail_report_submit = false;
+                    $.notify(
+                        "To date must be greater than or equal from date",
+                        "error"
+                    );
+                }
+
+                if (bom_monitoring_detail_report_submit) {
                     this.reportShow = true;
                     this.$router.push({
                         name: "filterReport",
@@ -1611,6 +1648,7 @@ export default {
                 this.styleSection = true;
             } else if (this.fields.report_type === "bom_monitoring") {
                 this.fields.monitoring_type = null;
+            } else if (this.fields.report_type === "bom_monitoring_detail_report") {
             } else if (this.fields.report_type === "cutting_to_ship") {
                 this.styleSection = true;
                 this.orderSection = true;

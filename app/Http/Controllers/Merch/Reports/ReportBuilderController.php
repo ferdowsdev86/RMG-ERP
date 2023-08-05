@@ -3983,6 +3983,7 @@ class ReportBuilderController extends Controller
                     $p->before_one_day = date('Y-m-d',strtotime($p->po_ex_fty.' -1 day'));
                     // $p->before_three_day = date('Y-m-d',strtotime($p->po_ex_fty.' -3 day'));
                     $p->bg_color = '';
+
                     if(empty($p->po_packing_date))
                     {
                         $p->bg_color = 'background:#ffb7b7;';

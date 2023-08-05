@@ -3353,7 +3353,7 @@ class ReportBuilderController extends Controller
                     $p->pi_consumption = isset($pi_details[$p->bom_cost_bk_id]) ? $pi_details[$p->bom_cost_bk_id]->avg('pi_consumption') : null;
                     $p->pi_qty = isset($pi_details[$p->bom_cost_bk_id]) ? $pi_details[$p->bom_cost_bk_id]->sum('pi_qty') : null;
                     $p->pi_status = isset($pi_details[$p->bom_cost_bk_id]) ? '1' : '0';
-                    
+
                     $p->booking_consumption = isset($booking_details[$p->bom_cost_bk_id]) ? $booking_details[$p->bom_cost_bk_id]->avg('booking_consumption') : null;
                     $p->booking_qty = isset($booking_details[$p->bom_cost_bk_id]) ? $booking_details[$p->bom_cost_bk_id]->sum('booking_qty') : null;
                     $p->booking_status = isset($booking_details[$p->bom_cost_bk_id]) ? '1': '0';
@@ -3983,13 +3983,19 @@ class ReportBuilderController extends Controller
                     $p->before_one_day = date('Y-m-d',strtotime($p->po_ex_fty.' -1 day'));
                     // $p->before_three_day = date('Y-m-d',strtotime($p->po_ex_fty.' -3 day'));
                     $p->bg_color = '';
+
                     if(empty($p->po_packing_date))
                     {
                         $p->bg_color = 'background:#ffb7b7;';
-                    }elseif ($p->po_packing_date <= $p->before_one_day) {
+                    }elseif (($p->po_packing_date <= $p->before_one_day) && $p->po_ship_qty != 0) {
                         $p->bg_color = '';
                     }else{
-                        $p->bg_color = 'background:#ffb7b7;';
+                        if($p->po_ship_qty == 0)
+                        {
+                            $p->bg_color = 'background:#ffb7b7;';
+                        }else{
+                            $p->bg_color = '';
+                        }
                     }
                     return $p;
                 })->values();

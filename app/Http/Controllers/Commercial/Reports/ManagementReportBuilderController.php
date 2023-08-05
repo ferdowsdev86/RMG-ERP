@@ -2485,7 +2485,7 @@ class ManagementReportBuilderController extends Controller
         }
         $files = collect($elc_files)->merge($erp_files)->unique('fno')->sortBy('fno');
 
-        $btb = $oracleDB->table('BTB_CHILD')->select('amount','fno','bnk')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
+        // $btb = $oracleDB->table('BTB_CHILD')->select('amount','fno','bnk')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
         $bills = $oracleDB->table('IMPORT')->select('fno','bnk','pmtdt','duedt','ilc_nbr','value')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
 
         $erp_btb = DB::table('mbmcomm.btb_master as btb')
@@ -2603,8 +2603,8 @@ class ManagementReportBuilderController extends Controller
                 }
             }
 
-            $btb_amount = number_format(collect($btb)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('amount'),2,'.','');
-            $btb_amount += number_format(collect($erp_btb)->where('fno',$file->fno)->where('bnk',$file->bank)->unique('lc_number')->sum('total_amend_amount'),2,'.','');
+            // $btb_amount = number_format(collect($btb)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('amount'),2,'.','');
+            $btb_amount = number_format(collect($erp_btb)->where('fno',$file->fno)->where('bnk',$file->bank)->unique('lc_number')->sum('total_amend_amount'),2,'.','');
 
             $lcAmount = $oracleDB->select("SELECT SUM(elc_amount) AS lc_amount
             FROM ELC_AMND

@@ -4,7 +4,7 @@
             <div class="panel panel-info">
                 <v-app>
                     <v-main>
-                        <div class="row">
+                        <!-- <div class="row">
                             <div class="d-flex flex-row-reverse bd-highlight w-100" style="padding-right: 20px; padding-top: 20px;">
                                 <div class="bd-highlight">
                                     <a type="button" class="btn btn-success btn-sm" :href="'/commercial/export/sales_contract/excel/' + search.trim()" tabindex="0">
@@ -12,7 +12,7 @@
                                     </a>
                                 </div>
                             </div>
-                        </div>
+                        </div> -->
                         <v-row>
                             <v-col>
                                 <div class="panel-heading">

@@ -19143,9 +19143,9 @@ __webpack_require__.r(__webpack_exports__);
       return true;
     },
     bomBookingMonitoringReport: function bomBookingMonitoringReport(order, bm_data) {
-      this.bomBookingMonitoringReportModalData.order = order;
-      this.bomBookingMonitoringReportModalData.bm_data = bm_data;
-      this.bomBookingMonitoringReportModal = true;
+      // this.bomBookingMonitoringReportModalData.order = order;
+      // this.bomBookingMonitoringReportModalData.bm_data = bm_data;
+      // this.bomBookingMonitoringReportModal = true;
     }
   }
 });

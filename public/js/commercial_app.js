@@ -94186,26 +94186,7 @@ var render = function render() {
     staticClass: "col-sm-12"
   }, [_c("div", {
     staticClass: "panel panel-info"
-  }, [_c("v-app", [_c("v-main", [_c("div", {
-    staticClass: "row"
-  }, [_c("div", {
-    staticClass: "d-flex flex-row-reverse bd-highlight w-100",
-    staticStyle: {
-      "padding-right": "20px",
-      "padding-top": "20px"
-    }
-  }, [_c("div", {
-    staticClass: "bd-highlight"
-  }, [_c("a", {
-    staticClass: "btn btn-success btn-sm",
-    attrs: {
-      type: "button",
-      href: "/commercial/export/sales_contract/excel/" + _vm.search.trim(),
-      tabindex: "0"
-    }
-  }, [_c("i", {
-    staticClass: "fa fa-file-excel-o"
-  })])])])]), _vm._v(" "), _c("v-row", [_c("v-col", [_c("div", {
+  }, [_c("v-app", [_c("v-main", [_c("v-row", [_c("v-col", [_c("div", {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"

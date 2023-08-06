@@ -306,9 +306,9 @@ export default {
             return true;
         },
         bomBookingMonitoringReport(order, bm_data) {
-            this.bomBookingMonitoringReportModalData.order = order;
-            this.bomBookingMonitoringReportModalData.bm_data = bm_data;
-            this.bomBookingMonitoringReportModal = true;
+            // this.bomBookingMonitoringReportModalData.order = order;
+            // this.bomBookingMonitoringReportModalData.bm_data = bm_data;
+            // this.bomBookingMonitoringReportModal = true;
 
         }
     },

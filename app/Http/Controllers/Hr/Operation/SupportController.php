@@ -572,7 +572,7 @@ class SupportController extends Controller
             $getatt = DB::table('hr_attendance_mbm AS m')
             ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id')
             ->where('m.in_date', $day)
-            ->where('m.out_time', '>', $addEndDate.' 04:44:59')
+            ->where('m.out_time', '>', $addEndDate.' 03:00:00')
             ->where('m.night_flag', 1)
             ->where('m.remarks', '!=', 'DSI')
             ->get()

@@ -273,6 +273,7 @@ class BankAcceptanceEntryController extends Controller
 
                 $bank_upas_coa_account = $bank_coa ? $bank_coa->upas_acc_id : null;//UPAS ACCOUNT
                 $upas_interest_coa_account = $bank_coa ? $bank_coa->upas_int_acc_id : null;;//UPAS INTEREST ACCOUNT
+
                 if($bank_upas_coa_account && $upas_interest_coa_account)
                 {
                     $bank_interest = DB::table('bank_interest')->where([['bank_id',$cm_bank_acpt->bank_id],['int_month',date('M')],['int_year',date('Y')]])->first();
@@ -326,10 +327,10 @@ class BankAcceptanceEntryController extends Controller
             }
             $bank_accounts =  $this->financeService->bank_accounts($cm_bank_acpt->bank_id);
             //1	= CD, 2=ERQ, 3=DAD,4=FCY,5=FDR,6=CD-NONDEG,6=NONE
-            $bank_coa = !$bank_accounts->isEmpty() ? collect($bank_accounts)->where('unit_id',$file_info->hr_unit)->sortBy('bat_id')->groupBy('bat_id')->map(function($q){
+            $bank_accounts = !$bank_accounts->isEmpty() ? collect($bank_accounts)->where('unit_id',$file_info->hr_unit)->sortBy('bat_id')->groupBy('bat_id')->map(function($q){
                 return collect($q)->first();
             }) : [];
-            $bank_coa_account = isset($bank_coa[3]) ? $bank_coa[3]->chart_of_account_id : null;//HSBC
+            $bank_coa_account = isset($bank_accounts[3]) ? $bank_accounts[3]->chart_of_account_id : null;//HSBC
             $upas_coa_account = $bank_coa ? $bank_coa->upas_acc_id : null;//HSBC UPAS
             $upas_expense_coa_account = $bank_coa ? $bank_coa->upas_expense_acc_id : null;;//UPAS Expense
 

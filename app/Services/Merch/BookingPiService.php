@@ -744,7 +744,7 @@ class BookingPiService
             if(isset($input->pi_no)){
                 $input->pi_no = trim($input->pi_no);
             }
-            
+
             if(!isset($input->tt_foc_type) || $input->tt_foc_type == null){
                 $input->tt_foc_type = 0;
                 $input->tt_payment_type = 0;
@@ -963,7 +963,7 @@ class BookingPiService
         DB::beginTransaction();
         try {
             $input = $request->all();
-            
+
             $total_pi_qty = 0.00;
             $total_pi_value = 0.00;
 
@@ -1347,7 +1347,7 @@ class BookingPiService
                 $color_id = $q->clr_id == null?'N/A':$q->clr_id;
                 $size = $q->size == null?'N/A':$q->size;
                 $tex_count = $q->tex_count == null?'N/A':$q->tex_count;
-                $q->item_group = $q->order_id.'-'.$q->mr_cat_item_id.'-'.$article_id.'-'.$color_id.'-'.$size.'-'.$tex_count;
+                $q->item_group = $q->booking_id.'-'.$q->order_id.'-'.$q->mr_cat_item_id.'-'.$article_id.'-'.$color_id.'-'.$size.'-'.$tex_count;
                 $extraQty = ($q->consumption * $q->extra_percent)/100;
                 $q->extra_qty = number_format((float)$extraQty, 4, '.', '');
                 $q->unit_consumption = number_format((float)$q->extra_qty + $q->consumption, 4, '.', '');

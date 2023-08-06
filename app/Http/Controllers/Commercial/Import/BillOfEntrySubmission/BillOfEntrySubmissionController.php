@@ -39,7 +39,7 @@ class BillOfEntrySubmissionController extends Controller
     {
         try {
             $data['unit'] = unit_by_id();
-            $data['banks'] = DB::table('bank')->select('id', 'short_code as bank_name')->get();
+            $data['banks'] = DB::table('bank')->where('status', 1)->select('id', 'short_code as bank_name')->get();
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {

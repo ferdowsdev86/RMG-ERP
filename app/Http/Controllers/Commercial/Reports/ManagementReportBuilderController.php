@@ -2485,7 +2485,7 @@ class ManagementReportBuilderController extends Controller
         }
         $files = collect($elc_files)->merge($erp_files)->unique('fno')->sortBy('fno');
 
-        $btb = $oracleDB->table('BTB_CHILD')->select('amount','fno','bnk')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
+        // $btb = $oracleDB->table('BTB_CHILD')->select('amount','fno','bnk')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
         $bills = $oracleDB->table('IMPORT')->select('fno','bnk','pmtdt','duedt','ilc_nbr','value')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
 
         $erp_btb = DB::table('mbmcomm.btb_master as btb')
@@ -2539,7 +2539,7 @@ class ManagementReportBuilderController extends Controller
         ->join('cm_file as f','s.file_no_id','f.id')
         ->join('hr_unit as u','f.hr_unit','u.hr_unit_id')
         ->join('bank as b','s.lc_open_bank_id','b.id')
-        ->select("f.file_no as fno","u.hr_unit_short_name as unit",
+        ->select("f.file_no as fno","s.lc_contract_no","u.hr_unit_short_name as unit",
         DB::raw("(CASE WHEN b.short_code='DBL' THEN 'DBM' WHEN b.short_code='HSBC'
         THEN 'HBC' WHEN b.short_code='CITI' THEN 'CTB' ELSE b.short_code END) as bnk"),
         DB::raw("(SELECT IFNULL(sa.contract_value,0) FROM cm_sales_contract_amend as sa WHERE
@@ -2563,6 +2563,7 @@ class ManagementReportBuilderController extends Controller
         ->leftJoin('bank as b','p.bank_id','=','b.id')
         ->leftJoin('mr_buyer as byr','p.buyer_id','=','byr.b_id')
         ->leftJoin('hr_unit as u','p.unit_id','=','u.hr_unit_id')
+        ->where('p.status','<>',1)
         ->get();
 
         $others_withdrawal_data = DB::table('mbmcomm.bank_others_withdraw as p')
@@ -2602,16 +2603,23 @@ class ManagementReportBuilderController extends Controller
                 }
             }
 
-            $btb_amount = number_format(collect($btb)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('amount'),2,'.','');
-            $btb_amount += number_format(collect($erp_btb)->where('fno',$file->fno)->where('bnk',$file->bank)->unique('lc_number')->sum('total_amend_amount'),2,'.','');
+            // $btb_amount = number_format(collect($btb)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('amount'),2,'.','');
+            $btb_amount = number_format(collect($erp_btb)->where('fno',$file->fno)->where('bnk',$file->bank)->unique('lc_number')->sum('total_amend_amount'),2,'.','');
 
-            $lcAmount = $oracleDB->select("SELECT SUM(elc_amount) AS lc_amount
+            // $lcAmount = $oracleDB->select("SELECT SUM(elc_amount) AS lc_amount
+            // FROM ELC_AMND
+            // WHERE elcno IN (SELECT  DISTINCT ELC_NO FROM elc_f_main WHERE fno = '$file->fno' AND bbbnk= '$file->bank')
+            // ");
+            $sc = $oracleDB->select("SELECT SUM(elc_amount) AS lc_amount, MAX(elcno) as elcno
             FROM ELC_AMND
             WHERE elcno IN (SELECT  DISTINCT ELC_NO FROM elc_f_main WHERE fno = '$file->fno' AND bbbnk= '$file->bank')
             ");
-            $lc_amount = number_format($lcAmount[0]->lc_amount,2,'.','');
 
-            $lc_amount += number_format(collect($erp_sales_contracts)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('sc_value'),2,'.','');
+            $lc_amount = number_format(collect($erp_sales_contracts)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('sc_value'),2,'.','');
+            if(!in_array($sc[0]->elcno,collect($erp_sales_contracts)->where('fno',$file->fno)->where('bnk',$file->bank)->pluck('lc_contract_no')->all()))
+            {
+                $lc_amount += number_format($sc[0]->lc_amount,2,'.','');
+            }
 
             $btb_percentage = $lc_amount > 0 && $btb_amount > 0 ? (int) round(($btb_amount * 100) / $lc_amount) : 0;
 

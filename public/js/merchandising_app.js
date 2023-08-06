@@ -19066,10 +19066,21 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _bom_BomBookingMonitoringReportModal_vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./bom/BomBookingMonitoringReportModal.vue */ "./resources/js/components/Merch/reports/bom/BomBookingMonitoringReportModal.vue");
+
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "BomMonitoringDetailReportReport",
+  components: {
+    BomBookingMonitoringReportModal: _bom_BomBookingMonitoringReportModal_vue__WEBPACK_IMPORTED_MODULE_0__["default"]
+  },
   data: function data() {
-    return {};
+    return {
+      bomBookingMonitoringReportModal: false,
+      bomBookingMonitoringReportModalData: {
+        order: [],
+        bm_data: []
+      }
+    };
   },
   filters: {},
   props: ["resultData"],
@@ -19108,6 +19119,11 @@ __webpack_require__.r(__webpack_exports__);
       printWindow.print();
       printWindow.close();
       return true;
+    },
+    bomBookingMonitoringReport: function bomBookingMonitoringReport(order, bm_data) {
+      this.bomBookingMonitoringReportModalData.order = order;
+      this.bomBookingMonitoringReportModalData.bm_data = bm_data;
+      this.bomBookingMonitoringReportModal = true;
     }
   }
 });
@@ -22445,6 +22461,80 @@ __webpack_require__.r(__webpack_exports__);
     this.orderCode = this.tnaData.order_code;
     // console.log(this.tnaData);
   }
+});
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/bom/BomBookingMonitoringReportModal.vue?vue&type=script&lang=js&":
+/*!************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/reports/bom/BomBookingMonitoringReportModal.vue?vue&type=script&lang=js& ***!
+  \************************************************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
+
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "BomBookingMonitoringReport",
+  props: ["item"],
+  data: function data() {
+    return {
+      url: window.location.origin,
+      loader: true,
+      resultData: [],
+      totalResultData: [],
+      searchValue: "",
+      total_res: 0,
+      buyer: "",
+      yearmonth: "",
+      fields: {
+        buyer: [],
+        unit: "",
+        month_year: "",
+        excel: ""
+      },
+      urldata: "",
+      booking_data: []
+    };
+  },
+  created: function created() {
+    $("#right_modal_common").modal('show');
+    this.get_booking_data();
+  },
+  methods: {
+    download_excel: function download_excel() {
+      this.fields.excel = "download";
+      // this.report_preview();
+      var self = this;
+      var query = $.param(self.fields);
+      self.urldata = "/merch/filter-wise-reservation-report?" + query + 'excel';
+    },
+    printReport: function printReport() {
+      var base_url = window.location.origin;
+      var print = new SimplePrint({
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/merch/reservation-report.css"]
+      });
+      print.render(document.getElementById("printArea"));
+    },
+    get_booking_data: function get_booking_data() {
+      var _this = this;
+      try {
+        axios.get("/merch/reports/builder/bom_monitoring_booking_data/" + this.item.order.order_id + "/" + this.item.bm_data.bom_cost_bk_id).then(function (response) {
+          if (response.data.type === "success") {
+            _this.booking_data = response.data;
+            _this.loader = false;
+          }
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    }
+  },
+  computed: {},
+  mounted: function mounted() {}
 });
 
 /***/ }),
@@ -73132,28 +73222,52 @@ var render = function render() {
         "z-index": "0"
       }
     }, [_c("th", {
-      staticClass: "bg-primary",
+      staticStyle: {
+        "background-color": "#c6e0f5"
+      },
       attrs: {
         scope: "col",
-        colspan: "4"
+        colspan: "3"
       }
     }, [_vm._v("\n                                    ORDER NO: " + _vm._s(order.order_code) + "\n                                ")]), _vm._v(" "), _c("th", {
-      staticClass: "bg-primary",
+      staticStyle: {
+        "background-color": "#c6e0f5"
+      },
       attrs: {
         scope: "col",
-        colspan: "3"
+        colspan: "2"
       }
     }, [_vm._v("\n                                    ORDER QTY:" + _vm._s(order.order_qty) + "\n                                ")]), _vm._v(" "), _c("th", {
-      staticClass: "bg-primary",
+      staticStyle: {
+        "background-color": "#c6e0f5"
+      },
+      attrs: {
+        scope: "col",
+        colspan: "2"
+      }
+    }, [_vm._v("\n                                    DELIVERY DATE: " + _vm._s(order.order_delivery_date) + "\n                                ")]), _vm._v(" "), _c("th", {
+      staticStyle: {
+        "background-color": "#c6e0f5"
+      },
+      attrs: {
+        scope: "col",
+        colspan: "2"
+      }
+    }, [_vm._v("\n                                    ORDER PCD: " + _vm._s(order.pcd) + "\n                                ")]), _vm._v(" "), _c("th", {
+      staticStyle: {
+        "background-color": "#c6e0f5"
+      },
+      attrs: {
+        scope: "col",
+        colspan: "2"
+      }
+    }, [_vm._v("\n                                    BUYER: " + _vm._s(order.buyer) + "\n                                ")]), _vm._v(" "), _c("th", {
+      staticStyle: {
+        "background-color": "#c6e0f5"
+      },
       attrs: {
         scope: "col",
         colspan: "3"
-      }
-    }, [_vm._v("\n                                    BUYER: " + _vm._s(order.buyer) + "\n                                ")]), _vm._v(" "), _c("th", {
-      staticClass: "bg-primary",
-      attrs: {
-        scope: "col",
-        colspan: "4"
       }
     }, [_vm._v("\n                                    STYLE: " + _vm._s(order.stl_no) + "\n                                ")])]), _vm._v(" "), _vm._l(order.ord_bom_cost_bk, function (cat_bm_data, b_key, b_index) {
       return [b_key == "Fab" ? [_c("tr", {
@@ -73163,7 +73277,9 @@ var render = function render() {
           "z-index": "0"
         }
       }, [_c("th", {
-        staticClass: "bg-success",
+        staticStyle: {
+          "background-color": "#d6d8db"
+        },
         attrs: {
           colspan: "14"
         }
@@ -73175,21 +73291,27 @@ var render = function render() {
           attrs: {
             scope: "row"
           }
-        }, [_vm._v(_vm._s(bm_key + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.item_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.uom))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.consumption))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.extra_percent))]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(parseFloat(parseFloat(bm_data.consumption) + parseFloat(parseFloat(parseFloat(bm_data.consumption) * parseFloat(parseFloat(bm_data.extra_percent) / 100)))).toFixed(2)) + "\n                                            ")]), _vm._v(" "), _c("td", {
+        }, [_vm._v(_vm._s(bm_key + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.item_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.uom))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.consumption))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.extra_percent))]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(parseFloat(parseFloat(bm_data.consumption) + parseFloat(parseFloat(parseFloat(bm_data.consumption) * parseFloat(parseFloat(bm_data.extra_percent) / 100)))).toFixed(2)) + "\n                                            ")]), _vm._v(" "), _c("th", {
           staticClass: "text-center",
-          "class": bm_data.booking_status == "1" ? "bg-success" : "bg-danger"
-        }, [bm_data.booking_status == "1" ? _c("span", [_vm._v(" Done")]) : _c("span", [_vm._v("Not Done")])]), _vm._v(" "), _c("td", {
+          style: bm_data.booking_status == "1" ? "background-color: #22A673;" : "background-color: #FCBAAD;"
+        }, [bm_data.booking_status == "1" ? _c("span", {
+          on: {
+            click: function click($event) {
+              return _vm.bomBookingMonitoringReport(order, bm_data);
+            }
+          }
+        }, [_c("a", [_vm._v("Done")])]) : _c("span", [_vm._v("Not Done")])]), _vm._v(" "), _c("th", {
           staticClass: "text-center",
-          "class": bm_data.pi_status == "1" ? "bg-success" : "bg-danger"
-        }, [bm_data.pi_status == "1" ? _c("span", [_vm._v(" Done")]) : _c("span", [_vm._v("Not Done")])]), _vm._v(" "), _c("td", {
+          style: bm_data.pi_status == "1" ? "background-color: #22A673;" : "background-color: #FCBAAD;"
+        }, [bm_data.pi_status == "1" ? _c("span", [_vm._v(" Done")]) : _c("span", [_vm._v("Not Done")])]), _vm._v(" "), _c("th", {
           staticClass: "text-center",
-          "class": bm_data.btb_status == "1" ? "bg-success" : "bg-danger"
-        }, [bm_data.btb_status == "1" ? _c("span", [_vm._v(" Done")]) : _c("span", [_vm._v("Not Done")])]), _vm._v(" "), _c("td", {
+          style: bm_data.btb_status == "1" ? "background-color: #22A673;" : "background-color: #FCBAAD;"
+        }, [bm_data.btb_status == "1" ? _c("span", [_vm._v(" Done")]) : _c("span", [_vm._v("Not Done")])]), _vm._v(" "), _c("th", {
           staticClass: "text-center",
-          "class": bm_data.consignment_status == "1" ? "bg-success" : "bg-danger"
-        }, [bm_data.consignment_status == "1" ? _c("span", [_vm._v(" Done")]) : _c("span", [_vm._v("Not Done")])]), _vm._v(" "), _c("td", {
+          style: bm_data.consignment_status == "1" ? "background-color: #22A673;" : "background-color: #FCBAAD;"
+        }, [bm_data.consignment_status == "1" ? _c("span", [_vm._v(" Done")]) : _c("span", [_vm._v("Not Done")])]), _vm._v(" "), _c("th", {
           staticClass: "text-center",
-          "class": bm_data.received_status == "1" ? "bg-success" : "bg-danger"
+          style: bm_data.received_status == "1" ? "background-color: #22A673;" : "background-color: #FCBAAD;"
         }, [bm_data.received_status == "1" ? _c("span", [_vm._v(" Done")]) : _c("span", [_vm._v("Not Done")])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.pi_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.received_qty))]), _vm._v(" "), _c("td", {
           staticClass: "text-center",
           "class": bm_data.receive_percentage == "100" ? "bg-success" : ""
@@ -73198,10 +73320,13 @@ var render = function render() {
         staticClass: "sticky-top",
         staticStyle: {
           top: "80px",
-          "z-index": "0"
+          "z-index": "0",
+          "background-color": "#d6d8db"
         }
       }, [_c("th", {
-        staticClass: "bg-warning",
+        staticStyle: {
+          "background-color": "#d6d8db"
+        },
         attrs: {
           colspan: "14"
         }
@@ -73213,28 +73338,43 @@ var render = function render() {
           attrs: {
             scope: "row"
           }
-        }, [_vm._v(_vm._s(bm_key + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.item_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.uom))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.consumption))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.extra_percent))]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(parseFloat(parseFloat(bm_data.consumption) + parseFloat(parseFloat(parseFloat(bm_data.consumption) * parseFloat(parseFloat(bm_data.extra_percent) / 100)))).toFixed(2)) + "\n                                            ")]), _vm._v(" "), _c("td", {
+        }, [_vm._v(_vm._s(bm_key + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.item_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.uom))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.consumption))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.extra_percent))]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(parseFloat(parseFloat(bm_data.consumption) + parseFloat(parseFloat(parseFloat(bm_data.consumption) * parseFloat(parseFloat(bm_data.extra_percent) / 100)))).toFixed(2)) + "\n                                            ")]), _vm._v(" "), _c("th", {
           staticClass: "text-center",
-          "class": bm_data.booking_status == "1" ? "bg-success" : "bg-danger"
-        }, [bm_data.booking_status == "1" ? _c("span", [_vm._v(" Done")]) : _c("span", [_vm._v("Not Done")])]), _vm._v(" "), _c("td", {
+          style: bm_data.booking_status == "1" ? "background-color: #22A673;" : "background-color: #FCBAAD;"
+        }, [bm_data.booking_status == "1" ? _c("span", {
+          on: {
+            click: function click($event) {
+              return _vm.bomBookingMonitoringReport(order, bm_data);
+            }
+          }
+        }, [_c("a", [_vm._v("Done")])]) : _c("span", [_vm._v("Not Done")])]), _vm._v(" "), _c("th", {
           staticClass: "text-center",
-          "class": bm_data.pi_status == "1" ? "bg-success" : "bg-danger"
-        }, [bm_data.pi_status == "1" ? _c("span", [_vm._v(" Done")]) : _c("span", [_vm._v("Not Done")])]), _vm._v(" "), _c("td", {
+          style: bm_data.pi_status == "1" ? "background-color: #22A673;" : "background-color: #FCBAAD;"
+        }, [bm_data.pi_status == "1" ? _c("span", [_vm._v(" Done")]) : _c("span", [_vm._v("Not Done")])]), _vm._v(" "), _c("th", {
           staticClass: "text-center",
-          "class": bm_data.btb_status == "1" ? "bg-success" : "bg-danger"
-        }, [bm_data.btb_status == "1" ? _c("span", [_vm._v(" Done")]) : _c("span", [_vm._v("Not Done")])]), _vm._v(" "), _c("td", {
+          style: bm_data.btb_status == "1" ? "background-color: #22A673;" : "background-color: #FCBAAD;"
+        }, [bm_data.btb_status == "1" ? _c("span", [_vm._v(" Done")]) : _c("span", [_vm._v("Not Done")])]), _vm._v(" "), _c("th", {
           staticClass: "text-center",
-          "class": bm_data.consignment_status == "1" ? "bg-success" : "bg-danger"
-        }, [bm_data.consignment_status == "1" ? _c("span", [_vm._v(" Done")]) : _c("span", [_vm._v("Not Done")])]), _vm._v(" "), _c("td", {
+          style: bm_data.consignment_status == "1" ? "background-color: #22A673;" : "background-color: #FCBAAD;"
+        }, [bm_data.consignment_status == "1" ? _c("span", [_vm._v(" Done")]) : _c("span", [_vm._v("Not Done")])]), _vm._v(" "), _c("th", {
           staticClass: "text-center",
-          "class": bm_data.received_status == "1" ? "bg-success" : "bg-danger"
+          style: bm_data.received_status == "1" ? "background-color: #22A673;" : "background-color: #FCBAAD;"
         }, [bm_data.received_status == "1" ? _c("span", [_vm._v(" Done")]) : _c("span", [_vm._v("Not Done")])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.pi_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.received_qty))]), _vm._v(" "), _c("td", {
           staticClass: "text-center",
           "class": bm_data.receive_percentage == "100" ? "bg-success" : ""
         }, [_vm._v(_vm._s(bm_data.receive_percentage + " %"))])])];
       })] : _vm._e()];
     })], 2)];
-  })], 2)])])])]);
+  })], 2)])])]), _vm._v(" "), _vm.bomBookingMonitoringReportModal ? _c("BomBookingMonitoringReportModal", {
+    attrs: {
+      item: _vm.bomBookingMonitoringReportModalData
+    },
+    on: {
+      hideModal: function hideModal($event) {
+        _vm.bomBookingMonitoringReportModal = false;
+      }
+    }
+  }) : _vm._e()], 1);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -73489,7 +73629,7 @@ var render = function render() {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-8 report-top-section"
-  }, [_vm.fields.report_type !== "style_details" && _vm.fields.report_type !== "load_vs_capacity" && _vm.fields.report_type !== "tna" && _vm.fields.report_type !== "sample" && _vm.fields.report_type !== "bom_monitoring" && _vm.fields.report_type !== "bom_monitoring_detail_report" ? _c("div", {
+  }, [_vm.fields.report_type !== "style_details" && _vm.fields.report_type !== "load_vs_capacity" && _vm.fields.report_type !== "tna" && _vm.fields.report_type !== "sample" && _vm.fields.report_type !== "bom_monitoring" ? _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-3"
@@ -73565,7 +73705,7 @@ var render = function render() {
         "for": "unit-" + key
       }
     }, [_c("p", [_vm._v(_vm._s(unit))])])])]);
-  }), 0) : _vm._e()])])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type !== "load_vs_capacity" && _vm.fields.report_type !== "tna" && _vm.fields.report_type !== "sample" && _vm.fields.report_type !== "bom_monitoring" && _vm.fields.report_type !== "bom_monitoring_detail_report" ? _c("div", {
+  }), 0) : _vm._e()])])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type !== "load_vs_capacity" && _vm.fields.report_type !== "tna" && _vm.fields.report_type !== "sample" && _vm.fields.report_type !== "bom_monitoring" ? _c("div", {
     staticClass: "row pt-4"
   }, [_c("div", {
     staticClass: "col-sm-3"
@@ -80312,6 +80452,183 @@ var render = function render() {
   }, [_vm._v("No Data Found")])]], 2)])])])])])])])])]);
 };
 var staticRenderFns = [];
+render._withStripped = true;
+
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/bom/BomBookingMonitoringReportModal.vue?vue&type=template&id=710e350e&scoped=true&":
+/*!**********************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/reports/bom/BomBookingMonitoringReportModal.vue?vue&type=template&id=710e350e&scoped=true& ***!
+  \**********************************************************************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function render() {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", [_c("div", {
+    staticClass: "modal right fade",
+    attrs: {
+      id: "right_modal_common",
+      tabindex: "-1",
+      role: "dialog",
+      "aria-labelledby": "right_modal_common"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-lg right-modal-width",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_c("div", {
+    staticClass: "modal-header"
+  }, [_c("div", {
+    staticClass: "row w-100"
+  }, [_c("div", {
+    staticClass: "col-md-8"
+  }, [_c("a", {
+    staticClass: "view prev_btn",
+    staticStyle: {
+      "float": "left"
+    },
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.$emit("hideModal", "");
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-chevron-left"
+  })]), _vm._v(" "), _c("h5", {
+    staticClass: "modal-title right-modal-title text-center",
+    staticStyle: {
+      "float": "left"
+    },
+    attrs: {
+      id: "modal-title-right"
+    }
+  }, [_vm._v("\n                Booking Report\n              ")])])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-body",
+    staticStyle: {
+      "padding-top": "0"
+    }
+  }, [_c("div", {
+    staticClass: "col-12 h-min-400"
+  }, [_c("div", {
+    staticClass: "modal-content-result",
+    attrs: {
+      id: "content-result-common"
+    }
+  }, [_vm.loader ? _c("div", {
+    staticClass: "animationLoading"
+  }, [_vm._m(0), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "four"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "five"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "six"
+    }
+  })]) : _c("div", {
+    staticClass: "item_section"
+  }, [_c("div", {
+    staticClass: "panel"
+  }, [_c("div", {
+    staticClass: "panel-body",
+    attrs: {
+      id: "printArea"
+    }
+  }, [_vm._m(1), _vm._v(" "), _c("table", {
+    staticClass: "table table-bordered table-hover table-fixed table-head table-quick",
+    attrs: {
+      id: "itemList"
+    }
+  }, [_c("thead", [_c("tr", {
+    staticClass: "text-center active"
+  }, [_c("th", {
+    staticClass: "vertical-align"
+  }, [_vm._v("ORDER NO: " + _vm._s(_vm.item.order.order_code))]), _vm._v(" "), _c("th", {
+    staticClass: "vertical-align"
+  }, [_vm._v("ORDER QTY: " + _vm._s(_vm.item.order.order_qty))]), _vm._v(" "), _c("th", {
+    staticClass: "vertical-align"
+  }, [_vm._v("SEASON: " + _vm._s(_vm.item.order.se_name))]), _vm._v(" "), _c("th", {
+    staticClass: "vertical-align"
+  }, [_vm._v("DELIVERY DATE: " + _vm._s(_vm.item.order.order_delivery_date))]), _vm._v(" "), _c("th", {
+    staticClass: "vertical-align"
+  }, [_vm._v("ORDER PCD: " + _vm._s(_vm.item.order.pcd))]), _vm._v(" "), _c("th", {
+    staticClass: "vertical-align"
+  }, [_vm._v("BUYER: " + _vm._s(_vm.item.order.buyer))]), _vm._v(" "), _c("th", {
+    staticClass: "vertical-align"
+  }, [_vm._v("STYLE: " + _vm._s(_vm.item.order.stl_no))])])])])])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-footer"
+  }, [_c("div", {
+    staticClass: "inner_buttons"
+  }, [_c("a", {
+    staticClass: "prev_btn btn btn-outline-danger btn-sm",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.$emit("hideModal", "");
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-times"
+  }), _vm._v(" Close ")])])])])])])]);
+};
+var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    attrs: {
+      id: "container-loader"
+    }
+  }, [_c("div", {
+    attrs: {
+      id: "one"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "two"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "three"
+    }
+  })]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "head text-center"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-4 text-left"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "col-4 text-center"
+  }, [_c("h4", [_vm._v("Booking Report")])]), _vm._v(" "), _c("div", {
+    staticClass: "col-4 text-left"
+  })])]);
+}];
 render._withStripped = true;
 
 
@@ -107919,7 +108236,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.report-section-fixed[data-v-174fc15c] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\ntable.table-head th[data-v-174fc15c] {\r\n    position: static!important;\n}\r\n", ""]);
+exports.push([module.i, "\n.report-section-fixed[data-v-174fc15c] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\ntable.table-head th[data-v-174fc15c] {\r\n    position: static !important;\n}\r\n", ""]);
 
 // exports
 
@@ -108053,6 +108370,25 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 // module
 exports.push([module.i, "\n.relative[data-v-5597eab9]{\r\n    position: relative;\n}\n.absolute[data-v-5597eab9]{\r\n    position: absolute;\n}\n.order-title[data-v-5597eab9]{\r\n    width: 280px;\r\n    background: #333;\r\n    color: white;\r\n    text-align: center;\r\n    margin: 0 auto;\r\n    border-radius: 5px;\r\n    border: 5px solid white;\r\n    box-shadow: 0 0px 2px rgba(0,0,0,0.5);\n}\n.line[data-v-5597eab9]{\r\n    background-color: #333;border-radius: 5px;\n}\n.hline[data-v-5597eab9]{\r\n    height: 23px;\r\n    width: 82%;\r\n    z-index:11;\n}\n.mt-100[data-v-5597eab9]{margin-top:100px;}\n.line-mb[data-v-5597eab9]{\r\n    margin: 0 auto 189px auto;\n}\r\n\r\n/************* Start :: Light Box **************/\n.light-box[data-v-5597eab9]{\r\n    position: absolute;\r\n    top: -55px;\r\n    display: flex;\r\n    flex-direction: column;\r\n    align-items: center;\n}\n.bulb[data-v-5597eab9]{\r\n    width: 35px;\r\n    height: 35px;\r\n    border-radius: 50%;\r\n    border: 5px solid #fff;\r\n    box-shadow: 0 0px 3px rgba(0,0,0,0.5);\r\n    cursor: pointer;\n}\n.handle[data-v-5597eab9]{\r\n    width: 5px;\r\n    height: 25px;\r\n    background: #333;\n}\nul.color-bar[data-v-5597eab9] {\r\n    list-style: none;\r\n    display: flex;\r\n    height: auto;\r\n    padding: 10px;\r\n    margin: 5px auto;\r\n    justify-content: center !important;\n}\n.color-bar li[data-v-5597eab9] {\r\n    display: contents !important;\r\n    height: 30px !important;\r\n    margin-bottom: 5px;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\n}\nspan.color-label[data-v-5597eab9] {\r\n    width: 30px;\r\n    display: block;\r\n    height: 30px !important;\r\n    float: left;\r\n    margin: 0 5px;\r\n    border-radius: 50%;\r\n    cursor: pointer;\n}\n.color-bar li .bg-success[data-v-5597eab9]:hover,.bg-success.active[data-v-5597eab9]{\r\n    box-shadow: 0 0 5px 5px rgba(49, 192, 44, 1);\n}\n.color-bar li .bg-warning[data-v-5597eab9]:hover,.bg-warning.active[data-v-5597eab9]{\r\n    box-shadow: 0 0 5px 5px rgba(252, 158, 91, 1);\n}\n.color-bar li .bg-danger[data-v-5597eab9]:hover,.bg-danger.active[data-v-5597eab9]{\r\n    box-shadow: 0 0 5px 5px rgba(242, 99, 97, 1);\n}\r\n\r\n/************* Start :: Light Box **************/\n@keyframes growProgressBar-5597eab9 {\n0%, 33% { --pgPercentage: 0;\n}\n100% { --pgPercentage: var(--value);\n}\n}\n@property --pgPercentage {\r\n  syntax: '<number>';\r\n  inherits: false;\r\n  initial-value: 0;\n}\ndiv[role=\"progressbar\"][data-v-5597eab9] {\r\n  --size: 235px;\r\n  --fg: #333;\r\n  --bg: #fff;\r\n  --pgPercentage: var(--value);\r\n  animation: growProgressBar-5597eab9 3s 1 forwards;\r\n  width: var(--size);\r\n  height: var(--size);\r\n  border-radius: 50%;\r\n  display: grid;\r\n  place-items: center;\r\n  background: \r\n    radial-gradient(closest-side, white 80%, transparent 0 99.9%, white 0),\r\n    conic-gradient(var(--fg) calc(var(--pgPercentage) * 1%), var(--bg) 0)\r\n    ;\r\n  font-family: Helvetica, Arial, sans-serif;\r\n  font-size: calc(var(--size) / 5);\r\n  color: var(--fg);\r\n  z-index: 1;\r\n  position: absolute;\n}\r\n", ""]);
+
+// exports
+
+
+/***/ }),
+
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/bom/BomBookingMonitoringReportModal.vue?vue&type=style&index=0&id=710e350e&scoped=true&lang=css&":
+/*!*******************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/reports/bom/BomBookingMonitoringReportModal.vue?vue&type=style&index=0&id=710e350e&scoped=true&lang=css& ***!
+  \*******************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\n.modal-header[data-v-710e350e] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.icon-input[data-v-710e350e] {\r\n  margin-bottom: 10px;\r\n  position: relative;\r\n  top: 0px;\n}\n.icon-input i[data-v-710e350e] {\r\n  position: absolute;\r\n  top: 0;\r\n  right: 0px;\r\n  width: 30px;\r\n  height: 35px;\r\n  background: #0796a5;\r\n  display: flex;\r\n  justify-content: center;\r\n  align-items: center;\r\n  border-radius: 0 6px 6px 0;\r\n  color: white;\n}\r\n", ""]);
 
 // exports
 
@@ -166876,6 +167212,36 @@ options.transform = transform
 options.insertInto = undefined;
 
 var update = __webpack_require__(/*! ../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/bom/BomBookingMonitoringReportModal.vue?vue&type=style&index=0&id=710e350e&scoped=true&lang=css&":
+/*!***********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/reports/bom/BomBookingMonitoringReportModal.vue?vue&type=style&index=0&id=710e350e&scoped=true&lang=css& ***!
+  \***********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../../../node_modules/css-loader??ref--6-1!../../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../../node_modules/vue-loader/lib??vue-loader-options!./BomBookingMonitoringReportModal.vue?vue&type=style&index=0&id=710e350e&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/bom/BomBookingMonitoringReportModal.vue?vue&type=style&index=0&id=710e350e&scoped=true&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
 
 if(content.locals) module.exports = content.locals;
 
@@ -242358,6 +242724,93 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_TrafficLightModal_vue_vue_type_template_id_5597eab9_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
 
 /* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_TrafficLightModal_vue_vue_type_template_id_5597eab9_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Merch/reports/bom/BomBookingMonitoringReportModal.vue":
+/*!***************************************************************************************!*\
+  !*** ./resources/js/components/Merch/reports/bom/BomBookingMonitoringReportModal.vue ***!
+  \***************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _BomBookingMonitoringReportModal_vue_vue_type_template_id_710e350e_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./BomBookingMonitoringReportModal.vue?vue&type=template&id=710e350e&scoped=true& */ "./resources/js/components/Merch/reports/bom/BomBookingMonitoringReportModal.vue?vue&type=template&id=710e350e&scoped=true&");
+/* harmony import */ var _BomBookingMonitoringReportModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./BomBookingMonitoringReportModal.vue?vue&type=script&lang=js& */ "./resources/js/components/Merch/reports/bom/BomBookingMonitoringReportModal.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _BomBookingMonitoringReportModal_vue_vue_type_style_index_0_id_710e350e_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./BomBookingMonitoringReportModal.vue?vue&type=style&index=0&id=710e350e&scoped=true&lang=css& */ "./resources/js/components/Merch/reports/bom/BomBookingMonitoringReportModal.vue?vue&type=style&index=0&id=710e350e&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
+  _BomBookingMonitoringReportModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _BomBookingMonitoringReportModal_vue_vue_type_template_id_710e350e_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _BomBookingMonitoringReportModal_vue_vue_type_template_id_710e350e_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "710e350e",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/Merch/reports/bom/BomBookingMonitoringReportModal.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/Merch/reports/bom/BomBookingMonitoringReportModal.vue?vue&type=script&lang=js&":
+/*!****************************************************************************************************************!*\
+  !*** ./resources/js/components/Merch/reports/bom/BomBookingMonitoringReportModal.vue?vue&type=script&lang=js& ***!
+  \****************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_BomBookingMonitoringReportModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../../node_modules/vue-loader/lib??vue-loader-options!./BomBookingMonitoringReportModal.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/bom/BomBookingMonitoringReportModal.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_BomBookingMonitoringReportModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Merch/reports/bom/BomBookingMonitoringReportModal.vue?vue&type=style&index=0&id=710e350e&scoped=true&lang=css&":
+/*!************************************************************************************************************************************************!*\
+  !*** ./resources/js/components/Merch/reports/bom/BomBookingMonitoringReportModal.vue?vue&type=style&index=0&id=710e350e&scoped=true&lang=css& ***!
+  \************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_BomBookingMonitoringReportModal_vue_vue_type_style_index_0_id_710e350e_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../../node_modules/style-loader!../../../../../../node_modules/css-loader??ref--6-1!../../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../../node_modules/vue-loader/lib??vue-loader-options!./BomBookingMonitoringReportModal.vue?vue&type=style&index=0&id=710e350e&scoped=true&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/bom/BomBookingMonitoringReportModal.vue?vue&type=style&index=0&id=710e350e&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_BomBookingMonitoringReportModal_vue_vue_type_style_index_0_id_710e350e_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_BomBookingMonitoringReportModal_vue_vue_type_style_index_0_id_710e350e_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_BomBookingMonitoringReportModal_vue_vue_type_style_index_0_id_710e350e_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_BomBookingMonitoringReportModal_vue_vue_type_style_index_0_id_710e350e_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Merch/reports/bom/BomBookingMonitoringReportModal.vue?vue&type=template&id=710e350e&scoped=true&":
+/*!**********************************************************************************************************************************!*\
+  !*** ./resources/js/components/Merch/reports/bom/BomBookingMonitoringReportModal.vue?vue&type=template&id=710e350e&scoped=true& ***!
+  \**********************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_BomBookingMonitoringReportModal_vue_vue_type_template_id_710e350e_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!../../../../../../node_modules/vue-loader/lib??vue-loader-options!./BomBookingMonitoringReportModal.vue?vue&type=template&id=710e350e&scoped=true& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/bom/BomBookingMonitoringReportModal.vue?vue&type=template&id=710e350e&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_BomBookingMonitoringReportModal_vue_vue_type_template_id_710e350e_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_BomBookingMonitoringReportModal_vue_vue_type_template_id_710e350e_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
 
 
 

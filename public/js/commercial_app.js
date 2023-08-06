@@ -158477,7 +158477,7 @@ var render = function render() {
   }, [_c("table", {
     staticClass: "table table-borderless openersAddress",
     staticStyle: {
-      "margin-top": "48mm",
+      "margin-top": "50mm",
       "margin-left": "3mm"
     }
   }, [_c("tr", {
@@ -158586,14 +158586,15 @@ var render = function render() {
     }
   }, [_c("tr", {
     staticStyle: {
-      height: "5mm"
+      height: "2mm"
     }
   }, [_c("th", {
     staticStyle: {
       "padding-left": "15mm",
       width: "60mm",
       "vertical-align": "baseline",
-      "padding-top": "0"
+      "padding-top": "0",
+      "padding-bottom": "0"
     }
   }, [_vm.data.lc_status == "Foreign" ? _c("p", {
     staticClass: "lcaf-th",
@@ -158964,7 +158965,8 @@ var staticRenderFns = [function () {
     staticStyle: {
       "padding-left": "10mm",
       "vertical-align": "baseline",
-      "padding-top": "0"
+      "padding-top": "0",
+      "padding-bottom": "0"
     }
   }, [_c("p", {
     staticClass: "lcaf-th",

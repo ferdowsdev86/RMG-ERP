@@ -1,4 +1,7 @@
-@extends('merch.layout') @section('title', 'Contract Sales List') @section('main-content') @push('css')
+@extends('merch.layout') 
+@section('title', 'Contract Sales List') 
+@section('main-content') 
+@push('css')
 <style>
     a[href]:after {
         content: none !important;
@@ -18,7 +21,7 @@
     }
 
     #example th:nth-child(3) input {
-        width: 75% !important;
+        width: 55px !important;
     }
 
     #example th:nth-child(4) input {

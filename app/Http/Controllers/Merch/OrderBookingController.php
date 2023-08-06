@@ -3052,7 +3052,7 @@ class OrderBookingController extends Controller
                     if ($bookingdetail['booking_qty'] > 0) {
                         // $bookingID = $randOrder . $request->booking_supplier_id;
                         $booking_status = $bookingdetail['total_booking_require_qty'] <= $bookingdetail['booking_qty'] ? 1 : 2;
-                        if(count($bookItemdetails['orderPo']) > 0){
+                        if(isset($bookItemdetails['orderPo']) && count($bookItemdetails['orderPo']) > 0){
                             $totalGmtQty = collect($bookItemdetails['orderPo'])->sum('qty')??0;
                             $booking_status = $totalGmtQty < $bookingdetail['garments_qty']?2:1;
                         }

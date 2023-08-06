@@ -19,7 +19,7 @@
                         </div>
                         <h4 class="text-center">LC Report</h4>
                         <hr>
-                        <div class="report-lcaf-fixed" id="printArea" v-if="fields.lc_app_type == 0">
+                        <div class="report-lcaf-fixed" id="printArea" v-if="fields.lc_app_type == 0 && fields.lc_app_bank == 0">
                             <table class="table table-borderless branchAddress" style="margin-top: 34mm;margin-left: 5mm;">
                                 <tr>
                                     <th class="lcaf-th" style="font-size: 10px;font-weight: 900;">
@@ -223,6 +223,261 @@
                                 </tr>
 
                             </table>
+                        </div>
+                        <div class="report-lcaf-fixed" id="printArea" v-else-if="fields.lc_app_type == 0 && fields.lc_app_bank == 1">
+                            <table class="table table-borderless openersAddress" style="margin-top: 48mm;margin-left: 3mm;">
+                                <tr style="height: 20mm;">
+                                    <th class="lcaf-th" style="font-size: 8px; line-height: 1;font-weight: 900;width: 100mm;vertical-align: baseline;">
+                                        {{ data.unit.hr_unit_name }}
+                                        <br>
+                                        {{ data.unit.hr_unit_address }}
+                                    </th>
+                                    <th class="lcaf-th"
+                                        style="font-size: 8px; line-height: 1;font-weight: 900;height: 10mm;vertical-align: baseline;">{{
+                                            data.supplier.sup_name
+                                        }}
+                                        <br>{{
+                                            data.supplier_address
+                                        }}
+                                    </th>
+                                </tr>
+                            </table>
+                            <table class="table table-borderless openersAddress" style="margin-top: 10mm;margin-left: 15mm;">
+                                <tr style="height: 10mm;">
+                                    <th class="lcaf-th"
+                                        style="font-size: 10px; line-height: 1;font-weight: 900;width: 90mm;vertical-align: baseline;">US$ {{
+                                            data.total_amend_amount
+                                        }}</th>
+                                    <th class="lcaf-th draftLas"
+                                        style="font-size: 8px; line-height: 1;font-weight: 900;padding-left: 10mm;vertical-align: baseline;padding-top: 5mm;">{{
+                                            data.lc_period
+                                        }} Day {{ data.lc_type_name }} </th>
+                                </tr>
+                            </table>
+                            <table class="table table-borderless portOfCountryDes" style="margin-top: 14mm;margin-bottom: 2mm;">
+                                <tr style="height: 5mm;">
+                                    <th style="padding-left: 45mm; width: 90mm; vertical-align: baseline;padding-bottom: 0;">
+
+                                        <p class="lcaf-th" v-if="data.lc_status == 'Foreign'"
+                                            style="text-transform:uppercase;font-size: 8px; line-height: 1;font-weight: 900;">
+                                            ANY PORT OF {{ fields.from_address }}
+                                        </p>
+                                        <p class="lcaf-th" v-if="data.lc_status == 'Local'"
+                                            style="text-transform:uppercase ;font-size: 8px; line-height: 1;font-weight: 900;">
+                                            BENEFICIARY'S FACTORY PREMISES
+                                        </p>
+
+                                    </th>
+                                    <th style="padding-left: 50mm; vertical-align: baseline;padding-bottom: 0;">
+                                        <p class="lcaf-th"
+                                            style="text-transform:uppercase ;font-size: 8px; line-height: 1;font-weight: 900;vertical-align: baseline;">
+                                            {{ data.btb_info.expiry_date }}
+                                        </p>
+                                    </th>
+                                </tr>
+                            </table>
+                            <table class="table table-borderless portOfCountryDes" style="margin-bottom: 0;">
+                                <tr style="height: 5mm;">
+                                    <th style="padding-left: 15mm; width: 60mm; vertical-align: baseline;padding-top: 0;">
+
+                                        <p class="lcaf-th" v-if="data.lc_status == 'Foreign'"
+                                            style="text-transform:uppercase ;font-size: 8px; line-height: 1;font-weight: 900;">
+                                            {{ fields.to_address }}
+                                        </p>
+                                        <p class="lcaf-th" v-if="data.lc_status == 'Local'"
+                                            style="text-transform:uppercase ;font-size: 8px; line-height: 1;font-weight: 900;">
+                                            APPLICANT'S FACTORY PREMISES
+                                        </p>
+
+                                    </th>
+                                    <th style="padding-left: 10mm; vertical-align: baseline;padding-top: 0;">
+                                        <p class="lcaf-th"
+                                            style="text-transform:uppercase ;font-size: 8px; line-height: 1;font-weight: 900;vertical-align: baseline;">
+                                            SEA/ AIR
+                                        </p>
+                                    </th>
+                                </tr>
+                            </table>
+                            <table class="table table-borderless openersAddress" >
+                                <tr style="height: 5mm;">
+                                    <th class="lcaf-th"
+                                        style="padding-top: 0; padding-left: 125mm;font-size: 10px; line-height: 1;font-weight: 900;width: 90mm;vertical-align: baseline;">{{
+                                            data.btb_info.dif_exp_to_last
+                                        }}
+                                    </th>
+                                </tr>
+                            </table>
+                            <table class="table table-borderless shipmentOfAddress"
+                                style="margin-top: 10mm;margin-left: 5mm; margin-right: 5mm;">
+                                <tr style="height: 45mm;">
+                                    <th class="lcaf-th">
+                                        <p
+                                            style="font-size: 10px; line-height: 1;font-weight: 900;padding-right: 10mm;text-transform:uppercase;height: 22mm;">
+                                            <span>SHIPMENT OF {{ data.btb_item }} FOR 100% EXPORT ORIENTED READYMADE
+                                                GARMENTS AS PER
+                                                PROFORMA
+                                                INVOICE NOS.</span><span v-for="(pi, pi_index) in data.pi_info">{{
+                                                    pi.pi_no
+                                                }} DT-{{ pi.pi_date }} <span
+                                                    v-if="pi_index !== Object.keys(data.pi_info).length - 1">,
+                                                </span></span><span>OF THE BENEFICIARY.</span>
+                                        </p>
+                                    </th>
+                                </tr>
+                            </table>
+                            <table class="table table-borderless lastShipNnegDate" style="margin-top: 40mm;">
+                                <tr>
+                                    <th>
+                                        <span class="lcaf-th"
+                                            style="padding-left: 125mm;text-transform:uppercase;font-size: 10px;line-height: 1;font-weight: 900; ">
+                                            {{ data.file_no }}/{{ data.supplier.sup_name }}
+                                        </span>
+
+                                    </th>
+                                </tr>
+
+                            </table>
+                            <!-- <table class="table table-borderless branchAddress" style="margin-top: 34mm;margin-left: 5mm;">
+                                <tr>
+                                    <th class="lcaf-th" style="font-size: 10px;font-weight: 900;">
+                                        <br>
+                                        {{ data.branch != null ? data.branch.branch_name : '' }}
+                                        <br>
+                                        <br>
+                                        {{ data.branch != null ? data.branch.address : '' }}
+                                    </th>
+                                </tr>
+                            </table>
+                            
+
+                            <table class="table table-borderless draftUnit" style="margin-top: 6mm;margin-left: 5mm;">
+                                <tr>
+                                    
+                                    <th class="lcaf-th draftMid"
+                                        style="font-size: 8px; line-height: 1;font-weight: 900;width: 50mm;">
+                                        U.S.Dollars {{ data.amount_word }} only</th>
+                                    <th class="lcaf-th draftLas"
+                                        style="font-size: 8px; line-height: 1;font-weight: 900;padding-left: 10mm;">{{
+                                            data.lc_period
+                                        }} Day {{ data.lc_type_name }} <br> {{ data.from_date_name }}</th>
+                                    <th class="lcaf-th ">&nbsp;</th>
+                                </tr>
+                            </table>
+                            
+                            <table class="table table-borderless " style="margin-top: 7mm; margin-right: 5mm;">
+                                <tr>
+                                    <th class="lcaf-th">
+                                        <div class="d-flex flex-row" style="justify-content: space-between;">
+                                            <div>
+                                                <p
+                                                    style="font-size: 8px; line-height: 1;font-weight: 600;padding-left: 8mm;padding-top: 2mm;">
+                                                    <span class="lcaf-th border text-center"
+                                                        style="text-transform:uppercase; border: 1px solid black!important;">x</span>
+                                                    <span>
+                                                        PACKING LIST IN SEXTUPLICATE
+                                                    </span>
+                                                </p>
+                                            </div>
+                                            <div>
+                                                <p
+                                                    style="text-align: end;font-size: 8px; line-height: 1;font-weight: 900;padding-right: 10mm;">
+                                                    <span class="lcaf-th" style="text-transform:uppercase">
+                                                        {{ data.lc_contract_no }}
+                                                        <br>
+                                                        {{ data.contract_issue_date }}
+                                                    </span>
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <p
+                                            style="text-align: end;font-size: 8px; line-height: 1;font-weight: 900;padding-top:4mm;padding-right: 10mm;">
+                                            <span class="lcaf-th" style="text-transform:uppercase">
+                                                {{ data.irc_no }}
+                                            </span>
+                                        </p>
+                                    </th>
+                                </tr>
+                            </table>
+                            <table class="table table-borderless portOfCountryDes" style="margin-top: 22mm;">
+                                <tr>
+                                    <th style="padding-left: 25mm;    width: 90mm;">
+
+                                        <p class="lcaf-th" v-if="data.lc_status == 'Foreign'"
+                                            style="text-transform:uppercase;font-size: 8px; line-height: 1;font-weight: 900;">
+                                            ANY PORT OF {{ fields.from_address }}
+                                        </p>
+                                        <p class="lcaf-th" v-if="data.lc_status == 'Local'"
+                                            style="text-transform:uppercase ;font-size: 8px; line-height: 1;font-weight: 900;">
+                                            BENEFICIARY'S FACTORY PREMISES
+                                        </p>
+
+                                    </th>
+                                    <th>
+                                        <p class="lcaf-th" v-if="data.lc_status == 'Foreign'"
+                                            style="text-transform:uppercase ;font-size: 8px; line-height: 1;font-weight: 900;">
+                                            {{ fields.to_address }}
+                                        </p>
+                                        <p class="lcaf-th" v-if="data.lc_status == 'Local'"
+                                            style="text-transform:uppercase ;font-size: 8px; line-height: 1;font-weight: 900;">
+                                            APPLICANT'S FACTORY PREMISES
+                                        </p>
+                                    </th>
+                                </tr>
+
+                            </table>
+                            <table class="table table-borderless coverPolicyAmount" style="margin-top: 10mm;">
+                                <tr>
+                                    <th>
+                                        <div class="d-flex flex-row" style="justify-content: space-between;height: 10mm;">
+                                            <div style="    width: 108mm;">
+                                                <p style="font-size: 8px; line-height: 1;font-weight: 900;padding-left: 24mm;padding-top: 3mm;"
+                                                    v-if="data.lc_status == 'Foreign'">
+                                                    {{ data.btb_info !== null ? data.btb_info.marine_cover_no : '' }} {{
+                                                        data.btb_info !==
+                                                        null ? 'DT. ' + data.btb_info.marine_cover_date : ''
+                                                    }}
+                                                </p>
+                                                <p style="font-size: 8px; line-height: 1;font-weight: 900;padding-left: 24mm;padding-top: 3mm;"
+                                                    v-else>
+                                                    N/A
+                                                </p>
+                                            </div>
+                                            <div>
+                                                <p style="font-size: 8px; line-height: 1;font-weight: 900; padding-right: 8mm;padding-top: 3mm;"
+                                                    v-if="data.lc_status == 'Foreign'">
+                                                    {{ data.insurance_company != null ? data.insurance_company : 'N/A' }}
+                                                    <br>
+                                                    {{ data.insurance_company_address != null ?
+                                                        data.insurance_company_address : '' }}
+                                                </p>
+                                                <p style="font-size: 8px; line-height: 1;font-weight: 900;padding-right: 8mm;padding-top: 3mm;"
+                                                    v-else>
+                                                    N/A
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                    </th>
+                                </tr>
+
+                            </table>
+                            <table class="table table-borderless lastShipNnegDate" style="margin-top: 10mm;">
+                                <tr>
+                                    <th>
+                                        <span class="lcaf-th"
+                                            style="text-transform:uppercase;font-size: 8px; line-height: 1;font-weight: 900;padding-left: 50mm; ">
+                                            {{ data.btb_info !== null ? data.btb_info.last_ship_date : '' }}
+                                        </span>
+                                        <span class="lcaf-th"
+                                            style="text-transform:uppercase;margin-left: 300px !important;font-size: 8px; line-height: 1;font-weight: 900;">
+                                            {{ data.btb_info !== null ? data.btb_info.expiry_date : '' }}
+                                        </span>
+                                    </th>
+                                </tr>
+
+                            </table>
+                             -->
                         </div>
                         <div class="report-lcaf-fixed" id="printArea" v-else>
                             <div class="container"

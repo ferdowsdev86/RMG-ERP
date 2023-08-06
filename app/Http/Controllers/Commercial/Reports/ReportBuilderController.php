@@ -6035,6 +6035,12 @@ class ReportBuilderController extends Controller
             $data->btb_info->marine_cover_no = $data->btb_info->mc_code.' '.$data->btb_info->marine_cover_no.(isset($data->btb_info->marine_cover_date) ? '/' . $marine_cover_date[1]  . '/' . $marine_cover_date[0]  : '');
             $data->btb_info->marine_cover_date = date('d/m/Y',strtotime($data->btb_info->marine_cover_date))??null;
         }
+
+        $diff = abs(strtotime($data->btb_info->expiry_date) - strtotime($data->btb_info->last_ship_date));
+
+        $years = floor($diff / (365*60*60*24));
+        $months = floor(($diff - $years * 365*60*60*24) / (30*60*60*24));
+        $data->btb_info->dif_exp_to_last = (int)floor(($diff - $years * 365*60*60*24 - $months*30*60*60*24)/ (60*60*24));
         $data->btb_info->last_ship_date = date('F d, y',strtotime($data->btb_info->last_ship_date))??null;
         $data->btb_info->expiry_date = date('F d, y',strtotime($data->btb_info->expiry_date))??null;
 

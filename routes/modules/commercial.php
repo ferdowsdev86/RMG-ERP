@@ -188,6 +188,19 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
 });
 
 Route::group(['prefix' => 'commercial/bank', 'namespace' => 'Commercial\Bank'], function () {
+
+    //bill of exchange
+    Route::group(['namespace' => 'BillOfExchange'], function () {
+        Route::get('bill_of_exchanges', 'BillOfExchangeController@index');
+        Route::get('bill_of_exchanges/search', 'BillOfExchangeController@search');
+        Route::get('bill_of_exchanges/invoice_list/{search_text}', 'BillOfExchangeController@invoice_list');
+        Route::post('bill_of_exchanges/store', 'BillOfExchangeController@store');
+        Route::post('bill_of_exchanges/update', 'BillOfExchangeController@update');
+        Route::get('bill_of_exchanges/view/{id}', 'BillOfExchangeController@view');
+        Route::get('bill_of_exchanges/edit/{id}', 'BillOfExchangeController@edit');
+
+    });
+
     Route::group(['prefix' => 'discounting', 'namespace' => 'Discounting'], function () {
         Route::resource('/', 'DiscountingController');
         Route::delete('{id}', 'DiscountingController@destroy');
@@ -261,6 +274,7 @@ Route::post('commercial/export/shipment_schedule_data/return_to_merch/', 'Commer
 Route::post('commercial/export/shipment_schedule_data/po_download/', 'Commercial\Export\ShipmentSchedule\ShipmentScheduleController@po_download');
 
 Route::get('commercial/export/sales_contract/sales_contract_list', 'Commercial\Export\Salescontract\SalesContractController@salesContractList');
+Route::get('commercial/export/sales_contract/excel/{search?}', 'Commercial\Export\Salescontract\SalesContractController@excel_download')->where('search', '(.*)');;
 Route::get('commercial/export/sales_contract/scbg-letter/{id}', 'Commercial\Export\Salescontract\SalesContractController@scbg_letter');
 
 Route::get('commercial/export/sales_contract/sales_contract_entry', 'Commercial\Export\Salescontract\SalesContractController@entryForm');

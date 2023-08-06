@@ -20,6 +20,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Validator;
 use ZipArchive;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\Commercial\SalesContractExport;
 
 class SalesContractController extends Controller
 {
@@ -1367,5 +1369,172 @@ class SalesContractController extends Controller
             return $data;
         }
 
+    }
+    public function excel_download($search = null)
+    {
+        try {
+            $data = DB::table('cm_sales_contract AS co')
+            ->select(
+                "co.*",
+                "b.b_name",
+                "u.hr_unit_short_name as hr_unit_name",
+                "cm_file.file_no"
+            )
+                ->leftJoin('mr_buyer AS b', 'b.b_id', '=', 'co.mr_buyer_b_id')
+                ->leftJoin('hr_unit AS u', 'u.hr_unit_id', '=', 'co.hr_unit_id')
+                ->leftJoin('cm_sales_contract_order AS sordr', 'co.id', '=', 'sordr.cm_sales_contract_id')
+                ->leftJoin('mr_order_entry', 'sordr.mr_order_entry_order_id', 'mr_order_entry.order_id')
+                ->leftJoin('cm_file', 'co.file_no_id', 'cm_file.id')
+                ->whereIn('co.buyer_status', [1, 2])
+                ->orderBy('co.id', 'desc')
+                ->groupBy('co.id')
+                ->get();
+
+            $cm_pi_all = DB::table("cm_pi_master")->where('btb_status', 1)->get();
+
+            $salesContractAmend = SalesContractAmend::get();
+            // $salesContractAmend = $amendInfo->where('lock_status',1);
+            $salesContractFile = DB::table('mr_file')->where('subject_type', 'sales_contract')->groupBy('subject_id')->get();
+
+            $data = collect($data)->map(function ($q) use ($salesContractAmend, $salesContractFile, $cm_pi_all) {
+
+                $q->last_amend_id = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->id;
+                $q->last_amend_no = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->amend_no;
+                $q->last_amend_lock_status = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->lock_status;
+                $last_locked_amend_no = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status', 1)->last()->amend_no ?? null;
+                $last_amend_date = date('d-m-Y', strtotime($salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->elc_amend_date ?? null));
+
+                if ($q->last_amend_no == 0 && ($q->last_amend_lock_status == 2 || $q->last_amend_lock_status == 0)) {
+
+                    $q->contract_qty = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->contract_qty ?? 0;
+                    $q->contract_value = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->contract_value ?? 0;
+                    $q->amend_info = $q->last_amend_no . ' ( ' . $last_amend_date . ' )';
+                    $q->btb_status = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->btb_status ?? null;
+                    $q->lock_status = $q->last_amend_lock_status;
+                    $q->sent_by = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->sent_by ?? null;
+                    $q->created_by = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->created_by ?? null;
+                    $q->last_locked_amend_id = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->id ?? null;
+                } else {
+                    $q->contract_qty = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status', 1)->last()->contract_qty ?? 0;
+                    $q->contract_value = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status', 1)->last()->contract_value ?? 0;
+                    $q->amend_info = $last_locked_amend_no . ' ( ' . $last_amend_date . ' )';
+                    $q->btb_status = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status', 1)->last()->btb_status ?? null;
+                    $q->lock_status = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status', 1)->last()->lock_status ?? null;
+                    $q->sent_by = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status', 1)->last()->sent_by ?? null;
+                    $q->created_by = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status', 1)->last()->created_by ?? null;
+                    $q->last_locked_amend_id = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status', 1)->last()->id ?? null;
+                }
+
+                $q->amend_date = $last_amend_date;
+
+                $q->march_sales_contract_pdf = '/merch/sales_contract/report_pdf_download/' . $q->id;
+                if ($q->mr_buyer_b_id == 47 && $q->last_amend_no != 0) {
+                    $q->march_amendment_pdf = '/merch/sales_contract/report_amend_pdf_download/' . $q->id;
+                } else {
+                    $q->march_amendment_pdf = '';
+                }
+                if ($q->mr_buyer_b_id == 44) {
+                    $q->comm_sales_contract_pdf = '/merch/sales_contract/report_pdf_download/' . $q->id . '?type=comm_sales_contract';
+                } else {
+                    $q->comm_sales_contract_pdf = '';
+                }
+
+
+
+                if ($q->last_amend_id == $q->last_locked_amend_id && $q->btb_status == 0 && $q->lock_status == 1) {
+                    $q->last_amend_status = 0; // last amendment and btb not done and not returned
+                    $q->status_color = 'bg-danger';
+                } else if ($q->last_amend_id == $q->last_locked_amend_id && $q->btb_status == 0 && ($q->lock_status == 2 || $q->lock_status == 0)) {
+                    $q->last_amend_status = 2; // last amendment and btb not done and already returned
+                    $q->status_color = 'bg-warning';
+                } else if ($q->last_amend_id == $q->last_locked_amend_id && $q->btb_status == 1 && $q->lock_status == 1) {
+                    $q->last_amend_status = 1; // last amendment and btb done and not returned
+                    $q->status_color = 'bg-success';
+                } else if ($q->last_amend_id != $q->last_locked_amend_id && $q->btb_status == 0 && $q->lock_status == 1) {
+                    $q->last_amend_status = 3; // not last amendment and btb done and not returned
+                    $q->status_color = 'bg-warning';
+                }
+
+
+                $q->file_exists = false;
+                if ($salesContractFile->where('subject_id', $q->id)->first()) {
+                    $q->file_exists = true;
+                }
+                $q->file_exists = true;
+
+
+                $cm_pi = collect($cm_pi_all)->where('contract_id', $q->id)->all();
+                if (!empty($cm_pi)) {
+                    $ref_pi_id = collect($cm_pi)->whereNotNull('ref_pi_id')->pluck('ref_pi_id')->all();
+                    $btb_pi = collect($cm_pi)->map(function ($q) {
+                        $q->pi_value = $q->revision_status == 1 ?  $q->pi_revision_value :  $q->total_pi_value; //pi value only for showing
+                        $q->total_pi_value = $q->ref_pi_id ? number_format($q->pi_value - $q->ref_pi_value, 2, '.', '') : $q->pi_value;
+                        return $q;
+                    });
+                    if (count($ref_pi_id) > 0) {
+                        $contract_btb_value = collect($btb_pi)->whereNotIn('ref_pi_id', $ref_pi_id)->groupBy('contract_id')->map(function ($q) {
+                            return number_format(collect($q)->sum('total_pi_value'), 2, '.', '');
+                        });
+                    } else {
+                        $contract_btb_value = collect($btb_pi)->groupBy('contract_id')->map(function ($q) {
+                            return number_format(collect($q)->sum('total_pi_value'), 2, '.', '');
+                        });
+                    }
+
+                    $q->btb_value = $contract_btb_value[$q->id];
+                    $q->percentage = $q->contract_value > 0 ? number_format(($q->btb_value / $q->contract_value) * 100, 2, '.', '') : 0;
+                } else {
+                    $q->btb_value = '';
+                    $q->percentage = '';
+                }
+
+                return $q;
+            });
+            
+            if(isset($search)){
+                $data = collect($data)->filter(function ($item) use ($search) {
+                    if(false !== stripos($item->lc_contract_no, $search)){
+                        return true;
+                    }
+                    if(false !== stripos($item->file_no, $search)){
+                        return true;
+                    }
+                    if(false !== stripos($item->hr_unit_name, $search)){
+                        return true;
+                    }
+                    if(false !== stripos($item->b_name, $search)){
+                        return true;
+                    }
+                    if(false !== stripos($item->contract_qty, $search)){
+                        return true;
+                    }
+                    if(false !== stripos($item->contract_value, $search)){
+                        return true;
+                    }
+                    if(false !== stripos($item->contract_issue_date, $search)){
+                        return true;
+                    }
+                    if(false !== stripos($item->btb_value, $search)){
+                        return true;
+                    }
+                    if(false !== stripos($item->percentage, $search)){
+                        return true;
+                    }
+                    if(false !== stripos($item->lc_contract_type, $search)){
+                        return true;
+                    }
+                    if(false !== stripos($item->amend_info, $search)){
+                        return true;
+                    }
+                })->values();
+            }
+            $filename = 'Bill_of_lading';
+            $filename .= '.xlsx';
+            return Excel::download(new SalesContractExport($data), $filename);
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
     }
 }

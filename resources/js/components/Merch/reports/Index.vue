@@ -13,8 +13,7 @@
                                 fields.report_type !== 'load_vs_capacity' &&
                                 fields.report_type !== 'tna' &&
                                 fields.report_type !== 'sample' &&
-                                fields.report_type !== 'bom_monitoring' &&
-                                fields.report_type !== 'bom_monitoring_detail_report'">
+                                fields.report_type !== 'bom_monitoring'">
                             <div class="col-sm-3">
                                 <button
                                     class="btn btn-sm w-100p btn-outline-primary"
@@ -92,8 +91,7 @@
                                 fields.report_type !== 'load_vs_capacity' &&
                                 fields.report_type !== 'tna' &&
                                 fields.report_type !== 'sample' &&
-                                fields.report_type !== 'bom_monitoring' &&
-                                fields.report_type !== 'bom_monitoring_detail_report'
+                                fields.report_type !== 'bom_monitoring'
                             "
                         >
                             <div class="col-sm-3">
@@ -1649,6 +1647,10 @@ export default {
             } else if (this.fields.report_type === "bom_monitoring") {
                 this.fields.monitoring_type = null;
             } else if (this.fields.report_type === "bom_monitoring_detail_report") {
+                /*this.styleSection = true;
+                this.orderSection = true;
+                this.styles = styles;
+                this.orders = orders;*/
             } else if (this.fields.report_type === "cutting_to_ship") {
                 this.styleSection = true;
                 this.orderSection = true;
@@ -1728,6 +1730,7 @@ export default {
 };
 </script>
 <style scoped>
+
 .custom-control-label {
     min-width: 45px;
 }

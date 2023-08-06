@@ -31,38 +31,38 @@
                     <table class="table table-bordered table-hover table-head table-sm" border="1" cellpadding="5">
                         <thead>
                             <tr class="sticky-top" style="height: 45px; z-index: 0;">
-                                <th scope="col" class="bg-info">SL.</th>
-                                <th scope="col" class="bg-info">ITEM</th>
-                                <th scope="col" class="bg-info">UOM</th>
-                                <th scope="col" class="bg-info">
+                                <th scope="col" class="table-customization">SL.</th>
+                                <th scope="col" class="table-customization">ITEM</th>
+                                <th scope="col" class="table-customization">UOM</th>
+                                <th scope="col" class="table-customization">
                                     UNIT CONSUMPTION
                                 </th>
-                                <th scope="col" class="bg-info">EXTRA %</th>
-                                <th scope="col" class="bg-info">
+                                <th scope="col" class="table-customization">EXTRA %</th>
+                                <th scope="col" class="table-customization">
                                     TOTAL CONSUMPTION
                                 </th>
-                                <th scope="col" class="bg-info">
+                                <th scope="col" class="table-customization">
                                     BOOKING
                                 </th>
-                                <th scope="col" class="bg-info">
+                                <th scope="col" class="table-customization">
                                     PI
                                 </th>
-                                <th scope="col" class="bg-info">
+                                <th scope="col" class="table-customization">
                                     BTB
                                 </th>
-                                <th scope="col" class="bg-info">
+                                <th scope="col" class="table-customization">
                                     CONSIGNMENT
                                 </th>
-                                <th scope="col" class="bg-info">
+                                <th scope="col" class="table-customization">
                                     RECEIVED
                                 </th>
-                                <th scope="col" class="bg-info">
+                                <th scope="col" class="table-customization">
                                     PI QTY
                                 </th>
-                                <th scope="col" class="bg-info">
+                                <th scope="col" class="table-customization">
                                     RECEIVED QTY
                                 </th>
-                                <th scope="col" class="bg-info">
+                                <th scope="col" class="table-customization">
                                     RECEIVED PERCENTAGE
                                 </th>
                             </tr>
@@ -72,88 +72,29 @@
 
                             <tbody>
                                 <tr class="sticky-top" style="top:45px;height: 35px; z-index: 0;">
-                                    <th scope="col" colspan="4" class="bg-primary">
+                                    <th scope="col" colspan="3" style="background-color: #c6e0f5;">
                                         ORDER NO: {{ order.order_code }}
                                     </th>
-                                    <th scope="col" colspan="3" class="bg-primary">
+                                    <th scope="col" colspan="2" style="background-color: #c6e0f5;">
                                         ORDER QTY:{{ order.order_qty }}
                                     </th>
-                                    <th scope="col" colspan="3" class="bg-primary">
+                                    <th scope="col" colspan="2" style="background-color: #c6e0f5;">
+                                        DELIVERY DATE: {{ order.order_delivery_date }}
+                                    </th>
+                                    <th scope="col" colspan="2" style="background-color: #c6e0f5;">
+                                        PCD: {{ order.pcd }}
+                                    </th>
+                                    <th scope="col" colspan="2" style="background-color: #c6e0f5;">
                                         BUYER: {{ order.buyer }}
                                     </th>
-                                    <th scope="col" colspan="4" class="bg-primary">
+                                    <th scope="col" colspan="3" style="background-color: #c6e0f5;">
                                         STYLE: {{ order.stl_no }}
                                     </th>
                                 </tr>
                                 <template v-for="( cat_bm_data, b_key, b_index ) in order.ord_bom_cost_bk">
                                     <template v-if="b_key == 'Fab'">
                                         <tr class="sticky-top" style="top:80px; z-index: 0;">
-                                            <th colspan="14" class="bg-success">Fabric</th>
-                                        </tr>
-                                        <template v-for="(bm_data, bm_key) in cat_bm_data">
-                                            <tr>
-                                                <th scope="row"  style=" z-index: 0;">{{ bm_key + 1 }}</th>
-                                                <td>{{ bm_data.item_name }}</td>
-                                                <td>{{ bm_data.uom }}</td>
-                                                <td>{{ bm_data.consumption }}</td>
-                                                <td>{{ bm_data.extra_percent }}</td>
-                                                <td>
-                                                    {{
-                                                        parseFloat(
-                                                            parseFloat(
-                                                                bm_data.consumption
-                                                            ) +
-                                                            parseFloat(
-                                                                parseFloat(
-                                                                    parseFloat(
-                                                                        bm_data.consumption
-                                                                    ) *
-                                                                    parseFloat(
-                                                                        parseFloat(
-                                                                            bm_data.extra_percent
-                                                                        ) / 100
-                                                                    )
-                                                                )
-                                                            )
-                                                        ).toFixed(2)
-                                                    }}
-                                                </td>
-                                                <td class="text-center"
-                                                    :class="bm_data.booking_status == '1' ? 'bg-success' : 'bg-danger'">
-                                                    <span v-if="bm_data.booking_status == '1'"> Done</span>
-                                                    <span v-else>Not&nbsp;Done</span>
-                                                </td>
-                                                <td class="text-center"
-                                                    :class="bm_data.pi_status == '1' ? 'bg-success' : 'bg-danger'">
-                                                    <span v-if="bm_data.pi_status == '1'"> Done</span>
-                                                    <span v-else>Not&nbsp;Done</span>
-                                                </td>
-                                                <td class="text-center"
-                                                    :class="bm_data.btb_status == '1' ? 'bg-success' : 'bg-danger'">
-                                                    <span v-if="bm_data.btb_status == '1'"> Done</span>
-                                                    <span v-else>Not&nbsp;Done</span>
-                                                </td>
-                                                <td class="text-center"
-                                                    :class="bm_data.consignment_status == '1' ? 'bg-success' : 'bg-danger'">
-                                                    <span v-if="bm_data.consignment_status == '1'"> Done</span>
-                                                    <span v-else>Not&nbsp;Done</span>
-                                                </td>
-                                                <td class="text-center"
-                                                    :class="bm_data.received_status == '1' ? 'bg-success' : 'bg-danger'">
-                                                    <span v-if="bm_data.received_status == '1'"> Done</span>
-                                                    <span v-else>Not&nbsp;Done</span>
-                                                </td>
-                                                <td>{{ bm_data.pi_qty }}</td>
-                                                <td>{{ bm_data.received_qty }}</td>
-                                                <td class="text-center" :class="bm_data.receive_percentage == '100' ? 'bg-success' : ''">{{
-                                                        bm_data.receive_percentage + ' %' }}
-                                                </td>
-                                            </tr>
-                                        </template>
-                                    </template>
-                                    <template v-if="b_key == 'Trims'">
-                                        <tr class="sticky-top" style="top:80px; z-index: 0;">
-                                            <th colspan="14" class="bg-warning">Trims</th>
+                                            <th colspan="14" style="background-color: #d6d8db;">Fabric</th>
                                         </tr>
                                         <template v-for="(bm_data, bm_key) in cat_bm_data">
                                             <tr>
@@ -183,31 +124,99 @@
                                                         ).toFixed(2)
                                                     }}
                                                 </td>
-                                                <td class="text-center"
-                                                    :class="bm_data.booking_status == '1' ? 'bg-success' : 'bg-danger'">
-                                                    <span v-if="bm_data.booking_status == '1'"> Done</span>
+                                                <th class="text-center"
+                                                    :style="bm_data.booking_status == '1' ? 'background-color: #22A673;' : 'background-color: #FCBAAD;'">
+                                                    <span v-if="bm_data.booking_status == '1'"
+                                                        @click="bomBookingMonitoringReport(order, bm_data)"><a>Done</a></span>
                                                     <span v-else>Not&nbsp;Done</span>
-                                                </td>
-                                                <td class="text-center"
-                                                    :class="bm_data.pi_status == '1' ? 'bg-success' : 'bg-danger'">
+                                                </th>
+                                                <th class="text-center"
+                                                    :style="bm_data.pi_status == '1' ? 'background-color: #22A673;' : 'background-color: #FCBAAD;'">
                                                     <span v-if="bm_data.pi_status == '1'"> Done</span>
                                                     <span v-else>Not&nbsp;Done</span>
-                                                </td>
-                                                <td class="text-center"
-                                                    :class="bm_data.btb_status == '1' ? 'bg-success' : 'bg-danger'">
+                                                </th>
+                                                <th class="text-center"
+                                                    :style="bm_data.btb_status == '1' ? 'background-color: #22A673;' : 'background-color: #FCBAAD;'">
                                                     <span v-if="bm_data.btb_status == '1'"> Done</span>
                                                     <span v-else>Not&nbsp;Done</span>
-                                                </td>
-                                                <td class="text-center"
-                                                    :class="bm_data.consignment_status == '1' ? 'bg-success' : 'bg-danger'">
+                                                </th>
+                                                <th class="text-center"
+                                                    :style="bm_data.consignment_status == '1' ? 'background-color: #22A673;' : 'background-color: #FCBAAD;'">
                                                     <span v-if="bm_data.consignment_status == '1'"> Done</span>
                                                     <span v-else>Not&nbsp;Done</span>
-                                                </td>
-                                                <td class="text-center"
-                                                    :class="bm_data.received_status == '1' ? 'bg-success' : 'bg-danger'">
+                                                </th>
+                                                <th class="text-center"
+                                                    :style="bm_data.received_status == '1' ? 'background-color: #22A673;' : 'background-color: #FCBAAD;'">
                                                     <span v-if="bm_data.received_status == '1'"> Done</span>
                                                     <span v-else>Not&nbsp;Done</span>
+                                                </th>
+                                                <td>{{ bm_data.pi_qty }}</td>
+                                                <td>{{ bm_data.received_qty }}</td>
+                                                <td class="text-center"
+                                                    :class="bm_data.receive_percentage == '100' ? 'bg-success' : ''">{{
+                                                        bm_data.receive_percentage + ' %' }}
                                                 </td>
+                                            </tr>
+                                        </template>
+                                    </template>
+                                    <template v-if="b_key == 'Trims'">
+                                        <tr class="sticky-top" style="top:80px; z-index: 0; background-color: #d6d8db;">
+                                            <th colspan="14" style="background-color: #d6d8db;">Trims</th>
+                                        </tr>
+                                        <template v-for="(bm_data, bm_key) in cat_bm_data">
+                                            <tr>
+                                                <th scope="row" style=" z-index: 0;">{{ bm_key + 1 }}</th>
+                                                <td>{{ bm_data.item_name }}</td>
+                                                <td>{{ bm_data.uom }}</td>
+                                                <td>{{ bm_data.consumption }}</td>
+                                                <td>{{ bm_data.extra_percent }}</td>
+                                                <td>
+                                                    {{
+                                                        parseFloat(
+                                                            parseFloat(
+                                                                bm_data.consumption
+                                                            ) +
+                                                            parseFloat(
+                                                                parseFloat(
+                                                                    parseFloat(
+                                                                        bm_data.consumption
+                                                                    ) *
+                                                                    parseFloat(
+                                                                        parseFloat(
+                                                                            bm_data.extra_percent
+                                                                        ) / 100
+                                                                    )
+                                                                )
+                                                            )
+                                                        ).toFixed(2)
+                                                    }}
+                                                </td>
+                                                <th class="text-center"
+                                                    :style="bm_data.booking_status == '1' ? 'background-color: #22A673;' : 'background-color: #FCBAAD;'">
+                                                    <span v-if="bm_data.booking_status == '1'"
+                                                        @click="bomBookingMonitoringReport(order, bm_data)"><a>Done</a></span>
+                                                    <span v-else>Not&nbsp;Done</span>
+                                                </th>
+                                                <th class="text-center"
+                                                    :style="bm_data.pi_status == '1' ? 'background-color: #22A673;' : 'background-color: #FCBAAD;'">
+                                                    <span v-if="bm_data.pi_status == '1'"> Done</span>
+                                                    <span v-else>Not&nbsp;Done</span>
+                                                </th>
+                                                <th class="text-center"
+                                                    :style="bm_data.btb_status == '1' ? 'background-color: #22A673;' : 'background-color: #FCBAAD;'">
+                                                    <span v-if="bm_data.btb_status == '1'"> Done</span>
+                                                    <span v-else>Not&nbsp;Done</span>
+                                                </th>
+                                                <th class="text-center"
+                                                    :style="bm_data.consignment_status == '1' ? 'background-color: #22A673;' : 'background-color: #FCBAAD;'">
+                                                    <span v-if="bm_data.consignment_status == '1'"> Done</span>
+                                                    <span v-else>Not&nbsp;Done</span>
+                                                </th>
+                                                <th class="text-center"
+                                                    :style="bm_data.received_status == '1' ? 'background-color: #22A673;' : 'background-color: #FCBAAD;'">
+                                                    <span v-if="bm_data.received_status == '1'"> Done</span>
+                                                    <span v-else>Not&nbsp;Done</span>
+                                                </th>
                                                 <td>{{ bm_data.pi_qty }}</td>
                                                 <td>{{ bm_data.received_qty }}</td>
                                                 <td class="text-center"
@@ -225,14 +234,23 @@
                 </div>
             </div>
         </div>
+        <BomBookingMonitoringReportModal v-if="bomBookingMonitoringReportModal" :item="bomBookingMonitoringReportModalData"
+            @hideModal="bomBookingMonitoringReportModal = false" />
     </div>
 </template>
 
 <script>
+import BomBookingMonitoringReportModal from "./bom/BomBookingMonitoringReportModal.vue";
 export default {
     name: "BomMonitoringDetailReportReport",
+    components: {
+        BomBookingMonitoringReportModal,
+    },
     data() {
-        return {};
+        return {
+            bomBookingMonitoringReportModal: false,
+            bomBookingMonitoringReportModalData: { order: [], bm_data: [] },
+        };
     },
     filters: {},
     props: ["resultData"],
@@ -287,6 +305,12 @@ export default {
 
             return true;
         },
+        bomBookingMonitoringReport(order, bm_data) {
+            // this.bomBookingMonitoringReportModalData.order = order;
+            // this.bomBookingMonitoringReportModalData.bm_data = bm_data;
+            // this.bomBookingMonitoringReportModal = true;
+
+        }
     },
 };
 </script>
@@ -298,7 +322,12 @@ export default {
     overflow: auto;
     top: 0;
 }
+
 table.table-head th {
-    position: static!important;
+    position: static !important;
+}
+.table-customization {
+    color: #fff;
+    background: linear-gradient(to right, #089bab 0, #0db5c8 100%);
 }
 </style>

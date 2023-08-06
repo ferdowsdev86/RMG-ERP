@@ -4,11 +4,20 @@
             <div class="panel panel-info">
                 <v-app>
                     <v-main>
+                        <!-- <div class="row">
+                            <div class="d-flex flex-row-reverse bd-highlight w-100" style="padding-right: 20px; padding-top: 20px;">
+                                <div class="bd-highlight">
+                                    <a type="button" class="btn btn-success btn-sm" :href="'/commercial/export/sales_contract/excel/' + search.trim()" tabindex="0">
+                                        <i class="fa fa-file-excel-o"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div> -->
                         <v-row>
                             <v-col>
                                 <div class="panel-heading">
                                     <v-card-title class="custom-header">
-                                        Sales Contract List...
+                                        Sales Contract List
                                         <v-spacer></v-spacer>
                                         <v-text-field
                                             class="search-modify"

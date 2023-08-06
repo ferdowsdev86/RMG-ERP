@@ -13,8 +13,7 @@
                                 fields.report_type !== 'load_vs_capacity' &&
                                 fields.report_type !== 'tna' &&
                                 fields.report_type !== 'sample' &&
-                                fields.report_type !== 'bom_monitoring' &&
-                                fields.report_type !== 'bom_monitoring_detail_report'">
+                                fields.report_type !== 'bom_monitoring'">
                             <div class="col-sm-3">
                                 <button
                                     class="btn btn-sm w-100p btn-outline-primary"
@@ -92,8 +91,7 @@
                                 fields.report_type !== 'load_vs_capacity' &&
                                 fields.report_type !== 'tna' &&
                                 fields.report_type !== 'sample' &&
-                                fields.report_type !== 'bom_monitoring' &&
-                                fields.report_type !== 'bom_monitoring_detail_report'
+                                fields.report_type !== 'bom_monitoring'
                             "
                         >
                             <div class="col-sm-3">

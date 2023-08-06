@@ -4120,7 +4120,35 @@ class ReportBuilderController extends Controller
                 DB::raw("to_char(EXPORT123_ERP_INT.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
                 DB::raw("to_char(EXPORT123_ERP_INT.rdt,'yyyy-mm-dd') AS expected_dt"),
                 DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123_ERP_INT.fno, '_'), EXPORT123_ERP_INT.invno), '_'),to_char(EXPORT123_ERP_INT.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"),
-                'EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),'EXPORT01B.br4','EXPORT01B.febric_code','EXPORT01B.mbm_order'
+                'EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),'EXPORT01B.br4','EXPORT01B.febric_code','EXPORT01B.mbm_order',
+                DB::raw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+                    OR EXPORT123_ERP_INT.dest = 'INDIA'
+                    OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+                    OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+                    OR EXPORT123_ERP_INT.dest = 'EGYPT'
+                    OR EXPORT123_ERP_INT.dest = 'LEBANON'
+                    OR EXPORT123_ERP_INT.dest = 'MONACO'
+                    OR EXPORT123_ERP_INT.dest = 'CHINA'
+                    OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+                    OR EXPORT123_ERP_INT.dest = 'UAE'
+                    OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+                    OR EXPORT123_ERP_INT.dest = 'GUAM'
+                    OR EXPORT123_ERP_INT.dest = 'LYBIA'
+                    OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+                    OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+                    OR EXPORT123_ERP_INT.dest = 'QATAR'
+                    OR EXPORT123_ERP_INT.dest = 'IRAQ'
+                    ) THEN to_char(EXPORT123_ERP_INT.vsl_sail + 90,'yyyy-mm-dd')
+                    WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+                    OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+                    OR EXPORT123_ERP_INT.dest = 'INDIA'
+                    OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+                    OR EXPORT123_ERP_INT.dest = 'SERBIA'
+                    OR EXPORT123_ERP_INT.dest = 'PERU'
+                    OR EXPORT123_ERP_INT.dest = 'KOREA'
+                    OR EXPORT123_ERP_INT.dest = 'CANADA'
+                    ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.vsl_sail + 63),'yyyy-mm-dd')
+                    ELSE to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as expected_date"),
                 )
                 ->whereNotNull('EXPORT123_ERP_INT.vsl_sail')
                 ->whereNotNull('EXPORT123_ERP_INT.rdt')
@@ -4187,6 +4215,34 @@ class ReportBuilderController extends Controller
                 OR des.cnt_name = 'Canada'
                 ) THEN LAST_DAY(DATE_ADD(e.ex_factory_date,INTERVAL 63 DAY))
                 ELSE DATE_ADD(e.ex_factory_date, INTERVAL 10 DAY) END) as exp_fty_date"),
+                DB::raw("(CASE WHEN COALESCE(mr_buyer.b_shortname,buyer.b_shortname) = 'LEVIS' AND (des.cnt_name = 'Turkey'
+               OR des.cnt_name = 'India'
+               OR des.cnt_name = 'Pakistan'
+               OR des.cnt_name = 'Brazil'
+               OR des.cnt_name = 'Egypt'
+               OR des.cnt_name = 'Lebanon'
+               OR des.cnt_name = 'Monaco'
+               OR des.cnt_name = 'China'
+               OR des.cnt_name = 'Algeria'
+               OR des.cnt_name = 'United Arab Emirates'
+               OR des.cnt_name = 'Saudi Arabia'
+               OR des.cnt_name = 'Guam'
+               OR des.cnt_name = 'Libya'
+               OR des.cnt_name = 'Singapore'
+               OR des.cnt_name = 'Vietnam'
+               OR des.cnt_name = 'Qatar'
+               OR des.cnt_name = 'Iraq'
+               ) THEN DATE_ADD(e.vessel_sail,INTERVAL 90 DAY)
+               WHEN COALESCE(mr_buyer.b_shortname,buyer.b_shortname) = 'H&M' AND (des.cnt_name = 'Chile'
+               OR des.cnt_name = 'Taiwan'
+               OR des.cnt_name = 'India'
+               OR des.cnt_name = 'Philippines'
+               OR des.cnt_name = 'Serbia'
+               OR des.cnt_name = 'Peru'
+               OR des.cnt_name = 'Korea'
+               OR des.cnt_name = 'Canada'
+               ) THEN LAST_DAY(DATE_ADD(e.vessel_sail,INTERVAL 63 DAY))
+               ELSE DATE_ADD(e.vessel_sail, INTERVAL COALESCE(mr_buyer.ageing,buyer.ageing) DAY) END) as expected_date")
                 )
                 ->whereNotNull('ba.rdt')
                 ->whereBetween('ba.rdt',[$from_date,$to_date])

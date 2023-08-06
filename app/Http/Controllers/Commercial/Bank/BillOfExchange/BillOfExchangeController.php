@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Commercial\Bank\BillOfExchange;
 
 use Carbon\Carbon;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -135,7 +136,7 @@ class BillOfExchangeController extends Controller
                     $results[$inv->boe_id]['invoices'] = '';
                 }
                 $results[$inv->boe_id]['invoices'] .= $inv->invoice_no . ', ';
-                $results[$inv->boe_id]['search'] = $inv->boe_id.'-'.$inv->code.'-'.$inv->date.'-'.$inv->file_no.'-'.$inv->buyer_bank.'-'.$inv->lean_bank.'-'.$inv->total_value.'-'.$inv->invoice_no;
+                $results[$inv->boe_id]['search'] = Str::lower($inv->boe_id.'-'.$inv->code.'-'.$inv->date.'-'.$inv->file_no.'-'.$inv->buyer_bank.'-'.$inv->lean_bank.'-'.$inv->total_value.'-'.$inv->invoice_no);
             });
 
             $serial++;
@@ -149,7 +150,7 @@ class BillOfExchangeController extends Controller
         $results = collect($results)->filter(function($item) use ($searchParams) {
             if (!is_null($searchParams)) {
                 // dd($item);
-                if(strpos($item['search'], $searchParams) !== false){
+                if(strpos($item['search'], Str::lower($searchParams)) !== false){
                     return true;
                 }
             } else {

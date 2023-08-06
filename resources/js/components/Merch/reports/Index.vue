@@ -1293,27 +1293,22 @@ export default {
 
             } else if (this.fields.report_type === "bom_monitoring_detail_report") {
                 let bom_monitoring_detail_report_submit = true;
+                let msg = '';
                 if (this.fields.from_date == '') {
                     bom_monitoring_detail_report_submit = false;
-                    $.notify(
-                        "from Date is required!",
-                        "error"
-                    );
+                    msg = 'from Date is required!';
                 } else if (this.fields.to_date == '') {
                     bom_monitoring_detail_report_submit = false;
-                    $.notify(
-                        "To Date is required!",
-                        "error"
-                    );
+                    msg = 'To Date is required!';
                 } else if (
                     Date.parse(this.fields.to_date) <
                     Date.parse(this.fields.from_date)
                 ) {
                     bom_monitoring_detail_report_submit = false;
-                    $.notify(
-                        "To date must be greater than or equal from date",
-                        "error"
-                    );
+                    msg = 'To date must be greater than or equal from date';
+                }
+                if(this.fields.order != '' || this.fields.style.length > 0){
+                    bom_monitoring_detail_report_submit = true;
                 }
 
                 if (bom_monitoring_detail_report_submit) {
@@ -1322,6 +1317,8 @@ export default {
                         name: "filterReport",
                         params: { report_type: data },
                     });
+                }else{
+                    $.notify(msg, "error");
                 }
 
             } else {
@@ -1647,10 +1644,10 @@ export default {
             } else if (this.fields.report_type === "bom_monitoring") {
                 this.fields.monitoring_type = null;
             } else if (this.fields.report_type === "bom_monitoring_detail_report") {
-                /*this.styleSection = true;
+                this.styleSection = true;
                 this.orderSection = true;
                 this.styles = styles;
-                this.orders = orders;*/
+                this.orders = orders;
             } else if (this.fields.report_type === "cutting_to_ship") {
                 this.styleSection = true;
                 this.orderSection = true;

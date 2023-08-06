@@ -19142,7 +19142,8 @@ __webpack_require__.r(__webpack_exports__);
       printWindow.close();
       return true;
     },
-    bomBookingMonitoringReport: function bomBookingMonitoringReport(order, bm_data) {
+    bomBookingMonitoringReport: function bomBookingMonitoringReport(order, bm_data, type) {
+      console.log(order, bm_data, type);
       // this.bomBookingMonitoringReportModalData.order = order;
       // this.bomBookingMonitoringReportModalData.bm_data = bm_data;
       // this.bomBookingMonitoringReportModal = true;
@@ -19879,15 +19880,19 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         }
       } else if (this.fields.report_type === "bom_monitoring_detail_report") {
         var bom_monitoring_detail_report_submit = true;
+        var msg = '';
         if (this.fields.from_date == '') {
           bom_monitoring_detail_report_submit = false;
-          $.notify("from Date is required!", "error");
+          msg = 'from Date is required!';
         } else if (this.fields.to_date == '') {
           bom_monitoring_detail_report_submit = false;
-          $.notify("To Date is required!", "error");
+          msg = 'To Date is required!';
         } else if (Date.parse(this.fields.to_date) < Date.parse(this.fields.from_date)) {
           bom_monitoring_detail_report_submit = false;
-          $.notify("To date must be greater than or equal from date", "error");
+          msg = 'To date must be greater than or equal from date';
+        }
+        if (this.fields.order != '' || this.fields.style.length > 0) {
+          bom_monitoring_detail_report_submit = true;
         }
         if (bom_monitoring_detail_report_submit) {
           this.reportShow = true;
@@ -19897,6 +19902,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
               report_type: data
             }
           });
+        } else {
+          $.notify(msg, "error");
         }
       } else {
         this.reportShow = true;
@@ -20555,10 +20562,10 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       } else if (this.fields.report_type === "bom_monitoring") {
         this.fields.monitoring_type = null;
       } else if (this.fields.report_type === "bom_monitoring_detail_report") {
-        /*this.styleSection = true;
+        this.styleSection = true;
         this.orderSection = true;
         this.styles = styles;
-        this.orders = orders;*/
+        this.orders = orders;
       } else if (this.fields.report_type === "cutting_to_ship") {
         this.styleSection = true;
         this.orderSection = true;
@@ -73252,7 +73259,7 @@ var render = function render() {
         scope: "col",
         colspan: "3"
       }
-    }, [_vm._v("\n                                    ORDER NO: " + _vm._s(order.order_code) + "\n                                ")]), _vm._v(" "), _c("th", {
+    }, [_vm._v("\n                                    Order NO: " + _vm._s(order.order_code) + "\n                                ")]), _vm._v(" "), _c("th", {
       staticStyle: {
         "background-color": "#c6e0f5"
       },
@@ -73260,7 +73267,7 @@ var render = function render() {
         scope: "col",
         colspan: "2"
       }
-    }, [_vm._v("\n                                    ORDER QTY:" + _vm._s(order.order_qty) + "\n                                ")]), _vm._v(" "), _c("th", {
+    }, [_vm._v("\n                                    Order QTY:" + _vm._s(order.order_qty) + "\n                                ")]), _vm._v(" "), _c("th", {
       staticStyle: {
         "background-color": "#c6e0f5"
       },
@@ -73268,7 +73275,7 @@ var render = function render() {
         scope: "col",
         colspan: "2"
       }
-    }, [_vm._v("\n                                    DELIVERY DATE: " + _vm._s(order.order_delivery_date) + "\n                                ")]), _vm._v(" "), _c("th", {
+    }, [_vm._v("\n                                    Delivery Date: " + _vm._s(order.order_delivery_date) + "\n                                ")]), _vm._v(" "), _c("th", {
       staticStyle: {
         "background-color": "#c6e0f5"
       },
@@ -73284,7 +73291,7 @@ var render = function render() {
         scope: "col",
         colspan: "2"
       }
-    }, [_vm._v("\n                                    BUYER: " + _vm._s(order.buyer) + "\n                                ")]), _vm._v(" "), _c("th", {
+    }, [_vm._v("\n                                    Buyer: " + _vm._s(order.buyer) + "\n                                ")]), _vm._v(" "), _c("th", {
       staticStyle: {
         "background-color": "#c6e0f5"
       },
@@ -73292,7 +73299,7 @@ var render = function render() {
         scope: "col",
         colspan: "3"
       }
-    }, [_vm._v("\n                                    STYLE: " + _vm._s(order.stl_no) + "\n                                ")])]), _vm._v(" "), _vm._l(order.ord_bom_cost_bk, function (cat_bm_data, b_key, b_index) {
+    }, [_vm._v("\n                                    Style: " + _vm._s(order.stl_no) + "\n                                ")])]), _vm._v(" "), _vm._l(order.ord_bom_cost_bk, function (cat_bm_data, b_key, b_index) {
       return [b_key == "Fab" ? [_c("tr", {
         staticClass: "sticky-top",
         staticStyle: {
@@ -73316,25 +73323,40 @@ var render = function render() {
           }
         }, [_vm._v(_vm._s(bm_key + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.item_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.uom))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.consumption))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.extra_percent))]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(parseFloat(parseFloat(bm_data.consumption) + parseFloat(parseFloat(parseFloat(bm_data.consumption) * parseFloat(parseFloat(bm_data.extra_percent) / 100)))).toFixed(2)) + "\n                                            ")]), _vm._v(" "), _c("th", {
           staticClass: "text-center",
-          style: bm_data.booking_status == "1" ? "background-color: #22A673;" : "background-color: #FCBAAD;"
+          staticStyle: {
+            "font-weight": "390"
+          },
+          style: bm_data.booking_status == "1" ? "background-color: #5ddf33;" : "background-color: #f4b0af;"
         }, [bm_data.booking_status == "1" ? _c("span", {
           on: {
             click: function click($event) {
-              return _vm.bomBookingMonitoringReport(order, bm_data);
+              return _vm.bomBookingMonitoringReport(order, bm_data, "booking");
             }
           }
         }, [_c("a", [_vm._v("Done")])]) : _c("span", [_vm._v("Not Done")])]), _vm._v(" "), _c("th", {
           staticClass: "text-center",
-          style: bm_data.pi_status == "1" ? "background-color: #22A673;" : "background-color: #FCBAAD;"
+          staticStyle: {
+            "font-weight": "390"
+          },
+          style: bm_data.pi_status == "1" ? "background-color: #5ddf33;" : "background-color: #f4b0af;"
         }, [bm_data.pi_status == "1" ? _c("span", [_vm._v(" Done")]) : _c("span", [_vm._v("Not Done")])]), _vm._v(" "), _c("th", {
           staticClass: "text-center",
-          style: bm_data.btb_status == "1" ? "background-color: #22A673;" : "background-color: #FCBAAD;"
+          staticStyle: {
+            "font-weight": "390"
+          },
+          style: bm_data.btb_status == "1" ? "background-color: #5ddf33;" : "background-color: #f4b0af;"
         }, [bm_data.btb_status == "1" ? _c("span", [_vm._v(" Done")]) : _c("span", [_vm._v("Not Done")])]), _vm._v(" "), _c("th", {
           staticClass: "text-center",
-          style: bm_data.consignment_status == "1" ? "background-color: #22A673;" : "background-color: #FCBAAD;"
+          staticStyle: {
+            "font-weight": "390"
+          },
+          style: bm_data.consignment_status == "1" ? "background-color: #5ddf33;" : "background-color: #f4b0af;"
         }, [bm_data.consignment_status == "1" ? _c("span", [_vm._v(" Done")]) : _c("span", [_vm._v("Not Done")])]), _vm._v(" "), _c("th", {
           staticClass: "text-center",
-          style: bm_data.received_status == "1" ? "background-color: #22A673;" : "background-color: #FCBAAD;"
+          staticStyle: {
+            "font-weight": "390"
+          },
+          style: bm_data.received_status == "1" ? "background-color: #5ddf33;" : "background-color: #f4b0af;"
         }, [bm_data.received_status == "1" ? _c("span", [_vm._v(" Done")]) : _c("span", [_vm._v("Not Done")])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.pi_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.received_qty))]), _vm._v(" "), _c("td", {
           staticClass: "text-center",
           "class": bm_data.receive_percentage == "100" ? "bg-success" : ""
@@ -73363,25 +73385,40 @@ var render = function render() {
           }
         }, [_vm._v(_vm._s(bm_key + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.item_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.uom))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.consumption))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.extra_percent))]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(parseFloat(parseFloat(bm_data.consumption) + parseFloat(parseFloat(parseFloat(bm_data.consumption) * parseFloat(parseFloat(bm_data.extra_percent) / 100)))).toFixed(2)) + "\n                                            ")]), _vm._v(" "), _c("th", {
           staticClass: "text-center",
-          style: bm_data.booking_status == "1" ? "background-color: #22A673;" : "background-color: #FCBAAD;"
+          staticStyle: {
+            "font-weight": "390"
+          },
+          style: bm_data.booking_status == "1" ? "background-color: #5ddf33;" : "background-color: #f4b0af;"
         }, [bm_data.booking_status == "1" ? _c("span", {
           on: {
             click: function click($event) {
-              return _vm.bomBookingMonitoringReport(order, bm_data);
+              return _vm.bomBookingMonitoringReport(order, bm_data, "booking");
             }
           }
         }, [_c("a", [_vm._v("Done")])]) : _c("span", [_vm._v("Not Done")])]), _vm._v(" "), _c("th", {
           staticClass: "text-center",
-          style: bm_data.pi_status == "1" ? "background-color: #22A673;" : "background-color: #FCBAAD;"
+          staticStyle: {
+            "font-weight": "390"
+          },
+          style: bm_data.pi_status == "1" ? "background-color: #5ddf33;" : "background-color: #f4b0af;"
         }, [bm_data.pi_status == "1" ? _c("span", [_vm._v(" Done")]) : _c("span", [_vm._v("Not Done")])]), _vm._v(" "), _c("th", {
           staticClass: "text-center",
-          style: bm_data.btb_status == "1" ? "background-color: #22A673;" : "background-color: #FCBAAD;"
+          staticStyle: {
+            "font-weight": "390"
+          },
+          style: bm_data.btb_status == "1" ? "background-color: #5ddf33;" : "background-color: #f4b0af;"
         }, [bm_data.btb_status == "1" ? _c("span", [_vm._v(" Done")]) : _c("span", [_vm._v("Not Done")])]), _vm._v(" "), _c("th", {
           staticClass: "text-center",
-          style: bm_data.consignment_status == "1" ? "background-color: #22A673;" : "background-color: #FCBAAD;"
+          staticStyle: {
+            "font-weight": "390"
+          },
+          style: bm_data.consignment_status == "1" ? "background-color: #5ddf33;" : "background-color: #f4b0af;"
         }, [bm_data.consignment_status == "1" ? _c("span", [_vm._v(" Done")]) : _c("span", [_vm._v("Not Done")])]), _vm._v(" "), _c("th", {
           staticClass: "text-center",
-          style: bm_data.received_status == "1" ? "background-color: #22A673;" : "background-color: #FCBAAD;"
+          staticStyle: {
+            "font-weight": "390"
+          },
+          style: bm_data.received_status == "1" ? "background-color: #5ddf33;" : "background-color: #f4b0af;"
         }, [bm_data.received_status == "1" ? _c("span", [_vm._v(" Done")]) : _c("span", [_vm._v("Not Done")])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.pi_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bm_data.received_qty))]), _vm._v(" "), _c("td", {
           staticClass: "text-center",
           "class": bm_data.receive_percentage == "100" ? "bg-success" : ""
@@ -73426,76 +73463,76 @@ var staticRenderFns = [function () {
       "z-index": "0"
     }
   }, [_c("th", {
-    staticClass: "table-customization",
+    staticClass: "table-customization-flat",
     attrs: {
       scope: "col"
     }
   }, [_vm._v("SL.")]), _vm._v(" "), _c("th", {
-    staticClass: "table-customization",
+    staticClass: "table-customization-flat",
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("ITEM")]), _vm._v(" "), _c("th", {
-    staticClass: "table-customization",
+  }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
+    staticClass: "table-customization-flat",
     attrs: {
       scope: "col"
     }
   }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
-    staticClass: "table-customization",
+    staticClass: "table-customization-flat",
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                UNIT CONSUMPTION\n                            ")]), _vm._v(" "), _c("th", {
-    staticClass: "table-customization",
+  }, [_vm._v("\n                                Unit Consumption\n                            ")]), _vm._v(" "), _c("th", {
+    staticClass: "table-customization-flat",
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("EXTRA %")]), _vm._v(" "), _c("th", {
-    staticClass: "table-customization",
+  }, [_vm._v("Extra %")]), _vm._v(" "), _c("th", {
+    staticClass: "table-customization-flat",
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                TOTAL CONSUMPTION\n                            ")]), _vm._v(" "), _c("th", {
-    staticClass: "table-customization",
+  }, [_vm._v("\n                                Total Consumption\n                            ")]), _vm._v(" "), _c("th", {
+    staticClass: "table-customization-flat",
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                BOOKING\n                            ")]), _vm._v(" "), _c("th", {
-    staticClass: "table-customization",
+  }, [_vm._v("\n                                Booking\n                            ")]), _vm._v(" "), _c("th", {
+    staticClass: "table-customization-flat",
     attrs: {
       scope: "col"
     }
   }, [_vm._v("\n                                PI\n                            ")]), _vm._v(" "), _c("th", {
-    staticClass: "table-customization",
+    staticClass: "table-customization-flat",
     attrs: {
       scope: "col"
     }
   }, [_vm._v("\n                                BTB\n                            ")]), _vm._v(" "), _c("th", {
-    staticClass: "table-customization",
+    staticClass: "table-customization-flat",
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                CONSIGNMENT\n                            ")]), _vm._v(" "), _c("th", {
-    staticClass: "table-customization",
+  }, [_vm._v("\n                                Consignment\n                            ")]), _vm._v(" "), _c("th", {
+    staticClass: "table-customization-flat",
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                RECEIVED\n                            ")]), _vm._v(" "), _c("th", {
-    staticClass: "table-customization",
+  }, [_vm._v("\n                                Receive\n                            ")]), _vm._v(" "), _c("th", {
+    staticClass: "table-customization-flat",
     attrs: {
       scope: "col"
     }
   }, [_vm._v("\n                                PI QTY\n                            ")]), _vm._v(" "), _c("th", {
-    staticClass: "table-customization",
+    staticClass: "table-customization-flat",
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                RECEIVED QTY\n                            ")]), _vm._v(" "), _c("th", {
-    staticClass: "table-customization",
+  }, [_vm._v("\n                                Received QTY\n                            ")]), _vm._v(" "), _c("th", {
+    staticClass: "table-customization-flat",
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                RECEIVED PERCENTAGE\n                            ")])])]);
+  }, [_vm._v("\n                                Received (%)\n                            ")])])]);
 }];
 render._withStripped = true;
 
@@ -108316,7 +108353,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.report-section-fixed[data-v-174fc15c] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\ntable.table-head th[data-v-174fc15c] {\r\n    position: static !important;\n}\n.table-customization[data-v-174fc15c] {\r\n    color: #fff;\r\n    background: linear-gradient(to right, #089bab 0, #0db5c8 100%);\n}\r\n", ""]);
+exports.push([module.i, "\n.report-section-fixed[data-v-174fc15c] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\ntable.table-head th[data-v-174fc15c] {\r\n    position: static !important;\n}\n.table-customization-flat[data-v-174fc15c] {\r\n    color: #fff;\r\n    background: #089bab;\n}\r\n", ""]);
 
 // exports
 

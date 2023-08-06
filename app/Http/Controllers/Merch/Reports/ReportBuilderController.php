@@ -3315,7 +3315,13 @@ class ReportBuilderController extends Controller
         ->leftJoin('mr_style as b', 'a.mr_style_stl_id', 'b.stl_id')
         ->leftJoin('hr_unit as c', 'a.unit_id', 'c.hr_unit_id')
         ->leFtJoin('mr_season as d','a.mr_season_se_id' ,'d.se_id')
-        ->select('a.order_id', 'a.order_code', 'a.order_qty', 'a.mr_buyer_b_id', 'a.order_delivery_date','a.pcd', 'b.stl_no', 'd.se_name');
+        ->select('a.order_id', 'a.order_code', 'a.order_qty', 'a.mr_buyer_b_id', 'a.order_delivery_date','a.pcd', 'b.stl_no', 'd.se_name')
+        ->when(isset($input['style']) && count($input['style']) > 0, function ($q) use ($input) {
+            $q->whereIn('b.stl_id', $input['style']);
+        })
+        ->when(isset($input['order']) && $input['order'] != '', function ($q) use ($input) {
+            $q->where('a.order_id', $input['order']);
+        });
 
         if (isset($input['from_date']) && isset($input['to_date'])) {
             $from_date = date('Y-m-d', strtotime($input['from_date']));

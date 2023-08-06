@@ -37378,6 +37378,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         date_type: "year",
         item: "",
         lc_app_type: 0,
+        lc_app_bank: 0,
         export_invoices: "",
         columns: [{
           sl: 1,
@@ -37960,6 +37961,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         } else if (this.fields.lc_app_type == null) {
           flag = false;
           $.notify("L/C Type Is Required!", "error");
+        } else if (this.fields.lc_app_bank == null) {
+          flag = false;
+          $.notify("Bank Is Required!", "error");
         } else {
           flag = true;
         }
@@ -157286,6 +157290,35 @@ var render = function render() {
     attrs: {
       options: [{
         key: 0,
+        value: "DHAKA"
+      }, {
+        key: 1,
+        value: "BRAC"
+      }],
+      label: "value",
+      id: "lc_app_bank",
+      reduce: function reduce(type) {
+        return type.key;
+      },
+      placeholder: "Choose Bank..."
+    },
+    model: {
+      value: _vm.fields.lc_app_bank,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "lc_app_bank", $$v);
+      },
+      expression: "fields.lc_app_bank"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "lc_app_bank"
+    }
+  }, [_vm._v("Bank")])], 1) : _vm._e(), _vm._v(" "), _vm.fields.report_type === "lc" ? _c("div", {
+    staticClass: "form-group has-float-label select-search-group has-required"
+  }, [_c("v-select", {
+    attrs: {
+      options: [{
+        key: 0,
         value: "Application"
       }, {
         key: 1,
@@ -158154,7 +158187,7 @@ var render = function render() {
     staticClass: "las la-print"
   })])])])]), _vm._v(" "), _c("h4", {
     staticClass: "text-center"
-  }, [_vm._v("LC Report")]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm.fields.lc_app_type == 0 ? _c("div", {
+  }, [_vm._v("LC Report")]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm.fields.lc_app_type == 0 && _vm.fields.lc_app_bank == 0 ? _c("div", {
     staticClass: "report-lcaf-fixed",
     attrs: {
       id: "printArea"
@@ -158436,7 +158469,204 @@ var render = function render() {
       "font-weight": "900",
       "padding-left": "20mm"
     }
-  }, [_vm._v("\n                                        " + _vm._s(_vm.data.file_no) + "/" + _vm._s(_vm.data.buyer) + "/" + _vm._s(_vm.data.supplier.sup_name) + "\n                                    ")])])])])]) : _c("div", {
+  }, [_vm._v("\n                                        " + _vm._s(_vm.data.file_no) + "/" + _vm._s(_vm.data.buyer) + "/" + _vm._s(_vm.data.supplier.sup_name) + "\n                                    ")])])])])]) : _vm.fields.lc_app_type == 0 && _vm.fields.lc_app_bank == 1 ? _c("div", {
+    staticClass: "report-lcaf-fixed",
+    attrs: {
+      id: "printArea"
+    }
+  }, [_c("table", {
+    staticClass: "table table-borderless openersAddress",
+    staticStyle: {
+      "margin-top": "48mm",
+      "margin-left": "3mm"
+    }
+  }, [_c("tr", {
+    staticStyle: {
+      height: "20mm"
+    }
+  }, [_c("th", {
+    staticClass: "lcaf-th",
+    staticStyle: {
+      "font-size": "8px",
+      "line-height": "1",
+      "font-weight": "900",
+      width: "100mm",
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v("\n                                    " + _vm._s(_vm.data.unit.hr_unit_name) + "\n                                    "), _c("br"), _vm._v("\n                                    " + _vm._s(_vm.data.unit.hr_unit_address) + "\n                                ")]), _vm._v(" "), _c("th", {
+    staticClass: "lcaf-th",
+    staticStyle: {
+      "font-size": "8px",
+      "line-height": "1",
+      "font-weight": "900",
+      height: "10mm",
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v(_vm._s(_vm.data.supplier.sup_name) + "\n                                    "), _c("br"), _vm._v(_vm._s(_vm.data.supplier_address) + "\n                                ")])])]), _vm._v(" "), _c("table", {
+    staticClass: "table table-borderless openersAddress",
+    staticStyle: {
+      "margin-top": "10mm",
+      "margin-left": "15mm"
+    }
+  }, [_c("tr", {
+    staticStyle: {
+      height: "10mm"
+    }
+  }, [_c("th", {
+    staticClass: "lcaf-th",
+    staticStyle: {
+      "font-size": "10px",
+      "line-height": "1",
+      "font-weight": "900",
+      width: "90mm",
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v("US$ " + _vm._s(_vm.data.total_amend_amount))]), _vm._v(" "), _c("th", {
+    staticClass: "lcaf-th draftLas",
+    staticStyle: {
+      "font-size": "8px",
+      "line-height": "1",
+      "font-weight": "900",
+      "padding-left": "10mm",
+      "vertical-align": "baseline",
+      "padding-top": "5mm"
+    }
+  }, [_vm._v(_vm._s(_vm.data.lc_period) + " Day " + _vm._s(_vm.data.lc_type_name) + " ")])])]), _vm._v(" "), _c("table", {
+    staticClass: "table table-borderless portOfCountryDes",
+    staticStyle: {
+      "margin-top": "14mm",
+      "margin-bottom": "2mm"
+    }
+  }, [_c("tr", {
+    staticStyle: {
+      height: "5mm"
+    }
+  }, [_c("th", {
+    staticStyle: {
+      "padding-left": "45mm",
+      width: "90mm",
+      "vertical-align": "baseline",
+      "padding-bottom": "0"
+    }
+  }, [_vm.data.lc_status == "Foreign" ? _c("p", {
+    staticClass: "lcaf-th",
+    staticStyle: {
+      "text-transform": "uppercase",
+      "font-size": "8px",
+      "line-height": "1",
+      "font-weight": "900"
+    }
+  }, [_vm._v("\n                                        ANY PORT OF " + _vm._s(_vm.fields.from_address) + "\n                                    ")]) : _vm._e(), _vm._v(" "), _vm.data.lc_status == "Local" ? _c("p", {
+    staticClass: "lcaf-th",
+    staticStyle: {
+      "text-transform": "uppercase",
+      "font-size": "8px",
+      "line-height": "1",
+      "font-weight": "900"
+    }
+  }, [_vm._v("\n                                        BENEFICIARY'S FACTORY PREMISES\n                                    ")]) : _vm._e()]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "padding-left": "50mm",
+      "vertical-align": "baseline",
+      "padding-bottom": "0"
+    }
+  }, [_c("p", {
+    staticClass: "lcaf-th",
+    staticStyle: {
+      "text-transform": "uppercase",
+      "font-size": "8px",
+      "line-height": "1",
+      "font-weight": "900",
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v("\n                                        " + _vm._s(_vm.data.btb_info.expiry_date) + "\n                                    ")])])])]), _vm._v(" "), _c("table", {
+    staticClass: "table table-borderless portOfCountryDes",
+    staticStyle: {
+      "margin-bottom": "0"
+    }
+  }, [_c("tr", {
+    staticStyle: {
+      height: "5mm"
+    }
+  }, [_c("th", {
+    staticStyle: {
+      "padding-left": "15mm",
+      width: "60mm",
+      "vertical-align": "baseline",
+      "padding-top": "0"
+    }
+  }, [_vm.data.lc_status == "Foreign" ? _c("p", {
+    staticClass: "lcaf-th",
+    staticStyle: {
+      "text-transform": "uppercase",
+      "font-size": "8px",
+      "line-height": "1",
+      "font-weight": "900"
+    }
+  }, [_vm._v("\n                                        " + _vm._s(_vm.fields.to_address) + "\n                                    ")]) : _vm._e(), _vm._v(" "), _vm.data.lc_status == "Local" ? _c("p", {
+    staticClass: "lcaf-th",
+    staticStyle: {
+      "text-transform": "uppercase",
+      "font-size": "8px",
+      "line-height": "1",
+      "font-weight": "900"
+    }
+  }, [_vm._v("\n                                        APPLICANT'S FACTORY PREMISES\n                                    ")]) : _vm._e()]), _vm._v(" "), _vm._m(1)])]), _vm._v(" "), _c("table", {
+    staticClass: "table table-borderless openersAddress"
+  }, [_c("tr", {
+    staticStyle: {
+      height: "5mm"
+    }
+  }, [_c("th", {
+    staticClass: "lcaf-th",
+    staticStyle: {
+      "padding-top": "0",
+      "padding-left": "125mm",
+      "font-size": "10px",
+      "line-height": "1",
+      "font-weight": "900",
+      width: "90mm",
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v(_vm._s(_vm.data.btb_info.dif_exp_to_last) + "\n                                ")])])]), _vm._v(" "), _c("table", {
+    staticClass: "table table-borderless shipmentOfAddress",
+    staticStyle: {
+      "margin-top": "10mm",
+      "margin-left": "5mm",
+      "margin-right": "5mm"
+    }
+  }, [_c("tr", {
+    staticStyle: {
+      height: "45mm"
+    }
+  }, [_c("th", {
+    staticClass: "lcaf-th"
+  }, [_c("p", {
+    staticStyle: {
+      "font-size": "10px",
+      "line-height": "1",
+      "font-weight": "900",
+      "padding-right": "10mm",
+      "text-transform": "uppercase",
+      height: "22mm"
+    }
+  }, [_c("span", [_vm._v("SHIPMENT OF " + _vm._s(_vm.data.btb_item) + " FOR 100% EXPORT ORIENTED READYMADE\n                                            GARMENTS AS PER\n                                            PROFORMA\n                                            INVOICE NOS.")]), _vm._l(_vm.data.pi_info, function (pi, pi_index) {
+    return _c("span", [_vm._v(_vm._s(pi.pi_no) + " DT-" + _vm._s(pi.pi_date) + " "), pi_index !== Object.keys(_vm.data.pi_info).length - 1 ? _c("span", [_vm._v(",\n                                            ")]) : _vm._e()]);
+  }), _c("span", [_vm._v("OF THE BENEFICIARY.")])], 2)])])]), _vm._v(" "), _c("table", {
+    staticClass: "table table-borderless lastShipNnegDate",
+    staticStyle: {
+      "margin-top": "40mm"
+    }
+  }, [_c("tr", [_c("th", [_c("span", {
+    staticClass: "lcaf-th",
+    staticStyle: {
+      "padding-left": "125mm",
+      "text-transform": "uppercase",
+      "font-size": "10px",
+      "line-height": "1",
+      "font-weight": "900"
+    }
+  }, [_vm._v("\n                                        " + _vm._s(_vm.data.file_no) + "/" + _vm._s(_vm.data.supplier.sup_name) + "\n                                    ")])])])])]) : _c("div", {
     staticClass: "report-lcaf-fixed",
     attrs: {
       id: "printArea"
@@ -158541,7 +158771,7 @@ var render = function render() {
       "font-size": "12px",
       "line-height": "1"
     }
-  }, [_vm._v("\n                                    +SHIPMENT/TRANSHIPMENT IN ISRAELI FLAG VESSEL/CARRIER AND/OR VESSEL/CARRIER CALLING\n                                    AT ANY PORT OF ISRAEL IS STRICTLY PROHIBITED. A CERTIFICATE IN THIS REGARD ISSUED BY\n                                    THE SHIPPING/AIRLINE COMPANY OR THEIR AGENT MUST ACCOMPANY THE ORIGINAL DOCUMENTS.\n                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(1), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+  }, [_vm._v("\n                                    +SHIPMENT/TRANSHIPMENT IN ISRAELI FLAG VESSEL/CARRIER AND/OR VESSEL/CARRIER CALLING\n                                    AT ANY PORT OF ISRAEL IS STRICTLY PROHIBITED. A CERTIFICATE IN THIS REGARD ISSUED BY\n                                    THE SHIPPING/AIRLINE COMPANY OR THEIR AGENT MUST ACCOMPANY THE ORIGINAL DOCUMENTS.\n                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticStyle: {
       "text-transform": "uppercase",
       "font-size": "12px",
@@ -158727,6 +158957,25 @@ var staticRenderFns = [function () {
       border: "1px solid black!important"
     }
   }, [_vm._v("x")]), _vm._v(" "), _c("span", [_vm._v("\n                                                    PACKING LIST IN SEXTUPLICATE\n                                                ")])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("th", {
+    staticStyle: {
+      "padding-left": "10mm",
+      "vertical-align": "baseline",
+      "padding-top": "0"
+    }
+  }, [_c("p", {
+    staticClass: "lcaf-th",
+    staticStyle: {
+      "text-transform": "uppercase",
+      "font-size": "8px",
+      "line-height": "1",
+      "font-weight": "900",
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v("\n                                        SEA/ AIR\n                                    ")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;

@@ -34,20 +34,27 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <template v-for="(item, k) in this.tableData">
-                                                <tr :key="k">
-                                                    <!-- <td class="text-right">{{ k+1 }}</td> -->
-                                                    <td>{{ item.date }}</td>
-                                                    <td>{{ item.code }}</td>
-                                                    <td>{{ item.file }}</td>
-                                                    <td>{{ item.buyer_bank }}</td>
-                                                    <td>{{ item.lean_bank }}</td>
-                                                    <td class="text-right">{{ currencyAsUsd(item.total_value) }}</td>
-                                                    <td>{{ item.invoices }}</td>
-                                                    <td>
-                                                        <a class="btn btn-xs btn-info text-white" @click="edit(item, k)"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                                        <a class="btn btn-xs btn-warning text-white" @click="view(item)"><i class="ace-icon fa fa-file-text bigger-120"></i></a>
-                                                    </td>
+                                            <template v-if="tableData.length > 0">
+                                                <template v-for="(item, k) in tableData">
+                                                    <tr :key="k">
+                                                        <!-- <td class="text-right">{{ k+1 }}</td> -->
+                                                        <td>{{ item.date }}</td>
+                                                        <td>{{ item.code }}</td>
+                                                        <td>{{ item.file }}</td>
+                                                        <td>{{ item.buyer_bank }}</td>
+                                                        <td>{{ item.lean_bank }}</td>
+                                                        <td class="text-right">{{ currencyAsUsd(item.total_value) }}</td>
+                                                        <td>{{ item.invoices }}</td>
+                                                        <td>
+                                                            <a class="btn btn-xs btn-info text-white" @click="edit(item, k)"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
+                                                            <a class="btn btn-xs btn-warning text-white" @click="view(item)"><i class="ace-icon fa fa-file-text bigger-120"></i></a>
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                            </template>
+                                            <template v-else>
+                                                <tr>
+                                                    <td colspan="8" class="text-center">No Data Found!</td>
                                                 </tr>
                                             </template>
                                         </tbody>
@@ -309,22 +316,11 @@
         },
         props: ["attributes"],
         created() {
-            // console.log(this.attributes.bill_of_exchanges);
-            // this.tableData = this.attributes.bill_of_exchanges;
             this.doSearch();
         },
         watch: {
             search(prevVal, newVal) {
                 this.doSearch();
-                // if (newVal.length > 0) {
-                //     axios.get('/commercial/bank/bill_of_exchanges/search')
-                //         .then(response => {
-                //             console.log(response.data)
-                //         })
-                //         .catch(error => {
-                //             console.log(error)
-                //         });
-                // }
             }
         },
         computed: {
@@ -341,7 +337,7 @@
             },
         },
         methods: {
-            doSearch() {
+            doSearch() { // initial fetch/ search/ pagination
                 axios.get('/commercial/bank/bill_of_exchanges/search', {
                     params: {
                         page: this.page,
@@ -349,7 +345,6 @@
                     }
                 })
                         .then(response => {
-                            console.log(response.data)
                             this.tableData = response.data.data
                             this.links = response.data.links;
                             this.meta = response.data.meta;
@@ -361,7 +356,7 @@
             currencyAsUsd(number) {
                 return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', currencySign: 'accounting' }).format(number);
             },
-            onSearch(search, loading) {
+            onSearch(search, loading) { // search for export master data on insert or edit form
                 this.invoices = [];
                 if (search && search.length) {
                     loading(true);
@@ -371,7 +366,6 @@
                             this.invoices = response.data;
                         })
                         .catch((error) => {
-                            // console.log(error);
                             this.errors = true;
                         })
                         .finally(() => {
@@ -459,6 +453,8 @@
                                 this.dialog = false;
                                 this.save_btn_loading = false;
                                 var k = this.fields.index;
+
+                                this.doSearch();
                             }
 
                             $.notify(response.data.message, response.data.status === true ? "success" : "error");
@@ -469,7 +465,7 @@
                 }
             },
 
-            save() {
+            save() { // called when insert
                 if (this.fields.invoices.length === 0) {
                     $.notify("Please Insert Invoice", "error");
                 } else if (this.fields.exchange_date == "") {
@@ -483,7 +479,8 @@
                         if (response.data.status === true) {
                             this.dialog = false;
                             this.save_btn_loading = false;
-                            this.filteredData.unshift(response.data.value);
+                            this.doSearch();
+                            // this.filteredData.unshift(response.data.value);
                         }
 
                         $.notify(response.data.message, response.data.status === true ? "success" : "error");

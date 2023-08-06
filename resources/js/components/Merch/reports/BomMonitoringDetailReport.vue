@@ -31,39 +31,39 @@
                     <table class="table table-bordered table-hover table-head table-sm" border="1" cellpadding="5">
                         <thead>
                             <tr class="sticky-top" style="height: 45px; z-index: 0;">
-                                <th scope="col" class="bg-info">SL.</th>
-                                <th scope="col" class="bg-info">ITEM</th>
-                                <th scope="col" class="bg-info">UOM</th>
-                                <th scope="col" class="bg-info">
-                                    UNIT CONSUMPTION
+                                <th scope="col" class="table-customization-flat">SL.</th>
+                                <th scope="col" class="table-customization-flat">Item</th>
+                                <th scope="col" class="table-customization-flat">UOM</th>
+                                <th scope="col" class="table-customization-flat">
+                                    Unit Consumption
                                 </th>
-                                <th scope="col" class="bg-info">EXTRA %</th>
-                                <th scope="col" class="bg-info">
-                                    TOTAL CONSUMPTION
+                                <th scope="col" class="table-customization-flat">Extra %</th>
+                                <th scope="col" class="table-customization-flat">
+                                    Total Consumption
                                 </th>
-                                <th scope="col" class="bg-info">
-                                    BOOKING
+                                <th scope="col" class="table-customization-flat">
+                                    Booking
                                 </th>
-                                <th scope="col" class="bg-info">
+                                <th scope="col" class="table-customization-flat">
                                     PI
                                 </th>
-                                <th scope="col" class="bg-info">
+                                <th scope="col" class="table-customization-flat">
                                     BTB
                                 </th>
-                                <th scope="col" class="bg-info">
-                                    CONSIGNMENT
+                                <th scope="col" class="table-customization-flat">
+                                    Consignment
                                 </th>
-                                <th scope="col" class="bg-info">
-                                    RECEIVED
+                                <th scope="col" class="table-customization-flat">
+                                    Receive
                                 </th>
-                                <th scope="col" class="bg-info">
+                                <th scope="col" class="table-customization-flat">
                                     PI QTY
                                 </th>
-                                <th scope="col" class="bg-info">
-                                    RECEIVED QTY
+                                <th scope="col" class="table-customization-flat">
+                                    Received QTY
                                 </th>
-                                <th scope="col" class="bg-info">
-                                    RECEIVED PERCENTAGE
+                                <th scope="col" class="table-customization-flat">
+                                    Received (%)
                                 </th>
                             </tr>
 
@@ -73,22 +73,22 @@
                             <tbody>
                                 <tr class="sticky-top" style="top:45px;height: 35px; z-index: 0;">
                                     <th scope="col" colspan="3" style="background-color: #c6e0f5;">
-                                        ORDER NO: {{ order.order_code }}
+                                        Order NO: {{ order.order_code }}
                                     </th>
                                     <th scope="col" colspan="2" style="background-color: #c6e0f5;">
-                                        ORDER QTY:{{ order.order_qty }}
+                                        Order QTY:{{ order.order_qty }}
                                     </th>
                                     <th scope="col" colspan="2" style="background-color: #c6e0f5;">
-                                        DELIVERY DATE: {{ order.order_delivery_date }}
+                                        Delivery Date: {{ order.order_delivery_date }}
                                     </th>
                                     <th scope="col" colspan="2" style="background-color: #c6e0f5;">
-                                        ORDER PCD: {{ order.pcd }}
+                                        PCD: {{ order.pcd }}
                                     </th>
                                     <th scope="col" colspan="2" style="background-color: #c6e0f5;">
-                                        BUYER: {{ order.buyer }}
+                                        Buyer: {{ order.buyer }}
                                     </th>
                                     <th scope="col" colspan="3" style="background-color: #c6e0f5;">
-                                        STYLE: {{ order.stl_no }}
+                                        Style: {{ order.stl_no }}
                                     </th>
                                 </tr>
                                 <template v-for="( cat_bm_data, b_key, b_index ) in order.ord_bom_cost_bk">
@@ -125,28 +125,28 @@
                                                     }}
                                                 </td>
                                                 <th class="text-center"
-                                                    :style="bm_data.booking_status == '1' ? 'background-color: #22A673;' : 'background-color: #FCBAAD;'">
+                                                    :style="bm_data.booking_status == '1' ? 'background-color: #5ddf33;' : 'background-color: #f4b0af;'" style="font-weight: 390;">
                                                     <span v-if="bm_data.booking_status == '1'"
-                                                        @click="bomBookingMonitoringReport(order, bm_data)"><a>Done</a></span>
+                                                        @click="bomBookingMonitoringReport(order, bm_data, 'booking')"><a>Done</a></span>
                                                     <span v-else>Not&nbsp;Done</span>
                                                 </th>
                                                 <th class="text-center"
-                                                    :style="bm_data.pi_status == '1' ? 'background-color: #22A673;' : 'background-color: #FCBAAD;'">
+                                                    :style="bm_data.pi_status == '1' ? 'background-color: #5ddf33;' : 'background-color: #f4b0af;'" style="font-weight: 390;">
                                                     <span v-if="bm_data.pi_status == '1'"> Done</span>
                                                     <span v-else>Not&nbsp;Done</span>
                                                 </th>
                                                 <th class="text-center"
-                                                    :style="bm_data.btb_status == '1' ? 'background-color: #22A673;' : 'background-color: #FCBAAD;'">
+                                                    :style="bm_data.btb_status == '1' ? 'background-color: #5ddf33;' : 'background-color: #f4b0af;'" style="font-weight: 390;">
                                                     <span v-if="bm_data.btb_status == '1'"> Done</span>
                                                     <span v-else>Not&nbsp;Done</span>
                                                 </th>
                                                 <th class="text-center"
-                                                    :style="bm_data.consignment_status == '1' ? 'background-color: #22A673;' : 'background-color: #FCBAAD;'">
+                                                    :style="bm_data.consignment_status == '1' ? 'background-color: #5ddf33;' : 'background-color: #f4b0af;'" style="font-weight: 390;">
                                                     <span v-if="bm_data.consignment_status == '1'"> Done</span>
                                                     <span v-else>Not&nbsp;Done</span>
                                                 </th>
                                                 <th class="text-center"
-                                                    :style="bm_data.received_status == '1' ? 'background-color: #22A673;' : 'background-color: #FCBAAD;'">
+                                                    :style="bm_data.received_status == '1' ? 'background-color: #5ddf33;' : 'background-color: #f4b0af;'" style="font-weight: 390;">
                                                     <span v-if="bm_data.received_status == '1'"> Done</span>
                                                     <span v-else>Not&nbsp;Done</span>
                                                 </th>
@@ -192,28 +192,28 @@
                                                     }}
                                                 </td>
                                                 <th class="text-center"
-                                                    :style="bm_data.booking_status == '1' ? 'background-color: #22A673;' : 'background-color: #FCBAAD;'">
+                                                    :style="bm_data.booking_status == '1' ? 'background-color: #5ddf33;' : 'background-color: #f4b0af;'" style="font-weight: 390;">
                                                     <span v-if="bm_data.booking_status == '1'"
-                                                        @click="bomBookingMonitoringReport(order, bm_data)"><a>Done</a></span>
+                                                        @click="bomBookingMonitoringReport(order, bm_data, 'booking')"><a>Done</a></span>
                                                     <span v-else>Not&nbsp;Done</span>
                                                 </th>
                                                 <th class="text-center"
-                                                    :style="bm_data.pi_status == '1' ? 'background-color: #22A673;' : 'background-color: #FCBAAD;'">
+                                                    :style="bm_data.pi_status == '1' ? 'background-color: #5ddf33;' : 'background-color: #f4b0af;'" style="font-weight: 390;">
                                                     <span v-if="bm_data.pi_status == '1'"> Done</span>
                                                     <span v-else>Not&nbsp;Done</span>
                                                 </th>
                                                 <th class="text-center"
-                                                    :style="bm_data.btb_status == '1' ? 'background-color: #22A673;' : 'background-color: #FCBAAD;'">
+                                                    :style="bm_data.btb_status == '1' ? 'background-color: #5ddf33;' : 'background-color: #f4b0af;'" style="font-weight: 390;">
                                                     <span v-if="bm_data.btb_status == '1'"> Done</span>
                                                     <span v-else>Not&nbsp;Done</span>
                                                 </th>
                                                 <th class="text-center"
-                                                    :style="bm_data.consignment_status == '1' ? 'background-color: #22A673;' : 'background-color: #FCBAAD;'">
+                                                    :style="bm_data.consignment_status == '1' ? 'background-color: #5ddf33;' : 'background-color: #f4b0af;'" style="font-weight: 390;">
                                                     <span v-if="bm_data.consignment_status == '1'"> Done</span>
                                                     <span v-else>Not&nbsp;Done</span>
                                                 </th>
                                                 <th class="text-center"
-                                                    :style="bm_data.received_status == '1' ? 'background-color: #22A673;' : 'background-color: #FCBAAD;'">
+                                                    :style="bm_data.received_status == '1' ? 'background-color: #5ddf33;' : 'background-color: #f4b0af;'" style="font-weight: 390;">
                                                     <span v-if="bm_data.received_status == '1'"> Done</span>
                                                     <span v-else>Not&nbsp;Done</span>
                                                 </th>
@@ -305,7 +305,8 @@ export default {
 
             return true;
         },
-        bomBookingMonitoringReport(order, bm_data) {
+        bomBookingMonitoringReport(order, bm_data, type) {
+            console.log(order, bm_data, type)
             // this.bomBookingMonitoringReportModalData.order = order;
             // this.bomBookingMonitoringReportModalData.bm_data = bm_data;
             // this.bomBookingMonitoringReportModal = true;
@@ -325,5 +326,9 @@ export default {
 
 table.table-head th {
     position: static !important;
+}
+.table-customization-flat {
+    color: #fff;
+    background: #089bab;
 }
 </style>

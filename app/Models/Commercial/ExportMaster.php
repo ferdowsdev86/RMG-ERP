@@ -2,9 +2,11 @@
 
 namespace App\Models\Commercial;
 
-use App\Models\Commercial\ExportChildPOInfo;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Database\Eloquent\Model;
+use App\Models\Commercial\ExportChildPOInfo;
+use App\Models\Commercial\Bank\BillOfExchange;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ExportMaster extends Model
 {
@@ -129,6 +131,11 @@ class ExportMaster extends Model
             ->where('a.id', $id)
             ->first();
 
+    }
+
+    public function bill_of_exchanges()
+    {
+        return $this->BelongsTo(BillOfExchange::class, 'boe_id', 'id');
     }
 
 }

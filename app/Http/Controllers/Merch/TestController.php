@@ -71,6 +71,23 @@ class TestController extends Controller
 
     public function check_res_id_and_update(){
 
+        $orders = DB::table('mr_order_entry as a')
+        ->leftJoin('mr_style as s','a.mr_style_stl_id','s.stl_id')
+        ->leftJoin('mr_capacity_reservation as r','a.res_id','r.id')
+        ->select('a.order_id','a.unit_id','a.order_code','a.order_qty','a.res_id','a.order_month',
+        'a.order_year', 'r.res_month', 'r.res_year','a.mr_buyer_b_id','s.prd_type_id','r.prd_type_id as res_prd_id','s.stl_id','s.stl_no',
+        DB::raw("CONCAT_WS('-', res_year, res_month) AS resMonthYear"))
+        ->where('a.order_qty','>',0)
+        ->where('a.order_year','=','2023')
+        ->whereColumn('a.order_month', '!=', 'r.res_month')
+        ->pluck('order_code');
+
+        dd($orders);
+
+
+
+
+
         $miss_match_order_id = DB::table('mr_order_entry')
         ->where('mr_buyer_b_id',51)
         ->pluck('order_id');

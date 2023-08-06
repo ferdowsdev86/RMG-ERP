@@ -31,38 +31,38 @@
                     <table class="table table-bordered table-hover table-head table-sm" border="1" cellpadding="5">
                         <thead>
                             <tr class="sticky-top" style="height: 45px; z-index: 0;">
-                                <th scope="col" class="bg-info">SL.</th>
-                                <th scope="col" class="bg-info">ITEM</th>
-                                <th scope="col" class="bg-info">UOM</th>
-                                <th scope="col" class="bg-info">
+                                <th scope="col" class="table-customization">SL.</th>
+                                <th scope="col" class="table-customization">ITEM</th>
+                                <th scope="col" class="table-customization">UOM</th>
+                                <th scope="col" class="table-customization">
                                     UNIT CONSUMPTION
                                 </th>
-                                <th scope="col" class="bg-info">EXTRA %</th>
-                                <th scope="col" class="bg-info">
+                                <th scope="col" class="table-customization">EXTRA %</th>
+                                <th scope="col" class="table-customization">
                                     TOTAL CONSUMPTION
                                 </th>
-                                <th scope="col" class="bg-info">
+                                <th scope="col" class="table-customization">
                                     BOOKING
                                 </th>
-                                <th scope="col" class="bg-info">
+                                <th scope="col" class="table-customization">
                                     PI
                                 </th>
-                                <th scope="col" class="bg-info">
+                                <th scope="col" class="table-customization">
                                     BTB
                                 </th>
-                                <th scope="col" class="bg-info">
+                                <th scope="col" class="table-customization">
                                     CONSIGNMENT
                                 </th>
-                                <th scope="col" class="bg-info">
+                                <th scope="col" class="table-customization">
                                     RECEIVED
                                 </th>
-                                <th scope="col" class="bg-info">
+                                <th scope="col" class="table-customization">
                                     PI QTY
                                 </th>
-                                <th scope="col" class="bg-info">
+                                <th scope="col" class="table-customization">
                                     RECEIVED QTY
                                 </th>
-                                <th scope="col" class="bg-info">
+                                <th scope="col" class="table-customization">
                                     RECEIVED PERCENTAGE
                                 </th>
                             </tr>
@@ -82,7 +82,7 @@
                                         DELIVERY DATE: {{ order.order_delivery_date }}
                                     </th>
                                     <th scope="col" colspan="2" style="background-color: #c6e0f5;">
-                                        ORDER PCD: {{ order.pcd }}
+                                        PCD: {{ order.pcd }}
                                     </th>
                                     <th scope="col" colspan="2" style="background-color: #c6e0f5;">
                                         BUYER: {{ order.buyer }}
@@ -325,5 +325,9 @@ export default {
 
 table.table-head th {
     position: static !important;
+}
+.table-customization {
+    color: #fff;
+    background: linear-gradient(to right, #089bab 0, #0db5c8 100%);
 }
 </style>

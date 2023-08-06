@@ -148750,6 +148750,12 @@ var render = function render() {
           border: "1px solid #dee2e6",
           "text-align": "center"
         }
+      }, [_vm._v(_vm._s(po.expected_date))]), _vm._v(" "), _c("td", {
+        staticClass: "text-center",
+        staticStyle: {
+          border: "1px solid #dee2e6",
+          "text-align": "center"
+        }
       }, [_vm._v(_vm._s(po.expected_dt))]), _vm._v(" "), _c("td", {
         staticClass: "text-center",
         staticStyle: {
@@ -148805,6 +148811,9 @@ var render = function render() {
       }, [_vm._v(_vm._s(po.mbm_order))]), _vm._v(" "), _c("td", {
         staticStyle: {
           border: "1px solid #dee2e6"
+        },
+        attrs: {
+          colspan: "2"
         }
       }, [_vm._v(_vm._s(po.br4 ? po.br4 : po.febric_code))]), _vm._v(" "), _c("td", {
         staticClass: "text-center",
@@ -148873,6 +148882,9 @@ var render = function render() {
       }, [_vm._v(_vm._s(po.mbm_order))]), _vm._v(" "), _c("td", {
         staticStyle: {
           border: "1px solid #dee2e6"
+        },
+        attrs: {
+          colspan: "2"
         }
       }, [_vm._v(_vm._s(po.br4 ? po.br4 : po.febric_code))]), _vm._v(" "), _c("td", {
         staticClass: "text-center",
@@ -148941,6 +148953,9 @@ var render = function render() {
         staticStyle: {
           border: "1px solid #dee2e6",
           "text-align": "center"
+        },
+        attrs: {
+          colspan: "2"
         }
       }, [_vm._v(_vm._s(po.exp_date))]), _vm._v(" "), _c("td", {
         staticClass: "text-center",
@@ -149010,6 +149025,9 @@ var render = function render() {
       staticStyle: {
         border: "1px solid #dee2e6",
         "text-align": "center"
+      },
+      attrs: {
+        colspan: "2"
       }
     }, [_vm._v(_vm._s(data.order_qty))]), _vm._v(" "), _c("td", {
       staticClass: "text-right",
@@ -149112,6 +149130,12 @@ var staticRenderFns = [function () {
       border: "1px solid #dee2e6",
       "text-align": "center"
     }
+  }, [_vm._v("Expected Date")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-primary text-white text-center sticky-head2",
+    staticStyle: {
+      border: "1px solid #dee2e6",
+      "text-align": "center"
+    }
   }, [_vm._v("Received Date")]), _vm._v(" "), _c("th", {
     staticClass: "bg-primary text-white text-center sticky-head2",
     staticStyle: {
@@ -149140,7 +149164,7 @@ var staticRenderFns = [function () {
       height: "20px"
     },
     attrs: {
-      colspan: "12"
+      colspan: "13"
     }
   })]);
 }, function () {
@@ -149198,6 +149222,9 @@ var staticRenderFns = [function () {
     staticStyle: {
       border: "1px solid #dee2e6",
       "text-align": "center"
+    },
+    attrs: {
+      colspan: "2"
     }
   }, [_vm._v("PO No.")]), _vm._v(" "), _c("th", {
     staticClass: "bg-primary text-white text-center sticky-head2",
@@ -149239,7 +149266,7 @@ var staticRenderFns = [function () {
       height: "20px"
     },
     attrs: {
-      colspan: "12"
+      colspan: "13"
     }
   })]);
 }, function () {
@@ -149297,6 +149324,9 @@ var staticRenderFns = [function () {
     staticStyle: {
       border: "1px solid #dee2e6",
       "text-align": "center"
+    },
+    attrs: {
+      colspan: "2"
     }
   }, [_vm._v("PO No.")]), _vm._v(" "), _c("th", {
     staticClass: "bg-primary text-white text-center sticky-head2",
@@ -149396,6 +149426,9 @@ var staticRenderFns = [function () {
     staticStyle: {
       border: "1px solid #dee2e6",
       "text-align": "center"
+    },
+    attrs: {
+      colspan: "2"
     }
   }, [_vm._v("Expected Receive Date")]), _vm._v(" "), _c("th", {
     staticClass: "bg-primary text-white text-center sticky-head2",
@@ -149495,6 +149528,9 @@ var staticRenderFns = [function () {
     staticStyle: {
       border: "1px solid #dee2e6",
       "text-align": "center"
+    },
+    attrs: {
+      colspan: "2"
     }
   }, [_vm._v("Quantity")]), _vm._v(" "), _c("th", {
     staticClass: "bg-primary text-white text-center sticky-head2",

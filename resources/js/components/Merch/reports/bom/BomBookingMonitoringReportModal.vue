@@ -129,12 +129,12 @@
 <script>
 import moment from "moment";
 export default {
-  name: "BomBookingMonitoringReport",
+  name: "BomBookingMonitoringReportModal",
   props: ["item"],
   data() {
     return {
       url: window.location.origin,
-      loader: true,
+      loader: false,
       resultData: [],
       totalResultData: [],
       searchValue: "",
@@ -176,7 +176,8 @@ export default {
       print.render(document.getElementById("printArea"));
     },
     get_booking_data() {
-      try {
+      console.log('hi')
+      /*try {
         axios
           .get("/merch/reports/builder/bom_monitoring_booking_data/" + this.item.order.order_id + "/" + this.item.bm_data.bom_cost_bk_id)
           .then((response) => {
@@ -187,7 +188,7 @@ export default {
           });
       } catch (e) {
         console.log(e);
-      }
+      }*/
     }
 
 

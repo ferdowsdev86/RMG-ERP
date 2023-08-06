@@ -3273,25 +3273,13 @@ __webpack_require__.r(__webpack_exports__);
   },
   props: ["attributes"],
   created: function created() {
-    // console.log(this.attributes.bill_of_exchanges);
-    // this.tableData = this.attributes.bill_of_exchanges;
     this.doSearch();
   },
   watch: {
     search: function search(prevVal, newVal) {
       this.doSearch();
-      // if (newVal.length > 0) {
-      //     axios.get('/commercial/bank/bill_of_exchanges/search')
-      //         .then(response => {
-      //             console.log(response.data)
-      //         })
-      //         .catch(error => {
-      //             console.log(error)
-      //         });
-      // }
     }
   },
-
   computed: {
     filteredData: function filteredData() {
       var conditions = [];
@@ -3308,13 +3296,13 @@ __webpack_require__.r(__webpack_exports__);
   methods: {
     doSearch: function doSearch() {
       var _this = this;
+      // initial fetch/ search/ pagination
       axios.get('/commercial/bank/bill_of_exchanges/search', {
         params: {
           page: this.page,
           search: this.search
         }
       }).then(function (response) {
-        console.log(response.data);
         _this.tableData = response.data.data;
         _this.links = response.data.links;
         _this.meta = response.data.meta;
@@ -3331,13 +3319,13 @@ __webpack_require__.r(__webpack_exports__);
     },
     onSearch: function onSearch(search, loading) {
       var _this2 = this;
+      // search for export master data on insert or edit form
       this.invoices = [];
       if (search && search.length) {
         loading(true);
         axios.get("/commercial/bank/bill_of_exchanges/invoice_list/".concat(search)).then(function (response) {
           _this2.invoices = response.data;
         })["catch"](function (error) {
-          // console.log(error);
           _this2.errors = true;
         })["finally"](function () {
           loading(false);
@@ -3425,6 +3413,7 @@ __webpack_require__.r(__webpack_exports__);
               _this6.dialog = false;
               _this6.save_btn_loading = false;
               var k = _this6.fields.index;
+              _this6.doSearch();
             }
             $.notify(response.data.message, response.data.status === true ? "success" : "error");
           });
@@ -3435,6 +3424,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     save: function save() {
       var _this7 = this;
+      // called when insert
       if (this.fields.invoices.length === 0) {
         $.notify("Please Insert Invoice", "error");
       } else if (this.fields.exchange_date == "") {
@@ -3446,8 +3436,10 @@ __webpack_require__.r(__webpack_exports__);
           if (response.data.status === true) {
             _this7.dialog = false;
             _this7.save_btn_loading = false;
-            _this7.filteredData.unshift(response.data.value);
+            _this7.doSearch();
+            // this.filteredData.unshift(response.data.value);
           }
+
           $.notify(response.data.message, response.data.status === true ? "success" : "error");
         })["catch"](function (error) {
           if (error && error.response && error.response.status == 500) {
@@ -43981,7 +43973,7 @@ var render = function render() {
     staticClass: "table table-bordered"
   }, [_c("thead", [_c("tr", [_c("th", [_vm._v("Date")]), _vm._v(" "), _c("th", [_vm._v("Code")]), _vm._v(" "), _c("th", [_vm._v("File")]), _vm._v(" "), _c("th", [_vm._v("Buyer Bank")]), _vm._v(" "), _c("th", [_vm._v("Lean Bank")]), _vm._v(" "), _c("th", {
     staticClass: "text-right"
-  }, [_vm._v("Total Value")]), _vm._v(" "), _c("th", [_vm._v("Invoices")]), _vm._v(" "), _c("th", [_vm._v("Action")])])]), _vm._v(" "), _c("tbody", [_vm._l(this.tableData, function (item, k) {
+  }, [_vm._v("Total Value")]), _vm._v(" "), _c("th", [_vm._v("Invoices")]), _vm._v(" "), _c("th", [_vm._v("Action")])])]), _vm._v(" "), _c("tbody", [_vm.tableData.length > 0 ? [_vm._l(_vm.tableData, function (item, k) {
     return [_c("tr", {
       key: k
     }, [_c("td", [_vm._v(_vm._s(item.date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.file))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.buyer_bank))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.lean_bank))]), _vm._v(" "), _c("td", {
@@ -44005,7 +43997,12 @@ var render = function render() {
     }, [_c("i", {
       staticClass: "ace-icon fa fa-file-text bigger-120"
     })])])])];
-  })], 2)]), _vm._v(" "), _c("pagination", {
+  })] : [_c("tr", [_c("td", {
+    staticClass: "text-center",
+    attrs: {
+      colspan: "8"
+    }
+  }, [_vm._v("No Data Found!")])])]], 2)]), _vm._v(" "), _c("pagination", {
     attrs: {
       records: _vm.meta.total,
       "per-page": _vm.meta.per_page

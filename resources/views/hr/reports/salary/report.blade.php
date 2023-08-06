@@ -60,6 +60,9 @@
 			@php
 				$formatHead = explode('_',$format);
 				$headName = $input['salary_type']??'Salary';
+				if($headName == 'o-et'){
+					$headName = 'E-OT';
+				}
 			@endphp
 			
 			<div class="top_summery_section">

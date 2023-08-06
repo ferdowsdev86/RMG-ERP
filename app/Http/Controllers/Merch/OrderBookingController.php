@@ -3051,6 +3051,11 @@ class OrderBookingController extends Controller
                     $bookingdetail = $bookItemdetails['orderBom'];
                     if ($bookingdetail['booking_qty'] > 0) {
                         // $bookingID = $randOrder . $request->booking_supplier_id;
+                        $booking_status = $bookingdetail['total_booking_require_qty'] <= $bookingdetail['booking_qty'] ? 1 : 2;
+                        if(count($bookItemdetails['orderPo']) > 0){
+                            $totalGmtQty = collect($bookItemdetails['orderPo'])->sum('qty')??0;
+                            $booking_status = $totalGmtQty < $bookingdetail['garments_qty']?2:1;
+                        }
                         $id = DB::table('mr_booking')
                             ->insertGetId([
                                 'mr_booking_id' => $bookingID,
@@ -3076,9 +3081,9 @@ class OrderBookingController extends Controller
                                 'depends_on' => $bookingdetail['depends_on'],
                                 'uom' => collect($getUom)->where('measurement_name', $bookingdetail['uom'])->pluck('id')->first() ?? '',
                                 'description' => $item_description,
-                                'booking_status' => $bookingdetail['total_booking_require_qty'] <= $bookingdetail['booking_qty'] ? 1 : 2
+                                'booking_status' => $booking_status
                             ]);
-                        $booking_status = $bookingdetail['total_booking_require_qty'] <= $bookingdetail['booking_qty'] ? 1 : 2;
+                        // $booking_status = $bookingdetail['total_booking_require_qty'] <= $bookingdetail['booking_qty'] ? 1 : 2;
                         if ($bookingdetail['booking_type'] == 'po_costing') {
                             DB::table('mr_po_bom_costing_booking')->where('id', $bookingdetail['id'])->update(['booking_status' => $booking_status, 'booking_ref_id' => $bookingID]);
                         } else {

@@ -493,7 +493,7 @@
                             <div class="form-group has-float-label select-search-group has-required" v-if="fields.report_type === 'lc'">
                                 <v-select
                                     v-model="fields.lc_app_bank"
-                                    :options="[{key:0, value:'DHAKA'},{key:1, value:'BRAC'}]"
+                                    :options="[{key:0, value:'DHAKA'}, {key:1, value:'BRAC'}, {key:2, value:'Mutual Trust Bank'}]"
                                     label="value"
                                     id="lc_app_bank"
                                     :reduce="

@@ -52,10 +52,30 @@
                                     <label for="bank_submission_date">Bank Sub. Date :</label>
                                 </div>
                             </div>
-                            <div>
+                            <!-- <div>
                                 <input v-model="filter_text" type="text" name="filter" id="filter_text"
                                     class="form-control mb-1" autocomplete="off"
                                     placeholder="Filter L/C or Inv or Bill or Value" style="width: auto !important" />
+                            </div> -->
+                            <div style="width: 400px; display: flex; justify-content: space-between">
+                                <div class="form-group has-float-label" style="width: 175px;">
+                                    <v-select 
+                                        id="unit" 
+                                        class="select-data" 
+                                        v-model="inputField.lc_status"
+                                        @input="onLcStatusChange"
+                                        :options="['Foreign', 'Local']" 
+                                        label="status" 
+                                        :reduce="(status) => status" 
+                                        placeholder="Select LC Type"></v-select>
+                                    <label for="unit">LC Status</label>
+                                </div>
+                                <div class="form-group has-float-label" style="width: 175px;">
+                                    <input v-model="filter_text" type="text" name="filter" id="filter_text"
+                                    class="form-control mb-1" autocomplete="off" placeholder="Filter L/C or Inv or Bill or Values"
+                                    style="width: auto !important" />
+                                    <label for="unit">Serach</label>
+                                </div>
                             </div>
                         </div>
                         <div class="row">
@@ -97,9 +117,10 @@
                                         </th>
                                         <th scope="col">File No.</th>
                                         <th scope="col">L/C No</th>
+                                        <th scope="col">L/C Status</th>
                                         <th scope="col">Invoice No</th>
                                         <th scope="col">Value</th>
-                                        <th scope="col">Currency</th>
+                                        <!-- <th scope="col">Currency</th> -->
                                         <th scope="col">Bill of Entry</th>
                                         <th scope="col">
                                             Bill of Entry date
@@ -123,9 +144,10 @@
                                         </td>
                                         <td>{{ imp_bill.file_no }}</td>
                                         <td>{{ imp_bill.lc_number }}</td>
+                                        <td>{{ imp_bill.lc_status }}</td>
                                         <td>{{ imp_bill.inv_no }}</td>
-                                        <td>{{ imp_bill.pkg_value }}</td>
-                                        <td>{{ imp_bill.currency_name }}{{ imp_bill.currency_symbol }}</td>
+                                        <td>{{ currencyFormat(imp_bill.pkg_value, imp_bill.currency_name??'USD') }}</td>
+                                        <!-- <td>{{ imp_bill.currency_name }}{{ imp_bill.currency_symbol }}</td> -->
                                         <td>{{ imp_bill.entry_no }}</td>
                                         <td>{{ imp_bill.entry_date }}</td>
                                         <!-- <td>{{ imp_bill.branch_name }}</td> -->
@@ -166,18 +188,22 @@ export default {
                 unit: null,
                 bank: null,
                 import_master: [],
+                lc_status: null,
+                submission_date: null,
+                bank_submission_date: null
             },
+            import_master: []
         };
     },
     created() {
         this.resultData = this.data;
         this.inputField.unit = this.resultData.master_data.unit_name;
-        this.inputField.bank = this.resultData.master_data.bank_name;
+        this.inputField.bank = `${this.resultData.master_data.bank_name} (${this.resultData.master_data.bank_type == 2 ? 'F' : 'L'})`;
 
         this.inputField.submission_date = this.resultData.master_data.submission_date;
         this.inputField.bank_submission_date = this.resultData.master_data.bank_submission_date;
         this.import_select_all = this.resultData.check_all;
-        this.inputField.import_master = Object.values(
+        this.import_master = this.inputField.import_master = Object.values(
             this.resultData.child_data
         );
     },
@@ -204,8 +230,19 @@ export default {
     },
 
     methods: {
-
-
+        onLcStatusChange() {
+            console.log('i am hit');
+            if (this.import_master.length == 0) {
+                return;
+            } else {
+                if (this.inputField.lc_status == null || this.inputField.lc_status.lenght == 0) {
+                    this.inputField.import_master = this.import_master;
+                } else {
+                    console.log('i am here');
+                    this.inputField.import_master = this.import_master.filter((item) => item.lc_status == this.inputField.lc_status);
+                }
+            }
+        },
 
         import_data_select_all() {
             if (this.import_select_all) {
@@ -226,6 +263,9 @@ export default {
                     check = true;
                 }
             });
+            let importMaster = this.inputField.import_master;
+            let checkedImportMaster = this.inputField.import_master.filter(item => item.check == true);
+            this.inputField.import_master = checkedImportMaster;
             if (check) {
                 axios
                     .put(
@@ -243,55 +283,26 @@ export default {
                         }
 
                         $.notify(response.data.message, response.data.type);
+                    })
+                    .catch((error) => {
+                        if (error && error.response && error.response.status == 400 && error.response.data && error.response.data.message) {
+                            $.notify(error.response.data.message, 'error');
+                        }
                     });
             } else {
+                this.inputField.import_master = importMaster
                 $.notify("Please Check at least one Invoice", "error");
             }
 
         },
         check_all_check_data() {
-            this.import_select_all = true;
+            // this.import_select_all = true;
             Object.values(this.inputField.import_master).forEach((val) => {
                 if (val.check == false) {
                     this.import_select_all = false;
                 }
             });
         }
-        // store() {
-        //     if (this.inputField.unit_id == null) {
-        //         $.notify("Unit is required", "error");
-        //     } else if (this.inputField.file_id == null) {
-        //         $.notify("File is required", "error");
-        //     } else {
-        //         let check = false;
-        //         Object.values(this.inputField.import_master).forEach((val) => {
-        //             if (val.check == true) {
-        //                 check = true;
-        //             }
-        //         });
-        //         if (check) {
-        //             axios
-        //                 .post(
-        //                     "/commercial/import/bill-of-entry-submission",
-        //                     this.inputField
-        //                 )
-        //                 .then(function (response) {
-        //                     if (response.data.type === "success") {
-        //                         setTimeout(function () {
-        //                             window.location.href =
-        //                                 window.location.origin +
-        //                                 "/commercial/import/bill-of-entry-submission";
-        //                         }, 500);
-        //                     }
-
-        //                     $.notify(response.data.message, response.data.type);
-        //                 });
-        //         } else {
-        //             $.notify("Please Check at least one Invoice", "error");
-        //         }
-        //     }
-
-        // },
     },
 };
 </script>

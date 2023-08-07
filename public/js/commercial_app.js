@@ -24647,14 +24647,24 @@ __webpack_require__.r(__webpack_exports__);
       inputField: {
         unit_id: null,
         bank_id: null,
-        import_master: []
-      }
+        import_master: [],
+        lc_status: null,
+        submission_date: null
+      },
+      import_master: [],
+      banks: []
     };
   },
   created: function created() {
     this.resultData = this.data;
     this.resultData.file = [];
     this.inputField.submission_date = new Date().toISOString().slice(0, 10);
+    this.banks = this.data.banks.map(function (bank) {
+      return {
+        id: bank.id,
+        bank_name: "".concat(bank.bank_name, " (").concat(bank.bank_type == 2 ? 'F' : 'L', ")")
+      };
+    });
     // this.inputField.import_master = Object.values(
     //     this.resultData.import_master
     // );
@@ -24674,8 +24684,22 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
-    generate: function generate() {
+    onLcStatusChange: function onLcStatusChange() {
       var _this2 = this;
+      if (this.import_master.length == 0) {
+        return;
+      } else {
+        if (this.inputField.lc_status == null || this.inputField.lc_status.lenght == 0) {
+          this.inputField.import_master = this.import_master;
+        } else {
+          this.inputField.import_master = this.import_master.filter(function (item) {
+            return item.lc_status == _this2.inputField.lc_status;
+          });
+        }
+      }
+    },
+    generate: function generate() {
+      var _this3 = this;
       if (this.inputField.unit_id == null) {
         $.notify("Unit is required", "error");
       } else if (this.inputField.bank_id == null) {
@@ -24684,11 +24708,15 @@ __webpack_require__.r(__webpack_exports__);
         this.loader = true;
         axios.get("/commercial/import/bill-of-entry-submission/get_import_data/".concat(this.inputField.unit_id, "/").concat(this.inputField.bank_id)).then(function (response) {
           if (response.data.type === "success") {
-            _this2.inputField.import_master = Object.values(response.data.import_master);
+            _this3.import_master = _this3.inputField.import_master = Object.values(response.data.import_master);
           } else {
-            _this2.inputField.import_master = [];
+            _this3.import_master = _this3.inputField.import_master = [];
           }
-          _this2.loader = false;
+          _this3.loader = false;
+        })["catch"](function (error) {
+          if (error && error.response && error.response.status == 400 && error.response.data && error.response.data.message) {
+            $.notify(error.response.data.message, 'error');
+          }
         });
       }
     },
@@ -24715,6 +24743,11 @@ __webpack_require__.r(__webpack_exports__);
             check = true;
           }
         });
+        var importMaster = this.inputField.import_master;
+        var checkedImportMaster = this.inputField.import_master.filter(function (item) {
+          return item.check == true;
+        });
+        this.inputField.import_master = checkedImportMaster;
         if (check) {
           axios.post("/commercial/import/bill-of-entry-submission", this.inputField).then(function (response) {
             if (response.data.type === "success") {
@@ -24723,18 +24756,23 @@ __webpack_require__.r(__webpack_exports__);
               }, 500);
             }
             $.notify(response.data.message, response.data.type);
+          })["catch"](function (error) {
+            if (error && error.response && error.response.status == 400 && error.response.data && error.response.data.message) {
+              $.notify(error.response.data.message, 'error');
+            }
           });
         } else {
+          this.inputField.import_master = importMaster;
           $.notify("Please Check at least one Invoice", "error");
         }
       }
     },
     check_all_check_data: function check_all_check_data() {
-      var _this3 = this;
-      this.import_select_all = true;
+      var _this4 = this;
+      // this.import_select_all = true;
       Object.values(this.inputField.import_master).forEach(function (val) {
         if (val.check == false) {
-          _this3.import_select_all = false;
+          _this4.import_select_all = false;
         }
       });
     }
@@ -24764,18 +24802,22 @@ __webpack_require__.r(__webpack_exports__);
       inputField: {
         unit: null,
         bank: null,
-        import_master: []
-      }
+        import_master: [],
+        lc_status: null,
+        submission_date: null,
+        bank_submission_date: null
+      },
+      import_master: []
     };
   },
   created: function created() {
     this.resultData = this.data;
     this.inputField.unit = this.resultData.master_data.unit_name;
-    this.inputField.bank = this.resultData.master_data.bank_name;
+    this.inputField.bank = "".concat(this.resultData.master_data.bank_name, " (").concat(this.resultData.master_data.bank_type == 2 ? 'F' : 'L', ")");
     this.inputField.submission_date = this.resultData.master_data.submission_date;
     this.inputField.bank_submission_date = this.resultData.master_data.bank_submission_date;
     this.import_select_all = this.resultData.check_all;
-    this.inputField.import_master = Object.values(this.resultData.child_data);
+    this.import_master = this.inputField.import_master = Object.values(this.resultData.child_data);
   },
   computed: {
     filteredImportData: function filteredImportData() {
@@ -24791,6 +24833,22 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
+    onLcStatusChange: function onLcStatusChange() {
+      var _this2 = this;
+      console.log('i am hit');
+      if (this.import_master.length == 0) {
+        return;
+      } else {
+        if (this.inputField.lc_status == null || this.inputField.lc_status.lenght == 0) {
+          this.inputField.import_master = this.import_master;
+        } else {
+          console.log('i am here');
+          this.inputField.import_master = this.import_master.filter(function (item) {
+            return item.lc_status == _this2.inputField.lc_status;
+          });
+        }
+      }
+    },
     import_data_select_all: function import_data_select_all() {
       if (this.import_select_all) {
         this.inputField.import_master.forEach(function (val) {
@@ -24809,6 +24867,11 @@ __webpack_require__.r(__webpack_exports__);
           check = true;
         }
       });
+      var importMaster = this.inputField.import_master;
+      var checkedImportMaster = this.inputField.import_master.filter(function (item) {
+        return item.check == true;
+      });
+      this.inputField.import_master = checkedImportMaster;
       if (check) {
         axios.put("/commercial/import/bill-of-entry-submission/" + this.resultData.master_data.id, this.inputField).then(function (response) {
           if (response.data.type === "success") {
@@ -24817,52 +24880,25 @@ __webpack_require__.r(__webpack_exports__);
             }, 500);
           }
           $.notify(response.data.message, response.data.type);
+        })["catch"](function (error) {
+          if (error && error.response && error.response.status == 400 && error.response.data && error.response.data.message) {
+            $.notify(error.response.data.message, 'error');
+          }
         });
       } else {
+        this.inputField.import_master = importMaster;
         $.notify("Please Check at least one Invoice", "error");
       }
     },
     check_all_check_data: function check_all_check_data() {
-      var _this2 = this;
-      this.import_select_all = true;
+      var _this3 = this;
+      // this.import_select_all = true;
       Object.values(this.inputField.import_master).forEach(function (val) {
         if (val.check == false) {
-          _this2.import_select_all = false;
+          _this3.import_select_all = false;
         }
       });
-    } // store() {
-    //     if (this.inputField.unit_id == null) {
-    //         $.notify("Unit is required", "error");
-    //     } else if (this.inputField.file_id == null) {
-    //         $.notify("File is required", "error");
-    //     } else {
-    //         let check = false;
-    //         Object.values(this.inputField.import_master).forEach((val) => {
-    //             if (val.check == true) {
-    //                 check = true;
-    //             }
-    //         });
-    //         if (check) {
-    //             axios
-    //                 .post(
-    //                     "/commercial/import/bill-of-entry-submission",
-    //                     this.inputField
-    //                 )
-    //                 .then(function (response) {
-    //                     if (response.data.type === "success") {
-    //                         setTimeout(function () {
-    //                             window.location.href =
-    //                                 window.location.origin +
-    //                                 "/commercial/import/bill-of-entry-submission";
-    //                         }, 500);
-    //                     }
-    //                     $.notify(response.data.message, response.data.type);
-    //                 });
-    //         } else {
-    //             $.notify("Please Check at least one Invoice", "error");
-    //         }
-    //     }
-    // },
+    }
   }
 });
 
@@ -24990,7 +25026,7 @@ __webpack_require__.r(__webpack_exports__);
     // },
     uploadFile: function uploadFile(e) {
       this.file1 = e.target.files[0];
-      console.log(this.file1);
+      // console.log(this.file1);
     },
     create: function create() {
       var _this = this;
@@ -25001,6 +25037,10 @@ __webpack_require__.r(__webpack_exports__);
           _this.createData = [];
         }
         _this.createModal = true;
+      })["catch"](function (error) {
+        if (error && error.response && error.response.status == 400 && error.response.data && error.response.data.message) {
+          $.notify(error.response.data.message, 'error');
+        }
       });
     },
     edit: function edit(id) {
@@ -25008,10 +25048,15 @@ __webpack_require__.r(__webpack_exports__);
       var self = this;
       this.editData = [];
       try {
-        axios.get("/commercial/import/bill-of-entry-submission/" + id + "/edit").then(function (response) {
+        axios.get("/commercial/import/bill-of-entry-submission/".concat(id, "/edit")).then(function (response) {
           if (response.data.type === "success") {
             _this2.editData = response.data;
+            // console.log(response.data)
             self.editModal = true;
+          }
+        })["catch"](function (error) {
+          if (error && error.response && error.response.status == 400 && error.response.data && error.response.data.message) {
+            $.notify(error.response.data.message, 'error');
           }
         });
       } catch (e) {
@@ -25045,6 +25090,10 @@ __webpack_require__.r(__webpack_exports__);
             _this3.viewLetterPrintData = response.data;
             _this3.letterPrintModal = true;
           }
+        })["catch"](function (error) {
+          if (error && error.response && error.response.status == 400 && error.response.data && error.response.data.message) {
+            $.notify(error.response.data.message, 'error');
+          }
         });
       } catch (e) {
         console.log(e);
@@ -25068,7 +25117,7 @@ __webpack_require__.r(__webpack_exports__);
       formData.append("file1", this.file1);
       formData.append("fields", JSON.stringify(this.dialog_title));
       axios.post("/commercial/import/bill-of-entry-submission/file_upload_data", formData, config).then(function (response) {
-        console.log(response.data);
+        // console.log(response.data);
         if (response.data.status === true) {
           _this4.filteredData[_this4.index].path = response.data.value.path;
           _this4.dialog = false;
@@ -25077,6 +25126,10 @@ __webpack_require__.r(__webpack_exports__);
           _this4.path = '';
         }
         $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+      })["catch"](function (error) {
+        if (error && error.response && error.response.status == 400 && error.response.data && error.response.data.message) {
+          $.notify(error.response.data.message, 'error');
+        }
       });
     },
     rowClass: function rowClass(cellData) {
@@ -109187,7 +109240,7 @@ var render = function render() {
     attrs: {
       id: "modal-title-right"
     }
-  }, [_vm._v("\n                        Create\n                    ")]), _vm._v(" "), _c("button", {
+  }, [_vm._v("\n                    Create\n                ")]), _vm._v(" "), _c("button", {
     staticClass: "close",
     attrs: {
       type: "button",
@@ -109246,7 +109299,7 @@ var render = function render() {
     staticClass: "select-data",
     attrs: {
       id: "bank_id",
-      options: Object.values(_vm.resultData.banks),
+      options: Object.values(_vm.banks),
       label: "bank_name",
       reduce: function reduce(bank) {
         return bank.id;
@@ -109278,7 +109331,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-search"
-  }), _vm._v("\n                                        Generate\n                                    ")])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+  }), _vm._v("\n                                    Generate\n                                ")])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticStyle: {
       display: "flex",
       "justify-content": "space-between"
@@ -109314,7 +109367,48 @@ var render = function render() {
     attrs: {
       "for": "submission_date"
     }
-  }, [_vm._v("Application Sub. Date :")])]), _vm._v(" "), _c("div", [_c("input", {
+  }, [_vm._v("Application Sub. Date :")])]), _vm._v(" "), _c("div", {
+    staticStyle: {
+      width: "400px",
+      display: "flex",
+      "justify-content": "space-between"
+    }
+  }, [_c("div", {
+    staticClass: "form-group has-float-label",
+    staticStyle: {
+      width: "175px"
+    }
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "unit",
+      options: ["Foreign", "Local"],
+      label: "status",
+      reduce: function reduce(status) {
+        return status;
+      },
+      placeholder: "Select LC Type"
+    },
+    on: {
+      input: _vm.onLcStatusChange
+    },
+    model: {
+      value: _vm.inputField.lc_status,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputField, "lc_status", $$v);
+      },
+      expression: "inputField.lc_status"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "unit"
+    }
+  }, [_vm._v("LC Status")])], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label",
+    staticStyle: {
+      width: "175px"
+    }
+  }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
@@ -109341,7 +109435,11 @@ var render = function render() {
         _vm.filter_text = $event.target.value;
       }
     }
-  })])]), _vm._v(" "), _vm._m(0), _vm._v(" "), _vm.loader ? _c("div", {
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "unit"
+    }
+  }, [_vm._v("Serach")])])])]), _vm._v(" "), _vm._m(0), _vm._v(" "), _vm.loader ? _c("div", {
     staticClass: "row"
   }, [_vm._m(1)]) : _c("div", {
     staticClass: "w-100 table-responsive",
@@ -109411,15 +109509,16 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
+  }, [_vm._v("L/C Status")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
   }, [_vm._v("Invoice No")]), _vm._v(" "), _c("th", {
+    staticClass: "text-right",
     attrs: {
       scope: "col"
     }
   }, [_vm._v("Value")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Currency")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
@@ -109437,9 +109536,10 @@ var render = function render() {
     }
   }, [_c("td", {
     attrs: {
-      colspan: "9"
+      colspan: "10"
     }
   }, [_vm._v("No data Found!")])]) : _vm._e(), _vm._v(" "), _vm._l(_vm.filteredImportData, function (imp_bill, index) {
+    var _imp_bill$currency_na;
     return _c("tr", {
       key: index
     }, [_c("td", {
@@ -109480,7 +109580,9 @@ var render = function render() {
           }
         }, _vm.check_all_check_data]
       }
-    })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.file_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.inv_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.pkg_value))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.currency_name) + _vm._s(imp_bill.currency_symbol))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.entry_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.entry_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.supplier_name))])]);
+    })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.file_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.lc_status))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.inv_no))]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
+    }, [_vm._v(_vm._s(_vm.currencyFormat(imp_bill.pkg_value, (_imp_bill$currency_na = imp_bill.currency_name) !== null && _imp_bill$currency_na !== void 0 ? _imp_bill$currency_na : "USD")))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.entry_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.entry_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.supplier_name))])]);
   })], 2)])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
@@ -109496,7 +109598,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-times"
-  }), _vm._v(" Close\n                        ")]), _vm._v(" "), _c("button", {
+  }), _vm._v(" Close\n                    ")]), _vm._v(" "), _c("button", {
     staticClass: "btn btn-primary btn-sm text-white",
     attrs: {
       type: "button",
@@ -109507,7 +109609,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-check"
-  }), _vm._v(" Save\n                        ")])])])])])]);
+  }), _vm._v(" Save\n                    ")])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -109781,7 +109883,48 @@ var render = function render() {
     attrs: {
       "for": "bank_submission_date"
     }
-  }, [_vm._v("Bank Sub. Date :")])])]), _vm._v(" "), _c("div", [_c("input", {
+  }, [_vm._v("Bank Sub. Date :")])])]), _vm._v(" "), _c("div", {
+    staticStyle: {
+      width: "400px",
+      display: "flex",
+      "justify-content": "space-between"
+    }
+  }, [_c("div", {
+    staticClass: "form-group has-float-label",
+    staticStyle: {
+      width: "175px"
+    }
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "unit",
+      options: ["Foreign", "Local"],
+      label: "status",
+      reduce: function reduce(status) {
+        return status;
+      },
+      placeholder: "Select LC Type"
+    },
+    on: {
+      input: _vm.onLcStatusChange
+    },
+    model: {
+      value: _vm.inputField.lc_status,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputField, "lc_status", $$v);
+      },
+      expression: "inputField.lc_status"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "unit"
+    }
+  }, [_vm._v("LC Status")])], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label",
+    staticStyle: {
+      width: "175px"
+    }
+  }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
@@ -109797,7 +109940,7 @@ var render = function render() {
       name: "filter",
       id: "filter_text",
       autocomplete: "off",
-      placeholder: "Filter L/C or Inv or Bill or Value"
+      placeholder: "Filter L/C or Inv or Bill or Values"
     },
     domProps: {
       value: _vm.filter_text
@@ -109808,7 +109951,11 @@ var render = function render() {
         _vm.filter_text = $event.target.value;
       }
     }
-  })])]), _vm._v(" "), _vm._m(0), _vm._v(" "), _vm.loader ? _c("div", {
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "unit"
+    }
+  }, [_vm._v("Serach")])])])]), _vm._v(" "), _vm._m(0), _vm._v(" "), _vm.loader ? _c("div", {
     staticClass: "row"
   }, [_vm._m(1)]) : _c("div", {
     staticClass: "w-100 table-responsive",
@@ -109878,15 +110025,15 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
+  }, [_vm._v("L/C Status")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
   }, [_vm._v("Invoice No")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
   }, [_vm._v("Value")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Currency")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
@@ -109907,6 +110054,7 @@ var render = function render() {
       colspan: "9"
     }
   }, [_vm._v("No data Found!")])]) : _vm._e(), _vm._v(" "), _vm._l(_vm.filteredImportData, function (imp_bill, index) {
+    var _imp_bill$currency_na;
     return _c("tr", {
       key: index
     }, [_c("td", {
@@ -109947,7 +110095,7 @@ var render = function render() {
           }
         }, _vm.check_all_check_data]
       }
-    })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.file_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.inv_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.pkg_value))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.currency_name) + _vm._s(imp_bill.currency_symbol))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.entry_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.entry_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.supplier_name))])]);
+    })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.file_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.lc_status))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.inv_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.currencyFormat(imp_bill.pkg_value, (_imp_bill$currency_na = imp_bill.currency_name) !== null && _imp_bill$currency_na !== void 0 ? _imp_bill$currency_na : "USD")))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.entry_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.entry_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.supplier_name))])]);
   })], 2)])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
@@ -299113,6 +299261,50 @@ Vue.use(__webpack_require__(/*! vue-moment */ "./node_modules/vue-moment/dist/vu
 Vue.component('popper', vue_popperjs__WEBPACK_IMPORTED_MODULE_3___default.a);
 
 Vue.use(vuetify__WEBPACK_IMPORTED_MODULE_5___default.a);
+
+// helper mixins
+Vue.mixin({
+  methods: {
+    currencyFormat: function currencyFormat(number) {
+      var currency = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 'USD';
+      var locale = arguments.length > 2 ? arguments[2] : undefined;
+      if (locale == undefined) {
+        switch (currency) {
+          case 'USD':
+            locale = 'en-US';
+            break;
+          case 'BDT':
+            locale = 'bn-BD';
+            break;
+          case 'EUR':
+            locale = 'en-GB';
+            break;
+          case 'CNY':
+            locale = 'zh-CN';
+            break;
+          case 'JPY':
+            locale = 'ja-JP';
+            break;
+          case 'HKD':
+            locale = 'zh-HK';
+            break;
+          default:
+            locale = 'en-US';
+            break;
+        }
+      }
+      return new Intl.NumberFormat(locale, {
+        style: 'currency',
+        currency: currency,
+        currencySign: 'accounting'
+      }).format(number);
+    }
+  }
+});
+
+// import { commercialXHR } from './http/commercialXHR';
+// Vue.use(commercialXHR);
+
 __webpack_require__(/*! ./resources/commercial */ "./resources/js/resources/commercial.js");
 
 // Datatable Core Component

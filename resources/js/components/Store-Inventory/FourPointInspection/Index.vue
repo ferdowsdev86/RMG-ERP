@@ -27,7 +27,7 @@
                                 <label for="buyer">Roll No.</label>
                             </div>
                         </div>
-                        
+
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label">
                                 <input
@@ -75,7 +75,7 @@
                                 </button>
                             </div>
                         </div>
-                    
+
                     </div>
                 </div>
             </div>
@@ -120,7 +120,7 @@
                         ></a> -->
                     </div>
                     <div class="col-md-4 pb-0 pr-4" v-if="!loader">
-                        <div class="icon-input col-md-4 p-0">
+                        <div class="icon-input col-md-4 p-0 float-right">
                             <input class="form-control float-right" autofocus ref="barcode" style="width: 250px" type="text"
                                 v-model="barcode" @input="getfabricRollData" @keyup="getfabricRollData" placeholder="Search By Barcode..." />
                             <i class="fa fa-barcode"></i>
@@ -194,11 +194,11 @@
                                 </template>
                             </tbody>
                         </table>
-                    </div> 
+                    </div>
                 </div>
                 <div class="row">
                     <div class="col-md-12">
-                        <pagination v-if="pagination.last_page > 1" :pagination="pagination" :offset="5" 
+                        <pagination v-if="pagination.last_page > 1" :pagination="pagination" :offset="5"
                         @paginate="getData()"
                         />
                     </div>
@@ -323,7 +323,7 @@
                                                         />
                                                         <label for="fabric_length">Fabric Length</label>
                                                     </div>
-                                                </div>  
+                                                </div>
                                                 <div class="col-md-2 px-1">
                                                     <div class="form-group m-0 has-float-label has-required">
                                                         <input
@@ -334,7 +334,7 @@
                                                         />
                                                         <label for="fabric_width_first">Width First</label>
                                                     </div>
-                                                </div>  
+                                                </div>
                                                 <div class="col-md-2 px-1">
                                                     <div class="form-group m-0 has-float-label has-required">
                                                         <input
@@ -345,7 +345,7 @@
                                                         />
                                                         <label for="fabric_width_middle">Width Middle</label>
                                                     </div>
-                                                </div>  
+                                                </div>
                                                 <div class="col-md-2 px-1">
                                                     <div class="form-group m-0 has-float-label has-required">
                                                         <input
@@ -356,7 +356,7 @@
                                                         />
                                                         <label for="fabric_width_last">Width Last</label>
                                                     </div>
-                                                </div>  
+                                                </div>
                                             </div>
                                         </div>
                                         <!-- Start :: Fabric Roll List -->
@@ -647,7 +647,7 @@ export default {
                         this.urldata = "/store_inventory/inspection/four-point-inspection-table-data?limit="+limit+"&"+ query+'&excel=download';
                         this.pagination = {};
                     }
-                    
+
                     this.loader = false;
 
                 })
@@ -724,7 +724,7 @@ export default {
                     console.log(e);
                 });
             }
-            
+
 
         },
         save(){
@@ -755,7 +755,7 @@ export default {
                 flag = false;
                 $.notify('Please add at least one defect point','error');
             }
-            
+
             if(flag){
                 axios
                 .post(`/store_inventory/inspection/four-point-inspection/store`,self.fabricInputs)
@@ -943,8 +943,8 @@ export default {
 .right-modal-width-100{
     width:83% !important;
 }
-@media screen 
-  and (max-width: 1080px)  { 
+@media screen
+  and (max-width: 1080px)  {
     .right-modal-width-100{
         width:100% !important;
     }

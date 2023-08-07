@@ -16,7 +16,7 @@ class ExportMaster extends Model
 
     protected $guarded = [];
 
-    protected $appends = ['notify_parties'];
+    protected $appends = [];
 
     const FACTORING = 1;
     const DISCOUNTING = 2;
@@ -29,11 +29,6 @@ class ExportMaster extends Model
     public function export_po()
     {
         return $this->hasMany(ExportChildPOInfo::class, 'export_master_id', 'id');
-    }
-
-    public function notify_parties()
-    {
-        return explode(',', $this->notify_party_id);
     }
 
     public static function export_info(int $id)

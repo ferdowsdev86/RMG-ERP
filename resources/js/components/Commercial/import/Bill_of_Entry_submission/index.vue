@@ -265,7 +265,7 @@ export default {
 
         uploadFile(e) {
             this.file1 = e.target.files[0];
-            console.log(this.file1);
+            // console.log(this.file1);
         },
 
         create() {
@@ -278,6 +278,11 @@ export default {
                         this.createData = [];
                     }
                     this.createModal = true;
+                })
+                .catch((error) => {
+                    if (error && error.response && error.response.status == 400 && error.response.data && error.response.data.message) {
+                        $.notify(error.response.data.message, 'error');
+                    }
                 });
         },
         edit(id) {
@@ -285,15 +290,17 @@ export default {
             this.editData = [];
             try {
                 axios
-                    .get(
-                        "/commercial/import/bill-of-entry-submission/" +
-                        id +
-                        "/edit"
-                    )
+                    .get(`/commercial/import/bill-of-entry-submission/${id}/edit`)
                     .then((response) => {
                         if (response.data.type === "success") {
                             this.editData = response.data;
+                            // console.log(response.data)
                             self.editModal = true;
+                        }
+                    })
+                    .catch((error) => {
+                        if (error && error.response && error.response.status == 400 && error.response.data && error.response.data.message) {
+                            $.notify(error.response.data.message, 'error');
                         }
                     });
             } catch (e) {
@@ -329,6 +336,11 @@ export default {
                             this.viewLetterPrintData = response.data;
                             this.letterPrintModal = true;
                         }
+                    })
+                    .catch((error) => {
+                        if (error && error.response && error.response.status == 400 && error.response.data && error.response.data.message) {
+                            $.notify(error.response.data.message, 'error');
+                        }
                     });
             } catch (e) {
                 console.log(e);
@@ -352,23 +364,28 @@ export default {
             let formData = new FormData();
             formData.append("file1", this.file1);
             formData.append("fields", JSON.stringify(this.dialog_title));
-            axios.post("/commercial/import/bill-of-entry-submission/file_upload_data", formData, config).then((response) => {
+            axios.post("/commercial/import/bill-of-entry-submission/file_upload_data", formData, config)
+                .then((response) => {
 
-                console.log(response.data);
-                if (response.data.status === true) {
+                    // console.log(response.data);
+                    if (response.data.status === true) {
 
-                    this.filteredData[this.index].path = response.data.value.path;
-                    this.dialog = false;
+                        this.filteredData[this.index].path = response.data.value.path;
+                        this.dialog = false;
 
-                    this.index = '';
-                    this.dialog_title = '';
-                    this.path = '';
+                        this.index = '';
+                        this.dialog_title = '';
+                        this.path = '';
 
-                }
+                    }
 
-
-                $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
-            })
+                    $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+                })
+                .catch((error) => {
+                    if (error && error.response && error.response.status == 400 && error.response.data && error.response.data.message) {
+                        $.notify(error.response.data.message, 'error');
+                    }
+                });
 
         },
         rowClass(cellData) {

@@ -55,7 +55,7 @@ class PITTPaymentApprovalController extends Controller
         ->get();
 
         $pi = collect($pi)->map(function($q) use ($getBuyer,$getUnit,$benefitApproval,$getSuppler){
-            $q->unit = isset($getUnit[$q->unit_id]) ? $getUnit[$q->unit_id]['hr_unit_name'] : '';
+            $q->unit = isset($getUnit[$q->unit_id]) ? $getUnit[$q->unit_id]['hr_unit_short_name'] : '';
             $q->b_name = isset($getBuyer[$q->mr_buyer_b_id]) ? $getBuyer[$q->mr_buyer_b_id]->b_name : '';
             $q->supplier = isset($getSuppler[$q->mr_supplier_sup_id]) ?  $getSuppler[$q->mr_supplier_sup_id]->sup_name : '';
             $q->pi_date = date('d-M-Y',strtotime($q->pi_date));

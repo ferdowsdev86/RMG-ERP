@@ -731,8 +731,12 @@ class BTBController extends Controller
         ->join('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
         ->leftJoin('cm_pi_master as rpm','pim.ref_pi_id','=','rpm.id')
         ->whereIn('pim.status',[1,6])
-        ->when($lc_type == 1 || $lc_type == 2, function($q) use ($file_id){
-            $q->whereIn('pim.tt_foc_type',[1,2])->where([['sc.file_no_id',$file_id],['pim.btb_status','<>',1]]);//1=TT,2=FOC TT PI
+        ->when($lc_type == 1 || $lc_type == 2, function($q) use ($file_id,$lc_type){
+            $q->whereIn('pim.tt_foc_type',[1,2])//1=TT,2=FOC TT PI
+            ->where([['sc.file_no_id',$file_id],['pim.btb_status','<>',1]])
+            ->when($lc_type == 1,function($p){
+                $p->where('pim.tt_approval_status',1);
+            });
         })
         ->when($lc_type == 0, function($q) use ($file_id){
             $q->where('pim.tt_foc_type',0)->whereIn('pim.pi_type',[0,1])->where([['sc.file_no_id',$file_id],['pim.btb_status','<>',1]]);//0=Regular,1= Direct Pi
@@ -840,7 +844,11 @@ class BTBController extends Controller
         ->where([['pim.mr_supplier_sup_id',$request->mr_supplier_id],['pim.btb_status','<>',1]])
         ->whereIn('pim.status',[1,6])
         ->when($request->btb_type == 1 || $request->btb_type == 2, function($q) use ($request){
-            $q->whereIn('pim.tt_foc_type',[1,2])->where('sc.file_no_id',$request->file_id);//1=TT,2=FOC TT PI
+            $q->whereIn('pim.tt_foc_type',[1,2])//1=TT,2=FOC TT PI
+            ->where('sc.file_no_id',$request->file_id)
+            ->when($request->btb_type == 1,function($p){
+                $p->where('pim.tt_approval_status',1);
+            });
         })
         ->when($request->btb_type == 0, function($q) use ($request){
             $q->where('pim.tt_foc_type',0)->whereIn('pim.pi_type',[0,1])->where('sc.file_no_id',$request->file_id);//0=Regular,1= Direct Pi

@@ -492,6 +492,19 @@
                             </div>
                             <div class="form-group has-float-label select-search-group has-required" v-if="fields.report_type === 'lc'">
                                 <v-select
+                                    v-model="fields.lc_app_bank"
+                                    :options="[{key:0, value:'DHAKA'},{key:1, value:'BRAC'}]"
+                                    label="value"
+                                    id="lc_app_bank"
+                                    :reduce="
+                                        (type) => type.key
+                                    "
+                                    placeholder="Choose Bank..."
+                                ></v-select>
+                                <label for="lc_app_bank">Bank</label>
+                            </div>
+                            <div class="form-group has-float-label select-search-group has-required" v-if="fields.report_type === 'lc'">
+                                <v-select
                                     v-model="fields.lc_app_type"
                                     :options="[{key:0, value:'Application'},{key:1, value:'Terms & Conditions'}]"
                                     label="value"
@@ -1041,6 +1054,7 @@ export default {
                 date_type: "year",
                 item:"",
                 lc_app_type: 0,
+                lc_app_bank: 0,
                 export_invoices:"",
                 columns: [
                     { sl: 1, name: "file_no" },
@@ -1373,9 +1387,12 @@ export default {
                 if (!this.fields.lc_no) {
                     flag = false;
                     $.notify("L/C No. Is Required!", "error");
-                }else if (this.fields.lc_app_type == null) {
+                } else if (this.fields.lc_app_type == null) {
                     flag = false;
                     $.notify("L/C Type Is Required!", "error");
+                } else if (this.fields.lc_app_bank == null) {
+                    flag = false;
+                    $.notify("Bank Is Required!", "error");
                 } else {
                     flag = true;
                 }

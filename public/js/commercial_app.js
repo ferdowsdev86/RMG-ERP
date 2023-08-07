@@ -158843,13 +158843,13 @@ var render = function render() {
   }, [_c("table", {
     staticClass: "table table-borderless openersAddress",
     staticStyle: {
-      "margin-top": "50mm",
+      "margin-top": "53mm",
       "margin-left": "3mm",
       "margin-bottom": "0"
     }
   }, [_c("tr", {
     staticStyle: {
-      height: "20mm"
+      height: "23mm"
     }
   }, [_c("th", {
     staticClass: "lcaf-th",

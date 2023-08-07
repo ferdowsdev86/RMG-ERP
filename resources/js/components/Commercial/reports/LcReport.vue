@@ -339,8 +339,8 @@
                             </table>
                         </div>
                         <div class="report-lcaf-fixed" id="printArea" v-else-if="fields.lc_app_type == 0 && fields.lc_app_bank == 2">
-                            <table class="table table-borderless openersAddress" style="margin-top: 50mm;margin-left: 3mm;margin-bottom: 0;">
-                                <tr style="height: 20mm;">
+                            <table class="table table-borderless openersAddress" style="margin-top: 53mm;margin-left: 3mm;margin-bottom: 0;">
+                                <tr style="height: 23mm;">
                                     <th class="lcaf-th" style="font-size: 8px; line-height: 1;font-weight: 900;width: 80mm;vertical-align: baseline;padding-bottom: 0;">
                                         {{ data.unit.hr_unit_name }}
                                         <br>

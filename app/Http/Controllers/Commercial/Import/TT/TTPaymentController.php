@@ -90,6 +90,8 @@ class TTPaymentController extends Controller
                 if($bank_coa_account)
                 {
                     $exchange_rate = $this->financeService->current_exchange_rate('USD');
+                    $file_info = $this->financeService->file_info($request->file_id);
+                    $cost_center = $this->financeService->cost_center_by_unit_dept($file_info->hr_unit,56);//56=Commercial Department
 
                     $btb_master = DB::table('mbmcomm.btb_master as btb')
                         ->join('mr_supplier as s','btb.mr_supplier_id','s.sup_id')
@@ -113,7 +115,7 @@ class TTPaymentController extends Controller
 
                     $item_data = [];
                     array_push($item_data, [
-                        'cost_centre_id' => 2,
+                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
                         'chart_of_account_id' => $btb_master->advance_account_id,
                         'debit' => $total_amount,
                         'credit' => 0,
@@ -122,7 +124,7 @@ class TTPaymentController extends Controller
                         'source' => $request->btb_master_id
                     ]);
                     array_push($item_data, [
-                        'cost_centre_id' => 2,
+                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
                         'chart_of_account_id' => $bank_coa_account->id,
                         'debit' => 0,
                         'credit' => $total_amount,
@@ -131,7 +133,7 @@ class TTPaymentController extends Controller
                         'source' => $request->btb_master_id,
                     ]);
 
-                    $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'TT', $item_data, $exchange_rate->id, 0, 0, 0, 0, $json_data);
+                    $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'TT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
                     $supplier_ledger = (object)[
                         'supplier_id' => $btb_master->sup_id,
                         'date' => date('Y-m-d'),

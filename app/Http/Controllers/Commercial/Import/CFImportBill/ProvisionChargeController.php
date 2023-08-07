@@ -83,9 +83,9 @@ class ProvisionChargeController extends Controller
             $import_master->update(['cf_charge_status'=>'1']);
             if(empty($request->id))
             {
-                //3020305=Provision for LC Related charges
+                //3010305=Provision for LC Related charges
                 $coa_account = collect(DB::table('pms.chart_of_accounts')
-                ->whereIn('code',[102010104,102010105,102010106,102010107,102010108,102010109,102010110,102010111,3020305])->select('id','code','name')->get())->groupBy('code')->map(function($q){
+                ->whereIn('code',[102010104,102010105,102010106,102010107,102010108,102010109,102010110,102010111,3010305])->select('id','code','name')->get())->groupBy('code')->map(function($q){
                     return collect($q)->first();
                 });
                 $exchange_rate = $this->financeService->current_exchange_rate('USD');
@@ -118,7 +118,7 @@ class ProvisionChargeController extends Controller
                         ]);
                         array_push($item_data, [
                             'cost_centre_id' => 2,
-                            'chart_of_account_id' => $coa_account[3020305]->id,
+                            'chart_of_account_id' => $coa_account[3010305]->id,
                             'debit' => 0,
                             'credit' => $total_amount,
                             'narration' => "GIT :: [B/L NO.: $import_master->transp_doc_no1] ".$value['name'],

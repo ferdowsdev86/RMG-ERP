@@ -45,14 +45,14 @@
 
                                 <tbody>
                                     <tr>
-                                        <td class="text-center" colspan="12" style="border:1px solid white;text-align: center;">
+                                        <td class="text-center" colspan="13" style="border:1px solid white;text-align: center;">
                                             <h5 style="font-weight:bold;margin: 0;">Details Report</h5>
                                             <p style="font-weight:bold;margin: 0;">Date: {{ start_date }} To {{ end_date }}</p>
                                             <p style="font-weight:bold;margin: 0;">Total Value: $ {{order_data.total}}</p>
                                         </td>
                                     </tr>
                                     <template v-if="Object.values(order_data.bank_receive_stage_data).length > 0">
-                                        <tr><td style="font-weight:bold;" colspan="12"><b>Bank Advise Stage</b></td></tr>
+                                        <tr><td style="font-weight:bold;" colspan="13"><b>Bank Advise Stage</b></td></tr>
                                         <tr>
                                             <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Buyer</th>
                                             <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Bank</th>
@@ -88,7 +88,7 @@
                                         <tr><td style="font-weight:bold;height: 20px;" colspan="13"></td></tr>
                                     </template>
                                     <template v-if="Object.values(order_data.not_received_stage_data).length > 0">
-                                        <tr><td style="font-weight:bold;" colspan="12"><b>Not Receive Stage</b></td></tr>
+                                        <tr><td style="font-weight:bold;" colspan="13"><b>Not Receive Stage</b></td></tr>
                                         <tr>
                                             <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Buyer</th>
                                             <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Bank</th>
@@ -122,7 +122,7 @@
                                         <tr><td style="font-weight:bold;height: 20px;" colspan="13"></td></tr>
                                     </template>
                                     <template v-if="Object.values(order_data.transit_stage_data).length > 0">
-                                        <tr><td style="font-weight:bold;" colspan="12"><b>Transit Stage</b></td></tr>
+                                        <tr><td style="font-weight:bold;" colspan="13"><b>Transit Stage</b></td></tr>
                                         <tr>
                                             <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Buyer</th>
                                             <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Bank</th>
@@ -153,10 +153,10 @@
                                                 <td class="text-right" style="border: 1px solid #dee2e6;text-align: right;">$ {{ parseFloat(po.value).toFixed(2) }}</td>
                                             </tr>
                                         </template>
-                                        <tr><td style="font-weight:bold;height: 20px;" colspan="12"></td></tr>
+                                        <tr><td style="font-weight:bold;height: 20px;" colspan="13"></td></tr>
                                     </template>
                                     <template v-if="Object.values(order_data.po_stage_data).length > 0">
-                                        <tr><td style="font-weight:bold;" colspan="12"><b>PO Stage</b></td></tr>
+                                        <tr><td style="font-weight:bold;" colspan="13"><b>PO Stage</b></td></tr>
                                         <tr>
                                             <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Buyer</th>
                                             <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Bank</th>
@@ -192,10 +192,10 @@
                                                 </template>
                                             </template>
                                         </template>
-                                        <tr><td style="font-weight:bold;height: 20px;" colspan="12"></td></tr>
+                                        <tr><td style="font-weight:bold;height: 20px;" colspan="13"></td></tr>
                                     </template>
                                     <template v-if="Object.values(order_data.order_stage_data).length > 0">
-                                        <tr><td style="font-weight:bold;" colspan="12"><b>Order Stage</b></td></tr>
+                                        <tr><td style="font-weight:bold;" colspan="13"><b>Order Stage</b></td></tr>
                                         <tr>
                                             <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Buyer</th>
                                             <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Bank</th>
@@ -229,7 +229,7 @@
                                                 </tr>
                                             </template>
                                         </template>
-                                        <tr><td style="font-weight:bold;height: 20px;" colspan="12"></td></tr>
+                                        <tr><td style="font-weight:bold;height: 20px;" colspan="13"></td></tr>
                                     </template>
                                 </tbody>
                             </table>

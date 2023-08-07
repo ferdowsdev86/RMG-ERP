@@ -117,7 +117,7 @@ class TestController extends Controller
             
             //return $data;
             $data = [
-                '19H104600N' => '2023-06-28',
+                '21M117408N' => '2023-07-22',
             ];
             // dd($data);
             $leave = DB::table('hr_leave')
@@ -152,7 +152,7 @@ class TestController extends Controller
                     $dt = $this->isGlobalHoliday($v->as_unit_id, $dt);
                 }
                 //return $dt;
-                $dt = '2023-06-27';
+                $dt = '2023-07-07';
                 $sp = clone $this->partialSalaryRepository;
                 // dd($sp);
                 $pq = $sp->process($v, $dt ,$v->as_status);

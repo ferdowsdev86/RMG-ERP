@@ -1644,6 +1644,7 @@ class ReportBuilderController extends Controller
                     'a.po_qty as color_qty',
                     'a.po_ex_fty as final_inspection_date',
                     'a.priority_flag',
+                    'a.re_cycle_flag',
                     DB::raw('DATE_ADD(a.po_ex_fty, INTERVAL 1 DAY) as tod'),
                     DB::raw('DATE_SUB(a.po_ex_fty, INTERVAL 7 DAY) as ex_fty_date'),
                     DB::raw('(CASE
@@ -1786,6 +1787,7 @@ class ReportBuilderController extends Controller
                     $q->file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
                     $q->created_by = $users[$q->created_by]??'';
                     $q->delay_code = $q->priority_flag=='1'?'D8':'Blank';
+                    $q->pre_recycled = $q->re_cycle_flag=='1'?'reCycle':'No';
                     return $q;
                 });
 

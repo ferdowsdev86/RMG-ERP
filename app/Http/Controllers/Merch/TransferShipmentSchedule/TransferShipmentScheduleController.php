@@ -111,6 +111,7 @@ class TransferShipmentScheduleController extends Controller
                     'a.rfid_requirement',
                     'a.comments',
                     'a.priority_flag',
+                    'a.re_cycle_flag',
                     'a.created_by',
                     'a.buyer_contract',
                     'b.order_id',
@@ -431,6 +432,7 @@ class TransferShipmentScheduleController extends Controller
                'a.sent_date',
                'a.po_type',
                'a.priority_flag',
+               'a.re_cycle_flag',
                'a.buyer_contract',
                DB::raw('DATE_SUB(a.po_ex_fty, INTERVAL 7 DAY) as ex_fty_date'),
                DB::raw('(CASE 
@@ -742,26 +744,26 @@ class TransferShipmentScheduleController extends Controller
                 return $p;
             });	
           
-           $po_data = collect($po_data)->map(function ($q, $key)use($sales_contact_info) {
+            $po_data = collect($po_data)->map(function ($q, $key)use($sales_contact_info) {
  
-             $order_bom_costing_booking = DB::table('mr_order_bom_costing_booking as mro')
-             ->select('ar.art_name','mrs.sup_name','mrc.cnt_name')
-             ->leftJoin('mr_article as ar', 'mro.mr_article_id', '=', 'ar.id')
-             ->leftJoin('mr_supplier as mrs', 'mrs.sup_id', '=', 'ar.mr_supplier_sup_id')
-             ->leftJoin('mr_country as mrc', 'mrs.cnt_id', '=', 'mrc.cnt_id')
-             ->where('order_id',$q->order_id)
-             ->where('mr_material_category_mcat_id',1)
-             ->orderBy('order_id', 'asc')
-             ->first();
+                $order_bom_costing_booking = DB::table('mr_order_bom_costing_booking as mro')
+                    ->select('ar.art_name','mrs.sup_name','mrc.cnt_name')
+                    ->leftJoin('mr_article as ar', 'mro.mr_article_id', '=', 'ar.id')
+                    ->leftJoin('mr_supplier as mrs', 'mrs.sup_id', '=', 'ar.mr_supplier_sup_id')
+                    ->leftJoin('mr_country as mrc', 'mrs.cnt_id', '=', 'mrc.cnt_id')
+                    ->where('order_id',$q->order_id)
+                    ->where('mr_material_category_mcat_id',1)
+                    ->orderBy('order_id', 'asc')
+                    ->first();
  
-             $q->article = $order_bom_costing_booking->art_name;
-             $q->sup_name = $order_bom_costing_booking->sup_name;
-             $q->cnt_name = $order_bom_costing_booking->cnt_name;
+                $q->article = $order_bom_costing_booking->art_name;
+                $q->sup_name = $order_bom_costing_booking->sup_name;
+                $q->cnt_name = $order_bom_costing_booking->cnt_name;
              
-             $q->lc_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
-             $q->file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
-             return $q;
-         });
+                $q->lc_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
+                $q->file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
+                return $q;
+            });
     
             $data['value'] = $po_data;
             $data['type'] = 'success';

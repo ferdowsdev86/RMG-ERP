@@ -1129,9 +1129,10 @@
 		        }
 	        },
 	        addItem(cat){
-	        	if(this.categtoryType.name !== cat){
+	        	/*if(this.categtoryType.name !== cat){
 	        		this.newItem = JSON.parse(JSON.stringify(this.emptyItem));
-	        	}
+	        	}*/
+	        	this.newItem = JSON.parse(JSON.stringify(this.emptyItem));
 	        	this.getSupplier = [];
 	        	if(cat === 'fabric'){
             		this.bom_title = "Fabric Costing";

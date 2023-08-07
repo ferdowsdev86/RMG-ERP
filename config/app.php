@@ -245,4 +245,7 @@ return [
         'PDF' => Barryvdh\DomPDF\Facade::class,
     ],
 
+    'log' => 'daily',
+    'log_max_files' => 30,
+    'log_level' => env('APP_LOG_LEVEL', 'debug'),
 ];

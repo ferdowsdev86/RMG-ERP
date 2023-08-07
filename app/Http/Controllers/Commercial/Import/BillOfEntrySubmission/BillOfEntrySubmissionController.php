@@ -2,31 +2,38 @@
 
 namespace App\Http\Controllers\Commercial\Import\BillOfEntrySubmission;
 
-use App\Http\Controllers\Controller;
-use App\Models\Commercial\Setup\CMFile;
-use App\Models\GlobalSetting\Bank;
-use App\Models\GlobalSetting\Branch;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
+use App\Models\GlobalSetting\Bank;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use App\Http\Controllers\Controller;
+use App\Models\GlobalSetting\Branch;
 use Illuminate\Support\Facades\File;
+use App\Models\Commercial\Setup\CMFile;
 
 class BillOfEntrySubmissionController extends Controller
 {
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Response|\Illuminate\Contracts\View\Factory|\Illuminate\View\View
      */
     public function index()
     {
-
         $data = DB::table("mbmcomm.bill_of_entries_submission_master as a")
             ->leftJoin('hr_unit as h', 'a.unit_id', 'h.hr_unit_id')
             ->leftJoin('bank as b', 'a.bank_id', 'b.id')
-            ->select('a.*', 'b.short_code as bank_name', 'h.hr_unit_short_name as unit_name')
+            ->select('a.*', 'b.short_code as bank_name', 'b.type as bank_type', 'h.hr_unit_short_name as unit_name')
             ->orderBy('a.id', 'desc')
             ->get();
 
+        $data = $data->map(function($item) {
+            $type = $item->bank_type == 2 ? 'F' : 'L';
+            $item->bank_name = $item->bank_name . " (" . $type . ")";
+            return $item;
+        });    
+    
         return view('commercial.import.bill_of_entry_submission.index', compact('data'));
     }
 
@@ -39,13 +46,17 @@ class BillOfEntrySubmissionController extends Controller
     {
         try {
             $data['unit'] = unit_by_id();
-            $data['banks'] = DB::table('bank')->where('status', 1)->select('id', 'short_code as bank_name')->get();
+            $data['banks'] = DB::table('bank')->where('status', 1)->select('id', 'short_code as bank_name', 'type as bank_type')->get();
             $data['type'] = 'success';
-            return $data;
+
+            return response()->json($data);
         } catch (\Exception $e) {
             $data['value'] = [];
             $data['type'] = 'error';
-            return $data;
+            
+            $data['message'] = "Something went wrong. Ref: " . error_logger($e);
+
+            return response()->json($data, 400);
         }
     }
 
@@ -57,12 +68,10 @@ class BillOfEntrySubmissionController extends Controller
      */
     public function store(Request $request)
     {
-
         DB::beginTransaction();
         try {
             $data['unit'] = unit_by_id();
             $bill_submission_code = $data['unit'][$request->unit_id]['hr_unit_short_name'] . substr(date('Y'), -2) . date("md") . str_pad(rand(0, pow(10, 3) - 1), 3, '0', STR_PAD_LEFT);
-
             $bill_of_entries_submission_master_id = DB::table('mbmcomm.bill_of_entries_submission_master')->insertGetId([
                 'bill_submission_code' => $bill_submission_code,
                 'unit_id' => $request->unit_id ?? null,
@@ -71,6 +80,7 @@ class BillOfEntrySubmissionController extends Controller
                 'created_by' => auth()->user()->id,
                 'created_at' => date('Y-m-d H:i:s'),
             ]);
+
             if ($bill_of_entries_submission_master_id) {
                 $bill_of_entries_submission_child = [];
                 foreach ($request->import_master as $import) {
@@ -88,17 +98,21 @@ class BillOfEntrySubmissionController extends Controller
                 }
                 DB::table('mbmcomm.bill_of_entries_submission_child')->insert($bill_of_entries_submission_child);
             }
+            
             $bill_of_entry_ids = collect($bill_of_entries_submission_child)->pluck('bill_of_entry_id');
             DB::table('mbmcomm.bill_of_entries')->whereIn('id', $bill_of_entry_ids)->update(['bank_submission_status' => 1]);
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Sucessfully Submission data insert';
-            return $data;
+
+            return response()->json($data);
         } catch (\Exception $e) {
             DB::rollback();
             $data['type'] = 'error';
-            $data['message'] = $e->getMessage();
-            return $data;
+            
+            $data['message'] = "Something went wrong. Ref: " . error_logger($e);
+
+            return response()->json($data, 400);
         }
     }
 
@@ -153,11 +167,15 @@ class BillOfEntrySubmissionController extends Controller
 
             $data['unit'] = unit_by_id()[$data['master_data']->unit_id] ?? null;
             $data['type'] = 'success';
-            return $data;
+
+            return response()->json($data);
         } catch (\Exception $e) {
             $data['value'] = [];
             $data['type'] = 'error';
-            return $data;
+            
+            $data['message'] = "Something went wrong. Ref: " . error_logger($e);
+
+            return response()->json($data, 400);
         }
     }
 
@@ -175,22 +193,14 @@ class BillOfEntrySubmissionController extends Controller
                 ->leftJoin('hr_unit as h', 'a.unit_id', 'h.hr_unit_id')
                 ->leftJoin('bank as b', 'a.bank_id', 'b.id')
                 ->where('a.id', $id)
-                ->select('a.*', 'h.hr_unit_short_name as unit_name', 'b.short_code as bank_name')
+                ->select('a.*', 'h.hr_unit_short_name as unit_name', 'b.short_code as bank_name', 'b.type as bank_type')
                 ->first();
             $child_data = DB::table('mbmcomm.bill_of_entries_submission_child')
                 ->where('bill_of_entries_submission_master_id', $id)
                 ->get();
-            $import_master = DB::table('mbmcomm.btb_master as a')
-                ->join('cm_file as f', 'a.file_id', 'f.id')
-                ->join('hr_unit as h', 'f.hr_unit', 'h.hr_unit_id')
-                ->join('mbmcomm.import_master as b', 'a.id', 'b.btb_master_id')
-                ->join('mbmcomm.bill_of_entries as c', 'b.id', 'c.import_master_id')
-                ->leftJoin('bank as bn', 'a.bank_id', 'bn.id')
-                ->leftJoin('bank_branch as bb', 'a.bank_branch_id', 'bb.id')
-                ->leftJoin('currencies as d', 'b.pkg_currency_id', 'd.id')
-                // ->leftJoin('mr_supplier as sup')
-                ->where([['f.hr_unit', $data['master_data']->unit_id], ['a.bank_id', $data['master_data']->bank_id]])
-                ->where('c.entry_no', '!=', null)
+            $childId = array_column($child_data->toArray(), 'bill_of_entry_id');
+
+            $import_query = DB::table('mbmcomm.btb_master as a')
                 ->select(
                     'a.*',
                     'b.imp_code',
@@ -206,7 +216,22 @@ class BillOfEntrySubmissionController extends Controller
                     'bn.short_code',
                     'bb.branch_name'
                 )
-                ->get();
+                ->join('cm_file as f', 'a.file_id', 'f.id')
+                ->join('hr_unit as h', 'f.hr_unit', 'h.hr_unit_id')
+                ->leftJoin('bank as bn', 'a.bank_id', 'bn.id')
+                ->leftJoin('bank_branch as bb', 'a.bank_branch_id', 'bb.id')
+                ->join('mbmcomm.import_master as b', 'a.id', 'b.btb_master_id')
+                ->join('mbmcomm.bill_of_entries as c', 'b.id', 'c.import_master_id')
+                ->leftJoin('currencies as d', 'b.pkg_currency_id', 'd.id')
+                // ->leftJoin('mr_supplier as sup')
+                ->where([['f.hr_unit', $data['master_data']->unit_id], ['a.bank_id', $data['master_data']->bank_id]])
+                ->where('c.entry_no', '!=', null)
+                ->where('c.bank_submission_status', 0);
+            if(count($childId) > 0){
+                $import_query->orWhereIn('c.id', $childId);
+            }
+            $import_master = $import_query->get();
+            
             collect($import_master)->map(function ($q) use ($child_data, $supplier) {
                 $q->check = false;
                 $q->supplier_name = $supplier[$q->mr_supplier_id]->sup_name ?? null;
@@ -220,11 +245,15 @@ class BillOfEntrySubmissionController extends Controller
             $data['child_data'] = $import_master->sortBy('supplier_name')->values();
             $data['check_all'] = $import_master->contains('check', false) ? false : true;
             $data['type'] = 'success';
-            return $data;
+
+            return response()->json($data);
         } catch (\Exception $e) {
             $data['value'] = [];
             $data['type'] = 'error';
-            return $data;
+            
+            $data['message'] = "Something went wrong. Ref: " . error_logger($e);
+
+            return response()->json($data, 400);
         }
     }
 
@@ -281,12 +310,15 @@ class BillOfEntrySubmissionController extends Controller
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Successfully submission data update';
-            return $data;
+
+            return response()->json($data);
         } catch (\Exception $e) {
             DB::rollback();
             $data['type'] = 'error';
-            $data['message'] = $e->getMessage();
-            return $data;
+            
+            $data['message'] = "Something went wrong. Ref: " . error_logger($e);
+
+            return response()->json($data, 400);
         }
     }
 
@@ -306,19 +338,22 @@ class BillOfEntrySubmissionController extends Controller
         try {
             $data['file'] = CMFile::where('hr_unit', $unit_id)->get();
             $data['type'] = 'success';
-            return $data;
+
+            return response()->json($data);
         } catch (\Exception $e) {
             $data['value'] = [];
             $data['type'] = 'error';
-            return $data;
+            $data['message'] = "Something went wrong. Ref: " . error_logger($e);
+
+            return response()->json($data, 400);
         }
     }
 
     public function get_import_data(int $unit_id, int $bank_id)
     {
-
         try {
             $supplier = supplier_by_id();
+            
             $import_master = DB::table('mbmcomm.btb_master as a')
                 ->join('cm_file as f', 'a.file_id', 'f.id')
                 ->join('hr_unit as h', 'f.hr_unit', 'h.hr_unit_id')
@@ -346,16 +381,20 @@ class BillOfEntrySubmissionController extends Controller
                     'bb.branch_name'
                 )
                 ->get();
+                
             collect($import_master)->map(function ($q) use ($supplier) {
                 $q->supplier_name = $supplier[$q->mr_supplier_id]->sup_name ?? null;
             });
             $data['import_master'] = $import_master->sortBy('supplier_name')->values();
             $data['type'] = 'success';
-            return $data;
+
+            return response()->json($data);
         } catch (\Exception $e) {
             $data['import_master'] = [];
             $data['type'] = 'error';
-            return $data;
+            $data['message'] = "Something went wrong. Ref: " . error_logger($e);
+
+            return response()->json($data, 400);
         }
     }
 
@@ -400,14 +439,13 @@ class BillOfEntrySubmissionController extends Controller
                 $data['message'] = 'File Upload Fail....!!!!!!!';
             }
 
-
-
-
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
-            $data['message'] = $th->getMessage();
+
+            $data['message'] = "Something went wrong. Ref: " . error_logger($th);
         }
-        return response()->json($data);
+        
+        return response()->json($data, !$data['status'] ? 400 : 200);
     }
 }

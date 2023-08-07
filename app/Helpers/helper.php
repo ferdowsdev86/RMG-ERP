@@ -17,6 +17,7 @@ use App\Models\Hr\Section;
 use App\Models\Hr\BillType;
 use App\Models\Hr\Location;
 use App\Models\Merch\Style;
+use Illuminate\Support\Str;
 use App\Models\Hr\BonusType;
 use App\Models\Hr\Assessment;
 use App\Models\Hr\Department;
@@ -30,6 +31,7 @@ use App\Models\Hr\MaternityLeave;
 use App\Models\Hr\HrMonthlySalary;
 use Illuminate\Support\Facades\DB;
 use App\Models\Hr\EarnLeaveProcess;
+use Illuminate\Support\Facades\Log;
 use App\Models\Hr\WorkerRecruitment;
 use App\Models\Hr\HrAllGivenBenefits;
 use Illuminate\Support\Facades\Cache;
@@ -2063,5 +2065,21 @@ if (!function_exists('get_currency_name_by_id')) {
                 ->where('id', $id)
                 ->first()->currency_name;
         });
+    }
+}
+
+if (!function_exists('error_logger')) {
+    /**
+     * Log error and return a referance number
+     *
+     * @param \Exception $e
+     * @return string
+     */
+    function error_logger($e)
+    {
+        $ref = Str::random(6).'-'.Str::random(4);
+        Log::error(print_r(['message' => $e->getMessage(), 'reference' => $ref], true));
+        
+        return $ref;
     }
 }

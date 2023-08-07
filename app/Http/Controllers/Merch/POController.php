@@ -389,7 +389,8 @@ class POController extends Controller
                     "sent_commercial",
                     "lock_status",
                     'selling_fob',
-                    'priority_flag'
+                    'priority_flag',
+                    're_cycle_flag'
                 ],
                 "desc"
             );
@@ -626,7 +627,8 @@ class POController extends Controller
                     "remarks",
                     "lock_status",
                     'selling_fob',
-                    'priority_flag'
+                    'priority_flag',
+                    're_cycle_flag'
                 ],
                 "desc"
             );

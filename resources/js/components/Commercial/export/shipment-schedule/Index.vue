@@ -303,6 +303,7 @@
                                             <th class="cursor-pointer text-center">Unit&nbsp;Price</th>
                                             <th class="cursor-pointer text-center">Remarks</th>
                                             <th class="cursor-pointer text-center">D8 With Pack and Hold</th>
+                                            <th class="cursor-pointer text-center">Pre Recycled</th>
                                             <th class="cursor-pointer text-center">Vendor&nbsp;Code</th>
                                             <th class="cursor-pointer text-center">
                                                 Ex-fty&nbsp;date<br>(7&nbsp;days&nbsp;earlier)</th>
@@ -370,6 +371,10 @@
                                             <td class="text-center"
                                                 v-bind:style="[item.priority_flag == '0' ? {} : { 'background-color': 'green' }]">
                                                 <b>{{ item.priority_flag == '1'?'Yes':'No' }}</b>
+                                            </td>
+                                            <td class="text-center"
+                                                v-bind:style="[item.re_cycle_flag == '0' ? {} : { 'background-color': 'green' }]">
+                                                <b>{{ item.re_cycle_flag == '1'?'reCycle':'No' }}</b>
                                             </td>
                                             <td class="text-center">{{ item.vendor_code }}</td>
                                             <td class="text-center">{{ item.priority_flag == '1'?'':item.ex_fty_date }}</td>

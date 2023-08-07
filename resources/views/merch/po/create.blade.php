@@ -44,6 +44,10 @@
             height: 500px;
             overflow: auto;
         }
+        .iq-card .iq-card-header {
+            padding: 10px 20px;
+            min-height: auto;
+        }
         
     </style>
 @endpush
@@ -71,13 +75,13 @@
             <div class="panel panel-success">
                 <div class="panel-body pb-2 rule-section">
                     <div class="row">
-                        <div class="offset-sm-2 col-sm-8">
+                        <div class="offset-sm-3 col-sm-6 p-0">
                             <form role="form" method="get" action="{{ url('merch/po-order')}}" class="attendanceReport" id="attendanceReportEmp">
                                 <div class="panel" style="margin-bottom: 0;">
 
                                     <div class="panel-body" style="padding-bottom: 5px;">
                                         <div class="row">
-                                            <div class="col-8">
+                                            <div class="col-8 pl-0">
                                                 <div class="form-group has-float-label has-required select-search-group">
                                                     @if(isset($order) && $order != null)
                                                         {{ Form::select('order_id', [$order->order_id => $order->order_code.' - '.$order->style->stl_no], $order->order_id, ['placeholder'=>'Select Internal Order No/Style No', 'id'=>'order_id', 'class'=> 'mbm-order-no no-select ','style', 'required'=>'required']) }}
@@ -88,7 +92,7 @@
                                                 </div>
                                             </div>
 
-                                            <div class="col-4">
+                                            <div class="col-4 pl-0">
                                                 <button type="submit" class="btn btn-primary btn-sm activityReportBtn"><i class="fa fa-search"></i> Search</button>
 
                                             </div>
@@ -382,10 +386,10 @@
                 <div class="iq-card">
                     <div class="iq-card-header mb-0">
                         <div class="row">
-                            <div class="col">
+                            <div class="col-2 pl-0">
                                 <h4 class="iq-header-title">List of PO </h4>
                             </div>
-                            <div class="col pl-0">
+                            <div class="col-7 p-0 text-center">
                                 <table class="table m-0">
                                     <tbody>
                                         <tr>
@@ -409,7 +413,7 @@
                                     </tbody>
                                 </table>
                             </div>
-                            <div class="col">
+                            <div class="col-3 pr-0">
                                 <a class="btn btn-sm btn-success add-new text-white pull-right" data-type="size breakdown"><i class="las la-list"></i> Size Color Breakdown</a>
                             </div>
                         </div>

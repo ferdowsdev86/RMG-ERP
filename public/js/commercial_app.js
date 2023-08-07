@@ -92306,6 +92306,9 @@ var render = function render() {
       staticClass: "text-center",
       style: item.priority_flag == "1" ? "background-color:green" : ""
     }, [_vm._v("\n                                           " + _vm._s(item.priority_flag == "1" ? "Yes" : "No") + "\n                                        ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center",
+      style: item.re_cycle_flag == "1" ? "background-color:green" : ""
+    }, [_vm._v("\n                                           " + _vm._s(item.re_cycle_flag == "1" ? "reCycle" : "No") + "\n                                        ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v("\n                                            " + _vm._s(item.carton_qty) + "\n\n                                        ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
@@ -92504,6 +92507,8 @@ var staticRenderFns = [function () {
   }, [_vm._v("Remarks")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("D8 With Pack_Hold")]), _vm._v(" "), _c("th", {
+    staticClass: "capitalize cursor-pointer text-center"
+  }, [_vm._v("Pre Recycled")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("Carton Qty")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
@@ -95424,6 +95429,8 @@ var render = function render() {
     staticClass: "cursor-pointer text-center"
   }, [_vm._v("D8 With Pack and Hold")]), _vm._v(" "), _c("th", {
     staticClass: "cursor-pointer text-center"
+  }, [_vm._v("Pre Recycled")]), _vm._v(" "), _c("th", {
+    staticClass: "cursor-pointer text-center"
   }, [_vm._v("Vendor Code")]), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("th", {
     staticClass: "cursor-pointer text-center"
   }, [_vm._v("Sent Date")]), _vm._v(" "), _c("th", {
@@ -95568,6 +95575,11 @@ var render = function render() {
         "background-color": "green"
       }]
     }, [_c("b", [_vm._v(_vm._s(item.priority_flag == "1" ? "Yes" : "No"))])]), _vm._v(" "), _c("td", {
+      staticClass: "text-center",
+      style: [item.re_cycle_flag == "0" ? {} : {
+        "background-color": "green"
+      }]
+    }, [_c("b", [_vm._v(_vm._s(item.re_cycle_flag == "1" ? "reCycle" : "No"))])]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.vendor_code))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"

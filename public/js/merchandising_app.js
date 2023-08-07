@@ -10402,9 +10402,10 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     addItem: function addItem(cat) {
-      if (this.categtoryType.name !== cat) {
-        this.newItem = JSON.parse(JSON.stringify(this.emptyItem));
-      }
+      this.newItem = JSON.parse(JSON.stringify(this.emptyItem));
+      /*if(this.categtoryType.name !== cat){
+      	this.newItem = JSON.parse(JSON.stringify(this.emptyItem));
+      }*/
       this.getSupplier = [];
       if (cat === 'fabric') {
         this.bom_title = "Fabric Costing";
@@ -20396,51 +20397,54 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "delay_code"
         }, {
           sl: 20,
-          name: "smv"
+          name: "pre_recycled"
         }, {
           sl: 21,
-          name: "month"
+          name: "smv"
         }, {
           sl: 22,
-          name: "year"
+          name: "month"
         }, {
           sl: 23,
-          name: "dc_code_plant"
+          name: "year"
         }, {
           sl: 24,
-          name: "sup_name"
+          name: "dc_code_plant"
         }, {
           sl: 25,
-          name: "article"
+          name: "sup_name"
         }, {
           sl: 26,
-          name: "cnt_name"
+          name: "article"
         }, {
           sl: 27,
-          name: "season_code"
+          name: "cnt_name"
         }, {
           sl: 28,
-          name: "rfid_requirement"
+          name: "season_code"
         }, {
           sl: 29,
-          name: "lc_contract_no"
+          name: "rfid_requirement"
         }, {
           sl: 30,
-          name: "file_no"
+          name: "lc_contract_no"
         }, {
           sl: 31,
-          name: "ship_mode"
+          name: "file_no"
         }, {
           sl: 32,
-          name: "inco_term"
+          name: "ship_mode"
         }, {
           sl: 33,
-          name: "vendor_code"
+          name: "inco_term"
         }, {
           sl: 34,
-          name: "ex_fty_date"
+          name: "vendor_code"
         }, {
           sl: 35,
+          name: "ex_fty_date"
+        }, {
+          sl: 36,
           name: "created_by"
         }];
         this.availableColumn = [{
@@ -27542,9 +27546,10 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     addItem: function addItem(cat) {
-      if (this.categtoryType.name !== cat) {
-        this.newItem = JSON.parse(JSON.stringify(this.emptyItem));
-      }
+      /*if(this.categtoryType.name !== cat){
+      	this.newItem = JSON.parse(JSON.stringify(this.emptyItem));
+      }*/
+      this.newItem = JSON.parse(JSON.stringify(this.emptyItem));
       this.getSupplier = [];
       if (cat === 'fabric') {
         this.bom_title = "Fabric Costing";
@@ -99748,6 +99753,8 @@ var render = function render() {
     }
   })]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
+  }, [_vm._v("Pre Recycled")]), _vm._v(" "), _c("th", {
+    staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("Month")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("Year")]), _vm._v(" "), _c("th", {
@@ -99953,6 +99960,8 @@ var render = function render() {
       }
     })]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.re_cycle_flag == 1 ? "reCycle" : "No"))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
     }, [_vm._v(_vm._s(item.order_month))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.order_year))]), _vm._v(" "), _c("td", {
@@ -99992,7 +100001,7 @@ var render = function render() {
     staticClass: "text-right"
   }, [_vm._v(_vm._s(_vm.total_qty))])]), _vm._v(" "), _c("td", {
     attrs: {
-      colspan: "26"
+      colspan: "27"
     }
   })])]) : _vm._e()])])])])])])]), _vm._v(" "), _vm.dialogConfirm ? _c("div", {
     staticClass: "modal fade show",

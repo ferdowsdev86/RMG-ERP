@@ -411,6 +411,7 @@
                                         <th class="capitalize cursor-pointer text-center">
                                             <input v-model="common_carton_qty" @input="change_carton_qty" type="text" name="carton_qty" id="carton_qty" class="form-control" autocomplete="off"  placeholder="Per Carton Qty" :readonly="tableData.length == 0" style="width: 110px;"/>
                                         </th>
+                                        <th class="capitalize cursor-pointer text-center">Pre Recycled</th>
                                         <th class="capitalize cursor-pointer text-center">Month</th>
                                         <th class="capitalize cursor-pointer text-center">Year</th>
                                         <th class="capitalize cursor-pointer text-center">DC&nbsp;Code&nbsp;/&nbsp;Plant</th>
@@ -469,6 +470,7 @@
 
                                             </td>
                                             
+                                            <td class="text-center">{{ item.re_cycle_flag == 1?'reCycle':'No' }}</td>
                                             <td class="text-center">{{ item.order_month }}</td>
                                             <td class="text-center">{{ item.order_year }}</td>
                                             <td class="text-center">{{item.dc_code_plant }}</td>
@@ -494,7 +496,7 @@
                                     <tr class="tsticky-bottom">
                                         <td colspan="9"><h5 class="text-right">Total PO Qty</h5></td>
                                         <td><h5 class="text-right">{{ total_qty }}</h5></td>
-                                        <td colspan="26"></td>
+                                        <td colspan="27"></td>
                                     </tr>
                                 </tfoot>
                             </table>

@@ -10,17 +10,21 @@
                 <th>Port/Plant</th>
                 <th>Country Address</th>
                 <th>Quantity</th>
+                @if($order->mr_buyer_b_id == '68')
                 <th>Delay Code</th>
+                @elseif($order->mr_buyer_b_id == '49')
+                <th>Pre Recycled</th>
+                @endif
                 <th>Selling Fob</th>
                 <th>Ex-factory Date</th>
                 <th>Files</th>
                 <th>
-                    <p class="text-center">Action</p>
+                    <!-- <p class="text-center">Action</p> -->
                     <a href="{{ url('merch/po-all-delete/').'/'.$order->order_id }}" class="btn btn-sm btn-outline-danger" data-toggle="tooltip" data-placement="top" title="Delete All PO"onclick="event.preventDefault();
                    if(confirm('Are you really want to delete All PO?')){
                    document.getElementById('form-all-po-delete')
                    .submit()
-                   }"><i class="fa fa-trash" ></i> Delete All PO</a>
+                   }"><i class="fa fa-trash" ></i> Delete All</a>
                    <form style="display:none" id="form-all-po-delete" method="post" action="{{ url('merch/po-all-delete') }}">
                     @csrf
                     <input type="hidden" name="order_id" value="{{ $order->order_id }}">
@@ -53,6 +57,7 @@
                         <td>
                             <a class="po-qty-raw" data-po-id="{{ $po->id }}" data-po-qty="{{ $po->po_qty }}" data-po-no="{{ $po->po_no }}" data-toggle="tooltip" data-placement="top" title="Size Breakdown Qty">{{ $po->po_qty }}</a>
                         </td>
+                        @if($order->mr_buyer_b_id == '68')
                         <td style="@if($po->priority_flag == '1') background-color:#bce6cc @endif"> 
                             @php
                                 $delayCode = $po->priority_flag == '1'?'D8':'Blank';
@@ -64,6 +69,15 @@
                             @endif
                             
                         </td>
+                        @elseif($order->mr_buyer_b_id == '49')
+                        <td style="@if($po->re_cycle_flag == 1) background-color:#bce6cc @endif"> 
+                            @php
+                                $reCycle = $po->re_cycle_flag == 1?'reCycle':'No';
+                            @endphp
+                            <a class="" data-po-id="{{ $po->id }}" data-po-qty="{{ $po->po_qty }}" data-po-no="{{ $po->po_no }}" data-po-recycle="{{ $po->re_cycle_flag }}" data-toggle="tooltip" data-placement="top" title="Pre Recycled - {{ $reCycle }}">{{ $reCycle }}</a>
+                            
+                        </td>
+                        @endif
                         <td> {{ $po->selling_fob }} </td>
                         <td>{{ $po->po_ex_fty }}</td>
                         <td>

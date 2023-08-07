@@ -1750,6 +1750,7 @@ class PoService
                     }
                     $waistKey = array_search('Waist', $sheetHead);
                     $lenghtKey = array_search('Lenght', $sheetHead) ?? '';
+                    $reCycleKey = array_search('Pre Recycled', $sheetHead);
                     $sizeKey = array_search('Size', $sheetHead);
                     $incoKey = array_search('Inco', $sheetHead);
                     $rfidKey = array_search('Ean Code', $sheetHead);
@@ -1869,6 +1870,12 @@ class PoService
                                 }else{
                                     $ship_mode = $value[$styleLocKey];
                                 }
+                                if ($reCycleKey == false) {
+                                    $reCycle = 0;
+                                }else{
+                                    $reCycle = isset($value[$reCycleKey]) && $value[$reCycleKey] != ''?1:0;
+                                }
+                                
                                 if (count($sizeQty) > 0) {
                                     $summeryValue[] = [
                                         'po_no' => $value[$poKey],
@@ -1885,7 +1892,8 @@ class PoService
                                         'rfid_requirement' => $rfid,
                                         'inco_term' => $inco_term,
                                         'ship_mode' => $ship_mode,
-                                        'season_code' => $request->season_code??''
+                                        'season_code' => $request->season_code??'',
+                                        're_cycle_flag' => $reCycle??0
                                     ];
                                 }
 

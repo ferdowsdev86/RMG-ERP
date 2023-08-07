@@ -82,8 +82,6 @@ class BankAcceptanceEntryController extends Controller
 
                 $this->loan_ledger_data($bank_acceptance);
 
-
-
                 $imports = collect(DB::table('mbmcomm.import_master as im')
                 ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
                 ->leftJoin('cm_file as f','btb.file_id','f.id')
@@ -92,6 +90,7 @@ class BankAcceptanceEntryController extends Controller
                 ->whereNotNull('im.cm_bank_acpt_id')
                 ->where('cm_bank_acpt_id',$bank_acceptance->id)
                 ->get())->groupBy('cm_bank_acpt_id');
+
                 $data['value'] = collect(DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
                 ->select('acc.*','f.file_no','b.bank_name',
                 's.sup_name','btb.lc_number',DB::raw("(REPLACE(FORMAT(IFNULL(acc.value,0), 2), ',', '')) AS value"))
@@ -107,8 +106,7 @@ class BankAcceptanceEntryController extends Controller
                     $q->bl_no = collect($imports)->count() > 0 ? implode(', ',collect($imports)->pluck('bl_no')->all()) : "";
                     $q->imports = $imports;
                     return $q;
-                });;
-
+                });
 
                 $data['status'] = true;
                 $data['message'] = 'Data Has Been Saved';
@@ -273,6 +271,7 @@ class BankAcceptanceEntryController extends Controller
 
                 $bank_upas_coa_account = $bank_coa ? $bank_coa->upas_acc_id : null;//UPAS ACCOUNT
                 $upas_interest_coa_account = $bank_coa ? $bank_coa->upas_int_acc_id : null;;//UPAS INTEREST ACCOUNT
+
                 if($bank_upas_coa_account && $upas_interest_coa_account)
                 {
                     $bank_interest = DB::table('bank_interest')->where([['bank_id',$cm_bank_acpt->bank_id],['int_month',date('M')],['int_year',date('Y')]])->first();
@@ -326,10 +325,10 @@ class BankAcceptanceEntryController extends Controller
             }
             $bank_accounts =  $this->financeService->bank_accounts($cm_bank_acpt->bank_id);
             //1	= CD, 2=ERQ, 3=DAD,4=FCY,5=FDR,6=CD-NONDEG,6=NONE
-            $bank_coa = !$bank_accounts->isEmpty() ? collect($bank_accounts)->where('unit_id',$file_info->hr_unit)->sortBy('bat_id')->groupBy('bat_id')->map(function($q){
+            $bank_accounts = !$bank_accounts->isEmpty() ? collect($bank_accounts)->where('unit_id',$file_info->hr_unit)->sortBy('bat_id')->groupBy('bat_id')->map(function($q){
                 return collect($q)->first();
             }) : [];
-            $bank_coa_account = isset($bank_coa[3]) ? $bank_coa[3]->chart_of_account_id : null;//HSBC
+            $bank_coa_account = isset($bank_accounts[3]) ? $bank_accounts[3]->chart_of_account_id : null;//HSBC
             $upas_coa_account = $bank_coa ? $bank_coa->upas_acc_id : null;//HSBC UPAS
             $upas_expense_coa_account = $bank_coa ? $bank_coa->upas_expense_acc_id : null;;//UPAS Expense
 
@@ -446,62 +445,66 @@ class BankAcceptanceEntryController extends Controller
                 ->where('btb.id',$bank_acceptance->btb_master_id)
                 ->first();
 
-            $file_info = $this->financeService->file_info($btb_master->file_id);
-            $cost_center = $this->financeService->cost_center_by_unit_dept($file_info->hr_unit,56);//56=Commercial Department
+            if($git_coa_account && $btb_master->payable_account_id)
+            {
+                $file_info = $this->financeService->file_info($btb_master->file_id);
+                $cost_center = $this->financeService->cost_center_by_unit_dept($file_info->hr_unit,56);//56=Commercial Department
 
-            $import_master = DB::table('mbmcomm.import_master')->where('cm_bank_acpt_id',$bank_acceptance->id)->first();
+                $import_master = DB::table('mbmcomm.import_master')->where('cm_bank_acpt_id',$bank_acceptance->id)->first();
 
-            $total_amount = number_format($bank_acceptance->value * $exchange_rate->rate,2,'.','');
-            $json_data = (object)[
-                'source_point' => 'GIT Bank Acceptance',
-                'show_json_data' => 1,
-                'details' => [
-                    ['key'=> 'B/L NO.','value'=> $import_master->transp_doc_no1],
-                    ['key'=> 'SUPPLIER','value'=> $btb_master->sup_name.' ['.$btb_master->sup_code.']'],
-                    ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
-                    ['key'=> 'AMOUNT','value'=> $total_amount],
-                    ['key'=> 'GIT','value'=> 'YES'],
-                ],
-                'subject_id' => $import_master->id,
-                'subject_type' => 'git_bank_acceptane_imp',
-            ];
+                $total_amount = number_format($bank_acceptance->value * $exchange_rate->rate,2,'.','');
+                $json_data = (object)[
+                    'source_point' => 'GIT Bank Acceptance',
+                    'show_json_data' => 1,
+                    'details' => [
+                        ['key'=> 'B/L NO.','value'=> $import_master->transp_doc_no1],
+                        ['key'=> 'SUPPLIER','value'=> $btb_master->sup_name.' ['.$btb_master->sup_code.']'],
+                        ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
+                        ['key'=> 'AMOUNT','value'=> $total_amount],
+                        ['key'=> 'GIT','value'=> 'YES'],
+                    ],
+                    'subject_id' => $import_master->id,
+                    'subject_type' => 'git_bank_acceptane_imp',
+                ];
 
-            $item_data = [];
-            array_push($item_data, [
-                'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                'chart_of_account_id' => $git_coa_account->id,
-                'debit' => $total_amount,
-                'credit' => 0,
-                'narration' => "GIT :: $import_master->transp_doc_no1 Material",
-                'type' => 'git',
-                'source' => $bank_acceptance->id,
-            ]);
-            array_push($item_data, [
-                'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                'chart_of_account_id' => $btb_master->payable_account_id,
-                'debit' => 0,
-                'credit' => $total_amount,
-                'narration' => "GIT :: ".$btb_master->sup_name.' ['.$btb_master->sup_code.']',
-                'type' => 'git',
-                'source' => $bank_acceptance->id
-            ]);
-            $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
-            $supplier_ledger = (object)[
-                'supplier_id' => $btb_master->sup_id,
-                'date' => date('Y-m-d'),
-                'debit' => 0,
-                'credit' => $total_amount,
-                'payment_type' => 'bank-transfer',
-                'payment_details' => 'GIT Supplier Trade Payable',
-                'notes' => "GIT :: [B/L NO.:$import_master->transp_doc_no1] Trade Payable",
-                'bank_account_id' => 0,
-                'supplier_payment_id' => 0,
-                'exchange_rate_id' =>  $exchange_rate->id
-            ];
+                $item_data = [];
+                array_push($item_data, [
+                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                    'chart_of_account_id' => $git_coa_account->id,
+                    'debit' => $total_amount,
+                    'credit' => 0,
+                    'narration' => "GIT :: $import_master->transp_doc_no1 Material",
+                    'type' => 'git',
+                    'source' => $bank_acceptance->id,
+                ]);
+                array_push($item_data, [
+                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                    'chart_of_account_id' => $btb_master->payable_account_id,
+                    'debit' => 0,
+                    'credit' => $total_amount,
+                    'narration' => "GIT :: ".$btb_master->sup_name.' ['.$btb_master->sup_code.']',
+                    'type' => 'git',
+                    'source' => $bank_acceptance->id
+                ]);
+                $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+                $supplier_ledger = (object)[
+                    'supplier_id' => $btb_master->sup_id,
+                    'date' => date('Y-m-d'),
+                    'debit' => 0,
+                    'credit' => $total_amount,
+                    'payment_type' => 'bank-transfer',
+                    'payment_details' => 'GIT Supplier Trade Payable',
+                    'notes' => "GIT :: [B/L NO.:$import_master->transp_doc_no1] Trade Payable",
+                    'bank_account_id' => 0,
+                    'supplier_payment_id' => 0,
+                    'exchange_rate_id' =>  $exchange_rate->id
+                ];
 
-            $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger);
-            return $supplier_ledger_data ? true : false;
-
+                $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger);
+                return $supplier_ledger_data ? true : false;
+            }else{
+                return false;
+            }
         } catch (\Throwable $th) {
             return false;
         }
@@ -558,7 +561,7 @@ class BankAcceptanceEntryController extends Controller
                     ]);
                     array_push($item_data, [
                         'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                        'chart_of_account_id' => $bank_coa_account->id,
+                        'chart_of_account_id' => $bank_coa_account,
                         'debit' => 0,
                         'credit' => $total_amount,
                         'narration' => "B/L NO :: $loan->bl_no",
@@ -576,7 +579,7 @@ class BankAcceptanceEntryController extends Controller
                         'payment_type' => 'bank-transfer',
                         'payment_details' => 'Supplier Payment & Loan Creation',
                         'notes' =>  "B/L NO :: $loan->bl_no",
-                        'bank_account_id' => $bank_coa_account->id,
+                        'bank_account_id' => $bank_coa_account,
                         'supplier_payment_id' => 0,
                         'exchange_rate_id' =>  $exchange_rate->id
                     ];

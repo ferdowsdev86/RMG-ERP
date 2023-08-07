@@ -2,9 +2,11 @@
 
 namespace App\Models\Commercial;
 
-use App\Models\Commercial\ExportChildPOInfo;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Database\Eloquent\Model;
+use App\Models\Commercial\ExportChildPOInfo;
+use App\Models\Commercial\Bank\BillOfExchange;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ExportMaster extends Model
 {
@@ -14,7 +16,7 @@ class ExportMaster extends Model
 
     protected $guarded = [];
 
-    protected $appends = ['notify_parties'];
+    protected $appends = [];
 
     const FACTORING = 1;
     const DISCOUNTING = 2;
@@ -27,11 +29,6 @@ class ExportMaster extends Model
     public function export_po()
     {
         return $this->hasMany(ExportChildPOInfo::class, 'export_master_id', 'id');
-    }
-
-    public function notify_parties()
-    {
-        return explode(',', $this->notify_party_id);
     }
 
     public static function export_info(int $id)
@@ -129,6 +126,11 @@ class ExportMaster extends Model
             ->where('a.id', $id)
             ->first();
 
+    }
+
+    public function bill_of_exchanges()
+    {
+        return $this->BelongsTo(BillOfExchange::class, 'boe_id', 'id');
     }
 
 }

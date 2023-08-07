@@ -188,6 +188,25 @@
                                                 <label for="withdrawal_amount">Withdrawal Amount</label>
                                             </div>
                                         </div>
+                                        <div class="col-md-5">
+                                            <div class="form-group has-float-label">
+                                                <input type="date" id="settlement_date" class="form-control" v-model="fields.settlement_date"  />
+                                                <label for="settlement_date">Settlement Date</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-7 pt-0">
+                                            Status
+                                            <div class="form-inline">
+                                                <div class="custom-control custom-radio custom-control-inline">
+                                                    <input type="radio" id="complete" class=" custom-control-input" v-model="fields.status" value="1" />
+                                                    <label class="custom-control-label cursor-pointer" for="complete"> Complete</label>
+                                                </div>
+                                                <div class="custom-control custom-radio custom-control-inline" >
+                                                    <input type="radio" id="incomplete" class=" custom-control-input" v-model="fields.status" value="0"/>
+                                                    <label class="custom-control-label cursor-pointer" for="incomplete"> Incomplete</label>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
                                     <div class="row">
                                         <div class="col-md-12 text-right">
@@ -299,6 +318,22 @@ export default {
                         isVisible: true,
                         orderable: true,
                         textAlign:'right'
+                    },
+                    {
+                        title: "Settlement Date",
+                        type: "text",
+                        key: "stl_date",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Status",
+                        type: "text",
+                        key: "psf_status",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
                     },
                     {
                         title: "Action",
@@ -452,6 +487,8 @@ export default {
                 buyer_id:"",
                 total_amount:"",
                 withdrawal_amount:"",
+                settlement_date:this.attributes.current_date,
+                status:0
             };
             this.dialog = true;
             this.modalType = 'Add';
@@ -498,7 +535,9 @@ export default {
                 bank:data.bank_name,
                 sales_contract_id:data.sales_contract_id,
                 total_amount:data.total_amount,
-                withdrawal_amount:data.withdrawal_amount
+                withdrawal_amount:data.withdrawal_amount,
+                settlement_date:data.settlement_date,
+                status:data.status,
             };
             this.dialog = true;
             this.modalType = 'Edit';

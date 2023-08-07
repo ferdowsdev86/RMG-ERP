@@ -21,13 +21,16 @@ class PSFController extends Controller
          sa.cm_sales_contract_id = s.id AND sa.lock_status = 1 ORDER BY sa.id DESC LIMIT 1) as sc_value"))
          ->whereNotNull('s.file_no_id')
         ->get();
+        $data['current_date'] = date('Y-m-d');
         return view('general_setting.psf', compact('data'));
     }
 
     public function dataTable(Request $request)
     {
         $query = DB::table('mbmcomm.bank_psf as p')
-        ->select('p.*','b.bank_name','br.b_shortname','u.hr_unit_short_name','f.file_no','s.lc_contract_no')
+        ->select('p.*','b.bank_name','br.b_shortname','u.hr_unit_short_name','f.file_no','s.lc_contract_no',
+        DB::raw("DATE_FORMAT(p.settlement_date,'%d-%b-%y') as stl_date"),
+        DB::raw("CASE WHEN p.status = 1 THEN 'COMPLETE' ELSE 'INCOMPLETE' END as psf_status"))
         ->leftJoin('cm_file as f','p.file_id','=','f.id')
         ->leftJoin('cm_sales_contract as s','p.sales_contract_id','=','s.id')
         ->leftJoin('bank as b','p.bank_id','=','b.id')

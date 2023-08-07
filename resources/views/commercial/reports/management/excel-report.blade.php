@@ -12,7 +12,7 @@
             <td style="text-align:center;border: 1px solid #000;"><b>BUYER</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>CONTRACT VALUE</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>ILC VALUE</b></td>
-            <td style="text-align:center;border: 1px solid #000;"><b>IMPORT DUE</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>IMPORT DUE</b><br><small>Contract 75%</small></td>
             <td style="text-align:center;border: 1px solid #000;"><b>ACCEPTANCE DOCUMENT VALUE</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>PAID VALUE</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>PAYMENT DUE</b></td>

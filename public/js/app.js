@@ -3585,6 +3585,20 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           orderable: true,
           textAlign: 'right'
         }, {
+          title: "Settlement Date",
+          type: "text",
+          key: "stl_date",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
+          title: "Status",
+          type: "text",
+          key: "psf_status",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
           title: "Action",
           type: "action",
           key: "actions",
@@ -3760,7 +3774,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         unit_id: "",
         buyer_id: "",
         total_amount: "",
-        withdrawal_amount: ""
+        withdrawal_amount: "",
+        settlement_date: this.attributes.current_date,
+        status: 0
       };
       this.dialog = true;
       this.modalType = 'Add';
@@ -3799,7 +3815,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         bank: data.bank_name,
         sales_contract_id: data.sales_contract_id,
         total_amount: data.total_amount,
-        withdrawal_amount: data.withdrawal_amount
+        withdrawal_amount: data.withdrawal_amount,
+        settlement_date: data.settlement_date,
+        status: data.status
       };
       this.dialog = true;
       this.modalType = 'Edit';
@@ -7917,7 +7935,96 @@ var render = function render() {
     attrs: {
       "for": "withdrawal_amount"
     }
-  }, [_vm._v("Withdrawal Amount")])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Withdrawal Amount")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-5"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.settlement_date,
+      expression: "fields.settlement_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "settlement_date"
+    },
+    domProps: {
+      value: _vm.fields.settlement_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "settlement_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "settlement_date"
+    }
+  }, [_vm._v("Settlement Date")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-7 pt-0"
+  }, [_vm._v("\n                                            Status\n                                            "), _c("div", {
+    staticClass: "form-inline"
+  }, [_c("div", {
+    staticClass: "custom-control custom-radio custom-control-inline"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.status,
+      expression: "fields.status"
+    }],
+    staticClass: "custom-control-input",
+    attrs: {
+      type: "radio",
+      id: "complete",
+      value: "1"
+    },
+    domProps: {
+      checked: _vm._q(_vm.fields.status, "1")
+    },
+    on: {
+      change: function change($event) {
+        return _vm.$set(_vm.fields, "status", "1");
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    staticClass: "custom-control-label cursor-pointer",
+    attrs: {
+      "for": "complete"
+    }
+  }, [_vm._v(" Complete")])]), _vm._v(" "), _c("div", {
+    staticClass: "custom-control custom-radio custom-control-inline"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.status,
+      expression: "fields.status"
+    }],
+    staticClass: "custom-control-input",
+    attrs: {
+      type: "radio",
+      id: "incomplete",
+      value: "0"
+    },
+    domProps: {
+      checked: _vm._q(_vm.fields.status, "0")
+    },
+    on: {
+      change: function change($event) {
+        return _vm.$set(_vm.fields, "status", "0");
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    staticClass: "custom-control-label cursor-pointer",
+    attrs: {
+      "for": "incomplete"
+    }
+  }, [_vm._v(" Incomplete")])])])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-md-12 text-right"
@@ -130237,15 +130344,14 @@ __webpack_require__.r(__webpack_exports__);
 /*!***********************************************************************!*\
   !*** ./resources/js/components/Global-Setting/BankOthersWithdraw.vue ***!
   \***********************************************************************/
-/*! no static exports found */
+/*! exports provided: default */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _BankOthersWithdraw_vue_vue_type_template_id_0db3c452_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./BankOthersWithdraw.vue?vue&type=template&id=0db3c452&scoped=true& */ "./resources/js/components/Global-Setting/BankOthersWithdraw.vue?vue&type=template&id=0db3c452&scoped=true&");
 /* harmony import */ var _BankOthersWithdraw_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./BankOthersWithdraw.vue?vue&type=script&lang=js& */ "./resources/js/components/Global-Setting/BankOthersWithdraw.vue?vue&type=script&lang=js&");
-/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _BankOthersWithdraw_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _BankOthersWithdraw_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__[key]; }) }(__WEBPACK_IMPORT_KEY__));
-/* harmony import */ var _BankOthersWithdraw_vue_vue_type_style_index_0_id_0db3c452_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./BankOthersWithdraw.vue?vue&type=style&index=0&id=0db3c452&scoped=true&lang=css& */ "./resources/js/components/Global-Setting/BankOthersWithdraw.vue?vue&type=style&index=0&id=0db3c452&scoped=true&lang=css&");
+/* empty/unused harmony star reexport *//* harmony import */ var _BankOthersWithdraw_vue_vue_type_style_index_0_id_0db3c452_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./BankOthersWithdraw.vue?vue&type=style&index=0&id=0db3c452&scoped=true&lang=css& */ "./resources/js/components/Global-Setting/BankOthersWithdraw.vue?vue&type=style&index=0&id=0db3c452&scoped=true&lang=css&");
 /* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
 
 
@@ -130277,7 +130383,7 @@ component.options.__file = "resources/js/components/Global-Setting/BankOthersWit
 /*!************************************************************************************************!*\
   !*** ./resources/js/components/Global-Setting/BankOthersWithdraw.vue?vue&type=script&lang=js& ***!
   \************************************************************************************************/
-/*! no static exports found */
+/*! exports provided: default */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";

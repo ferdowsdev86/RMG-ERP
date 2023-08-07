@@ -96,3 +96,5 @@ Vue.component('buyer-notify-contact', require('./../components/Merch/setup/Buyer
 Vue.component('buyer-notify-party', require('./../components/Merch/setup/BuyerNotifyParty.vue').default);
 Vue.component('country-dc-code', require('../components/Global-Setting/CountryDCCode.vue').default);
 Vue.component('globalsetting-port', require('../components/Global-Setting/Port.vue').default);
+
+Vue.component('bill-of-exchange', require('./../components/Commercial/Bank/BillOfExchange/index.vue').default);

@@ -72,7 +72,7 @@ class PITTPaymentApprovalController extends Controller
             return $q;
         })->all();
         $pi = collect($pi)->map(function($q){
-            if(count($q->process) > 0){
+            if(isset($q->process) && count($q->process) > 0){
                 foreach($q->process as $pp){
                     if(auth()->user()->canany([$pp->permission]) && $pp->status == 0){
                         return json_decode(json_encode((object) $q), FALSE);

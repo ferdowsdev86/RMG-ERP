@@ -105,7 +105,7 @@
                                                 <td class="bg-primary sticky-head" style="text-align:center;"><b>BUYER</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;"><b>CONTRACT VALUE</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;"><b>ILC VALUE</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>IMPORT DUE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>IMPORT DUE</b><br><small>Contract 75%</small></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;"><b>ACCEPTANCE DOCUMENT VALUE</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;"><b>PAID VALUE</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;"><b>PAYMENT DUE</b></td>
@@ -125,7 +125,7 @@
                                                         <td style="text-align:center;">{{ buyer.name }}</td>
                                                         <td style="text-align:right;">${{ buyer.sc_value }}</td>
                                                         <td class="hover-bg" @click="buyer_sales_contract(unit.name,buyer,2,1)" style="text-align:right;cursor: pointer;color:rgb(0 130 205) !important;">${{ buyer.imp_value }}</td>
-                                                        <td style="text-align:right;">${{ buyer.imp_due }}</td>
+                                                        <td style="text-align:right;"  :style="parseFloat(buyer.imp_due) < 0 ? 'color:red !important;' : ''">${{ buyer.imp_due }}</td>
                                                         <td class="hover-bg" @click="buyer_sales_contract(unit.name,buyer,2,1)" style="text-align:right;cursor: pointer;">${{ buyer.accpt_value }}</td>
                                                         <td class="hover-bg" @click="buyer_sales_contract(unit.name,buyer,2,1)" style="text-align:right;cursor: pointer;">${{ buyer.paid_value }}</td>
                                                         <td class="hover-bg" @click="buyer_sales_contract(unit.name,buyer,2,1)" style="text-align:right;cursor: pointer;">${{ buyer.payment_due_value }}</td>
@@ -140,7 +140,7 @@
                                                     <td style="text-align:left;" colspan="2"><b>{{ unit.name }} Total</b></td>
                                                     <td style="text-align:right;"><b>${{ unit.sc_value }}</b></td>
                                                     <td class="hover-bg" @click="buyer_sales_contract(unit.name,unit,1,1)" style="text-align:right;cursor: pointer;"><b>${{ unit.imp_value }}</b></td>
-                                                    <td class="hover-bg" @click="buyer_sales_contract(unit.name,unit,1,1)" style="text-align:right;cursor: pointer;"><b>${{ unit.imp_due }}</b></td>
+                                                    <td class="hover-bg" @click="buyer_sales_contract(unit.name,unit,1,1)" style="text-align:right;cursor: pointer;" :style="parseFloat(unit.imp_due) < 0 ? 'color:red !important;' : ''"><b>${{ unit.imp_due }}</b></td>
                                                     <td class="hover-bg" @click="buyer_sales_contract(unit.name,unit,1,1)" style="text-align:right;cursor: pointer;"><b>${{ unit.accpt_value }}</b></td>
                                                     <td class="hover-bg" @click="buyer_sales_contract(unit.name,unit,1,1)" style="text-align:right;cursor: pointer;"><b>${{ unit.paid_value }}</b></td>
                                                     <td class="hover-bg" @click="buyer_sales_contract(unit.name,unit,1,1)" style="text-align:right;cursor: pointer;"><b>${{ unit.payment_due_value }}</b></td>
@@ -158,7 +158,7 @@
                                                 <td class="bg-primary" style="text-align:left;" colspan="2"><b>Grand Total</b></td>
                                                 <td class="bg-primary" style="text-align:right;"><b>${{ resultData.sc_value }}</b></td>
                                                 <td class="bg-primary" style="text-align:right;"><b>${{ resultData.imp_value }}</b></td>
-                                                <td class="bg-primary" style="text-align:right;"><b>${{ resultData.imp_due }}</b></td>
+                                                <td class="bg-primary" style="text-align:right;" :style="parseFloat(resultData.imp_due) < 0 ? 'color:red !important;' : ''"><b>${{ resultData.imp_due }}</b></td>
                                                 <td class="bg-primary" style="text-align:right;"><b>${{ resultData.accpt_value }}</b></td>
                                                 <td class="bg-primary" style="text-align:right;"><b>${{ resultData.paid_value }}</b></td>
                                                 <td class="bg-primary" style="text-align:right;"><b>${{ resultData.payment_due_value }}</b></td>

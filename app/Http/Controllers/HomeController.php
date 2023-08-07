@@ -94,9 +94,9 @@ class HomeController extends Controller
 
     public function clear()
     {
-        // Artisan::call('optimize:clear');
         Artisan::call('cache:clear');
         Artisan::call('view:clear');
+        Artisan::call('optimize:clear');
         /*Artisan::call('cache:clear');
         Artisan::call('config:clear');
         Artisan::call('config:cache');

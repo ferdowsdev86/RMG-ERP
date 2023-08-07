@@ -1293,27 +1293,22 @@ export default {
 
             } else if (this.fields.report_type === "bom_monitoring_detail_report") {
                 let bom_monitoring_detail_report_submit = true;
+                let msg = '';
                 if (this.fields.from_date == '') {
                     bom_monitoring_detail_report_submit = false;
-                    $.notify(
-                        "from Date is required!",
-                        "error"
-                    );
+                    msg = 'from Date is required!';
                 } else if (this.fields.to_date == '') {
                     bom_monitoring_detail_report_submit = false;
-                    $.notify(
-                        "To Date is required!",
-                        "error"
-                    );
+                    msg = 'To Date is required!';
                 } else if (
                     Date.parse(this.fields.to_date) <
                     Date.parse(this.fields.from_date)
                 ) {
                     bom_monitoring_detail_report_submit = false;
-                    $.notify(
-                        "To date must be greater than or equal from date",
-                        "error"
-                    );
+                    msg = 'To date must be greater than or equal from date';
+                }
+                if(this.fields.order != '' || this.fields.style.length > 0){
+                    bom_monitoring_detail_report_submit = true;
                 }
 
                 if (bom_monitoring_detail_report_submit) {
@@ -1322,6 +1317,8 @@ export default {
                         name: "filterReport",
                         params: { report_type: data },
                     });
+                }else{
+                    $.notify(msg, "error");
                 }
 
             } else {
@@ -1570,22 +1567,23 @@ export default {
                     { sl: 17, name: "wash_type" },
                     { sl: 18, name: "unit_price_po" },
                     { sl: 19, name: "delay_code" },
-                    { sl: 20, name: "smv" },
-                    { sl: 21, name: "month" },
-                    { sl: 22, name: "year" },
-                    { sl: 23, name: "dc_code_plant" },
-                    { sl: 24, name: "sup_name" },
-                    { sl: 25, name: "article" },
-                    { sl: 26, name: "cnt_name" },
-                    { sl: 27, name: "season_code" },
-                    { sl: 28, name: "rfid_requirement" },
-                    { sl: 29, name: "lc_contract_no" },
-                    { sl: 30, name: "file_no" },
-                    { sl: 31, name: "ship_mode" },
-                    { sl: 32, name: "inco_term" },
-                    { sl: 33, name: "vendor_code" },
-                    { sl: 34, name: "ex_fty_date" },
-                    { sl: 35, name: "created_by" },
+                    { sl: 20, name: "pre_recycled" },
+                    { sl: 21, name: "smv" },
+                    { sl: 22, name: "month" },
+                    { sl: 23, name: "year" },
+                    { sl: 24, name: "dc_code_plant" },
+                    { sl: 25, name: "sup_name" },
+                    { sl: 26, name: "article" },
+                    { sl: 27, name: "cnt_name" },
+                    { sl: 28, name: "season_code" },
+                    { sl: 29, name: "rfid_requirement" },
+                    { sl: 30, name: "lc_contract_no" },
+                    { sl: 31, name: "file_no" },
+                    { sl: 32, name: "ship_mode" },
+                    { sl: 33, name: "inco_term" },
+                    { sl: 34, name: "vendor_code" },
+                    { sl: 35, name: "ex_fty_date" },
+                    { sl: 36, name: "created_by" },
                 ];
                 this.availableColumn = [
                     { sl: 1, name: "unit" },
@@ -1647,6 +1645,10 @@ export default {
             } else if (this.fields.report_type === "bom_monitoring") {
                 this.fields.monitoring_type = null;
             } else if (this.fields.report_type === "bom_monitoring_detail_report") {
+                this.styleSection = true;
+                this.orderSection = true;
+                this.styles = styles;
+                this.orders = orders;
             } else if (this.fields.report_type === "cutting_to_ship") {
                 this.styleSection = true;
                 this.orderSection = true;
@@ -1726,6 +1728,7 @@ export default {
 };
 </script>
 <style scoped>
+
 .custom-control-label {
     min-width: 45px;
 }

@@ -2485,7 +2485,8 @@ class ManagementReportBuilderController extends Controller
         }
         $files = collect($elc_files)->merge($erp_files)->unique('fno')->sortBy('fno');
 
-        // $btb = $oracleDB->table('BTB_CHILD')->select('amount','fno','bnk')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
+        // $btb = $oracleDB->table('BTB_CHILD')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
+
         $bills = $oracleDB->table('IMPORT')->select('fno','bnk','pmtdt','duedt','ilc_nbr','value')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
 
         $erp_btb = DB::table('mbmcomm.btb_master as btb')
@@ -2648,8 +2649,6 @@ class ManagementReportBuilderController extends Controller
             $export_realize = number_format(collect($export)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('ram'),2,'.','');
             $export_realize += number_format(collect($erp_exports)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('ram'),2,'.','');
 
-
-
             // $ex_percentage = $exp_percentage >= 80 ? 0 : 75;
             $ex_percentage = $lc_amount > 0 ? number_format($lc_amount * 0.75,2,'.','') : 0;
             // $x = $ex_percentage - $btb_percentage;
@@ -2734,19 +2733,6 @@ class ManagementReportBuilderController extends Controller
             $export_due = $exp_s_ship > 0 ? 0 : ($lc_amount - $export_done);
 
             $total_receivable = $sfp + $xbd + $xf + $dm + $export_due;
-
-            // if($exp_percentage >= 79)
-            // {
-            //     $ss = $lc_amount - $export_done;
-            //     if($ss < 0)
-            //     {
-            //         $exp_s_ship = 0;
-            //     }else{
-            //         $exp_s_ship = $ss;
-            //     }
-            // }
-            // $y = $lc_amount - ($export_done + $exp_s_ship);
-            // $export_due = $y > 0 ? ($y * .95) : 0;
 
             $others_withdraw = number_format(collect($others_withdrawal_data)->where('fno',$file->fno)
             ->where('bnk',$file->bank)

@@ -123,7 +123,7 @@ class ShipmentScheduleController extends Controller
                 WHEN d.b_id = "68" THEN a.others
                 ELSE ""
                 END) as dc_code_plant'),
-                'a.po_ex_fty','a.carton_qty','a.carton_size','a.priority_flag',
+                'a.po_ex_fty','a.carton_qty','a.carton_size','a.priority_flag','a.re_cycle_flag',
                 'g.cm',
                 'g.buyer_fob as fob',
                 'c.stl_smv as smv',

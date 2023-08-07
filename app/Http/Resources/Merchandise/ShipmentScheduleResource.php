@@ -54,6 +54,7 @@ class ShipmentScheduleResource extends JsonResource
             'buyer_contract' => $this->buyer_contract,
             'comments' => $this->comments,
             'priority_flag' => $this->priority_flag,
+            're_cycle_flag' => $this->re_cycle_flag,
             'request_status' => $this->request_status,
             'po_id' => $this->po_id,
             'sender_name' => $this->sender_name,

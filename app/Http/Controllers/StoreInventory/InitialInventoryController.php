@@ -907,7 +907,7 @@ class InitialInventoryController extends Controller
                     // dd($pi_item_color);
                     foreach ($pi_item_color as $pi_id => $pi) {
                         // foreach ($pi as $item_id => $item) {
-                        foreach ($pi as $item_id => $color) {                        
+                        foreach ($pi as $item_id => $color) {
                             // foreach ($color as $unit_p) {
                                 $pi_info = (object)[
                                     'id' => null,
@@ -1430,8 +1430,8 @@ class InitialInventoryController extends Controller
                 ->leftJoin('uom as i', 'a.pi_uom_id', 'i.id')
                 ->select('a.*', 'acc.id as acc_inspection_id', 'acc.acc_code', 'j.item_name',
                  'g.challan_no', 'g.mr_buyer_b_id', 'g.direct_status', 'g.d_gate_in_master_id',
-                  'a.depends_on as g_depends_on', 'a.garment_qty as g_garment_qty', 
-                  'a.consumption as g_consumption', 'c.clr_name', 'i.measurement_short_name as uom', 
+                  'a.depends_on as g_depends_on', 'a.garment_qty as g_garment_qty',
+                  'a.consumption as g_consumption', 'c.clr_name', 'i.measurement_short_name as uom',
                   'pid.pi_qty', 'pid.depends_on as p_depends_on', 'acc.received_qty',
                    'pid.garment_qty as p_garment_qty', 'pid.consumption as p_consumption')
                 ->where([['a.gate_in_id', $gate_id], ['acc.received_qty', '>', 0]])
@@ -3126,17 +3126,21 @@ class InitialInventoryController extends Controller
             $gi_details = DB::table('mbm_store_inventory.gate_in_details as gid')
             ->leftJoin('mbmcomm.import_master as im','gid.import_master_id','im.id')
             ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
-            ->select('gid.*','im.transp_doc_no1 as bl_no','btb.lc_number','im.btb_master_id','btb.lc_status')
+            ->select('gid.*','im.transp_doc_no1 as bl_no','btb.lc_number','im.btb_master_id','btb.lc_status','btb.file_id')
             ->where('gid.gate_in_id',$gi_id)->get();
 
             if(!$gi_details->isEmpty())
             {
                 $lc_no = collect($gi_details)->first()->lc_number;
                 $bl_no = collect($gi_details)->first()->bl_no;
+                $file_id = collect($gi_details)->first()->file_id;
                 $import_master_id = collect($gi_details)->first()->import_master_id;
                 $btb_master_id = collect($gi_details)->first()->btb_master_id;
                 $lc_status = collect($gi_details)->first()->lc_status;
                 $import_child_details_id = collect($gi_details)->pluck('import_child_details_id')->all();
+
+                $file_info = $this->financeService->file_info($file_id);
+                $cost_center = $this->financeService->cost_center_by_unit_dept($file_info->hr_unit,62);//62=Store Department
 
                 $import_child_pi = DB::table('mbmcomm.import_child_pi as icp')
                 ->join('mr_cat_item as mci','icp.mr_cat_item_id','mci.id')
@@ -3203,7 +3207,7 @@ class InitialInventoryController extends Controller
                      + $port_charge + $demmurrage_charge + $micellaneous_cost + $freight_charge + $terminal_handling_charge,2,'.','');
 
                      array_push($item_data, [
-                        'cost_centre_id' => 2,
+                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
                         'chart_of_account_id' => $item->inventory_account_id,
                         'debit' => $total_amount,
                         'credit' => 0,
@@ -3232,7 +3236,7 @@ class InitialInventoryController extends Controller
                     {
                         $json_details[] = ['key'=> 'PRODUCT PRICE','value'=> $product_price];
                         array_push($item_data, [
-                            'cost_centre_id' => 2,
+                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
                             'chart_of_account_id' => $git_account[102010101]->id,
                             'debit' => 0,
                             'credit' => $product_price,
@@ -3245,7 +3249,7 @@ class InitialInventoryController extends Controller
                     {
                         $json_details[] = ['key'=> 'INSURANCE PREMIUM','value'=> $insurance_charge];
                         array_push($item_data, [
-                            'cost_centre_id' => 2,
+                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
                             'chart_of_account_id' => $git_account[102010102]->id,
                             'debit' => 0,
                             'credit' => $insurance_charge,
@@ -3258,7 +3262,7 @@ class InitialInventoryController extends Controller
                     {
                         $json_details[] = ['key'=> 'L/C CHARGE','value'=> $lc_charge];
                         array_push($item_data, [
-                            'cost_centre_id' => 2,
+                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
                             'chart_of_account_id' => $git_account[102010103]->id,
                             'debit' => 0,
                             'credit' => $lc_charge,
@@ -3271,7 +3275,7 @@ class InitialInventoryController extends Controller
                     {
                         $json_details[] = ['key'=> 'C&F COMMISSION','value'=> $cnf_commission];
                         array_push($item_data, [
-                            'cost_centre_id' => 2,
+                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
                             'chart_of_account_id' => $git_account[102010104]->id,
                             'debit' => 0,
                             'credit' => $cnf_commission,
@@ -3284,7 +3288,7 @@ class InitialInventoryController extends Controller
                     {
                         $json_details[] = ['key'=> 'CUSTOM DUTIES','value'=> $custom_duties];
                         array_push($item_data, [
-                            'cost_centre_id' => 2,
+                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
                             'chart_of_account_id' => $git_account[102010105]->id,
                             'debit' => 0,
                             'credit' => $custom_duties,
@@ -3297,7 +3301,7 @@ class InitialInventoryController extends Controller
                     {
                         $json_details[] = ['key'=> 'PORT CHARGE','value'=> $port_charge];
                         array_push($item_data, [
-                            'cost_centre_id' => 2,
+                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
                             'chart_of_account_id' => $git_account[102010106]->id,
                             'debit' => 0,
                             'credit' => $port_charge,
@@ -3310,7 +3314,7 @@ class InitialInventoryController extends Controller
                     {
                         $json_details[] = ['key'=> 'DEMMURRAGE CHARGE','value'=> $demmurrage_charge];
                         array_push($item_data, [
-                            'cost_centre_id' => 2,
+                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
                             'chart_of_account_id' => $git_account[102010107]->id,
                             'debit' => 0,
                             'credit' => $demmurrage_charge,
@@ -3323,7 +3327,7 @@ class InitialInventoryController extends Controller
                     {
                         $json_details[] = ['key'=> 'MICELLANEOUS COST','value'=> $micellaneous_cost];
                         array_push($item_data, [
-                            'cost_centre_id' => 2,
+                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
                             'chart_of_account_id' => $git_account[102010108]->id,
                             'debit' => 0,
                             'credit' => $micellaneous_cost,
@@ -3336,7 +3340,7 @@ class InitialInventoryController extends Controller
                     {
                         $json_details[] = ['key'=> 'FREIGHT CHARGE','value'=> $freight_charge];
                         array_push($item_data, [
-                            'cost_centre_id' => 2,
+                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
                             'chart_of_account_id' => $git_account[102010109]->id,
                             'debit' => 0,
                             'credit' => $freight_charge,
@@ -3349,7 +3353,7 @@ class InitialInventoryController extends Controller
                     {
                         $json_details[] = ['key'=> 'TERMINAL HANDLING CHARGE','value'=> $terminal_handling_charge];
                         array_push($item_data, [
-                            'cost_centre_id' => 2,
+                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
                             'chart_of_account_id' => $git_account[102010110]->id,
                             'debit' => 0,
                             'credit' => $terminal_handling_charge,
@@ -3368,10 +3372,9 @@ class InitialInventoryController extends Controller
                         'subject_id' => $gi_id,
                         'subject_type' => 'grn_at_store',
                     ];
-
                 }
 
-                $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GRN', $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
+                $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GRN', $item_data, $exchangeRateId, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
                 if($result['success'] == true)
                 {
                     DB::table('mbm_store_inventory.gate_in')->where('id',$gi_id)->update(['grn_status'=>1]);

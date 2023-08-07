@@ -213,7 +213,7 @@ class ExportEntryController extends Controller
                             "po_id", "po_no", "order_id", "order_no", "n_n_weight", "upx", "upx_uom", "order_uom",
                             "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item","hs_code_id", "cnt_name",
                             "size_list","size_group","stl_no","clr_name","packing_data","packing_length","lock_status","index",
-                            "price_status","qty_changed","old_price","rand_code","tc_status"
+                            "price_status","qty_changed","old_price","rand_code","tc_status","actual_qty"
                         ])->merge([
                             "export_master_id" => $export->id,
                             'mr_purchase_order_id' => $po['po_id'],
@@ -507,7 +507,7 @@ class ExportEntryController extends Controller
                                     "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item",
                                      "hs_code_id", "qty_changed", "cnt_name","size_list","size_group","stl_no","clr_name",
                                      "packing_data","packing_length","lock_status","index","price_status","qty_changed","selling_fob","old_price",
-                                     "rand_code"
+                                     "rand_code","actual_qty"
                                 ])->merge([
                                     // 'dept_no_isd' => $po['isd'],
                                     'net_net_weight' => $po['n_n_weight'],
@@ -542,7 +542,7 @@ class ExportEntryController extends Controller
                                     "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item",
                                     "hs_code_id", "qty_changed", "cnt_name",
                                     "size_list","size_group","stl_no","clr_name","packing_data","packing_length","lock_status",
-                                    "index","price_status","qty_changed","selling_fob","old_price","rand_code"
+                                    "index","price_status","qty_changed","selling_fob","old_price","rand_code","actual_qty"
                                 ])->merge([
                                     "export_master_id" => $export->id,
                                     'mr_purchase_order_id' => $po['po_id'],

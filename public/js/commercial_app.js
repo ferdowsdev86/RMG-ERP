@@ -92369,7 +92369,7 @@ var render = function render() {
     }, [_vm._v("\n                                           " + _vm._s(item.priority_flag == "1" ? "Yes" : "No") + "\n                                        ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center",
       style: item.re_cycle_flag == "1" ? "background-color:green" : ""
-    }, [_vm._v("\n                                           " + _vm._s(item.re_cycle_flag == "1" ? "reCycle" : "No") + "\n                                        ")]), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n                                           " + _vm._s(item.re_cycle_flag == "1" ? "Pre Recycled" : "No") + "\n                                        ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v("\n                                            " + _vm._s(item.carton_qty) + "\n\n                                        ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
@@ -95640,7 +95640,7 @@ var render = function render() {
       style: [item.re_cycle_flag == "0" ? {} : {
         "background-color": "green"
       }]
-    }, [_c("b", [_vm._v(_vm._s(item.re_cycle_flag == "1" ? "reCycle" : "No"))])]), _vm._v(" "), _c("td", {
+    }, [_c("b", [_vm._v(_vm._s(item.re_cycle_flag == "1" ? "Pre Recycled" : "No"))])]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.vendor_code))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"

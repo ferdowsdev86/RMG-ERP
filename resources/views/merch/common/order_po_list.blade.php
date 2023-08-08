@@ -72,7 +72,7 @@
                         @elseif($order->mr_buyer_b_id == '49')
                         <td style="@if($po->re_cycle_flag == 1) background-color:#bce6cc @endif"> 
                             @php
-                                $reCycle = $po->re_cycle_flag == 1?'reCycle':'No';
+                                $reCycle = $po->re_cycle_flag == 1?'Pre Recycled':'No';
                             @endphp
                             <a class="" data-po-id="{{ $po->id }}" data-po-qty="{{ $po->po_qty }}" data-po-no="{{ $po->po_no }}" data-po-recycle="{{ $po->re_cycle_flag }}" data-toggle="tooltip" data-placement="top" title="Pre Recycled - {{ $reCycle }}">{{ $reCycle }}</a>
                             

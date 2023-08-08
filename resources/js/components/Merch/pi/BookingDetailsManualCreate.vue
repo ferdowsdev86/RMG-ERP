@@ -247,8 +247,8 @@
                                                                 </a>
                                                             </p>
                                                         </td>
-                                                        <td class="text-right" v-if="orderDeta.po_status === 'yes'"> {{ item.qty }}</td>
-                                                        <td v-else class="table-warning" :class="item.garment_qty_status">
+                                                        <!-- <td class="text-right" v-if="orderDeta.po_status === 'yes'"> {{ item.qty }}</td> -->
+                                                        <td class="table-warning" :class="item.garment_qty_status">
                                                             <input type="number" step="any" v-model="item.qty" class="form-control cursor-pointer" @input="changeGarmentQty(k,orderDeta.orderPo, orderDeta.orderBom.garments_qty, orderDeta)">
                                                         </td>
                                                         <td class="table-warning" :class="item.consumption_status">
@@ -542,6 +542,18 @@
                 $.each(items, function(index, val){
                     if(val.qty !== ''){
                         garmentQty += parseFloat(val.qty);
+                    }
+                    if(parseInt(val.qty) === 0 || val.qty == ''){
+                        val.booking_consumption = 0;
+                        val.booking_unit_price = 0;
+                    }else{
+                        if(parseInt(val.booking_consumption) === 0){
+                            val.booking_consumption = itemSum.orderBom.unit_consumption;
+                        }
+
+                        if(parseInt(val.booking_unit_price) === 0){
+                            val.booking_unit_price = itemSum.orderBom.precost_unit_price
+                        }
                     }
                 });
                 itemSum.total_garments = garmentQty;

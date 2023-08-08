@@ -122,7 +122,7 @@ class DirectIssueController extends Controller
             "line_id" => "required",
             "employee_id" => "required",
             "requisition_no" => "required",
-            // "order" => "required",
+            "issue_date" => "required",
         ]);
 
         if ($validator->fails()) {
@@ -131,7 +131,7 @@ class DirectIssueController extends Controller
             }
             return $data;
         }
-
+        $issue_date = $request->issue_date??date('Y-m-d');
         $issue_no = $this->getIssueNo($request->unit_id);
         DB::beginTransaction();
         try {
@@ -165,7 +165,7 @@ class DirectIssueController extends Controller
                     'po_id' => $request->po['po_id']??'',
                     'style_no' => $request->style_no??'',
                     'remarks' => $request->remarks,
-                    'issue_date' => date('Y-m-d'),
+                    'issue_date' => $issue_date,
                     'total_amount' => $totalAmount,
                     'created_by' => auth()->user()->id,
                 ]);

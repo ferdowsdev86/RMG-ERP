@@ -281,9 +281,14 @@
                                     </td>
                                     <td>{{ $employee->attendance_bonus }}</td>
                                     <td>{{ $employee->partial_amount??0 }}</td>
-                                    <td>{{ ($employee->production_bonus+$employee->incentive_adjust) }}</td>
-                                    <td>{{ $employee->tiffin_adjust }}</td>
-                                    <td>{{ $employee->dinner_adjust }}</td>
+                                    <td>
+                                        @php
+                                            $incentiveAdjust = $employee->incentive_adjust??0;
+                                        @endphp
+                                        {{ ($employee->production_bonus+$incentiveAdjust) }}
+                                    </td>
+                                    <td>{{ $employee->tiffin_adjust??0 }}</td>
+                                    <td>{{ $employee->dinner_adjust??0 }}</td>
                                     <td>{{ $employee->others_deduct+ $employee->food_deduct}}</td>
                                     <td>
                                         @php $totalPay = $employee->total_payable + $employee->stamp; @endphp

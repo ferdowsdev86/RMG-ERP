@@ -573,7 +573,7 @@
 		// checkResearvation();
 	});
 	$(document).on('change', '#month', function(){
-		console.log('hi');
+		// console.log('hi');
 		checkResearvation();
 	});
 	$(document).on('change', '#delivery-date', function(){

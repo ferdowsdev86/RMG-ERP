@@ -268,7 +268,7 @@
                                                     <li v-if="bm_modal.type == 'pi' || bm_modal.type == 'btb' || bm_modal.type == 'consignment' || bm_modal.type == 'receive'"><strong>PI No :</strong> {{ bm_modal.bom_info.pi_no }}</li>
                                                     <li v-if="bm_modal.type == 'pi' || bm_modal.type == 'btb' || bm_modal.type == 'consignment' || bm_modal.type == 'receive'"><strong>PI Value :</strong> {{ bm_modal.bom_info.pi_value }}</li>
                                                     <li v-if="bm_modal.type == 'btb' || bm_modal.type == 'consignment' || bm_modal.type == 'receive'"><strong>L/C No :</strong> {{ bm_modal.bom_info.lc_no }}</li>
-                                                    <!-- <li v-if="bm_modal.type == 'consignment' || bm_modal.type == 'receive'"><strong>Consignment Value :</strong> {{ bm_modal.bom_info.lc_value }}</li> -->
+                                                    <li v-if="bm_modal.type == 'consignment' || bm_modal.type == 'receive'"><strong>Consignment Value :</strong> {{ bm_modal.bom_info.consignment_value }}</li>
                                                     <!-- <li><strong>Challan No :</strong> </li> -->
                                                 </ul>
                                             </div>
@@ -283,10 +283,11 @@
                                             </div>
                                         </div>
                                     </div>
+                                    <br>
                                     <div class="table-responsive">
                                         <table class="table table-bordered table-hover">
                                             <thead>
-                                                <tr class="text-center">
+                                                <tr class="text-center table-success">
                                                     <th>Item Description</th>
                                                     <th>UOM</th>
                                                     <th>Order Qty</th>

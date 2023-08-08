@@ -102,9 +102,9 @@
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->priority_flag == '1'?'Yes':'No' }}</td>
                             @endif
                             @if($item->re_cycle_flag == '1')
-                            <td style="border:1px solid #ccc !important;text-align:center;background-color: green;">{{ $item->re_cycle_flag == '1'?'reCycle':'No' }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;background-color: green;">{{ $item->re_cycle_flag == '1'?'Pre Recycled':'No' }}</td>
                             @else
-                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->re_cycle_flag == '1'?'reCycle':'No' }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->re_cycle_flag == '1'?'Pre Recycled':'No' }}</td>
                             @endif
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->b_id == 49 ? ($item->country_address ? explode(",",$item->country_address)[1] : '') : '' }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->final_inspection_date }}</td>

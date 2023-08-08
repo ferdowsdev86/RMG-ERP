@@ -470,7 +470,7 @@
 
                                             </td>
                                             
-                                            <td class="text-center">{{ item.re_cycle_flag == 1?'reCycle':'No' }}</td>
+                                            <td class="text-center">{{ item.re_cycle_flag == 1?'Pre Recycled':'No' }}</td>
                                             <td class="text-center">{{ item.order_month }}</td>
                                             <td class="text-center">{{ item.order_year }}</td>
                                             <td class="text-center">{{item.dc_code_plant }}</td>

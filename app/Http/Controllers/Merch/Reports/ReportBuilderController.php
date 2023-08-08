@@ -1787,7 +1787,7 @@ class ReportBuilderController extends Controller
                     $q->file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
                     $q->created_by = $users[$q->created_by]??'';
                     $q->delay_code = $q->priority_flag=='1'?'D8':'Blank';
-                    $q->pre_recycled = $q->re_cycle_flag=='1'?'reCycle':'No';
+                    $q->pre_recycled = $q->re_cycle_flag=='1'?'Pre Recycled':'No';
                     return $q;
                 });
 

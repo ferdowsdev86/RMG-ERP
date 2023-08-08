@@ -478,7 +478,7 @@
                                                {{ item.priority_flag == '1'?'Yes':'No' }}
                                             </td>
                                             <td class="text-center" :style="item.re_cycle_flag == '1'?'background-color:green':''">
-                                               {{ item.re_cycle_flag == '1'?'reCycle':'No' }}
+                                               {{ item.re_cycle_flag == '1'?'Pre Recycled':'No' }}
                                             </td>
                                             <td class="text-center">
                                                 {{ item.carton_qty }}

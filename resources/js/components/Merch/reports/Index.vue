@@ -1310,8 +1310,7 @@ export default {
                 if(this.fields.order != '' || this.fields.style.length > 0){
                     bom_monitoring_detail_report_submit = true;
                 }
-
-                if (bom_monitoring_detail_report_submit) {
+                if (bom_monitoring_detail_report_submit == true) {
                     this.reportShow = true;
                     this.$router.push({
                         name: "filterReport",

@@ -3360,8 +3360,9 @@ class ReportBuilderController extends Controller
             ->leftJoin('mbmcomm.import_master as im', 'ic.import_id', 'im.id')
             ->leftJoin('mbmcomm.btb_master as bm', 'im.btb_master_id', 'bm.id')->whereIn('ic.cm_pi_master_id', $piIds)->get()->keyBy('cm_pi_master_id')->unique();
         $consingItemWise = DB::table('mbmcomm.import_child_item_details as icid')
-            ->select('icid.cm_pi_master_id','icid.cm_pi_details_id', 'icid.qty')
+            ->select('icid.cm_pi_master_id','icid.cm_pi_details_id', DB::raw('SUM(icid.qty) AS qty'), DB::raw('SUM(icid.imp_value) AS value'))
             ->whereIn('icid.cm_pi_master_id', $piIds)
+            ->groupBy('cm_pi_details_id')
             ->get()
             ->keyBy('cm_pi_details_id');
         // dd($consingItemWise);
@@ -3410,6 +3411,7 @@ class ReportBuilderController extends Controller
                     $p->btb_status = isset($pi_details[$p->bom_cost_bk_id]) ? $pi_details[$p->bom_cost_bk_id][0]->btb_status : '0';
                     $p->consignment_status = isset($pi_details[$p->bom_cost_bk_id]) && isset($consignment[$p->pi_id]) ? '1' : '0';
                     $p->consignment_qty = $consingItemWise[$p->pi_details_id]->qty??0;
+                    $p->consignment_value = $consingItemWise[$p->pi_details_id]->value??0;
                     $p->lc_no = $consignment[$p->pi_id]->lc_number??'';
                     $p->lc_value = $consignment[$p->pi_id]->total_amend_amount??0;
                     $p->received_status = isset($st_inventory[$p->bom_cost_bk_id]) ? '1' : '0';

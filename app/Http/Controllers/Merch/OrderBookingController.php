@@ -3237,7 +3237,6 @@ class OrderBookingController extends Controller
     {
         $input = $request->all();
         // dd($request->booking_master['remarks']);
-        // dd($request->all());
         $result['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -3360,23 +3359,36 @@ class OrderBookingController extends Controller
                         } else if ($bookingdetail['depends_on'] == '3' || $bookingdetail['depends_on'] == '5') {
                             foreach ($bookItemdetails['orderPo'] as $key => $po) {
                                 foreach ($po['poSize'] as $key => $value) {
-                                    // if(!empty($value['unit_consumption']) && !empty($value['booking_price']) && !empty($value['booking_qty']))
-                                    // {
-                                    MrBookingDetail::updateOrCreate([
-                                        'booking_id' => $id,
-                                        'crl_id' => $po['clr_id'],
-                                        'size_id' => $value['mr_product_size_id'],
-                                    ], [
-                                        'booking_id' => $id,
-                                        'po_id' => $value['po_id'],
-                                        'size_length' => $value['size_length'],
-                                        'unit_consumption' => $value['booking_consumption'],
-                                        'qty' => $value['booking_qty'],
-                                        'garment_qty' => $value['qty'],
-                                        'price' => $value['booking_unit_price'] ?? $value['booking_price'],
-                                        'description' => $item_description
-                                    ]);
-                                    // }
+                                    if($bookingdetail['depends_on'] == '5'){
+                                        MrBookingDetail::updateOrCreate([
+                                            'booking_id' => $id,
+                                            'crl_id' => $po['clr_id'],
+                                            'size_id' => $value['mr_product_size_id'],
+                                            'po_id' => $value['po_id'],
+                                        ], [
+                                            'size_length' => $value['size_length'],
+                                            'unit_consumption' => $value['booking_consumption'],
+                                            'qty' => $value['booking_qty'],
+                                            'garment_qty' => $value['qty'],
+                                            'price' => $value['booking_unit_price'] ?? $value['booking_price'],
+                                            'description' => $item_description
+                                        ]);
+                                    }else{
+                                        MrBookingDetail::updateOrCreate([
+                                            'booking_id' => $id,
+                                            'crl_id' => $po['clr_id'],
+                                            'size_id' => $value['mr_product_size_id'],
+                                        ], [
+                                            'booking_id' => $id,
+                                            'po_id' => $value['po_id'],
+                                            'size_length' => $value['size_length'],
+                                            'unit_consumption' => $value['booking_consumption'],
+                                            'qty' => $value['booking_qty'],
+                                            'garment_qty' => $value['qty'],
+                                            'price' => $value['booking_unit_price'] ?? $value['booking_price'],
+                                            'description' => $item_description
+                                        ]);
+                                    }
                                 }
 
                             }

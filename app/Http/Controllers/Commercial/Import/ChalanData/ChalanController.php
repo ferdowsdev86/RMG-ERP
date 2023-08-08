@@ -346,6 +346,7 @@ class ChalanController extends Controller
                             'uom' => $pi_item->first()['uom'] ?? null,
                             'pi_qty' => $pi_item->sum('pi_qty') ?? null,
                             'qty' => $pi_item->sum('qty') ?? null,
+                            'imp_value' => $pi_item->sum('imp_value') ?? null,
                             'depends_on' => $pi_item->first()['depends_on'] ?? null,
                             'cm_pi_details_id' => $pi_item->first()['cm_pi_details_id'] ?? null,
                         ]);
@@ -879,7 +880,8 @@ class ChalanController extends Controller
                 'f.short_name AS shipping_company_name',
                 'cf.file_no',
                 'boe.control_bank_sub_date',
-                's.sup_name'
+                's.sup_name',
+                DB::raw("CASE WHEN b.mr_cat_id = '2,3' THEN 'ACC' WHEN b.mr_cat_id = '1' THEN 'FAB' WHEN b.mr_cat_id = '2' THEN 'ACC' WHEN b.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS btb_item")
             )
             ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
             ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
@@ -1720,6 +1722,7 @@ class ChalanController extends Controller
                                 'uom' => $pi_item->first()['uom'] ?? null,
                                 'pi_qty' => $pi_item->sum('pi_qty') ?? null,
                                 'qty' => $pi_item->sum('qty') ?? null,
+                                'imp_value' => $pi_item->sum('imp_value') ?? null,
                                 'depends_on' => $pi_item->first()['depends_on'] ?? null,
                                 'cm_pi_details_id' => $pi_item->first()['cm_pi_details_id'] ?? null,
                             ]

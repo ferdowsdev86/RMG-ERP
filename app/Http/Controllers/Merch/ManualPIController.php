@@ -975,10 +975,17 @@ class ManualPIController extends Controller
             'pi_date' => 'required',
             'pi_category' => 'required'
         ]);
-        
         $result['type'] = 'error';
         DB::beginTransaction();
         try {
+            if($input->pi_no == ''){
+                $result['message'] = "This PI Number is required!";
+                return response()->json($result);
+            }
+            if($input->pi_date == ''){
+                $result['message'] = "This PI Date is required!";
+                return response()->json($result);
+            }
             if(isset($input->pi_no)){
                 $input->pi_no = trim($input->pi_no);
             }
@@ -1078,6 +1085,10 @@ class ManualPIController extends Controller
                         if($bookingdetail->booking_qty > 0){
                             // $bookingID = $randOrder . $input->booking_supplier_id;
                             $booking_status = $bookingdetail->total_booking_require_qty <= $bookingdetail->booking_qty ? 1 : 2;
+                            if(isset($bookItemdetails->orderPo) && count($bookItemdetails->orderPo) > 0){
+                                $totalGmtQty = collect($bookItemdetails->orderPo)->sum('qty')??0;
+                                $booking_status = $totalGmtQty < $bookingdetail->garments_qty?2:1;
+                            }
                             $id = DB::table('mr_booking')
                             ->insertGetId([
                                 'mr_booking_id' => $bookingID,

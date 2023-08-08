@@ -207,36 +207,50 @@
                 <div class="panel panel-info border-panel">
                     <div class="panel-body">
                         <div class="row">
-                            <div class="col-xs-12 col-sm-2 pr0">
+                            <div class="col-3">
                                 <div class="form-group has-float-label mb-0">
-                                    <textarea v-model="fields.remarks" id="remarks" class="form-control" rows="1"></textarea>
+                                    <textarea v-model="fields.remarks" id="remarks" class="form-control" rows="2"></textarea>
                                     <label for="remarks">Remarks</label>
                                 </div>
                             </div>
-                            <div class="col-xs-12 col-sm-2 pr0">
-                                <div class="form-group has-float-label has-required" v-if="displayOrderField">
-                                    <v-select v-model="fields.order" :options="orderOptions" label="label" :reduce="(order) => order" @search="onSearchOrder" placeholder="Choose Order..." id="order"></v-select>
-                                    <label for="order">Order</label>
+                            <div class="col-9">
+                                <div class="row">
+                                    
+                                    <div class="col pr-0">
+                                        <div class="form-group has-float-label has-required" v-if="displayOrderField">
+                                            <v-select v-model="fields.order" :options="orderOptions" label="label" :reduce="(order) => order" @search="onSearchOrder" placeholder="Choose Order..." id="order"></v-select>
+                                            <label for="order">Order</label>
+                                        </div>
+                                    </div>
+                                    <div class="col pr-0">
+                                        <div class="form-group has-float-label" v-if="displayPOField">
+                                            <v-select v-model="fields.po" :options="poOptions" label="label" :reduce="(po) => po" @search="onSearchPO" placeholder="Choose PO..." id="po"></v-select>
+                                            <label for="po">PO</label>
+                                        </div>
+                                    </div>
+                                    <div class="col pr-0">
+                                        <div class="form-group has-float-label mb-0 has-required">
+                                            <input type="number" class="form-control bg-white" v-model="fields.requisition_no" required/>
+                                            <label for="remarks">Requisition No</label>
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <div class="form-group has-float-label has-required mb-0">
+                                            <input type="date" class="form-control" id="issueDate" placeholder="Issue Date" v-model="fields.issue_date" required>
+                                            <label for="issueDate"> Issue Date</label>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="col-xs-12 col-sm-2 pr0">
-                                <div class="form-group has-float-label" v-if="displayPOField">
-                                    <v-select v-model="fields.po" :options="poOptions" label="label" :reduce="(po) => po" @search="onSearchPO" placeholder="Choose PO..." id="po"></v-select>
-                                    <label for="po">PO</label>
-                                </div>
-                            </div>
-                            <div class="col-xs-12 col-sm-2">
-                                <div class="form-group has-float-label mb-0 has-required">
-                                    <input type="number" class="form-control bg-white" v-model="fields.requisition_no" required/>
-                                    <label for="remarks">Requisition No</label>
-                                </div>
-                            </div>
-                            <div class="col-xs-12 col-sm-2 pr0">
-                                <div class="submit-invoice invoice-save-btn pull-right">
-                                    <button type="button" class="btn btn-outline-success" @click="saveInvoice"><i class="fa fa-save"></i> Save <i v-if="loading" class="fa fa-spinner fa-spin fa-fw text-white"></i></button>
+                                <div class="row mt-0">
+                                    <div class="col pr0">
+                                        <div class="submit-invoice invoice-save-btn pull-right">
+                                            <button type="button" class="btn btn-outline-success pull-right" @click="saveInvoice"><i class="fa fa-save"></i> Save <i v-if="loading" class="fa fa-spinner fa-spin fa-fw text-white"></i></button>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
+                        
                     </div>
                 </div>
             </div>
@@ -310,6 +324,7 @@
             this.buyerList = this.attributes.buyer_list;
             this.uomList = this.attributes.uom_list;
             this.fields.unit_id = parseInt(this.attributes.select_unit);
+            this.fields.issue_date = this.currentDate();
             this.getFloors();
             this.getEmployees();
         },
@@ -582,6 +597,13 @@
                         console.error(err)
                     })
             },
+            currentDate() {
+                const current = new Date();
+                const month = ("0" + (current.getMonth()+1)).slice(-2);
+                const day = ("0" + (current.getDate()+1)).slice(-2);
+                const date = current.getFullYear()+'-'+month+'-'+day;
+                return date;
+            }
         },
         mounted() {
             if(typeof this.attributes.issue_id !== 'undefined'){

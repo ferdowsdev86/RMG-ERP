@@ -182,7 +182,7 @@ class EntryController extends Controller
                         'table' => 'entries'
                     ])->render();
 
-                    if(auth()->user()->hasPermissionTo('reverse-finance-posting') && $entry->is_manual == 1 && $entry->is_reversed == 0){
+                    if(auth()->user()->canany(['reverse-finance-posting']) && $entry->is_manual == 1 && $entry->is_reversed == 0){
                         $actions .= '<a class="btn btn-xs btn-danger mt-1 mb-1" href="'.url('accounting/entries/'.$entry->id.'?reverse').'"><i class="las la-retweet"></i>&nbsp;Reverse</a>';
                     }
 

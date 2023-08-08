@@ -113,6 +113,7 @@ class OrderController extends Controller
     public function store(Request $request)
     {
         $input = $request->all();
+        
         $data["type"] = "error";
         $data["stl_size_group"] = "";
         $input["created_by"] = auth()->user()->id;
@@ -121,9 +122,11 @@ class OrderController extends Controller
         } else {
             $input["unit_id"] = $input["hr_unit_id"];
         }
+        
         if (!isset($input["b_id"])) {
             $input["b_id"] = $input["mr_buyer_b_id"];
         }
+        
         // $input["mr_buyer_b_id"] = $input["b_id"];
         // check order month to pcd 
         $checkPcd = date('Y-m-25', strtotime('-1 month', strtotime($input['order_year_month'].'-01')));
@@ -135,7 +138,9 @@ class OrderController extends Controller
 
         DB::beginTransaction();
         try {
-
+            if($input["res_year_month"] == null || $input["res_year_month"] == ''){
+                $input["res_year_month"] = $input['order_year_month'];
+            }
             $resYearMonth = explode("-", $input["res_year_month"]);
             $input["res_month"] = $resYearMonth[1];
             $input["res_year"] = $resYearMonth[0];
@@ -147,9 +152,10 @@ class OrderController extends Controller
                 if(isset($request->new_prd_type_id) && $request->new_prd_type_id != ''){
                     $input['prd_type_id'] = $request->new_prd_type_id;
                 }
-                $getRes = Reservation::checkReservationExists($input);
-                // dd($input);
-                if ($getRes == true) {
+                $getRes = Reservation::checkReservationIdWise($input);
+                // dd($getRes, $input);
+                if ($getRes != null) {
+                    $input["res_id"] = $getRes->id;
                     $up = Reservation::findOrFail($input["res_id"]);
                     $up->update($input);
                 } else {

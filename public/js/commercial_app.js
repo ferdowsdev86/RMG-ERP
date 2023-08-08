@@ -121094,7 +121094,7 @@ var render = function render() {
         staticClass: "ace-icon fa fa-lock bigger-12"
       }), _vm._v(" "), _c("span", {
         staticClass: "text-black"
-      }, [_vm._v("Unlock")])]) : _vm._e(), _vm._v(" "), _vm.permission.packing_entry && row.status == "1" && row.store_receive_status == "0" ? _c("a", {
+      }, [_vm._v("Unlock")])]) : _vm._e(), _vm._v(" "), _vm.permission.packing_entry && row.status == "1" && row.store_receive_status == "0" && (row.btb_item == "FAB" || row.btb_item == "FAB & ACC") ? _c("a", {
         staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
         attrs: {
           type: "button",
@@ -121111,7 +121111,7 @@ var render = function render() {
         staticClass: "ace-icon fa fa-bars bigger-12"
       }), _vm._v(" "), _c("span", {
         staticClass: "text-black"
-      }, [_vm._v("Packing\n                                                                                Entry")])]) : _vm._e(), _vm._v(" "), _vm.permission.carton_entry && row.status == "1" && row.store_receive_status == "0" ? _c("a", {
+      }, [_vm._v("Packing\n                                                                                Entry")])]) : _vm._e(), _vm._v(" "), _vm.permission.carton_entry && row.status == "1" && row.store_receive_status == "0" && (row.btb_item == "ACC" || row.btb_item == "FAB & ACC") ? _c("a", {
         staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
         attrs: {
           type: "button",
@@ -121451,7 +121451,7 @@ var render = function render() {
         staticClass: "ace-icon fa fa-lock bigger-12"
       }), _vm._v(" "), _c("span", {
         staticClass: "text-black"
-      }, [_vm._v("Unlock")])]) : _vm._e(), _vm._v(" "), _vm.permission.packing_entry && row.status == "1" && row.store_receive_status == "0" ? _c("a", {
+      }, [_vm._v("Unlock")])]) : _vm._e(), _vm._v(" "), _vm.permission.packing_entry && row.status == "1" && row.store_receive_status == "0" && (row.btb_item == "FAB" || row.btb_item == "FAB & ACC") ? _c("a", {
         staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
         attrs: {
           type: "button",
@@ -121468,7 +121468,7 @@ var render = function render() {
         staticClass: "ace-icon fa fa-bars bigger-12"
       }), _vm._v(" "), _c("span", {
         staticClass: "text-black"
-      }, [_vm._v("Packing\n                                                                                Entry")])]) : _vm._e(), _vm._v(" "), _vm.permission.carton_entry && row.status == "1" && row.store_receive_status == "0" ? _c("a", {
+      }, [_vm._v("Packing\n                                                                                Entry")])]) : _vm._e(), _vm._v(" "), _vm.permission.carton_entry && row.status == "1" && row.store_receive_status == "0" && (row.btb_item == "ACC" || row.btb_item == "FAB & ACC") ? _c("a", {
         staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
         attrs: {
           type: "button",

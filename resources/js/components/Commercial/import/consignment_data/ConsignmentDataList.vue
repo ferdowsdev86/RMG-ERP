@@ -500,7 +500,7 @@
                                                                                 <span class="text-black">Unlock</span>
                                                                             </a>
                                                                             <a type="button"
-                                                                                v-if="permission.packing_entry && row.status == '1' && row.store_receive_status == '0'"
+                                                                                v-if="permission.packing_entry && row.status == '1' && row.store_receive_status == '0' && (row.btb_item == 'FAB' || row.btb_item == 'FAB & ACC')"
                                                                                 class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                                 data-toggle="tooltip" data-placement="top"
                                                                                 title="Packing Entry"
@@ -510,7 +510,7 @@
                                                                                     Entry</span>
                                                                             </a>
                                                                             <a type="button"
-                                                                                v-if="permission.carton_entry && row.status == '1' && row.store_receive_status == '0'"
+                                                                                v-if="permission.carton_entry && row.status == '1' && row.store_receive_status == '0' && (row.btb_item == 'ACC' || row.btb_item == 'FAB & ACC')"
                                                                                 class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                                 data-toggle="tooltip" data-placement="top"
                                                                                 title="Carton Entry"
@@ -744,7 +744,7 @@
                                                                                 <span class="text-black">Unlock</span>
                                                                             </a>
                                                                             <a type="button"
-                                                                                v-if="permission.packing_entry && row.status == '1' && row.store_receive_status == '0'"
+                                                                                v-if="permission.packing_entry && row.status == '1' && row.store_receive_status == '0' && (row.btb_item == 'FAB' || row.btb_item == 'FAB & ACC')"
                                                                                 class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                                 data-toggle="tooltip" data-placement="top"
                                                                                 title="Packing Entry"
@@ -754,7 +754,7 @@
                                                                                     Entry</span>
                                                                             </a>
                                                                             <a type="button"
-                                                                                v-if="permission.carton_entry && row.status == '1' && row.store_receive_status == '0'"
+                                                                                v-if="permission.carton_entry && row.status == '1' && row.store_receive_status == '0' && (row.btb_item == 'ACC' || row.btb_item == 'FAB & ACC')"
                                                                                 class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                                 data-toggle="tooltip" data-placement="top"
                                                                                 title="Carton Entry"

@@ -374,7 +374,7 @@
                                             </td>
                                             <td class="text-center"
                                                 v-bind:style="[item.re_cycle_flag == '0' ? {} : { 'background-color': 'green' }]">
-                                                <b>{{ item.re_cycle_flag == '1'?'reCycle':'No' }}</b>
+                                                <b>{{ item.re_cycle_flag == '1'?'Pre Recycled':'No' }}</b>
                                             </td>
                                             <td class="text-center">{{ item.vendor_code }}</td>
                                             <td class="text-center">{{ item.priority_flag == '1'?'':item.ex_fty_date }}</td>

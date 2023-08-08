@@ -131,7 +131,7 @@
 
                                                             {{ prd_data.line_name }}
                                                         </td>
-                                                        <td colspan="8" v-if="prd_data.value.length === 0"
+                                                        <td colspan="10" v-if="prd_data.value.length === 0"
                                                             class="prod-relative1">
                                                             <button class="btn btn-xs add-new-line"
                                                                 @click="addNewPo(prd_data, fk, lk)"><i
@@ -910,9 +910,10 @@ export default {
             if (flag === 0) {
                 this.result_data = [];
                 this.loading = true;
-                axios.get(this.url + '/production-tracking/daily-production/create', {
-                    params: self.fields
-                })
+                axios
+                    .get(this.url + '/production-tracking/daily-production/create', {
+                        params: self.fields
+                    })
                     .then(response => {
                         if (response.data.type === 'success') {
                             this.result_data = response.data.value;
@@ -921,6 +922,15 @@ export default {
                             this.loadDisable();
                         } else {
                             $.notify(response.data.message, response.data.type);
+                        }
+                    })
+                    .catch(error => {
+                        if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
+                            $.notify("Your session has expired. Redirect to login in 3 second.", "error");
+
+                            setTimeout(() => {
+                                window.location.replace(`${window.location.origin}/login`);
+                            }, 3000);
                         }
                     });
             } else {
@@ -938,7 +948,8 @@ export default {
             this.selected_po = [];
             this.po_loading = true;
             $("#poModal").modal('show');
-            axios.post(this.url + '/production-tracking/daily-production-po', { data: data, input: this.fields })
+            axios
+                .post(this.url + '/production-tracking/daily-production-po', { data: data, input: this.fields })
                 .then(response => {
                     if (response.data.type === 'success') {
                         console.log(response.data.value);
@@ -946,6 +957,15 @@ export default {
                         this.po_loading = false;
                     } else {
                         $.notify(response.data.message, response.data.type);
+                    }
+                })
+                .catch(error => {
+                    if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
+                        $.notify("Your session has expired. Redirect to login in 3 second.", "error");
+
+                        setTimeout(() => {
+                            window.location.replace(`${window.location.origin}/login`);
+                        }, 3000);
                     }
                 });
         },
@@ -1063,6 +1083,15 @@ export default {
                     if (response.data.type === 'success') {
                         this.dailyProductionLoad();
                     }
+                })
+                .catch(error => {
+                    if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
+                        $.notify("Your session has expired. Redirect to login in 3 second.", "error");
+
+                        setTimeout(() => {
+                            window.location.replace(`${window.location.origin}/login`);
+                        }, 3000);
+                    }
                 });
         },
         sizeQtyCalculation(prd_data, pro) {
@@ -1175,7 +1204,8 @@ export default {
                 }
             }
             // console.log(dataToBeSent);
-            axios.post(this.url + '/production-tracking/hourly-production-outputs', dataToBeSent)
+            axios
+                .post(this.url + '/production-tracking/hourly-production-outputs', dataToBeSent)
                 .then(response => {
                     this.displayHourlyOutputTable = true;
                     if (response.data.type=='success') {
@@ -1232,6 +1262,14 @@ export default {
                     if (error && error.response && error.response.status == 500) {
                         $.notify(error.response.data.message);
                     }
+
+                    if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
+                        $.notify("Your session has expired. Redirect to login in 3 second.", "error");
+
+                        setTimeout(() => {
+                            window.location.replace(`${window.location.origin}/login`);
+                        }, 3000);
+                    }
                 });
         },
         closeHourlyOutputModal() {
@@ -1246,7 +1284,8 @@ export default {
                 this.line = {};
                 this.hourlyOutputHeadingData = {};
 
-                axios.get(`/production-tracking/daily-production/${daily_production_id}`)
+                axios
+                    .get(`/production-tracking/daily-production/${daily_production_id}`)
                     .then(response => {
 
                         // console.log("floor:"+this.targetFloorKey);
@@ -1290,6 +1329,15 @@ export default {
                         }
                         
                         this.outputUpdateKeyMap = {};
+                    })
+                    .catch(error => {
+                        if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
+                            $.notify("Your session has expired. Redirect to login in 3 second.", "error");
+
+                            setTimeout(() => {
+                                window.location.replace(`${window.location.origin}/login`);
+                            }, 3000);
+                        }
                     });
 
             /*if(this.autoSaveFlag === true){

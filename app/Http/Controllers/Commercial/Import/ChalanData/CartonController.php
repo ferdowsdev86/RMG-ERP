@@ -460,7 +460,7 @@ class CartonController extends Controller
             $counter = 0;
             $item_name = $request->data[0]['item_name'];
             $st_acc_data = [];
-            
+
             foreach ($request->data as $acc_data) {
                 if(in_array($acc_data['item_name'],['Zipper','Hidden Zipper','Drawcord','Draw Cord']))
                 {
@@ -502,9 +502,9 @@ class CartonController extends Controller
                                 $st_acc_data[] = [
                                     'import_master_id' => $request->import_master['id'],
                                     'gate_in_details_id' => $acc_data['id'],
-                                    'cm_pi_details_id' => $acc_data['cm_pi_details_id'],
+                                    'cm_pi_details_id' => $tex['cm_pi_details_id'] ?? null,
                                     'import_child_pi_id' => $tex['id'],
-                                    // 'cm_pi_size_details_id' => $tex['cm_pi_size_details_id'],
+                                    'cm_pi_size_details_id' => $tex['cm_pi_size_details_id'] ?? null,
                                     'mr_cat_item_id' => $acc_data['mr_cat_item_id'],
                                     'st_acc_inspection_id' => $acc_data['acc_inspection_id'],
                                     'type' => 2,

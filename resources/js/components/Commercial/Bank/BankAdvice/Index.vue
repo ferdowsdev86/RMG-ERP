@@ -74,7 +74,7 @@
 
         <div id="right_modal_item" v-if="dialog" role="dialog" aria-labelledby="right_modal_item"
             class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
-            <div class="modal-dialog modal-lg right-modal-width" role="document">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:95% !important;">
                 <div class="modal-content">
                     <div class="modal-header">
                         <a class="view prev_btn-job" @click="dialog = false" data-toggle="tooltip" data-dismiss="modal"
@@ -232,11 +232,11 @@
                                                         <td class="text-center"><b>Fc Amount</b></td>
                                                         <td class="text-center"><b>Cd Amount</b></td>
                                                         <td class="text-center"><b>FCY Amount</b></td>
-                                                        <td class="text-center"><b>Tax At Source</b></td>
-                                                        <td class="text-center"><b>Rmg Fund</b></td>
+                                                        <td class="text-center"><b>Tax At Source (BDT)</b></td>
+                                                        <td class="text-center"><b>Rmg Fund (BDT)</b></td>
                                                         <td class="text-center"><b>Fcc Charge</b></td>
                                                         <td class="text-center"><b>Dad Amount</b></td>
-                                                        <td class="text-center"><b>Interest Amount</b></td>
+                                                        <td class="text-center"><b>Interest Amount (BDT)</b></td>
                                                         <td class="text-center" style="width:80px;"><b>Rate</b></td>
                                                         <td class="text-center"><b>RDT</b></td>
                                                         <td class="text-center" v-if="modalType === 'Add'">
@@ -245,7 +245,7 @@
                                                     </tr>
                                                     <tr v-show="invoice_data.length" v-for="(invoice,i) in invoice_data" :key="i">
                                                         <td class="text-center">{{ i+1 }}</td>
-                                                        <td class="text-center">{{ invoice.invoice_no }}</td>
+                                                        <td class="text-center" style="white-space: nowrap;">{{ invoice.invoice_no }}</td>
                                                         <td class="text-right">{{ invoice.invoice_value }}</td>
                                                         <td class="table-warning">
                                                             <input type="text" v-model="invoice.rim_value" @input="calculateFccValue(invoice)" class="form-control text-right input_size bg-white" :id="`rim_value_${i}`">
@@ -272,7 +272,7 @@
                                                             <input type="text" v-model="invoice.dad_amount" @input="calculateTotalValue()" class="form-control text-right input_size bg-white" style="width:80px;" :id="`dad_amount_${i}`">
                                                         </td>
                                                         <td class="table-warning">
-                                                            <input type="text" v-model="invoice.interest_amount" @input="calculateTotalValue()" class="form-control text-right input_size bg-white" style="width:80px;" :id="`dad_amount_${i}`">
+                                                            <input type="text" v-model="invoice.interest_amount" @input="calculateTotalValue()" class="form-control text-right input_size bg-white" :id="`dad_amount_${i}`">
                                                         </td>
                                                         <td class="table-warning">
                                                             <input type="text" v-model="invoice.rate" class="form-control text-right input_size bg-white" :id="`rate_${i}`">

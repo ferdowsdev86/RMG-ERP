@@ -135,7 +135,7 @@ class ReservationController extends Controller
     public function create()
     {
         $unitList= unit_by_id();
-        $unitList = collect($unitList)->whereIn('hr_unit_id', [1,2,3])->pluck('hr_unit_name','hr_unit_id');
+        $unitList = collect($unitList)->whereIn('hr_unit_id', [1,2,3,16])->pluck('hr_unit_name','hr_unit_id');
         return view('merch/reservation/create', compact('unitList'));
     }
 

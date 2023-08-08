@@ -66,8 +66,8 @@ class AppServiceProvider extends ServiceProvider
                     $menus = Cache::get('menus');
                 }else{
                     $menus=Menu::with(['subMenu', 'activeSubMenu'])->where(['menu_for'=>Menu::ADMIN_MENU,'status'=>Menu::ACTIVE])->orderBy('serial_num','ASC')->get();
-                    Cache::put('menus',$menus,'60');
-                    $menus = Cache::get('menus');
+                    /*Cache::put('menus',$menus,'60');
+                    $menus = Cache::get('menus');*/
                 }
 
                 $view->with(['menus'=>$menus]);
@@ -83,8 +83,8 @@ class AppServiceProvider extends ServiceProvider
                     $menus = Cache::get('ProjectMenus');
                 }else{
                     $menus=ProjectMenu::with(['subMenu', 'activeSubMenu'])->where(['menu_for'=>ProjectMenu::ADMIN_MENU,'status'=>ProjectMenu::ACTIVE])->orderBy('serial_num','ASC')->get();
-                    Cache::put('ProjectMenus',$menus,'60');
-                    $menus = Cache::get('ProjectMenus');
+                    /*Cache::put('ProjectMenus',$menus,'60');
+                    $menus = Cache::get('ProjectMenus');*/
                 }
 
                 $view->with(['menus'=>$menus]);
@@ -100,8 +100,8 @@ class AppServiceProvider extends ServiceProvider
                     $menus = Cache::get('AccMenus');
                 }else{
                     $menus=AccountsMenu::with(['subMenu', 'activeSubMenu'])->where(['menu_for'=>AccountsMenu::ADMIN_MENU,'status'=>AccountsMenu::ACTIVE])->orderBy('serial_num','ASC')->get();
-                    Cache::put('AccMenus',$menus,'60');
-                    $menus = Cache::get('AccMenus');
+                    /*Cache::put('AccMenus',$menus,'60');
+                    $menus = Cache::get('AccMenus');*/
                 }
 
                 $view->with(['menus'=>$menus]);

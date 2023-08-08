@@ -138533,7 +138533,15 @@ var render = function render() {
             column.key === "file_no" ? _vm.add_file(row) : "";
           }
         }
-      }, [column.type === "sl" ? [_vm._v("\n                                                " + _vm._s(parseInt(row_index) + parseInt(1)) + "\n                                            ")] : column.type === "text" ? [column.key === "tt_payment" ? [parseInt(row.block_status) === 1 ? [_c("span", {
+      }, [column.type === "sl" ? [_vm._v("\n                                                " + _vm._s(parseInt(row_index) + parseInt(1)) + "\n                                            ")] : column.type === "text" ? [column.key === "pi_no" ? [_c("span", {
+        staticClass: "text-center",
+        "class": parseInt(row.cm_download_status) === 1 ? "label label-success" : "",
+        attrs: {
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: parseInt(row.cm_download_status) === 1 ? "Pi File Download" : ""
+        }
+      }, [_vm._v(_vm._s(row[column.key]))])] : column.key === "tt_payment" ? [parseInt(row.block_status) === 1 ? [_c("span", {
         staticClass: "label label-primary"
       }, [_vm._v("BLOCK PI")])] : [parseInt(row.tt_foc_type) === 1 && parseInt(row.pi_type) === 0 ? _c("span", {
         staticClass: "label label-success",

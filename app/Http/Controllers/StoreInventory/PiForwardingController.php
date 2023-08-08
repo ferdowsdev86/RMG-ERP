@@ -20,6 +20,7 @@ class PiForwardingController extends Controller
     public function index()
     {
         try {
+            //sent merchandise to store
             $data1 = DB::table('cm_pi_master as a')
                 ->leftJoin('mr_supplier as b', 'a.mr_supplier_sup_id', 'b.sup_id')
                 ->leftJoin('mbmcomm.setup_shipping_mode as sm', 'a.ship_mode', '=', 'sm.id')
@@ -40,10 +41,12 @@ class PiForwardingController extends Controller
                 ->where('a.c_n_b_approval', 1)
                 ->orderBy('a.id', 'DESC')
                 ->get()->toArraY();
+            //local pi which consignment delivery date in not given 
             $data2 = DB::table('cm_pi_master as a')
                 ->leftJoin('mr_supplier as b', 'a.mr_supplier_sup_id', 'b.sup_id')
                 ->leftJoin('mbmcomm.setup_shipping_mode as sm', 'a.ship_mode', '=', 'sm.id')
                 ->leftJoin('mbmcomm.import_child as ic', 'a.id', 'ic.cm_pi_master_id')
+                ->leftJoin('mbmcomm.import_master as im', 'ic.import_id', 'im.id')
                 ->select([
                     'a.id',
                     'a.pi_no',
@@ -61,8 +64,10 @@ class PiForwardingController extends Controller
                 ->where('a.c_n_b_approval', 1)
                 ->where('a.pi_category', 'Local')
                 ->whereNull('ic.id')
+                ->whereNull('im.delivery')
                 ->orderBy('a.id', 'DESC')
                 ->get()->toArraY();
+            //already exist on direct gate in local pi
             $data3 = DB::table('cm_pi_master as a')
                 ->join('mbm_store_inventory.direct_gate_in_child as dgi', 'a.id', 'dgi.pi_id')
                 ->leftJoin('mr_supplier as b', 'a.mr_supplier_sup_id', 'b.sup_id')

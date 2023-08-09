@@ -805,9 +805,9 @@ class BillReceiveController extends Controller
                     'git_terminal_handling_charge'])->orderBy('id')->get())->groupBy('subject_type')->map(function($q){
                         return collect($q)->first();
                     });
-                //3020305 = Provision for LC Related charges,15010104 = COGS manual charges
+                //3010305 = Provision for LC Related charges,15010104 = COGS manual charges
                 $coa = collect(DB::table('pms.chart_of_accounts')
-                    ->whereIn('code',[3020305,15010104])->select('id','code','name')->get())->groupBy('code')->map(function($q){
+                    ->whereIn('code',[3010305,15010104])->select('id','code','name')->get())->groupBy('code')->map(function($q){
                         return collect($q)->first();
                     });
                 $exchange_rate = $this->financeService->current_exchange_rate('USD');
@@ -874,7 +874,7 @@ class BillReceiveController extends Controller
                         $item_data = [];
                         array_push($item_data, [
                             'cost_centre_id' => 2,
-                            'chart_of_account_id' => $coa[3020305]->id,
+                            'chart_of_account_id' => $coa[3010305]->id,
                             'debit' => $total_amount,
                             'credit' => 0,
                             'narration' => "Provision Charge Payable :: [B/L NO.:$input->bill_no] Miscellanous Cost",
@@ -952,7 +952,7 @@ class BillReceiveController extends Controller
                                         $item_data = [];
                                         array_push($item_data, [
                                             'cost_centre_id' => 2,
-                                            'chart_of_account_id' => $coa[3020305]->id,
+                                            'chart_of_account_id' => $coa[3010305]->id,
                                             'debit' => $total_amount,
                                             'credit' => 0,
                                             'narration' => "Provision Charge Payable :: [B/L NO.:$input->bill_no] ".$provision_types[$type->type_id][1],
@@ -1031,7 +1031,7 @@ class BillReceiveController extends Controller
                                 $item_data = [];
                                 array_push($item_data, [
                                     'cost_centre_id' => 2,
-                                    'chart_of_account_id' => $coa[3020305]->id,
+                                    'chart_of_account_id' => $coa[3010305]->id,
                                     'debit' => $total_amount,
                                     'credit' => 0,
                                     'narration' => "Provision Charge Payable :: [B/L NO.:$input->bill_no] ".$provision_types[$type->id][1],

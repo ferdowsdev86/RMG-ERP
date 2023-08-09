@@ -43,8 +43,11 @@
                         $cg = $salaryAddDeduct[$emp->as_id]->cg_product??0;
                         $fd = $salaryAddDeduct[$emp->as_id]->food_deduct??0;
                         $other = $salaryAddDeduct[$emp->as_id]->others_deduct??0;
+                        $tiffin = $salaryAddDeduct[$emp->as_id]->tiffin_deduct??0;
+                        $dinner = $salaryAddDeduct[$emp->as_id]->dinner_deduct??0;
+                        $production = $salaryAddDeduct[$emp->as_id]->production_deduct??0;
                         
-                        $listdeduct = $adv+$cg+$fd+$other;
+                        $listdeduct = $adv+$cg+$fd+$other+$tiffin+$dinner+$production;
                     }
                     $deduct = $emp->absent_deduct+$emp->half_day_deduct+$listdeduct;
                     $otHour = numberToTimeClockFormat($emp->ot_hour);
@@ -162,12 +165,15 @@
                             @endif
                         </td>
                         <td style="width: 32%;padding-left: 15px; ">
-                            <p>ভোগ্যপণ্য ক্রয়/অন্যান্য কর্তন</p>
+                            <p>ভোগ্যপণ্য ক্রয় / অন্যান্য কর্তন</p>
                             <p>অগ্রিম গ্রহণ</p>
                             <p>প্রদেয় মজুরি&nbsp;&nbsp;&nbsp;</p>
                             <p>অতিরিক্ত কাজের মজুরি &nbsp;&nbsp;&nbsp;</p>
                             <p>হাজিরা বোনাস&nbsp;&nbsp;&nbsp;</p>
                             <p>প্রোডাকশন বোনাস&nbsp;&nbsp;&nbsp;</p>
+                            @if(in_array($emp->as_unit_id, [1,4,5]))
+                            <p>টিফিন বিল / ডিনার  বিল</p>
+                            @endif
                             <p>মজুরি সমন্বয়&nbsp;&nbsp;&nbsp;
                                 @if(isset($salaryAdjust[$emp->as_id][2]))
                                     ( {!! eng_to_bn($salaryAdjust[$emp->as_id][2]->days??'') !!})
@@ -201,7 +207,19 @@
                             <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->salary_payable) }} =/টঃ</p>
                             <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($ot) }} =/টঃ</p>
                             <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->attendance_bonus) }} =/টঃ</p>
-                            <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->production_bonus) }} =/টঃ</p>
+                            <p>
+                                @php
+                                    if(in_array($emp->as_unit_id, [1,4,5])){
+                                        $prodBonus = $emp->production_bonus + $emp->incentive_adjust;
+                                    }else{
+                                        $prodBonus = $emp->production_bonus;
+                                    }
+                                @endphp
+                                &nbsp;&nbsp;&nbsp;{{ eng_to_bn($prodBonus) }} =/টঃ
+                            </p>
+                            @if(in_array($emp->as_unit_id, [1,4,5]))
+                            <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->tiffin_adjust + $emp->dinner_adjust) }} =/টঃ</p>
+                            @endif
                             <p>&nbsp;&nbsp;&nbsp;
                                 @php 
                                     $salaryExtraAdd = 0;

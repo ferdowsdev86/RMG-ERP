@@ -33,27 +33,27 @@ class PoRepository implements PoInterface
             ->select('order_id', 'mr_buyer_b_id', 'order_qty')
             ->where('order_id', $params['summery']['order_id'])
             ->first();
-
         $buyerId = $getOrd->mr_buyer_b_id;
-
-        /*$buyerId = DB::table('mr_order_entry')
-            ->where('order_id', $params['summery']['order_id'])
-            ->pluck('mr_buyer_b_id')->first();*/
-        if((int)$buyerId == 49){
-            $getPo = PurchaseOrder::getPOCheckOrderUniqueWiseExists($params['summery']);
-        }else{
-            $getPo = PurchaseOrder::getPOCheckUniqueWise($params['summery']);
-        }
+        $getPo = PurchaseOrder::getPOCheckOrderUniqueWiseExists($params['summery']);
+        // if((int)$buyerId == 49){
+        //     $getPo = PurchaseOrder::getPOCheckOrderUniqueWiseExists($params['summery']);
+        // }else{
+        //     $getPo = PurchaseOrder::getPOCheckUniqueWise($params['summery']);
+        // }
 
         $remark = $params['summery']['remarks']??'';
         if ($getPo != null) {
-            if((int)$buyerId == 68){
+            if(in_array((int)$buyerId, [68, 49])){
                 if($getPo->sent_commercial == 1 && $getPo->mr_order_entry_order_id == $params['summery']['order_id']){
                     $result['message'] = "This PO cannot be changed, because the PO has already been sent to Commercial - " . $params['summery']['po_no'] . '-' . $params['summery']['country_address'] . ' - ' . $remark;
                     return $result;
                 }
                 if($getPo->mr_order_entry_order_id == $params['summery']['order_id']){
-                    return $this->poAutoUpdate($getPo, $params);
+                    if((int)$buyerId == 68){
+                        return $this->poAutoUpdate($getPo, $params);
+                    }elseif((int)$buyerId == 49){
+                        return $this->poAutoSummaryUpdate($getPo, $params);
+                    }
                 }elseif($getPo->po_ex_fty == $params['summery']['po_ex_fty']){
                     $result['message'] = "PO Already Exists - " . $params['summery']['po_no'] . '-' . $params['summery']['country_address'].' - '.$params['summery']['po_ex_fty']. ' - ' . $remark;
                     return $result; 
@@ -302,6 +302,70 @@ class PoRepository implements PoInterface
                 'season_code' => $params['summery']['season_code']??'',
                 'inco_term' => $params['summery']['inco_term']??'',
                 'ship_mode' => $params['summery']['ship_mode']??''
+            ]);
+
+            // purchase file update
+            if (isset($params['input']['files']) && count($params['input']['files']) > 0) {
+                foreach ($params['input']['files'] as $key => $value) {
+                    DB::table('mr_po_file')
+                    ->updateOrInsert(
+                        [
+                            'po_id' => $poId
+                        ],
+                        [
+                            'file' => $value,
+                            'name' => $key
+                        ]);
+                }
+            }
+
+            // oracle update
+            if(config('app.env') != 'local'){
+                if(isset($params['summery']['po_no'])){
+                    $poData = DB::table('mr_purchase_order as p')
+                        ->select('o.order_id','o.order_code', 'p.po_no', DB::raw('sum(p.po_qty) as qty'), DB::raw("CONCAT(p.po_no,'-',DATE_FORMAT(p.po_ex_fty, '%Y%m%d')) as po_code"), 'p.po_ex_fty as po_gdd')
+                        ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
+                        ->where('p.po_no', $params['summery']['po_no'])
+                        ->groupBy('o.order_code', 'po_code')
+                        ->get();
+                    foreach ($poData as $key => $p) {
+                        $this->poOrcSingleStore($p);
+                    }
+                }
+            }
+            DB::commit();
+
+            $result['type'] = 'success';
+            $result['stage'] = 1;
+            $result['size_issue'] = [];
+            $result['message'] = 'Successfully Updated Upload PO - ' . $poId;
+            return $result;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $result['message'] = $e->getMessage();
+            return $result;
+        }
+    }
+
+    public function poAutoSummaryUpdate($po, $params)
+    {
+        // dd($params, $po);
+        DB::beginTransaction();
+        try {
+            $poId = $po->po_id;
+            // po update
+            PurchaseOrder::where('po_id', $poId)->update([
+                'selling_fob' => $params['summery']['selling_fob']??$po->selling_fob,
+                'clr_id' => $params['summery']['clr_id']??$po->clr_id,
+                'po_delivery_country' => $params['summery']['po_delivery_country']??$po->po_delivery_country,
+                'others' => $params['summery']['others']??$po->others,
+                'country_address' => $params['summery']['country_address']??$po->country_address,
+                'po_ex_fty' => $params['summery']['po_ex_fty']??$po->po_ex_fty,
+                'vendor_code' => $params['summery']['vendor_code']??$po->vendor_code,
+                'season_code' => $params['summery']['season_code']??$po->season_code,
+                'inco_term' => $params['summery']['inco_term']??$po->inco_term,
+                'ship_mode' => $params['summery']['ship_mode']??$po->ship_mode,
+                're_cycle_flag' => $params['summery']['re_cycle_flag']??$po->re_cycle_flag,
             ]);
 
             // purchase file update

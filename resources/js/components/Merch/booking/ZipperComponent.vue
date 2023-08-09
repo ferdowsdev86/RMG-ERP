@@ -501,10 +501,10 @@ export default {
         },
         submitForm() {
             let flag = 0;
-            if (this.comsumptionFlag) {
+            /*if (this.comsumptionFlag) {
                 $.notify("The booking consumption can't exceed the unit consumption!", "error");
                 flag = 1;
-            }
+            }*/
             // if (this.priceFlag) {
             //     $.notify("The booking price can't exceed the unit price!", "error");
             //     flag = 1;

@@ -277,6 +277,19 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
+            }elseif ($input['report_type'] == 'sales_contract_monitoring') {
+                $data = $this->sales_contract_monitoring_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
             }elseif ($input['report_type'] == 'file_wise_sales_contract_monitoring') {
                 $data = $this->file_wise_sales_contract_monitoring_report($input);
                 $urldata = http_build_query($input) . "\n";
@@ -402,82 +415,54 @@ class ReportBuilderController extends Controller
                 $focData = $this->consignmentMonitoringReportFoc($input);
                 $result['foc_data'] = $focData;
                 $result['input'] = $input;
-                if (isset($input['pdf']) && $input['pdf'] == 'true' && !isset($input['foc'])){
-                    $filename = ($input['monitoring_type'] == 'depz_wise_report' ? 'epz_wise_report' : $input['monitoring_type']);
-                    $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('commercial.reports.consignment_monitoring_report_pdf', $result)
+                if (isset($input['pdf']) && $input['pdf'] == 'true' && !isset($input['foc'])) {
+                    $result['timeRef'] = time();
+                    $filename = 'consignment_monitoring_'.($input['monitoring_type'] == 'depz_wise_report' ? 'epz_wise_report' : $input['monitoring_type']).'_'.$result['timeRef'];
+
+                    $template = 'commercial.reports.consignment_monitoring_report_pdf';
+                    if ($input['monitoring_type'] == 'air_wise_report') {
+                        $template = 'commercial.reports.consignment-monitoring-report.air-wise-report-pdf';
+                    }
+                    $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView($template, $result)
                         ->setPaper('a4', 'landscape');
 
                     return $pdf->download($filename.'.pdf');
 
                 } else if (isset($input['print']) && $input['print'] == 'true' && !isset($input['foc'])){
+                    $template = 'commercial.reports.consignment_monitoring_report_print';
 
-                    return view('commercial.reports.consignment_monitoring_report_print', $result);
+                    if ($input['monitoring_type'] == 'air_wise_report') {
+                        $template = 'commercial.reports.consignment-monitoring-report.air-wise-report-print';
+                    }
+
+                    return view($template, $result);
 
                 } else if (isset($input['export']) && $input['export'] == 'excel' && !isset($input['foc'])) {
-                    $filename = $input['monitoring_type'];
+                    $filename = 'consignment_monitoring_'.$input['monitoring_type'].'_'.time();
                     $filename .= '.xlsx';
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 } else if (isset($input['export']) && $input['export'] == 'excel' && isset($input['foc']) && $input['foc'] == "1" && (!isset($input['pdf']) || (isset($input['pdf']) && $input['pdf'] != 'true')) && (!isset($input['print']) || (isset($input['print']) && $input['print'] != 'true'))) { // foc excel export
-                    $filename = $input['monitoring_type'].'_foc'.'_'.time();
+                    $filename = 'consignment_monitoring_'.$input['monitoring_type'].'_foc'.'_'.time();
                     $filename .= '.xlsx';
+                    return FacadesExcel::download(new ConsignmentMonitoringFocReport($focData, $input), $filename);
+                } else if (isset($input['pdf']) && $input['pdf'] == 'true' && isset($input['foc']) && $input['foc'] == "1") { // export foc pdf
+                    $foc['timeRef'] = time();
+                    $filename = 'consignment_monitoring_'.($input['monitoring_type'] == 'depz_wise_report' ? 'epz_wise_report' : $input['monitoring_type']).'_foc_'.$foc['timeRef'];
+                    $foc['data'] = $result['foc_data'];
+                    $foc['input'] = $result['input'];
+                    // return view('commercial.reports.consignment-foc-report-pdf', $foc);
+                    $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('commercial.reports.consignment-foc-report-pdf', $foc)
+                        ->setPaper('a4', 'landscape');
 
-                    // $headerStyle = (new DesignStyle())
-                    //                 ->setFontBold()
-                    //                 ->setShouldWrapText()
-                    //                 ->setBackgroundColor("EDEDED");
+                    return $pdf->download($filename.'.pdf');
+                } else if (isset($input['print']) && $input['print'] == 'true' && isset($input['foc']) && $input['foc'] == "1") { // print foc
 
-                    $exportedFilePath = (new FastExcel($focData))
-                                        // ->headerStyle($headerStyle)
-                                        ->export($filename, function($focData) {
-                        // dd($focData);
-                        return [
-                            'File No.' => $focData->file_no,
-                            'Buyer' => $focData->b_shortname,
-                            'Supplier' => $focData->sup_name,
-                            'Value' => $focData->value,
-                            'Package' => $focData->package,
-                            'MAWB' => $focData->bl_no,
-                            'HAWB' => $focData->hbl_no,
-                            'Item' => $focData->item,
-                            'Weight' => $focData->weight,
-                            'Quantity' => $focData->quantity,
-                            'Fac Arrive Date' => $focData->fac_arrive_date,
-                            'Doc. Dispatch Date' => $focData->doc_dispatch_date,
-                            'ETA Cgt' => $focData->eta_ctg,
-                            'Outer VSL' => $focData->outer_vsl,
-                            'Conteiner Unstuff Date' => $focData->container_unstuff_date,
-                            'Goods Unstuff Date' => $focData->goods_unstuff_date,
-                            'Noting Date' => $focData->noting_date,
-                            'Assesment Date' => $focData->assesment_date,
-                            'Examine Date' => $focData->examine_date,
-                            'Delivery Date' => $focData->delivery_date,
-                            'Country' => $focData->country,
-                            'Bl Date' => $focData->bl_date,
-                            'Bank Sub Date' => $focData->bank_sub_date,
-                            'Berth Date' => $focData->berth_date,
-                            'Doc. Date' => $focData->doc_date,
-                            'Doc. Entry Date' => $focData->doc_entry_date,
-                            'Doc. Recv. Date' => $focData->doc_recv_date,
-                            'Doc. Type' => $focData->doc_type,
-                            'Freight' => $focData->freight,
-                            'Invoice Date' => $focData->invoice_date,
-                            'Invoice No.' => $focData->invoice_no,
-                            'Feeder Vessel Name' => $focData->feeder_vessel_name,
-                            'Feeder Voyage No' => $focData->feeder_voyage_no,
-                            'Mother Vessel Name' => $focData->mother_vessel_name,
-                            'Mother Voyage No' => $focData->mother_voyage_no,
-                            'VSL Berth' => $focData->vsl_berth,
-                            'Loading Port' => $focData->loading_port,
-                            'Currency' => $focData->currency,
-                            'Shipping Mode' => $focData->shipping_mode_name,
-                        ];
-                    });
-                    $explodedPath = explode('/', $exportedFilePath);
-                    $fileName = $explodedPath[count($explodedPath) - 1];
-
-                    return response()->json(['download' => config('app.url').'/'.$fileName], 200);
+                    $foc['data'] = $result['foc_data'];
+                    $foc['input'] = $result['input'];
+                    return view('commercial.reports.consignment-foc-report-print', $foc);
 
                 }
+                // dd($result);
                 return response()->json($result);
             }
 
@@ -972,15 +957,17 @@ class ReportBuilderController extends Controller
                             ->leftJoin('mbmcomm.setup_vessel_name as fvn','imfc.feeder_vessel','fvn.id')
                             ->leftJoin('mbmcomm.setup_vessel_name as mvn','imfc.feeder_vessel','mvn.id')
                             ->select('imfc.*',
+                                    'imfc.fac_arrive_date as cargo_arrive_date',
                                     'i.item_name as item',
                                     'cur.currency_name as currency',
                                     'c.cnt_name as country',
                                     'f.file_no',
-                                    'b.b_shortname',
+                                    'b.b_shortname as buyer_name',
                                     's.sup_name',
                                     'sm.shipping_mode_name',
                                     'fvn.vessel_name as feeder_vessel_name',
-                                    'mvn.vessel_name as mother_vessel_name')->orderBy('b.b_shortname', 'ASC');
+                                    'mvn.vessel_name as mother_vessel_name');
+                                    // ->orderBy('b.b_shortname', 'ASC');
 
         // Ship mode
         $monitoring_type = array_key_exists('monitoring_type', $input) ? $input['monitoring_type'] : '';
@@ -988,7 +975,7 @@ class ReportBuilderController extends Controller
         if ($monitoring_type == 'land_road_wise_report') {
             $foc_lists = $foc_lists->where('imfc.ship_mode_id', 4);
         } elseif ($monitoring_type == 'sea_ship_wise_report') {
-            $foc_lists->where('imfc.ship_mode_id', 2);
+            $foc_lists = $foc_lists->where('imfc.ship_mode_id', 2);
 
         } elseif ($monitoring_type == 'air_wise_report') {
             $foc_lists = $foc_lists->where('imfc.ship_mode_id', 1);
@@ -1236,8 +1223,9 @@ class ReportBuilderController extends Controller
                 })
                 ->get()
                 ->groupBy('ship_mode_id');
-
-            return $this->makeShipModeAndEpzReportData($import_master,$files);
+                // dd($import_master->toArray());
+                return $this->airWiseConsignmentReport($import_master, $files);
+            // return $this->makeShipModeAndEpzReportData($import_master,$files);
         } elseif ($monitoring_type == 'depz_wise_report') {
             $import_master = ImportMaster::query()
                 ->with([
@@ -1347,6 +1335,67 @@ class ReportBuilderController extends Controller
 
             return $this->makeBuyerWiseReport($import_master,$files);
         }
+    }
+
+    private function airWiseConsignmentReport($queryData, $files) {
+        // dd($files);
+        $return = [];
+        $queryData->map(function($data, $key) use ($files, &$return) {
+            // dump($key);
+            collect($data)->map(function($item) use ($files, &$return) {
+                $fclInfo = ['LCL', 'FCL'];
+                $vesselBerth = $item->ship_mode_id == 3 ? Carbon::createFromDate($item->transp_doc_date) : Carbon::createFromDate($item->vsl_berth);
+                $today = Carbon::now();
+                $age = ($item->vsl_berth != '' || $item->transp_doc_date != '') && $vesselBerth < $today ? $vesselBerth->diffInDays($today) : 0;
+
+                // dd($item->toArray());
+                $return[] = [
+                    'file_no' => isset($item->btb_master) && isset($item->btb_master->file) && isset($item->btb_master->file->file_no) ?$item->btb_master->file->file_no : '',
+                    'l_c_number' => optional($item->btb_master)->lc_number,
+                    'buyer_name' => isset($item->btb_master) && isset($item->btb_master->has_btb_child_pi[0]) && isset($item->btb_master->has_btb_child_pi[0]->cm_pi) && isset($item->btb_master->has_btb_child_pi[0]->cm_pi->mr_buyer_b_id) ? get_buyer_name_by_id($item->btb_master->has_btb_child_pi[0]->cm_pi->mr_buyer_b_id) : '',
+                    'age' => $age,
+                    'sup_name' => isset($item->btb_master) && isset($item->btb_master->supplier) && isset($item->btb_master->supplier->sup_name) ? $item->btb_master->supplier->sup_name : '',
+                    'country' => get_country_name_by_id($item->country_id),
+                    'item' => isset($item->btb_master) && isset($item->btb_master->mr_cat_id) ? get_item_cat_name_by_id($item->btb_master->mr_cat_id) : '',
+                    'package' => $item->package ?? "",
+                    'value' => $item->pkg_value ?? "",
+                    'weight' => $item->weight ?? "",
+                    'quantity' => $item->fab_qty ?? "",
+                    'bl_no' => $item->transp_doc_no1 ?? "",
+                    'hbl_no' => $item->transp_doc_no2 ?? "",
+                    'bl_date' => $item->transp_doc_date ?? "",
+                    'doc_type' => $item->doc_type ?? "",
+                    'doc_recv_date' => $item->doc_recv_date ?? "",
+                    'doc_dispatch_date' => $item->document_dsp ?? "",
+                    'bank_sub_date' => $item->bank_sub_date ?? "",
+                    'cargo_arrive_date' => $item->eta_ctg ?? "",
+                    'berth_date' => $item->vsl_berth ?? "",
+                    'noting_date' => $item->noting ?? "",
+                    'assesment_date' => $item->assessment ?? "",
+                    'examine_date' => $item->examine ?? "",
+                    'delivery_date' => $item->delivery ?? "",
+                    'eta_ctg' => $item->eta_ctg ?? "",
+                    'outer_vsl' => $item->outer_vsl ?? "",
+                    // 'consignment_unstuff_date' => '',
+                    // 'goods_unstuff_date' => '',
+                    'doc_date' => $item->original_doc_rcv_date ?? "",
+                    'freight' => $item->freight ?? "",
+                    'invoice_date' => $item->inv_date ?? "",
+                    'feede_vessel_name' => isset($item->feeder_vessel) && isset($item->feeder_vessel->vessel_name) ? $item->feeder_vessel->vessel_name : '',
+                    'feeder_voyage_no' => $item->feeder_voyage_vessel_no ?? "",
+                    // 'mother_vessel_name' => '',
+                    'mother_voyage_no' => $item->mother_voyage_vessel_no ?? "",
+                    'vsl_berth' => $item->vsl_berth ?? "",
+                    'loading_port' => $item->port_id ?? "",
+                    'currency' => get_currency_name_by_id($item->pkg_currency_id)
+
+                ];
+                // dump($x);
+            });
+
+        });
+
+        return $return;
     }
 
     private function makeBuyerWiseReport($queryData,$files)
@@ -2370,6 +2419,83 @@ class ReportBuilderController extends Controller
         return $exports;
     }
 
+    public function sales_contract_monitoring_report($input)
+    {
+        $unit_id = isset($input['unit']) ? $input['unit'] : null;
+        $buyer_ids = isset($input['erp_buyers']) ? $input['erp_buyers'] : [];
+        $sales_contracts = SalesContract::with('last_locked_amend')
+        ->when($unit_id != '',function($q) use ($unit_id){
+            $q->where('hr_unit_id',$unit_id);
+        })
+        ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
+            $q->whereIn('mr_buyer_b_id',$buyer_ids);
+        })
+        ->orderBy('hr_unit_id','asc')
+        ->orderBy('mr_buyer_b_id','asc')
+        ->orderBy('id','asc')
+        ->get();
+        //BTB
+        $cm_pi = DB::table("cm_pi_master")->whereIn('contract_id',collect($sales_contracts)->pluck('id')->all())->where('btb_status',1)->get();
+        $ref_pi_id = collect($cm_pi)->whereNotNull('ref_pi_id')->pluck('ref_pi_id')->all();
+        $btb_pi = collect($cm_pi)->map(function($q){
+            $q->pi_value = $q->revision_status == 1 ?  $q->pi_revision_value :  $q->total_pi_value;//pi value only for showing
+            $q->total_pi_value = $q->ref_pi_id ? number_format($q->pi_value - $q->ref_pi_value,2,'.','') : $q->pi_value;
+            return $q;
+        });
+        if(count($ref_pi_id) > 0)
+        {
+            $contract_btb_value = collect($btb_pi)->whereNotIn('ref_pi_id',$ref_pi_id)->groupBy('contract_id')->map(function($q){
+                return number_format(collect($q)->sum('total_pi_value'),2,'.','');
+            });
+        }else{
+            $contract_btb_value = collect($btb_pi)->groupBy('contract_id')->map(function($q){
+                return number_format(collect($q)->sum('total_pi_value'),2,'.','');
+            });
+        }
+        //Exports
+        $exports = collect(DB::table('mbmcomm.export_master as e')
+        ->leftJoin('mbmcomm.elc as elc', 'e.elc_id','elc.id')
+        ->leftJoin('contract_pi as cpi', 'elc.id','cpi.elc_id')
+        ->select('e.total_invoice_value',DB::raw("(CASE WHEN e.cm_sales_contract_id = 0 THEN cpi.cm_sales_contract_id ELSE e.cm_sales_contract_id END) as contract_id"))
+        ->get())->groupBy('contract_id')->map(function($q){
+            return number_format(collect($q)->sum('total_invoice_value'),2,'.','');
+        });
+
+        $data['sales_contracts'] = collect($sales_contracts)->groupBy('hr_unit_id')->map(function($u,$unit_id) use ($contract_btb_value,$exports){
+            $unit = (object)[];
+            $unit->id = $unit_id;
+            $unit->name = unit_by_id()[$unit_id]['hr_unit_short_name'];
+            $unit->buyers = collect($u)->groupBy('mr_buyer_b_id')->map(function($b,$buyer_id) use ($contract_btb_value,$exports){
+                $buyer = (object)[];
+                $buyer->id = $buyer_id;
+                $buyer->name = buyer_by_id()[$buyer_id]->b_shortname;
+                $buyer->contracts = collect($b)->map(function($s) use ($contract_btb_value,$exports){
+                    $sc = (object)[];
+                    $sc->sc_no = $s->lc_contract_no;
+                    $sc->sc_value = number_format(optional($s->last_locked_amend)->contract_value,2,'.','');
+                    $sc->imp_value = number_format(isset($contract_btb_value[$s->id]) ? $contract_btb_value[$s->id] : 0,2,'.','');
+                    $sc->exp_value = number_format(isset($exports[$s->id]) ? $exports[$s->id] : 0,2,'.','');
+                    return $sc;
+                })->values();
+                $buyer->sc_value = number_format(collect($buyer->contracts)->sum('sc_value'),2,'.','');
+                $buyer->imp_value = number_format(collect($buyer->contracts)->sum('imp_value'),2,'.','');
+                $buyer->exp_value = number_format(collect($buyer->contracts)->sum('exp_value'),2,'.','');
+                $buyer->rows = count($buyer->contracts);
+                return $buyer;
+            })->values();
+            $unit->sc_value = number_format(collect($unit->buyers)->sum('sc_value'),2,'.','');
+            $unit->imp_value = number_format(collect($unit->buyers)->sum('imp_value'),2,'.','');
+            $unit->exp_value = number_format(collect($unit->buyers)->sum('exp_value'),2,'.','');
+            return $unit;
+        })->values();
+
+        $data['sc_value'] = number_format(collect($data['sales_contracts'])->sum('sc_value'),2,'.','');
+        $data['imp_value'] = number_format(collect($data['sales_contracts'])->sum('imp_value'),2,'.','');
+        $data['exp_value'] = number_format(collect($data['sales_contracts'])->sum('exp_value'),2,'.','');
+        $data['run_time'] = date('l, F d Y').' '.date('h:i A');
+
+        return $data;
+    }
 
     public function fund_position_summary($input)
     {
@@ -3994,7 +4120,35 @@ class ReportBuilderController extends Controller
                 DB::raw("to_char(EXPORT123_ERP_INT.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
                 DB::raw("to_char(EXPORT123_ERP_INT.rdt,'yyyy-mm-dd') AS expected_dt"),
                 DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123_ERP_INT.fno, '_'), EXPORT123_ERP_INT.invno), '_'),to_char(EXPORT123_ERP_INT.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"),
-                'EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),'EXPORT01B.br4','EXPORT01B.febric_code','EXPORT01B.mbm_order'
+                'EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),'EXPORT01B.br4','EXPORT01B.febric_code','EXPORT01B.mbm_order',
+                DB::raw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+                    OR EXPORT123_ERP_INT.dest = 'INDIA'
+                    OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+                    OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+                    OR EXPORT123_ERP_INT.dest = 'EGYPT'
+                    OR EXPORT123_ERP_INT.dest = 'LEBANON'
+                    OR EXPORT123_ERP_INT.dest = 'MONACO'
+                    OR EXPORT123_ERP_INT.dest = 'CHINA'
+                    OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+                    OR EXPORT123_ERP_INT.dest = 'UAE'
+                    OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+                    OR EXPORT123_ERP_INT.dest = 'GUAM'
+                    OR EXPORT123_ERP_INT.dest = 'LYBIA'
+                    OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+                    OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+                    OR EXPORT123_ERP_INT.dest = 'QATAR'
+                    OR EXPORT123_ERP_INT.dest = 'IRAQ'
+                    ) THEN to_char(EXPORT123_ERP_INT.vsl_sail + 90,'yyyy-mm-dd')
+                    WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+                    OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+                    OR EXPORT123_ERP_INT.dest = 'INDIA'
+                    OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+                    OR EXPORT123_ERP_INT.dest = 'SERBIA'
+                    OR EXPORT123_ERP_INT.dest = 'PERU'
+                    OR EXPORT123_ERP_INT.dest = 'KOREA'
+                    OR EXPORT123_ERP_INT.dest = 'CANADA'
+                    ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.vsl_sail + 63),'yyyy-mm-dd')
+                    ELSE to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as expected_date"),
                 )
                 ->whereNotNull('EXPORT123_ERP_INT.vsl_sail')
                 ->whereNotNull('EXPORT123_ERP_INT.rdt')
@@ -4061,6 +4215,34 @@ class ReportBuilderController extends Controller
                 OR des.cnt_name = 'Canada'
                 ) THEN LAST_DAY(DATE_ADD(e.ex_factory_date,INTERVAL 63 DAY))
                 ELSE DATE_ADD(e.ex_factory_date, INTERVAL 10 DAY) END) as exp_fty_date"),
+                DB::raw("(CASE WHEN COALESCE(mr_buyer.b_shortname,buyer.b_shortname) = 'LEVIS' AND (des.cnt_name = 'Turkey'
+               OR des.cnt_name = 'India'
+               OR des.cnt_name = 'Pakistan'
+               OR des.cnt_name = 'Brazil'
+               OR des.cnt_name = 'Egypt'
+               OR des.cnt_name = 'Lebanon'
+               OR des.cnt_name = 'Monaco'
+               OR des.cnt_name = 'China'
+               OR des.cnt_name = 'Algeria'
+               OR des.cnt_name = 'United Arab Emirates'
+               OR des.cnt_name = 'Saudi Arabia'
+               OR des.cnt_name = 'Guam'
+               OR des.cnt_name = 'Libya'
+               OR des.cnt_name = 'Singapore'
+               OR des.cnt_name = 'Vietnam'
+               OR des.cnt_name = 'Qatar'
+               OR des.cnt_name = 'Iraq'
+               ) THEN DATE_ADD(e.vessel_sail,INTERVAL 90 DAY)
+               WHEN COALESCE(mr_buyer.b_shortname,buyer.b_shortname) = 'H&M' AND (des.cnt_name = 'Chile'
+               OR des.cnt_name = 'Taiwan'
+               OR des.cnt_name = 'India'
+               OR des.cnt_name = 'Philippines'
+               OR des.cnt_name = 'Serbia'
+               OR des.cnt_name = 'Peru'
+               OR des.cnt_name = 'Korea'
+               OR des.cnt_name = 'Canada'
+               ) THEN LAST_DAY(DATE_ADD(e.vessel_sail,INTERVAL 63 DAY))
+               ELSE DATE_ADD(e.vessel_sail, INTERVAL COALESCE(mr_buyer.ageing,buyer.ageing) DAY) END) as expected_date")
                 )
                 ->whereNotNull('ba.rdt')
                 ->whereBetween('ba.rdt',[$from_date,$to_date])
@@ -5469,13 +5651,21 @@ class ReportBuilderController extends Controller
                 'SMR' => 'SANMAR'
             ];
             $file_banks = collect($oracleDB->table('v_fno_bnk')->pluck('bnk','fno'))->all();
-            $merch_po = collect($merchandise_po)->map(function($q) use ($mr_order_entries,$buyers,$oracle_buyer,$file_banks){
+            $erp_files = collect(DB::select("SELECT f.file_no as fno,
+        (SELECT  (CASE WHEN b.short_code = 'DBL' THEN 'DBM' WHEN b.short_code = 'HSBC' THEN 'HBC' WHEN b.short_code='CITI' THEN 'CTB' ELSE b.short_code END)
+         FROM cm_sales_contract as sc INNER JOIN bank as b ON sc.lc_open_bank_id = b.id WHERE sc.file_no_id = f.id LIMIT 1) as bnk FROM cm_file as f WHERE type=1"))
+         ->whereNotNull('bnk')->pluck('bnk','fno')->all();
+            $merch_po = collect($merchandise_po)->map(function($q) use ($mr_order_entries,$buyers,$oracle_buyer,$file_banks,$erp_files){
                 $q->erp_po = $q->po_nbr;
                 $q->order_fob = $q->erp_id ?  (isset($mr_order_entries[$q->erp_id]) ? $mr_order_entries[$q->erp_id]->agent_fob : 0) : 0;
                 $q->po_value = $q->qty * $q->order_fob;
                 $q->po_qty = $q->qty;
                 $q->exp_date = $q->expected_date;
                 $q->bnk = !empty($q->fno) ? (isset($file_banks[$q->fno]) ? $file_banks[$q->fno] : '') : '';
+                if(empty($q->bak))
+                {
+                    $q->bnk = !empty($q->fno) ? (isset($erp_files[$q->fno]) ? $erp_files[$q->fno] : '') : '';
+                }
                 if($q->erp_id)
                 {
                     $buyer_id = isset($mr_order_entries[$q->erp_id]) ? $mr_order_entries[$q->erp_id]->mr_buyer_b_id : "";
@@ -5901,6 +6091,12 @@ class ReportBuilderController extends Controller
             $data->btb_info->marine_cover_no = $data->btb_info->mc_code.' '.$data->btb_info->marine_cover_no.(isset($data->btb_info->marine_cover_date) ? '/' . $marine_cover_date[1]  . '/' . $marine_cover_date[0]  : '');
             $data->btb_info->marine_cover_date = date('d/m/Y',strtotime($data->btb_info->marine_cover_date))??null;
         }
+
+        $diff = abs(strtotime($data->btb_info->expiry_date) - strtotime($data->btb_info->last_ship_date));
+
+        $years = floor($diff / (365*60*60*24));
+        $months = floor(($diff - $years * 365*60*60*24) / (30*60*60*24));
+        $data->btb_info->dif_exp_to_last = (int)floor(($diff - $years * 365*60*60*24 - $months*30*60*60*24)/ (60*60*24));
         $data->btb_info->last_ship_date = date('F d, y',strtotime($data->btb_info->last_ship_date))??null;
         $data->btb_info->expiry_date = date('F d, y',strtotime($data->btb_info->expiry_date))??null;
 

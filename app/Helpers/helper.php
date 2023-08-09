@@ -17,6 +17,7 @@ use App\Models\Hr\Section;
 use App\Models\Hr\BillType;
 use App\Models\Hr\Location;
 use App\Models\Merch\Style;
+use Illuminate\Support\Str;
 use App\Models\Hr\BonusType;
 use App\Models\Hr\Assessment;
 use App\Models\Hr\Department;
@@ -30,6 +31,7 @@ use App\Models\Hr\MaternityLeave;
 use App\Models\Hr\HrMonthlySalary;
 use Illuminate\Support\Facades\DB;
 use App\Models\Hr\EarnLeaveProcess;
+use Illuminate\Support\Facades\Log;
 use App\Models\Hr\WorkerRecruitment;
 use App\Models\Hr\HrAllGivenBenefits;
 use Illuminate\Support\Facades\Cache;
@@ -1956,27 +1958,27 @@ function audio_player($message)
 if(!function_exists('get_production_operation_ids_for_journal')) {
     function get_production_operation_ids_for_journal()
     {
-        // return Cache::remember('production_operation_for_journal', 100000000, function () {
+        return Cache::remember('get_production_operation_ids_for_journal', config('cache.ttl.db_query_primary'), function () {
             return DB::table('mr_operation')->select('opr_id')->whereIn('opr_name', ['Cutting', 'Sewing', 'Finishing', 'Wash'])->get()->pluck('opr_id');
-        // });
+        });
     }
 }
 
 if(!function_exists('get_production_opr_without_ids_for_journal')) {
     function get_production_opr_without_ids_for_journal()
     {
-        // return Cache::remember('production_operation_for_journal', 100000000, function () {
+        return Cache::remember('get_production_opr_without_ids_for_journal', config('cache.ttl.db_query_primary'), function () {
             return DB::table('mr_operation')->select('opr_id')->whereIn('opr_name', ['Sewing', 'Finishing', 'Wash'])->get()->pluck('opr_id');
-        // });
+        });
     }
 }
 
 if (!function_exists('get_packing_operation_id')) {
     function get_packing_operation_id()
     {
-        // return Cache::remember('get_packing_operation', 100000000, function() {
+        return Cache::remember('get_packing_operation_id', config('cache.ttl.db_query_primary'), function() {
             return DB::table('mr_operation')->select('opr_id')->where('opr_name', 'Packing')->get()->pluck('opr_id');
-        // });
+        });
     }
 }
 
@@ -1984,17 +1986,100 @@ if (!function_exists('get_packing_operation_id')) {
 if (!function_exists('get_operation_id_by_name')) {
     function get_operation_id_by_name($name)
     {
-        // return Cache::remember('get_packing_operation', 100000000, function() {
+        return Cache::remember('get_operation_id_by_name_'.$name, config('cache.ttl.db_query_primary'), function() use ($name) {
             return DB::table('mr_operation')->select('opr_id')->where('opr_name', $name)->first()->opr_id;
-        // });
+        });
     }
 }
 
 if (!function_exists('get_ship_mode_id_by_name')) {
     function get_ship_mode_id_by_name(string $name): int
     {
-        // return Cache::remember('get_ship_mode_id_by_name', 100000000, function() {
+        return Cache::remember('get_ship_mode_id_by_name_'.$name, config('cache.ttl.db_query_primary'), function() use ($name) {
             return DB::table('mbmcomm.setup_shipping_mode')->select('id')->where('shipping_mode_name', $name)->first()->id;
-        // });
+        });
+    }
+}
+
+if (!function_exists('get_available_banks')) {
+    function get_available_banks(): array
+    {
+        return [
+            'Citi NA',
+            'HSBC',
+            'Dhaka Bank',
+            'Sonali Bank (Ctg)',
+            'Sonali Bank (Dhk)',
+            'NRBC',
+            'Southeast Bank Ltd.',
+            'AB Bank',
+            'SCB',
+            'MTB'
+        ];
+    }
+}
+
+if (!function_exists('get_country_name_by_id')) {
+    function get_country_name_by_id($id)
+    {
+        return Cache::remember('get_country_name_by_id_'.$id, config('cache.ttl.db_query_primary'), function() use ($id) {
+            return DB::table('mr_country')
+                ->select('cnt_name')
+                ->where('cnt_id', $id)
+                ->first()->cnt_name;
+        });
+    }
+}
+
+if (!function_exists('get_buyer_name_by_id')) {
+    function get_buyer_name_by_id($id)
+    {
+        return Cache::remember('get_buyer_name_by_id_'.$id, config('cache.ttl.db_query_primary'), function() use ($id) {
+            return DB::table('mr_buyer')
+                ->select('b_shortname')
+                ->where('b_id', $id)
+                ->first()->b_shortname;
+        });
+    }
+}
+
+if (!function_exists('get_item_cat_name_by_id')) {
+    function get_item_cat_name_by_id($id)
+    {
+        return Cache::remember('get_item_cat_name_by_id_'.$id, config('cache.ttl.db_query_primary'), function() use ($id) {
+            return DB::table('mr_material_category')
+                ->select('mcat_name')
+                ->where('mcat_id', $id)
+                ->first()->mcat_name;
+        });
+    }
+}
+
+if (!function_exists('get_currency_name_by_id')) {
+    function get_currency_name_by_id($id)
+    {
+        if (intval($id) == 0) return null;
+        return Cache::remember('get_currency_name_by_id_'.$id, config('cache.ttl.db_query_primary'), function() use ($id) {
+            return DB::table('currencies')
+                ->select('currency_name')
+                ->where('id', $id)
+                ->first()->currency_name;
+        });
+    }
+}
+
+if (!function_exists('error_logger')) {
+    /**
+     * Log error and return a referance number
+     *
+     * @param \Exception $e
+     * @return string
+     */
+    function error_logger($e)
+    {
+        $ref = Str::random(6).'-'.Str::random(4);
+        Log::error(print_r(['message' => $e->getMessage(), 'reference' => $ref], true));
+        
+        return $ref;
     }
 }

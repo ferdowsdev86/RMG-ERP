@@ -238,7 +238,7 @@
 
         <div id="right_modal_item" v-if="dialog" role="dialog" aria-labelledby="right_modal_item"
             class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
-            <div class="modal-dialog modal-lg right-modal-width" role="document">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 90% !important;">
                 <div class="modal-content">
                     <div class="modal-header">
                         <a class="view prev_btn-job" @click="dialog = false" data-toggle="tooltip" data-dismiss="modal"
@@ -284,17 +284,19 @@
                                                         Contract/ELC Information
                                                     </h5>
                                                     <div class="row pt-3">
-                                                        <div class="col-md-2 col-sm-12 px-1 pt-0 pb-3">
+                                                        <div class="col-md-12 col-sm-12 px-1 pt-0 pb-3">
                                                             <div class="form-group has-float-label">
                                                                 <label for="lc_type">Type</label>
                                                                 <div class="custom-input-div">
                                                                     <input type="radio" :disabled="modalType ==='Edit' ? true : false" v-model="fields.lc_type" value="1" class="mr-1"> Contract
                                                                     <input type="radio" :disabled="modalType ==='Edit' ? true : false" v-model="fields.lc_type" value="2" class="ml-3 mr-1"> ELC
+                                                                    <input type="radio" :disabled="modalType ==='Edit' ? true : false" v-model="fields.lc_type" value="3" class="ml-3 mr-1"> SMS
+                                                                    <input type="radio" :disabled="modalType ==='Edit' ? true : false" v-model="fields.lc_type" value="4" class="ml-3 mr-1"> Photo Sample
                                                                 </div>
                                                             </div>
                                                         </div>
 
-                                                        <div class="col-md-8 col-sm-4 px-1 pt-0 pb-3" v-if="modalType ==='Add'">
+                                                        <div class="col-md-10 col-sm-4 px-1 pt-0 pb-3" v-if="modalType ==='Add'">
                                                             <div class="form-group has-float-label">
                                                                 <v-select v-model="po_id" :filterable="false" @input="getPOData" :options="pos" label="po_no"
                                                                  :reduce="(po) =>po.po_id" @search="onPOSearch" id="po_no" placeholder="Search PO No. ...">
@@ -898,9 +900,11 @@
                                                                     <th class="text-center">Fob Date</th>
                                                                     <th class="text-center">Country</th>
                                                                     <th class="text-center">Color</th>
+                                                                    <th class="text-center" style="width: 80px;" v-if="parseInt(fields.buyer_id) === 72">FOB $</th>
                                                                     <th class="text-center" style="width: 80px;">UPX $</th>
                                                                     <th></th>
                                                                     <th class="text-center" style="width: 100px;">Order Qty</th>
+                                                                    <th class="text-center" style="width: 100px;">Export Qty</th>
                                                                     <th></th>
                                                                     <th class="text-center" style="width: 100px;">Invoice Qty</th>
                                                                     <th class="text-center" style="width:65px;">Cartons</th>
@@ -935,6 +939,9 @@
                                                                             {{
                                                                                 po_list.clr_name
                                                                             }}
+                                                                        </td>
+                                                                        <td v-if="parseInt(fields.buyer_id) === 72">
+                                                                            <input type="text" class="form-control text-right" style="width: 60px;" v-model="po_list.custom_price"  />
                                                                         </td>
                                                                         <td class="text-right"  :class="
                                                                                 po_list.price_status ===
@@ -983,7 +990,15 @@
                                                                             }}
                                                                         </td>
                                                                         <td class="text-right">
-                                                                            <input :readonly="parseInt(fields.buyer_id) === 51 ? true : false" type="text"
+                                                                            <input :readonly="true" type="text"
+                                                                                class="form-control text-right" style="
+                                                                                    width: 80px;
+                                                                                " v-model="
+                                                                                    po_list.actual_qty
+                                                                                " />
+                                                                        </td>
+                                                                        <td class="text-right">
+                                                                            <input :readonly="true" type="text"
                                                                                 class="form-control text-right" style="
                                                                                     width: 80px;
                                                                                 " v-model="
@@ -1085,7 +1100,7 @@
                                                                                 <i class="fa " style="font-size:18px;" :class="parseInt(po_list.tc_status) === 1 ? 'fa-check-square' : 'fa-square'" aria-hidden="true"></i>
                                                                             </button>
 
-                                                                            <button v-if="parseInt(fields.buyer_id) === 68" type="button"
+                                                                            <button v-if="parseInt(fields.buyer_id) === 68 && !ex_fty" type="button"
                                                                                 class="btn btn-xs btn-success text-white mr-1 mb-1"
                                                                                 data-toggle="tooltip" data-placement="top"
                                                                                 title="Copy" @click="copyRow(po_list)">
@@ -1105,7 +1120,7 @@
                                                                                 <i
                                                                                     class="ace-icon fa fa-pencil bigger-120"></i>
                                                                             </button>
-                                                                            <button type="button" data-toggle="tooltip"
+                                                                            <button v-if="!ex_fty" type="button" data-toggle="tooltip"
                                                                                 data-placement="top" title="Remove"
                                                                                 data-original-title="Remove"
                                                                                 class="btn btn-xs btn-danger mb-1" @click="
@@ -1144,7 +1159,7 @@
                                                                     </tr>
                                                                     <template v-if="parseInt(fields.buyer_id) === 44">
                                                                         <tr>
-                                                                            <td colspan="11"></td>
+                                                                            <td colspan="12"></td>
                                                                             <td>
                                                                                 <input type="text"
                                                                                     class="form-control wd100 text-right"
@@ -1155,7 +1170,7 @@
                                                                             <td></td>
                                                                         </tr>
                                                                         <tr>
-                                                                            <td colspan="11">DEDUCT {{ fields.pli_discount }} PERCENT FOR P.L.I. ( - )</td>
+                                                                            <td colspan="12">DEDUCT {{ fields.pli_discount }} PERCENT FOR P.L.I. ( - )</td>
                                                                             <td>
                                                                                 <input type="text"
                                                                                     class="form-control wd100 text-right"
@@ -1166,7 +1181,7 @@
                                                                             <td></td>
                                                                         </tr>
                                                                         <tr>
-                                                                            <td colspan="11">DEDUCT {{ fields.spl_discount }} PERCENT FOR SPECIAL PROGRAM ( - )</td>
+                                                                            <td colspan="12">DEDUCT {{ fields.spl_discount }} PERCENT FOR SPECIAL PROGRAM ( - )</td>
                                                                             <td>
                                                                                 <input type="text"
                                                                                     class="form-control wd100 text-right"
@@ -1180,7 +1195,7 @@
 
                                                                     <template v-if="parseInt(fields.buyer_id) === 51">
                                                                         <tr>
-                                                                            <td colspan="11"></td>
+                                                                            <td colspan="12"></td>
                                                                             <td>
                                                                                 <input type="text"
                                                                                     class="form-control wd100 text-right"
@@ -1191,7 +1206,7 @@
                                                                             <td></td>
                                                                         </tr>
                                                                         <tr>
-                                                                            <td colspan="11"><b>Less {{fields.inspection_charge}} % Inspection Charge</b></td>
+                                                                            <td colspan="12"><b>Less {{fields.inspection_charge}} % Inspection Charge</b></td>
                                                                             <td>
                                                                                 <input type="text"
                                                                                     class="form-control wd100 text-right"
@@ -1205,12 +1220,9 @@
 
 
                                                                 </template>
-                                                                <tr>
+                                                                    <tr>
                                                                         <td>
-                                                                            <button v-show="
-                                                                                    poList.length >
-                                                                                    0
-                                                                                " type="button"
+                                                                            <button v-show="poList.length > 0 &&  !ex_fty" type="button"
                                                                                 class="btn btn-sm btn-success"
                                                                                 title="Show PO List" @click="
                                                                                     showSelectLCPOList
@@ -1218,7 +1230,7 @@
                                                                                 <i class="fa fa-list"></i>
                                                                             </button>
                                                                         </td>
-                                                                        <td colspan="6"><b>Total</b></td>
+                                                                        <td :colspan="parseInt(fields.buyer_id) === 72 ? 7 : 6"><b>Total</b></td>
                                                                         <td>
                                                                             <input type="text"
                                                                                 class="form-control text-right" style="
@@ -1227,15 +1239,16 @@
                                                                                     fields.total_po_qty
                                                                                 " readonly />
                                                                         </td>
-                                                                        <td></td>
-                                                                        <!-- <td>
+
+                                                                        <td>
                                                                             <input type="text"
                                                                                 class="form-control text-right" style="
-                                                                                    width: 120px;
+                                                                                    width: 80px;
                                                                                 " v-model="
                                                                                     fields.total_export_qty
                                                                                 " readonly />
-                                                                        </td> -->
+                                                                        </td>
+                                                                        <td></td>
                                                                         <td>
                                                                             <input type="text"
                                                                                 class="form-control text-right" style="width:80px;"
@@ -1408,7 +1421,7 @@
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3" style="position: relative">
                                         <div class="form-group has-float-label w-80px">
                                             <input type="text" id="order_qty" class="form-control text-right"
-                                                v-model="editRowData.po_qty" autocomplete="off"  :readonly="parseInt(editRowData.lock_status) === 0 && parseInt(fields.buyer_id) !== 51 ? false : true" />
+                                                v-model="editRowData.actual_qty" autocomplete="off"  :readonly="parseInt(editRowData.lock_status) === 0 && parseInt(fields.buyer_id) !== 51 ? false : true" />
                                             <label for="order_qty">Order Qty</label>
                                         </div>
                                         <span class="float-span">{{
@@ -1419,9 +1432,9 @@
                                         <div class="form-group has-float-label">
                                             <input type="text" id="total_export_qty"
                                                 class="form-control text-right" v-model="
-                                                    editRowData.total_export_qty
+                                                    editRowData.po_qty
                                                 " autocomplete="off"  :readonly="parseInt(editRowData.lock_status) === 0 && parseInt(fields.buyer_id) !== 51 ? false : true" />
-                                            <label for="total_export_qty">Total Export Qty</label>
+                                            <label for="total_export_qty">Export Qty</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
@@ -1761,7 +1774,8 @@
                                             <th class="text-center sticky-head">Fob Date</th>
                                             <th class="text-center sticky-head">UPX $</th>
                                             <th class="text-center sticky-head"></th>
-                                            <th class="text-center sticky-head"> Order Qty</th>
+                                            <th class="text-center sticky-head">Order Qty</th>
+                                            <th class="text-center sticky-head">Export Qty</th>
                                             <th class="text-center sticky-head"></th>
                                             <!-- <th class="text-center sticky-head">Total Export Qty</th> -->
                                             <th class="text-center sticky-head">Check</th>
@@ -1801,7 +1815,10 @@
                                             <td class="text-center">
                                                 {{ po.upx_uom }}
                                             </td>
-                                            <td class="text-right">
+                                            <td class="text-center">
+                                                {{ po.actual_qty }}
+                                            </td>
+                                            <td class="text-center">
                                                 {{ po.po_qty }}
                                             </td>
                                             <td class="text-center">
@@ -2325,7 +2342,7 @@ export default {
             viewJCPReportData:{},
             viewJCPReportModal:false,
             buyer_address:[],
-
+            ex_fty:'',
             top: "0px",
             left: "0px",
             defaultOrder: "",
@@ -2831,6 +2848,7 @@ export default {
         addItem() {
             this.btnloader = false;
             this.invoiceModal=false;
+            this.ex_fty = '';
             this.files = [];
             this.lc_list = [];
             this.ports = [];
@@ -2909,6 +2927,7 @@ export default {
         reset_form()
         {
             // this.lc_list = [];
+            this.ex_fty = '';
             this.ports = [];
             this.po_list = [];
             this.ports = [];
@@ -3151,7 +3170,7 @@ export default {
                     this.btnloader = false;
                     $.notify(res.data.message, res.data.type);
                     if (res.data.type === 'success') {
-                        this.invoice_no = res.data.value.invoice_no;
+                        this.invoice_no = res.data.invoice_no;
                         this.dialog = false;
                         this.invoiceModal = true;
                         this.getListData();
@@ -3170,6 +3189,7 @@ export default {
         editItem(data, k) {
             this.btnloader = false;
             this.invoiceModal=false;
+            this.ex_fty = '';
             this.loader = true;
             this.po_id = "";
             this.pos = [];
@@ -3234,6 +3254,7 @@ export default {
                 master_lc:data.master_lc,
                 master_lc_dt:data.master_lc_dt,
             };
+            this.ex_fty = data.ex_factory_date;
             this.setLoadingPorts();
             this.fields.port_of_loading = data.port_of_loading;
             axios
@@ -3675,9 +3696,9 @@ export default {
             let total_pli_discount_amount = 0;
             if (this.fields.po_list.length > 0) {
                 Object.values(this.fields.po_list).forEach((item) => {
-                    total_po_qty += item.po_qty ? parseFloat(item.po_qty) : 0;
-                    total_export_qty += item.total_export_qty
-                        ? parseFloat(item.total_export_qty)
+                    total_po_qty += item.actual_qty ? parseFloat(item.actual_qty) : 0;
+                    total_export_qty += item.po_qty
+                        ? parseFloat(item.po_qty)
                         : 0;
                     total_invoice_qty += item.invoice_qty
                         ? parseFloat(item.invoice_qty)

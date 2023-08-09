@@ -122,6 +122,9 @@
                 @if( auth()->user()->can('PSF'))
                 <li class="@if($segment1 == 'psf') active @endif"><a href="{{ url('psf') }}"><i class="las la-folder-plus"></i>PSF</a></li>
                 @endif
+                @if( auth()->user()->can('Others Withdraw'))
+                <li class="@if($segment1 == 'others-withdraw') active @endif"><a href="{{ url('others-withdraw') }}"><i class="las la-folder-plus"></i>Others Withdraw</a></li>
+                @endif
                 <li class="@if($segment1 == 'uom_convertion') active @endif"><a href="{{ url('uom_convertion') }}"><i class="fa fa-balance-scale"></i>UOM Conversion</a></li>
                 @if($user->hasRole('Super Admin') || auth()->user()->can('Bank Coa'))
                 <li class="@if($segment1 == 'bank-coa') active @endif"><a href="{{ url('bank-coa') }}"><i class="las la-folder-plus"></i>Bank COA</a></li>

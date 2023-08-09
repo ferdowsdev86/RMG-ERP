@@ -737,7 +737,7 @@ class StoreIssueController extends Controller
                 'source' => $journalInfo['details_id']
             ]);
 
-            $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
+            $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, $companyId, $json_data);
             // update bom costing table
             $bomId = DB::table('cm_pi_details')->where('id', $value['pi_details_id'])->pluck('mr_order_bom_costing_booking_id')->first();
             DB::table('mr_order_bom_costing_booking')->where('id', $bomId)->update(['issue_flag' => 1, 'issue_opr'=> $issueOpr, 'issue_price'=>$value['unit_price']]);

@@ -58,6 +58,7 @@
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Unit&nbsp;Price</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Remarks</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold; background-color:yellow;">Delay Code</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Pre Recycled</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Vendor&nbsp;Code</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Ex-fty&nbsp;date<br>(7&nbsp;days&nbsp;earlier)</th>
 
@@ -105,6 +106,12 @@
                             @else
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->priority_flag == '1'?'D8':'Blank' }}</td>
                             @endif
+                            @if($item->re_cycle_flag == '1')
+                            <td style="border:1px solid #ccc !important;text-align:center; background-color: green;">{{ $item->re_cycle_flag == '1'?'Pre Recycled':'No' }}</td>
+                            @else
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->re_cycle_flag == '1'?'Pre Recycled':'No' }}</td>
+                            @endif
+                            
                             <td style="border:1px solid #ccc !important;text-align:center;">{{$item->vendor_code }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->priority_flag == '1'?'':$item->ex_fty_date }}</td>
 

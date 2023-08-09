@@ -28,6 +28,7 @@ class CommercialManagementReportExport implements FromView, WithHeadingRow, Shou
     public function view(): View
     {
         $fields = $this->data;
+        // dd($fields);
         return view('commercial.reports.management.excel-report',$fields);
     }
     public function headingRow(): int
@@ -37,11 +38,63 @@ class CommercialManagementReportExport implements FromView, WithHeadingRow, Shou
 
     public function columnFormats(): array
     {
-        if($this->data['input']['report_type'] == 'monthly_payable_monitoring'){
+        if($this->data['input']['report_type'] == 'sales_contract_monitoring'){
+            return [
+                        'C' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'D' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'E' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'F' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'G' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'H' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'I' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'J' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'K' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                    ];
+        }elseif($this->data['input']['report_type'] == 'monthly_payable_monitoring'){
             return [
                         'E' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
                         'F' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
                         'G' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'H' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                    ];
+        }elseif($this->data['input']['report_type'] == 'monthly_receivable_monitoring'){
+            return [
+                        'D' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'E' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'F' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'G' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'H' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'I' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                    ];
+        }elseif($this->data['input']['report_type'] == 'fund_position_summary'){
+            return [
+                        'D' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'E' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'F' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'G' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'H' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'I' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'J' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'K' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'L' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'M' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'N' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'O' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'P' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'Q' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'R' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'S' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'T' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'U' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'V' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'W' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'X' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'Y' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'Z' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                    ];
+        }elseif($this->data['input']['report_type'] == 'overdue_monitoring'){
+            return [
+                        'L' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
                     ];
         }else{
             return [

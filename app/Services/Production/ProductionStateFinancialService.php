@@ -266,7 +266,7 @@ class ProductionStateFinancialService extends BaseService
                 if($washFlag == 1){
                     $data['value'][$oprName]['details']['wash']['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - $' . $unitPrice . ', ';
                     $data['value'][$oprName]['details']['wash']['prod_qty'] += $fdata->prod_qty = intval($fdata->prod_qty);
-                    
+                    $data['value'][$oprName]['cost'] += $unitPrice * $fdata->prod_qty;
                     $data['value'][$oprName]['details']['wash']['cost'] += $unitPrice * $fdata->prod_qty;
                     $data['value'][$oprName]['details']['wash']['meta']['details'][] = [
                         'po_id' => $fdata->po_id,
@@ -279,7 +279,7 @@ class ProductionStateFinancialService extends BaseService
                     $data['value'][$oprName]['details']['nonwash']['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - $' . $unitPrice . ', ';
                     $fdata->prod_qty = intval($fdata->prod_qty);
                     $data['value'][$oprName]['details']['nonwash']['prod_qty'] += $fdata->prod_qty;
-                    
+                    $data['value'][$oprName]['cost'] += $unitPrice * $fdata->prod_qty;
                     $data['value'][$oprName]['details']['nonwash']['cost'] += $unitPrice * $fdata->prod_qty;
                     $data['value'][$oprName]['details']['nonwash']['meta']['details'][] = [
                         'po_id' => $fdata->po_id,
@@ -289,6 +289,7 @@ class ProductionStateFinancialService extends BaseService
                         'cost' => $unitPrice
                     ];
                 }
+                
             }else{
                 // wash info
                 if(in_array($oprName, ['wash', 'washing', 'finishing', 'packing']) && $washFlag == 1){
@@ -306,7 +307,7 @@ class ProductionStateFinancialService extends BaseService
             }
             
         }
-        
+        // dd($data['value']);
         $data['value'] = collect($data['value'])->map(function ($d) {
             $d['cost'] = number_format($d['cost'], 2, '.', '');
 
@@ -499,6 +500,7 @@ class ProductionStateFinancialService extends BaseService
                 ];
             }
             $costCenterId = $costCenter->id;
+            $companyId = $costCenter->company_id??0;
             $systemExchangeRates = $financeService->current_exchange_rate('USD');
             $exchangeRateId = $systemExchangeRates->id;
             $exchangeRate = $systemExchangeRates->rate;
@@ -605,7 +607,7 @@ class ProductionStateFinancialService extends BaseService
                 ];
             } else {
                 // dump('hi');die;
-                $result = $financeService->saveLedgerEntries(5, $productionDate, 1, '', $operationOut, $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data, $meta);
+                $result = $financeService->saveLedgerEntries(5, $productionDate, 1, '', $operationOut, $item_data, $exchangeRateId, 0, 0, 0, $companyId, $json_data, $meta);
                 DB::commit();
                 return $result;
             }

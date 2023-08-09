@@ -234,13 +234,23 @@ $segment5 = request()->segment(5);
         </li>
         @endif
 
-         @if (auth()->user()->canany(['RTGS','Payment Planning','Bank Advice']))
+         @if (auth()->user()->canany(['Bill of Exchange', 'RTGS', 'Discounting', 'Payment Planning', 'Bank Advice']))
         <li class="menu-level @if ($segment2 == 'bank') active @endif">
             <a href="#bank" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-university"></i><span>Bank</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="bank" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @if (auth()->user()->can('Bill of Exchange'))
+                <li class="@if ($segment1 == 'commercial' && $segment2 == 'bank' && $segment3 == 'bill_of_exchanges') active @endif">
+                    <a href="{{ url('commercial/bank/bill_of_exchanges') }}"> <i class="las la-folder-plus"></i>Bill of Exchange </a>
+                </li>
+                @endif
                 @if (auth()->user()->canany(['RTGS']))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'bank' && $segment3 == 'rtgs') active @endif">
                     <a href="{{ url('commercial/bank/rtgs') }}"> <i class="las la-folder-plus"></i>RTGS List </a>
+                </li>
+                @endif
+                @if (auth()->user()->can('Discounting'))
+                <li class="@if ($segment1 == 'commercial' && $segment2 == 'bank' && $segment3 == 'discounting') active @endif">
+                    <a href="{{ url('commercial/bank/discounting') }}"> <i class="las la-folder-plus"></i>Discounting </a>
                 </li>
                 @endif
                 @if (auth()->user()->canany(['Payment Planning']))

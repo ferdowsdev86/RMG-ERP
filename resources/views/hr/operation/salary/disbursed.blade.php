@@ -237,22 +237,88 @@
                                         </span>
                                     </p>
                                     @endif
+                                    @php
+                                        if(array_key_exists($emp->as_id, $salaryAddDeduct)){
+                                            $advDeduct = $salaryAddDeduct[$emp->as_id]->advp_deduct??'0.0';
+                                            $tiffinDeduct = $salaryAddDeduct[$emp->as_id]->tiffin_deduct??'0.0';
+                                            $dinnerDeduct = $salaryAddDeduct[$emp->as_id]->dinner_deduct??'0.0';
+                                            $productionDeduct = $salaryAddDeduct[$emp->as_id]->production_deduct??'0.0';
+                                        }else{
+                                            $advDeduct = 0;
+                                            $tiffinDeduct = 0;
+                                            $dinnerDeduct = 0;
+                                            $productionDeduct = 0;
+                                        }
+                                    @endphp
                                     <p style="margin:0;padding:0">
-
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">অগ্রিম গ্রহণ বাবদ </span>
                                         <span style ="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=
                                         </span>
                                         <span style="text-align: right;width: 30%; float: right;  white-space: wrap;"><font style="color:hotpink">
                                             @if(array_key_exists($emp->as_id, $salaryAddDeduct))
-                                                {{ eng_to_bn(number_format($salaryAddDeduct[$emp->as_id]->advp_deduct,2)??'0.0') }}
+                                                {{ eng_to_bn(number_format($advDeduct,2)??'0.0') }}
                                             @else
                                                 {{ eng_to_bn('0.00') }}
                                             @endif
                                             
                                         </font>
                                         </span>
-
                                     </p>
+                                    @if($advDeduct != 0 && $advDeduct != '0.0')
+                                    <p style="margin:0;padding:0">
+                                        <span style="text-align: right;width: 100%; float: right;  white-space: wrap;">
+                                            <font style="color:hotpink"> ({{ $salaryAddDeduct[$emp->as_id]->reason??'' }})</font>
+                                        </span>
+                                    </p>
+                                    @endif
+                                    @if($tiffinDeduct != 0 && $tiffinDeduct != '0.0')
+                                    <p style="margin:0;padding:0">
+                                        <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">টিফিন বিল বাবদ </span>
+                                        <span style ="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=
+                                        </span>
+                                        <span style="text-align: right;width: 30%; float: right;  white-space: wrap;"><font style="color:hotpink">
+                                            @if(array_key_exists($emp->as_id, $salaryAddDeduct))
+                                                {{ eng_to_bn(number_format($tiffinDeduct,2)??'0.0') }}
+                                            @else
+                                                {{ eng_to_bn('0.00') }}
+                                            @endif
+                                            
+                                        </font>
+                                        </span>
+                                    </p>
+                                    @endif
+                                    @if($dinnerDeduct != 0 && $dinnerDeduct != '0.0')
+                                    <p style="margin:0;padding:0">
+                                        <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">ডিনার বিল বাবদ </span>
+                                        <span style ="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=
+                                        </span>
+                                        <span style="text-align: right;width: 30%; float: right;  white-space: wrap;"><font style="color:hotpink">
+                                            @if(array_key_exists($emp->as_id, $salaryAddDeduct))
+                                                {{ eng_to_bn(number_format($dinnerDeduct,2)??'0.0') }}
+                                            @else
+                                                {{ eng_to_bn('0.00') }}
+                                            @endif
+                                            
+                                        </font>
+                                        </span>
+                                    </p>
+                                    @endif
+                                    @if($productionDeduct != 0 && $productionDeduct != '0.0')
+                                    <p style="margin:0;padding:0">
+                                        <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">প্রোডাকশন বোনাস বাবদ </span>
+                                        <span style ="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=
+                                        </span>
+                                        <span style="text-align: right;width: 30%; float: right;  white-space: wrap;"><font style="color:hotpink">
+                                            @if(array_key_exists($emp->as_id, $salaryAddDeduct))
+                                                {{ eng_to_bn(number_format($productionDeduct,2)??'0.0') }}
+                                            @else
+                                                {{ eng_to_bn('0.00') }}
+                                            @endif
+                                            
+                                        </font>
+                                        </span>
+                                    </p>
+                                    @endif
                                     <p style="margin:0;padding:0">
 
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">স্ট্যাম্প বাবদ </span>
@@ -310,7 +376,6 @@
                                 </td>
 
                                 @php
-                                    
                                     $otHour = numberToTimeClockFormat($emp->ot_hour);
                                     $ot = ((float)($emp->ot_rate) * $emp->ot_hour);
                                     $ot = number_format((float)$ot, 2, '.', '');
@@ -363,11 +428,33 @@
 
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">প্রোডাকশন বোনাস </span>
                                         <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=</span>
+                                        @php
+                                            if(in_array($emp->as_unit_id, [1,4,5])){
+                                                $prodBonus = $emp->production_bonus + $emp->incentive_adjust;
+                                            }else{
+                                                $prodBonus = $emp->production_bonus;
+                                            }
+                                        @endphp
                                         <span style="text-align: right;width: 30%; float: right;  white-space: wrap;">
-                                            <font style="color:hotpink">{{ eng_to_bn(number_format($emp->production_bonus,2)) }}</font>
+                                            <font style="color:hotpink">{{ eng_to_bn(number_format($prodBonus,2)) }}</font>
                                         </span>
                                     </p>
-                                    
+                                    @if(in_array($emp->as_unit_id, [1,4,5]))
+                                    <p style="margin:0;padding:0">
+                                        <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">টিফিন বিল </span>
+                                        <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=</span>
+                                        <span style="text-align: right;width: 30%; float: right;  white-space: wrap;">
+                                            <font style="color:hotpink">{{ eng_to_bn(number_format($emp->tiffin_adjust,2)) }}</font>
+                                        </span>
+                                    </p>
+                                    <p style="margin:0;padding:0">
+                                        <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">ডিনার  বিল </span>
+                                        <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=</span>
+                                        <span style="text-align: right;width: 30%; float: right;  white-space: wrap;">
+                                            <font style="color:hotpink">{{ eng_to_bn(number_format($emp->dinner_adjust,2)) }}</font>
+                                        </span>
+                                    </p>
+                                    @endif
                                     <p style="margin:0;padding:0">
 
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">

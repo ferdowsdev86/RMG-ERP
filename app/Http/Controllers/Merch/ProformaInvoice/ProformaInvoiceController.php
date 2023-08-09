@@ -69,7 +69,7 @@ class ProformaInvoiceController extends Controller
         $superAdmin = auth()->user()->hasRole("Super Admin");
         $data = DB::table("cm_pi_master as a")
             ->leftJoin("mbmcomm.setup_shipping_mode as sm", "a.ship_mode", "=", "sm.id")
-            ->select(["a.id", 'a.pi_type', 'a.booking_master_id', "a.pi_no", "a.mr_supplier_sup_id", "a.total_pi_qty", "a.total_pi_value", "a.pi_category", "a.pi_date", "a.status", "a.btb_status", 'a.created_by', 'a.block_status', 'a.approval', 'a.block_remaining_value', 'a.contract_id', 'a.c_n_b_approval', 'a.c_n_b_comment',"sm.shipping_mode_name as ship_mode",
+            ->select(["a.id", 'a.pi_type', 'a.booking_master_id', "a.pi_no", "a.mr_supplier_sup_id", "a.total_pi_qty", "a.total_pi_value", "a.pi_category", "a.pi_date", "a.status", 'a.sent_date', "a.btb_status", 'a.created_by', 'a.block_status', 'a.approval', 'a.block_remaining_value', 'a.contract_id', 'a.c_n_b_approval', 'a.c_n_b_comment',"sm.shipping_mode_name as ship_mode",
                 DB::raw("(SELECT mr_booking_masters.mr_booking_id FROM mr_booking_masters WHERE mr_booking_masters.id = a.booking_master_id LIMIT 1) AS booking_no"),"a.tt_foc_type","a.tt_approval_status","a.tt_payment_type"
                 /*DB::raw("(SELECT b.mr_booking_id FROM cm_pi_details AS pid LEFT JOIN mr_booking AS b ON pid.booking_id=b.id
                      WHERE pid.pi_id = a.id ORDER BY pid.id ASC LIMIT 1) AS booking_no"),*/
@@ -150,6 +150,12 @@ class ProformaInvoiceController extends Controller
             ->addColumn("supplier", function ($data) use ($supplier) {
                 $sup = $supplier[$data->mr_supplier_sup_id]->sup_name ?? "";
                 return Str::of($sup)->limit(20);
+            })
+            ->addColumn("pi_sent_date", function ($data) {
+                if ($data->status == '1') {
+                    return $data->sent_date;
+                }
+                return '';
             })
             ->editColumn("total_pi_value", function ($data) {
                 $pi_val = number_format((float)$data->total_pi_value, 2, ".", "");
@@ -241,6 +247,10 @@ class ProformaInvoiceController extends Controller
                 if($data->tt_foc_type == 2){
                     $data->block_status_name = 'TT FOC PI';
                     return 'TT FOC PI';
+                }
+                if($data->tt_foc_type == 3){
+                    $data->block_status_name = 'RTGS PI';
+                    return 'RTGS PI';
                 }
                 if ($data->block_status == 1) {
                     $data->block_status_name = 'Block PI';

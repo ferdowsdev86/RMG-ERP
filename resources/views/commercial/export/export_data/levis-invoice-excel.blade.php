@@ -188,15 +188,23 @@
                 <tr class="text-center">
                     <th
                         colspan="4"
-                        style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"
+                        style="font-weight: bold; border: 1px solid black; vertical-align: top;
+                         font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important;
+                          padding-top: 0px !important; padding-bottom: 0px !important;height:100px;"
                     >
                         NEGOTIATING BANK:<br>
                         {{strtoupper($export->negotiating_bank)}} <br>
                        {!! str_replace('&','&amp;' ,Str::upper($export->lc_bank_branch_address)) !!}
+                       @if ($export->mr_buyer_b_id == 70)
+                       <br>
+                       SWIFT CODE : {{strtoupper($export->lc_bank_branch_swift_code)}} <br />
+                       A/C NO - {{strtoupper($export->lc_bank_branch_acc_no)}}
+                       @endif
                     </th>
                     <th
                         colspan="5"
-                        style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"
+                        style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                         margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"
                     >
                         {{ $export->lc_type == 1 ? 'CONTRACT' : 'L/C'}} ISSUING BANK: <br>
                         {{strtoupper($export->lc_issue_bank)}} <br>
@@ -207,13 +215,15 @@
                 @if(!$export->delivery_address && count($export->notify_party_contacts) == 0)
                 <tr>
                     <td colspan="4"
-                      style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:80px;"
+                      style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important;
+                       margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
                     >
                         APPLICANT ADDRESS: <br>
                         {!! str_replace('&','&amp;',Str::upper($export->address)) !!}
                     </td>
                     <td colspan="5"
-                      style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:80px;"
+                      style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                       margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
                     >
                         NOTIFY PARTY: <br>
                         {!! str_replace('&','&amp;' ,Str::upper($export->np_address)) !!}
@@ -224,14 +234,16 @@
                  @if($export->delivery_address && count($export->notify_party_contacts) > 0)
                 <tr>
                     <td colspan="4"
-                      style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:80px;"
+                      style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                       margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
                     >
                         APPLICANT ADDRESS: <br>
                        {!! str_replace('&','&amp;',Str::upper($export->address)) !!}
                     </td>
 
                     <td colspan="5"
-                      style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:80px;"
+                      style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important;
+                       margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:{{80 * count($export->notify_party_contacts)}}px;"
                     >
                         @foreach ($export->notify_party_contacts as $key => $party)
                         ALSO NOTIFY PARTY {{ count($export->notify_party_contacts) > 1 ? $key+1 : '' }}:<br>
@@ -242,13 +254,15 @@
 
                 <tr>
                     <td colspan="4"
-                      style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:80px;"
+                      style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important;
+                       margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
                     >
                         NOTIFY PARTY: <br>
                        {!! str_replace('&','&amp;' ,Str::upper($export->np_address)) !!}
                     </td>
                     <td colspan="5"
-                      style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:80px;"
+                      style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                      margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
                     >
                         DELIVERY ADDRESS: <br>
                        {!! str_replace('&','&amp;' ,Str::upper($export->delivery_address)) !!}
@@ -262,13 +276,15 @@
                 @if($export->delivery_address && count($export->notify_party_contacts) === 0)
                 <tr>
                     <td colspan="4"
-                     style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:80px;"
+                     style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                     margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
                     >
                         APPLICANT ADDRESS: <br>
                        {!! str_replace('&','&amp;' ,Str::upper($export->address)) !!}
                     </td>
                     <td colspan="5" rowspan="2"
-                     style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:80px;"
+                     style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                      margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
                     >
                       DELIVERY ADDRESS:
                        {!! str_replace('&','&amp;' ,Str::upper($export->delivery_address)) !!}
@@ -276,7 +292,8 @@
                 </tr>
                  <tr>
                     <td colspan="4"
-                     style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:80px;"
+                     style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                      margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
                     >
                         NOTIFY PARTY:
                        {!! str_replace('&','&amp;' ,Str::upper($export->np_address)) !!}
@@ -288,13 +305,15 @@
              @if(!$export->delivery_address && count($export->notify_party_contacts) > 0)
                 <tr>
                     <td colspan="4"
-                     style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:80px;"
+                     style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important;
+                     margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
                     >
                         APPLICANT ADDRESS: <br>
                        {!! str_replace('&','&amp;' ,Str::upper($export->address)) !!}
                     </td>
                     <td colspan="5" rowspan="2"
-                     style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:80px;"
+                     style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                      margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:{{{{80 * count($export->notify_party_contacts)}}}}px;"
                     >
                         @if(!$export->notify_party_contacts->isEmpty())
                         @foreach ($export->notify_party_contacts as $key => $party)
@@ -307,7 +326,8 @@
 
                 <tr>
                     <td colspan="4"
-                     style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:80px;"
+                     style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                     margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
                     >
                         NOTIFY PARTY: <br>
                         {!! str_replace('&','&amp;' ,Str::upper($export->np_address)) !!}
@@ -319,7 +339,8 @@
                 <tr class="text-center">
                     <th
                         colspan="9"
-                        style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"
+                        style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                        margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"
                     >
                         PAYMENT TERM: TT ADVANCE
                     </th>
@@ -329,25 +350,29 @@
                 <tr class="text-center">
                     <th
                         colspan="2"
-                        style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"
+                        style="font-weight: bold; border: 1px solid black; vertical-align: top;
+                        font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"
                     >
                         COUNTRY OF ORIGIN : BANGLADESH
                     </th>
                     <th
                         colspan="2"
-                        style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"
+                        style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                        margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"
                     >
                         PORT OF LOADING : {{strtoupper($export->port_of_loading)}}
                     </th>
                     <th
                         colspan="3"
-                        style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"
+                        style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                        margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"
                     >
                         SHIPMENT MODE : {{strtoupper($export->shipping_mode_name)}}
                     </th>
                     <th
                         colspan="2"
-                        style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"
+                        style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                         margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"
                     >
                         INCO TERM : {{strtoupper($export->incoterm)}}
                     </th>
@@ -356,25 +381,29 @@
                 <tr class="text-center">
                     <th
                         colspan="2"
-                        style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"
+                        style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                         margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"
                     >
                         FINAL DESTINATION : {{strtoupper($export->destination)}}
                     </th>
                     <th
                         colspan="2"
-                        style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"
+                        style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                        margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"
                     >
                         PORT OF DISCHARGE : {{strtoupper($export->port_name)}}
                     </th>
                     <th
                         colspan="3"
-                        style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"
+                        style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                        margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"
                     >
                         FEEDER VSL : {{strtoupper($export->feeder_vessel)}} {{strtoupper($export->feeder_voyage_no)}}
                     </th>
                     <th
                         colspan="2"
-                        style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"
+                        style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                        margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"
                     >
                         SAILING ON/OR ABOUT : {{strtoupper($export->vessel_sail)}}
                     </th>

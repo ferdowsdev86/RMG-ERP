@@ -113,7 +113,7 @@ class ExportDocumentController extends Controller
                     'updated_by' => auth()->user()->id
                 ]);
             $updated_data = DB::table('mbmcomm.export_master')->where('id', $id)->first();
-            
+
             if (
                 empty($updated_data->cus_noting) &&
                 empty($updated_data->assessment_date) &&
@@ -169,12 +169,12 @@ class ExportDocumentController extends Controller
                         'doc_info_status' => 1 //partial complete
                     ]);
             }
-            
+
             if($old_data->bl_no == null || $old_data->bl_no == ''){
-                // journal create 
+                // journal create
                 $accountInfo = [];
-                $accountInfo['debit_account_id'] = coa_info('5010101')->id??'';
-                $accountInfo['credit_account_id'] = coa_info('1020105')->id??'';
+                $accountInfo['debit_account_id'] = coa_info('5010101')->id??'';//Direct materials consumed
+                $accountInfo['credit_account_id'] = coa_info('1020105')->id??'';//Goods in transit-Export
                 $accountInfo['des'] = 'GITE to COGS';
                 $this->createChallanJournal($updated_data, $accountInfo, $request);
             }
@@ -685,10 +685,10 @@ class ExportDocumentController extends Controller
              {
                if($value->line_status==1)
                {
-               
+
                 foreach (json_decode($value->line_booking_no) as $key1=>$value1)
                 {
-                           $export_po_info[] = 
+                           $export_po_info[] =
                            [
                             'carton_qty' => $value->carton_qty,
                             'gross_weight' =>$value->gross_weight,
@@ -700,7 +700,7 @@ class ExportDocumentController extends Controller
                }
                else
                {
-                            $export_po_info[] = 
+                            $export_po_info[] =
                             [
                             'carton_qty' => $value->carton_qty,
                             'gross_weight' =>$value->gross_weight,
@@ -711,9 +711,9 @@ class ExportDocumentController extends Controller
                }
              }
 
-            
+
         // dd($export_po_info);
-           
+
         $currentDate = date('d-M-y');
         $total_cartons = collect($export_po_info)->sum('carton_qty');
         $gross_weight = collect($export_po_info)->sum('gross_weight');
@@ -742,7 +742,7 @@ class ExportDocumentController extends Controller
                 ->whereIn('mr_order_entry_order_id', $ordIds)
                 ->where('mr_operation_opr_id', 9)
                 ->pluck('unit_price', 'mr_order_entry_order_id');
-  
+
             $ordBomData = DB::table('mr_order_bom_costing_booking')
                 ->select('id', 'order_id', 'issue_price', DB::raw('FORMAT((((consumption / 100) * extra_percent) + consumption) * precost_unit_price, 4) as unit_cost'))
                 ->whereIn('order_id', $ordIds)
@@ -755,7 +755,7 @@ class ExportDocumentController extends Controller
                     $price += $washPrice;
                     return $price;
                 });
-            
+
             $totalAmount = 0;
             foreach ($getChildPo as $key => $value) {
                 $qty = $value->inv_qty??0;
@@ -773,7 +773,7 @@ class ExportDocumentController extends Controller
         $journalInfo['details_id'] = $data->id;
         $journalInfo['name'] = 'Export';
         $journalInfo['des'] = $accountInfo['des'];
-        // get unit by file id 
+        // get unit by file id
         $unit_id = DB::table('cm_file')->where('id', $data->file_id)->pluck('hr_unit')->first();
         if($unit_id == null){
             $data['type'] = 'error';
@@ -787,6 +787,7 @@ class ExportDocumentController extends Controller
             return $data;
         }
         $costCenterId = $costCenter->id;
+        $companyId = $costCenter->company_id??0;
         $journalInfo['item_details'] = [
             [
                 'key' => 'Buyer',
@@ -852,9 +853,9 @@ class ExportDocumentController extends Controller
         if($checkJournal == null){
             $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
         }else{
-            return 'error';   
+            return 'error';
         }*/
-        $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
+        $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, $companyId, $json_data);
         if($accountInfo['des'] == 'GITE to COGS'){
             $accountInfo['debit_account_id'] = coa_info('1020301')->id??'';
             $accountInfo['credit_account_id'] = coa_info('40101')->id??'';

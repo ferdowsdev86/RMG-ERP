@@ -68,6 +68,9 @@ Route::group(['middleware' => 'auth'], function(){
 	Route::get('bank-coa-list','BankCoaController@dataTable');
 	Route::resource('psf','PSFController');
 	Route::get('psf-list','PSFController@dataTable');
+	Route::resource('others-withdraw','OthersWithdrawController');
+	Route::get('others-withdraw-list','OthersWithdrawController@dataTable');
+	Route::get('file_dad_balance/{file_no}','OthersWithdrawController@file_dad_balance');
 	Route::resource('uom_convertion','UOMConversionController');
 	Route::get('bank_terms_conditions/{id}','BankController@bank_terms_conditions');
 	Route::post('bank_terms_conditions/store','BankController@bank_terms_conditions_store');

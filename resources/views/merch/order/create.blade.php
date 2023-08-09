@@ -573,6 +573,7 @@
 		// checkResearvation();
 	});
 	$(document).on('change', '#month', function(){
+		// console.log('hi');
 		checkResearvation();
 	});
 	$(document).on('change', '#delivery-date', function(){
@@ -637,7 +638,8 @@
 	  return date;
 	}
 	function checkResearvation(){
-		var mnthyr = $("#res_month").val();
+		// var mnthyr = $("#res_month").val();
+		var mnthyr = $("#month").val();
 		var stl_id = $("#res_month").data('style-id');
 		var unit = $("#unit").val();
 		var prdType = $("#prd_type_id").val();
@@ -660,7 +662,7 @@
 	    })
 	    .done(function(response) {
 	     	//   dd(response);
-	     	  // console.log(response);
+	     	  console.log(response);
 	    	$("#res-quantity").attr('readonly',false);
 	    	$("#order-qty").attr('readonly',false);
 	     	if(response.resbalance==0 || response.resbalance>0 ){
@@ -678,6 +680,8 @@
 	            $("#sah").val(response.res_sah).attr('readonly',true);
 				$("#res_id").val(0);
 	        }
+			let resMonYr = response.res_year+'-'+response.res_month;
+			$("#res_month").val(resMonYr);
 	    })
 	  	.fail(function(response) {
 	      	console.log(response);

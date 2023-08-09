@@ -78,6 +78,7 @@
                                 <th width="15%">Category</th>
                                 <th width="15%">Ship Mode</th>
                                 <th width="15%">PI Date</th>
+                                <th width="15%">PI Sent Date</th>
                                 <th width="10%">BTB</th>
                                 <th width="10%">Cons.</th>
                                 <th width="10%">Status</th>
@@ -206,12 +207,12 @@
     var dt;
     $(document).ready(function() {
         var searchable = [1,2,3,4];
-        var selectable = [13];
+        var selectable = [14];
         var dropdownList = {
-			'13':['Block PI','Regular PI', 'TT PI', 'TT FOC PI', 'Chemical PI', 'Machinery PI', 'Direct PI']
+			'14':['Block PI','Regular PI', 'RTGS PI', 'TT PI', 'TT FOC PI', 'Chemical PI', 'Machinery PI', 'Direct PI']
 		};
-        var exportCol = [0,1,2,3,4,5,6,7,8,9];
-        var exportColName = ['Sl','PI No','Booking No','Sales Contract No', 'Supplier', 'PI Qty','PI Value','Category', 'Ship Mode', 'PI Date'];
+        var exportCol = [0,1,2,3,4,5,6,7,8,9,10];
+        var exportColName = ['Sl','PI No','Booking No','Sales Contract No', 'Supplier', 'PI Qty','PI Value','Category', 'Ship Mode', 'PI Date', 'PI Sent Date'];
         dt = $('#example').DataTable({
             order: [], //reset auto order
             lengthMenu: [[15, 25, 50, 100, -1], [15, 25, 50, 100, "All"]],
@@ -318,6 +319,7 @@
                 { data: 'pi_category', name: 'pi_category' },
                 { data: 'ship_mode', name: 'ship_mode' },
                 { data: 'pi_date', name: 'pi_date' },
+                { data: 'pi_sent_date', name: 'pi_sent_date' },
                 { data: 'btb_status', name: 'btb_status',orderable: false, searchable: false },
                 { data: 'consignment_status', name: 'consignment_status',orderable: false, searchable: false },
                 { data: 'status', name: 'status' ,orderable: false, searchable: false},

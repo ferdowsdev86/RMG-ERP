@@ -196,7 +196,8 @@ export default {
         currentDate() {
             const current = new Date();
             const month = ("0" + (current.getMonth()+1)).slice(-2);
-            const date = current.getFullYear()+'-'+month+'-'+current.getDate();
+            const day = ("0" + (current.getDate()+1)).slice(-2);
+            const date = current.getFullYear()+'-'+month+'-'+day;
             return date;
         }
     },

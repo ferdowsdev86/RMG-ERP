@@ -329,15 +329,15 @@ class RecruitController extends Controller
 
         $request->validate([
             'worker_name'           => 'required|max:128',
-            'bangla_name'           => 'required|max:128',
-            'worker_doj'            => 'required|date',
-            'worker_emp_type_id'    => 'required',
-            'worker_designation_id' => 'required',
+            // 'bangla_name'           => 'required|max:128',
+            // 'worker_doj'            => 'required|date',
+            // 'worker_emp_type_id'    => 'required',
+            // 'worker_designation_id' => 'required',
             'worker_unit_id'        => 'required',
-            'worker_area_id'        => 'required',
-            'worker_department_id'  => 'required',
-            'worker_section_id'     => 'required',
-            'worker_subsection_id'  => 'required',
+            // 'worker_area_id'        => 'required',
+            // 'worker_department_id'  => 'required',
+            // 'worker_section_id'     => 'required',
+            // 'worker_subsection_id'  => 'required',
             'worker_gender'         => 'required',
             'worker_dob'            => 'required',
             'worker_contact'        => 'required',
@@ -371,7 +371,7 @@ class RecruitController extends Controller
             if($request->worker_unit_id){
                 $input['location_id'] = Location::where('hr_location_unit_id', $request->worker_unit_id)->orderBy('hr_location_id', 'asc')->first()->hr_location_id;
             }
-
+            // dd($input);
             WorkerRecruitment::create($input);
 
             $data['type'] = 'success';

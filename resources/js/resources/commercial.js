@@ -53,6 +53,7 @@ Vue.component('lc-charge-setup', require('./../components/Commercial/Setup/LCCha
 Vue.component('vessel-booking', require('./../components/Commercial/export/vessel-booking/index.vue').default);
 Vue.component('epz-setup', require('./../components/Commercial/Setup/EPZ.vue').default);
 Vue.component('payment-planning-list', require('./../components/Commercial/Bank/PaymentPlanning/List.vue').default);
+Vue.component('discounting-payment-planning-list', require('./../components/Commercial/Bank/Discounting/List.vue').default);
 Vue.component('bank-advice', require('./../components/Commercial/Bank/BankAdvice/Index.vue').default);
 Vue.component('warehouse-setup', require('./../components/Commercial/Setup/Warehouse.vue').default);
 Vue.component('shipping-documents', require('./../components/Commercial/Setup/ShippingDocument.vue').default);
@@ -95,3 +96,5 @@ Vue.component('buyer-notify-contact', require('./../components/Merch/setup/Buyer
 Vue.component('buyer-notify-party', require('./../components/Merch/setup/BuyerNotifyParty.vue').default);
 Vue.component('country-dc-code', require('../components/Global-Setting/CountryDCCode.vue').default);
 Vue.component('globalsetting-port', require('../components/Global-Setting/Port.vue').default);
+
+Vue.component('bill-of-exchange', require('./../components/Commercial/Bank/BillOfExchange/index.vue').default);

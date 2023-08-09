@@ -13446,6 +13446,163 @@ __webpack_require__.r(__webpack_exports__);
     this.fields.type = 1;
   },
   methods: {
+    change_option: function change_option(option) {
+      switch (option) {
+        case 'type':
+          this.fields.unit_id = null;
+          this.fields.buyer_id = null;
+          this.fields.style_id = null;
+          this.styleList = [];
+          this.fields.order_id = null;
+          this.orderList = [];
+          this.fields.po_id = null;
+          this.poList = [];
+          this.fields.items = [{
+            item_id: "",
+            color: "",
+            garment_qty: "",
+            unit_consumption: "",
+            approved_consumption: "",
+            cutting_percentage: "",
+            final_require_qty: "",
+            color_list: [],
+            clr_id: "",
+            size_id: "",
+            tape_id: "",
+            size_length: "",
+            brand_id: '',
+            brand: '',
+            tex_id: '',
+            shade_id: '',
+            require_qty: "",
+            total_issue_qty: "",
+            available_qty: "",
+            requisition_qty: "",
+            uom_id: ""
+          }];
+          break;
+        case 'unit':
+          this.fields.buyer_id = null;
+          this.fields.style_id = null;
+          this.styleList = [];
+          this.fields.order_id = null;
+          this.orderList = [];
+          this.fields.po_id = null;
+          this.poList = [];
+          this.fields.items = [{
+            item_id: "",
+            color: "",
+            garment_qty: "",
+            unit_consumption: "",
+            approved_consumption: "",
+            cutting_percentage: "",
+            final_require_qty: "",
+            color_list: [],
+            clr_id: "",
+            size_id: "",
+            tape_id: "",
+            size_length: "",
+            brand_id: '',
+            brand: '',
+            tex_id: '',
+            shade_id: '',
+            require_qty: "",
+            total_issue_qty: "",
+            available_qty: "",
+            requisition_qty: "",
+            uom_id: ""
+          }];
+        case 'buyer':
+          this.fields.style_id = null;
+          this.styleList = [];
+          this.fields.order_id = null;
+          this.orderList = [];
+          this.fields.po_id = null;
+          this.poList = [];
+          this.fields.items = [{
+            item_id: "",
+            color: "",
+            garment_qty: "",
+            unit_consumption: "",
+            approved_consumption: "",
+            cutting_percentage: "",
+            final_require_qty: "",
+            color_list: [],
+            clr_id: "",
+            size_id: "",
+            tape_id: "",
+            size_length: "",
+            brand_id: '',
+            brand: '',
+            tex_id: '',
+            shade_id: '',
+            require_qty: "",
+            total_issue_qty: "",
+            available_qty: "",
+            requisition_qty: "",
+            uom_id: ""
+          }];
+          break;
+        case 'style':
+          this.fields.order_id = null;
+          this.orderList = [];
+          this.fields.po_id = null;
+          this.poList = [];
+          this.fields.items = [{
+            item_id: "",
+            color: "",
+            garment_qty: "",
+            unit_consumption: "",
+            approved_consumption: "",
+            cutting_percentage: "",
+            final_require_qty: "",
+            color_list: [],
+            clr_id: "",
+            size_id: "",
+            tape_id: "",
+            size_length: "",
+            brand_id: '',
+            brand: '',
+            tex_id: '',
+            shade_id: '',
+            require_qty: "",
+            total_issue_qty: "",
+            available_qty: "",
+            requisition_qty: "",
+            uom_id: ""
+          }];
+          break;
+        case 'order':
+          this.fields.po_id = null;
+          this.poList = [];
+          this.fields.items = [{
+            item_id: "",
+            color: "",
+            garment_qty: "",
+            unit_consumption: "",
+            approved_consumption: "",
+            cutting_percentage: "",
+            final_require_qty: "",
+            color_list: [],
+            clr_id: "",
+            size_id: "",
+            tape_id: "",
+            size_length: "",
+            brand_id: '',
+            brand: '',
+            tex_id: '',
+            shade_id: '',
+            require_qty: "",
+            total_issue_qty: "",
+            available_qty: "",
+            requisition_qty: "",
+            uom_id: ""
+          }];
+          break;
+        default:
+          console.log("Sorry, we are out of ".concat(expr, "."));
+      }
+    },
     toggleRequisitionType: function toggleRequisitionType() {
       this.fields.requisition_type = !this.fields.requisition_type;
       if (this.itemList.length > 0 && this.fields.requisition_type) {
@@ -13652,18 +13809,25 @@ __webpack_require__.r(__webpack_exports__);
         this.fields.items.splice(index, 1);
       }
     },
-    changeOnSelect: function changeOnSelect() {
-      this.styleList = [];
-      this.orderList = [];
-      this.poList = [];
-      this.fields.buyer_id = '';
-      this.fields.order_id = '';
-      this.fields.order_id = '';
-      this.fields.style_id = '';
-      this.fields.po_id = '';
-    },
+    // changeOnSelect(){
+    //     this.styleList = [];
+    //     this.orderList = [];
+    //     this.poList = [];
+    //     this.fields.buyer_id = '';
+    //     this.fields.order_id = '';
+    //     this.fields.order_id = '';
+    //     this.fields.style_id = '';
+    //     this.fields.po_id = '';
+    // },
     dataChange: function dataChange(stage) {
       var _this4 = this;
+      if (stage == 1) {
+        this.change_option('buyer');
+      } else if (stage == 2) {
+        this.change_option('style');
+      } else if (stage == 3) {
+        this.change_option('order');
+      }
       axios.get(this.url + "/store_inventory/requisition/filter_data", {
         params: {
           unit_id: this.fields.unit_id,
@@ -44030,6 +44194,11 @@ var render = function render() {
       placeholder: "Choose Type...",
       id: "item_type"
     },
+    on: {
+      input: function input($event) {
+        return _vm.change_option("type");
+      }
+    },
     model: {
       value: _vm.fields.type,
       callback: function callback($$v) {
@@ -44057,7 +44226,7 @@ var render = function render() {
     },
     on: {
       input: function input($event) {
-        return _vm.changeOnSelect();
+        return _vm.change_option("unit");
       }
     },
     model: {

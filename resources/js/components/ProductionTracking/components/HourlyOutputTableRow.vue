@@ -46,6 +46,8 @@ export default {
             axios.put(`/production-tracking/hourly-production-outputs/${this.rowData.id}`, { prod_qty: this.prod_qty })
                 .then(response => {
                     this.editMode = false;
+                    this.$emit('update-total', response.data.data.daily_data.prod_qty);
+                    
                     // this.prod_qty = 0;
                 })
                 .catch((error) => {

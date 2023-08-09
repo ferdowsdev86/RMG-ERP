@@ -509,7 +509,7 @@
                                                     </div>
                                                 </div>
 
-                                                <div class="col-6">
+                                                <!-- <div class="col-6">
                                                     <div class="form-group has-float-label mb-5" style="margin-bottom: 0px;">
                                                         <label for="type">Type</label>
                                                     </div>
@@ -528,6 +528,25 @@
                                                         >
                                                             {{ errors.type[0] }}
                                                         </small>
+                                                    </div>
+                                                </div> -->
+
+                                                <div class="col pb-0">
+                                                    <div class="form-group d-flex my-auto pt-2">
+                                                        <label>Status : </label>
+                                                        <div class="ml-3">
+                                                            <div class="form-check form-check-inline">
+                                                                <input v-model="fields.type" class="form-check-input"
+                                                                    type="radio" id="factoring" value="1">
+                                                                <label class="form-check-label" for="factoring">Factoring</label>
+                                                            </div>
+                                                            <div class="form-check form-check-inline">
+                                                                <input v-model="fields.type" class="form-check-input"
+                                                                    type="radio" id="discounting" value="2">
+                                                                <label class="form-check-label" for="discounting">Discounting</label>
+                                                            </div>
+
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>

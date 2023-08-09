@@ -23,34 +23,6 @@ class ChallanController extends Controller
      */
     public function index()
     {
-        // $pr_challan_master = DB::table('mbm_production.pr_challan_master')->orderBy('id', 'DESC')->get();
-        // $pr_challan_child = DB::table('mbm_production.pr_challan_child')
-        // ->groupBy('pr_challan_master_id')->select(['pr_challan_master_id', DB::raw("SUM(shift_qty) as total_shift_qty"), DB::raw("SUM(carton_qty) as total_carton_qty")])->get()->keyBy('pr_challan_master_id');
-      
-      
-        // $pr_challan_child_general = DB::table('mbm_production.pr_challan_child_general')->groupBy('pr_challan_master_id')->select(['pr_challan_master_id', DB::raw("SUM(shift_qty) as total_shift_qty"), DB::raw("SUM(carton_qty) as total_carton_qty")])->get()->keyBy('pr_challan_master_id');
-        // $unit = unit_by_id();
-        // $buyer = buyer_by_id();
-        // $ship_mode = DB::table('mbmcomm.setup_shipping_mode')->get();
-
-        //     $pr_challan_master = collect($pr_challan_master)->map(function ($q, $k) use ($unit, $buyer, $ship_mode, $pr_challan_child, $pr_challan_child_general) {
-        //     $q->hr_unit_short_name = $unit[$q->unit_id]['hr_unit_short_name'] ?? null;
-        //     $q->b_name = $buyer[$q->mr_buyer_b_id]->b_name ?? null;
-        //     $q->shipping_mode_name = $ship_mode->where('id', $q->ship_mode_id)->first()->shipping_mode_name ?? null;
-        //     $q->challan_type_name = null;
-        //     if ($q->challan_type == "0") {
-        //         $q->total_shift_qty = $pr_challan_child[$q->id]->total_shift_qty ?? null;
-        //         $q->total_carton_qty = $pr_challan_child[$q->id]->total_carton_qty ?? null;
-        //         $q->challan_type_name = 'Export';
-        //     } elseif ($q->challan_type == "1") {
-        //         $q->total_shift_qty = $pr_challan_child_general[$q->id]->total_shift_qty ?? null;
-        //         $q->total_carton_qty = $pr_challan_child_general[$q->id]->total_carton_qty ?? null;
-        //         $q->challan_type_name = 'General';
-        //     }
-        //     return $q;
-        // });
-        // $data = $pr_challan_master->paginate(10);
-
         $data = [];
         return view('production.challan.list', compact('data'));
     }

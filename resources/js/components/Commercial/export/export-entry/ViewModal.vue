@@ -1410,7 +1410,7 @@
                                 </tbody>
                             </table>
 
-                                <table class="table table-bordered custom-table" width="100%">
+                            <table class="table table-bordered custom-table" width="100%">
                                 <tbody>
                                     <tr>
                                         <td style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;" width="50%" v-if="parseInt(item.mr_buyer_b_id) === 56">
@@ -1471,7 +1471,7 @@
                                             <p style="margin:0;">
                                                 <b>{{ item.negotiating_bank }}</b><br>
                                                 <b v-html="item.lc_bank_branch_address"></b>
-                                                <b v-if="parseInt(item.country_id) === 99 || parseInt(item.mr_buyer_b_id) === 138"><br>Swift No: {{ item.lc_bank_branch_swift_code }} Account No: {{ item.lc_bank_branch_acc_no }}</b>
+                                                <b v-if="parseInt(item.country_id) === 99 || parseInt(item.mr_buyer_b_id) === 138 || parseInt(item.mr_buyer_b_id) === 70"><br>Swift No: {{ item.lc_bank_branch_swift_code }}<br v-if="parseInt(item.mr_buyer_b_id) === 70"> Account No: {{ item.lc_bank_branch_acc_no }}</b>
                                             </p>
                                         </td>
                                         <td style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%" v-if="parseInt(item.mr_buyer_b_id) === 44">

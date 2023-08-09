@@ -1124,10 +1124,12 @@ methods: {
             if(!this.fields.employee_id)
             {
                 $.notify('The employee field is required!','error');
-            }else if(!this.fields.designation)
-            {
-                $.notify('The designation is required!','error');
-            }else if(!this.fields.last_update_date)
+            }
+            // else if(!this.fields.designation)
+            // {
+            //     $.notify('The designation is required!','error');
+            // }
+            else if(!this.fields.last_update_date)
             {
                 $.notify('The last update date is required!','error');
             }else if(!this.fields.noom)

@@ -2495,7 +2495,7 @@ class ManagementReportBuilderController extends Controller
         ->leftJoin('mbmcomm.cm_bank_acceptance_imp as ba','btb.id','ba.btb_master_id')
         ->select('f.file_no as fno','btb.lc_number',
         DB::raw("(CASE WHEN b.short_code='DBL' THEN 'DBM' WHEN b.short_code='HSBC'
-        THEN 'HBC' WHEN b.short_code='CITI' THEN 'CTB' ELSE b.short_code END) as bnk"),'btb.total_amend_amount','ba.value','ba.dad_amount','ba.dad_date')
+        THEN 'HBC' WHEN b.short_code='CITI' THEN 'CTB' ELSE b.short_code END) as bnk"),'btb.total_amend_amount','ba.id as accpt_id','ba.value','ba.dad_amount','ba.dad_date')
         ->get();
 
 
@@ -2624,22 +2624,32 @@ class ManagementReportBuilderController extends Controller
 
             $btb_percentage = $lc_amount > 0 && $btb_amount > 0 ? (int) round(($btb_amount * 100) / $lc_amount) : 0;
 
-            $bills_paid = number_format(collect($bills)
+            $bills_paid = number_format(collect($erp_btb)->where('fno',$file->fno)
+            ->where('bnk',$file->bank)
+            ->whereNotNull('accpt_id')
+            ->whereNotNull('dad_date')
+            ->sum('value'),2,'.','');
+
+            $bills_paid += number_format(collect($bills)//Oracle
             ->where('fno',$file->fno)
             ->where('bnk',$file->bank)
             ->whereNotNull('pmtdt')
             ->where('ilc_nbr','<>','FOC')
             ->sum('value'),2,'.','');
-            $bills_paid += number_format(collect($erp_btb)->where('fno',$file->fno)->where('bnk',$file->bank)->whereNotNull('dad_date')->sum('value'),2,'.','');
 
-            $bills_due = number_format(collect($bills)
+            $bills_due = number_format(collect($erp_btb)->where('fno',$file->fno)
+            ->where('bnk',$file->bank)
+            ->whereNotNull('accpt_id')
+            ->whereNull('dad_date')
+            ->sum('value'),2,'.','');
+
+            $bills_due += number_format(collect($bills)//Oracle
             ->where('fno',$file->fno)
             ->where('bnk',$file->bank)
             ->whereNull('pmtdt')
             ->whereNotNull('duedt')
             ->where('ilc_nbr','<>','FOC')
             ->sum('value'),2,'.','');
-            $bills_due += number_format(collect($erp_btb)->where('fno',$file->fno)->where('bnk',$file->bank)->whereNull('dad_date')->sum('value'),2,'.','');
 
             $accp_due = $btb_amount - $bills_paid - $bills_due;
 

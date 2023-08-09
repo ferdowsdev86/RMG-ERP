@@ -86,7 +86,6 @@
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="viewTTPayment(row)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">View</span>
                                                                     </a>
-
                                                                 </div>
                                                             </div>
                                                             <!-- </center> -->
@@ -244,6 +243,16 @@
                                                                     <td colspan="3" class="text-right"><b>Total</b></td>
                                                                     <td class="text-right"><b>${{ fields.amount }}</b></td>
                                                                 </tr>
+                                                                <tr>
+                                                                    <td colspan="3" class="text-right"><b>Bank Charge</b></td>
+                                                                    <td class="text-right">
+                                                                        <input type="number" min="0" class="form-control text-right" @input="calculateTotal" v-model="fields.bank_charge">
+                                                                    </td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td colspan="3" class="text-right"><b>Grand Total</b></td>
+                                                                    <td class="text-right"><b>${{ fields.grand_total }}</b></td>
+                                                                </tr>
                                                             </tbody>
                                                         </table>
                                                     </div>
@@ -338,6 +347,14 @@
                                                                 <tr>
                                                                     <td colspan="3" class="text-right"><b>Total</b></td>
                                                                     <td class="text-right"><b>${{ viewData.amount }}</b></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td colspan="3" class="text-right"><b>Bank Charge</b></td>
+                                                                    <td class="text-right"><b>${{ viewData.bank_charge }}</b></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td colspan="3" class="text-right"><b>Grand Total</b></td>
+                                                                    <td class="text-right"><b>${{ viewData.grand_total }}</b></td>
                                                                 </tr>
                                                             </tbody>
                                                         </table>
@@ -445,6 +462,22 @@ export default {
                         title: "Amount",
                         type: "text",
                         key: "amount",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'right'
+                    },
+                    {
+                        title: "Bank Charge",
+                        type: "text",
+                        key: "bank_charge",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'right'
+                    },
+                    {
+                        title: "Total",
+                        type: "text",
+                        key: "grand_total",
                         isVisible: true,
                         orderable: true,
                         textAlign:'right'
@@ -603,6 +636,8 @@ export default {
                 transaction_date:"",
                 supplier:"",
                 amount:"",
+                bank_charge:"",
+                grand_total:"",
                 pi_list:[]
             };
             this.dialog = true;
@@ -650,7 +685,12 @@ export default {
             this.fields.amount=btb_data.total_amend_amount;
 
         },
-
+        calculateTotal()
+        {
+            let amount = this.fields.amount > 0 ? parseFloat( this.fields.amount) : 0
+            let bank_charge = this.fields.bank_charge > 0 ? parseFloat( this.fields.bank_charge) : 0
+            this.fields.grand_total = parseFloat(amount + bank_charge).toFixed(2);
+        },
         save(){
             if(this.fields.btb_master_id)
             {

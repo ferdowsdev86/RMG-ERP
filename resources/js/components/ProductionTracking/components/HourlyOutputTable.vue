@@ -51,8 +51,12 @@
                 <tbody>
                     <template v-if="hourlyOutputs.length > 0">
                         <template v-for="(hourlyOutput, index) in hourlyOutputs">
-                            <hourly-output-table-row :rowData="hourlyOutput" :index="index" :target="heading.per_hour_target"></hourly-output-table-row>
+                            <hourly-output-table-row :rowData="hourlyOutput" :index="index" :target="heading.per_hour_target" @update-total="updateTotal"></hourly-output-table-row>
                         </template>
+                        <!-- <tr>
+                            <td colspan="2" class="text-right">Total</td>
+                            <td style="padding: 0.375rem 1.5rem;">{{ daily_production_out_total }}</td>
+                        </tr> -->
                     </template>
                     
                     <template v-else>
@@ -88,7 +92,8 @@
                     </template>
                     <template v-else>
                         <tr>
-                            <td colspan="3">&nbsp;</td>
+                            <td colspan="2" class="text-right">Total</td>
+                            <td style="padding: 0.375rem 1.5rem;">{{ daily_production_out_total }}</td>
                             <td>
                                 <a class="btn btn-xs btn-primary text-white" title="Add Hourly Output" @click="addRow">
                                     <i class="ace-icon fa fa-plus bigger-120"></i>
@@ -107,7 +112,7 @@ import HourlyOutputTableRow from './HourlyOutputTableRow.vue';
 
 export default {
     name: "HourlyOutputTable",
-    props: [ 'hourlyOutputData', 'heading', 'hourlyModalData' ],
+    props: [ 'hourlyOutputData', 'heading', 'hourlyModalData', 'hourOutputTotal' ],
     components: { HourlyOutputTableRow },
     data() {
         return {
@@ -116,6 +121,7 @@ export default {
             hourlyOutputs: [],
             // hours: [],
             hour: 1,
+            daily_production_out_total: this.hourOutputTotal
         }
     },
     // created() {
@@ -130,8 +136,8 @@ export default {
         // console.log(this.isLast)
 
         this.hourlyOutputs = this.hourlyOutputData;
-        console.log('out');
-        console.log(this.hourlyOutputs);
+        // console.log('out');
+        // console.log(this.hourlyOutputs);
         let currentHrs = moment().format('kk');
         let substructWith = 7;
         let selectedValue = currentHrs - substructWith;
@@ -142,8 +148,13 @@ export default {
         //     let obj = {"value": i, "name": i};
         //     this.hours.push(obj);
         // } 
+        this.checkTotal();
     },
     methods: {
+        updateTotal(total) {
+            console.log(total);
+            this.daily_production_out_total = total;
+        },
         addRow()
         {
             this.displayNewFormRow = true;
@@ -168,7 +179,8 @@ export default {
                         });
 
                     }
-                    this.hourlyOutputs.push(response.data.data);
+                    this.hourlyOutputs.push(response.data.data.hourly_data);
+                    this.daily_production_out_total = response.data.data.daily_data.prod_qty;
                     this.displayNewFormRow = false;
                     this.newOutputCount = 0;
                 })
@@ -181,6 +193,16 @@ export default {
                     }
                 })
         },
+        checkTotal() {
+            console.log("checking start");
+            let hourlyTotal = this.hourlyOutputs.reduce((a, b) => a + parseFloat(b.prod_qty), 0);
+            let dailyTotal = parseFloat(this.daily_production_out_total);
+
+            if (dailyTotal != hourlyTotal) {
+                $.notify("Something went wrong! Please try again.", "error");
+            }
+            console.log("checking end");
+        }
     }
 }
 </script>

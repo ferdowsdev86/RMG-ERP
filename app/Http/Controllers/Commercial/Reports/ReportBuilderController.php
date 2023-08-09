@@ -2393,7 +2393,7 @@ class ReportBuilderController extends Controller
                     }
 
                     $exports = $exports->when(!empty($value->from_value) && !empty($value->to_value),function($q) use ($value){
-                        $column = "e.".$value->search_key;
+                        $column = ($value->search_key != 'rdt' ? "e." : "ba.").$value->search_key;
                         $q->whereBetween($column,[$value->from_value,$value->to_value])->orderBy($column,'asc');
                     });
                 }

@@ -6610,6 +6610,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       hourlyOutputHeadingData: [],
       hourlyOutputData: [],
       hourlyModalData: {},
+      hourOutputTotal: 0,
       hourlyTarget: 0,
       outputUpdateKeyMap: {},
       isLast: false,
@@ -7055,6 +7056,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           var targetQty = parseFloat(response.data.value.target.target_qty);
           var targetPerHour = targetQty / hour;
           _this7.hourlyTarget = Math.ceil(targetPerHour);
+          _this7.hourOutputTotal = response.data.data.daily_production.prod_qty;
 
           // console.log('dfasdf');
           // find selected unit index
@@ -8704,7 +8706,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "HourlyOutputTable",
-  props: ['hourlyOutputData', 'heading', 'hourlyModalData'],
+  props: ['hourlyOutputData', 'heading', 'hourlyModalData', 'hourOutputTotal'],
   components: {
     HourlyOutputTableRow: _HourlyOutputTableRow_vue__WEBPACK_IMPORTED_MODULE_0__["default"]
   },
@@ -8714,7 +8716,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       newOutputCount: 0,
       hourlyOutputs: [],
       // hours: [],
-      hour: 1
+      hour: 1,
+      daily_production_out_total: this.hourOutputTotal
     };
   },
   // created() {
@@ -8729,8 +8732,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     // console.log(this.isLast)
 
     this.hourlyOutputs = this.hourlyOutputData;
-    console.log('out');
-    console.log(this.hourlyOutputs);
+    // console.log('out');
+    // console.log(this.hourlyOutputs);
     var currentHrs = moment().format('kk');
     var substructWith = 7;
     var selectedValue = currentHrs - substructWith;
@@ -8741,9 +8744,13 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     //     let obj = {"value": i, "name": i};
     //     this.hours.push(obj);
     // } 
+    this.checkTotal();
   },
-
   methods: {
+    updateTotal: function updateTotal(total) {
+      console.log(total);
+      this.daily_production_out_total = total;
+    },
     addRow: function addRow() {
       this.displayNewFormRow = true;
     },
@@ -8767,7 +8774,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
             _this.hourlyOutputs.push(data);
           });
         }
-        _this.hourlyOutputs.push(response.data.data);
+        _this.hourlyOutputs.push(response.data.data.hourly_data);
+        _this.daily_production_out_total = response.data.data.daily_data.prod_qty;
         _this.displayNewFormRow = false;
         _this.newOutputCount = 0;
       })["catch"](function (error) {
@@ -8778,6 +8786,17 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           $.notify(error.response.data.message, error.response.data.error);
         }
       });
+    },
+    checkTotal: function checkTotal() {
+      console.log("checking start");
+      var hourlyTotal = this.hourlyOutputs.reduce(function (a, b) {
+        return a + parseFloat(b.prod_qty);
+      }, 0);
+      var dailyTotal = parseFloat(this.daily_production_out_total);
+      if (dailyTotal != hourlyTotal) {
+        $.notify("Something went wrong! Please try again.", "error");
+      }
+      console.log("checking end");
     }
   }
 });
@@ -8815,6 +8834,8 @@ __webpack_require__.r(__webpack_exports__);
         prod_qty: this.prod_qty
       }).then(function (response) {
         _this.editMode = false;
+        _this.$emit('update-total', response.data.data.daily_data.prod_qty);
+
         // this.prod_qty = 0;
       })["catch"](function (error) {
         if (error && error.response && error.response.status == 400) {
@@ -23988,7 +24009,8 @@ var render = function render() {
     attrs: {
       hourlyOutputData: _vm.hourlyOutputData,
       heading: _vm.hourlyOutputHeadingData,
-      hourlyModalData: _vm.hourlyModalData
+      hourlyModalData: _vm.hourlyModalData,
+      hourOutputTotal: _vm.hourOutputTotal
     }
   }) : _vm._e()]], 2)])])]), _vm._v(" "), _c("div", {
     staticClass: "modal fade apps-modal",
@@ -28250,6 +28272,9 @@ var render = function render() {
         rowData: hourlyOutput,
         index: index,
         target: _vm.heading.per_hour_target
+      },
+      on: {
+        "update-total": _vm.updateTotal
       }
     })];
   })] : [_vm._m(3)], _vm._v(" "), _vm.displayNewFormRow ? [_c("tr", [_c("td", [_vm._v(" ")]), _vm._v(" "), _c("td", [_c("input", {
@@ -28313,10 +28338,15 @@ var render = function render() {
       click: _vm.cancel
     }
   }, [_vm._v("\n                                Cancel\n                            ")])])])] : [_c("tr", [_c("td", {
+    staticClass: "text-right",
     attrs: {
-      colspan: "3"
+      colspan: "2"
     }
-  }, [_vm._v(" ")]), _vm._v(" "), _c("td", [_c("a", {
+  }, [_vm._v("Total")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      padding: "0.375rem 1.5rem"
+    }
+  }, [_vm._v(_vm._s(_vm.daily_production_out_total))]), _vm._v(" "), _c("td", [_c("a", {
     staticClass: "btn btn-xs btn-primary text-white",
     attrs: {
       title: "Add Hourly Output"
@@ -33290,7 +33320,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.text-danger-40[data-v-62688fc7] {\n    color: #e3342f;\n}\n.hourly-table[data-v-62688fc7]{\n    height:250px;\n    overflow:auto;\n}\n.text-success-40[data-v-62688fc7] {\n    color: #31c02c;\n}\n", ""]);
+exports.push([module.i, "\n.text-danger-40[data-v-62688fc7] {\r\n    color: #e3342f;\n}\n.hourly-table[data-v-62688fc7]{\r\n    height:250px;\r\n    overflow:auto;\n}\n.text-success-40[data-v-62688fc7] {\r\n    color: #31c02c;\n}\r\n", ""]);
 
 // exports
 
@@ -153900,7 +153930,7 @@ Vue.component('wash-production-report', __webpack_require__(/*! ../components/Pr
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

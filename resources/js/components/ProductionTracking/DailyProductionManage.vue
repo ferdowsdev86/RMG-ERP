@@ -591,7 +591,8 @@
                             <houly-output-table v-if="displayHourlyOutputTable" 
                             :hourlyOutputData="hourlyOutputData" 
                             :heading="hourlyOutputHeadingData" 
-                            :hourlyModalData="hourlyModalData"></houly-output-table>
+                            :hourlyModalData="hourlyModalData"
+                            :hourOutputTotal="hourOutputTotal"></houly-output-table>
                         </template>
                     </div>
                 </div>
@@ -834,6 +835,7 @@ export default {
             hourlyOutputHeadingData: [],
             hourlyOutputData: [],
             hourlyModalData: {},
+            hourOutputTotal: 0,
             hourlyTarget: 0,
             outputUpdateKeyMap: {},
             isLast: false,
@@ -1293,6 +1295,7 @@ export default {
                         let targetQty = parseFloat(response.data.value.target.target_qty);
                         let targetPerHour = targetQty / hour;
                         this.hourlyTarget = Math.ceil(targetPerHour);
+                        this.hourOutputTotal = response.data.data.daily_production.prod_qty;
 
                         // console.log('dfasdf');
                         // find selected unit index

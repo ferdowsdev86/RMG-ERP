@@ -39,7 +39,9 @@ class TTPaymentController extends Controller
                 $o->where('btb.lc_number', 'like', "%{$request->search}%")
                 ->orWhere('f.file_no', 'like', "%{$request->search}%")
                 ->orWhere('b.short_code', 'like', "%{$request->search}%")
-                ->orWhere('s.sup_name', 'like', "%{$request->search}%");
+                ->orWhere('s.sup_name', 'like', "%{$request->search}%")
+                ->orWhere('erq.amount', 'like', "%{$request->search}%")
+                ->orWhere('erq.grand_total', 'like', "%{$request->search}%");
             });
         })
         ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
@@ -75,7 +77,9 @@ class TTPaymentController extends Controller
                 'bacpt_no' => $request->bacpt_no,
                 'transaction_date' => $request->transaction_date,
                 'amount' => $request->amount,
-                'particular' =>$request->file_no.' '.$btb->lc_number.' [TT '.$request->amount.']',
+                'bank_charge' => $request->bank_charge,
+                'grand_total' => $request->grand_total,
+                'particular' =>$request->file_no.' '.$btb->lc_number.' [TT '.$request->amount.' @ Bank Charge '.$request->bank_charge.']',
                 'file_id' => $request->file_id,
                 'bank_id' => $request->bank_id,
                 'btb_master_id' => $request->btb_master_id,
@@ -87,7 +91,7 @@ class TTPaymentController extends Controller
             {
                 $btb->update(['erq_status'=>1]);
                 $bank_coa_account = coa_info(10208020102);
-                if($bank_coa_account)
+                if($bank_coa_account && empty($request->id))
                 {
                     $exchange_rate = $this->financeService->current_exchange_rate('USD');
                     $file_info = $this->financeService->file_info($request->file_id);
@@ -99,7 +103,7 @@ class TTPaymentController extends Controller
                         ->where('btb.id',$request->btb_master_id)
                         ->first();
 
-                    $total_amount = number_format($request->amount * $exchange_rate->rate,2,'.','');
+                    $total_amount = number_format($request->grand_total * $exchange_rate->rate,2,'.','');
                     $json_data = (object)[
                         'source_point' => 'TT SUPPLIER ADVANCE',
                         'show_json_data' => 1,
@@ -190,7 +194,7 @@ class TTPaymentController extends Controller
         ->leftJoin('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
         ->where('btb.erq_status',0)
         ->where('btb.lc_number','like', "%{$search_text}%")
-        ->whereIn('btb.btb_type',[1,2])
+        ->whereIn('btb.btb_type',[1,2,5])
         ->select('btb.id','btb.lc_number','btb.file_id','btb.bank_id','f.file_no','b.short_code as bank','s.sup_name as supplier','btb.total_amend_amount')
         ->orderBy('btb.id','asc')
         ->get();

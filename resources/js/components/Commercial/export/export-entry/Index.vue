@@ -900,6 +900,7 @@
                                                                     <th class="text-center">Fob Date</th>
                                                                     <th class="text-center">Country</th>
                                                                     <th class="text-center">Color</th>
+                                                                    <th class="text-center" style="width: 80px;" v-if="parseInt(fields.buyer_id) === 72">FOB $</th>
                                                                     <th class="text-center" style="width: 80px;">UPX $</th>
                                                                     <th></th>
                                                                     <th class="text-center" style="width: 100px;">Order Qty</th>
@@ -938,6 +939,9 @@
                                                                             {{
                                                                                 po_list.clr_name
                                                                             }}
+                                                                        </td>
+                                                                        <td v-if="parseInt(fields.buyer_id) === 72">
+                                                                            <input type="text" class="form-control text-right" style="width: 60px;" v-model="po_list.custom_price"  />
                                                                         </td>
                                                                         <td class="text-right"  :class="
                                                                                 po_list.price_status ===
@@ -1216,7 +1220,7 @@
 
 
                                                                 </template>
-                                                                <tr>
+                                                                    <tr>
                                                                         <td>
                                                                             <button v-show="poList.length > 0 &&  !ex_fty" type="button"
                                                                                 class="btn btn-sm btn-success"
@@ -1226,7 +1230,7 @@
                                                                                 <i class="fa fa-list"></i>
                                                                             </button>
                                                                         </td>
-                                                                        <td colspan="6"><b>Total</b></td>
+                                                                        <td :colspan="parseInt(fields.buyer_id) === 72 ? 7 : 6"><b>Total</b></td>
                                                                         <td>
                                                                             <input type="text"
                                                                                 class="form-control text-right" style="

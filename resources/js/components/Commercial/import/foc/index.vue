@@ -32,6 +32,9 @@
                                                 data.items[3].item_name : data.items[item.item_id].item_name
                                             }}
                                         </template>
+                                        <template #item.value="{ item }">
+                                            {{ currencyFormat(item.value, item.currency_name) }}
+                                        </template>
                                         <template v-slot:header.lc_number="{ header }">
                                             {{ header.text }}
                                             <v-menu offset-y :close-on-content-click="false">
@@ -46,10 +49,7 @@
                                                     </v-btn>
                                                 </template>
                                                 <div
-                                                    style="
-                                                                                                                                    background-color: white;
-                                                                                                                                    width: 280px;
-                                                                                                                                ">
+                                                    style="background-color: white; width: 280px;">
                                                     <v-text-field v-model="filterIlcNbrInput" autofocus class="pa-4"
                                                         type="text" label="Enter the search term"></v-text-field>
                                                     <v-btn @click="
@@ -196,9 +196,7 @@
                                     <table class="table table-borderless" style="margin-bottom: 0 !important">
                                         <tbody>
                                             <tr v-for="(items, index) in all_files" :key="index">
-                                                <td v-for="(
-                                                                                                                                    filedata, filedataindex
-                                                                                                                                ) in items"
+                                                <td v-for="(filedata, filedataindex ) in items"
                                                     :key="filedataindex">
                                                     <a :href="'/commercial/import/foc/downloadFile/' +
                                                         filedata.id
@@ -207,20 +205,8 @@
                                                         <i style="color: cadetblue" class="fa fa-file fa-2x"></i>
                                                     </a>
 
-                                                    <a style="
-                                                                                                                                        vertical-align: 5px !important;
-                                                                                                                                        border: 1px solid red;
-                                                                                                                                        border-radius: 25px !important;
-                                                                                                                                        background: red !important;
-                                                                                                                                        color: #fff !important;
-                                                                                                                                    "
-                                                        type="button" class="fa fa-times" @click="
-                                                            deleteFile(
-                                                                filedata.id,
-                                                                index,
-                                                                filedataindex
-                                                            )
-                                                            ">
+                                                    <a style="vertical-align: 5px !important; border: 1px solid red; border-radius: 25px !important; background: red !important; color: #fff !important;"
+                                                        type="button" class="fa fa-times" @click="deleteFile(filedata.id, index, filedataindex)">
                                                     </a>
                                                 </td>
                                             </tr>
@@ -406,7 +392,7 @@
                                             <label for="bl_no">MBL No.</label>
                                             <small v-if="errors.bl_no" class="text-danger">{{ errors.bl_no[0] }}</small>
                                         </div>
-                                        <div class="form-group has-float-label">
+                                        <div class="form-group has-float-label" v-if="selected_ship_mode != 'EPZ' && selected_ship_mode != 'Land/Road'">
                                             <input type="text" class="form-control" id="hbl_no" v-model="fields.hbl_no">
                                             <label for="hbl_no">HBL No.</label>
                                             <small v-if="errors.hbl_no" class="text-danger">{{
@@ -494,7 +480,7 @@
                                                 {{ selected_ship_mode == 'AIR' ? 'Airline' : 'Mother Vessel' }}
                                             </label>
                                         </div>
-                                        <div class="form-group has-float-label">
+                                        <div class="form-group has-float-label" v-if="selected_ship_mode != 'EPZ' && selected_ship_mode != 'Land/Road'">
                                             <input type="text" id="mother_voyage_no" v-model="fields.mother_voyage_no"
                                                 class="form-control" autocomplete="off" />
                                             <label for="mother_voyage_no">
@@ -509,7 +495,7 @@
 
                                             <label for="vessel_name"> Feeder Vessel </label>
                                         </div>
-                                        <div class="form-group has-float-label" v-if="selected_ship_mode != 'AIR'">
+                                        <div class="form-group has-float-label" v-if="selected_ship_mode != 'AIR' && selected_ship_mode != 'EPZ' && selected_ship_mode != 'Land/Road'">
                                             <input type="text" v-model="fields.feeder_voyage_no" class="form-control"
                                                 autocomplete="off" />
                                             <label for="res_no">Feeder voyage No.</label>
@@ -634,7 +620,7 @@
                                         </div>
                                     </div>
                                     <div class="col-md-3  p-1">
-                                        <div class="form-group has-float-label">
+                                        <div class="form-group has-float-label" v-if="selected_ship_mode != 'AIR' && selected_ship_mode != 'EPZ'">
                                             <input type="date" class="form-control" id="fac_arrive_date"
                                                 v-model="fields.fac_arrive_date">
                                             <label for="fac_arrive_date">ETA/Arv. Date:</label>
@@ -642,12 +628,20 @@
                                                 errors.fac_arrive_date[0]
                                             }}</small>
                                         </div>
-                                        <div class="form-group has-float-label">
+                                        <div class="form-group has-float-label" v-if="selected_ship_mode == 'AIR'">
+                                            <input type="date" class="form-control" id="cargo_arrive_date"
+                                                v-model="fields.fac_arrive_date">
+                                            <label for="cargo_arrive_date">Cargo Arrive Date:</label>
+                                            <small v-if="errors.fac_arrive_date" class="text-danger">{{
+                                                errors.fac_arrive_date[0]
+                                            }}</small>
+                                        </div>
+                                        <div class="form-group has-float-label" v-if="selected_ship_mode != 'AIR' && selected_ship_mode != 'EPZ' && selected_ship_mode != 'Land/Road'">
                                             <input type="date" v-model="fields.outer_vsl" class="datepicker form-control"
                                                 id="vsl_of_outer" autocomplete="off" />
                                             <label for="vsl_of_outer">Outer DT:</label>
                                         </div>
-                                        <div class="form-group has-float-label">
+                                        <div class="form-group has-float-label" v-if="selected_ship_mode != 'AIR' && selected_ship_mode != 'EPZ'">
                                             <input type="date" class="form-control" id="berth_date"
                                                 v-model="fields.berth_date">
                                             <label for="berth_date">Berth Date</label>
@@ -697,9 +691,32 @@
                                                 errors.delivery_date[0]
                                             }}</small>
                                         </div>
+
+                                        <div class="form-group has-float-label">
+                                            <v-select id="unit_id" class="select-data" v-model="fields.unit_id"
+                                                :options="units" label="unit_name" :reduce="(unit) => unit.id"
+                                                placeholder="Choose unit ..."></v-select>
+
+                                            <label for="unit_id">
+                                                Delivered To
+                                            </label>
+                                            <small v-if="errors.unit_id" class="text-danger">{{
+                                                errors.unit_id[0]
+                                            }}</small>
+                                        </div>
+                                        
+                                        <div class="form-group has-float-label">
+                                            <input type="text" class="form-control" id="challan_no"
+                                                v-model="fields.challan_no">
+                                            <label for="challan_no">Challan No.</label>
+                                            <small v-if="errors.challan_no" class="text-danger">{{
+                                                errors.challan_no[0]
+                                            }}</small>
+                                        </div>
+
                                     </div>
                                 </div>
-                                <div class="row" v-if="selected_ship_mode != 'AIR'">
+                                <div class="row" v-if="selected_ship_mode != 'AIR' && selected_ship_mode != 'EPZ' && selected_ship_mode != 'Land/Road'">
                                     <div class="col-md-6">
                                         <table class="table table-hover table-sm table-bordered" style="text-align: center">
                                             <thead>
@@ -738,8 +755,8 @@
                                         </table>
                                     </div>
                                 </div>
-                                <div class="row">
-                                    <!-- <div class="col-md-3 p-1">
+                                <!-- <div class="row">
+                                    <div class="col-md-3 p-1">
                                         <div class="form-group has-float-label">
                                             <input type="date" class="form-control" id="delivery_date"
                                                 v-model="fields.delivery_date">
@@ -748,7 +765,7 @@
                                                 errors.delivery_date[0]
                                             }}</small>
                                         </div>
-                                    </div> -->
+                                    </div>
                                     <div class="col-md-3  p-1">
                                         <div class="form-group has-float-label">
                                             <v-select id="unit_id" class="select-data" v-model="fields.unit_id"
@@ -773,7 +790,7 @@
                                             }}</small>
                                         </div>
                                     </div>
-                                </div>
+                                </div> -->
 
                                 <!-- <div class="row">
                                     <div class="col-md-2  p-1">

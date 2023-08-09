@@ -63,6 +63,7 @@
                                                             <template v-else>
                                                                 <span v-if="parseInt(row.tt_foc_type) === 1 && parseInt(row.pi_type) === 0" class="label label-success" style="background:green !important;">TT</span>
                                                                 <span v-else-if="parseInt(row.tt_foc_type) === 2 && parseInt(row.pi_type) === 0" class="label label-warning" style="background:orange !important;">FOC TT</span>
+                                                                <span v-else-if="parseInt(row.tt_foc_type) === 3 && parseInt(row.pi_type) === 0" class="label label-warning" style="background:orange !important;">RTGS</span>
                                                                 <span v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 0"  class="label label-primary">REGULAR PI</span>
                                                                 <span v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 1"  class="label label-primary">DIRECT PI</span>
                                                                 <span v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 2"  class="label label-danger"  style="background:darkred !important;">CHEMICAL PI</span>

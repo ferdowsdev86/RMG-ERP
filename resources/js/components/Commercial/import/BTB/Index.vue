@@ -978,7 +978,8 @@ export default {
                 {key:'FOC TT',value:2},
                 {key:'Chemical',value:3},
                 {key:'Machinaris',value:4},
-                {key:'Others',value:5},
+                {key:'RTGS',value:5},
+                {key:'Others',value:6},
             ],
             fields:{
                 id:"",
@@ -1347,7 +1348,15 @@ export default {
         },
 
         setLCType(){
-            this.fields.lc_type_id = parseInt(this.fields.btb_type) === 1 || parseInt(this.fields.btb_type) === 2 ? '7' : '';
+            if( parseInt(this.fields.btb_type) === 1 || parseInt(this.fields.btb_type) === 2)
+            {
+                this.fields.lc_type_id = '7';
+            }else if(parseInt(this.fields.btb_type) === 5)
+            {
+                this.fields.lc_type_id = '9';
+            }else{
+                this.fields.lc_type_id = '';
+            }
         },
 
         addBTB(){

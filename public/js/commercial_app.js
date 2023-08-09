@@ -23341,8 +23341,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         key: 'Machinaris',
         value: 4
       }, {
-        key: 'Others',
+        key: 'RTGS',
         value: 5
+      }, {
+        key: 'Others',
+        value: 6
       }],
       fields: {
         id: "",
@@ -23737,7 +23740,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       return (_item$lc_number = item.lc_number) === null || _item$lc_number === void 0 ? void 0 : _item$lc_number.toLowerCase().includes(this.filterLCNumberInput.toLowerCase());
     },
     setLCType: function setLCType() {
-      this.fields.lc_type_id = parseInt(this.fields.btb_type) === 1 || parseInt(this.fields.btb_type) === 2 ? '7' : '';
+      if (parseInt(this.fields.btb_type) === 1 || parseInt(this.fields.btb_type) === 2) {
+        this.fields.lc_type_id = '7';
+      } else if (parseInt(this.fields.btb_type) === 5) {
+        this.fields.lc_type_id = '9';
+      } else {
+        this.fields.lc_type_id = '';
+      }
     },
     addBTB: function addBTB() {
       this.files = [];
@@ -34074,6 +34083,20 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           orderable: true,
           textAlign: 'right'
         }, {
+          title: "Bank Charge",
+          type: "text",
+          key: "bank_charge",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'right'
+        }, {
+          title: "Total",
+          type: "text",
+          key: "grand_total",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'right'
+        }, {
           title: "Action",
           type: "action",
           key: "actions",
@@ -34251,6 +34274,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         transaction_date: "",
         supplier: "",
         amount: "",
+        bank_charge: "",
+        grand_total: "",
         pi_list: []
       };
       this.dialog = true;
@@ -34291,6 +34316,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.fields.supplier = btb_data.supplier;
       this.fields.pi_list = btb_data.pi_list;
       this.fields.amount = btb_data.total_amend_amount;
+    },
+    calculateTotal: function calculateTotal() {
+      var amount = this.fields.amount > 0 ? parseFloat(this.fields.amount) : 0;
+      var bank_charge = this.fields.bank_charge > 0 ? parseFloat(this.fields.bank_charge) : 0;
+      this.fields.grand_total = parseFloat(amount + bank_charge).toFixed(2);
     },
     save: function save() {
       var _this5 = this;
@@ -140643,7 +140673,32 @@ var render = function render() {
     }, [_vm._v("$" + _vm._s(pi.total_pi_value))])]);
   }), _vm._v(" "), _c("tr", [_vm._m(2), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_c("b", [_vm._v("$" + _vm._s(_vm.fields.amount))])])])], 2)])])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("b", [_vm._v("$" + _vm._s(_vm.fields.amount))])])]), _vm._v(" "), _c("tr", [_vm._m(3), _vm._v(" "), _c("td", {
+    staticClass: "text-right"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.bank_charge,
+      expression: "fields.bank_charge"
+    }],
+    staticClass: "form-control text-right",
+    attrs: {
+      type: "number",
+      min: "0"
+    },
+    domProps: {
+      value: _vm.fields.bank_charge
+    },
+    on: {
+      input: [function ($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "bank_charge", $event.target.value);
+      }, _vm.calculateTotal]
+    }
+  })])]), _vm._v(" "), _c("tr", [_vm._m(4), _vm._v(" "), _c("td", {
+    staticClass: "text-right"
+  }, [_c("b", [_vm._v("$" + _vm._s(_vm.fields.grand_total))])])])], 2)])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-danger btn-sm text-white mr-2",
@@ -140715,7 +140770,7 @@ var render = function render() {
     attrs: {
       id: "modal-title-right"
     }
-  }, [_vm._v(" " + _vm._s(_vm.modalTitle) + " ")]), _vm._v(" "), _vm._m(3)]), _vm._v(" "), _c("div", {
+  }, [_vm._v(" " + _vm._s(_vm.modalTitle) + " ")]), _vm._v(" "), _vm._m(5)]), _vm._v(" "), _c("div", {
     staticClass: "modal-body",
     staticStyle: {
       "padding-top": "0"
@@ -140782,7 +140837,7 @@ var render = function render() {
     attrs: {
       id: "amendment_section"
     }
-  }, [_vm._m(4), _vm._v(" "), _c("tbody", [_vm._l(_vm.viewData.pi_list, function (pi, i) {
+  }, [_vm._m(6), _vm._v(" "), _c("tbody", [_vm._l(_vm.viewData.pi_list, function (pi, i) {
     return _c("tr", {
       key: i
     }, [_c("td", {
@@ -140792,7 +140847,7 @@ var render = function render() {
     }, [_vm._v(_vm._s(pi.total_pi_qty))]), _vm._v(" "), _c("td", {
       staticClass: "text-right"
     }, [_vm._v("$" + _vm._s(pi.total_pi_value))])]);
-  }), _vm._v(" "), _c("tr", [_vm._m(5), _vm._v(" "), _c("td", {
+  }), _vm._v(" "), _c("tr", [_vm._m(7), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_c("b", [_vm._v("$" + _vm._s(_vm.viewData.amount))])])])], 2)])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
@@ -140849,6 +140904,24 @@ var staticRenderFns = [function () {
       colspan: "3"
     }
   }, [_c("b", [_vm._v("Total")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-right",
+    attrs: {
+      colspan: "3"
+    }
+  }, [_c("b", [_vm._v("Bank Charge")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-right",
+    attrs: {
+      colspan: "3"
+    }
+  }, [_c("b", [_vm._v("Grand Total")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;

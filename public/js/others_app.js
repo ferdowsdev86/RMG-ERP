@@ -9955,9 +9955,12 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       if (this.fields.skills.length > 0) {
         if (!this.fields.employee_id) {
           $.notify('The employee field is required!', 'error');
-        } else if (!this.fields.designation) {
-          $.notify('The designation is required!', 'error');
-        } else if (!this.fields.last_update_date) {
+        }
+        // else if(!this.fields.designation)
+        // {
+        //     $.notify('The designation is required!','error');
+        // }
+        else if (!this.fields.last_update_date) {
           $.notify('The last update date is required!', 'error');
         } else if (!this.fields.noom) {
           $.notify('The number of operating machine is required!', 'error');

@@ -210,6 +210,8 @@ Route::group(['prefix' => 'store_inventory','namespace' => 'StoreInventory'], fu
 
     Route::get('store-issue', 'StoreIssueController@issue');
     Route::get('store-issue-list', 'StoreIssueController@issueList');
+
+    Route::get('issue-list','StoreIssueController@dataTable');
 });
 
 // direct issue

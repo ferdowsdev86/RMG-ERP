@@ -248,6 +248,10 @@ class ProformaInvoiceController extends Controller
                     $data->block_status_name = 'TT FOC PI';
                     return 'TT FOC PI';
                 }
+                if($data->tt_foc_type == 3){
+                    $data->block_status_name = 'RTGS PI';
+                    return 'RTGS PI';
+                }
                 if ($data->block_status == 1) {
                     $data->block_status_name = 'Block PI';
                     return 'Block PI';

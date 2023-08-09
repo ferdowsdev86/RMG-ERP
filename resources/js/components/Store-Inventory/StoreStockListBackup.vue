@@ -141,10 +141,12 @@
                                                     <template v-else-if="column.type === 'component'">
                                                         <component :is="column.componentName" :value="row[column.key]" />
                                                     </template>
+
                                                     <template v-else-if="column.type === 'button'">
                                                         <a class="btn btn-xs btn-link" @click="itemListViewMethod(row)">{{row.qty}}</a>
                                                         <small v-if="row.item_type === '1'">(Total Roll: {{ row.total_roll }})</small>
                                                     </template>
+                                                    
                                                     <template v-else-if="column.type === 'custom-html'">
                                                         <span :class="column.className" v-html="column.modifier(row[column.key], row)"></span>
                                                     </template>

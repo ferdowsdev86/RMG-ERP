@@ -440,7 +440,7 @@ class DailyProductionController extends Controller
 
             $getPo = $query->get();
           
-            $getPo = collect($getPo)->map(function($q) use ($color, $country, $oprId, $status, $poSizeQty, $getStyle, $poWiseSumIn, $poWiseSumOut, $turnOfSize,$getDailyProductionAllData) {
+            $getPo = collect($getPo)->map(function($q) use ($color, $country, $oprId, $status, $poSizeQty, $getStyle, $turnOfSize,$getDailyProductionAllData) {
                 $style = $getStyle[$q->stl_id] ?? '';
                 $q->stl_no = $style->stl_no ?? '';
                 $q->clr_name = $color[$q->clr_id]->clr_name;
@@ -516,11 +516,11 @@ class DailyProductionController extends Controller
 
                 if($status === 'In' && $oprId != 1) {
                     $poSumIn = collect($getDailyProductionAllData)
-                    ->where('hr_unit_id',$p->hr_unit_id)
-                    ->where('stl_id',$p->stl_id)
-                    ->where('order_id',$p->order_id)
-                    ->where('po_id',$p->po_id)
-                    ->where('clr_id',$p->clr_id)
+                    ->where('hr_unit_id',$q->hr_unit_id)
+                    ->where('stl_id',$q->stl_id)
+                    ->where('order_id',$q->order_id)
+                    ->where('po_id',$q->po_id)
+                    ->where('clr_id',$q->clr_id)
                     ->where('mr_operation_type_id',$oprId)
                     ->where('status','In')
                     ->sum('prod_qty');
@@ -552,8 +552,14 @@ class DailyProductionController extends Controller
             ->where('opr_id', $oprId)
             ->pluck('id');*/
            // dd($value['opr_id']);
+            /*$getDailyProd = DB::table('mr_po_operation_n_cost');
+            $getDailyProdSql = $getDailyProd->toSql();*/
+
             $query = DB::table('daily_productions as p')
             ->leftJoin('mr_po_operation_n_cost as o', 'o.po_id', 'p.po_id')
+            /*->leftjoin(DB::raw('(' . $getDailyProdSql. ') AS o'), function($join) use ($getDailyProd) {
+                $join->on('o.po_id', 'p.po_id')->addBinding($getDailyProd->getBindings());
+            })*/
             ->select('p.po_id','o.mr_operation_opr_id')
             ->when($value['opr_id'] == 9, function ($q) {
                 return $q->where('o.mr_operation_opr_id', 9);

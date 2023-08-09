@@ -222,12 +222,12 @@ class AttendanceOperationController extends Controller
 
     	//if(in_array($request['unit'], [1,4,5,9])){
     		$tableName = get_att_table($request['unit']);
-            /*if($request['unit'] == 2){
+            if($request['unit'] == 2){
                 $monthEx = explode('-', $request['report_from']);
-                if($monthEx[1] == '06'){
+                if($monthEx[1] == '07'){
                     $tableName = 'hr_att_temp';
                 }
-            }*/
+            }
             $attData = DB::table($tableName)
             ->select($tableName.'.*', 'b.as_ot', 'b.as_oracle_code', 'b.as_id', 'b.associate_id', 'b.as_name', 'b.as_designation_id', 'b.as_department_id')
             ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())

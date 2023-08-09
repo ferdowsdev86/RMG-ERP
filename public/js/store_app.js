@@ -5809,10 +5809,10 @@ module.exports = {
 /*!*****************************************!*\
   !*** ./node_modules/axios/package.json ***!
   \*****************************************/
-/*! exports provided: name, version, description, main, scripts, repository, keywords, author, license, bugs, homepage, devDependencies, browser, jsdelivr, unpkg, typings, dependencies, bundlesize, default */
+/*! exports provided: _args, _development, _from, _id, _inBundle, _integrity, _location, _phantomChildren, _requested, _requiredBy, _resolved, _spec, _where, author, browser, bugs, bundlesize, dependencies, description, devDependencies, homepage, jsdelivr, keywords, license, main, name, repository, scripts, typings, unpkg, version, default */
 /***/ (function(module) {
 
-module.exports = JSON.parse("{\"name\":\"axios\",\"version\":\"0.21.4\",\"description\":\"Promise based HTTP client for the browser and node.js\",\"main\":\"index.js\",\"scripts\":{\"test\":\"grunt test\",\"start\":\"node ./sandbox/server.js\",\"build\":\"NODE_ENV=production grunt build\",\"preversion\":\"npm test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\",\"postversion\":\"git push && git push --tags\",\"examples\":\"node ./examples/server.js\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"fix\":\"eslint --fix lib/**/*.js\"},\"repository\":{\"type\":\"git\",\"url\":\"https://github.com/axios/axios.git\"},\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"author\":\"Matt Zabriskie\",\"license\":\"MIT\",\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"homepage\":\"https://axios-http.com\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"jsdelivr\":\"dist/axios.min.js\",\"unpkg\":\"dist/axios.min.js\",\"typings\":\"./index.d.ts\",\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}]}");
+module.exports = JSON.parse("{\"_args\":[[\"axios@0.21.4\",\"D:\\\\fuad.fahim\\\\erpdev\"]],\"_development\":true,\"_from\":\"axios@0.21.4\",\"_id\":\"axios@0.21.4\",\"_inBundle\":false,\"_integrity\":\"sha512-ut5vewkiu8jjGBdqpM44XxjuCjq9LAKeHVmoVfHVzy8eHgxxq8SbAVQNovDA8mVi05kP0Ea/n/UzcSHcTJQfNg==\",\"_location\":\"/axios\",\"_phantomChildren\":{},\"_requested\":{\"type\":\"version\",\"registry\":true,\"raw\":\"axios@0.21.4\",\"name\":\"axios\",\"escapedName\":\"axios\",\"rawSpec\":\"0.21.4\",\"saveSpec\":null,\"fetchSpec\":\"0.21.4\"},\"_requiredBy\":[\"#DEV:/\"],\"_resolved\":\"https://registry.npmjs.org/axios/-/axios-0.21.4.tgz\",\"_spec\":\"0.21.4\",\"_where\":\"D:\\\\fuad.fahim\\\\erpdev\",\"author\":{\"name\":\"Matt Zabriskie\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}],\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"description\":\"Promise based HTTP client for the browser and node.js\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"homepage\":\"https://axios-http.com\",\"jsdelivr\":\"dist/axios.min.js\",\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"license\":\"MIT\",\"main\":\"index.js\",\"name\":\"axios\",\"repository\":{\"type\":\"git\",\"url\":\"git+https://github.com/axios/axios.git\"},\"scripts\":{\"build\":\"NODE_ENV=production grunt build\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"examples\":\"node ./examples/server.js\",\"fix\":\"eslint --fix lib/**/*.js\",\"postversion\":\"git push && git push --tags\",\"preversion\":\"npm test\",\"start\":\"node ./sandbox/server.js\",\"test\":\"grunt test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\"},\"typings\":\"./index.d.ts\",\"unpkg\":\"dist/axios.min.js\",\"version\":\"0.21.4\"}");
 
 /***/ }),
 
@@ -13446,6 +13446,163 @@ __webpack_require__.r(__webpack_exports__);
     this.fields.type = 1;
   },
   methods: {
+    change_option: function change_option(option) {
+      switch (option) {
+        case 'type':
+          this.fields.unit_id = null;
+          this.fields.buyer_id = null;
+          this.fields.style_id = null;
+          this.styleList = [];
+          this.fields.order_id = null;
+          this.orderList = [];
+          this.fields.po_id = null;
+          this.poList = [];
+          this.fields.items = [{
+            item_id: "",
+            color: "",
+            garment_qty: "",
+            unit_consumption: "",
+            approved_consumption: "",
+            cutting_percentage: "",
+            final_require_qty: "",
+            color_list: [],
+            clr_id: "",
+            size_id: "",
+            tape_id: "",
+            size_length: "",
+            brand_id: '',
+            brand: '',
+            tex_id: '',
+            shade_id: '',
+            require_qty: "",
+            total_issue_qty: "",
+            available_qty: "",
+            requisition_qty: "",
+            uom_id: ""
+          }];
+          break;
+        case 'unit':
+          this.fields.buyer_id = null;
+          this.fields.style_id = null;
+          this.styleList = [];
+          this.fields.order_id = null;
+          this.orderList = [];
+          this.fields.po_id = null;
+          this.poList = [];
+          this.fields.items = [{
+            item_id: "",
+            color: "",
+            garment_qty: "",
+            unit_consumption: "",
+            approved_consumption: "",
+            cutting_percentage: "",
+            final_require_qty: "",
+            color_list: [],
+            clr_id: "",
+            size_id: "",
+            tape_id: "",
+            size_length: "",
+            brand_id: '',
+            brand: '',
+            tex_id: '',
+            shade_id: '',
+            require_qty: "",
+            total_issue_qty: "",
+            available_qty: "",
+            requisition_qty: "",
+            uom_id: ""
+          }];
+        case 'buyer':
+          this.fields.style_id = null;
+          this.styleList = [];
+          this.fields.order_id = null;
+          this.orderList = [];
+          this.fields.po_id = null;
+          this.poList = [];
+          this.fields.items = [{
+            item_id: "",
+            color: "",
+            garment_qty: "",
+            unit_consumption: "",
+            approved_consumption: "",
+            cutting_percentage: "",
+            final_require_qty: "",
+            color_list: [],
+            clr_id: "",
+            size_id: "",
+            tape_id: "",
+            size_length: "",
+            brand_id: '',
+            brand: '',
+            tex_id: '',
+            shade_id: '',
+            require_qty: "",
+            total_issue_qty: "",
+            available_qty: "",
+            requisition_qty: "",
+            uom_id: ""
+          }];
+          break;
+        case 'style':
+          this.fields.order_id = null;
+          this.orderList = [];
+          this.fields.po_id = null;
+          this.poList = [];
+          this.fields.items = [{
+            item_id: "",
+            color: "",
+            garment_qty: "",
+            unit_consumption: "",
+            approved_consumption: "",
+            cutting_percentage: "",
+            final_require_qty: "",
+            color_list: [],
+            clr_id: "",
+            size_id: "",
+            tape_id: "",
+            size_length: "",
+            brand_id: '',
+            brand: '',
+            tex_id: '',
+            shade_id: '',
+            require_qty: "",
+            total_issue_qty: "",
+            available_qty: "",
+            requisition_qty: "",
+            uom_id: ""
+          }];
+          break;
+        case 'order':
+          this.fields.po_id = null;
+          this.poList = [];
+          this.fields.items = [{
+            item_id: "",
+            color: "",
+            garment_qty: "",
+            unit_consumption: "",
+            approved_consumption: "",
+            cutting_percentage: "",
+            final_require_qty: "",
+            color_list: [],
+            clr_id: "",
+            size_id: "",
+            tape_id: "",
+            size_length: "",
+            brand_id: '',
+            brand: '',
+            tex_id: '',
+            shade_id: '',
+            require_qty: "",
+            total_issue_qty: "",
+            available_qty: "",
+            requisition_qty: "",
+            uom_id: ""
+          }];
+          break;
+        default:
+          console.log("Sorry, we are out of ".concat(expr, "."));
+      }
+    },
     toggleRequisitionType: function toggleRequisitionType() {
       this.fields.requisition_type = !this.fields.requisition_type;
       if (this.itemList.length > 0 && this.fields.requisition_type) {
@@ -13652,18 +13809,25 @@ __webpack_require__.r(__webpack_exports__);
         this.fields.items.splice(index, 1);
       }
     },
-    changeOnSelect: function changeOnSelect() {
-      this.styleList = [];
-      this.orderList = [];
-      this.poList = [];
-      this.fields.buyer_id = '';
-      this.fields.order_id = '';
-      this.fields.order_id = '';
-      this.fields.style_id = '';
-      this.fields.po_id = '';
-    },
+    // changeOnSelect(){
+    //     this.styleList = [];
+    //     this.orderList = [];
+    //     this.poList = [];
+    //     this.fields.buyer_id = '';
+    //     this.fields.order_id = '';
+    //     this.fields.order_id = '';
+    //     this.fields.style_id = '';
+    //     this.fields.po_id = '';
+    // },
     dataChange: function dataChange(stage) {
       var _this4 = this;
+      if (stage == 1) {
+        this.change_option('buyer');
+      } else if (stage == 2) {
+        this.change_option('style');
+      } else if (stage == 3) {
+        this.change_option('order');
+      }
       axios.get(this.url + "/store_inventory/requisition/filter_data", {
         params: {
           unit_id: this.fields.unit_id,
@@ -44030,6 +44194,11 @@ var render = function render() {
       placeholder: "Choose Type...",
       id: "item_type"
     },
+    on: {
+      input: function input($event) {
+        return _vm.change_option("type");
+      }
+    },
     model: {
       value: _vm.fields.type,
       callback: function callback($$v) {
@@ -44057,7 +44226,7 @@ var render = function render() {
     },
     on: {
       input: function input($event) {
-        return _vm.changeOnSelect();
+        return _vm.change_option("unit");
       }
     },
     model: {
@@ -199645,7 +199814,7 @@ var app = new Vue({
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
+module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
 
 
 /***/ })

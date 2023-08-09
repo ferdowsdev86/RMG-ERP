@@ -348,6 +348,14 @@
                                                                     <td colspan="3" class="text-right"><b>Total</b></td>
                                                                     <td class="text-right"><b>${{ viewData.amount }}</b></td>
                                                                 </tr>
+                                                                <tr>
+                                                                    <td colspan="3" class="text-right"><b>Bank Charge</b></td>
+                                                                    <td class="text-right"><b>${{ viewData.bank_charge }}</b></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td colspan="3" class="text-right"><b>Grand Total</b></td>
+                                                                    <td class="text-right"><b>${{ viewData.grand_total }}</b></td>
+                                                                </tr>
                                                             </tbody>
                                                         </table>
                                                     </div>

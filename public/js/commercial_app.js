@@ -140849,7 +140849,11 @@ var render = function render() {
     }, [_vm._v("$" + _vm._s(pi.total_pi_value))])]);
   }), _vm._v(" "), _c("tr", [_vm._m(7), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_c("b", [_vm._v("$" + _vm._s(_vm.viewData.amount))])])])], 2)])])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("b", [_vm._v("$" + _vm._s(_vm.viewData.amount))])])]), _vm._v(" "), _c("tr", [_vm._m(8), _vm._v(" "), _c("td", {
+    staticClass: "text-right"
+  }, [_c("b", [_vm._v("$" + _vm._s(_vm.viewData.bank_charge))])])]), _vm._v(" "), _c("tr", [_vm._m(9), _vm._v(" "), _c("td", {
+    staticClass: "text-right"
+  }, [_c("b", [_vm._v("$" + _vm._s(_vm.viewData.grand_total))])])])], 2)])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-danger btn-sm text-white mr-2",
@@ -140960,6 +140964,24 @@ var staticRenderFns = [function () {
       colspan: "3"
     }
   }, [_c("b", [_vm._v("Total")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-right",
+    attrs: {
+      colspan: "3"
+    }
+  }, [_c("b", [_vm._v("Bank Charge")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-right",
+    attrs: {
+      colspan: "3"
+    }
+  }, [_c("b", [_vm._v("Grand Total")])]);
 }];
 render._withStripped = true;
 

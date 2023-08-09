@@ -7,7 +7,7 @@
                         <div class="row">
                             <div class="col-sm-2 pr-0">
                                 <div class="form-group has-float-label">
-                                    <v-select v-model="fields.type" :options="item_type" label="key" :reduce="(type) => type.value" placeholder="Choose Type..." id="item_type"></v-select>
+                                    <v-select v-model="fields.type" @input="change_option('type')" :options="item_type" label="key" :reduce="(type) => type.value" placeholder="Choose Type..." id="item_type"></v-select>
                                     <label for="item_type">Type</label>
                                 </div>
                             </div>
@@ -210,6 +210,9 @@
 
 
         methods: {
+            change_option(option){
+                // fields.unit_id=null;fields.buyer_id=null;fields.style_id=null;styleList=[];fields.order_id=null;orderList=[];fields.po_id=null;poList=[];
+            },
             toggleRequisitionType()
             {
                 this.fields.requisition_type = !this.fields.requisition_type;

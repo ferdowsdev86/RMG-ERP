@@ -13446,6 +13446,9 @@ __webpack_require__.r(__webpack_exports__);
     this.fields.type = 1;
   },
   methods: {
+    change_option: function change_option(option) {
+      // fields.unit_id=null;fields.buyer_id=null;fields.style_id=null;styleList=[];fields.order_id=null;orderList=[];fields.po_id=null;poList=[];
+    },
     toggleRequisitionType: function toggleRequisitionType() {
       this.fields.requisition_type = !this.fields.requisition_type;
       if (this.itemList.length > 0 && this.fields.requisition_type) {
@@ -44029,6 +44032,11 @@ var render = function render() {
       },
       placeholder: "Choose Type...",
       id: "item_type"
+    },
+    on: {
+      input: function input($event) {
+        return _vm.change_option("type");
+      }
     },
     model: {
       value: _vm.fields.type,

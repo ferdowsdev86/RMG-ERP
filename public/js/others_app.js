@@ -173670,7 +173670,11 @@ Vue.component('operation-library', __webpack_require__(/*! ../components/Machine
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
+<<<<<<< HEAD
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\others_app.js */"./resources/js/others_app.js");
+=======
 module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\others_app.js */"./resources/js/others_app.js");
+>>>>>>> 7c37b08290193b96bbf89633a7d7dab1f65af1e2
 
 
 /***/ })

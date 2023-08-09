@@ -3126,7 +3126,7 @@ class InitialInventoryController extends Controller
             $gi_details = DB::table('mbm_store_inventory.gate_in_details as gid')
             ->leftJoin('mbmcomm.import_master as im','gid.import_master_id','im.id')
             ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
-            ->select('gid.*','im.transp_doc_no1 as bl_no','btb.lc_number','im.btb_master_id','btb.lc_status','btb.file_id')
+            ->select('gid.*','im.transp_doc_no1 as bl_no','btb.lc_number','im.btb_master_id','btb.lc_status','btb.file_id','im.cm_bank_acpt_id')
             ->where('gid.gate_in_id',$gi_id)->get();
 
             if(!$gi_details->isEmpty())
@@ -3135,6 +3135,7 @@ class InitialInventoryController extends Controller
                 $bl_no = collect($gi_details)->first()->bl_no;
                 $file_id = collect($gi_details)->first()->file_id;
                 $import_master_id = collect($gi_details)->first()->import_master_id;
+                $cm_bank_acpt_id = collect($gi_details)->first()->cm_bank_acpt_id;
                 $btb_master_id = collect($gi_details)->first()->btb_master_id;
                 $lc_status = collect($gi_details)->first()->lc_status;
                 $import_child_details_id = collect($gi_details)->pluck('import_child_details_id')->all();
@@ -3162,7 +3163,12 @@ class InitialInventoryController extends Controller
                 'lc_charge'])->orderBy('id')->get())->groupBy('subject_type')->map(function($q){
                     return collect($q)->first();
                 });
-                $import_charge = collect(Entry::where('subject_id',$import_master_id)->whereIn('subject_type',['git_bank_acceptane_imp',
+                $import_git_bank = Entry::where('subject_id',$cm_bank_acpt_id)
+                ->where('subject_type','git_bank_acceptane_imp')->orderBy('id')->first();
+
+                $consignment_value = collect(json_decode($import_git_bank->meta))->count() > 0 ? (isset(collect(json_decode($import_git_bank->meta))->all()[$import_master_id]) ? collect(json_decode($import_git_bank->meta))->all()[$import_master_id] : 0) : 0;
+
+                $import_charge = collect(Entry::where('subject_id',$import_master_id)->whereIn('subject_type',[
                 'git_cnf_commission',
                 'git_custom_duties',
                 'git_port_charge',
@@ -3174,7 +3180,7 @@ class InitialInventoryController extends Controller
                 });
 
                 $systemCurrency = systemCurrency();
-                $systemExchangeRates = getExchangeRates($systemCurrency->id, date('Y-m-d'), date('H:i:s'),$import_charge['git_bank_acceptane_imp']->exchange_rate_id);
+                $systemExchangeRates = getExchangeRates($systemCurrency->id, date('Y-m-d'), date('H:i:s'),$import_git_bank->exchange_rate_id);
                 $exchangeRateId = isset($systemExchangeRates['rate']->id) ? $systemExchangeRates['rate']->id : false;
                 $exchangeRate = isset($systemExchangeRates['rates'][2]['rate']) ? $systemExchangeRates['rates'][2]['rate'] : 0;
 
@@ -3182,7 +3188,8 @@ class InitialInventoryController extends Controller
                 foreach ($items as $item) {
                     $inventory_account = DB::table('pms.chart_of_accounts')->where('id',$item->inventory_account_id)->first();
                     $git_account = collect(DB::table('pms.chart_of_accounts')
-                    ->whereIn('code',[102010101,102010102,102010103,102010104,102010105,102010106,102010107,102010108,102010109,102010110,102010111])->select('id','code','name')->get())->groupBy('code')->map(function($q){
+                    ->whereIn('code',[102010101,102010102,102010103,102010104,102010105,102010106,102010107,102010108,102010109,102010110,102010111])
+                    ->select('id','code','name')->get())->groupBy('code')->map(function($q){
                         return collect($q)->first();
                     });
                     // $btb_amend = DB::table('mbmcomm.btb_child_pi as bcp')
@@ -3191,17 +3198,15 @@ class InitialInventoryController extends Controller
                     // ->first();
                     $product_price = number_format($item->value * $exchangeRate,2,'.','');
 
-                    $consignment_value = isset($import_charge['git_bank_acceptane_imp']) ? $import_charge['git_bank_acceptane_imp']->debit : 0;
-
-                    $lc_charge = isset($btb_charge['lc_charge']) ? number_format(($btb_charge['lc_charge']->debit/$consignment_value) * $product_price,2,'.','') : 0;
-                    $insurance_charge = isset($btb_charge['lc_insurance']) ?  number_format(($btb_charge['lc_insurance']->debit/$consignment_value) * $product_price,2,'.','') : 0;
-                    $cnf_commission = isset($import_charge['git_cnf_commission']) ?  number_format(($import_charge['git_cnf_commission']->debit/$consignment_value) * $product_price,2,'.','') : 0;
-                    $custom_duties = isset($import_charge['git_custom_duties']) ?  number_format(($import_charge['git_custom_duties']->debit/$consignment_value) * $product_price,2,'.','') : 0;
-                    $port_charge = isset($import_charge['git_port_charge']) ?  number_format(($import_charge['git_port_charge']->debit/$consignment_value) * $product_price,2,'.','') : 0;
-                    $demmurrage_charge = isset($import_charge['git_demmurrage_charge']) ?  number_format(($import_charge['git_demmurrage_charge']->debit/$consignment_value) * $product_price,2,'.','') : 0;
-                    $micellaneous_cost = isset($import_charge['git_micellaneous_cost']) ?  number_format(($import_charge['git_micellaneous_cost']->debit/$consignment_value) * $product_price,2,'.','') : 0;
-                    $freight_charge = isset($import_charge['git_freight_charge']) ?  number_format(($import_charge['git_freight_charge']->debit/$consignment_value) * $product_price,2,'.','') : 0;
-                    $terminal_handling_charge = isset($import_charge['git_terminal_handling_charge']) ?  number_format(($import_charge['git_terminal_handling_charge']->debit/$consignment_value) * $product_price,2,'.','') : 0;
+                    $lc_charge = isset($btb_charge['lc_charge']) && $consignment_value > 0 ? number_format(($btb_charge['lc_charge']->debit/$consignment_value) * $product_price,2,'.','') : 0;
+                    $insurance_charge = isset($btb_charge['lc_insurance']) && $consignment_value > 0 ?  number_format(($btb_charge['lc_insurance']->debit/$consignment_value) * $product_price,2,'.','') : 0;
+                    $cnf_commission = isset($import_charge['git_cnf_commission']) && $consignment_value > 0 ?  number_format(($import_charge['git_cnf_commission']->debit/$consignment_value) * $product_price,2,'.','') : 0;
+                    $custom_duties = isset($import_charge['git_custom_duties']) && $consignment_value > 0 ?  number_format(($import_charge['git_custom_duties']->debit/$consignment_value) * $product_price,2,'.','') : 0;
+                    $port_charge = isset($import_charge['git_port_charge']) && $consignment_value > 0 ?  number_format(($import_charge['git_port_charge']->debit/$consignment_value) * $product_price,2,'.','') : 0;
+                    $demmurrage_charge = isset($import_charge['git_demmurrage_charge']) && $consignment_value > 0 ?  number_format(($import_charge['git_demmurrage_charge']->debit/$consignment_value) * $product_price,2,'.','') : 0;
+                    $micellaneous_cost = isset($import_charge['git_micellaneous_cost']) && $consignment_value > 0 ?  number_format(($import_charge['git_micellaneous_cost']->debit/$consignment_value) * $product_price,2,'.','') : 0;
+                    $freight_charge = isset($import_charge['git_freight_charge']) && $consignment_value > 0 ?  number_format(($import_charge['git_freight_charge']->debit/$consignment_value) * $product_price,2,'.','') : 0;
+                    $terminal_handling_charge = isset($import_charge['git_terminal_handling_charge']) && $consignment_value > 0 ?  number_format(($import_charge['git_terminal_handling_charge']->debit/$consignment_value) * $product_price,2,'.','') : 0;
 
                     $total_amount = number_format($product_price + $lc_charge + $insurance_charge + $cnf_commission + $custom_duties
                      + $port_charge + $demmurrage_charge + $micellaneous_cost + $freight_charge + $terminal_handling_charge,2,'.','');

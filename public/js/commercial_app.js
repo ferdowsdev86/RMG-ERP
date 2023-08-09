@@ -23341,8 +23341,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         key: 'Machinaris',
         value: 4
       }, {
-        key: 'Others',
+        key: 'RTGS',
         value: 5
+      }, {
+        key: 'Others',
+        value: 6
       }],
       fields: {
         id: "",
@@ -23737,7 +23740,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       return (_item$lc_number = item.lc_number) === null || _item$lc_number === void 0 ? void 0 : _item$lc_number.toLowerCase().includes(this.filterLCNumberInput.toLowerCase());
     },
     setLCType: function setLCType() {
-      this.fields.lc_type_id = parseInt(this.fields.btb_type) === 1 || parseInt(this.fields.btb_type) === 2 ? '7' : '';
+      if (parseInt(this.fields.btb_type) === 1 || parseInt(this.fields.btb_type) === 2) {
+        this.fields.lc_type_id = '7';
+      } else if (parseInt(this.fields.btb_type) === 5) {
+        this.fields.lc_type_id = '9';
+      } else {
+        this.fields.lc_type_id = '';
+      }
     },
     addBTB: function addBTB() {
       this.files = [];
@@ -34074,6 +34083,20 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           orderable: true,
           textAlign: 'right'
         }, {
+          title: "Bank Charge",
+          type: "text",
+          key: "bank_charge",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'right'
+        }, {
+          title: "Total",
+          type: "text",
+          key: "grand_total",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'right'
+        }, {
           title: "Action",
           type: "action",
           key: "actions",
@@ -34251,6 +34274,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         transaction_date: "",
         supplier: "",
         amount: "",
+        bank_charge: "",
+        grand_total: "",
         pi_list: []
       };
       this.dialog = true;
@@ -34291,6 +34316,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.fields.supplier = btb_data.supplier;
       this.fields.pi_list = btb_data.pi_list;
       this.fields.amount = btb_data.total_amend_amount;
+    },
+    calculateTotal: function calculateTotal() {
+      var amount = this.fields.amount > 0 ? parseFloat(this.fields.amount) : 0;
+      var bank_charge = this.fields.bank_charge > 0 ? parseFloat(this.fields.bank_charge) : 0;
+      this.fields.grand_total = parseFloat(amount + bank_charge).toFixed(2);
     },
     save: function save() {
       var _this5 = this;
@@ -78353,23 +78383,13 @@ var render = function render() {
       "for": "statement_date"
     }
   }, [_vm._v("Value")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-6"
+    staticClass: "col pb-0"
   }, [_c("div", {
-    staticClass: "form-group has-float-label mb-5",
-    staticStyle: {
-      "margin-bottom": "0px"
-    }
-  }, [_c("label", {
-    attrs: {
-      "for": "type"
-    }
-  }, [_vm._v("Type")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label",
-    staticStyle: {
-      "margin-bottom": "0px"
-    }
+    staticClass: "form-group d-flex my-auto pt-2"
+  }, [_c("label", [_vm._v("Status : ")]), _vm._v(" "), _c("div", {
+    staticClass: "ml-3"
   }, [_c("div", {
-    staticClass: "custom-control custom-radio"
+    staticClass: "form-check form-check-inline"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -78377,11 +78397,10 @@ var render = function render() {
       value: _vm.fields.type,
       expression: "fields.type"
     }],
-    staticClass: "custom-control-input",
+    staticClass: "form-check-input",
     attrs: {
       type: "radio",
       id: "factoring",
-      name: "type",
       value: "1"
     },
     domProps: {
@@ -78393,12 +78412,12 @@ var render = function render() {
       }
     }
   }), _vm._v(" "), _c("label", {
-    staticClass: "custom-control-label",
+    staticClass: "form-check-label",
     attrs: {
       "for": "factoring"
     }
-  }, [_vm._v(" Factoring ")])]), _vm._v(" "), _c("div", {
-    staticClass: "custom-control custom-radio"
+  }, [_vm._v("Factoring")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-check form-check-inline"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -78406,11 +78425,10 @@ var render = function render() {
       value: _vm.fields.type,
       expression: "fields.type"
     }],
-    staticClass: "custom-control-input",
+    staticClass: "form-check-input",
     attrs: {
       type: "radio",
       id: "discounting",
-      name: "type",
       value: "2"
     },
     domProps: {
@@ -78422,13 +78440,11 @@ var render = function render() {
       }
     }
   }), _vm._v(" "), _c("label", {
-    staticClass: "custom-control-label",
+    staticClass: "form-check-label",
     attrs: {
       "for": "discounting"
     }
-  }, [_vm._v(" Discounting ")])]), _vm._v(" "), _vm.errors.type ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v("\n                                                        " + _vm._s(_vm.errors.type[0]) + "\n                                                    ")]) : _vm._e()])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Discounting")])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-success btn-sm text-white mr-2",
@@ -128556,9 +128572,15 @@ var render = function render() {
         return [_vm._v("\n                                        " + _vm._s(item.item_id == "1,2" ? _vm.data.items[3].item_name : _vm.data.items[item.item_id].item_name) + "\n                                    ")];
       }
     }, {
-      key: "header.lc_number",
+      key: "item.value",
       fn: function fn(_ref3) {
-        var header = _ref3.header;
+        var item = _ref3.item;
+        return [_vm._v("\n                                        " + _vm._s(_vm.currencyFormat(item.value, item.currency_name)) + "\n                                    ")];
+      }
+    }, {
+      key: "header.lc_number",
+      fn: function fn(_ref4) {
+        var header = _ref4.header;
         return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
           attrs: {
             "offset-y": "",
@@ -128566,9 +128588,9 @@ var render = function render() {
           },
           scopedSlots: _vm._u([{
             key: "activator",
-            fn: function fn(_ref4) {
-              var on = _ref4.on,
-                attrs = _ref4.attrs;
+            fn: function fn(_ref5) {
+              var on = _ref5.on,
+                attrs = _ref5.attrs;
               return [_c("v-btn", _vm._g(_vm._b({
                 attrs: {
                   icon: ""
@@ -128616,8 +128638,8 @@ var render = function render() {
       }
     }, {
       key: "item.actions",
-      fn: function fn(_ref5) {
-        var item = _ref5.item;
+      fn: function fn(_ref6) {
+        var item = _ref6.item;
         return [_c("div", {
           staticClass: "btn-group"
         }, [_c("a", {
@@ -129248,7 +129270,7 @@ var render = function render() {
     }
   }, [_vm._v("MBL No.")]), _vm._v(" "), _vm.errors.bl_no ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.bl_no[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.bl_no[0]))]) : _vm._e()]), _vm._v(" "), _vm.selected_ship_mode != "EPZ" && _vm.selected_ship_mode != "Land/Road" ? _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -129277,7 +129299,7 @@ var render = function render() {
     }
   }, [_vm._v("HBL No.")]), _vm._v(" "), _vm.errors.hbl_no ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.hbl_no[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.hbl_no[0]))]) : _vm._e()]) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
@@ -129502,7 +129524,7 @@ var render = function render() {
     attrs: {
       "for": "vessel_name"
     }
-  }, [_vm._v("\n                                            " + _vm._s(_vm.selected_ship_mode == "AIR" ? "Airline" : "Mother Vessel") + "\n                                        ")])], 1), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                            " + _vm._s(_vm.selected_ship_mode == "AIR" ? "Airline" : "Mother Vessel") + "\n                                        ")])], 1), _vm._v(" "), _vm.selected_ship_mode != "EPZ" && _vm.selected_ship_mode != "Land/Road" ? _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -129530,7 +129552,7 @@ var render = function render() {
     attrs: {
       "for": "mother_voyage_no"
     }
-  }, [_vm._v("\n                                            " + _vm._s(_vm.selected_ship_mode == "AIR" ? "Flight No." : "Mother voyage No.") + "\n                                        ")])]), _vm._v(" "), _vm.selected_ship_mode != "AIR" ? _c("div", {
+  }, [_vm._v("\n                                            " + _vm._s(_vm.selected_ship_mode == "AIR" ? "Flight No." : "Mother voyage No.") + "\n                                        ")])]) : _vm._e(), _vm._v(" "), _vm.selected_ship_mode != "AIR" ? _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     staticClass: "select-data",
@@ -129553,7 +129575,7 @@ var render = function render() {
     attrs: {
       "for": "vessel_name"
     }
-  }, [_vm._v(" Feeder Vessel ")])], 1) : _vm._e(), _vm._v(" "), _vm.selected_ship_mode != "AIR" ? _c("div", {
+  }, [_vm._v(" Feeder Vessel ")])], 1) : _vm._e(), _vm._v(" "), _vm.selected_ship_mode != "AIR" && _vm.selected_ship_mode != "EPZ" && _vm.selected_ship_mode != "Land/Road" ? _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -129917,7 +129939,7 @@ var render = function render() {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.doc_dispatch_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3 p-1"
-  }, [_c("div", {
+  }, [_vm.selected_ship_mode != "AIR" && _vm.selected_ship_mode != "EPZ" ? _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -129946,7 +129968,36 @@ var render = function render() {
     }
   }, [_vm._v("ETA/Arv. Date:")]), _vm._v(" "), _vm.errors.fac_arrive_date ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.fac_arrive_date[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.fac_arrive_date[0]))]) : _vm._e()]) : _vm._e(), _vm._v(" "), _vm.selected_ship_mode == "AIR" ? _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.fac_arrive_date,
+      expression: "fields.fac_arrive_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "cargo_arrive_date"
+    },
+    domProps: {
+      value: _vm.fields.fac_arrive_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "fac_arrive_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "cargo_arrive_date"
+    }
+  }, [_vm._v("Cargo Arrive Date:")]), _vm._v(" "), _vm.errors.fac_arrive_date ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.fac_arrive_date[0]))]) : _vm._e()]) : _vm._e(), _vm._v(" "), _vm.selected_ship_mode != "AIR" && _vm.selected_ship_mode != "EPZ" && _vm.selected_ship_mode != "Land/Road" ? _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -129974,7 +130025,7 @@ var render = function render() {
     attrs: {
       "for": "vsl_of_outer"
     }
-  }, [_vm._v("Outer DT:")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Outer DT:")])]) : _vm._e(), _vm._v(" "), _vm.selected_ship_mode != "AIR" && _vm.selected_ship_mode != "EPZ" ? _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -130003,7 +130054,7 @@ var render = function render() {
     }
   }, [_vm._v("Berth Date")]), _vm._v(" "), _vm.errors.berth_date ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.berth_date[0]))]) : _vm._e()]), _vm._v(" "), _vm.selected_ship_mode == "Sea/Ship" ? _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.berth_date[0]))]) : _vm._e()]) : _vm._e(), _vm._v(" "), _vm.selected_ship_mode == "Sea/Ship" ? _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -130173,7 +130224,62 @@ var render = function render() {
     }
   }, [_vm._v("Delivery Date")]), _vm._v(" "), _vm.errors.delivery_date ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.delivery_date[0]))]) : _vm._e()])])]), _vm._v(" "), _vm.selected_ship_mode != "AIR" ? _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.delivery_date[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "unit_id",
+      options: _vm.units,
+      label: "unit_name",
+      reduce: function reduce(unit) {
+        return unit.id;
+      },
+      placeholder: "Choose unit ..."
+    },
+    model: {
+      value: _vm.fields.unit_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "unit_id", $$v);
+      },
+      expression: "fields.unit_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "unit_id"
+    }
+  }, [_vm._v("\n                                            Delivered To\n                                        ")]), _vm._v(" "), _vm.errors.unit_id ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.unit_id[0]))]) : _vm._e()], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.challan_no,
+      expression: "fields.challan_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "challan_no"
+    },
+    domProps: {
+      value: _vm.fields.challan_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "challan_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "challan_no"
+    }
+  }, [_vm._v("Challan No.")]), _vm._v(" "), _vm.errors.challan_no ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.challan_no[0]))]) : _vm._e()])])]), _vm._v(" "), _vm.selected_ship_mode != "AIR" && _vm.selected_ship_mode != "EPZ" && _vm.selected_ship_mode != "Land/Road" ? _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-md-6"
@@ -130259,68 +130365,7 @@ var render = function render() {
         }
       }
     })])]);
-  }), 0)])])]) : _vm._e(), _vm._v(" "), _c("div", {
-    staticClass: "row"
-  }, [_c("div", {
-    staticClass: "col-md-3 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      id: "unit_id",
-      options: _vm.units,
-      label: "unit_name",
-      reduce: function reduce(unit) {
-        return unit.id;
-      },
-      placeholder: "Choose unit ..."
-    },
-    model: {
-      value: _vm.fields.unit_id,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fields, "unit_id", $$v);
-      },
-      expression: "fields.unit_id"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "unit_id"
-    }
-  }, [_vm._v("\n                                            Delivered To\n                                        ")]), _vm._v(" "), _vm.errors.unit_id ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.unit_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-3 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.challan_no,
-      expression: "fields.challan_no"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      id: "challan_no"
-    },
-    domProps: {
-      value: _vm.fields.challan_no
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "challan_no", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "challan_no"
-    }
-  }, [_vm._v("Challan No.")]), _vm._v(" "), _vm.errors.challan_no ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.challan_no[0]))]) : _vm._e()])])])])]), _vm._v(" "), _vm.fields.booking_id ? _c("div", [_c("button", {
+  }), 0)])])]) : _vm._e()])]), _vm._v(" "), _vm.fields.booking_id ? _c("div", [_c("button", {
     staticClass: "btn btn-info btn-sm",
     attrs: {
       type: "button",
@@ -140643,7 +140688,32 @@ var render = function render() {
     }, [_vm._v("$" + _vm._s(pi.total_pi_value))])]);
   }), _vm._v(" "), _c("tr", [_vm._m(2), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_c("b", [_vm._v("$" + _vm._s(_vm.fields.amount))])])])], 2)])])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("b", [_vm._v("$" + _vm._s(_vm.fields.amount))])])]), _vm._v(" "), _c("tr", [_vm._m(3), _vm._v(" "), _c("td", {
+    staticClass: "text-right"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.bank_charge,
+      expression: "fields.bank_charge"
+    }],
+    staticClass: "form-control text-right",
+    attrs: {
+      type: "number",
+      min: "0"
+    },
+    domProps: {
+      value: _vm.fields.bank_charge
+    },
+    on: {
+      input: [function ($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "bank_charge", $event.target.value);
+      }, _vm.calculateTotal]
+    }
+  })])]), _vm._v(" "), _c("tr", [_vm._m(4), _vm._v(" "), _c("td", {
+    staticClass: "text-right"
+  }, [_c("b", [_vm._v("$" + _vm._s(_vm.fields.grand_total))])])])], 2)])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-danger btn-sm text-white mr-2",
@@ -140715,7 +140785,7 @@ var render = function render() {
     attrs: {
       id: "modal-title-right"
     }
-  }, [_vm._v(" " + _vm._s(_vm.modalTitle) + " ")]), _vm._v(" "), _vm._m(3)]), _vm._v(" "), _c("div", {
+  }, [_vm._v(" " + _vm._s(_vm.modalTitle) + " ")]), _vm._v(" "), _vm._m(5)]), _vm._v(" "), _c("div", {
     staticClass: "modal-body",
     staticStyle: {
       "padding-top": "0"
@@ -140782,7 +140852,7 @@ var render = function render() {
     attrs: {
       id: "amendment_section"
     }
-  }, [_vm._m(4), _vm._v(" "), _c("tbody", [_vm._l(_vm.viewData.pi_list, function (pi, i) {
+  }, [_vm._m(6), _vm._v(" "), _c("tbody", [_vm._l(_vm.viewData.pi_list, function (pi, i) {
     return _c("tr", {
       key: i
     }, [_c("td", {
@@ -140792,9 +140862,13 @@ var render = function render() {
     }, [_vm._v(_vm._s(pi.total_pi_qty))]), _vm._v(" "), _c("td", {
       staticClass: "text-right"
     }, [_vm._v("$" + _vm._s(pi.total_pi_value))])]);
-  }), _vm._v(" "), _c("tr", [_vm._m(5), _vm._v(" "), _c("td", {
+  }), _vm._v(" "), _c("tr", [_vm._m(7), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_c("b", [_vm._v("$" + _vm._s(_vm.viewData.amount))])])])], 2)])])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("b", [_vm._v("$" + _vm._s(_vm.viewData.amount))])])]), _vm._v(" "), _c("tr", [_vm._m(8), _vm._v(" "), _c("td", {
+    staticClass: "text-right"
+  }, [_c("b", [_vm._v("$" + _vm._s(_vm.viewData.bank_charge))])])]), _vm._v(" "), _c("tr", [_vm._m(9), _vm._v(" "), _c("td", {
+    staticClass: "text-right"
+  }, [_c("b", [_vm._v("$" + _vm._s(_vm.viewData.grand_total))])])])], 2)])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-danger btn-sm text-white mr-2",
@@ -140852,6 +140926,24 @@ var staticRenderFns = [function () {
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-right",
+    attrs: {
+      colspan: "3"
+    }
+  }, [_c("b", [_vm._v("Bank Charge")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-right",
+    attrs: {
+      colspan: "3"
+    }
+  }, [_c("b", [_vm._v("Grand Total")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
   return _c("button", {
     staticClass: "close",
     attrs: {
@@ -140887,6 +140979,24 @@ var staticRenderFns = [function () {
       colspan: "3"
     }
   }, [_c("b", [_vm._v("Total")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-right",
+    attrs: {
+      colspan: "3"
+    }
+  }, [_c("b", [_vm._v("Bank Charge")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-right",
+    attrs: {
+      colspan: "3"
+    }
+  }, [_c("b", [_vm._v("Grand Total")])]);
 }];
 render._withStripped = true;
 

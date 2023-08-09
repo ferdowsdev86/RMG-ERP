@@ -1,5 +1,5 @@
 @extends('commercial.layout')
-@section('title', 'TT Payment List')
+@section('title', 'TT & RTGS Payment List')
 
 @section('main-content')
     <div class="main-content">
@@ -13,7 +13,7 @@
                     <li>
                         <a href="#"> Import </a>
                     </li>
-                    <li class="active">TT Payment List</li>
+                    <li class="active">TT & RTGS Payment List</li>
                 </ul><!-- /.breadcrumb -->
             </div>
             @include('inc/message')

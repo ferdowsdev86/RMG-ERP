@@ -1076,7 +1076,7 @@ class ExportEntryController extends Controller
         }
         $export->po_info = $export_po;
         $export->total_invoice_value_in_words = convert_number_to_words($export->total_invoice_value, $export->currency_name ? $export->currency_name : 'USD') . ' ONLY';
-        $export->custom_total = number_format(collect($export)->sum('custom_total'), 2, '.', '');
+        $export->custom_total = number_format(collect($export_po)->sum('custom_total'), 2, '.', '');
         $export->custom_total_invoice_value_in_words = $export->custom_total > 0 ? convert_number_to_words($export->custom_total, $export->currency_name ? $export->currency_name : 'USD') . ' ONLY' : '';
 
         $export->carton_measurement = '';

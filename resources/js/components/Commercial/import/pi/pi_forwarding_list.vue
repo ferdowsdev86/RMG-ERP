@@ -56,7 +56,10 @@
                                                     {{ (parseInt(row_index) + parseInt(1)) }}
                                                 </template>
                                                 <template v-else-if="column.type === 'text'">
-                                                        <template v-if="column.key === 'tt_payment'">
+                                                        <template v-if="column.key === 'pi_no'">
+                                                            <span  class="text-center" :class="parseInt(row.cm_download_status) === 1 ? 'label label-success':''" data-toggle="tooltip" data-placement="top" :title="parseInt(row.cm_download_status) === 1 ? 'Pi File Download' : ''">{{ row[column.key] }}</span>
+                                                        </template>
+                                                        <template v-else-if="column.key === 'tt_payment'">
                                                             <template v-if="parseInt(row.block_status) === 1">
                                                                 <span  class="label label-primary">BLOCK PI</span>
                                                             </template>

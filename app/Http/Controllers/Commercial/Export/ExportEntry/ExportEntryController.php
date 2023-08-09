@@ -345,12 +345,12 @@ class ExportEntryController extends Controller
         $data->notify_party_contacts = $export_invoice->notify_party_contact_id ? explode(',', $export_invoice->notify_party_contact_id) : [];
         $export_po_list = DB::table('mbmcomm.export_child_po_info as epo')
             ->selectRaw("epo.id, epo.mr_purchase_order_id as po_id, po.po_no, epo.mr_order_entry_order_id as order_id, o.order_code as order_no,
-        epo.dept_no_isd as isd, epo.cbm, epo.qty_dzn, epo.gross_weight, epo.net_weight, epo.net_net_weight as n_n_weight,
-        epo.ffc_code, po.po_ex_fty as fob_date, epo.unit_price as upx, po.po_qty as actual_qty,epo.po_qty,epo.total_export_qty ,epo.inv_qty as invoice_qty,
-        epo.carton_qty, epo.value, epo.gs_unit_price as gs_upx, epo.gs_value, epo.type, epo.clr_code, epo.size, epo.hs_code_id, epo.fabric_code,epo.lot_no,
-        epo.mon, epo.cat_no, epo.ware_id, epo.production_unit_id as unit_id,epo.old_inv_qty,epo.lock_status,
-        epo.discount_amount,c.cnt_name,st.stl_no,m.clr_name,po.selling_fob,epo.fabric_description,epo.garment_description,epo.delivery_id,
-        epo.material_group,epo.inr,epo.sl_no,epo.tc_status")
+            epo.dept_no_isd as isd, epo.cbm, epo.qty_dzn, epo.gross_weight, epo.net_weight, epo.net_net_weight as n_n_weight,
+            epo.ffc_code, po.po_ex_fty as fob_date, epo.unit_price as upx, po.po_qty as actual_qty,epo.po_qty,epo.total_export_qty ,epo.inv_qty as invoice_qty,
+            epo.carton_qty, epo.value, epo.gs_unit_price as gs_upx, epo.gs_value, epo.type, epo.clr_code, epo.size, epo.hs_code_id, epo.fabric_code,epo.lot_no,
+            epo.mon, epo.cat_no, epo.ware_id, epo.production_unit_id as unit_id,epo.old_inv_qty,epo.lock_status,
+            epo.discount_amount,c.cnt_name,st.stl_no,m.clr_name,po.selling_fob,epo.fabric_description,epo.garment_description,epo.delivery_id,
+            epo.material_group,epo.inr,epo.sl_no,epo.tc_status,epo.custom_price")
             ->join('mr_purchase_order as po', 'epo.mr_purchase_order_id', '=', 'po.po_id')
             ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
             ->join('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
@@ -761,7 +761,9 @@ class ExportEntryController extends Controller
                 'a.sl_no',
                 'a.lot_no','a.tc_status',
                 DB::raw("CONCAT(d.po_no,'_',c.stl_no) as po_style"),
-                'a.mr_order_entry_order_id','a.delivery_id','a.material_group','a.inr',DB::raw("REPLACE(FORMAT((a.inv_qty * IFNULL(a.inr,0)),2),',','') AS inr_total")
+                'a.mr_order_entry_order_id','a.delivery_id','a.material_group',
+                'a.inr',DB::raw("REPLACE(FORMAT((a.inv_qty * IFNULL(a.inr,0)),2),',','') AS inr_total"),
+                'a.custom_price'
             )
             ->where('a.export_master_id', $id)
             ->orderBy('a.id', 'asc')
@@ -2274,6 +2276,7 @@ class ExportEntryController extends Controller
                 $po->n_n_weight = $export_po_details ? $export_po_details->net_net_weight : $p->net_net_weight;
                 $po->ffc_code = '';
                 $po->fob_date = $p->fob_date;
+                $po->custom_price = $p->upx;
                 $po->upx = $p->upx;
                 $po->upx_uom = 'Pcs';
                 $po->actual_qty = $p->actual_qty;

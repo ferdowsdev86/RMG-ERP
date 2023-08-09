@@ -318,6 +318,7 @@ class PiForwardingController extends Controller
         'a.pi_date',
         'a.pi_status','a.block_status','a.pi_type',
         'a.btb_status','a.tt_approval_status','a.tt_foc_type', 'a.file_id', 'a.branch_id',
+        'a.cm_download_status',
         DB::raw("(CASE WHEN a.btb_status = '1' THEN 'DONE' ELSE 'NOT DONE' END) as btb_status_text"),
         DB::raw("(CASE WHEN a.revision_status = '1' THEN a.pi_revision_value ELSE a.total_pi_value END) as total_pi_value"),
         DB::raw("(CASE WHEN a.tt_foc_type = '1' THEN 'TT' WHEN a.tt_foc_type = '2' THEN 'FOC TT' WHEN a.tt_foc_type = '3' THEN 'RTGS' ELSE 'Regular PI' END) as tt_payment"),
@@ -332,7 +333,7 @@ class PiForwardingController extends Controller
         DB::raw("(SELECT COUNT(id) FROM mr_file WHERE subject_type IN ('PI','PI-REVISED') AND subject_id = a.id)  as total_file")
         )
         ->whereIn('a.status', [1,6])
-        ->where([['a.c_n_b_approval', 1],['a.tt_foc_type', '<>',4]])
+        ->where([['a.c_n_b_approval', 1],['a.tt_foc_type', '<>',4],['a.pi_status','Active']])
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('a.pi_no', 'like', "%{$request->search}%")
@@ -651,6 +652,7 @@ class PiForwardingController extends Controller
       $zip->close();
     }
     if (File::exists(public_path($fileName))) {
+      DB::table('cm_pi_master')->where('id', $id)->update(['cm_download_status'=>1]);
       return response()->download(public_path($fileName));
     }
     toastr()->error('File not Found');

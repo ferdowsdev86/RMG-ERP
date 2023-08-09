@@ -50,6 +50,7 @@ class BTBController extends Controller
         ->leftJoin('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
         ->leftJoin('mbmcomm.setup_lc_type as l','btb.lc_type_id','=','l.id')
         ->leftJoin('mbmcomm.setup_btb_from_date as fd','btb.from_date_id','=','fd.id')
+        ->where('btb.status',1)
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('btb.lc_number', 'like', "%{$request->search}%")

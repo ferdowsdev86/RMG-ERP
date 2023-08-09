@@ -14,6 +14,7 @@
                         <th class="text-center bg-primary text-white">PI Quantity</th>
                         <th class="text-center bg-primary text-white">PI Value</th>
                         <th class="text-center bg-primary text-white">PI Date</th>
+                        <th class="text-center bg-primary text-white">PI Type</th>
                         <th class="text-center bg-primary text-white">Payment Receivable</th>
                         {{-- <th class="text-center">Approval Level</th> --}}
                         <th class="text-center bg-primary text-white">Action</th>
@@ -50,6 +51,7 @@
                             <td class="text-center" style="white-space: nowrap;">{{ $pi->total_pi_qty }}</td>
                             <td class="text-center" style="white-space: nowrap;">{{ $pi->total_pi_value }}</td>
                             <td class="text-center" style="white-space: nowrap;">{{ $pi->pi_date }}</td>
+                            <td class="text-center" style="white-space: nowrap;">{{ $pi->tt_foc_type == '3'?'RTGS':'TT' }}</td>
                             <td class="text-center" style="white-space: nowrap;">{!! $pi->tt_payment_type == 1 ? '<button type="button" class="btn btn-sm btn-success">Yes</button>' : '<button type="button" class="btn btn-sm btn-danger">No</button>' !!}</td>
                             {{-- <td class="text-center">{{ $pi->label_name }}</td> --}}
                             <td class="text-center" style="white-space: nowrap;">
@@ -80,13 +82,13 @@
                         </tr>
                         @endforeach
                     @else
-                    <tr><td colspan="14" class="text-center">No Data found!</td></tr>
+                    <tr><td colspan="15" class="text-center">No Data found!</td></tr>
                     @endif
                 </tbody>
 
                 <tfoot>
                     <tr>
-                        <td colspan="8" style="text-align: center;position: sticky;bottom: -1px; z-index: 4;" class="bg-primary text-white"><b>Total Receivable Amount: <span id="total_pi_value">${{$total_pi_value}}</span></b></td>
+                        <td colspan="9" style="text-align: center;position: sticky;bottom: -1px; z-index: 4;" class="bg-primary text-white"><b>Total Receivable Amount: <span id="total_pi_value">${{$total_pi_value}}</span></b></td>
                         <td colspan="2" style="text-align: center;position: sticky;bottom: -1px; z-index: 4;" class="bg-primary text-white"><b>Total Selected PI <span id="total_style">0</span></b></td>
                         <td class="bg-primary text-white"></td>
                     </tr>

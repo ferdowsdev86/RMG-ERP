@@ -248,6 +248,8 @@ class ExportEntryController extends Controller
                                 $export_status = 3;
                             }
                             $purchase_order->update([
+                                'updated_by' => auth()->user()->id,
+                                'updated_at' => date('Y-m-d H:i:s'),
                                 'export_qty' => $export_qty,
                                 'export_status' => $request->buyer_id == 51 ? 1 : $export_status,
                             ]);
@@ -532,6 +534,8 @@ class ExportEntryController extends Controller
                                         $export_status = 3;
                                     }
                                     $purchase_order->update([
+                                        'updated_by' => auth()->user()->id,
+                                        'updated_at' => date('Y-m-d H:i:s'),
                                         'export_qty' => $export_qty,
                                         'export_status' => $request->buyer_id == 51 ? 1 : $export_status,
                                     ]);
@@ -578,6 +582,8 @@ class ExportEntryController extends Controller
                                         $export_status = 3;
                                     }
                                     $purchase_order->update([
+                                        'updated_by' => auth()->user()->id,
+                                        'updated_at' => date('Y-m-d H:i:s'),
                                         'export_qty' => $export_qty,
                                         'export_status' => $request->buyer_id == 51 ? 1 : $export_status,
                                     ]);
@@ -616,9 +622,11 @@ class ExportEntryController extends Controller
                             }
                         }
 
-                        if (count($export_remove_po) > 0) {
+                        if (count($export_remove_po) > 0 && empty($export->ex_factory_date)) {
                             ExportChildPOInfo::whereIn('mr_purchase_order_id',$export_remove_po)->delete();
                             PurchaseOrder::whereIn('po_id',$export_remove_po)->update([
+                                'updated_by' => auth()->user()->id,
+                                'updated_at' => date('Y-m-d H:i:s'),
                                 'export_qty' => 0,
                                 'export_status' => 3,
                             ]);
@@ -763,7 +771,7 @@ class ExportEntryController extends Controller
                 DB::raw("CONCAT(d.po_no,'_',c.stl_no) as po_style"),
                 'a.mr_order_entry_order_id','a.delivery_id','a.material_group',
                 'a.inr',DB::raw("REPLACE(FORMAT((a.inv_qty * IFNULL(a.inr,0)),2),',','') AS inr_total"),
-                'a.custom_price'
+                'a.custom_price',DB::raw("REPLACE(FORMAT((a.inv_qty * IFNULL(a.custom_price,0)),2),',','') AS custom_total")
             )
             ->where('a.export_master_id', $id)
             ->orderBy('a.id', 'asc')
@@ -1068,6 +1076,8 @@ class ExportEntryController extends Controller
         }
         $export->po_info = $export_po;
         $export->total_invoice_value_in_words = convert_number_to_words($export->total_invoice_value, $export->currency_name ? $export->currency_name : 'USD') . ' ONLY';
+        $export->custom_total = number_format(collect($export)->sum('custom_total'), 2, '.', '');
+        $export->custom_total_invoice_value_in_words = $export->custom_total > 0 ? convert_number_to_words($export->custom_total, $export->currency_name ? $export->currency_name : 'USD') . ' ONLY' : '';
 
         $export->carton_measurement = '';
         $carton_size = collect($export_po)

@@ -246,7 +246,7 @@ class SkillMatrixController extends Controller
 
     public function store(Request $request)
     {
-        // dd($request);
+     
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -254,15 +254,22 @@ class SkillMatrixController extends Controller
             $flag = false;
             if($request->employee_type == true)
             {
+
                 $flag = DB::table('mbm_ie.skill_matrix_master')->where('temp_id',$request->employee_id)->whereMonth('last_update_date',date('m'))->exists();
                 $collection = collect($request->all())->only(['noom','noop','line_no','last_update_date',
                 'average_efficiency','total_earn_point','new_emp_designation_id','new_employee_salary','doj','unit_id','name','designation_id','contract_no'])
                 ->merge(['temp_id'=>$request->employee_id,'created_by'=>auth()->user()->id])
                 ->all();
+                $empTypeId = null;
+                if($request->new_emp_designation_id != null){
+                    $designationData = designation_by_id();
+                    $empTypeId = $designationData[$request->new_emp_designation_id]['hr_designation_emp_type'];
+                }
                  DB::table('hr_worker_recruitment')->where('worker_id',$request->employee_id)
                  ->update([
                 'worker_salary' => $request->new_employee_salary,
                 'worker_designation_id' => $request->new_emp_designation_id,
+                'worker_emp_type_id' => $empTypeId,
                 'revision_status' => 1,
                 'ie_status' => 1
                 ]); 

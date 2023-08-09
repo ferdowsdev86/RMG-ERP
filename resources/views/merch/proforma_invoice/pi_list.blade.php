@@ -209,7 +209,7 @@
         var searchable = [1,2,3,4];
         var selectable = [14];
         var dropdownList = {
-			'13':['Block PI','Regular PI', 'TT PI', 'TT FOC PI', 'Chemical PI', 'Machinery PI', 'Direct PI']
+			'14':['Block PI','Regular PI', 'TT PI', 'TT FOC PI', 'Chemical PI', 'Machinery PI', 'Direct PI']
 		};
         var exportCol = [0,1,2,3,4,5,6,7,8,9,10];
         var exportColName = ['Sl','PI No','Booking No','Sales Contract No', 'Supplier', 'PI Qty','PI Value','Category', 'Ship Mode', 'PI Date', 'PI Sent Date'];

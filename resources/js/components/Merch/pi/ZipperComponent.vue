@@ -490,10 +490,10 @@ export default {
                 $.notify("The pi ship mode is required!", 'error');
                 flag = 1;
             }
-            if (this.comsumptionFlag) {
+            /*if (this.comsumptionFlag) {
                 $.notify("The pi consumption can't exceed the booking unit consumption!", 'error');
                 flag = 1;
-            }
+            }*/
             if (this.inputs.contract_id ==null) {
                 $.notify("The Sales Contract is Required!", 'error');
                 flag = 1;

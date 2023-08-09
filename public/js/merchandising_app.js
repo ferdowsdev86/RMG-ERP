@@ -8381,10 +8381,10 @@ __webpack_require__.r(__webpack_exports__);
     },
     submitForm: function submitForm() {
       var flag = 0;
-      if (this.comsumptionFlag) {
-        $.notify("The booking consumption can't exceed the unit consumption!", "error");
-        flag = 1;
-      }
+      /*if (this.comsumptionFlag) {
+          $.notify("The booking consumption can't exceed the unit consumption!", "error");
+          flag = 1;
+      }*/
       // if (this.priceFlag) {
       //     $.notify("The booking price can't exceed the unit price!", "error");
       //     flag = 1;
@@ -12331,6 +12331,17 @@ __webpack_require__.r(__webpack_exports__);
         if (val.qty !== '') {
           garmentQty += parseFloat(val.qty);
         }
+        if (parseInt(val.qty) === 0 || val.qty == '') {
+          val.booking_consumption = 0;
+          val.booking_unit_price = 0;
+        } else {
+          if (parseInt(val.booking_consumption) === 0) {
+            val.booking_consumption = itemSum.orderBom.unit_consumption;
+          }
+          if (parseInt(val.booking_unit_price) === 0) {
+            val.booking_unit_price = itemSum.orderBom.precost_unit_price;
+          }
+        }
       });
       itemSum.total_garments = garmentQty;
       /*if(parseFloat(garmentQty) > parseFloat(req)){
@@ -16231,10 +16242,10 @@ __webpack_require__.r(__webpack_exports__);
         $.notify("The pi ship mode is required!", 'error');
         flag = 1;
       }
-      if (this.comsumptionFlag) {
-        $.notify("The pi consumption can't exceed the booking unit consumption!", 'error');
-        flag = 1;
-      }
+      /*if (this.comsumptionFlag) {
+          $.notify("The pi consumption can't exceed the booking unit consumption!", 'error');
+          flag = 1;
+      }*/
       if (this.inputs.contract_id == null) {
         $.notify("The Sales Contract is Required!", 'error');
         flag = 1;
@@ -19903,7 +19914,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         if (this.fields.order != '' || this.fields.style.length > 0) {
           bom_monitoring_detail_report_submit = true;
         }
-        if (bom_monitoring_detail_report_submit) {
+        if (bom_monitoring_detail_report_submit == true) {
           this.reportShow = true;
           this.$router.push({
             name: "filterReport",
@@ -55396,9 +55407,7 @@ var render = function render() {
             title: "",
             "data-original-title": "Color Name"
           }
-        }, [_vm._v("\n                                                            " + _vm._s(item.additional_color) + "\n                                                            ")])])]), _vm._v(" "), orderDeta.po_status === "yes" ? _c("td", {
-          staticClass: "text-right"
-        }, [_vm._v(" " + _vm._s(item.qty))]) : _c("td", {
+        }, [_vm._v("\n                                                            " + _vm._s(item.additional_color) + "\n                                                            ")])])]), _vm._v(" "), _c("td", {
           staticClass: "table-warning",
           "class": item.garment_qty_status
         }, [_c("input", {
@@ -73466,16 +73475,16 @@ var render = function render() {
     staticClass: "col pb-0"
   }, [_c("ul", {
     staticClass: "list-unstyled mb0"
-  }, [_vm.bm_modal.type == "pi" || _vm.bm_modal.type == "btb" || _vm.bm_modal.type == "consignment" || _vm.bm_modal.type == "receive" ? _c("li", [_c("strong", [_vm._v("Booking No :")]), _vm._v(" " + _vm._s(_vm.bm_modal.bom_info.booking_no))]) : _vm._e(), _vm._v(" "), _vm.bm_modal.type == "pi" || _vm.bm_modal.type == "btb" || _vm.bm_modal.type == "consignment" || _vm.bm_modal.type == "receive" ? _c("li", [_c("strong", [_vm._v("PI No :")]), _vm._v(" " + _vm._s(_vm.bm_modal.bom_info.pi_no))]) : _vm._e(), _vm._v(" "), _vm.bm_modal.type == "pi" || _vm.bm_modal.type == "btb" || _vm.bm_modal.type == "consignment" || _vm.bm_modal.type == "receive" ? _c("li", [_c("strong", [_vm._v("PI Value :")]), _vm._v(" " + _vm._s(_vm.bm_modal.bom_info.pi_value))]) : _vm._e(), _vm._v(" "), _vm.bm_modal.type == "btb" || _vm.bm_modal.type == "consignment" || _vm.bm_modal.type == "receive" ? _c("li", [_c("strong", [_vm._v("L/C No :")]), _vm._v(" " + _vm._s(_vm.bm_modal.bom_info.lc_no))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+  }, [_vm.bm_modal.type == "pi" || _vm.bm_modal.type == "btb" || _vm.bm_modal.type == "consignment" || _vm.bm_modal.type == "receive" ? _c("li", [_c("strong", [_vm._v("Booking No :")]), _vm._v(" " + _vm._s(_vm.bm_modal.bom_info.booking_no))]) : _vm._e(), _vm._v(" "), _vm.bm_modal.type == "pi" || _vm.bm_modal.type == "btb" || _vm.bm_modal.type == "consignment" || _vm.bm_modal.type == "receive" ? _c("li", [_c("strong", [_vm._v("PI No :")]), _vm._v(" " + _vm._s(_vm.bm_modal.bom_info.pi_no))]) : _vm._e(), _vm._v(" "), _vm.bm_modal.type == "pi" || _vm.bm_modal.type == "btb" || _vm.bm_modal.type == "consignment" || _vm.bm_modal.type == "receive" ? _c("li", [_c("strong", [_vm._v("PI Value :")]), _vm._v(" " + _vm._s(_vm.bm_modal.bom_info.pi_value))]) : _vm._e(), _vm._v(" "), _vm.bm_modal.type == "btb" || _vm.bm_modal.type == "consignment" || _vm.bm_modal.type == "receive" ? _c("li", [_c("strong", [_vm._v("L/C No :")]), _vm._v(" " + _vm._s(_vm.bm_modal.bom_info.lc_no))]) : _vm._e(), _vm._v(" "), _vm.bm_modal.type == "consignment" || _vm.bm_modal.type == "receive" ? _c("li", [_c("strong", [_vm._v("Consignment Value :")]), _vm._v(" " + _vm._s(_vm.bm_modal.bom_info.consignment_value))]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col pb-0"
   }, [_c("ul", {
     staticClass: "list-unstyled mb0 pull-right issue-right"
-  }, [_c("li", [_c("strong", [_vm._v("Supplier :")]), _vm._v(" " + _vm._s(_vm.bm_modal.bom_info.supplier_no))]), _vm._v(" "), _vm.bm_modal.type == "booking" ? _c("li", [_c("strong", [_vm._v("Booking No :")]), _vm._v(" " + _vm._s(_vm.bm_modal.bom_info.booking_no))]) : _vm._e(), _vm._v(" "), _vm.bm_modal.type == "pi" || _vm.bm_modal.type == "btb" || _vm.bm_modal.type == "consignment" || _vm.bm_modal.type == "receive" ? _c("li", [_c("strong", [_vm._v("File No :")]), _vm._v(" " + _vm._s(_vm.bm_modal.bom_info.file_no))]) : _vm._e(), _vm._v(" "), _vm.bm_modal.type == "pi" || _vm.bm_modal.type == "btb" || _vm.bm_modal.type == "consignment" || _vm.bm_modal.type == "receive" ? _c("li", [_c("strong", [_vm._v("Contract :")]), _vm._v(" " + _vm._s(_vm.bm_modal.bom_info.contract_no))]) : _vm._e()])])])]), _vm._v(" "), _c("div", {
+  }, [_c("li", [_c("strong", [_vm._v("Supplier :")]), _vm._v(" " + _vm._s(_vm.bm_modal.bom_info.supplier_no))]), _vm._v(" "), _vm.bm_modal.type == "booking" ? _c("li", [_c("strong", [_vm._v("Booking No :")]), _vm._v(" " + _vm._s(_vm.bm_modal.bom_info.booking_no))]) : _vm._e(), _vm._v(" "), _vm.bm_modal.type == "pi" || _vm.bm_modal.type == "btb" || _vm.bm_modal.type == "consignment" || _vm.bm_modal.type == "receive" ? _c("li", [_c("strong", [_vm._v("File No :")]), _vm._v(" " + _vm._s(_vm.bm_modal.bom_info.file_no))]) : _vm._e(), _vm._v(" "), _vm.bm_modal.type == "pi" || _vm.bm_modal.type == "btb" || _vm.bm_modal.type == "consignment" || _vm.bm_modal.type == "receive" ? _c("li", [_c("strong", [_vm._v("Contract :")]), _vm._v(" " + _vm._s(_vm.bm_modal.bom_info.contract_no))]) : _vm._e()])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
     staticClass: "table-responsive"
   }, [_c("table", {
     staticClass: "table table-bordered table-hover"
   }, [_c("thead", [_c("tr", {
-    staticClass: "text-center"
+    staticClass: "text-center table-success"
   }, [_c("th", [_vm._v("Item Description")]), _vm._v(" "), _c("th", [_vm._v("UOM")]), _vm._v(" "), _c("th", [_vm._v("Order Qty")]), _vm._v(" "), _c("th", [_vm._v("Unit Consumption")]), _vm._v(" "), _c("th", [_vm._v("Booking Qty")]), _vm._v(" "), _vm.bm_modal.type == "pi" || _vm.bm_modal.type == "btb" || _vm.bm_modal.type == "consignment" || _vm.bm_modal.type == "receive" ? _c("th", [_vm._v("PI Qty")]) : _vm._e(), _vm._v(" "), _vm.bm_modal.type == "pi" || _vm.bm_modal.type == "btb" || _vm.bm_modal.type == "consignment" || _vm.bm_modal.type == "receive" ? _c("th", [_vm._v("Unit Price")]) : _vm._e(), _vm._v(" "), _vm.bm_modal.type == "consignment" || _vm.bm_modal.type == "receive" ? _c("th", [_vm._v("Consignment Qty")]) : _vm._e(), _vm._v(" "), _vm.bm_modal.type == "receive" ? _c("th", [_vm._v("Receive Qty")]) : _vm._e()])]), _vm._v(" "), _c("tbody", [_c("tr", [_c("td", [_vm._v(_vm._s(_vm.bm_modal.bom_info.item_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.bm_modal.bom_info.uom))]), _vm._v(" "), _c("td", {
     staticClass: "text-right stock-qty"
   }, [_vm._v(_vm._s(_vm.bm_modal.order_info.order_qty))]), _vm._v(" "), _c("td", {
@@ -107750,7 +107759,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.sticky-heading[data-v-7df4a200] {\n    position: sticky;\n    top: 62px;\n    z-index: 1000;\n    background: #fff;\n}\n.sticky-heading-2[data-v-7df4a200] {\n    position: sticky;\n    top: 104px;\n    z-index: 999;\n    background: #ceebee;\n}\n.tsticky-bottom[data-v-7df4a200] {\n    background: white;\n    position: sticky;\n    bottom: 0;\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\n    color: #000;\n    z-index: 1000;\n}\n", ""]);
+exports.push([module.i, "\n.sticky-heading[data-v-7df4a200] {\r\n    position: sticky;\r\n    top: 62px;\r\n    z-index: 1000;\r\n    background: #fff;\n}\n.sticky-heading-2[data-v-7df4a200] {\r\n    position: sticky;\r\n    top: 104px;\r\n    z-index: 999;\r\n    background: #ceebee;\n}\n.tsticky-bottom[data-v-7df4a200] {\r\n    background: white;\r\n    position: sticky;\r\n    bottom: 0;\r\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\r\n    color: #000;\r\n    z-index: 1000;\n}\r\n", ""]);
 
 // exports
 
@@ -108111,7 +108120,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.fixed_making[data-v-45d80406] {\n    height: calc(45vh);\n    overflow: auto;\n}\n.sticky-heading[data-v-45d80406] {\n    position: sticky;\n    top: 62px;\n    z-index: 999;\n    background: #fff;\n}\n.sticky-heading-2[data-v-45d80406] {\n    position: sticky;\n    top: 92px;\n    z-index: 999;\n    background: #ceebee;\n}\n.tsticky-bottom[data-v-45d80406] {\n    background: white;\n    position: sticky;\n    bottom: 0;\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\n    color: #000;\n    z-index: 999;\n}\n", ""]);
+exports.push([module.i, "\n.fixed_making[data-v-45d80406] {\r\n    height: calc(45vh);\r\n    overflow: auto;\n}\n.sticky-heading[data-v-45d80406] {\r\n    position: sticky;\r\n    top: 62px;\r\n    z-index: 999;\r\n    background: #fff;\n}\n.sticky-heading-2[data-v-45d80406] {\r\n    position: sticky;\r\n    top: 92px;\r\n    z-index: 999;\r\n    background: #ceebee;\n}\n.tsticky-bottom[data-v-45d80406] {\r\n    background: white;\r\n    position: sticky;\r\n    bottom: 0;\r\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\r\n    color: #000;\r\n    z-index: 999;\n}\r\n", ""]);
 
 // exports
 

@@ -701,12 +701,21 @@
             var curStep = jQuery(this).closest(".setup-content"),
               curInputs = curStep.find("input[type='text'],input[type='number'],input[type='date'],input[type='checkbox'],input[type='radio'],input[type='file'],textarea,select"),
               isValid = true;
+            // console.log(curInputs); 
             jQuery(".form-group").removeClass("has-error");
+            let req_check = ['associate-name', 'contactNo', 'gender', 'dob', 'nid', 'unit'];
             for (var i = 0; i < curInputs.length; i++) {
-               if (!curInputs[i].validity.valid) {
+                let idName = curInputs[i].id;
+                if(req_check.includes(idName)){
+                    if (!curInputs[i].validity.valid) {
+                      isValid = false;
+                      jQuery(curInputs[i]).closest(".form-group").addClass("has-error");
+                    }
+                }
+               /*if (!curInputs[i].validity.valid) {
                   isValid = false;
                   jQuery(curInputs[i]).closest(".form-group").addClass("has-error");
-               }
+               }*/
             }
             
             // console.log(curInputs.serialize())

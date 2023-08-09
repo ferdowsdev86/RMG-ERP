@@ -191,6 +191,7 @@ class DailyProductionListService extends BaseService
 
     public function storeProcess($request)
     {
+        // dd($request->all());
         $data['type'] = 'success';
         DB::beginTransaction();
         $turnOfSize = false;
@@ -267,9 +268,10 @@ class DailyProductionListService extends BaseService
                                 ->get();
               
             foreach ($valueData as $key => $val) {
-                $valD = collect($getProduction)->where('pt_daily_line_target_id', $val['pt_daily_line_target_id'])->where('po_id', $val['po_id'])->where('status', $request['input']['status'])->first()??'';
+                //$valD = collect($getProduction)->where('pt_daily_line_target_id', $val['pt_daily_line_target_id'])->where('po_id', $val['po_id'])->where('status', $request['input']['status'])->first()??'';
+                $valD = $val['id'];
                 unset($val['id']);
-                if($valD == '') {
+                if($valD == null ||$valD == '') {
                     $val['created_by'] = auth()->user()->id;
                     $create[] = $val;
                 } else {
@@ -277,11 +279,12 @@ class DailyProductionListService extends BaseService
                     $val['updated_by'] = auth()->user()->id;
                     $update[] = [
                         'data' => $val,
-                        'keyval' => $valD->id
+                        'keyval' => $valD
                     ]; 
                 }
-            }    
-           // dd($create, $update, $delete);
+            }
+
+            // dd($create, $update);
             // store
             // if(count($create) > 0){
             //     $chunk = collect($create)->chunk(20);
@@ -360,11 +363,13 @@ class DailyProductionListService extends BaseService
             // }
             DB::commit();
             $data['message'] = 'Successfully save';
+
             return response()->json($data);
         } catch (\Exception $e) {
             DB::rollback();
             $data['type'] = 'error';
             $data['message'] = $e->getMessage();
+
             return response()->json($data);
         }
     }

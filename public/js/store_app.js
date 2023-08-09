@@ -7757,6 +7757,7 @@ __webpack_require__.r(__webpack_exports__);
     this.buyerList = this.attributes.buyer_list;
     this.uomList = this.attributes.uom_list;
     this.fields.unit_id = parseInt(this.attributes.select_unit);
+    this.fields.issue_date = this.currentDate();
     this.getFloors();
     this.getEmployees();
   },
@@ -8006,6 +8007,13 @@ __webpack_require__.r(__webpack_exports__);
       })["catch"](function (err) {
         console.error(err);
       });
+    },
+    currentDate: function currentDate() {
+      var current = new Date();
+      var month = ("0" + (current.getMonth() + 1)).slice(-2);
+      var day = ("0" + (current.getDate() + 1)).slice(-2);
+      var date = current.getFullYear() + '-' + month + '-' + day;
+      return date;
     }
   },
   mounted: function mounted() {
@@ -12086,7 +12094,8 @@ __webpack_require__.r(__webpack_exports__);
     currentDate: function currentDate() {
       var current = new Date();
       var month = ("0" + (current.getMonth() + 1)).slice(-2);
-      var date = current.getFullYear() + '-' + month + '-' + current.getDate();
+      var day = ("0" + (current.getDate() + 1)).slice(-2);
+      var date = current.getFullYear() + '-' + month + '-' + day;
       return date;
     }
   },
@@ -28722,7 +28731,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-xs-12 col-sm-2 pr0"
+    staticClass: "col-3"
   }, [_c("div", {
     staticClass: "form-group has-float-label mb-0"
   }, [_c("textarea", {
@@ -28735,7 +28744,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       id: "remarks",
-      rows: "1"
+      rows: "2"
     },
     domProps: {
       value: _vm.fields.remarks
@@ -28751,7 +28760,11 @@ var render = function render() {
       "for": "remarks"
     }
   }, [_vm._v("Remarks")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-xs-12 col-sm-2 pr0"
+    staticClass: "col-9"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col pr-0"
   }, [_vm.displayOrderField ? _c("div", {
     staticClass: "form-group has-float-label has-required"
   }, [_c("v-select", {
@@ -28779,7 +28792,7 @@ var render = function render() {
       "for": "order"
     }
   }, [_vm._v("Order")])], 1) : _vm._e()]), _vm._v(" "), _c("div", {
-    staticClass: "col-xs-12 col-sm-2 pr0"
+    staticClass: "col pr-0"
   }, [_vm.displayPOField ? _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
@@ -28807,7 +28820,7 @@ var render = function render() {
       "for": "po"
     }
   }, [_vm._v("PO")])], 1) : _vm._e()]), _vm._v(" "), _c("div", {
-    staticClass: "col-xs-12 col-sm-2"
+    staticClass: "col pr-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label mb-0 has-required"
   }, [_c("input", {
@@ -28836,11 +28849,44 @@ var render = function render() {
       "for": "remarks"
     }
   }, [_vm._v("Requisition No")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-xs-12 col-sm-2 pr0"
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required mb-0"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.issue_date,
+      expression: "fields.issue_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "issueDate",
+      placeholder: "Issue Date",
+      required: ""
+    },
+    domProps: {
+      value: _vm.fields.issue_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "issue_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "issueDate"
+    }
+  }, [_vm._v(" Issue Date")])])])]), _vm._v(" "), _c("div", {
+    staticClass: "row mt-0"
+  }, [_c("div", {
+    staticClass: "col pr0"
   }, [_c("div", {
     staticClass: "submit-invoice invoice-save-btn pull-right"
   }, [_c("button", {
-    staticClass: "btn btn-outline-success",
+    staticClass: "btn btn-outline-success pull-right",
     attrs: {
       type: "button"
     },
@@ -28851,7 +28897,7 @@ var render = function render() {
     staticClass: "fa fa-save"
   }), _vm._v(" Save "), _vm.loading ? _c("i", {
     staticClass: "fa fa-spinner fa-spin fa-fw text-white"
-  }) : _vm._e()])])])])])])])]), _vm._v(" "), _c("div", {
+  }) : _vm._e()])])])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal fade apps-modal",
     attrs: {
       id: "slipModal",
@@ -67201,7 +67247,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.table.item-table-head th[data-v-7a18ad85] {\n    background: #b3d7f5;\n    border-color: #b1b1b1;\n}\n", ""]);
+exports.push([module.i, "\n.table.item-table-head th[data-v-7a18ad85] {\r\n    background: #b3d7f5;\r\n    border-color: #b1b1b1;\n}\r\n", ""]);
 
 // exports
 

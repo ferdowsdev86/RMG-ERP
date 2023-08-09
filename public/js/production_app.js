@@ -6763,6 +6763,13 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           } else {
             $.notify(response.data.message, response.data.type);
           }
+        })["catch"](function (error) {
+          if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
+            $.notify("Your session has expired. Redirect to login in 3 second.", "error");
+            setTimeout(function () {
+              window.location.replace("".concat(window.location.origin, "/login"));
+            }, 3000);
+          }
         });
       } else {
         $.notify('Please select required fields', 'error');
@@ -6789,6 +6796,13 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           _this5.po_loading = false;
         } else {
           $.notify(response.data.message, response.data.type);
+        }
+      })["catch"](function (error) {
+        if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
+          $.notify("Your session has expired. Redirect to login in 3 second.", "error");
+          setTimeout(function () {
+            window.location.replace("".concat(window.location.origin, "/login"));
+          }, 3000);
         }
       });
     },
@@ -6902,6 +6916,13 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         if (response.data.type === 'success') {
           _this6.dailyProductionLoad();
         }
+      })["catch"](function (error) {
+        if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
+          $.notify("Your session has expired. Redirect to login in 3 second.", "error");
+          setTimeout(function () {
+            window.location.replace("".concat(window.location.origin, "/login"));
+          }, 3000);
+        }
       });
     },
     sizeQtyCalculation: function sizeQtyCalculation(prd_data, pro) {
@@ -6934,6 +6955,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }, 0);
     },
     sizeQtyStatus: function sizeQtyStatus(prd_data, pro) {
+      console.log(prd_data, pro);
       this.currentIndex = pro;
       this.productionData = prd_data;
       // this.calculateTotal(this.productionData,this.currentIndex);
@@ -7077,6 +7099,12 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         if (error && error.response && error.response.status == 500) {
           $.notify(error.response.data.message);
         }
+        if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
+          $.notify("Your session has expired. Redirect to login in 3 second.", "error");
+          setTimeout(function () {
+            window.location.replace("".concat(window.location.origin, "/login"));
+          }, 3000);
+        }
       });
     },
     closeHourlyOutputModal: function closeHourlyOutputModal() {
@@ -7125,6 +7153,13 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           _this8.result_data[_this8.outputUpdateKeyMap.floor_key][_this8.outputUpdateKeyMap.line_key].value[_this8.outputUpdateKeyMap.daily_production_key].id = daily_production_id;
         }
         _this8.outputUpdateKeyMap = {};
+      })["catch"](function (error) {
+        if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
+          $.notify("Your session has expired. Redirect to login in 3 second.", "error");
+          setTimeout(function () {
+            window.location.replace("".concat(window.location.origin, "/login"));
+          }, 3000);
+        }
       });
 
       /*if(this.autoSaveFlag === true){
@@ -23202,14 +23237,14 @@ var render = function render() {
     attrs: {
       width: "10%"
     }
-  }, [_vm._v("Color Code")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Clr Code")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle"
     },
     attrs: {
       width: "10%"
     }
-  }, [_vm._v("Color Qty")]), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id == 1 ? _c("th", {
+  }, [_vm._v("Clr Qty")]), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id == 1 ? _c("th", {
     staticStyle: {
       "vertical-align": "middle"
     },
@@ -23301,7 +23336,7 @@ var render = function render() {
       }, [_vm._v("\n\n                                                        " + _vm._s(prd_data.line_name) + "\n                                                    ")]), _vm._v(" "), prd_data.value.length === 0 ? _c("td", {
         staticClass: "prod-relative1",
         attrs: {
-          colspan: "8"
+          colspan: "10"
         }
       }, [_c("button", {
         staticClass: "btn btn-xs add-new-line",
@@ -23393,16 +23428,7 @@ var render = function render() {
             "aria-hidden": "true"
           }
         })])]) : _vm._e()]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_qty))]), _vm._v(" "), !_vm.show_in ? _c("td", [pro.po_status === "2" ? _c("div", {
-          staticClass: "row",
-          staticStyle: {
-            "margin-top": "0px !important",
-            "margin-bottom": "0px !important"
-          }
-        }, [_c("div", {
-          staticClass: "col-11",
-          staticStyle: {
-            "padding-right": "0px !important"
-          }
+          staticClass: "input-group mb-3"
         }, [_c("input", {
           directives: [{
             name: "model",
@@ -23413,7 +23439,10 @@ var render = function render() {
           staticClass: "form-control",
           attrs: {
             type: "number",
-            step: "any"
+            step: "any",
+            placeholder: "0",
+            "aria-label": "0",
+            "aria-describedby": "out-qty2"
           },
           domProps: {
             value: pro.in_qty
@@ -23426,17 +23455,17 @@ var render = function render() {
               return _vm.sizeQtyStatus(prd_data, pro);
             }]
           }
-        })]), _vm._v(" "), _c("div", {
-          staticClass: "col-1",
-          staticStyle: {
-            "padding-left": "0px !important"
+        }), _vm._v(" "), _c("span", {
+          staticClass: "input-group-text",
+          attrs: {
+            id: "out-qty2"
           }
         }, [_c("button", {
           staticClass: "btn btn-outline-primary",
           staticStyle: {
-            "margin-left": "-41px !important",
-            border: "none !important",
-            "font-size": "13px !important"
+            padding: "0px",
+            border: "none",
+            "border-radius": "none"
           },
           attrs: {
             type: "button",
@@ -23457,16 +23486,7 @@ var render = function render() {
             "aria-hidden": "true"
           }
         })])])]) : _vm._e(), _vm._v(" "), pro.po_status === "1" ? _c("div", {
-          staticClass: "row",
-          staticStyle: {
-            "margin-top": "0px !important",
-            "margin-bottom": "0px !important"
-          }
-        }, [_c("div", {
-          staticClass: "col-11",
-          staticStyle: {
-            "padding-right": "0px !important"
-          }
+          staticClass: "input-group mb-3"
         }, [_c("input", {
           directives: [{
             name: "model",
@@ -23478,6 +23498,9 @@ var render = function render() {
           attrs: {
             type: "number",
             step: "any",
+            placeholder: "0",
+            "aria-label": "0",
+            "aria-describedby": "out-qty2",
             disabled: ""
           },
           domProps: {
@@ -23491,17 +23514,17 @@ var render = function render() {
               return _vm.sizeQtyStatus(prd_data, pro);
             }]
           }
-        })]), _vm._v(" "), _c("div", {
-          staticClass: "col-1",
-          staticStyle: {
-            "padding-left": "0px !important"
+        }), _vm._v(" "), _c("span", {
+          staticClass: "input-group-text",
+          attrs: {
+            id: "out-qty2"
           }
         }, [_c("button", {
           staticClass: "btn btn-outline-primary",
           staticStyle: {
-            "margin-left": "-41px !important",
-            border: "none !important",
-            "font-size": "13px !important"
+            padding: "0px",
+            border: "none",
+            "border-radius": "none"
           },
           attrs: {
             type: "button"
@@ -23521,16 +23544,7 @@ var render = function render() {
             "aria-hidden": "true"
           }
         })])])]) : _vm._e(), _vm._v(" "), pro.po_status === "0" ? _c("div", {
-          staticClass: "row",
-          staticStyle: {
-            "margin-top": "0px !important",
-            "margin-bottom": "0px !important"
-          }
-        }, [_c("div", {
-          staticClass: "col-11",
-          staticStyle: {
-            "padding-right": "0px !important"
-          }
+          staticClass: "input-group mb-3"
         }, [_c("input", {
           directives: [{
             name: "model",
@@ -23541,7 +23555,10 @@ var render = function render() {
           staticClass: "form-control",
           attrs: {
             type: "number",
-            step: "any"
+            step: "any",
+            placeholder: "0",
+            "aria-label": "0",
+            "aria-describedby": "out-qty1"
           },
           domProps: {
             value: pro.in_qty
@@ -23554,17 +23571,17 @@ var render = function render() {
               return _vm.sizeQtyStatus(prd_data, pro);
             }]
           }
-        })]), _vm._v(" "), _c("div", {
-          staticClass: "col-1",
-          staticStyle: {
-            "padding-left": "0px !important"
+        }), _vm._v(" "), _c("span", {
+          staticClass: "input-group-text",
+          attrs: {
+            id: "out-qty1"
           }
         }, [_c("button", {
           staticClass: "btn btn-outline-primary",
           staticStyle: {
-            "margin-left": "-41px !important",
-            border: "none !important",
-            "font-size": "13px !important"
+            padding: "0px",
+            border: "none",
+            "border-radius": "none"
           },
           attrs: {
             type: "button"
@@ -23637,16 +23654,7 @@ var render = function render() {
             "data-v-a40cb7ba": ""
           }
         }), _vm._v(" Set Hourly Output\n                                                            ")])] : [pro.po_status === "2" ? _c("div", {
-          staticClass: "row",
-          staticStyle: {
-            "margin-top": "0px !important",
-            "margin-bottom": "0px !important"
-          }
-        }, [_c("div", {
-          staticClass: "col-11",
-          staticStyle: {
-            "padding-right": "0px !important"
-          }
+          staticClass: "input-group mb-3"
         }, [_c("input", {
           directives: [{
             name: "model",
@@ -23657,7 +23665,10 @@ var render = function render() {
           staticClass: "form-control",
           attrs: {
             type: "number",
-            step: "any"
+            step: "any",
+            placeholder: "0",
+            "aria-label": "0",
+            "aria-describedby": "out-qty2"
           },
           domProps: {
             value: pro.out_qty
@@ -23670,17 +23681,17 @@ var render = function render() {
               return _vm.sizeQtyStatus(prd_data, pro);
             }]
           }
-        })]), _vm._v(" "), _c("div", {
-          staticClass: "col-1",
-          staticStyle: {
-            "padding-left": "0px !important"
+        }), _vm._v(" "), _c("span", {
+          staticClass: "input-group-text",
+          attrs: {
+            id: "out-qty2"
           }
         }, [_c("button", {
           staticClass: "btn btn-outline-primary",
           staticStyle: {
-            "margin-left": "-41px !important",
-            border: "none !important",
-            "font-size": "13px !important"
+            padding: "0px",
+            border: "none",
+            "border-radius": "none"
           },
           attrs: {
             type: "button",
@@ -23701,16 +23712,7 @@ var render = function render() {
             "aria-hidden": "true"
           }
         })])])]) : _vm._e(), _vm._v(" "), pro.po_status === "1" ? _c("div", {
-          staticClass: "row",
-          staticStyle: {
-            "margin-top": "0px !important",
-            "margin-bottom": "0px !important"
-          }
-        }, [_c("div", {
-          staticClass: "col-11",
-          staticStyle: {
-            "padding-right": "0px !important"
-          }
+          staticClass: "input-group mb-3"
         }, [_c("input", {
           directives: [{
             name: "model",
@@ -23722,6 +23724,9 @@ var render = function render() {
           attrs: {
             type: "number",
             step: "any",
+            placeholder: "0",
+            "aria-label": "0",
+            "aria-describedby": "out_qty1",
             disabled: ""
           },
           domProps: {
@@ -23735,17 +23740,17 @@ var render = function render() {
               return _vm.sizeQtyStatus(prd_data, pro);
             }]
           }
-        })]), _vm._v(" "), _c("div", {
-          staticClass: "col-1",
-          staticStyle: {
-            "padding-left": "0px !important"
+        }), _vm._v(" "), _c("span", {
+          staticClass: "input-group-text",
+          attrs: {
+            id: "out_qty1"
           }
         }, [_c("button", {
           staticClass: "btn btn-outline-primary",
           staticStyle: {
-            "margin-left": "-41px !important",
-            border: "none !important",
-            "font-size": "13px !important"
+            padding: "0px",
+            border: "none",
+            "border-radius": "none"
           },
           attrs: {
             type: "button"
@@ -23765,16 +23770,7 @@ var render = function render() {
             "aria-hidden": "true"
           }
         })])])]) : _vm._e(), _vm._v(" "), pro.po_status === "0" ? _c("div", {
-          staticClass: "row",
-          staticStyle: {
-            "margin-top": "0px !important",
-            "margin-bottom": "0px !important"
-          }
-        }, [_c("div", {
-          staticClass: "col-11",
-          staticStyle: {
-            "padding-right": "0px !important"
-          }
+          staticClass: "input-group mb-3"
         }, [_c("input", {
           directives: [{
             name: "model",
@@ -23785,7 +23781,10 @@ var render = function render() {
           staticClass: "form-control",
           attrs: {
             type: "number",
-            step: "any"
+            step: "any",
+            placeholder: "0",
+            "aria-label": "0",
+            "aria-describedby": "out_qty3"
           },
           domProps: {
             value: pro.out_qty
@@ -23798,17 +23797,17 @@ var render = function render() {
               return _vm.sizeQtyStatus(prd_data, pro);
             }]
           }
-        })]), _vm._v(" "), _c("div", {
-          staticClass: "col-1",
-          staticStyle: {
-            "padding-left": "0px !important"
+        }), _vm._v(" "), _c("span", {
+          staticClass: "input-group-text",
+          attrs: {
+            id: "out_qty3"
           }
         }, [_c("button", {
           staticClass: "btn btn-outline-primary",
           staticStyle: {
-            "margin-left": "-41px !important",
-            border: "none !important",
-            "font-size": "13px !important"
+            padding: "0px",
+            border: "none",
+            "border-radius": "none"
           },
           attrs: {
             type: "button"

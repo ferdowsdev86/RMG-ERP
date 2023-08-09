@@ -209,6 +209,7 @@ class DirectGateInController extends Controller
     public function getSupplierWisePiData($sup_id)
     {
         try {
+            //sent merchandise to store
             $pi1 = DB::table('cm_pi_master as a')
                 ->leftJoin('mr_supplier as b', 'a.mr_supplier_sup_id', 'b.sup_id')
                 ->leftJoin('mr_booking_masters as c', 'a.booking_master_id', 'c.id')
@@ -220,20 +221,24 @@ class DirectGateInController extends Controller
                 ->where('b.sup_id', $sup_id)
                 ->orderBy('a.id', 'DESC')
                 ->get()->toArraY();
+            //local pi which consignment delivery date in not given 
             $pi2 = DB::table('cm_pi_master as a')
                 ->leftJoin('mr_supplier as b', 'a.mr_supplier_sup_id', 'b.sup_id')
                 ->leftJoin('mr_booking_masters as c', 'a.booking_master_id', 'c.id')
                 ->leftJoin('mbmcomm.setup_shipping_mode as d', 'a.ship_mode', 'd.id')
                 ->leftJoin('mbmcomm.import_child as ic', 'a.id', 'ic.cm_pi_master_id')
+                ->leftJoin('mbmcomm.import_master as im', 'ic.import_id', 'im.id')
                 ->leftJoin('users as e', 'a.sent_by', 'e.id')
                 ->select(['a.*', 'c.mr_booking_id as booking_no', 'd.shipping_mode_name', 'e.name as sender'])
                 ->where('a.status', 1)
                 ->where('a.pi_category', 'Local')
                 ->whereNull('ic.id')
+                ->whereNull('im.delivery')
                 ->where('a.c_n_b_approval', 1)
                 ->where('b.sup_id', $sup_id)
                 ->orderBy('a.id', 'DESC')
                 ->get()->toArraY();
+            //already exist on direct gate in local pi
             $pi3 = DB::table('cm_pi_master as a')
                 ->join('mbm_store_inventory.direct_gate_in_child as dgi', 'a.id', 'dgi.pi_id')
                 ->leftJoin('mr_supplier as b', 'a.mr_supplier_sup_id', 'b.sup_id')

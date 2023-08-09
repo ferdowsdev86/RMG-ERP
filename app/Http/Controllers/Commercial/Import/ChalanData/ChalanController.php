@@ -438,6 +438,18 @@ class ChalanController extends Controller
     #----Import Data List----------/
     public function showList()
     {
+        // $import_child_pi = DB::table('mbmcomm.import_child_pi')->get();
+        // $imp_pi = $import_child_pi->groupBy('import_child_item_details_id');
+        // $item_details = DB::table('mbmcomm.import_child_item_details')->get()->keyBy('id');
+        // foreach ($imp_pi as $key => $pi) {
+        //     if(isset($item_details[$key]) && ($item_details[$key]->imp_value == null || $item_details[$key]->imp_value == 0)){
+        //         $imp_value=$pi->sum('imp_value')??0;
+        //         if($imp_value!=0){
+        //             DB::table('mbmcomm.import_child_item_details')->where('id', $key)->update(['imp_value' => $imp_value]);
+        //         }
+        //     }
+        // }
+        // dd(';;');
         //pi_revision_price update cm_pi_details table
         // $cm_pi_details = DB::table('cm_pi_details')->get();
         // foreach ($cm_pi_details as $dtls) {

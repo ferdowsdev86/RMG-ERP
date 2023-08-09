@@ -1656,7 +1656,14 @@ class InitialInventoryController extends Controller
 
                         $item->rowSpan = count($size_data);
                     } else {
-                        $acc_details = DB::table('mbm_store_inventory.st_accessories_details')->where('import_child_details_id', $item->import_child_details_id)->first();
+                        if ($items->first()->direct_status == "1") {
+                            $acc_details = DB::table('mbm_store_inventory.st_accessories_details')
+                            ->where('gate_in_id', $item->gate_in_id)
+                            ->where('cm_pi_details_id', $item->cm_pi_details_id)
+                            ->first();
+                        } else {
+                            $acc_details = DB::table('mbm_store_inventory.st_accessories_details')->where('import_child_details_id', $item->import_child_details_id)->first();
+                        }
                         $item->receive_qty = $acc_details ? $acc_details->receive_qty : $item->received_qty;
                         $item->size_details = [];
                     }

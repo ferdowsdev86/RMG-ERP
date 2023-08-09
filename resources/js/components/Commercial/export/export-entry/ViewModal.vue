@@ -15,6 +15,8 @@
                                     <input type="checkbox" :checked="hide_section" @click="hide_section = !hide_section">
                                     <div class="slider round"></div>
                                 </label>
+
+
                                  <button
                                     type="button"
                                     class="btn btn-sm btn-primary hidden-print"
@@ -27,7 +29,7 @@
                                 >
                                     <i class="las la-print"></i>
                                 </button>
-                               <a :href="`/commercial/export/export-entry/download-invoice/${item.id}/excel`"
+                               <a :href="`/commercial/export/export-entry/download-invoice/${item.id}/excel?view_type=${view_type}`"
                                     target="_blank"
                                     class="btn btn-sm btn-info hidden-print"
                                     data-toggle="tooltip"
@@ -2157,7 +2159,8 @@ export default {
     data(){
         return {
             alphabets:['A','B','C','D','E','F','G','H','I'],
-            hide_section:true
+            hide_section:true,
+            view_type:1
         }
     },
     created(){

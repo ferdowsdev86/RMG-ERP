@@ -2,16 +2,16 @@
 
 namespace App\Http\Controllers\Commercial\Import\Foc;
 
-use DB;
 use Illuminate\Http\Request;
+use App\Models\Merch\Country;
+use App\Models\Commercial\Port;
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\ImportFoc;
-use App\Models\Commercial\ImportFocChild;
-use App\Http\Requests\Commercial\FocFormRequest;
-use App\Models\Commercial\Port;
 use Illuminate\Support\Facades\File;
+use App\Models\Commercial\ImportFocChild;
 use App\Models\Commercial\ImportFocBooking;
-use App\Models\Merch\Country;
+use App\Http\Requests\Commercial\FocFormRequest;
 use App\Models\Commercial\Setup\ShippingCompany;
 
 
@@ -20,7 +20,7 @@ class FocController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Response|\Illuminate\View\View|\Illuminate\Contracts\View\Factory
      */
     public function index()
     {
@@ -28,6 +28,7 @@ class FocController extends Controller
         $data['foc_list'] = DB::table('mbmcomm.import_foc AS a')
             ->select(
                 'a.*',
+                'c.currency_name',
                 'f.file_no',
                 'h.hr_unit_short_name',
                 'sc.lc_contract_no',
@@ -42,6 +43,7 @@ class FocController extends Controller
             // ->leftJoin('mr_material_category AS c', 'a.item_id', 'c.mcat_id')
             ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
             ->leftJoin('mr_foc AS foc', 'a.mr_foc_id', 'foc.id')
+            ->leftJoin('currencies as c', 'c.id', 'a.currency_id')
             ->orderByDesc('a.id')
             ->get();
         // $data['items'] = DB::table('mr_material_category')->select('mcat_id as id', 'mcat_name as item_name')->get();
@@ -68,8 +70,10 @@ class FocController extends Controller
             ->whereNull('close_date')
             ->orderBy('file_no', 'asc')
             ->get();
+
         return view('commercial/import/foc/index', compact('data'));
     }
+
     public function CountryWisePortData(Request $request)
     {
         try {

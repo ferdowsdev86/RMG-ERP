@@ -313,7 +313,7 @@
                     </td>
                     <td colspan="5" rowspan="2"
                      style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
-                      margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:{{{{80 * count($export->notify_party_contacts)}}}}px;"
+                      margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:{{80 * count($export->notify_party_contacts)}}px;"
                     >
                         @if(!$export->notify_party_contacts->isEmpty())
                         @foreach ($export->notify_party_contacts as $key => $party)

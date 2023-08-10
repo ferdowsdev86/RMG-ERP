@@ -21323,6 +21323,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         return item.isVisible = true;
       });
     },
+    clearColumnHide: function clearColumnHide() {
+      this.options.columns.map(function (item) {
+        if (item.title == 'SL' || item.title == 'File No.' || item.title == 'Buyer' || item.title == 'Invoice No.' || item.title == 'Country' || item.title == 'EX Factory Date') {} else {
+          return item.isVisible = false;
+        }
+      });
+    },
     exportData: function exportData(url, type) {
       var _this2 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
@@ -97069,7 +97076,19 @@ var render = function render() {
       }
     })])]);
   }), 0)]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
-    staticClass: "dropdown-item"
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-6"
+  }, [_c("button", {
+    staticClass: "btn btn-sm btn-default",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: _vm.clearColumnHide
+    }
+  }, [_vm._v("Uncheck All")])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
   }, [_c("button", {
     staticClass: "btn btn-sm btn-default float-right",
     attrs: {
@@ -97078,7 +97097,7 @@ var render = function render() {
     on: {
       click: _vm.resetColumnHide
     }
-  }, [_vm._v("Clear")])])])]), _vm._v(" "), _c("a", {
+  }, [_vm._v("Clear")])])])])]), _vm._v(" "), _c("a", {
     staticClass: "btn btn-primary btn-sm ml-2",
     attrs: {
       href: "javascript:void(0)"

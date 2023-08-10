@@ -163,13 +163,13 @@ class ExportInvoiceExport extends DefaultValueBinder implements FromView, WithHe
                     $event->sheet->getDelegate()->getRowDimension('11')->setRowHeight(40);
                 }
                 elseif($export->mr_buyer_b_id == 138)
-                {   
+                {
                 }
                 elseif($export->mr_buyer_b_id == 142)
                 {
                 }
                 elseif($export->mr_buyer_b_id == 110)
-                {
+                   {
                 }
                 elseif($export->mr_buyer_b_id == 123)
                 {

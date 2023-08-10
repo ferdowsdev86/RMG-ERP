@@ -799,7 +799,8 @@ class ExportEntryController extends Controller
             ];
             if (!$import->isEmpty()) {
                 foreach ($import as $key => $value) {
-                    if ($key == 0) {
+
+                    if ($key == 1) {
                         if (collect($value)->whereNotNull('delivery')->count() > 0) {
                             $items['Fabrics'] = collect($value)->whereNotNull('delivery')->first()->delivery;
                         }
@@ -810,7 +811,7 @@ class ExportEntryController extends Controller
                         }
                     }
                     if ($key == 3) {
-                        if (collect($value)->whereNotNull('delivery')->count() > 0) {
+                        if (collect($value)->whereNotNull('delivery')->where('mr_cat_item_id', 55)->count() > 0) {
                             $items['Carton'] = collect($value)->whereNotNull('delivery')->where('mr_cat_item_id', 55)->first()->delivery;
                         }
                     }
@@ -1596,7 +1597,7 @@ class ExportEntryController extends Controller
         return response()->json($export);
     }
 
-    public function download_invoice(int $id, string $type)
+    public function download_invoice(int $id, string $type, Request $request)
     {
         try {
             $export = ExportMaster::export_info($id);
@@ -1701,7 +1702,8 @@ class ExportEntryController extends Controller
                     'a.lot_no',
                     'a.tc_status',
                     DB::raw("CONCAT(d.po_no,'_',c.stl_no) as po_style"),
-                    'a.mr_order_entry_order_id','a.delivery_id','a.material_group','a.inr',DB::raw("REPLACE(FORMAT((a.inv_qty * IFNULL(a.inr,0)),2),',','') AS inr_total")
+                    'a.mr_order_entry_order_id','a.delivery_id','a.material_group','a.inr',DB::raw("REPLACE(FORMAT((a.inv_qty * IFNULL(a.inr,0)),2),',','') AS inr_total"),
+                    'a.custom_price',DB::raw("REPLACE(FORMAT((a.inv_qty * IFNULL(a.custom_price,0)),2),',','') AS custom_total")
                 )
                 ->where('a.export_master_id', $id)
                 ->orderBy('a.id', 'asc')
@@ -1739,7 +1741,7 @@ class ExportEntryController extends Controller
                             }
                         }
                         if ($key == 3) {
-                            if (collect($value)->whereNotNull('delivery')->count() > 0) {
+                            if (collect($value)->whereNotNull('delivery')->where('mr_cat_item_id', 55)->count() > 0) {
                                 $items['Carton'] = collect($value)->whereNotNull('delivery')->where('mr_cat_item_id', 55)->first()->delivery;
                             }
                         }
@@ -2005,6 +2007,8 @@ class ExportEntryController extends Controller
             }
             $export->po_info = $export_po;
             $export->total_invoice_value_in_words = convert_number_to_words($export->total_invoice_value, $export->currency_name ? $export->currency_name : 'USD') . ' ONLY';
+            $export->custom_total = number_format(collect($export_po)->sum('custom_total'), 2, '.', '');
+            $export->custom_total_invoice_value_in_words = $export->custom_total > 0 ? convert_number_to_words($export->custom_total, $export->currency_name ? $export->currency_name : 'USD') . ' ONLY' : '';
 
             $export->carton_measurement = '';
             $carton_size = collect($export_po)
@@ -2019,6 +2023,8 @@ class ExportEntryController extends Controller
                 }
                 $export->ctn_measurement = rtrim($ctn_measurement, '<br>');
             }
+            $export->view_type = $request->view_type;
+
             if ($type == 'excel') {
                 $filename = 'Export-Invoice-' . $export->invoice_no . '.xlsx';
                 return Excel::download(new ExportInvoiceExport($export), $filename);

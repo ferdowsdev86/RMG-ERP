@@ -3204,7 +3204,7 @@ export default {
             this.checkedPO = [];
             this.parties = [];
             this.contacts = [];
-            this.checkedLC = parseInt(data.lc_type) === 1 ? data.cm_sales_contract_id : data.elc_id;
+            this.checkedLC = parseInt(data.lc_type) === 2 ? data.elc_id :  data.cm_sales_contract_id;
             this.fields = {
                 id: data.id,
                 lc_type: parseInt(data.lc_type),

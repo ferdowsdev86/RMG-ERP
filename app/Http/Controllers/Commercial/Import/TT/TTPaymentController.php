@@ -2,6 +2,7 @@
 namespace App\Http\Controllers\Commercial\Import\TT;
 
 use Illuminate\Http\Request;
+use App\Models\Commercial\CmErq;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\BTBMaster;
@@ -71,8 +72,7 @@ class TTPaymentController extends Controller
         DB::beginTransaction();
         try {
             $btb = BTBMaster::findOrFail($request->btb_master_id);
-            $result = DB::table('mbmcomm.cm_erq')
-            ->updateOrInsert( ['btb_master_id' => $request->btb_master_id],
+            $result = CmErq::updateOrCreate( ['id' => $request->id],
             [
                 'bacpt_no' => $request->bacpt_no,
                 'transaction_date' => $request->transaction_date,
@@ -90,31 +90,39 @@ class TTPaymentController extends Controller
             if($result)
             {
                 $btb->update(['erq_status'=>1]);
-                $bank_coa_account = coa_info(10208020102);
+                $file_info = $this->financeService->file_info($request->file_id);
+                $cost_center = $this->financeService->cost_center_by_unit_dept($file_info->hr_unit,56);//56=Commercial Department
+                $bank_accounts =  $this->financeService->bank_accounts($request->bank_id);
+                //1	= CD, 2=ERQ, 3=DAD,4=FCY,5=FDR,6=CD-NONDEG,6=NONE
+                $bank_accounts = !$bank_accounts->isEmpty() ? collect($bank_accounts)->where('unit_id',$file_info->hr_unit)
+                ->sortBy('bat_id')->groupBy('bat_id')->map(function($q){
+                    return collect($q)->first();
+                }) : [];
+                $bank_coa_account = isset($bank_accounts[3]) ? $bank_accounts[3]->chart_of_account_id : null;
+                // $bank_coa_account = coa_info(10208020102);
                 if($bank_coa_account && empty($request->id))
                 {
                     $exchange_rate = $this->financeService->current_exchange_rate('USD');
-                    $file_info = $this->financeService->file_info($request->file_id);
-                    $cost_center = $this->financeService->cost_center_by_unit_dept($file_info->hr_unit,56);//56=Commercial Department
 
                     $btb_master = DB::table('mbmcomm.btb_master as btb')
                         ->join('mr_supplier as s','btb.mr_supplier_id','s.sup_id')
-                        ->select('btb.id','btb.lc_number','s.sup_id','s.sup_name','s.sup_code','s.advance_account_id')
+                        ->select('btb.id','btb.lc_number','s.sup_id','s.sup_name','s.sup_code','s.advance_account_id','btb.lc_type_id')
                         ->where('btb.id',$request->btb_master_id)
                         ->first();
 
                     $total_amount = number_format($request->grand_total * $exchange_rate->rate,2,'.','');
                     $json_data = (object)[
-                        'source_point' => 'TT SUPPLIER ADVANCE',
+                        'source_point' => ($btb->lc_type_id == 9 ? 'RTGS' : 'TT').' ADVANCE',
                         'show_json_data' => 1,
                         'details' => [
-                            ['key'=> 'TT NO.','value'=> $request->bacpt_no],
+                            ['key'=> 'ILC NO.','value'=> $btb_master->lc_number],
+                            ['key'=> 'BANK ACCEPTANCE NO.','value'=> $request->bacpt_no],
                             ['key'=> 'SUPPLIER','value'=> $btb_master->sup_name.' ['.$btb_master->sup_code.']'],
                             ['key'=> 'AMOUNT','value'=> $total_amount],
-                            ['key'=> 'TT','value'=> 'YES'],
+                            ['key'=> ($btb->lc_type_id == 9 ? 'RTGS' : 'TT'),'value'=> 'YES'],
                         ],
-                        'subject_id' => $request->btb_master_id,
-                        'subject_type' => 'tt_payment',
+                        'subject_id' => $result->id,
+                        'subject_type' => 'tt_rtgs_payment',
                     ];
 
                     $item_data = [];
@@ -123,35 +131,35 @@ class TTPaymentController extends Controller
                         'chart_of_account_id' => $btb_master->advance_account_id,
                         'debit' => $total_amount,
                         'credit' => 0,
-                        'narration' => $btb_master->sup_name.' ['.$btb_master->sup_code.']',
-                        'type' => 'tt_advance',
-                        'source' => $request->btb_master_id
+                        'narration' => $btb_master->sup_name.' ['.$btb_master->sup_code.'] '.($btb->lc_type_id == 9 ? 'RTGS' : 'TT')." Payment ILC NO :: $btb_master->lc_number and Bank Acceptance No. :: $request->bacpt_no",
+                        'type' => 'tt_rtgs_payment',
+                        'source' => $result->id
                     ]);
                     array_push($item_data, [
                         'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                        'chart_of_account_id' => $bank_coa_account->id,
+                        'chart_of_account_id' => $bank_coa_account,
                         'debit' => 0,
                         'credit' => $total_amount,
-                        'narration' => "TT :: $request->bacpt_no",
-                        'type' => 'tt_advance',
-                        'source' => $request->btb_master_id,
+                        'narration' => ($btb->lc_type_id == 9 ? 'RTGS' : 'TT')." Payment ILC NO :: $btb_master->lc_number and Bank Acceptance No. :: $request->bacpt_no",
+                        'type' => 'tt_rtgs_payment',
+                        'source' => $result->id,
                     ]);
 
-                    $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'TT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+                    $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', ($btb->lc_type_id == 9 ? 'RTGS' : 'TT'), $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
                     $supplier_ledger = (object)[
                         'supplier_id' => $btb_master->sup_id,
                         'date' => date('Y-m-d'),
                         'debit' => $total_amount,
                         'credit' => 0,
                         'payment_type' => 'bank-transfer',
-                        'payment_details' => 'TT Advance Payable',
-                        'notes' => "TT :: $request->bacpt_no",
-                        'bank_account_id' => $bank_coa_account->id,
+                        'payment_details' => ($btb->lc_type_id == 9 ? 'RTGS' : 'TT').' Advance Payment',
+                        'notes' => "Bank Acceptance No :: $request->bacpt_no",
+                        'bank_account_id' => $bank_coa_account,
                         'supplier_payment_id' => 0,
                         'exchange_rate_id' =>  $exchange_rate->id
                     ];
 
-                    $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger);
+                    $this->financeService->saveSupplierLedger($supplier_ledger);
                 }
 
                 $data['status']='success';

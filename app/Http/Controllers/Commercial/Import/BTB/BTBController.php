@@ -742,14 +742,18 @@ class BTBController extends Controller
         ->when($lc_type == 0, function($q) use ($file_id){
             $q->where('pim.tt_foc_type',0)->whereIn('pim.pi_type',[0,1])->where([['sc.file_no_id',$file_id],['pim.btb_status','<>',1]]);//0=Regular,1= Direct Pi
         })
-        ->when($lc_type == 3, function($q) use ($file_id){//3=
-            $q->where('pim.tt_foc_type',0)->where('pim.pi_type',2)->where([['pim.file_id',$file_id],['pim.btb_status','<>',1]]);//2=Chemical PI
+        ->when($lc_type == 3, function($q) use ($file_id){
+            $q->where('pim.tt_foc_type',0)->where('pim.pi_type',2)->where([['pim.file_id',$file_id],['pim.btb_status','<>',1]]);//Chemical PI
         })
         ->when($lc_type == 4, function($q) use ($file_id){
-            $q->where('pim.tt_foc_type',0)->where('pim.pi_type',3)->where([['pim.file_id',$file_id],['pim.btb_status','<>',1]]);//3=Machinaris PI
+            $q->where('pim.tt_foc_type',0)->where('pim.pi_type',3)->where([['pim.file_id',$file_id],['pim.btb_status','<>',1]]);//Machinaris PI
         })
         ->when($lc_type == 5, function($q) use ($file_id){
-            $q->where('pim.tt_foc_type',0)->where('pim.pi_type',4)->where([['pim.file_id',$file_id],['pim.btb_status','<>',1]]);//4=Others PI
+            $q->whereIn('pim.pi_type',[0,1])
+            ->where([['pim.tt_foc_type',3],['sc.file_no_id',$file_id],['pim.btb_status','<>',1]]);//RTGS PI
+        })
+        ->when($lc_type == 6, function($q) use ($file_id){
+            $q->where('pim.tt_foc_type',0)->where('pim.pi_type',4)->where([['pim.file_id',$file_id],['pim.btb_status','<>',1],['pim.tt_approval_status',1]]);//Others PI
         })
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
@@ -861,6 +865,10 @@ class BTBController extends Controller
             $q->where('pim.tt_foc_type',0)->where('pim.pi_type',3)->where('pim.file_id',$request->file_id);//3=Machinaris PI
         })
         ->when($request->btb_type == 5, function($q) use ($request){
+            $q->whereIn('pim.pi_type',[0,1])
+            ->where([['pim.tt_foc_type',3],['sc.file_no_id',$request->file_id],['pim.btb_status','<>',1],['pim.tt_approval_status',1]]);//RTGS PI
+        })
+        ->when($request->btb_type == 6, function($q) use ($request){
             $q->where('pim.tt_foc_type',0)->where('pim.pi_type',4)->where('pim.file_id',$request->file_id);//4=Others PI
         })
         ->select(

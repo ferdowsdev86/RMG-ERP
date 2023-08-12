@@ -1050,7 +1050,7 @@ class ManualPIController extends Controller
 
                 // process pi master
                 $pi_master_id = $this->bookingPiRepository->storePiMaster($pi_master);
-                if($input->tt_foc_type == 1){
+                if($input->tt_foc_type > 0){
                     $this->bookingPiService->ttApprovalProcess($pi_master_id, $input);
                 }
                 if(isset($input->block_pi_id)){
@@ -1088,6 +1088,18 @@ class ManualPIController extends Controller
                             if(isset($bookItemdetails->orderPo) && count($bookItemdetails->orderPo) > 0){
                                 $totalGmtQty = collect($bookItemdetails->orderPo)->sum('qty')??0;
                                 $booking_status = $totalGmtQty < $bookingdetail->garments_qty?2:1;
+                            }
+                            // check depends status
+                            $orderPoFlag = 0;
+                            $poSizeFlag = 0;
+                            if(isset($bookItemdetails->orderPo) && count($bookItemdetails->orderPo) > 0){
+                                $orderPoFlag = 1;
+                            }
+                            if(isset($bookItemdetails->poSize) && count($bookItemdetails->poSize) > 0){
+                                $poSizeFlag = 1;
+                            }
+                            if(($orderPoFlag == 0 && $poSizeFlag == 0) && (int)$bookingdetail->depends_on > 0){
+                                $bookingdetail->depends_on = 0;
                             }
                             $id = DB::table('mr_booking')
                             ->insertGetId([

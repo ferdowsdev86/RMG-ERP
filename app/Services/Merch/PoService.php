@@ -1289,16 +1289,24 @@ class PoService
                 if (array_search('Order #', $row) !== false) {
                     $poKey = array_search('Order #', $row);
                     $poData = array_values(array_filter($row));
-                    $po = (int) $poData[$poKey+1];
+                    // special character remove
+                    $poNo = $poData[$poKey+1];
+                    $po = preg_replace("/[^0-9]/", '', $poNo);
+                    // $po = (int) $poNo;
                 }
 
                 // if ($row[0] == 'Location Subtotal') {
                 if (array_search('Location Subtotal', $row) !== false) {
-                    if(!isset($sizeQty)){
+                    unset($color);
+                    continue;
+                    /*if(!isset($sizeQty)){
                         continue;
                     }else{
                         break;
-                    }
+                    }*/
+                }
+                if (array_search('Grand Total', $row) !== false) {
+                    break;
                 }
                 // ex-factory date
                 // if ($row[0] == 'Ship/DCD') {
@@ -1645,6 +1653,7 @@ class PoService
             $resultData['message'] = $request->style . ' Style Size Not Found!';;
             return $resultData;
         }
+        // dd($summeryValue);
         $summeryValue = collect($summeryValue)->map(function($q){
             $q['po_group'] = $q['po_no'].'-'.$q['po_delivery_country'].'-'.$q['clr_id'];
             return $q;
@@ -1754,6 +1763,7 @@ class PoService
                     $sizeKey = array_search('Size', $sheetHead);
                     $incoKey = array_search('Inco', $sheetHead);
                     $rfidKey = array_search('Ean Code', $sheetHead);
+                    $sellingKey = array_search('Net Price', $sheetHead);
 
                     if ($plantKey == false) {
                         $msg = 'Plant';
@@ -1875,7 +1885,12 @@ class PoService
                                 }else{
                                     $reCycle = isset($value[$reCycleKey]) && $value[$reCycleKey] != ''?1:0;
                                 }
-                                
+                                // selling price 
+                                if ($sellingKey != false) {
+                                    $selling_fob = $value[$sellingKey]??'';
+                                }else{
+                                    $selling_fob = '';
+                                }
                                 if (count($sizeQty) > 0) {
                                     $summeryValue[] = [
                                         'po_no' => $value[$poKey],
@@ -1893,7 +1908,8 @@ class PoService
                                         'inco_term' => $inco_term,
                                         'ship_mode' => $ship_mode,
                                         'season_code' => $request->season_code??'',
-                                        're_cycle_flag' => $reCycle??0
+                                        're_cycle_flag' => $reCycle??0,
+                                        'selling_fob' => $selling_fob
                                     ];
                                 }
 
@@ -1921,6 +1937,7 @@ class PoService
             $resultData['message'] = 'Size not found!';
             return $resultData;
         }
+        // dd($summeryValue);
         if($summeryValue[0]['po_no'] == ''){
             $resultData['type'] = 'error';
             $resultData['message'] = "PO number not null, please check and try again";

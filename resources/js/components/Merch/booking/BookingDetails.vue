@@ -445,7 +445,12 @@
             this.summaryCalChange();
         },
         updated(){
-            this.summaryCalChange();
+            // this.summaryCalChange();
+        },
+        watch: {
+            getdata(){
+                this.summaryCalChange();
+            }
         },
         methods:{
             summaryChangeData(){
@@ -892,6 +897,18 @@
                 }
                 if(!this.qtyFlag){
                     $.notify("The booking qty can't exceed the booking required qty!", 'error');
+                    flag = 1;
+                }
+                if(parseFloat(this.cal_summary.qty) == 0){
+                    $.notify("The booking qty can't zero!", 'error');
+                    flag = 1;
+                }
+                if(parseFloat(this.cal_summary.garment_qty) == 0){
+                    $.notify("The garment qty can't zero!", 'error');
+                    flag = 1;
+                }
+                if(parseFloat(this.cal_summary.value) == 0){
+                    $.notify("The booking value can't zero!", 'error');
                     flag = 1;
                 }
                 if(flag === 0){

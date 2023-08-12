@@ -384,7 +384,7 @@ class SkillMatrixController extends Controller
                     ->leftJoin('hr_as_adv_info as a','h.associate_id','a.emp_adv_info_as_id')
                     ->leftJoin('hr_benefits as b','h.associate_id','b.ben_as_id')
                     ->leftJoin('hr_unit as u','h.as_unit_id','u.hr_unit_id')
-                    ->select('h.associate_id','h.as_name','d.hr_designation_name','a.emp_adv_info_work_exp','h.as_doj','b.ben_current_salary','u.hr_unit_name as unit_name','h.as_contact as contact')
+                    ->select('h.associate_id','h.as_name','d.hr_designation_name','a.emp_adv_info_work_exp','h.as_doj','b.ben_current_salary','u.hr_unit_short_name','h.as_contact as contact','d.hr_designation_grade')
                     ->where('h.worker_id',$master->temp_id)
                     ->first();
                 }
@@ -525,7 +525,7 @@ class SkillMatrixController extends Controller
                 ->first();
             }
            
-        }
+        } 
         $master = collect($master)->merge($info);
         $master['details'] = DB::table('mbm_ie.skill_matrix_details as d')
         ->leftJoin('mbm_ie.machine_library as m','d.machine_id','m.id')

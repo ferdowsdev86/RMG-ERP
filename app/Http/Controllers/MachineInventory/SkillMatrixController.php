@@ -62,6 +62,8 @@ class SkillMatrixController extends Controller
                 // ->whereNotIn('h.worker_id', $employeesMinus)
                 ->get();
 
+      
+
  
     
         $data['machines'] = DB::table('mbm_ie.machine_library')->select('id','machine_short_name')->get();
@@ -70,7 +72,7 @@ class SkillMatrixController extends Controller
         $data['designation'] = DB::table('hr_designation')->select('hr_designation_id','hr_designation_name')->whereIn('hr_designation_id', [298,374,398,414])->pluck('hr_designation_name','hr_designation_id');
         $data['hr_section'] = DB::table('hr_section')->select('hr_section_id','hr_section_name')->get();
         $data['hr_subsection'] = DB::table('hr_subsection')->select('hr_subsec_id','hr_subsec_name')->get();
-        $data['hr_units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->whereIn('hr_unit_id', auth()->user()->unit_permissions())->get();
+        $data['hr_units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->whereIn('hr_unit_id', auth()->user()->unit_permissions())->whereNotIn('hr_unit_id', [4,5,8,9,16])->get();
         $data['current_date'] = date('Y-m-d');
         $data['point'] = DB::table('mbm_ie.operation_list as op')
             ->select('op.*','pep.*','op.id as op_id','pep.id as pep_id')
@@ -165,6 +167,7 @@ class SkillMatrixController extends Controller
                         ->first();
                       
                     }else{
+
                         $data = DB::table('hr_worker_recruitment as h')
                         ->leftJoin('hr_section as s','h.worker_section_id','s.hr_section_id')
                         ->leftJoin('hr_subsection as b','h.worker_subsection_id','b.hr_subsec_id')
@@ -175,9 +178,33 @@ class SkillMatrixController extends Controller
                         'u.hr_unit_short_name as unit','h.worker_doj as doj')
                         ->where('h.worker_id',$value->temp_id)
                         ->first();
+
+
                     }
                     if($data)
                     {
+                        $value->name = $data->name ?? '';
+                        $value->designation = $data->designation ?? '';
+                        $value->doj = $data->doj ?? '';
+                        $value->contact = $data->contact ?? '';
+                        $value->section = $data->section ?? '';
+                        $value->sub_section = $data->sub_section ?? '';
+                        $value->unit = $data->unit ?? '';
+                        return $value;
+                    }
+                    else
+                    {
+                        $data = DB::table('hr_as_basic_info as h')
+                        ->leftJoin('hr_designation as d','h.as_designation_id','d.hr_designation_id')
+                        ->leftJoin('hr_as_adv_info as a','h.associate_id','a.emp_adv_info_as_id')
+                        ->leftJoin('hr_section as s','h.as_section_id','s.hr_section_id')
+                        ->leftJoin('hr_subsection as ss','h.as_subsection_id','ss.hr_subsec_id')
+                        ->leftJoin('hr_unit as u','h.as_unit_id','u.hr_unit_id')
+                        ->select('h.as_name as name','d.hr_designation_name as designation','h.as_doj as doj',
+                        's.hr_section_name as section','ss.hr_subsec_name as sub_section','u.hr_unit_short_name as unit','h.as_contact as contact')
+                        ->where('h.worker_id',$value->temp_id)
+                        ->first();
+
                         $value->name = $data->name ?? '';
                         $value->designation = $data->designation ?? '';
                         $value->doj = $data->doj ?? '';

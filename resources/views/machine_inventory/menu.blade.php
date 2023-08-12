@@ -16,8 +16,8 @@ $segment4 = request()->segment(4);
         </li>
 
         @if(auth()->user()->canany(['Skill Matrix Dashboard']) || $user->hasRole('Super Admin'))
-        <li class="{{ $segment1 == 'machine-inventory'?'active':'' }}">
-            <a href="{{ url('/machine-inventory') }}" class="iq-waves-effect"><i class="fa fa-cubes"></i><span>Skill Matrix Dashboard
+        <li class="{{ $segment1 == 'dashboard'?'active':'' }}">
+            <a href="{{ url('/industrial_engineering/dashboard') }}" class="iq-waves-effect"><i class="las la-industry"></i><span>IE Dashboard
                 </span></a>
         </li>
         @endif
@@ -51,6 +51,13 @@ $segment4 = request()->segment(4);
                 </span></a>
         </li>
         @endif
+
+       @if (auth()->user()->canany(['IE Style List']))
+        <li class="{{ $segment2 == 'style_list' ? 'active' : '' }}">
+        <a href="{{ url('/industrial_engineering/style_list') }}" class="iq-waves-effect"><i class="las la-tshirt"></i><span>Style List</span></a>
+        </li>
+        @endif
+
     </ul>
 </nav>    
    </ul>

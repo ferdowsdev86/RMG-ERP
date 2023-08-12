@@ -3143,7 +3143,7 @@
                                                     <td style="text-align:center;">{{ order.order_wash > 0 ? order.order_wash : 0 }}</td>
                                                     <td style="text-align:center;">{{ order.order_finishing > 0 ? order.order_finishing : 0 }}</td>
                                                     <td style="text-align:center;">{{ order.order_packing > 0 ? order.order_packing : 0 }}</td>
-                                                    <td style="text-align:center;">{{ order.order_packing > 0 ? order.order_ship_qty : 0 }}</td>
+                                                    <td style="text-align:center;">{{ order.order_ship_qty > 0 ? order.order_ship_qty : 0 }}</td>
                                                 </tr>
                                             </template>
                                         </template>

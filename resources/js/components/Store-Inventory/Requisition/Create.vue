@@ -101,7 +101,7 @@
                                                         :id="'item-'+i"
                                                     ></v-select>
                                                 </td>
-                                                <td :class="item.clr_id ? '' : 'table-danger'" :style="fields.type === 1 ? {width:'170px'} : {width:'250px'}">
+                                                <td :class="(fields.type === 1 && item.clr_id)||(fields.type != 1 && item.color) ? '' : 'table-danger'" :style="fields.type === 1 ? {width:'170px'} : {width:'250px'}">
                                                     <v-select v-if="fields.type === 1"
                                                         v-model="item.clr_id"
                                                         :options="item.color_list"
@@ -476,6 +476,8 @@
             },
             setItemColorList(index,item)
             {
+                item.clr_id = null;
+                item.color = null;
                 item.color_list = [];
                 if(this.itemList.filter((item) => parseInt(item.item_id) == parseInt(this.fields.items[index].item_id))[0].colors.length > 0) {
                     item.color_list = this.itemList.filter((item) => parseInt(item.item_id) == parseInt(this.fields.items[index].item_id))[0].colors;

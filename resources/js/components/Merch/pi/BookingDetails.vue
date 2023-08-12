@@ -114,17 +114,17 @@
                         <div class="col-xs-12 col-sm-2">
                             <div class="form-group has-float-label has-required">
                                 <div  class="form-group has-float-label has-required">
-                                    <v-select id="tt_type" class="select-data" v-model="inputs.tt_foc_type" :options="tt_types" label="name" :reduce="(type) => type.value" placeholder="Choose TT Type..."></v-select>
+                                    <v-select id="tt_type" class="select-data" v-model="inputs.tt_foc_type" :options="tt_types" label="name" :reduce="(type) => type.value" placeholder="Choose PI Type..."></v-select>
 
-                                    <label for="tt_type">TT Type</label>
+                                    <label for="tt_type">PI Type</label>
                                 </div>
                             </div>
                         </div>
                         <div class="col-xs-12 col-sm-2">
                             <div class="form-group has-float-label">
-                                <v-select id="sales_contract" class="select-data" v-model="inputs.tt_payment_type" :options="tt_payment_types" label="name" :reduce="(type) => type.value" placeholder="Choose TT Payment Type..."></v-select>
+                                <v-select id="sales_contract" class="select-data" v-model="inputs.tt_payment_type" :options="tt_payment_types" label="name" :reduce="(type) => type.value" placeholder="Choose PI Payment Type..."></v-select>
 
-                                <label for="sales_contract">TT Payment Type</label>
+                                <label for="sales_contract">PI Payment Type</label>
                             </div>
                         </div>
                     </div>
@@ -661,7 +661,7 @@ export default {
             block_pi:[],
             sales_contract:[],
             contract_id: null,
-            tt_types:[{name:'No',value:0},{name:'Yes',value:1}],
+            tt_types:[{name:'Regular',value:0},{name:'TT',value:1},{name:'RTGS',value:3}],
             tt_payment_types:[{name:'No',value:0},{name:'Yes',value:1}],
         }
     },
@@ -669,6 +669,8 @@ export default {
     created() {
         
         setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
+        // this.inputs.tt_foc_type = 0;
+        // this.inputs.tt_payment_type = 0;
         setTimeout(function () {
             $('html, body').animate({
                 scrollTop: $("#booking-details").offset().top

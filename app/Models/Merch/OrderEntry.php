@@ -160,7 +160,7 @@ class OrderEntry extends Model
         if($resId != null){
             $query->where('res_id', $resId);
         }
-        $data = $query->orderBy('order_delivery_date', 'DESC')->get();
+        $data = $query->whereNoTNull('order_delivery_date')->orderBy('order_delivery_date', 'DESC')->get();
         return $data;
     }
 

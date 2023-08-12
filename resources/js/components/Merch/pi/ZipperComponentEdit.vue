@@ -131,17 +131,17 @@
             <div class="col-xs-12 col-sm-2">
                 <div  class="form-group has-float-label has-required">
                     <v-select id="sales_contract" class="select-data" v-model="pidata.tt_foc_type" :options="tt_types"
-                        label="name" :reduce="(type) => type.value" placeholder="Choose TT Type..."></v-select>
+                        label="name" :reduce="(type) => type.value" placeholder="Choose PI Type..."></v-select>
 
-                    <label for="sales_contract">TT Type</label>
+                    <label for="sales_contract">PI Type</label>
                 </div>
             </div>
             <div class="col-xs-12 col-sm-2">
                 <div  class="form-group has-float-label has-required">
                     <v-select id="sales_contract" class="select-data" v-model="pidata.tt_payment_type" :options="tt_payment_types"
-                        label="name" :reduce="(type) => type.value" placeholder="Choose TT Payment Type..."></v-select>
+                        label="name" :reduce="(type) => type.value" placeholder="Choose PI Payment Type..."></v-select>
 
-                    <label for="sales_contract">TT Payment Type</label>
+                    <label for="sales_contract">PI Payment Type</label>
                 </div>
             </div>
         </div>
@@ -416,7 +416,7 @@ export default {
             totalPiQty: 0,
             block_pi:[],
             sales_contract:[],
-            tt_types:[{name:'No',value:0},{name:'Yes',value:1}],
+            tt_types:[{name:'Regular',value:0},{name:'TT',value:1},{name:'RTGS',value:3}],
             tt_payment_types:[{name:'No',value:0},{name:'Yes',value:1}],
         }
     },
@@ -506,7 +506,7 @@ export default {
                 $.notify("The Sales Contract is Required!", 'error');
                 flag = 1;
             }
-            if (this.pidata.tt_foc_type !== 0 && this.pidata.tt_foc_type !== 1) {
+            if (this.pidata.tt_foc_type !== 0 && this.pidata.tt_foc_type !== 1 && this.pidata.tt_foc_type !== 3) {
                 $.notify("The TT Type is Required!", 'error');
                 flag = 1;
             }

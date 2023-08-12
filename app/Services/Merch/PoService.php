@@ -1294,11 +1294,16 @@ class PoService
 
                 // if ($row[0] == 'Location Subtotal') {
                 if (array_search('Location Subtotal', $row) !== false) {
-                    if(!isset($sizeQty)){
+                    unset($color);
+                    continue;
+                    /*if(!isset($sizeQty)){
                         continue;
                     }else{
                         break;
-                    }
+                    }*/
+                }
+                if (array_search('Grand Total', $row) !== false) {
+                    break;
                 }
                 // ex-factory date
                 // if ($row[0] == 'Ship/DCD') {
@@ -1645,6 +1650,7 @@ class PoService
             $resultData['message'] = $request->style . ' Style Size Not Found!';;
             return $resultData;
         }
+        // dd($summeryValue);
         $summeryValue = collect($summeryValue)->map(function($q){
             $q['po_group'] = $q['po_no'].'-'.$q['po_delivery_country'].'-'.$q['clr_id'];
             return $q;

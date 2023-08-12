@@ -3017,7 +3017,7 @@ class OrderBookingController extends Controller
     public function commonStore(Request $request)
     {
         $input = $request->all();
-        // dd( $request->all());
+        dd( $request->all());
         $result['type'] = 'error';
         DB::beginTransaction();
         $getUom = uom_by_id();
@@ -3055,6 +3055,18 @@ class OrderBookingController extends Controller
                         if(isset($bookItemdetails['orderPo']) && count($bookItemdetails['orderPo']) > 0){
                             $totalGmtQty = collect($bookItemdetails['orderPo'])->sum('qty')??0;
                             $booking_status = $totalGmtQty < $bookingdetail['garments_qty']?2:1;
+                        }
+                        // check depends status
+                        $orderPoFlag = 0;
+                        $poSizeFlag = 0;
+                        if(isset($bookItemdetails['orderPo']) && count($bookItemdetails['orderPo']) > 0){
+                            $orderPoFlag = 1;
+                        }
+                        if(isset($bookItemdetails['poSize']) && count($bookItemdetails['poSize']) > 0){
+                            $poSizeFlag = 1;
+                        }
+                        if(($orderPoFlag == 0 && $poSizeFlag == 0) && (int)$bookingdetail['depends_on'] > 0){
+                            $bookingdetail['depends_on'] = 0;
                         }
                         $id = DB::table('mr_booking')
                             ->insertGetId([

@@ -1050,7 +1050,7 @@ class ManualPIController extends Controller
 
                 // process pi master
                 $pi_master_id = $this->bookingPiRepository->storePiMaster($pi_master);
-                if($input->tt_foc_type == 1){
+                if($input->tt_foc_type > 0){
                     $this->bookingPiService->ttApprovalProcess($pi_master_id, $input);
                 }
                 if(isset($input->block_pi_id)){

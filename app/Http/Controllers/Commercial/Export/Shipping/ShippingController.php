@@ -23,7 +23,6 @@ class ShippingController extends Controller
         $data['files']= DB::table('cm_file')->where('status',1)->get();
         $data['buyers']= DB::table('mr_buyer')->get();
         $data['country']= DB::table('mr_country')->get();
-       
         $data['export']=[];
 
         return view('commercial.export.shipping.index', compact('data'));

@@ -40,7 +40,6 @@ class PoRepository implements PoInterface
         // }else{
         //     $getPo = PurchaseOrder::getPOCheckUniqueWise($params['summery']);
         // }
-
         $remark = $params['summery']['remarks']??'';
         if ($getPo != null) {
             if(in_array((int)$buyerId, [68, 49])){
@@ -80,11 +79,19 @@ class PoRepository implements PoInterface
             }elseif((int)$buyerId == 44){
                 $selling_fob = ($orderOtherCosting->agent_fob)-((6/100)*($orderOtherCosting->agent_fob));
                 $params['summery']['selling_fob'] = number_format((float)$selling_fob, 2, '.', '');
+            }elseif((int)$buyerId == 49){
+                if(isset($params['summery']['selling_fob']) && $params['summery']['selling_fob'] != ''){
+                    $selling_fob = $params['summery']['selling_fob']??$orderOtherCosting->agent_fob;
+                }else{
+                    $selling_fob = $orderOtherCosting->agent_fob;
+                }
+                $params['summery']['selling_fob'] = number_format((float)$selling_fob, 2, '.', '');
             }else{
                 $params['summery']['selling_fob'] = $orderOtherCosting->agent_fob;
             }
             $params['summery']['po_qty'] = 0;
             $params['summery']['created_by'] = auth()->user()->id;
+            // dd($params['summery']);
             $poId = PurchaseOrder::create($params['summery'])->po_id;
 
             // purchase file

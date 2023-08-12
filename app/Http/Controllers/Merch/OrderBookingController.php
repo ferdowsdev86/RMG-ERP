@@ -3017,7 +3017,7 @@ class OrderBookingController extends Controller
     public function commonStore(Request $request)
     {
         $input = $request->all();
-        dd( $request->all());
+        // dd( $request->all());
         $result['type'] = 'error';
         DB::beginTransaction();
         $getUom = uom_by_id();

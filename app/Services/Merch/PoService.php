@@ -1763,6 +1763,7 @@ class PoService
                     $sizeKey = array_search('Size', $sheetHead);
                     $incoKey = array_search('Inco', $sheetHead);
                     $rfidKey = array_search('Ean Code', $sheetHead);
+                    $sellingKey = array_search('Net Price', $sheetHead);
 
                     if ($plantKey == false) {
                         $msg = 'Plant';
@@ -1884,7 +1885,12 @@ class PoService
                                 }else{
                                     $reCycle = isset($value[$reCycleKey]) && $value[$reCycleKey] != ''?1:0;
                                 }
-                                
+                                // selling price 
+                                if ($sellingKey != false) {
+                                    $selling_fob = $value[$sellingKey]??'';
+                                }else{
+                                    $selling_fob = '';
+                                }
                                 if (count($sizeQty) > 0) {
                                     $summeryValue[] = [
                                         'po_no' => $value[$poKey],
@@ -1902,7 +1908,8 @@ class PoService
                                         'inco_term' => $inco_term,
                                         'ship_mode' => $ship_mode,
                                         'season_code' => $request->season_code??'',
-                                        're_cycle_flag' => $reCycle??0
+                                        're_cycle_flag' => $reCycle??0,
+                                        'selling_fob' => $selling_fob
                                     ];
                                 }
 
@@ -1930,6 +1937,7 @@ class PoService
             $resultData['message'] = 'Size not found!';
             return $resultData;
         }
+        // dd($summeryValue);
         if($summeryValue[0]['po_no'] == ''){
             $resultData['type'] = 'error';
             $resultData['message'] = "PO number not null, please check and try again";

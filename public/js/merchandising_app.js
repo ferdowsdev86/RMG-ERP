@@ -20597,7 +20597,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         this.orders = orders;
         this.monthSection = true;
         this.fields.date_type = 'range';
-        this.fields.range_type = 'order';
+        this.fields.range_type = 'po';
         this.availableColumn = [];
       }
       if (this.fields.report_type !== "shipment_schedule") {
@@ -74760,34 +74760,6 @@ var render = function render() {
     staticClass: "custom-control-input",
     attrs: {
       type: "radio",
-      id: "range_order_type",
-      value: "order"
-    },
-    domProps: {
-      checked: _vm._q(_vm.fields.range_type, "order")
-    },
-    on: {
-      change: function change($event) {
-        return _vm.$set(_vm.fields, "range_type", "order");
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    staticClass: "custom-control-label cursor-pointer",
-    attrs: {
-      "for": "range_order_type"
-    }
-  }, [_vm._v(" Order ")])]), _vm._v(" "), _c("div", {
-    staticClass: "custom-control custom-radio custom-control-inline"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.range_type,
-      expression: "fields.range_type"
-    }],
-    staticClass: "custom-control-input",
-    attrs: {
-      type: "radio",
       id: "range_po_type",
       value: "po"
     },
@@ -78448,7 +78420,7 @@ var render = function render() {
       staticStyle: {
         "text-align": "center"
       }
-    }, [_vm._v(_vm._s(order.order_packing > 0 ? order.order_ship_qty : 0))])])];
+    }, [_vm._v(_vm._s(order.order_ship_qty > 0 ? order.order_ship_qty : 0))])])];
   })] : [_vm._l(_vm.resultData.master_data, function (order, i) {
     return _vm._l(order.po_list, function (po, j) {
       return _c("tr", {
@@ -108348,7 +108320,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.custom-control-label[data-v-98911212] {\r\n    min-width: 45px;\n}\n.sidepanel[data-v-98911212] {\r\n    width: auto;\r\n    position: absolute;\r\n    z-index: 1;\r\n    height: auto;\r\n    top: 0;\r\n    left: 0;\r\n    display: inline-block;\n}\n.form-control[data-v-98911212] {\r\n    height: 28px;\n}\n.custom-control[data-v-98911212] {\r\n    padding-top: 4px;\n}\n.report-top-section[data-v-98911212] {\r\n    border-right: 1px solid #ccc;\n}\n.input-col[data-v-98911212] {\r\n    z-index: 0;\n}\n.z-index-1[data-v-98911212] {\r\n    z-index: 1;\n}\n.z-index-2[data-v-98911212] {\r\n    z-index: 2;\n}\n.z-index-3[data-v-98911212] {\r\n    z-index: 3;\n}\n.column_section_content[data-v-98911212] {\r\n    height: 355px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.scolumn_section_content[data-v-98911212] {\r\n    height: 278px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.v-expansion-panel-header[data-v-98911212] {\r\n    background: white;\r\n    border: 1px solid #ccc;\r\n    width: 100%;\r\n    display: flex;\r\n    justify-content: space-between;\r\n    padding: 10px;\r\n    margin-bottom: 20px;\n}\n.form-group.required label[data-v-98911212]::after {\r\n    content: \"*\";\r\n    color: red;\n}\r\n", ""]);
+exports.push([module.i, "\n.custom-control-label[data-v-98911212] {\n    min-width: 45px;\n}\n.sidepanel[data-v-98911212] {\n    width: auto;\n    position: absolute;\n    z-index: 1;\n    height: auto;\n    top: 0;\n    left: 0;\n    display: inline-block;\n}\n.form-control[data-v-98911212] {\n    height: 28px;\n}\n.custom-control[data-v-98911212] {\n    padding-top: 4px;\n}\n.report-top-section[data-v-98911212] {\n    border-right: 1px solid #ccc;\n}\n.input-col[data-v-98911212] {\n    z-index: 0;\n}\n.z-index-1[data-v-98911212] {\n    z-index: 1;\n}\n.z-index-2[data-v-98911212] {\n    z-index: 2;\n}\n.z-index-3[data-v-98911212] {\n    z-index: 3;\n}\n.column_section_content[data-v-98911212] {\n    height: 355px;\n    overflow: auto;\n    width: auto;\n}\n.scolumn_section_content[data-v-98911212] {\n    height: 278px;\n    overflow: auto;\n    width: auto;\n}\n.v-expansion-panel-header[data-v-98911212] {\n    background: white;\n    border: 1px solid #ccc;\n    width: 100%;\n    display: flex;\n    justify-content: space-between;\n    padding: 10px;\n    margin-bottom: 20px;\n}\n.form-group.required label[data-v-98911212]::after {\n    content: \"*\";\n    color: red;\n}\n", ""]);
 
 // exports
 
@@ -108405,7 +108377,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.empty-cell[data-v-0c6d8adf] {\r\n    border: none;\r\n    background: white;\r\n    padding: 5px;\n}\n.total[data-v-0c6d8adf] {\r\n    background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\r\n    width: 100px !important;\n}\n.custom-control-label[data-v-0c6d8adf] {\r\n    min-width: 45px;\n}\n.report-section-fixed[data-v-0c6d8adf] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\n#report-section table thead tr th[data-v-0c6d8adf] {\r\n    position: sticky;\r\n    top: 0;\r\n    border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-0c6d8adf] {\r\n    padding-top: 4px;\n}\n.table-warning[data-v-0c6d8adf] {\r\n    background-color: #fff271;\n}\n.table-danger[data-v-0c6d8adf] {\r\n    background-color: #ff7775;\n}\n.table-success[data-v-0c6d8adf] {\r\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-0c6d8adf] {\r\n        white-space: nowrap !important;\r\n        width: 80px !important;\n}\n.total[data-v-0c6d8adf] {\r\n        background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\r\n        width: 100px !important;\n}\n.empty-cell[data-v-0c6d8adf] {\r\n        border: none;\n}\n.hidden-print[data-v-0c6d8adf] {\r\n        display: none !important;\n}\n}\n.text-block[data-v-0c6d8adf] {\r\n    white-space: nowrap;\r\n    width: 80px;\n}\n.text-block-extra[data-v-0c6d8adf] {\r\n    width: 200px;\n}\n.bg-yellow[data-v-0c6d8adf] {\r\n    background: yellow;\n}\n.modal[data-v-0c6d8adf] {\r\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-0c6d8adf] {\r\n    margin-bottom: 10px;\r\n    position: relative;\r\n    float: right;\n}\n.icon-input i[data-v-0c6d8adf] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.cursor-pointer[data-v-0c6d8adf] {\r\n    cursor: pointer;\n}\n.line-height-15[data-v-0c6d8adf] {\r\n    line-height: 15px;\n}\n.bt-1[data-v-0c6d8adf] {\r\n    border-top: 1px solid #ccc;\n}\n.min-width-td[data-v-0c6d8adf] {\r\n    min-width: 50px;\r\n    display: block;\n}\n.td-fields-text[data-v-0c6d8adf] {\r\n    padding: 3px 4px !important;\n}\n.table-customization[data-v-0c6d8adf] {\r\n    color: #fff;\r\n    background: linear-gradient(to right, #089bab 0, #0db5c8 100%);\n}\n.red-bold[data-v-0c6d8adf] {\r\n    color: red;\r\n    font-weight: bold;\n}\n.tr-right-border[data-v-0c6d8adf] {\r\n    border-right: 2px solid #29b0ce5e;\n}\n.table-warning th[data-v-0c6d8adf], .table-warning td[data-v-0c6d8adf], .table-warning thead th[data-v-0c6d8adf], .table-warning tbody + tbody[data-v-0c6d8adf] {\r\n    border-color: #e0d994;\n}\n.text-blue5[data-v-0c6d8adf]{\r\n    color: #0066ff;\n}\n.width_date[data-v-0c6d8adf]{\r\n  width:100px;\r\n  display:inline-block;\n}\r\n", ""]);
+exports.push([module.i, "\n.empty-cell[data-v-0c6d8adf] {\n    border: none;\n    background: white;\n    padding: 5px;\n}\n.total[data-v-0c6d8adf] {\n    background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\n    width: 100px !important;\n}\n.custom-control-label[data-v-0c6d8adf] {\n    min-width: 45px;\n}\n.report-section-fixed[data-v-0c6d8adf] {\n    height: calc(100vh - 185px);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n#report-section table thead tr th[data-v-0c6d8adf] {\n    position: sticky;\n    top: 0;\n    border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-0c6d8adf] {\n    padding-top: 4px;\n}\n.table-warning[data-v-0c6d8adf] {\n    background-color: #fff271;\n}\n.table-danger[data-v-0c6d8adf] {\n    background-color: #ff7775;\n}\n.table-success[data-v-0c6d8adf] {\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-0c6d8adf] {\n        white-space: nowrap !important;\n        width: 80px !important;\n}\n.total[data-v-0c6d8adf] {\n        background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\n        width: 100px !important;\n}\n.empty-cell[data-v-0c6d8adf] {\n        border: none;\n}\n.hidden-print[data-v-0c6d8adf] {\n        display: none !important;\n}\n}\n.text-block[data-v-0c6d8adf] {\n    white-space: nowrap;\n    width: 80px;\n}\n.text-block-extra[data-v-0c6d8adf] {\n    width: 200px;\n}\n.bg-yellow[data-v-0c6d8adf] {\n    background: yellow;\n}\n.modal[data-v-0c6d8adf] {\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-0c6d8adf] {\n    margin-bottom: 10px;\n    position: relative;\n    float: right;\n}\n.icon-input i[data-v-0c6d8adf] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.cursor-pointer[data-v-0c6d8adf] {\n    cursor: pointer;\n}\n.line-height-15[data-v-0c6d8adf] {\n    line-height: 15px;\n}\n.bt-1[data-v-0c6d8adf] {\n    border-top: 1px solid #ccc;\n}\n.min-width-td[data-v-0c6d8adf] {\n    min-width: 50px;\n    display: block;\n}\n.td-fields-text[data-v-0c6d8adf] {\n    padding: 3px 4px !important;\n}\n.table-customization[data-v-0c6d8adf] {\n    color: #fff;\n    background: linear-gradient(to right, #089bab 0, #0db5c8 100%);\n}\n.red-bold[data-v-0c6d8adf] {\n    color: red;\n    font-weight: bold;\n}\n.tr-right-border[data-v-0c6d8adf] {\n    border-right: 2px solid #29b0ce5e;\n}\n.table-warning th[data-v-0c6d8adf], .table-warning td[data-v-0c6d8adf], .table-warning thead th[data-v-0c6d8adf], .table-warning tbody + tbody[data-v-0c6d8adf] {\n    border-color: #e0d994;\n}\n.text-blue5[data-v-0c6d8adf]{\n    color: #0066ff;\n}\n.width_date[data-v-0c6d8adf]{\n  width:100px;\n  display:inline-block;\n}\n", ""]);
 
 // exports
 

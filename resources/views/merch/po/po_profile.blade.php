@@ -521,7 +521,7 @@
                            <i class="fa fa-print"></i> Print
                         </button>
                         &nbsp;
-                        <a class="btn btn-sm btn-info hidden-print" href="/merch/po-excel-view/{{ $po->id }}?export_costing=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="border-radius: 5px; font-size: 14px; margin-right: 5px;">
+                        <a class="btn btn-sm btn-info hidden-print" href="/merch/po-excel-view/{{ $po->po_id }}?export_costing=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="border-radius: 5px; font-size: 14px; margin-right: 5px;">
                           <i class="fa fa-file-excel-o"></i> Excel
                         </a>
                     </li>

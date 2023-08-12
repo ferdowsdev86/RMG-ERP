@@ -1408,6 +1408,7 @@ export default {
                 btb_type:0
 
             };
+            this.isCheckAll = false;
             this.dialog = true;
             this.modalType = 'Add';
             this.modalTitle = `BTB ENTRY`;

@@ -377,6 +377,17 @@ class SkillMatrixController extends Controller
                 'd.hr_designation_name','s.hr_section_name','b.hr_subsec_name','u.hr_unit_short_name','h.worker_doj AS as_doj',DB::raw('null as emp_adv_info_work_exp'),DB::raw('null as ben_current_salary'),'h.worker_contact as contact')
                 ->where('h.worker_id',$master->temp_id)
                 ->first();
+
+                if(empty($info)){
+                    $info = DB::table('hr_as_basic_info as h')
+                    ->leftJoin('hr_designation as d','h.as_designation_id','d.hr_designation_id')
+                    ->leftJoin('hr_as_adv_info as a','h.associate_id','a.emp_adv_info_as_id')
+                    ->leftJoin('hr_benefits as b','h.associate_id','b.ben_as_id')
+                    ->leftJoin('hr_unit as u','h.as_unit_id','u.hr_unit_id')
+                    ->select('h.associate_id','h.as_name','d.hr_designation_name','a.emp_adv_info_work_exp','h.as_doj','b.ben_current_salary','u.hr_unit_name as unit_name','h.as_contact as contact')
+                    ->where('h.worker_id',$master->temp_id)
+                    ->first();
+                }
             }
             $data['master'] = collect($master)->merge($info);
             $data['details'] = DB::table('mbm_ie.skill_matrix_details')->where('master_id',$id)->get();
@@ -502,6 +513,18 @@ class SkillMatrixController extends Controller
             DB::raw('null as emp_adv_info_work_exp'),DB::raw('null as ben_current_salary'),'h.worker_contact as contact')
             ->where('h.worker_id',$master->temp_id)
             ->first();
+
+            if(empty($info)){
+                $info = DB::table('hr_as_basic_info as h')
+                ->leftJoin('hr_designation as d','h.as_designation_id','d.hr_designation_id')
+                ->leftJoin('hr_as_adv_info as a','h.associate_id','a.emp_adv_info_as_id')
+                ->leftJoin('hr_benefits as b','h.associate_id','b.ben_as_id')
+                ->leftJoin('hr_unit as u','h.as_unit_id','u.hr_unit_id')
+                ->select('h.associate_id','h.as_name','d.hr_designation_name','a.emp_adv_info_work_exp','h.as_doj','b.ben_current_salary','u.hr_unit_name as unit_name','h.as_contact as contact')
+                ->where('h.worker_id',$master->temp_id)
+                ->first();
+            }
+           
         }
         $master = collect($master)->merge($info);
         $master['details'] = DB::table('mbm_ie.skill_matrix_details as d')

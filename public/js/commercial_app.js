@@ -17763,7 +17763,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.checkedPO = [];
       this.parties = [];
       this.contacts = [];
-      this.checkedLC = parseInt(data.lc_type) === 1 ? data.cm_sales_contract_id : data.elc_id;
+      this.checkedLC = parseInt(data.lc_type) === 2 ? data.elc_id : data.cm_sales_contract_id;
       this.fields = {
         id: data.id,
         lc_type: parseInt(data.lc_type),
@@ -21323,6 +21323,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         return item.isVisible = true;
       });
     },
+    clearColumnHide: function clearColumnHide() {
+      this.options.columns.map(function (item) {
+        if (item.title == 'SL' || item.title == 'File No.' || item.title == 'Buyer' || item.title == 'Invoice No.' || item.title == 'Country' || item.title == 'EX Factory Date') {} else {
+          return item.isVisible = false;
+        }
+      });
+    },
     exportData: function exportData(url, type) {
       var _this2 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
@@ -23811,6 +23818,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         to_port_id: "",
         btb_type: 0
       };
+      this.isCheckAll = false;
       this.dialog = true;
       this.modalType = 'Add';
       this.modalTitle = "BTB ENTRY";
@@ -25926,6 +25934,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     addItem: function addItem() {
       this.modalType = "Add", this.modalTitle = "Bank Acceptance Entry Form", this.disabled = true;
+      this.isCheckAll = false;
       this.lcList = [];
       this.invoice_list = [];
       this.checkedInvoice = [];
@@ -25935,6 +25944,7 @@ __webpack_require__.r(__webpack_exports__);
       this.editIndex = "";
       this.fields = {
         btb_master_id: "",
+        from_date_id: "",
         bill_ex_rec_date: "",
         acceptance_date: "",
         negotiation_date: "",
@@ -26047,15 +26057,13 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.mix_period = "";
       if (this.lcList.length) {
         if (this.fields.btb_master_id) {
-          this.fields.bank = this.lcList.filter(function (item) {
+          var btb_data = this.lcList.filter(function (item) {
             return parseInt(item.id) === parseInt(_this5.fields.btb_master_id);
-          })[0].bank_name;
-          this.fields.days = this.lcList.filter(function (item) {
-            return parseInt(item.id) === parseInt(_this5.fields.btb_master_id);
-          })[0].lc_period;
-          this.fields.mix_period = this.lcList.filter(function (item) {
-            return parseInt(item.id) === parseInt(_this5.fields.btb_master_id);
-          })[0].supplier_period;
+          })[0];
+          this.fields.bank = btb_data.bank_name;
+          this.fields.days = btb_data.lc_period;
+          this.fields.mix_period = btb_data.supplier_period;
+          this.fields.from_date_id = btb_data.from_date_id;
           axios.get("/commercial/import/search-lc-invoice-list/".concat(this.fields.btb_master_id)).then(function (response) {
             _this5.invoice_list = response.data;
             if (_this5.invoice_list.length > 0) {
@@ -26079,7 +26087,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     supplierDueDate: function supplierDueDate() {
       if (this.fields.due_date) {
-        this.fields.supplier_due_date = moment__WEBPACK_IMPORTED_MODULE_0___default()(this.fields.acceptance_date).add(parseInt(this.fields.mix_period ? this.fields.mix_period : 0), 'd').format('YYYY-MM-DD');
+        this.fields.supplier_due_date = moment__WEBPACK_IMPORTED_MODULE_0___default()(this.fields.acceptance_date).add(parseInt(this.fields.from_date_id ? this.fields.mix_period : 0), 'd').format('YYYY-MM-DD');
         // this.fields.supplier_due_date = moment(this.fields.due_date).subtract(parseInt(this.fields.mix_period ? this.fields.mix_period : 0), 'd').format('YYYY-MM-DD');
       }
     },
@@ -26106,18 +26114,25 @@ __webpack_require__.r(__webpack_exports__);
       var _this7 = this;
       if (this.checkedInvoice.length > 0) {
         this.fields.invoice_list = [];
+        var invoices = [];
         this.fields.value = 0;
         var value = 0;
         Object.values(this.checkedInvoice).forEach(function (item) {
-          console.log(item);
           var invoice = _this7.invoice_list.filter(function (bill) {
-            console.log(bill, item);
             return parseInt(bill.id) == parseInt(item);
           })[0];
           value += parseFloat(invoice.value);
-          _this7.fields.invoice_list.push(invoice);
+          invoice.sorting_date = new Date(invoice.sorting_date);
+          invoices.push(invoice);
+        });
+        this.fields.invoice_list = invoices.sort(function (a, b) {
+          return a.sorting_date - b.sorting_date;
         });
         this.fields.value = value.toFixed(2);
+        this.fields.acceptance_date = [1, 9].includes(parseInt(this.fields.from_date_id)) ? '' : this.fields.invoice_list.slice(-1)[0].bl_date;
+        if (this.fields.acceptance_date) {
+          this.dueDate();
+        }
         this.invoiceModal = false;
       } else {
         this.fields.invoice_list = [];
@@ -97069,7 +97084,19 @@ var render = function render() {
       }
     })])]);
   }), 0)]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
-    staticClass: "dropdown-item"
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-6"
+  }, [_c("button", {
+    staticClass: "btn btn-sm btn-default",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: _vm.clearColumnHide
+    }
+  }, [_vm._v("Uncheck All")])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
   }, [_c("button", {
     staticClass: "btn btn-sm btn-default float-right",
     attrs: {
@@ -97078,7 +97105,7 @@ var render = function render() {
     on: {
       click: _vm.resetColumnHide
     }
-  }, [_vm._v("Clear")])])])]), _vm._v(" "), _c("a", {
+  }, [_vm._v("Clear")])])])])]), _vm._v(" "), _c("a", {
     staticClass: "btn btn-primary btn-sm ml-2",
     attrs: {
       href: "javascript:void(0)"
@@ -113075,11 +113102,12 @@ var render = function render() {
       name: "model",
       rawName: "v-model",
       value: _vm.fields.acceptance_date,
-      expression: "\n                                                    fields.acceptance_date\n                                                "
+      expression: "fields.acceptance_date"
     }],
     staticClass: "form-control",
     attrs: {
       type: "date",
+      disabled: [1, 9].includes(parseInt(_vm.fields.from_date_id)) ? false : true,
       id: "acceptance_date",
       autocomplete: "off"
     },
@@ -317295,7 +317323,7 @@ Vue.component('right-button-action', __webpack_require__(/*! ../components/Datat
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\commercial_app.js */"./resources/js/commercial_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\commercial_app.js */"./resources/js/commercial_app.js");
 
 
 /***/ })

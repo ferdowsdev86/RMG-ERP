@@ -20643,7 +20643,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         this.orders = orders;
         this.monthSection = true;
         this.fields.date_type = 'range';
-        this.fields.range_type = 'order';
+        this.fields.range_type = 'po';
         this.availableColumn = [];
       }
       if (this.fields.report_type !== "shipment_schedule") {
@@ -74806,34 +74806,6 @@ var render = function render() {
     staticClass: "custom-control-input",
     attrs: {
       type: "radio",
-      id: "range_order_type",
-      value: "order"
-    },
-    domProps: {
-      checked: _vm._q(_vm.fields.range_type, "order")
-    },
-    on: {
-      change: function change($event) {
-        return _vm.$set(_vm.fields, "range_type", "order");
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    staticClass: "custom-control-label cursor-pointer",
-    attrs: {
-      "for": "range_order_type"
-    }
-  }, [_vm._v(" Order ")])]), _vm._v(" "), _c("div", {
-    staticClass: "custom-control custom-radio custom-control-inline"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.range_type,
-      expression: "fields.range_type"
-    }],
-    staticClass: "custom-control-input",
-    attrs: {
-      type: "radio",
       id: "range_po_type",
       value: "po"
     },
@@ -78494,7 +78466,7 @@ var render = function render() {
       staticStyle: {
         "text-align": "center"
       }
-    }, [_vm._v(_vm._s(order.order_packing > 0 ? order.order_ship_qty : 0))])])];
+    }, [_vm._v(_vm._s(order.order_ship_qty > 0 ? order.order_ship_qty : 0))])])];
   })] : [_vm._l(_vm.resultData.master_data, function (order, i) {
     return _vm._l(order.po_list, function (po, j) {
       return _c("tr", {

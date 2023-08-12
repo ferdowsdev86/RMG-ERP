@@ -1289,7 +1289,10 @@ class PoService
                 if (array_search('Order #', $row) !== false) {
                     $poKey = array_search('Order #', $row);
                     $poData = array_values(array_filter($row));
-                    $po = (int) $poData[$poKey+1];
+                    // special character remove
+                    $poNo = $poData[$poKey+1];
+                    $po = preg_replace("/[^0-9]/", '', $poNo);
+                    // $po = (int) $poNo;
                 }
 
                 // if ($row[0] == 'Location Subtotal') {

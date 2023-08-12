@@ -37,10 +37,10 @@ class StyleController extends Controller
         //     // dd(DB::table('activity_log')->where('log_name', 'style')->where('subject_id', $stl->stl_id)->get());
         // }
         // dd($stl->stl_id);
-        
-        
-        
-        
+
+
+
+
         //style smv
         // $mr_style = DB::table('mr_style')->where('stl_img_link', '!=', null)->get();
         // foreach ($mr_style as $style) {
@@ -103,7 +103,7 @@ class StyleController extends Controller
         $getBrand = brand_by_id();
         $getProductType = product_type_by_id();
         $getSeason = season_by_id();
-        $getAgents = agents_by_id();
+        // $getAgents = agents_by_id();
 
         $query = DB::table("mr_style as a")
             // ->leftJoin('mr_order_entry as b', 'a.stl_id', 'b.mr_style_stl_id')
@@ -142,33 +142,105 @@ class StyleController extends Controller
             $searchTerm = $request->search;
 
             $filtered_getBuyer = collect($getBuyer)->filter(function ($item) use ($searchTerm) {
-                return false !== stripos($item->b_name, $searchTerm);
+                if (false !== stripos($item->b_name, $searchTerm)) {
+                    return true;
+                }
+                if (false !== stripos($item->b_shortname, $searchTerm)) {
+                    return true;
+                }
             });
             $filtered_getBrand = collect($getBrand)->filter(function ($item) use ($searchTerm) {
                 return false !== stripos($item->br_name, $searchTerm);
             });
+
+
             $filtered_getProductType = collect($getProductType)->filter(function ($item) use ($searchTerm) {
                 return false !== stripos($item->prd_type_name, $searchTerm);
             });
+
             $filtered_getSeason = collect($getSeason)->filter(function ($item) use ($searchTerm) {
                 return false !== stripos($item->se_name, $searchTerm);
             });
-            $filtered_getAgents = collect($getAgents)->filter(function ($item) use ($searchTerm) {
-                return false !== stripos($item->agent_name, $searchTerm);
-            });
+            // $filtered_getAgents = collect($getAgents)->filter(function ($item) use ($searchTerm) {
+            //     return false !== stripos($item->agent_name, $searchTerm);
+            // });
 
-            $query->where(function ($q) use ($searchTerm, $filtered_getProductType, $filtered_getSeason, $filtered_getBuyer, $filtered_getBrand, $filtered_getAgents) {
+            $query->where(function ($q) use ($searchTerm, $filtered_getProductType, $filtered_getSeason, $filtered_getBuyer, $filtered_getBrand) {
                 $q->where('a.stl_no', 'like', "%{$searchTerm}%")
                     ->orWhere('a.stl_product_name', 'like', "%{$searchTerm}%")
                     ->orWhere('a.stl_smv', 'like', "%{$searchTerm}%")
+                    ->orWhere('a.stl_year', 'like', "%{$searchTerm}%")
                     ->orWhere('boc.agent_fob', 'like', "%{$searchTerm}%")
-                    ->orWhere('a.created_by', 'like', "%{$searchTerm}%")
+                    ->orWhere('u.name', 'like', "%{$searchTerm}%")
+                    ->orWhere('a.production_smv', 'like', "%{$searchTerm}%")
                     ->orWhereIn('a.prd_type_id', $filtered_getProductType->pluck('prd_type_id'))
                     ->orWhereIn('a.mr_season_se_id', $filtered_getSeason->pluck('se_id'))
                     ->orWhereIn('a.mr_buyer_b_id', $filtered_getBuyer->pluck('b_id'))
-                    ->orWhereIn('a.mr_brand_br_id', $filtered_getBrand->pluck('br_id'))
-                    ->orWhereIn('a.local_agent', $filtered_getAgents->pluck('id'));
+                    ->orWhereIn('a.mr_brand_br_id', $filtered_getBrand->pluck('br_id'));
+                // ->orWhereIn('a.local_agent', $filtered_getAgents->pluck('id'));
             });
+        }
+        if ($request->filled('prd_type_name')) {
+            $filter_prd_type_name = $request->prd_type_name;
+            $filtered_getProductType = (isset($filtered_getProductType) && $filtered_getProductType->count() > 0) ? $filtered_getProductType : $getProductType;
+
+            $filtered_getProductType = collect($filtered_getProductType)->filter(function ($item) use ($filter_prd_type_name) {
+                return false !== stripos($item->prd_type_name, $filter_prd_type_name);
+            });
+            $query->WhereIn('a.prd_type_id', $filtered_getProductType->pluck('prd_type_id'));
+        }
+        if ($request->filled('stl_no')) {
+            $query->Where('a.stl_no', 'like', "%{$request->stl_no}%");
+        }
+        if ($request->filled('season_or_year')) {
+            $filter_season_or_year = $request->season_or_year;
+            $filtered_getSeason = (isset($filtered_getSeason) && $filtered_getSeason->count() > 0) ? $filtered_getSeason : $getSeason;
+
+            $filtered_getSeason = collect($filtered_getSeason)->filter(function ($item) use ($filter_season_or_year) {
+                return false !== stripos($item->se_name, $filter_season_or_year);
+            });
+            $query->where(function ($q) use ($filter_season_or_year, $filtered_getSeason) {
+                $q->where('a.stl_year', 'like', "%{$filter_season_or_year}%")
+                    ->orWhereIn('a.mr_season_se_id', $filtered_getSeason->pluck('se_id'));
+            });
+        }
+        if ($request->filled('buyer')) {
+            $filter_buyer = $request->buyer;
+            $filtered_getBuyer = (isset($filtered_getBuyer) && $filtered_getBuyer->count() > 0) ? $filtered_getBuyer : $getBuyer;
+
+            $filtered_getBuyer = collect($filtered_getBuyer)->filter(function ($item) use ($filter_buyer) {
+                if (false !== stripos($item->b_name, $filter_buyer)) {
+                    return true;
+                }
+                if (false !== stripos($item->b_shortname, $filter_buyer)) {
+                    return true;
+                }
+            });
+            $query->WhereIn('a.mr_buyer_b_id', $filtered_getBuyer->pluck('b_id'));
+        }
+        if ($request->filled('br_name')) {
+            $filter_br_name = $request->br_name;
+            $filtered_getBrand = (isset($filtered_getBrand) && $filtered_getBrand->count() > 0) ? $filtered_getBrand : $getBrand;
+
+            $filtered_getBrand = collect($filtered_getBrand)->filter(function ($item) use ($filter_br_name) {
+                return false !== stripos($item->br_name, $filter_br_name);
+            });
+            $query->whereIn('a.mr_brand_br_id', $filtered_getBrand->pluck('br_id'));
+        }
+        if ($request->filled('stl_product_name')) {
+            $query->Where('a.stl_product_name', 'like', "%{$request->stl_product_name}%");
+        }
+        if ($request->filled('stl_smv')) {
+            $query->Where('a.stl_smv', 'like', "%{$request->stl_smv}%");
+        }
+        if ($request->filled('production_smv')) {
+            $query->Where('a.production_smv', 'like', "%{$request->production_smv}%");
+        }
+        if ($request->filled('agent_fob')) {
+            $query->Where('boc.agent_fob', 'like', "%{$request->agent_fob}%");
+        }
+        if ($request->filled('created_by')) {
+            $query->Where('u.name', 'like', "%{$request->created_by}%");
         }
 
         if ($request->filled('orderBy') && $request->filled('orderDir')) {
@@ -187,12 +259,13 @@ class StyleController extends Controller
         $data = $query->get();
         $order = DB::table('mr_order_entry')->whereIn('mr_style_stl_id', $data->pluck('stl_id'))->get();
         $order = $order->groupBy('mr_style_stl_id');
-        $data = collect($data)->map(function ($q) use ($getBuyer, $getBrand, $getProductType, $getSeason, $getAgents, $order) {
+        $data = collect($data)->map(function ($q) use ($getBuyer, $getBrand, $getProductType, $getSeason, $order) {
             $q->b_name = $getBuyer[$q->mr_buyer_b_id]->b_name ?? null;
+            $q->b_shortname = $getBuyer[$q->mr_buyer_b_id]->b_shortname ?? null;
             $q->br_name = $getBrand[$q->mr_brand_br_id]->br_name ?? null;
             $q->prd_type_name = $getProductType[$q->prd_type_id]->prd_type_name ?? null;
-            $q->se_name = $getSeason[$q->mr_season_se_id]->se_name ?? null;
-            $q->agent_name = $getAgents[$q->local_agent]->agent_name ?? null;
+            $q->se_name = $getSeason[$q->mr_season_se_id]->se_name . '-' . $q->stl_year ?? null;
+            // $q->agent_name = $getAgents[$q->local_agent]->agent_name ?? null;
             $q->order_exist = isset($order[$q->stl_id]) ? true : false;
 
             if (substr($q->stl_img_link, 0, 1) != '/') {

@@ -4000,7 +4000,12 @@ __webpack_require__.r(__webpack_exports__);
     this.summaryCalChange();
   },
   updated: function updated() {
-    this.summaryCalChange();
+    // this.summaryCalChange();
+  },
+  watch: {
+    getdata: function getdata() {
+      this.summaryCalChange();
+    }
   },
   methods: {
     summaryChangeData: function summaryChangeData() {
@@ -4433,6 +4438,18 @@ __webpack_require__.r(__webpack_exports__);
       }
       if (!this.qtyFlag) {
         $.notify("The booking qty can't exceed the booking required qty!", 'error');
+        flag = 1;
+      }
+      if (parseFloat(this.cal_summary.qty) == 0) {
+        $.notify("The booking qty can't zero!", 'error');
+        flag = 1;
+      }
+      if (parseFloat(this.cal_summary.garment_qty) == 0) {
+        $.notify("The garment qty can't zero!", 'error');
+        flag = 1;
+      }
+      if (parseFloat(this.cal_summary.value) == 0) {
+        $.notify("The booking value can't zero!", 'error');
         flag = 1;
       }
       if (flag === 0) {
@@ -10745,11 +10762,14 @@ __webpack_require__.r(__webpack_exports__);
       sales_contract: [],
       contract_id: null,
       tt_types: [{
-        name: 'No',
+        name: 'Regular',
         value: 0
       }, {
-        name: 'Yes',
+        name: 'TT',
         value: 1
+      }, {
+        name: 'RTGS',
+        value: 3
       }],
       tt_payment_types: [{
         name: 'No',
@@ -10766,6 +10786,8 @@ __webpack_require__.r(__webpack_exports__);
     setTimeout(function () {
       return $('[data-toggle="tooltip"]').tooltip();
     }, 500);
+    // this.inputs.tt_foc_type = 0;
+    // this.inputs.tt_payment_type = 0;
     setTimeout(function () {
       $('html, body').animate({
         scrollTop: $("#booking-details").offset().top
@@ -11758,11 +11780,14 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       block_pi: [],
       sales_contract: [],
       tt_types: [{
-        name: 'No',
+        name: 'Regular',
         value: 0
       }, {
-        name: 'Yes',
+        name: 'TT',
         value: 1
+      }, {
+        name: 'RTGS',
+        value: 3
       }],
       tt_payment_types: [{
         name: 'No',
@@ -12230,11 +12255,14 @@ __webpack_require__.r(__webpack_exports__);
       sales_contract: [],
       contract_id: null,
       tt_types: [{
-        name: 'No',
+        name: 'Regular',
         value: 0
       }, {
-        name: 'Yes',
+        name: 'TT',
         value: 1
+      }, {
+        name: 'RTGS',
+        value: 3
       }],
       tt_payment_types: [{
         name: 'No',
@@ -12251,6 +12279,8 @@ __webpack_require__.r(__webpack_exports__);
     setTimeout(function () {
       return $('[data-toggle="tooltip"]').tooltip();
     }, 500);
+    // this.fields.tt_foc_type = 0;
+    // this.fields.tt_payment_type = 0;
     setTimeout(function () {
       $('html, body').animate({
         scrollTop: $("#booking-details").offset().top
@@ -14492,11 +14522,14 @@ __webpack_require__.r(__webpack_exports__);
       sales_contract: [],
       contract_id: null,
       tt_types: [{
-        name: 'No',
+        name: 'Regular',
         value: 0
       }, {
-        name: 'Yes',
+        name: 'TT',
         value: 1
+      }, {
+        name: 'RTGS',
+        value: 3
       }],
       tt_payment_types: [{
         name: 'No',
@@ -14514,6 +14547,8 @@ __webpack_require__.r(__webpack_exports__);
     }, 500);
     // this.totalGarmentsQty();
     this.onLoadTotalCalculation();
+    // this.inputs.tt_foc_type = 0;
+    // this.inputs.tt_payment_type = 0;
     axios.get("/merch/get_block_pi/", {
       params: {
         buyer_id: this.booking_master.mr_buyer_b_id,
@@ -14580,12 +14615,12 @@ __webpack_require__.r(__webpack_exports__);
         $.notify("The Sales Contract is Required!", 'error');
         flag = 1;
       }
-      if (this.inputs.tt_foc_type !== 0 && this.inputs.tt_foc_type !== 1) {
-        $.notify("The TT Type is Required!", 'error');
+      if (this.inputs.tt_foc_type !== 0 && this.inputs.tt_foc_type !== 1 && this.inputs.tt_foc_type !== 3) {
+        $.notify("The PI Type is Required!", 'error');
         flag = 1;
       }
       if (this.inputs.tt_payment_type !== 0 && this.inputs.tt_payment_type !== 1) {
-        $.notify("The TT Payment Type is Required!", 'error');
+        $.notify("The PI Payment Type is Required!", 'error');
         flag = 1;
       }
       if (flag === 0 && parseInt(this.totalPiQty) > 0) {
@@ -15184,11 +15219,14 @@ __webpack_require__.r(__webpack_exports__);
       block_pi: [],
       sales_contract: [],
       tt_types: [{
-        name: 'No',
+        name: 'Regular',
         value: 0
       }, {
-        name: 'Yes',
+        name: 'TT',
         value: 1
+      }, {
+        name: 'RTGS',
+        value: 3
       }],
       tt_payment_types: [{
         name: 'No',
@@ -15287,7 +15325,7 @@ __webpack_require__.r(__webpack_exports__);
         $.notify("The Sales Contract is Required!", 'error');
         flag = 1;
       }
-      if (this.pidata.tt_foc_type !== 0 && this.pidata.tt_foc_type !== 1) {
+      if (this.pidata.tt_foc_type !== 0 && this.pidata.tt_foc_type !== 1 && this.pidata.tt_foc_type !== 3) {
         $.notify("The TT Type is Required!", 'error');
         flag = 1;
       }
@@ -16161,11 +16199,14 @@ __webpack_require__.r(__webpack_exports__);
       sales_contract: [],
       contract_id: null,
       tt_types: [{
-        name: 'No',
+        name: 'Regular',
         value: 0
       }, {
-        name: 'Yes',
+        name: 'TT',
         value: 1
+      }, {
+        name: 'RTGS',
+        value: 3
       }],
       tt_payment_types: [{
         name: 'No',
@@ -16182,6 +16223,8 @@ __webpack_require__.r(__webpack_exports__);
     setTimeout(function () {
       return $('[data-toggle="tooltip"]').tooltip();
     }, 500);
+    // this.inputs.tt_foc_type = 0;
+    // this.inputs.tt_payment_type = 0;
     this.calculateAllData();
     axios.get("/merch/get_block_pi/", {
       params: {
@@ -16250,12 +16293,12 @@ __webpack_require__.r(__webpack_exports__);
         $.notify("The Sales Contract is Required!", 'error');
         flag = 1;
       }
-      if (this.inputs.tt_foc_type !== 0 && this.inputs.tt_foc_type !== 1) {
-        $.notify("The TT Type is Required!", 'error');
+      if (this.inputs.tt_foc_type !== 0 && this.inputs.tt_foc_type !== 1 && this.inputs.tt_foc_type !== 3) {
+        $.notify("The PI Type is Required!", 'error');
         flag = 1;
       }
       if (this.inputs.tt_payment_type !== 0 && this.inputs.tt_payment_type !== 1) {
-        $.notify("The TT Payment Type is Required!", 'error');
+        $.notify("The Payment Type is Required!", 'error');
         flag = 1;
       }
       // if (this.priceFlag) {
@@ -16482,11 +16525,14 @@ __webpack_require__.r(__webpack_exports__);
       block_pi: [],
       sales_contract: [],
       tt_types: [{
-        name: 'No',
+        name: 'Regular',
         value: 0
       }, {
-        name: 'Yes',
+        name: 'TT',
         value: 1
+      }, {
+        name: 'RTGS',
+        value: 3
       }],
       tt_payment_types: [{
         name: 'No',
@@ -16589,7 +16635,7 @@ __webpack_require__.r(__webpack_exports__);
         $.notify("The Sales Contract is Required!", 'error');
         flag = 1;
       }
-      if (this.pidata.tt_foc_type !== 0 && this.pidata.tt_foc_type !== 1) {
+      if (this.pidata.tt_foc_type !== 0 && this.pidata.tt_foc_type !== 1 && this.pidata.tt_foc_type !== 3) {
         $.notify("The TT Type is Required!", 'error');
         flag = 1;
       }
@@ -20597,7 +20643,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         this.orders = orders;
         this.monthSection = true;
         this.fields.date_type = 'range';
-        this.fields.range_type = 'order';
+        this.fields.range_type = 'po';
         this.availableColumn = [];
       }
       if (this.fields.report_type !== "shipment_schedule") {
@@ -50905,7 +50951,7 @@ var render = function render() {
       reduce: function reduce(type) {
         return type.value;
       },
-      placeholder: "Choose TT Type..."
+      placeholder: "Choose PI Type..."
     },
     model: {
       value: _vm.inputs.tt_foc_type,
@@ -50918,7 +50964,7 @@ var render = function render() {
     attrs: {
       "for": "tt_type"
     }
-  }, [_vm._v("TT Type")])], 1)])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("PI Type")])], 1)])]), _vm._v(" "), _c("div", {
     staticClass: "col-xs-12 col-sm-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -50931,7 +50977,7 @@ var render = function render() {
       reduce: function reduce(type) {
         return type.value;
       },
-      placeholder: "Choose TT Payment Type..."
+      placeholder: "Choose PI Payment Type..."
     },
     model: {
       value: _vm.inputs.tt_payment_type,
@@ -50944,7 +50990,7 @@ var render = function render() {
     attrs: {
       "for": "sales_contract"
     }
-  }, [_vm._v("TT Payment Type")])], 1)])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("PI Payment Type")])], 1)])]), _vm._v(" "), _c("div", {
     staticClass: "item_section"
   }, _vm._l(_vm.getdata, function (details, f) {
     return _c("div", {
@@ -53638,7 +53684,7 @@ var render = function render() {
       reduce: function reduce(type) {
         return type.value;
       },
-      placeholder: "Choose TT Type..."
+      placeholder: "Choose PI Type..."
     },
     model: {
       value: _vm.getdata.tt_foc_type,
@@ -53651,7 +53697,7 @@ var render = function render() {
     attrs: {
       "for": "sales_contract"
     }
-  }, [_vm._v("TT Type")])], 1)])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("PI Type")])], 1)])]), _vm._v(" "), _c("div", {
     staticClass: "col-xs-12 col-sm-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -53664,7 +53710,7 @@ var render = function render() {
       reduce: function reduce(type) {
         return type.value;
       },
-      placeholder: "Choose TT Payment Type..."
+      placeholder: "Choose PI Payment Type..."
     },
     model: {
       value: _vm.getdata.tt_payment_type,
@@ -53677,7 +53723,7 @@ var render = function render() {
     attrs: {
       "for": "sales_contract"
     }
-  }, [_vm._v("TT Payment Type")])], 1)])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("PI Payment Type")])], 1)])]), _vm._v(" "), _c("div", {
     staticClass: "item_section"
   }, _vm._l(_vm.getdata.piDetails, function (details, f) {
     return _c("div", {
@@ -54959,7 +55005,7 @@ var render = function render() {
       reduce: function reduce(type) {
         return type.value;
       },
-      placeholder: "Choose TT Type..."
+      placeholder: "Choose PI Type..."
     },
     model: {
       value: _vm.fields.tt_foc_type,
@@ -54972,7 +55018,7 @@ var render = function render() {
     attrs: {
       "for": "sales_contract"
     }
-  }, [_vm._v("TT Type")])], 1)])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("PI Type")])], 1)])]), _vm._v(" "), _c("div", {
     staticClass: "col-xs-12 col-sm-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -54985,7 +55031,7 @@ var render = function render() {
       reduce: function reduce(type) {
         return type.value;
       },
-      placeholder: "Choose TT Payment Type..."
+      placeholder: "Choose PI Payment Type..."
     },
     model: {
       value: _vm.fields.tt_payment_type,
@@ -54998,7 +55044,7 @@ var render = function render() {
     attrs: {
       "for": "sales_contract"
     }
-  }, [_vm._v("TT Payment Type")])], 1)])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("PI Payment Type")])], 1)])]), _vm._v(" "), _c("div", {
     staticClass: "item_section"
   }, _vm._l(_vm.getdata, function (details, f) {
     return _c("div", {
@@ -60019,7 +60065,7 @@ var render = function render() {
       reduce: function reduce(type) {
         return type.value;
       },
-      placeholder: "Choose TT Type..."
+      placeholder: "Choose PI Type..."
     },
     model: {
       value: _vm.inputs.tt_foc_type,
@@ -60032,7 +60078,7 @@ var render = function render() {
     attrs: {
       "for": "sales_contract"
     }
-  }, [_vm._v("TT Type")])], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("PI Type")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-xs-12 col-sm-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
@@ -60045,7 +60091,7 @@ var render = function render() {
       reduce: function reduce(type) {
         return type.value;
       },
-      placeholder: "Choose TT Payment Type..."
+      placeholder: "Choose PI Payment Type..."
     },
     model: {
       value: _vm.inputs.tt_payment_type,
@@ -60058,7 +60104,7 @@ var render = function render() {
     attrs: {
       "for": "sales_contract"
     }
-  }, [_vm._v("TT Payment Type")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm._l(_vm.singleBoms, function (singleBom, bomIndex) {
+  }, [_vm._v("PI Payment Type")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm._l(_vm.singleBoms, function (singleBom, bomIndex) {
     return _c("div", {
       staticClass: "mb-5"
     }, [_c("div", {
@@ -61087,7 +61133,7 @@ var render = function render() {
       reduce: function reduce(type) {
         return type.value;
       },
-      placeholder: "Choose TT Type..."
+      placeholder: "Choose PI Type..."
     },
     model: {
       value: _vm.pidata.tt_foc_type,
@@ -61100,7 +61146,7 @@ var render = function render() {
     attrs: {
       "for": "sales_contract"
     }
-  }, [_vm._v("TT Type")])], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("PI Type")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-xs-12 col-sm-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
@@ -61113,7 +61159,7 @@ var render = function render() {
       reduce: function reduce(type) {
         return type.value;
       },
-      placeholder: "Choose TT Payment Type..."
+      placeholder: "Choose PI Payment Type..."
     },
     model: {
       value: _vm.pidata.tt_payment_type,
@@ -61126,7 +61172,7 @@ var render = function render() {
     attrs: {
       "for": "sales_contract"
     }
-  }, [_vm._v("TT Payment Type")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm._l(_vm.pidata.piDetails, function (orderDeta, index) {
+  }, [_vm._v("PI Payment Type")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm._l(_vm.pidata.piDetails, function (orderDeta, index) {
     return _c("div", {
       staticClass: "mb-5"
     }, [_c("div", {
@@ -63107,7 +63153,7 @@ var render = function render() {
       reduce: function reduce(type) {
         return type.value;
       },
-      placeholder: "Choose TT Type..."
+      placeholder: "Choose PI Type..."
     },
     model: {
       value: _vm.inputs.tt_foc_type,
@@ -63120,7 +63166,7 @@ var render = function render() {
     attrs: {
       "for": "sales_contract"
     }
-  }, [_vm._v("TT Type")])], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("PI Type")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-xs-12 col-sm-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
@@ -63133,7 +63179,7 @@ var render = function render() {
       reduce: function reduce(type) {
         return type.value;
       },
-      placeholder: "Choose TT Payment Type..."
+      placeholder: "Choose PI Payment Type..."
     },
     model: {
       value: _vm.inputs.tt_payment_type,
@@ -63146,7 +63192,7 @@ var render = function render() {
     attrs: {
       "for": "sales_contract"
     }
-  }, [_vm._v("TT Payment Type")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm._l(_vm.singleBoms, function (singleBom, bomIndex) {
+  }, [_vm._v("PI Payment Type")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm._l(_vm.singleBoms, function (singleBom, bomIndex) {
     return _c("div", {
       staticClass: "mb-5"
     }, [_c("div", {
@@ -64218,7 +64264,7 @@ var render = function render() {
       reduce: function reduce(type) {
         return type.value;
       },
-      placeholder: "Choose TT Type..."
+      placeholder: "Choose PI Type..."
     },
     model: {
       value: _vm.pidata.tt_foc_type,
@@ -64231,7 +64277,7 @@ var render = function render() {
     attrs: {
       "for": "sales_contract"
     }
-  }, [_vm._v("TT Type")])], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("PI Type")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-xs-12 col-sm-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
@@ -64244,7 +64290,7 @@ var render = function render() {
       reduce: function reduce(type) {
         return type.value;
       },
-      placeholder: "Choose TT Payment Type..."
+      placeholder: "Choose PI Payment Type..."
     },
     model: {
       value: _vm.pidata.tt_payment_type,
@@ -64257,7 +64303,7 @@ var render = function render() {
     attrs: {
       "for": "sales_contract"
     }
-  }, [_vm._v("TT Payment Type")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm._l(_vm.pidata.piDetails, function (orderData, index) {
+  }, [_vm._v("PI Payment Type")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm._l(_vm.pidata.piDetails, function (orderData, index) {
     return _c("div", {
       staticClass: "mb-5"
     }, [_c("div", {
@@ -74760,34 +74806,6 @@ var render = function render() {
     staticClass: "custom-control-input",
     attrs: {
       type: "radio",
-      id: "range_order_type",
-      value: "order"
-    },
-    domProps: {
-      checked: _vm._q(_vm.fields.range_type, "order")
-    },
-    on: {
-      change: function change($event) {
-        return _vm.$set(_vm.fields, "range_type", "order");
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    staticClass: "custom-control-label cursor-pointer",
-    attrs: {
-      "for": "range_order_type"
-    }
-  }, [_vm._v(" Order ")])]), _vm._v(" "), _c("div", {
-    staticClass: "custom-control custom-radio custom-control-inline"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.range_type,
-      expression: "fields.range_type"
-    }],
-    staticClass: "custom-control-input",
-    attrs: {
-      type: "radio",
       id: "range_po_type",
       value: "po"
     },
@@ -78448,7 +78466,7 @@ var render = function render() {
       staticStyle: {
         "text-align": "center"
       }
-    }, [_vm._v(_vm._s(order.order_packing > 0 ? order.order_ship_qty : 0))])])];
+    }, [_vm._v(_vm._s(order.order_ship_qty > 0 ? order.order_ship_qty : 0))])])];
   })] : [_vm._l(_vm.resultData.master_data, function (order, i) {
     return _vm._l(order.po_list, function (po, j) {
       return _c("tr", {

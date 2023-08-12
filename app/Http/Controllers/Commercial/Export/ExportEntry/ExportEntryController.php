@@ -2159,7 +2159,9 @@ class ExportEntryController extends Controller
                     'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', 'po.po_qty','po.export_qty','po.export_status',
                     'o.order_id', 'o.order_code', 'po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight',
                     'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.stl_id','st.stl_no','m.clr_name',
-                    'e.buyer_id as mr_buyer_b_id','po.material_group','po.po_type', DB::raw("(CASE WHEN po.po_type= 'regular' THEN m.clr_code ELSE po.remarks END) as clr_code")
+                    'e.buyer_id as mr_buyer_b_id','po.material_group','po.po_type',
+                    DB::raw("(CASE WHEN po.po_type= 'regular' THEN m.clr_code ELSE po.remarks END) as clr_code"),
+                    'po.re_cycle_flag'
                 )
                 ->orderBy('po.po_id')
                 ->get();
@@ -2178,7 +2180,8 @@ class ExportEntryController extends Controller
                 'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', 'po.po_qty','po.export_qty','po.export_status',
                 'sc.mr_buyer_b_id', 'ord.order_id', 'ord.order_code','po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight',
                 'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','o.stl_id','st.stl_no','m.clr_name',
-                'o.cm_sales_contract_amend_id','po.material_group','po.po_type', DB::raw("(CASE WHEN po.po_type= 'regular' THEN m.clr_code ELSE po.remarks END) as clr_code")
+                'o.cm_sales_contract_amend_id','po.material_group','po.po_type', DB::raw("(CASE WHEN po.po_type= 'regular' THEN m.clr_code ELSE po.remarks END) as clr_code"),
+                'po.re_cycle_flag'
             )
             ->when($type == 3,function($q){
                 $q->where('ord.order_type',2);
@@ -2283,7 +2286,7 @@ class ExportEntryController extends Controller
                 $po->stl_no = $p->stl_no;
                 $po->item = $po_detail ? $po_detail->item : '';
                 $po->garment_description = $po_detail ? $po_detail->garment_description : '';
-                $po->fabric_description = $po_detail ? $po_detail->fabric_description : '';
+                $po->fabric_description = $p->re_cycle_flag == 1 ? 'Recycle' : ($po_detail ? $po_detail->fabric_description : '');
                 $po->isd = '';
                 $po->cbm = $export_po_details ? $export_po_details->cbm : $p->cbm;
                 $po->qty_dzn = '';

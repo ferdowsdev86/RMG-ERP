@@ -17,7 +17,7 @@
                     <i class="ace-icon fa fa-home home-icon"></i>
                     <a href="#">Machine Inventory</a>
                 </li> 
-                <li class="active">Skill Matrix</li>
+                <li class="active">Industrial Engineering</li>
                
             </ul>
         </div>

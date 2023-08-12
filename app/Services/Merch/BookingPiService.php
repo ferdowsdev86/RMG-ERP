@@ -297,7 +297,7 @@ class BookingPiService
                 'created_by' => auth()->id()])->all();
             // process pi master
             $pi_master_id = $this->bookingPiRepository->storePiMaster($pi_master);
-            if($input->tt_foc_type == 1)
+            if($input->tt_foc_type > 0)
             {
                 $getProcess = CmPiMaster::getTTProcess();
                 if($getProcess != null && count($getProcess->active_process) > 0){
@@ -557,10 +557,10 @@ class BookingPiService
                 'updated_by' => auth()->id()])->all());
 
             $tt_approval_process = false;
-            if($old_tt_foc_type != 1 && $input->tt_foc_type == 1){
+            if($old_tt_foc_type < 1 && $input->tt_foc_type> 0){
                 $tt_approval_process = true;
             }
-            if($old_tt_foc_type == 1 && $pi_master->tt_approval_status == 2 && $input->tt_foc_type == 1){
+            if($old_tt_foc_type > 0 && $pi_master->tt_approval_status == 2 && $input->tt_foc_type > 0){
                 $tt_approval_process = true;
             }
 
@@ -770,7 +770,7 @@ class BookingPiService
 
             // process pi master
             $pi_master_id = $this->bookingPiRepository->storePiMaster($pi_master);
-            if($input->tt_foc_type == 1){
+            if($input->tt_foc_type > 0){
                 $this->ttApprovalProcess($pi_master_id, $input);
             }
             if(isset($input->block_pi_id)){
@@ -1092,7 +1092,7 @@ class BookingPiService
                 'remarks' => $input['remarks'],
                 'updated_by' => auth()->user()->id
             ]);
-            if($input['tt_foc_type'] == 1){
+            if($input['tt_foc_type'] > 0){
                 $this->ttApprovalProcess($pi_master_id, $pi);
             }
             if(isset($input['block_pi_id'])){

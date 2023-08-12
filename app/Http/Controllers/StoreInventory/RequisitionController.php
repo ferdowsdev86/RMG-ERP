@@ -142,10 +142,12 @@ class RequisitionController extends Controller
                         if($item->acc_type == 1)
                         {
                             $item->colors =  collect($q)->map(function($c) use ($order_id){
-                                if ($c->item_name == 'Thread' || 'D-core') {
+                                if ($c->item_name == 'Thread' || $c->item_name == 'D-core') {
                                     $c->label_name = $c->clr_name . ' | ' . $c->shade_name . ' | ' . $c->tex_name . ' | ' . $c->qty;
+                                } else if ($c->item_name == 'Zipper' || $c->item_name == 'Hidden Zipper' || $c->item_name == 'Drawcord' || $c->item_name == 'Draw Cord') {
+                                    $c->label_name = $c->clr_name . ' | ' . $c->tape_color . ' | ' . $c->size_length . ' | ' . $c->qty;
                                 } else {
-                                    $c->label_name = $c->clr_name . ' | ' . $c->tape_color . ' | ' . $c->size_length;
+                                    $c->label_name = $c->clr_name . ' | ' . $c->size_name. ' | ' . $c->length. ' | ' . $c->qty ;
                                 }
                                 $issue_data = DB::table("mbm_store_inventory.st_requisition_details as std")
                                 ->leftJoin('mbm_store_inventory.st_requisition as sr','std.requisition_id','sr.id')

@@ -13716,6 +13716,8 @@ __webpack_require__.r(__webpack_exports__);
     },
     setItemColorList: function setItemColorList(index, item) {
       var _this3 = this;
+      item.clr_id = null;
+      item.color = null;
       item.color_list = [];
       if (this.itemList.filter(function (item) {
         return parseInt(item.item_id) == parseInt(_this3.fields.items[index].item_id);
@@ -44476,7 +44478,7 @@ var render = function render() {
         expression: "item.item_id"
       }
     })], 1), _vm._v(" "), _c("td", {
-      "class": item.clr_id ? "" : "table-danger",
+      "class": _vm.fields.type === 1 && item.clr_id || _vm.fields.type != 1 && item.color ? "" : "table-danger",
       style: _vm.fields.type === 1 ? {
         width: "170px"
       } : {
@@ -199814,7 +199816,7 @@ var app = new Vue({
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
 
 
 /***/ })

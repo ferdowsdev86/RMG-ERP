@@ -79,7 +79,7 @@ class BankAcceptanceEntryController extends Controller
             if($bank_acceptance)
             {
                 $this->ledger_data($bank_acceptance,$request);
-  
+
                 $this->loan_ledger_data($bank_acceptance);
 
                 $imports = collect(DB::table('mbmcomm.import_master as im')
@@ -176,7 +176,7 @@ class BankAcceptanceEntryController extends Controller
         ->where('btb.lc_number',"LIKE","%{$search_text}%")
         ->where('btb.btb_type',0)
         ->whereNull('btb.close_date')
-        ->select('btb.id','b.bank_name','btb.lc_number','btb.lc_period','btb.supplier_period')
+        ->select('btb.id','b.bank_name','btb.lc_number','btb.lc_period','btb.supplier_period','btb.from_date_id')
         ->orderBy('btb.id')
         ->get();
 
@@ -186,7 +186,8 @@ class BankAcceptanceEntryController extends Controller
     public function lc_invoice_list($btb_master_id)
     {
         $data = DB::table('mbmcomm.import_master AS a')
-        ->select('a.id','a.transp_doc_no1 as bl_no','a.transp_doc_date as bl_date',DB::raw("(REPLACE(FORMAT(IFNULL(a.pkg_value,0), 2), ',', '')) AS value"),'g.file_no',
+        ->select('a.id','a.transp_doc_no1 as bl_no','a.transp_doc_date as bl_date','a.transp_doc_date as sorting_date',
+        DB::raw("(REPLACE(FORMAT(IFNULL(a.pkg_value,0), 2), ',', '')) AS value"),'g.file_no',
             's.sup_name')
         ->join('mbmcomm.btb_master AS b','a.btb_master_id','b.id')
         ->join('mr_supplier as s','b.mr_supplier_id','=','s.sup_id')

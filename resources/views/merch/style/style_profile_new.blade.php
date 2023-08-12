@@ -1,7 +1,9 @@
 @php use Illuminate\Support\Str; @endphp
 @php
     if ($view_type == 'ie_view'){
-        $layout = 'industrial_engineering.layout';
+       // $layout = 'industrial_engineering.layout';
+        $layout = 'machine_inventory.layout';
+      
     }else{
         $layout = 'merch.layout';
     }

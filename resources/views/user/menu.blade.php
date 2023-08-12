@@ -86,20 +86,21 @@
          </li>
          @endif
 
-         @if(auth()->user()->module_permission('Skill-Matrix'))
+         @if(auth()->user()->module_permission('Skill-Matrix')||auth()->user()->module_permission('Industrial-Engineering'))
          <li>
-            <a href="{{ url('/machine-inventory') }}" class="iq-waves-effect" data-toggle="tooltip"
-            data-placement="top" title="Skill Matrix"
-            data-original-title="Skill Matrix"><i class="las la-sitemap"></i><span>Skill Matrix</span></a>
-         </li>
-         @endif
-         @if(auth()->user()->module_permission('Industrial-Engineering'))
-         <li>
-            <a href="{{ url('/industrial_engineering') }}" class="iq-waves-effect" data-toggle="tooltip"
+            <a href="{{ url('/industrial_engineering/dashboard') }}" class="iq-waves-effect" data-toggle="tooltip"
             data-placement="top" title="Industrial Engineering"
             data-original-title="Industrial Engineering"><i class="las la-industry"></i><span>Industrial Engineering</span></a>
          </li>
          @endif
+
+         {{-- @if(auth()->user()->module_permission('Industrial-Engineering'))
+         <li>
+            <a href="{{ url('/industrial_engineering') }}" class="iq-waves-effect" data-toggle="tooltip"
+            data-placement="top" title="Industrial Engineering"
+            data-original-title="Industrial Engineering"><i class="las la-industry"></i><span>Industrial Engineering </span></a>
+         </li>
+         @endif --}}
 
           @if(auth()->user()->module_permission('PMS'))
           <li>

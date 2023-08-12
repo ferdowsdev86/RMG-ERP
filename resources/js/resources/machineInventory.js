@@ -4,4 +4,5 @@ Vue.component('skill-matrix', require('../components/Machine-Inventory/SkillMatr
 Vue.component('ie-skill-report', require('../components/Machine-Inventory/reports/Index.vue').default);
 Vue.component('employee-qrcode-scan', require('../components/Machine-Inventory/SkillMatrix/EmployeeQRCodeScan.vue').default);
 Vue.component('operation-library', require('../components/Machine-Inventory/OperationLibrary.vue').default);
+Vue.component('sk-style-list', require('../components/Machine-Inventory/Style/index.vue').default);
 

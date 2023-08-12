@@ -92,7 +92,8 @@ class StyleController extends Controller
         // }
         $data = [];
 
-        return view('industrial_engineering/style/index', compact('data'));
+       // return view('industrial_engineering/style/index', compact('data'));
+        return view('machine_inventory/style/index', compact('data'));
     }
 
     public function list(Request $request)

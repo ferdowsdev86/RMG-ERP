@@ -238,7 +238,7 @@
 
         <div id="right_modal_item" v-if="dialog" role="dialog" aria-labelledby="right_modal_item"
             class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
-            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 90% !important;">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 95% !important;">
                 <div class="modal-content">
                     <div class="modal-header">
                         <a class="view prev_btn-job" @click="dialog = false" data-toggle="tooltip" data-dismiss="modal"
@@ -418,7 +418,7 @@
                                                                             : ''
                                                                     "  v-model="fields.elc_no"
                                                                      autocomplete="off" :readonly="parseInt(fields.buyer_id) === 51 ? false : true" />
-                                                                <label for="elc_no" v-if="parseInt(fields.lc_type) === 1">Contract No. <i @click="lcDataModal = (modalType === 'Add' && lc_list.length) ? true : false" v-if="lc_list.length" class="text-primary fa fa-th-list" style="cursor:pointer;" title="Show List"></i></label>
+                                                                <label for="elc_no" v-if="parseInt(fields.lc_type) !== 2">Contract No. <i @click="lcDataModal = (modalType === 'Add' && lc_list.length) ? true : false" v-if="lc_list.length" class="text-primary fa fa-th-list" style="cursor:pointer;" title="Show List"></i></label>
                                                                 <label for="elc_no" v-if="parseInt(fields.lc_type) === 2">ELC No. <i @click="lcDataModal = (modalType === 'Add' && lc_list.length) ? true : false" v-if="lc_list.length" class="text-primary fa fa-th-list" style="cursor:pointer;" title="Show List"></i></label>
                                                                 <small v-if="
                                                                         errors.elc_no
@@ -434,7 +434,7 @@
                                                                     v-model="
                                                                         fields.elc_date
                                                                     " autocomplete="off"  :readonly="parseInt(fields.buyer_id) === 51 ? false : true" />
-                                                                <label for="elc_date" v-if="parseInt(fields.lc_type) === 1">Contract Date</label>
+                                                                <label for="elc_date" v-if="parseInt(fields.lc_type) !== 2">Contract Date</label>
                                                                 <label for="elc_date" v-if="parseInt(fields.lc_type) === 2">ELC Date</label>
                                                                 <small v-if="
                                                                         errors.elc_date
@@ -450,7 +450,7 @@
                                                                     v-model="
                                                                         fields.bank
                                                                     " autocomplete="off" readonly />
-                                                                <label for="bank" v-if="parseInt(fields.lc_type) === 1">Contract Open Bank</label>
+                                                                <label for="bank" v-if="parseInt(fields.lc_type) !== 2">Contract Open Bank</label>
                                                                 <label for="bank" v-if="parseInt(fields.lc_type) === 2">ELC Open Bank</label>
                                                                 <small v-if="
                                                                         errors.bank

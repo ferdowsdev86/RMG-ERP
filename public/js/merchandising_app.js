@@ -2756,10 +2756,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.inputField.contract_source = null;
       this.exist_sales_contract = true;
       this.inputField.contract_id = null;
-      this.contract = [];
-      if (this.inputField.unit) {
-        this.getSalesContractInfo();
-      }
+      // this.contract = [];
+      // if (this.inputField.unit) {
+      //     this.getSalesContractInfo();
+      // }
     },
     onChangeSupplier: function onChangeSupplier() {
       var _this3 = this;
@@ -2785,7 +2785,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           while (1) {
             switch (_context.prev = _context.next) {
               case 0:
-                if (!(_this4.inputField.buyer && _this4.inputField.unit)) {
+                if (!_this4.inputField.buyer) {
                   _context.next = 3;
                   break;
                 }
@@ -3107,10 +3107,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.inputField.contract_source = null;
       this.exist_sales_contract = true;
       this.inputField.contract_id = null;
-      this.contract = [];
-      if (this.inputField.unit) {
-        this.getSalesContractInfo();
-      }
+      // this.contract = [];
+      // if (this.inputField.unit) {
+      //     this.getSalesContractInfo();
+      // }
     },
     onChangeSupplier: function onChangeSupplier() {
       var _this3 = this;
@@ -3136,7 +3136,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           while (1) {
             switch (_context.prev = _context.next) {
               case 0:
-                if (!(_this4.inputField.buyer && _this4.inputField.unit)) {
+                if (!_this4.inputField.buyer) {
                   _context.next = 3;
                   break;
                 }
@@ -32908,7 +32908,7 @@ var render = function render() {
         return contract.id;
       },
       placeholder: "Choose Contract...",
-      disabled: _vm.inputField.buyer && _vm.inputField.unit ? false : true
+      disabled: _vm.inputField.buyer ? false : true
     },
     model: {
       value: _vm.inputField.contract_id,
@@ -33610,7 +33610,7 @@ var render = function render() {
         return contract.id;
       },
       placeholder: "Choose Contract...",
-      disabled: _vm.inputField.buyer && _vm.inputField.unit ? false : true
+      disabled: _vm.inputField.buyer ? false : true
     },
     model: {
       value: _vm.inputField.contract_id,

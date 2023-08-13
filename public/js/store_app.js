@@ -11165,7 +11165,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           }
         });
       });
-      return Object.values(item_colors).length > 0 ? item_colors.filter(function (item) {
+      return item_colors != null && Object.values(item_colors).length > 0 ? item_colors.filter(function (item) {
         return !select_colors.includes(item.itcp);
       }) : [];
     }

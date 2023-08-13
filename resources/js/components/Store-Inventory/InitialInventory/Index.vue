@@ -1057,7 +1057,7 @@ export default {
                 });
             });
 
-            return Object.values(item_colors).length > 0 ? item_colors.filter(item => !select_colors.includes(item.itcp)) : [];
+            return item_colors!=null && Object.values(item_colors).length > 0 ? item_colors.filter(item => !select_colors.includes(item.itcp)) : [];
         }
     },
     methods: {

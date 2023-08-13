@@ -828,6 +828,7 @@ class InitialInventoryController extends Controller
             });
 
             if ($gate_in_data->direct_status == "1") {
+                $article_by_id = article_by_id();
 
                 $direct_gate_in_master = DB::table('mbm_store_inventory.direct_gate_in_master')->where('id', $gate_in_data->d_gate_in_master_id)->get()->keyBy('id');
                 $direct_gate_in_child = DB::table('mbm_store_inventory.direct_gate_in_child')->where('d_gate_in_master_id', $gate_in_data->d_gate_in_master_id)->get();
@@ -877,8 +878,8 @@ class InitialInventoryController extends Controller
                                         'pkg_uom_id' => null,
                                         'pi_uom' => $unit_p->pluck('measurement_short_name')->unique()->first() ?? null,
                                         'pkg_uom' => null,
-                                        'article_name' => null,
-                                        'article_id' => null,
+                                        'article_name' => isset($unit_p->first()->article_id) ? $article_by_id[$unit_p->first()->article_id]->art_name : null,
+                                        'article_id' => $unit_p->first()->article_id ?? null,
                                         'pi_date' => $unit_p->pluck('pi_date')->unique()->first() ?? null,
                                         'unit_price' => (string)$unit_p->avg('pi_unit_price') ?? null,
                                         'reference_clr_name' => $unit_p->first()->clr_name,
@@ -940,8 +941,8 @@ class InitialInventoryController extends Controller
                                     'pkg_uom_id' => null,
                                     'pi_uom' => $color->pluck('measurement_short_name')->unique()->first() ?? null,
                                     'pkg_uom' => null,
-                                    'article_name' => null,
-                                    'article_id' => null,
+                                    'article_name' =>  isset($color->first()->article_id) ? $article_by_id[$color->first()->article_id]->art_name : null,
+                                    'article_id' => $color->first()->article_id ?? null,
                                     'pi_date' => $color->pluck('pi_date')->unique()->first() ?? null,
                                     'unit_price' => (string) $color->avg('pi_unit_price') ?? null,
                                     'reference_clr_name' => $color->first()->clr_name,
@@ -2228,6 +2229,7 @@ class InitialInventoryController extends Controller
                 'b.garments_qty as garment_qty',
                 'b.pi_revision_price',
                 'b.pi_revision_value',
+                'b.art_id as article_id',
                 DB::raw('false AS imp_uom'),
                 DB::raw('null AS imp_value'),
                 'd.item_name',
@@ -2425,6 +2427,7 @@ class InitialInventoryController extends Controller
                             $new_item->puller_color_reference =  null;
                             $new_item->country_id = $dtl3->country_id ?? null;
                             $new_item->country_name = $dtl3->country_name ?? null;
+                            $new_item->article_id =$item->article_id ?? null;
                             $xy = clone $new_item;
                             $new_pi[] = $xy;
                         }
@@ -2500,6 +2503,7 @@ class InitialInventoryController extends Controller
                             $new_item->puller_color_reference = $dtl3->puller_color_reference ?? null;
                             $new_item->country_id = null;
                             $new_item->country_name = null;
+                            $new_item->article_id =$item->article_id ?? null;
                             $xy = clone $new_item;
                             $new_pi[] = $xy;
                         }
@@ -2528,7 +2532,7 @@ class InitialInventoryController extends Controller
                     $item->puller_color_reference =  null;
                     $item->country_id = null;
                     $item->country_name = null;
-
+                    $item->article_id = $item->article_id ?? null;
                     $xy = clone $item;
                     $new_pi[] = $xy;
                 } else {
@@ -2569,6 +2573,7 @@ class InitialInventoryController extends Controller
                             $item->puller_color_reference =  null;
                             $item->country_name =  $detail->first()->country_name ?? null;
                             $item->country_id =  $detail->first()->country_id ?? null;
+                            $item->article_id =$item->article_id ?? null;
 
                             $xy = clone $item;
                             $new_pi[] = $xy;
@@ -2606,6 +2611,7 @@ class InitialInventoryController extends Controller
                             $item->puller_color_reference =  null;
                             $item->country_name =  $detail->first()->country_name ?? null;
                             $item->country_id =  $detail->first()->country_id ?? null;
+                            $item->article_id =$item->article_id ?? null;
                             $xy = clone $item;
                             $new_pi[] = $xy;
                         }
@@ -2643,6 +2649,7 @@ class InitialInventoryController extends Controller
                                 $item->puller_color_reference =  null;
                                 $item->country_name =  $detail->first()->country_name ?? null;
                                 $item->country_id =  $detail->first()->country_id ?? null;
+                                $item->article_id =$item->article_id ?? null;
                                 $xy = clone $item;
                                 $new_pi[] = $xy;
                             }
@@ -2933,7 +2940,9 @@ class InitialInventoryController extends Controller
                         ->values()->all();
 
                     foreach ($color->rolls as $roll) {
+                        // dump($clr_qty, $roll->inv_yds, $clr_qty >= $roll->inv_yds,'..............1');
                         if ($clr_qty >= $roll->inv_yds) {
+                            // dump($roll->id, $roll_id, !in_array($roll->id, $roll_id),$roll,'..............2');
 
                             if (!in_array($roll->id, $roll_id)) {
 
@@ -2952,7 +2961,7 @@ class InitialInventoryController extends Controller
                             }
                         }
                     }
-
+                    // dump('...3',count($clr->clr_roll_ids),$color->clr_id, '...3');
                     $color_data[] = [
                         'gate_in_id' => $inputs->id,
                         'import_master_id' => $inputs->import_master_id,
@@ -2974,8 +2983,9 @@ class InitialInventoryController extends Controller
                     foreach ($clr_pi_data as $pkey => $pi) {
                         $pi->inv_qty = 0;
                         $pi->roll_ids = [];
-                        $pi_qty = $pi->qty;
+                        $pi_qty = isset($pi->qty)?$pi->qty:$pi->pi_qty;
                         foreach ($clr->clr_roll_ids as $roll) {
+                            // dd($pi_qty >= $roll->inv_yds, $pi_qty , $roll->inv_yds);
                             if ($pi_qty >= $roll->inv_yds) {
                                 if (!in_array($roll->id, $pi_roll_id)) {
                                     if (($pkey + 1) != count($clr_pi_data)) {
@@ -3026,7 +3036,7 @@ class InitialInventoryController extends Controller
             foreach ($gate_in_details_data as $key => $value) {
 
                 $gi_details = GateInDetails::create(collect($value)->except('roll_id')->all());
-
+                // dd($value, $gi_details->id);
                 InspectionFabric::whereIn('id', $value['roll_id'])->update([
                     'gi_child_id' => $gi_details->id, 'order_id' => $gi_details->order_id, 'stl_id' => $gi_details->stl_id, 'clr_id' => $gi_details->clr_id
                 ]);

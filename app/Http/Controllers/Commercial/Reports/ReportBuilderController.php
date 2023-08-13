@@ -57,6 +57,8 @@ class ReportBuilderController extends Controller
         $data['buyers'] = buyer_by_id();
         $data['suppliers'] = supplier_by_id();
         $data['generator_name'] = auth()->user()->name;
+        $data['export_prc_from_date'] = date('Y-01-01');
+        $data['export_prc_to_date'] = date('Y-m-d');
         return view('commercial.reports.index', compact('data'));
     }
 
@@ -369,6 +371,19 @@ class ReportBuilderController extends Controller
                 return response()->json($result);
             } elseif ($input['report_type'] == 'file_wise_export_monitoring') {
                 $data = $this->file_wise_export_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
+            } elseif ($input['report_type'] == 'export_prc') {
+                $data = $this->export_prc_report($input);
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
                 $result['data']     = $data;
@@ -1525,6 +1540,7 @@ class ReportBuilderController extends Controller
 
         return $data['report_data'];
     }
+
     private function makeShipModeAndEpzReportData($queryData,$files)
     {
         $data = [];
@@ -2417,6 +2433,131 @@ class ReportBuilderController extends Controller
                     return $p;
                 });
         return $exports;
+    }
+
+    public function export_prc_report($input)
+    {
+
+        $start = $input['from_date'];
+        $end   = $input['to_date'];
+        $buyer_ids = isset($input['erp_buyers']) ? $input['erp_buyers'] : [];
+        $bank_ids = isset($input['bank']) ? $input['bank'] : [];
+        $unit_id = isset($input['unit']) ? $input['unit'] : '';
+
+        $exports = DB::table('mbmcomm.cm_bank_advice_child as bac')
+        ->join('mbmcomm.export_master as e','bac.export_master_id','e.id')
+        ->join('cm_file as f','bac.file_id','f.id')
+        ->join('mr_buyer as byr', 'bac.buyer_id', '=', 'byr.b_id')
+        ->join('bank as b', 'bac.bank_id', '=', 'b.id')
+        ->selectRaw("bac.rdt,bac.rim_value,REPLACE(FORMAT((IFNULL(e.total_invoice_qty,0)/12),2),',','') as qty_dzn,
+        REPLACE(FORMAT(bac.rim_value * bac.rate,2),',','') as amount_bdt,b.short_code as bank,byr.b_shortname as buyer")
+        ->whereBetween('bac.rdt',[$input['from_date'],$input['to_date']])
+        ->when(!empty($unit_id),function($q) use ($unit_id){
+            $q->where('f.hr_unit',$unit_id);
+        })
+        ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
+            $q->whereIn('bac.buyer_id',$buyer_ids);
+        })
+        ->when(!empty($bank_ids),function($q) use ($bank_ids){
+            $q->whereIn('bac.bank_id',$bank_ids);
+        })
+        ->get();
+        $data = [];
+        $data['unit'] = !empty($unit_id) ? unit_by_id()[$unit_id]['hr_unit_short_name'] : 'ALL';
+        $data['buyers'] = count($buyer_ids) > 0 ? implode(', ',collect(buyer_by_id())->whereIn('b_id',$buyer_ids)->pluck('b_shortname')->unique()->all()) : 'ALL';
+        $data['banks'] = count($bank_ids) > 0 ? implode(', ',collect($exports)->pluck('bank')->unique()->all()) : 'ALL';
+        if(count($buyer_ids) > 0)
+        {
+            $buyer_names = DB::table('mr_buyer')->whereIn('b_id',$buyer_ids)->select(DB::raw("(CASE WHEN b_shortname = 'LEVIS' THEN 'LVI'
+                WHEN b_shortname = 'H&M' THEN 'HNM'
+                WHEN b_shortname = 'G-STAR' THEN 'GST'
+                WHEN b_shortname = 'TOPTEN' THEN 'TEN'
+                WHEN b_shortname = 'SANMAR' THEN 'SMR'
+                WHEN b_shortname = 'JAAGO' THEN 'JGO'
+                WHEN b_shortname = 'Next' THEN 'NXT'
+                ELSE b_shortname END) as b_shortname"))->pluck('b_shortname')->toArray();
+        }else{
+            $buyer_names = [];
+        }
+        if(count($bank_ids) > 0)
+        {
+            $bank_names = DB::table('bank')->whereIn('id',$bank_ids)->select(DB::raw("(CASE WHEN short_code = 'DBL' THEN 'DBM'
+                WHEN short_code = 'HSBC' THEN 'HBC'
+                WHEN short_code = 'CTB' THEN 'CITI'
+                ELSE short_code END) as short_code"))->pluck('short_code')->toArray();
+        }else{
+            $bank_names = [];
+        }
+
+
+        $oracleDB = oracle_db();
+        // dd($oracleDB->table('EXPORT123_ERP_INT')->select('invno','ram','byr','bnk','fno')->whereBetween('rdt',[$input['from_date'],$input['to_date']])->get());
+        $oracle_exports = $oracleDB->table('EXPORT123_ERP_INT')
+        ->selectRaw("to_char(rdt,'yyyy-mm-dd') as rdt,ram as rim_value,(qty_pcs/12) as qty_dzn,
+            (exrate * ram) as amount_bdt,
+            (CASE WHEN bnk = 'DBM' THEN 'DBL' WHEN bnk = 'HBC' THEN 'HSBC' ELSE bnk END) as bank,
+            (CASE WHEN byr = 'LVI' THEN 'LEVIS'
+            WHEN byr = 'HNM' THEN 'H&M'
+            WHEN byr = 'GST' THEN 'G-STAR'
+            WHEN byr = 'TEN' THEN 'TOPTEN'
+            WHEN byr = 'SMR' THEN 'SANMAR'
+            WHEN byr = 'JGO' THEN 'JAAGO'
+            WHEN byr = 'NXT' THEN 'Next'
+            ELSE byr END) as buyer")
+        ->whereBetween('rdt',[$input['from_date'],$input['to_date']])
+        ->when(!empty($unit_id),function($q) use ($data){
+            $unit = $data['unit'] == 'CEIL' ? 'CEG' : $data['unit'];
+            $q->where('unit',$unit);
+        })
+        ->when(count($buyer_ids) > 0,function($q) use ($buyer_names){
+            $q->whereIn('byr',$buyer_names);
+        })
+        ->when(!empty($bank_ids),function($q) use ($bank_names){
+            $q->whereIn('bnk',$bank_names);
+        })
+        ->get();
+
+        // dd(collect($oracle_exports)->sum('rim_value'),collect($oracle_exports)->sum('qty_dzn'),collect($oracle_exports)->count(),collect($oracle_exports)->sum('amount_bdt'));
+
+        $exports = collect($exports)->merge($oracle_exports);
+
+        // dd($exports);
+
+        $total_amount_usd = $total_qty_dzn = $total_doc = $total_amount_bdt = $total_percent = 0;
+        while ($start < $end) {
+            $start_date  = date('Y',strtotime($start)).'-'.date('m',strtotime($start)).'-01';
+            $end_date  = (date('Y-m',strtotime($start_date)) == date('Y-m',strtotime($end))) ? $end : date('Y-m-t',strtotime($start_date));
+            $export_data = collect($exports)->whereBetween('rdt',[$start_date,$end_date]);
+            $data['master_data'][] = [
+                'month' => date('F',strtotime($start)),
+                'year' => date('Y',strtotime($start)),
+                'start_date' => $start_date,
+                'end_date' => $end_date,
+                'amount_usd' => number_format($export_data->sum('rim_value'),2,'.',','),
+                'qty_dzn' => number_format($export_data->sum('qty_dzn'),2,'.',','),
+                'total_doc' =>$export_data->count(),
+                'amount_bdt' => number_format($export_data->sum('amount_bdt'),2,'.',','),
+                'percent' => 0
+            ];
+            $total_amount_usd += $export_data->sum('rim_value');
+            $total_qty_dzn += $export_data->sum('qty_dzn');
+            $total_doc += $export_data->count();
+            $total_amount_bdt += $export_data->sum('amount_bdt');
+            $start = date("Y-m-d", strtotime("+1 month", strtotime($start)));
+            $total_percent += 0;
+        }
+        $data['total_amount_usd'] = number_format($total_amount_usd,2,'.',',');
+        $data['total_qty_dzn'] = number_format($total_qty_dzn,2,'.',',');
+        $data['total_doc'] = $total_doc;
+        $data['total_amount_bdt'] = number_format($total_amount_bdt,2,'.',',');
+        $data['total_percent'] = $total_percent;
+        $data['total_amount_usd_text'] = number_format_eng_short($total_amount_usd,2);
+        $data['total_amount_bdt_text'] = number_format_bng_short($total_amount_bdt,2);
+
+
+        $data['run_time'] = date('l, F d Y').' '.date('h:i A');
+        $data['day_range'] = date('d-M-y',strtotime($input['from_date'])).' To '.date('d-M-y',strtotime($input['to_date']));
+        return $data;
     }
 
     public function sales_contract_monitoring_report($input)

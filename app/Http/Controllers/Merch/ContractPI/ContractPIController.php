@@ -205,9 +205,12 @@ class ContractPIController extends Controller
 
     public function sales_contract_order_list(int $amend_id)
     {
+        $sc_amend = DB::table('cm_sales_contract_amend')->where('id',$amend_id)->first();
+        $latest_amend = DB::table('cm_sales_contract_amend')->where('cm_sales_contract_id',$sc_amend->cm_sales_contract_id)->orderByDesc('id')->first();
+
         $sc_list = DB::table('cm_sales_contract_order as sco')
         ->leftJoin('mr_order_entry as o','sco.mr_order_entry_order_id','o.order_id')
-        ->where('sco.cm_sales_contract_amend_id',$amend_id)
+        ->where('sco.cm_sales_contract_amend_id',$latest_amend->id)
         ->select('o.order_id','o.order_code','sco.order_qty','sco.order_fob','sco.contract_fob','sco.contract_value','sco.stl_id','sco.stl_no','sco.destination')
         ->whereIn('sco.order_type',[1,3])
         ->get();

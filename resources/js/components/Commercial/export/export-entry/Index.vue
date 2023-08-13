@@ -1106,9 +1106,7 @@
                                                                                 title="Copy" @click="copyRow(po_list)">
                                                                                 <i class="fa fa-clone" aria-hidden="true"></i>
                                                                             </button>
-                                                                            <button v-if="
-                                                                                    po_list.po_id
-                                                                                " type="button"
+                                                                            <button v-if="po_list.po_id && (['DM','XF'].includes(invoice_stage))" type="button"
                                                                                 class="btn btn-xs btn-primary text-white mr-1 mb-1"
                                                                                 data-toggle="tooltip" data-placement="top"
                                                                                 title="Edit" @click="
@@ -1117,8 +1115,7 @@
                                                                                         i
                                                                                     )
                                                                                 ">
-                                                                                <i
-                                                                                    class="ace-icon fa fa-pencil bigger-120"></i>
+                                                                                <i class="ace-icon fa fa-pencil bigger-120"></i>
                                                                             </button>
                                                                             <button v-if="!ex_fty" type="button" data-toggle="tooltip"
                                                                                 data-placement="top" title="Remove"
@@ -1222,7 +1219,7 @@
                                                                 </template>
                                                                     <tr>
                                                                         <td>
-                                                                            <button v-show="poList.length > 0 &&  !ex_fty" type="button"
+                                                                            <button v-show="poList.length > 0 && !ex_fty" type="button"
                                                                                 class="btn btn-sm btn-success"
                                                                                 title="Show PO List" @click="
                                                                                     showSelectLCPOList
@@ -2343,6 +2340,7 @@ export default {
             viewJCPReportModal:false,
             buyer_address:[],
             ex_fty:'',
+            invoice_stage:'',
             top: "0px",
             left: "0px",
             defaultOrder: "",
@@ -3190,6 +3188,7 @@ export default {
             this.btnloader = false;
             this.invoiceModal=false;
             this.ex_fty = '';
+            this.invoice_stage = '';
             this.loader = true;
             this.po_id = "";
             this.pos = [];
@@ -3255,6 +3254,7 @@ export default {
                 master_lc_dt:data.master_lc_dt,
             };
             this.ex_fty = data.ex_factory_date;
+            this.invoice_stage = data.invoice_stage;
             this.setLoadingPorts();
             this.fields.port_of_loading = data.port_of_loading;
             axios

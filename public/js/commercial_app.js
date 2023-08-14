@@ -9651,12 +9651,14 @@ __webpack_require__.r(__webpack_exports__);
       modalTitle: "",
       fields: {
         name: "",
+        license_no: "",
         exportForwarderAddress: [{
           export_forwarder: ""
         }]
       },
       fieldsEdit: {
         name: "",
+        license_no: "",
         address: ""
       },
       search: "",
@@ -9678,6 +9680,13 @@ __webpack_require__.r(__webpack_exports__);
       }, {
         text: "Address",
         value: "address",
+        align: "center",
+        //   width: "25%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "License No",
+        value: "license_no",
         align: "center",
         //   width: "25%",
         filterable: true,
@@ -9762,6 +9771,7 @@ __webpack_require__.r(__webpack_exports__);
     addExportForwarder: function addExportForwarder() {
       this.fields = {
         name: "",
+        license_no: "",
         exportForwarderAddress: [{
           export_forwarder: ""
         }]
@@ -9774,6 +9784,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fieldsEdit.id = data.id;
       this.fieldsEdit.address = data.address;
       this.fieldsEdit.name = data.name;
+      this.fieldsEdit.license_no = data.license_no;
       this.fieldsEdit.index = k;
     },
     deleteConfirm: function deleteConfirm() {
@@ -9796,6 +9807,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fieldsEdit.id = data.id;
       this.fieldsEdit.address = data.address;
       this.fieldsEdit.name = data.name;
+      this.fieldsEdit.license_no = data.license_no;
       this.fieldsEdit.index = k;
       this.modalType = "Update";
       this.modalTitle = "Edit Export Forwarder";
@@ -9810,10 +9822,12 @@ __webpack_require__.r(__webpack_exports__);
             var k = _this2.fieldsEdit.index;
             console.log(_this2.filteredData[k]);
             _this2.filteredData[k].name = response.data.value.name;
+            _this2.filteredData[k].license_no = response.data.value.license_no;
             _this2.filteredData[k].address = response.data.value.address;
             _this2.fieldsEdit = {
               name: "",
-              address: ""
+              address: "",
+              license_no: ""
             };
             _this2.dialogUpdateCheck = false;
           }
@@ -9831,6 +9845,7 @@ __webpack_require__.r(__webpack_exports__);
           _this3.getDataLoad();
           _this3.fields = {
             name: "",
+            license_no: "",
             exportForwarderAddress: [{
               export_forwarder: ""
             }]
@@ -64518,7 +64533,7 @@ var render = function render() {
   }, [_vm.modalType == "Add" ? _c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-12"
+    staticClass: "col-6"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
     staticStyle: {
@@ -64552,6 +64567,40 @@ var render = function render() {
       "for": "name"
     }
   }, [_vm._v("Name")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.license_no,
+      expression: "fields.license_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "license_no",
+      placeholder: "License No",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.fields.license_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "license_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "license_no"
+    }
+  }, [_vm._v("License No")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-12"
   }, [_vm._l(_vm.fields.exportForwarderAddress, function (exportForwarderAddress, i) {
     return _c("div", {
@@ -64615,7 +64664,7 @@ var render = function render() {
   })])])])], 2)]) : _vm._e(), _vm._v(" "), _vm.modalType == "Update" ? _c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-12"
+    staticClass: "col-6"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
     staticStyle: {
@@ -64649,6 +64698,40 @@ var render = function render() {
       "for": "name"
     }
   }, [_vm._v("Name")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fieldsEdit.license_no,
+      expression: "fieldsEdit.license_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "license_no",
+      placeholder: "license_no",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.fieldsEdit.license_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fieldsEdit, "license_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "license_no"
+    }
+  }, [_vm._v("License No")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-12"
   }, [_vm._m(1), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label has-required",

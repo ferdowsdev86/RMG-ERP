@@ -284,7 +284,7 @@
                                                         Contract/ELC Information
                                                     </h5>
                                                     <div class="row pt-3">
-                                                        <div class="col-md-12 col-sm-12 px-1 pt-0 pb-3">
+                                                        <div class="col-md-4 col-sm-12 px-1 pt-0 pb-3">
                                                             <div class="form-group has-float-label">
                                                                 <label for="lc_type">Type</label>
                                                                 <div class="custom-input-div">
@@ -296,7 +296,7 @@
                                                             </div>
                                                         </div>
 
-                                                        <div class="col-md-10 col-sm-4 px-1 pt-0 pb-3" v-if="modalType ==='Add'">
+                                                        <div class="col-md-6 col-sm-4 px-1 pt-0 pb-3" v-if="modalType ==='Add'">
                                                             <div class="form-group has-float-label">
                                                                 <v-select v-model="po_id" :filterable="false" @input="getPOData" :options="pos" label="po_no"
                                                                  :reduce="(po) =>po.po_id" @search="onPOSearch" id="po_no" placeholder="Search PO No. ...">

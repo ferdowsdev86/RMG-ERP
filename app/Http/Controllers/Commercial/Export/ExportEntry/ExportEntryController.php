@@ -60,12 +60,16 @@ class ExportEntryController extends Controller
         $ports = collect(DB::table('mr_port')->select('id', 'port_name', 'cnt_id')->orderBy('cnt_id', 'asc')->get())->groupBy('cnt_id')->all();
         $country_dccodes = DB::table('country_dc_code')->select('id', 'dc_code', 'country_id')->orderBy('country_id', 'asc')->get();
         $country_dccodes = !$country_dccodes->isEmpty() ? collect($country_dccodes)->groupBy('country_id')->all() : collect([]);
-        $warehouse_addresses = DB::table('mbmcomm.cm_warehouse_address')->select('id', 'warehouse_address', 'country_id')->orderBy('country_id', 'asc')->get();
+        $warehouse_addresses = DB::table('mbmcomm.cm_warehouse_address')->select('id', DB::raw("STRIP_TAGS(warehouse_address) as warehouse_address"), 'country_id')->orderBy('country_id', 'asc')->get();
         $warehouse_addresses = !$warehouse_addresses->isEmpty() ? collect($warehouse_addresses)->groupBy('country_id')->all() : collect([]);
-        $shipping_documents = DB::table('mbmcomm.cm_shipping_documents')->select('id', 'documents_address', 'country_id')->orderBy('country_id', 'asc')->get();
+        $shipping_documents = DB::table('mbmcomm.cm_shipping_documents')->select('id', DB::raw("STRIP_TAGS(documents_address) as documents_address"), 'country_id')->orderBy('country_id', 'asc')->get();
         $shipping_documents = !$shipping_documents->isEmpty() ? collect($shipping_documents)->groupBy('country_id')->all() : collect([]);
 
-        $delivery_address = DB::table('mbmcomm.cm_export_delivery_address')->select('id', 'country_id', 'port_id', 'delivery_address')->orderBy('country_id', 'asc')->orderBy('port_id', 'asc')->get();
+        $delivery_address = DB::table('mbmcomm.cm_export_delivery_address')
+        ->select('id', 'country_id', 'port_id', DB::raw("STRIP_TAGS(delivery_address) as delivery_address"))
+        ->orderBy('country_id', 'asc')
+        ->orderBy('port_id', 'asc')->get();
+
         $delivery_address = !$delivery_address->isEmpty() ? collect($delivery_address)->groupBy('port_id')->all() : collect([]);
         $data['countries'] = collect(DB::table('mr_country')
             ->select('cnt_id', 'cnt_name')
@@ -2398,10 +2402,10 @@ class ExportEntryController extends Controller
 
     public function buyer_address(int $buyer_id,int $country_id)
     {
-        $address = DB::table('buyer_addresses')->select('id','address')->where([['mr_buyer_id', $buyer_id],['country_id',$country_id]])->get();
+        $address = DB::table('buyer_addresses')->select('id',DB::raw("STRIP_TAGS(address) as address"))->where([['mr_buyer_id', $buyer_id],['country_id',$country_id]])->get();
         if($address->isEmpty())
         {
-            $address = DB::table('buyer_addresses')->select('id','address')->where('mr_buyer_id', $buyer_id)->get();
+            $address = DB::table('buyer_addresses')->select('id',DB::raw("STRIP_TAGS(address) as address"))->where('mr_buyer_id', $buyer_id)->get();
         }
         return response()->json($address);
 

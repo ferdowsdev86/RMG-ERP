@@ -10286,7 +10286,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           type: "text",
           key: "prd_type_name",
           isVisible: true,
-          orderable: true,
+          orderable: false,
           textAlign: 'center'
         }, {
           title: "Style Reference 1",
@@ -10300,25 +10300,25 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           type: "text",
           key: "se_name",
           isVisible: true,
-          orderable: true,
+          orderable: false,
           textAlign: 'left'
         }, {
           title: "Buyer",
-          type: "text",
-          key: "b_name",
+          type: "b_shortname",
+          key: "b_shortname",
           isVisible: true,
-          orderable: true,
+          orderable: false,
           textAlign: 'center'
         }, {
           title: "Brand",
           type: "text",
           key: "br_name",
           isVisible: true,
-          orderable: true,
+          orderable: false,
           textAlign: 'center'
         }, {
           title: "Style Reference 2",
-          type: "text",
+          type: "stl_product_name",
           key: "stl_product_name",
           isVisible: true,
           orderable: true,
@@ -10331,7 +10331,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           orderable: true,
           textAlign: 'center'
         }, {
-          title: "Production Smv",
+          title: "Pr. Smv",
           type: "link",
           key: "production_smv",
           isVisible: true,
@@ -10344,14 +10344,16 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           isVisible: true,
           orderable: true,
           textAlign: 'right'
-        }, {
-          title: "Local Agent",
-          type: "text",
-          key: "agent_name",
-          isVisible: true,
-          orderable: true,
-          textAlign: 'center'
-        }, {
+        },
+        // {
+        //     title: "Local Agent",
+        //     type: "text",
+        //     key: "agent_name",
+        //     isVisible: true,
+        //     orderable: true,
+        //     textAlign: 'center'
+        // },
+        {
           title: "Created By",
           type: "text",
           key: "created_by",
@@ -10359,8 +10361,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           orderable: true,
           textAlign: 'center'
         }, {
-          title: "SMV Status",
-          type: "text",
+          title: "Status",
+          type: "smv_status",
           key: "smv_status",
           isVisible: true,
           orderable: true,
@@ -10377,7 +10379,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         meta: {},
         links: {},
         request: {
-          per_page: 20,
+          per_page: 15,
           search: "",
           orderBy: "",
           orderDir: ""
@@ -10388,7 +10390,18 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           pdf: "",
           print: ""
         },
-        filter: {}
+        filter: {
+          prd_type_name: "",
+          stl_no: "",
+          season_or_year: "",
+          buyer: "",
+          br_name: "",
+          stl_product_name: "",
+          stl_smv: "",
+          production_smv: "",
+          agent_fob: "",
+          created_by: ""
+        }
       }
     };
   },
@@ -10403,13 +10416,34 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     "options.request.search": function optionsRequestSearch() {
       this.getListData();
     },
-    "options.filter.lc_code": function optionsFilterLc_code() {
+    "options.filter.prd_type_name": function optionsFilterPrd_type_name() {
       this.getListData();
     },
-    "options.filter.file_id": function optionsFilterFile_id() {
+    "options.filter.stl_no": function optionsFilterStl_no() {
       this.getListData();
     },
-    "options.filter.buyer_id": function optionsFilterBuyer_id() {
+    "options.filter.season_or_year": function optionsFilterSeason_or_year() {
+      this.getListData();
+    },
+    "options.filter.buyer": function optionsFilterBuyer() {
+      this.getListData();
+    },
+    "options.filter.br_name": function optionsFilterBr_name() {
+      this.getListData();
+    },
+    "options.filter.stl_product_name": function optionsFilterStl_product_name() {
+      this.getListData();
+    },
+    "options.filter.stl_smv": function optionsFilterStl_smv() {
+      this.getListData();
+    },
+    "options.filter.production_smv": function optionsFilterProduction_smv() {
+      this.getListData();
+    },
+    "options.filter.agent_fob": function optionsFilterAgent_fob() {
+      this.getListData();
+    },
+    "options.filter.created_by": function optionsFilterCreated_by() {
       this.getListData();
     }
   },
@@ -11302,7 +11336,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           type: "text",
           key: "prd_type_name",
           isVisible: true,
-          orderable: true,
+          orderable: false,
           textAlign: 'center'
         }, {
           title: "Style Reference 1",
@@ -11316,25 +11350,25 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           type: "text",
           key: "se_name",
           isVisible: true,
-          orderable: true,
+          orderable: false,
           textAlign: 'left'
         }, {
           title: "Buyer",
-          type: "text",
-          key: "b_name",
+          type: "b_shortname",
+          key: "b_shortname",
           isVisible: true,
-          orderable: true,
+          orderable: false,
           textAlign: 'center'
         }, {
           title: "Brand",
           type: "text",
           key: "br_name",
           isVisible: true,
-          orderable: true,
+          orderable: false,
           textAlign: 'center'
         }, {
           title: "Style Reference 2",
-          type: "text",
+          type: "stl_product_name",
           key: "stl_product_name",
           isVisible: true,
           orderable: true,
@@ -11347,7 +11381,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           orderable: true,
           textAlign: 'center'
         }, {
-          title: "Production Smv",
+          title: "Pr. Smv",
           type: "link",
           key: "production_smv",
           isVisible: true,
@@ -11360,14 +11394,16 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           isVisible: true,
           orderable: true,
           textAlign: 'right'
-        }, {
-          title: "Local Agent",
-          type: "text",
-          key: "agent_name",
-          isVisible: true,
-          orderable: true,
-          textAlign: 'center'
-        }, {
+        },
+        // {
+        //     title: "Local Agent",
+        //     type: "text",
+        //     key: "agent_name",
+        //     isVisible: true,
+        //     orderable: true,
+        //     textAlign: 'center'
+        // },
+        {
           title: "Created By",
           type: "text",
           key: "created_by",
@@ -11375,8 +11411,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           orderable: true,
           textAlign: 'center'
         }, {
-          title: "SMV Status",
-          type: "text",
+          title: "Status",
+          type: "smv_status",
           key: "smv_status",
           isVisible: true,
           orderable: true,
@@ -11393,7 +11429,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         meta: {},
         links: {},
         request: {
-          per_page: 20,
+          per_page: 15,
           search: "",
           orderBy: "",
           orderDir: ""
@@ -11404,7 +11440,18 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           pdf: "",
           print: ""
         },
-        filter: {}
+        filter: {
+          prd_type_name: "",
+          stl_no: "",
+          season_or_year: "",
+          buyer: "",
+          br_name: "",
+          stl_product_name: "",
+          stl_smv: "",
+          production_smv: "",
+          agent_fob: "",
+          created_by: ""
+        }
       }
     };
   },
@@ -11419,13 +11466,34 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     "options.request.search": function optionsRequestSearch() {
       this.getListData();
     },
-    "options.filter.lc_code": function optionsFilterLc_code() {
+    "options.filter.prd_type_name": function optionsFilterPrd_type_name() {
       this.getListData();
     },
-    "options.filter.file_id": function optionsFilterFile_id() {
+    "options.filter.stl_no": function optionsFilterStl_no() {
       this.getListData();
     },
-    "options.filter.buyer_id": function optionsFilterBuyer_id() {
+    "options.filter.season_or_year": function optionsFilterSeason_or_year() {
+      this.getListData();
+    },
+    "options.filter.buyer": function optionsFilterBuyer() {
+      this.getListData();
+    },
+    "options.filter.br_name": function optionsFilterBr_name() {
+      this.getListData();
+    },
+    "options.filter.stl_product_name": function optionsFilterStl_product_name() {
+      this.getListData();
+    },
+    "options.filter.stl_smv": function optionsFilterStl_smv() {
+      this.getListData();
+    },
+    "options.filter.production_smv": function optionsFilterProduction_smv() {
+      this.getListData();
+    },
+    "options.filter.agent_fob": function optionsFilterAgent_fob() {
+      this.getListData();
+    },
+    "options.filter.created_by": function optionsFilterCreated_by() {
       this.getListData();
     }
   },
@@ -29947,7 +30015,7 @@ var render = function render() {
   }, [_c("v-app", [_c("div", {
     staticClass: "panel panel-info"
   }, [_c("div", {
-    staticClass: "panel-body"
+    staticClass: "panel-body p-0"
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
@@ -29984,6 +30052,9 @@ var render = function render() {
     }, [_vm._v(_vm._s(show_per_page))]);
   }), 0)]), _vm._v(" "), _c("a", {
     staticClass: "btn btn-primary btn-sm ml-2",
+    staticStyle: {
+      color: "white"
+    },
     attrs: {
       href: "javascript:void(0)"
     },
@@ -30036,15 +30107,544 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "table-container"
   }, [_c("table", {
-    staticClass: "table table-bordered table-sm c-table",
+    staticClass: "table table-bordered table-sm c-table table-striped",
     attrs: {
       id: "app-table"
     }
-  }, [_c("thead", [_c("tr", _vm._l(_vm.options.columns, function (column, index) {
-    return column.isVisible ? _c("th", {
-      key: index,
+  }, [_c("thead", [_c("tr", [_vm._l(_vm.options.columns, function (column, index) {
+    return [column.isVisible && index == 2 ? _c("th", {
       staticClass: "text-center table-title"
-    }, [_vm._v("\n                                                    " + _vm._s(column.title) + "\n\n                                                    "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.options.filter.prd_type_name,
+        expression: "options.filter.prd_type_name"
+      }],
+      staticClass: "pull-left form-control p-1",
+      staticStyle: {
+        background: "white"
+      },
+      attrs: {
+        type: "text",
+        name: "filter",
+        id: "filter_category",
+        autocomplete: "off",
+        placeholder: column.title
+      },
+      domProps: {
+        value: _vm.options.filter.prd_type_name
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.options.filter, "prd_type_name", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↓\n                                                            ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑\n                                                            ")]) : _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑ ↓\n                                                            ")])] : _vm._e()], 2) : column.isVisible && index == 3 ? _c("th", {
+      staticClass: "text-center table-title"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.options.filter.stl_no,
+        expression: "options.filter.stl_no"
+      }],
+      staticClass: "pull-left form-control p-1",
+      staticStyle: {
+        background: "white"
+      },
+      attrs: {
+        type: "text",
+        name: "filter",
+        id: "filter_category",
+        autocomplete: "off",
+        placeholder: column.title
+      },
+      domProps: {
+        value: _vm.options.filter.stl_no
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.options.filter, "stl_no", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↓\n                                                            ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑\n                                                            ")]) : _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑ ↓\n                                                            ")])] : _vm._e()], 2) : column.isVisible && index == 4 ? _c("th", {
+      staticClass: "text-center table-title"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.options.filter.season_or_year,
+        expression: "options.filter.season_or_year"
+      }],
+      staticClass: "pull-left form-control p-1",
+      staticStyle: {
+        background: "white"
+      },
+      attrs: {
+        type: "text",
+        name: "filter",
+        id: "filter_category",
+        autocomplete: "off",
+        placeholder: column.title
+      },
+      domProps: {
+        value: _vm.options.filter.season_or_year
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.options.filter, "season_or_year", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↓\n                                                            ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑\n                                                            ")]) : _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑ ↓\n                                                            ")])] : _vm._e()], 2) : column.isVisible && index == 5 ? _c("th", {
+      staticClass: "text-center table-title"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.options.filter.buyer,
+        expression: "options.filter.buyer"
+      }],
+      staticClass: "pull-left form-control p-1",
+      staticStyle: {
+        background: "white"
+      },
+      attrs: {
+        type: "text",
+        name: "filter",
+        id: "filter_category",
+        autocomplete: "off",
+        placeholder: column.title
+      },
+      domProps: {
+        value: _vm.options.filter.buyer
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.options.filter, "buyer", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↓\n                                                            ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑\n                                                            ")]) : _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑ ↓\n                                                            ")])] : _vm._e()], 2) : column.isVisible && index == 6 ? _c("th", {
+      staticClass: "text-center table-title"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.options.filter.br_name,
+        expression: "options.filter.br_name"
+      }],
+      staticClass: "pull-left form-control p-1",
+      staticStyle: {
+        background: "white"
+      },
+      attrs: {
+        type: "text",
+        name: "filter",
+        id: "filter_category",
+        autocomplete: "off",
+        placeholder: column.title
+      },
+      domProps: {
+        value: _vm.options.filter.br_name
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.options.filter, "br_name", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↓\n                                                            ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑\n                                                            ")]) : _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑ ↓\n                                                            ")])] : _vm._e()], 2) : column.isVisible && index == 7 ? _c("th", {
+      staticClass: "text-center table-title"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.options.filter.stl_product_name,
+        expression: "options.filter.stl_product_name"
+      }],
+      staticClass: "pull-left form-control p-1",
+      staticStyle: {
+        background: "white"
+      },
+      attrs: {
+        type: "text",
+        name: "filter",
+        id: "filter_category",
+        autocomplete: "off",
+        placeholder: column.title
+      },
+      domProps: {
+        value: _vm.options.filter.stl_product_name
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.options.filter, "stl_product_name", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↓\n                                                            ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑\n                                                            ")]) : _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑ ↓\n                                                            ")])] : _vm._e()], 2) : column.isVisible && index == 8 ? _c("th", {
+      staticClass: "text-center table-title"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.options.filter.stl_smv,
+        expression: "options.filter.stl_smv"
+      }],
+      staticClass: "pull-left form-control p-1",
+      staticStyle: {
+        background: "white"
+      },
+      attrs: {
+        type: "text",
+        name: "filter",
+        id: "filter_category",
+        autocomplete: "off",
+        placeholder: column.title
+      },
+      domProps: {
+        value: _vm.options.filter.stl_smv
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.options.filter, "stl_smv", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↓\n                                                            ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑\n                                                            ")]) : _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑ ↓\n                                                            ")])] : _vm._e()], 2) : column.isVisible && index == 9 ? _c("th", {
+      staticClass: "text-center table-title"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.options.filter.production_smv,
+        expression: "options.filter.production_smv"
+      }],
+      staticClass: "pull-left form-control p-1",
+      staticStyle: {
+        background: "white"
+      },
+      attrs: {
+        type: "text",
+        name: "filter",
+        id: "filter_category",
+        autocomplete: "off",
+        placeholder: column.title
+      },
+      domProps: {
+        value: _vm.options.filter.production_smv
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.options.filter, "production_smv", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↓\n                                                            ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑\n                                                            ")]) : _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑ ↓\n                                                            ")])] : _vm._e()], 2) : column.isVisible && index == 10 ? _c("th", {
+      staticClass: "text-center table-title"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.options.filter.agent_fob,
+        expression: "options.filter.agent_fob"
+      }],
+      staticClass: "pull-left form-control p-1",
+      staticStyle: {
+        background: "white"
+      },
+      attrs: {
+        type: "text",
+        name: "filter",
+        id: "filter_category",
+        autocomplete: "off",
+        placeholder: column.title
+      },
+      domProps: {
+        value: _vm.options.filter.agent_fob
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.options.filter, "agent_fob", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↓\n                                                            ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑\n                                                            ")]) : _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑ ↓\n                                                            ")])] : _vm._e()], 2) : column.isVisible && index == 11 ? _c("th", {
+      staticClass: "text-center table-title"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.options.filter.created_by,
+        expression: "options.filter.created_by"
+      }],
+      staticClass: "pull-left form-control p-1",
+      staticStyle: {
+        background: "white"
+      },
+      attrs: {
+        type: "text",
+        name: "filter",
+        id: "filter_category",
+        autocomplete: "off",
+        placeholder: column.title
+      },
+      domProps: {
+        value: _vm.options.filter.created_by
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.options.filter, "created_by", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↓\n                                                            ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑\n                                                            ")]) : _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑ ↓\n                                                            ")])] : _vm._e()], 2) : column.isVisible ? _c("th", {
+      staticClass: "text-center table-title"
+    }, [_vm._v("\n                                                        " + _vm._s(column.title) + "\n\n                                                        "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
       staticClass: "pull-right cursor-pointer",
       on: {
         click: function click($event) {
@@ -30052,7 +30652,7 @@ var render = function render() {
           return _vm.orderable(column);
         }
       }
-    }, [_vm._v("\n                                                            ↓\n                                                        ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+    }, [_vm._v("\n                                                                ↓\n                                                            ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
       staticClass: "pull-right cursor-pointer",
       on: {
         click: function click($event) {
@@ -30060,7 +30660,7 @@ var render = function render() {
           return _vm.orderable(column);
         }
       }
-    }, [_vm._v("\n                                                            ↑\n                                                        ")]) : _c("span", {
+    }, [_vm._v("\n                                                                ↑\n                                                            ")]) : _c("span", {
       staticClass: "pull-right cursor-pointer",
       on: {
         click: function click($event) {
@@ -30068,19 +30668,19 @@ var render = function render() {
           return _vm.orderable(column);
         }
       }
-    }, [_vm._v("\n                                                            ↑ ↓\n                                                        ")])] : _vm._e()], 2) : _vm._e();
-  }), 0)]), _vm._v(" "), _c("tbody", [_vm.options.loader ? _c("loader", {
+    }, [_vm._v("\n                                                                ↑ ↓\n                                                            ")])] : _vm._e()], 2) : _vm._e()];
+  })], 2)]), _vm._v(" "), _c("tbody", [_vm.options.loader ? _c("loader", {
     attrs: {
       columns: _vm.options.columns
     }
   }) : _vm._l(_vm.options.responseData, function (row, row_index) {
     return _c("tr", {
       key: row_index,
-      style: row.smv_status == "Incomplete" ? "background: rgb(255, 202, 202);" : ""
+      style: row.smv_status == "Incomplete" ? "background: rgb(255 238 238);" : ""
     }, _vm._l(_vm.options.columns, function (column, column_index) {
       return _c("td", {
         key: column_index,
-        style: "text-align:".concat(column.textAlign)
+        style: column.key === "stl_product_name" ? "text-align:".concat(column.textAlign, "; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 80px;") : "text-align:".concat(column.textAlign)
       }, [column.type === "sl" ? [_vm._v("\n                                                        " + _vm._s(parseInt(row_index) + parseInt(1)) + "\n                                                    ")] : column.type === "text" ? [_vm._v("\n                                                        " + _vm._s(row[column.key]) + "\n                                                    ")] : column.type === "link" ? [_c("a", {
         staticStyle: {
           color: "#6900ff"
@@ -30097,6 +30697,35 @@ var render = function render() {
           alt: "",
           width: "30",
           height: "40"
+        }
+      })] : column.key == "b_shortname" ? [_c("span", {
+        staticStyle: {
+          cursor: "pointer"
+        },
+        attrs: {
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: row.b_name
+        }
+      }, [_vm._v(_vm._s(row[column.key]))])] : column.key == "stl_product_name" ? [_c("span", {
+        staticStyle: {
+          cursor: "pointer"
+        },
+        attrs: {
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: row[column.key]
+        }
+      }, [_vm._v(_vm._s(row[column.key]))])] : column.key == "smv_status" ? [_c("i", {
+        staticClass: "las f-25",
+        "class": row[column.key] == "Incomplete" ? "la-exclamation-triangle text-yellow" : "la-check-circle text-success",
+        staticStyle: {
+          cursor: "pointer"
+        },
+        attrs: {
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: row[column.key]
         }
       })] : column.type === "object" ? [_vm._v("\n                                                        " + _vm._s(column.modifier(row[column.key], row)) + "\n                                                    ")] : column.type === "component" ? [_c(column.componentName, {
         tag: "component",
@@ -30141,15 +30770,15 @@ var render = function render() {
       })] : _vm._e()], 2);
     }), 0);
   })], 2)])])])]), _vm._v(" "), _vm.options.loader === false ? _c("div", {
-    staticClass: "row row-pagination pt-3"
+    staticClass: "row row-pagination pt-0"
   }, [_c("div", {
-    staticClass: "col-sm-12 col-md-12 d-flex justify-content-center"
+    staticClass: "col-sm-12 col-md-12 d-flex justify-content-center pb-0"
   }, [_c("nav", {
     attrs: {
       "aria-label": "Page navigation example"
     }
   }, [_c("ul", {
-    staticClass: "pagination justify-content-end"
+    staticClass: "pagination justify-content-end mb-0"
   }, [_c("li", {
     staticClass: "page-item",
     "class": _vm.options.meta.current_page === 1 ? "disabled" : ""
@@ -32149,7 +32778,7 @@ var render = function render() {
   }, [_c("v-app", [_c("div", {
     staticClass: "panel panel-info"
   }, [_c("div", {
-    staticClass: "panel-body"
+    staticClass: "panel-body p-0"
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
@@ -32186,6 +32815,9 @@ var render = function render() {
     }, [_vm._v(_vm._s(show_per_page))]);
   }), 0)]), _vm._v(" "), _c("a", {
     staticClass: "btn btn-primary btn-sm ml-2",
+    staticStyle: {
+      color: "white"
+    },
     attrs: {
       href: "javascript:void(0)"
     },
@@ -32238,15 +32870,544 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "table-container"
   }, [_c("table", {
-    staticClass: "table table-bordered table-sm c-table",
+    staticClass: "table table-bordered table-sm c-table table-striped",
     attrs: {
       id: "app-table"
     }
-  }, [_c("thead", [_c("tr", _vm._l(_vm.options.columns, function (column, index) {
-    return column.isVisible ? _c("th", {
-      key: index,
+  }, [_c("thead", [_c("tr", [_vm._l(_vm.options.columns, function (column, index) {
+    return [column.isVisible && index == 2 ? _c("th", {
       staticClass: "text-center table-title"
-    }, [_vm._v("\n                                                    " + _vm._s(column.title) + "\n\n                                                    "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.options.filter.prd_type_name,
+        expression: "options.filter.prd_type_name"
+      }],
+      staticClass: "pull-left form-control p-1",
+      staticStyle: {
+        background: "white"
+      },
+      attrs: {
+        type: "text",
+        name: "filter",
+        id: "filter_category",
+        autocomplete: "off",
+        placeholder: column.title
+      },
+      domProps: {
+        value: _vm.options.filter.prd_type_name
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.options.filter, "prd_type_name", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↓\n                                                            ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑\n                                                            ")]) : _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑ ↓\n                                                            ")])] : _vm._e()], 2) : column.isVisible && index == 3 ? _c("th", {
+      staticClass: "text-center table-title"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.options.filter.stl_no,
+        expression: "options.filter.stl_no"
+      }],
+      staticClass: "pull-left form-control p-1",
+      staticStyle: {
+        background: "white"
+      },
+      attrs: {
+        type: "text",
+        name: "filter",
+        id: "filter_category",
+        autocomplete: "off",
+        placeholder: column.title
+      },
+      domProps: {
+        value: _vm.options.filter.stl_no
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.options.filter, "stl_no", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↓\n                                                            ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑\n                                                            ")]) : _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑ ↓\n                                                            ")])] : _vm._e()], 2) : column.isVisible && index == 4 ? _c("th", {
+      staticClass: "text-center table-title"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.options.filter.season_or_year,
+        expression: "options.filter.season_or_year"
+      }],
+      staticClass: "pull-left form-control p-1",
+      staticStyle: {
+        background: "white"
+      },
+      attrs: {
+        type: "text",
+        name: "filter",
+        id: "filter_category",
+        autocomplete: "off",
+        placeholder: column.title
+      },
+      domProps: {
+        value: _vm.options.filter.season_or_year
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.options.filter, "season_or_year", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↓\n                                                            ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑\n                                                            ")]) : _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑ ↓\n                                                            ")])] : _vm._e()], 2) : column.isVisible && index == 5 ? _c("th", {
+      staticClass: "text-center table-title"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.options.filter.buyer,
+        expression: "options.filter.buyer"
+      }],
+      staticClass: "pull-left form-control p-1",
+      staticStyle: {
+        background: "white"
+      },
+      attrs: {
+        type: "text",
+        name: "filter",
+        id: "filter_category",
+        autocomplete: "off",
+        placeholder: column.title
+      },
+      domProps: {
+        value: _vm.options.filter.buyer
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.options.filter, "buyer", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↓\n                                                            ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑\n                                                            ")]) : _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑ ↓\n                                                            ")])] : _vm._e()], 2) : column.isVisible && index == 6 ? _c("th", {
+      staticClass: "text-center table-title"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.options.filter.br_name,
+        expression: "options.filter.br_name"
+      }],
+      staticClass: "pull-left form-control p-1",
+      staticStyle: {
+        background: "white"
+      },
+      attrs: {
+        type: "text",
+        name: "filter",
+        id: "filter_category",
+        autocomplete: "off",
+        placeholder: column.title
+      },
+      domProps: {
+        value: _vm.options.filter.br_name
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.options.filter, "br_name", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↓\n                                                            ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑\n                                                            ")]) : _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑ ↓\n                                                            ")])] : _vm._e()], 2) : column.isVisible && index == 7 ? _c("th", {
+      staticClass: "text-center table-title"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.options.filter.stl_product_name,
+        expression: "options.filter.stl_product_name"
+      }],
+      staticClass: "pull-left form-control p-1",
+      staticStyle: {
+        background: "white"
+      },
+      attrs: {
+        type: "text",
+        name: "filter",
+        id: "filter_category",
+        autocomplete: "off",
+        placeholder: column.title
+      },
+      domProps: {
+        value: _vm.options.filter.stl_product_name
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.options.filter, "stl_product_name", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↓\n                                                            ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑\n                                                            ")]) : _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑ ↓\n                                                            ")])] : _vm._e()], 2) : column.isVisible && index == 8 ? _c("th", {
+      staticClass: "text-center table-title"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.options.filter.stl_smv,
+        expression: "options.filter.stl_smv"
+      }],
+      staticClass: "pull-left form-control p-1",
+      staticStyle: {
+        background: "white"
+      },
+      attrs: {
+        type: "text",
+        name: "filter",
+        id: "filter_category",
+        autocomplete: "off",
+        placeholder: column.title
+      },
+      domProps: {
+        value: _vm.options.filter.stl_smv
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.options.filter, "stl_smv", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↓\n                                                            ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑\n                                                            ")]) : _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑ ↓\n                                                            ")])] : _vm._e()], 2) : column.isVisible && index == 9 ? _c("th", {
+      staticClass: "text-center table-title"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.options.filter.production_smv,
+        expression: "options.filter.production_smv"
+      }],
+      staticClass: "pull-left form-control p-1",
+      staticStyle: {
+        background: "white"
+      },
+      attrs: {
+        type: "text",
+        name: "filter",
+        id: "filter_category",
+        autocomplete: "off",
+        placeholder: column.title
+      },
+      domProps: {
+        value: _vm.options.filter.production_smv
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.options.filter, "production_smv", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↓\n                                                            ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑\n                                                            ")]) : _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑ ↓\n                                                            ")])] : _vm._e()], 2) : column.isVisible && index == 10 ? _c("th", {
+      staticClass: "text-center table-title"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.options.filter.agent_fob,
+        expression: "options.filter.agent_fob"
+      }],
+      staticClass: "pull-left form-control p-1",
+      staticStyle: {
+        background: "white"
+      },
+      attrs: {
+        type: "text",
+        name: "filter",
+        id: "filter_category",
+        autocomplete: "off",
+        placeholder: column.title
+      },
+      domProps: {
+        value: _vm.options.filter.agent_fob
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.options.filter, "agent_fob", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↓\n                                                            ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑\n                                                            ")]) : _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑ ↓\n                                                            ")])] : _vm._e()], 2) : column.isVisible && index == 11 ? _c("th", {
+      staticClass: "text-center table-title"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.options.filter.created_by,
+        expression: "options.filter.created_by"
+      }],
+      staticClass: "pull-left form-control p-1",
+      staticStyle: {
+        background: "white"
+      },
+      attrs: {
+        type: "text",
+        name: "filter",
+        id: "filter_category",
+        autocomplete: "off",
+        placeholder: column.title
+      },
+      domProps: {
+        value: _vm.options.filter.created_by
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.options.filter, "created_by", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↓\n                                                            ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑\n                                                            ")]) : _c("span", {
+      staticClass: "pull-right text-dark cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                                ↑ ↓\n                                                            ")])] : _vm._e()], 2) : column.isVisible ? _c("th", {
+      staticClass: "text-center table-title"
+    }, [_vm._v("\n                                                        " + _vm._s(column.title) + "\n\n                                                        "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
       staticClass: "pull-right cursor-pointer",
       on: {
         click: function click($event) {
@@ -32254,7 +33415,7 @@ var render = function render() {
           return _vm.orderable(column);
         }
       }
-    }, [_vm._v("\n                                                            ↓\n                                                        ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+    }, [_vm._v("\n                                                                ↓\n                                                            ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
       staticClass: "pull-right cursor-pointer",
       on: {
         click: function click($event) {
@@ -32262,7 +33423,7 @@ var render = function render() {
           return _vm.orderable(column);
         }
       }
-    }, [_vm._v("\n                                                            ↑\n                                                        ")]) : _c("span", {
+    }, [_vm._v("\n                                                                ↑\n                                                            ")]) : _c("span", {
       staticClass: "pull-right cursor-pointer",
       on: {
         click: function click($event) {
@@ -32270,19 +33431,19 @@ var render = function render() {
           return _vm.orderable(column);
         }
       }
-    }, [_vm._v("\n                                                            ↑ ↓\n                                                        ")])] : _vm._e()], 2) : _vm._e();
-  }), 0)]), _vm._v(" "), _c("tbody", [_vm.options.loader ? _c("loader", {
+    }, [_vm._v("\n                                                                ↑ ↓\n                                                            ")])] : _vm._e()], 2) : _vm._e()];
+  })], 2)]), _vm._v(" "), _c("tbody", [_vm.options.loader ? _c("loader", {
     attrs: {
       columns: _vm.options.columns
     }
   }) : _vm._l(_vm.options.responseData, function (row, row_index) {
     return _c("tr", {
       key: row_index,
-      style: row.smv_status == "Incomplete" ? "background: rgb(255, 202, 202);" : ""
+      style: row.smv_status == "Incomplete" ? "background: rgb(255 238 238);" : ""
     }, _vm._l(_vm.options.columns, function (column, column_index) {
       return _c("td", {
         key: column_index,
-        style: "text-align:".concat(column.textAlign)
+        style: column.key === "stl_product_name" ? "text-align:".concat(column.textAlign, "; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 80px;") : "text-align:".concat(column.textAlign)
       }, [column.type === "sl" ? [_vm._v("\n                                                        " + _vm._s(parseInt(row_index) + parseInt(1)) + "\n                                                    ")] : column.type === "text" ? [_vm._v("\n                                                        " + _vm._s(row[column.key]) + "\n                                                    ")] : column.type === "link" ? [_c("a", {
         staticStyle: {
           color: "#6900ff"
@@ -32299,6 +33460,35 @@ var render = function render() {
           alt: "",
           width: "30",
           height: "40"
+        }
+      })] : column.key == "b_shortname" ? [_c("span", {
+        staticStyle: {
+          cursor: "pointer"
+        },
+        attrs: {
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: row.b_name
+        }
+      }, [_vm._v(_vm._s(row[column.key]))])] : column.key == "stl_product_name" ? [_c("span", {
+        staticStyle: {
+          cursor: "pointer"
+        },
+        attrs: {
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: row[column.key]
+        }
+      }, [_vm._v(_vm._s(row[column.key]))])] : column.key == "smv_status" ? [_c("i", {
+        staticClass: "las f-25",
+        "class": row[column.key] == "Incomplete" ? "la-exclamation-triangle text-yellow" : "la-check-circle text-success",
+        staticStyle: {
+          cursor: "pointer"
+        },
+        attrs: {
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: row[column.key]
         }
       })] : column.type === "object" ? [_vm._v("\n                                                        " + _vm._s(column.modifier(row[column.key], row)) + "\n                                                    ")] : column.type === "component" ? [_c(column.componentName, {
         tag: "component",
@@ -32343,15 +33533,15 @@ var render = function render() {
       })] : _vm._e()], 2);
     }), 0);
   })], 2)])])])]), _vm._v(" "), _vm.options.loader === false ? _c("div", {
-    staticClass: "row row-pagination pt-3"
+    staticClass: "row row-pagination pt-0"
   }, [_c("div", {
-    staticClass: "col-sm-12 col-md-12 d-flex justify-content-center"
+    staticClass: "col-sm-12 col-md-12 d-flex justify-content-center pb-0"
   }, [_c("nav", {
     attrs: {
       "aria-label": "Page navigation example"
     }
   }, [_c("ul", {
-    staticClass: "pagination justify-content-end"
+    staticClass: "pagination justify-content-end mb-0"
   }, [_c("li", {
     staticClass: "page-item",
     "class": _vm.options.meta.current_page === 1 ? "disabled" : ""
@@ -37098,7 +38288,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input[data-v-71ec8703] {\r\n    width: 102% !important;\r\n    border-radius: 6px !important;\r\n    height: auto !important;\n}\n.vs__search[data-v-71ec8703],\r\n.vs__search[data-v-71ec8703]:focus {\r\n    -webkit-appearance: none;\r\n    -moz-appearance: none;\r\n    appearance: none;\r\n    background: none;\r\n    border: 1px solid transparent;\r\n    border-left: none;\r\n    box-shadow: none;\r\n    color: var(--vs-search-input-color);\r\n    flex-grow: 1;\r\n    font-size: var(--vs-font-size);\r\n    line-height: var(--vs-line-height);\r\n    margin: 4px 0 0;\r\n    max-width: 100%;\r\n    outline: none;\r\n    padding: 0 7px;\r\n    width: 0;\r\n    z-index: 1;\r\n    height: 20px;\n}\n.modal-main-containers[data-v-71ec8703] {\r\n    height: 238px;\r\n    overflow: auto;\n}\n.has-search .form-control-feedback[data-v-71ec8703] {\r\n    position: absolute;\r\n    z-index: 2;\r\n    display: block;\r\n    width: 2.375rem;\r\n    height: 2.375rem;\r\n    line-height: 2.2rem;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-71ec8703] {\r\n    position: relative;\r\n    z-index: 2;\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-71ec8703] {\r\n    border-radius: 20px !important;\r\n    padding-left: 30px !important;\n}\r\n\r\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input[data-v-71ec8703] {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search[data-v-71ec8703],\n.vs__search[data-v-71ec8703]:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n.modal-main-containers[data-v-71ec8703] {\n    height: 238px;\n    overflow: auto;\n}\n.has-search .form-control-feedback[data-v-71ec8703] {\n    position: absolute;\n    z-index: 2;\n    display: block;\n    width: 2.375rem;\n    height: 2.375rem;\n    line-height: 2.2rem;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-71ec8703] {\n    position: relative;\n    z-index: 2;\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-71ec8703] {\n    border-radius: 20px !important;\n    padding-left: 30px !important;\n}\n\n", ""]);
 
 // exports
 
@@ -37117,7 +38307,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-659a737a] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-659a737a] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-659a737a] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-659a737a] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\r\n\r\n\r\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\r\n\r\n\r\n\r\n/* CSS Triangles - see Trevor's post */\n#invoice_table td b[data-v-659a737a] {\r\n    font-size: 10px;\n}\n#invoice_table th[data-v-659a737a],\r\n#invoice_table th[data-v-659a737a] {\r\n    white-space: nowrap;\n}\n.input_size[data-v-659a737a] {\r\n    font-size: 10px;\r\n    height: 30px !important;\n}\n.switch[data-v-659a737a] {\r\n    position: relative;\r\n    display: inline-block;\r\n    width: 50px;\r\n    height: 25px;\r\n    margin: 0;\r\n    vertical-align: middle;\n}\n.switch input[data-v-659a737a] {\r\n    display: none;\n}\n.slider[data-v-659a737a] {\r\n    position: absolute;\r\n    cursor: pointer;\r\n    top: 0;\r\n    left: 0;\r\n    right: 0;\r\n    bottom: 0;\r\n    background-color: #101010;\r\n    transition: 0.4s;\n}\n.slider[data-v-659a737a]:before {\r\n    position: absolute;\r\n    content: \"\";\r\n    height: 20px;\r\n    width: 20px;\r\n    left: 3px;\r\n    bottom: 3px;\r\n    background-color: white;\r\n    transition: 0.4s;\n}\ninput:checked+.slider[data-v-659a737a] {\r\n    background-color: #089bab;\n}\ninput:focus+.slider[data-v-659a737a] {\r\n    box-shadow: 0 0 1px #101010;\n}\ninput:checked+.slider[data-v-659a737a]:before {\r\n    transform: translateX(24px);\n}\n.slider.round[data-v-659a737a] {\r\n    border-radius: 34px;\n}\n.slider.round[data-v-659a737a]:before {\r\n    border-radius: 50%;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-659a737a] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-659a737a] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-659a737a] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-659a737a] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n\n\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n\n\n\n/* CSS Triangles - see Trevor's post */\n#invoice_table td b[data-v-659a737a] {\n    font-size: 10px;\n}\n#invoice_table th[data-v-659a737a],\n#invoice_table th[data-v-659a737a] {\n    white-space: nowrap;\n}\n.input_size[data-v-659a737a] {\n    font-size: 10px;\n    height: 30px !important;\n}\n.switch[data-v-659a737a] {\n    position: relative;\n    display: inline-block;\n    width: 50px;\n    height: 25px;\n    margin: 0;\n    vertical-align: middle;\n}\n.switch input[data-v-659a737a] {\n    display: none;\n}\n.slider[data-v-659a737a] {\n    position: absolute;\n    cursor: pointer;\n    top: 0;\n    left: 0;\n    right: 0;\n    bottom: 0;\n    background-color: #101010;\n    transition: 0.4s;\n}\n.slider[data-v-659a737a]:before {\n    position: absolute;\n    content: \"\";\n    height: 20px;\n    width: 20px;\n    left: 3px;\n    bottom: 3px;\n    background-color: white;\n    transition: 0.4s;\n}\ninput:checked+.slider[data-v-659a737a] {\n    background-color: #089bab;\n}\ninput:focus+.slider[data-v-659a737a] {\n    box-shadow: 0 0 1px #101010;\n}\ninput:checked+.slider[data-v-659a737a]:before {\n    transform: translateX(24px);\n}\n.slider.round[data-v-659a737a] {\n    border-radius: 34px;\n}\n.slider.round[data-v-659a737a]:before {\n    border-radius: 50%;\n}\n", ""]);
 
 // exports
 

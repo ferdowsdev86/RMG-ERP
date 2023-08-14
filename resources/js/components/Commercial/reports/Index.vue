@@ -23,6 +23,7 @@
                                 fields.report_type !== 'ldc' &&  fields.report_type !== 'budgeting_and_forcasting' && fields.report_type !== 'canada_customs_invoice'
                                  && fields.report_type !== 'export_monitoring'
                                  && fields.report_type !== 'sales_contract_monitoring'
+                                 && fields.report_type !== 'export_prc'
                             "
                         >
                             <div class="col-sm-3">
@@ -227,8 +228,7 @@
                                     ></v-select>
 
                                     <v-select
-                                        v-else-if="fields.report_type === 'import_monitoring' || fields.report_type === 'export_history'
-                                        "
+                                        v-else-if="['import_monitoring','export_history','export_prc'].includes(fields.report_type)"
                                         v-model="fields.bank" multiple
                                         :options="attributes.erp_banks"
                                         label="bank_name"
@@ -370,6 +370,7 @@
                                 fields.report_type === 'po_wise_ex_fty'
                                  || fields.report_type === 'po_wise_ex_bd'
                                  || fields.report_type === 'sales_contract_monitoring'
+                                 || fields.report_type === 'export_prc'
                                   "
                             >
                                 <v-select
@@ -386,6 +387,7 @@
                                  || fields.report_type === 'po_wise_ex_bd'
                                   || fields.report_type === 'export_history'
                                   || fields.report_type === 'sales_contract_monitoring'
+                                  || fields.report_type === 'export_prc'
                                   "
                             >
                                 <v-select
@@ -594,7 +596,7 @@
                                 "
                             >
                                 <div class="col">
-                                    <div class="form-group has-float-label">
+                                    <div class="form-group has-float-label" :class="fields.report_type === 'export_prc' ? 'has-required' : ''">
                                         <input
                                             type="date"
                                             v-model="fields.from_date"
@@ -636,7 +638,7 @@
                                     </div>
                                 </div>
                                 <div class="col">
-                                    <div class="form-group has-float-label">
+                                    <div class="form-group has-float-label" :class="fields.report_type === 'export_prc' ? 'has-required' : ''">
                                         <input
                                             type="date"
                                             v-model="fields.to_date"
@@ -1186,6 +1188,8 @@ export default {
                 // { key: "Import Bill Due Monitoring", value: "import_bill_due_monitoring" },
                 // { key: "Import Bill Due Summary", value: "import_bill_due_summary" },
                 // { key: "Export Bill Receive", value: "export_bill_receive" },
+                { key: "Export PRC", value: "export_prc" },
+                { key: "Export PRC", value: "export_elc_monitoring" },
                 { key: "Export Monitoring", value: "export_monitoring" },
                 { key: "Export History", value: "export_history" },
                 { key: "File Wise Export Monitoring", value: "file_wise_export_monitoring" },
@@ -1348,17 +1352,17 @@ export default {
                 }
             }
 
-            // if (this.fields.report_type === "budgeting_and_forcasting") {
-            //     if (!this.fields.from_month_year) {
-            //         flag = false;
-            //         $.notify("From Date Field Is Required!", "error");
-            //     } else if (!this.fields.to_month_year) {
-            //         flag = false;
-            //         $.notify("To Date Field Is Required!", "error");
-            //     } else {
-            //         flag = true;
-            //     }
-            // }
+            if (this.fields.report_type === "export_prc") {
+                if (!this.fields.from_date) {
+                    flag = false;
+                    $.notify("From Date Field Is Required!", "error");
+                } else if (!this.fields.to_date) {
+                    flag = false;
+                    $.notify("To Date Field Is Required!", "error");
+                } else {
+                    flag = true;
+                }
+            }
             if (
                 this.fields.report_type === "certificate_of_origin" ||
                 this.fields.report_type === "chiles_certificate_of_origin" ||
@@ -1946,6 +1950,12 @@ export default {
             {
                 this.columnSection = false;
             }
+            if(this.fields.report_type === 'export_prc')
+            {
+                this.columnSection = false;
+                this.fields.from_date = this.attributes.export_prc_from_date;
+                this.fields.to_date = this.attributes.export_prc_to_date;
+            }
             if(this.fields.report_type ==='export_history')
             {
                 this.columnSection = true;
@@ -2280,6 +2290,11 @@ export default {
                 this.fields.from_month_year = this.attributes.from_month_year;
                 this.fields.to_month_year = this.attributes.to_month_year;
                 this.filter();
+            }
+            if(this.fields.report_type === 'export_prc')
+            {
+                this.fields.from_date = this.attributes.export_prc_from_date;
+                this.fields.to_date = this.attributes.export_prc_to_date;
             }
             // this.filter();
             // console.log(this.fields);

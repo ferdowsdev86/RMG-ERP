@@ -2756,10 +2756,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.inputField.contract_source = null;
       this.exist_sales_contract = true;
       this.inputField.contract_id = null;
-      this.contract = [];
-      if (this.inputField.unit) {
-        this.getSalesContractInfo();
-      }
+      // this.contract = [];
+      // if (this.inputField.unit) {
+      //     this.getSalesContractInfo();
+      // }
     },
     onChangeSupplier: function onChangeSupplier() {
       var _this3 = this;
@@ -2785,7 +2785,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           while (1) {
             switch (_context.prev = _context.next) {
               case 0:
-                if (!(_this4.inputField.buyer && _this4.inputField.unit)) {
+                if (!_this4.inputField.buyer) {
                   _context.next = 3;
                   break;
                 }
@@ -3107,10 +3107,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.inputField.contract_source = null;
       this.exist_sales_contract = true;
       this.inputField.contract_id = null;
-      this.contract = [];
-      if (this.inputField.unit) {
-        this.getSalesContractInfo();
-      }
+      // this.contract = [];
+      // if (this.inputField.unit) {
+      //     this.getSalesContractInfo();
+      // }
     },
     onChangeSupplier: function onChangeSupplier() {
       var _this3 = this;
@@ -3136,7 +3136,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           while (1) {
             switch (_context.prev = _context.next) {
               case 0:
-                if (!(_this4.inputField.buyer && _this4.inputField.unit)) {
+                if (!_this4.inputField.buyer) {
                   _context.next = 3;
                   break;
                 }
@@ -4000,7 +4000,12 @@ __webpack_require__.r(__webpack_exports__);
     this.summaryCalChange();
   },
   updated: function updated() {
-    this.summaryCalChange();
+    // this.summaryCalChange();
+  },
+  watch: {
+    getdata: function getdata() {
+      this.summaryCalChange();
+    }
   },
   methods: {
     summaryChangeData: function summaryChangeData() {
@@ -4433,6 +4438,18 @@ __webpack_require__.r(__webpack_exports__);
       }
       if (!this.qtyFlag) {
         $.notify("The booking qty can't exceed the booking required qty!", 'error');
+        flag = 1;
+      }
+      if (parseFloat(this.cal_summary.qty) == 0) {
+        $.notify("The booking qty can't zero!", 'error');
+        flag = 1;
+      }
+      if (parseFloat(this.cal_summary.garment_qty) == 0) {
+        $.notify("The garment qty can't zero!", 'error');
+        flag = 1;
+      }
+      if (parseFloat(this.cal_summary.value) == 0) {
+        $.notify("The booking value can't zero!", 'error');
         flag = 1;
       }
       if (flag === 0) {
@@ -7095,7 +7112,7 @@ __webpack_require__.r(__webpack_exports__);
                     });
                     // Todo comment this.garments_qty = parseFloat(total_garments_qty).toFixed(4);
                     singleBom.total_garments_qty = parseFloat(total_garments_qty).toFixed(4);
-                      orderDeta.orderBom.garments_qty = parseFloat(total_garments_qty).toFixed(4);
+                     orderDeta.orderBom.garments_qty = parseFloat(total_garments_qty).toFixed(4);
                     this.qtyFlag = false;
                     if (parseFloat(orderDeta.orderBom.garments_qty) > parseFloat(singleBom.garments_qty)) {
                         // this.garments_qty -= parseFloat(d.qty).toFixed(4);
@@ -7844,7 +7861,7 @@ __webpack_require__.r(__webpack_exports__);
                     });
                     // Todo comment this.garments_qty = parseFloat(total_garments_qty).toFixed(4);
                     singleBom.total_garments_qty = parseFloat(total_garments_qty).toFixed(4);
-                      orderDeta.orderBom.garments_qty = parseFloat(total_garments_qty).toFixed(4);
+                     orderDeta.orderBom.garments_qty = parseFloat(total_garments_qty).toFixed(4);
                     this.qtyFlag = false;
                     if (parseFloat(orderDeta.orderBom.garments_qty) > parseFloat(singleBom.garments_qty)) {
                         // this.garments_qty -= parseFloat(d.qty).toFixed(4);
@@ -10745,11 +10762,14 @@ __webpack_require__.r(__webpack_exports__);
       sales_contract: [],
       contract_id: null,
       tt_types: [{
-        name: 'No',
+        name: 'Regular',
         value: 0
       }, {
-        name: 'Yes',
+        name: 'TT',
         value: 1
+      }, {
+        name: 'RTGS',
+        value: 3
       }],
       tt_payment_types: [{
         name: 'No',
@@ -10766,6 +10786,8 @@ __webpack_require__.r(__webpack_exports__);
     setTimeout(function () {
       return $('[data-toggle="tooltip"]').tooltip();
     }, 500);
+    // this.inputs.tt_foc_type = 0;
+    // this.inputs.tt_payment_type = 0;
     setTimeout(function () {
       $('html, body').animate({
         scrollTop: $("#booking-details").offset().top
@@ -11758,11 +11780,14 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       block_pi: [],
       sales_contract: [],
       tt_types: [{
-        name: 'No',
+        name: 'Regular',
         value: 0
       }, {
-        name: 'Yes',
+        name: 'TT',
         value: 1
+      }, {
+        name: 'RTGS',
+        value: 3
       }],
       tt_payment_types: [{
         name: 'No',
@@ -12230,11 +12255,14 @@ __webpack_require__.r(__webpack_exports__);
       sales_contract: [],
       contract_id: null,
       tt_types: [{
-        name: 'No',
+        name: 'Regular',
         value: 0
       }, {
-        name: 'Yes',
+        name: 'TT',
         value: 1
+      }, {
+        name: 'RTGS',
+        value: 3
       }],
       tt_payment_types: [{
         name: 'No',
@@ -12251,6 +12279,8 @@ __webpack_require__.r(__webpack_exports__);
     setTimeout(function () {
       return $('[data-toggle="tooltip"]').tooltip();
     }, 500);
+    // this.fields.tt_foc_type = 0;
+    // this.fields.tt_payment_type = 0;
     setTimeout(function () {
       $('html, body').animate({
         scrollTop: $("#booking-details").offset().top
@@ -14492,11 +14522,14 @@ __webpack_require__.r(__webpack_exports__);
       sales_contract: [],
       contract_id: null,
       tt_types: [{
-        name: 'No',
+        name: 'Regular',
         value: 0
       }, {
-        name: 'Yes',
+        name: 'TT',
         value: 1
+      }, {
+        name: 'RTGS',
+        value: 3
       }],
       tt_payment_types: [{
         name: 'No',
@@ -14514,6 +14547,8 @@ __webpack_require__.r(__webpack_exports__);
     }, 500);
     // this.totalGarmentsQty();
     this.onLoadTotalCalculation();
+    // this.inputs.tt_foc_type = 0;
+    // this.inputs.tt_payment_type = 0;
     axios.get("/merch/get_block_pi/", {
       params: {
         buyer_id: this.booking_master.mr_buyer_b_id,
@@ -14580,12 +14615,12 @@ __webpack_require__.r(__webpack_exports__);
         $.notify("The Sales Contract is Required!", 'error');
         flag = 1;
       }
-      if (this.inputs.tt_foc_type !== 0 && this.inputs.tt_foc_type !== 1) {
-        $.notify("The TT Type is Required!", 'error');
+      if (this.inputs.tt_foc_type !== 0 && this.inputs.tt_foc_type !== 1 && this.inputs.tt_foc_type !== 3) {
+        $.notify("The PI Type is Required!", 'error');
         flag = 1;
       }
       if (this.inputs.tt_payment_type !== 0 && this.inputs.tt_payment_type !== 1) {
-        $.notify("The TT Payment Type is Required!", 'error');
+        $.notify("The PI Payment Type is Required!", 'error');
         flag = 1;
       }
       if (flag === 0 && parseInt(this.totalPiQty) > 0) {
@@ -15184,11 +15219,14 @@ __webpack_require__.r(__webpack_exports__);
       block_pi: [],
       sales_contract: [],
       tt_types: [{
-        name: 'No',
+        name: 'Regular',
         value: 0
       }, {
-        name: 'Yes',
+        name: 'TT',
         value: 1
+      }, {
+        name: 'RTGS',
+        value: 3
       }],
       tt_payment_types: [{
         name: 'No',
@@ -15287,7 +15325,7 @@ __webpack_require__.r(__webpack_exports__);
         $.notify("The Sales Contract is Required!", 'error');
         flag = 1;
       }
-      if (this.pidata.tt_foc_type !== 0 && this.pidata.tt_foc_type !== 1) {
+      if (this.pidata.tt_foc_type !== 0 && this.pidata.tt_foc_type !== 1 && this.pidata.tt_foc_type !== 3) {
         $.notify("The TT Type is Required!", 'error');
         flag = 1;
       }
@@ -16161,11 +16199,14 @@ __webpack_require__.r(__webpack_exports__);
       sales_contract: [],
       contract_id: null,
       tt_types: [{
-        name: 'No',
+        name: 'Regular',
         value: 0
       }, {
-        name: 'Yes',
+        name: 'TT',
         value: 1
+      }, {
+        name: 'RTGS',
+        value: 3
       }],
       tt_payment_types: [{
         name: 'No',
@@ -16182,6 +16223,8 @@ __webpack_require__.r(__webpack_exports__);
     setTimeout(function () {
       return $('[data-toggle="tooltip"]').tooltip();
     }, 500);
+    // this.inputs.tt_foc_type = 0;
+    // this.inputs.tt_payment_type = 0;
     this.calculateAllData();
     axios.get("/merch/get_block_pi/", {
       params: {
@@ -16250,12 +16293,12 @@ __webpack_require__.r(__webpack_exports__);
         $.notify("The Sales Contract is Required!", 'error');
         flag = 1;
       }
-      if (this.inputs.tt_foc_type !== 0 && this.inputs.tt_foc_type !== 1) {
-        $.notify("The TT Type is Required!", 'error');
+      if (this.inputs.tt_foc_type !== 0 && this.inputs.tt_foc_type !== 1 && this.inputs.tt_foc_type !== 3) {
+        $.notify("The PI Type is Required!", 'error');
         flag = 1;
       }
       if (this.inputs.tt_payment_type !== 0 && this.inputs.tt_payment_type !== 1) {
-        $.notify("The TT Payment Type is Required!", 'error');
+        $.notify("The Payment Type is Required!", 'error');
         flag = 1;
       }
       // if (this.priceFlag) {
@@ -16482,11 +16525,14 @@ __webpack_require__.r(__webpack_exports__);
       block_pi: [],
       sales_contract: [],
       tt_types: [{
-        name: 'No',
+        name: 'Regular',
         value: 0
       }, {
-        name: 'Yes',
+        name: 'TT',
         value: 1
+      }, {
+        name: 'RTGS',
+        value: 3
       }],
       tt_payment_types: [{
         name: 'No',
@@ -16589,7 +16635,7 @@ __webpack_require__.r(__webpack_exports__);
         $.notify("The Sales Contract is Required!", 'error');
         flag = 1;
       }
-      if (this.pidata.tt_foc_type !== 0 && this.pidata.tt_foc_type !== 1) {
+      if (this.pidata.tt_foc_type !== 0 && this.pidata.tt_foc_type !== 1 && this.pidata.tt_foc_type !== 3) {
         $.notify("The TT Type is Required!", 'error');
         flag = 1;
       }
@@ -32862,7 +32908,7 @@ var render = function render() {
         return contract.id;
       },
       placeholder: "Choose Contract...",
-      disabled: _vm.inputField.buyer && _vm.inputField.unit ? false : true
+      disabled: _vm.inputField.buyer ? false : true
     },
     model: {
       value: _vm.inputField.contract_id,
@@ -33564,7 +33610,7 @@ var render = function render() {
         return contract.id;
       },
       placeholder: "Choose Contract...",
-      disabled: _vm.inputField.buyer && _vm.inputField.unit ? false : true
+      disabled: _vm.inputField.buyer ? false : true
     },
     model: {
       value: _vm.inputField.contract_id,
@@ -50905,7 +50951,7 @@ var render = function render() {
       reduce: function reduce(type) {
         return type.value;
       },
-      placeholder: "Choose TT Type..."
+      placeholder: "Choose PI Type..."
     },
     model: {
       value: _vm.inputs.tt_foc_type,
@@ -50918,7 +50964,7 @@ var render = function render() {
     attrs: {
       "for": "tt_type"
     }
-  }, [_vm._v("TT Type")])], 1)])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("PI Type")])], 1)])]), _vm._v(" "), _c("div", {
     staticClass: "col-xs-12 col-sm-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -50931,7 +50977,7 @@ var render = function render() {
       reduce: function reduce(type) {
         return type.value;
       },
-      placeholder: "Choose TT Payment Type..."
+      placeholder: "Choose PI Payment Type..."
     },
     model: {
       value: _vm.inputs.tt_payment_type,
@@ -50944,7 +50990,7 @@ var render = function render() {
     attrs: {
       "for": "sales_contract"
     }
-  }, [_vm._v("TT Payment Type")])], 1)])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("PI Payment Type")])], 1)])]), _vm._v(" "), _c("div", {
     staticClass: "item_section"
   }, _vm._l(_vm.getdata, function (details, f) {
     return _c("div", {
@@ -53638,7 +53684,7 @@ var render = function render() {
       reduce: function reduce(type) {
         return type.value;
       },
-      placeholder: "Choose TT Type..."
+      placeholder: "Choose PI Type..."
     },
     model: {
       value: _vm.getdata.tt_foc_type,
@@ -53651,7 +53697,7 @@ var render = function render() {
     attrs: {
       "for": "sales_contract"
     }
-  }, [_vm._v("TT Type")])], 1)])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("PI Type")])], 1)])]), _vm._v(" "), _c("div", {
     staticClass: "col-xs-12 col-sm-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -53664,7 +53710,7 @@ var render = function render() {
       reduce: function reduce(type) {
         return type.value;
       },
-      placeholder: "Choose TT Payment Type..."
+      placeholder: "Choose PI Payment Type..."
     },
     model: {
       value: _vm.getdata.tt_payment_type,
@@ -53677,7 +53723,7 @@ var render = function render() {
     attrs: {
       "for": "sales_contract"
     }
-  }, [_vm._v("TT Payment Type")])], 1)])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("PI Payment Type")])], 1)])]), _vm._v(" "), _c("div", {
     staticClass: "item_section"
   }, _vm._l(_vm.getdata.piDetails, function (details, f) {
     return _c("div", {
@@ -54959,7 +55005,7 @@ var render = function render() {
       reduce: function reduce(type) {
         return type.value;
       },
-      placeholder: "Choose TT Type..."
+      placeholder: "Choose PI Type..."
     },
     model: {
       value: _vm.fields.tt_foc_type,
@@ -54972,7 +55018,7 @@ var render = function render() {
     attrs: {
       "for": "sales_contract"
     }
-  }, [_vm._v("TT Type")])], 1)])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("PI Type")])], 1)])]), _vm._v(" "), _c("div", {
     staticClass: "col-xs-12 col-sm-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -54985,7 +55031,7 @@ var render = function render() {
       reduce: function reduce(type) {
         return type.value;
       },
-      placeholder: "Choose TT Payment Type..."
+      placeholder: "Choose PI Payment Type..."
     },
     model: {
       value: _vm.fields.tt_payment_type,
@@ -54998,7 +55044,7 @@ var render = function render() {
     attrs: {
       "for": "sales_contract"
     }
-  }, [_vm._v("TT Payment Type")])], 1)])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("PI Payment Type")])], 1)])]), _vm._v(" "), _c("div", {
     staticClass: "item_section"
   }, _vm._l(_vm.getdata, function (details, f) {
     return _c("div", {
@@ -60019,7 +60065,7 @@ var render = function render() {
       reduce: function reduce(type) {
         return type.value;
       },
-      placeholder: "Choose TT Type..."
+      placeholder: "Choose PI Type..."
     },
     model: {
       value: _vm.inputs.tt_foc_type,
@@ -60032,7 +60078,7 @@ var render = function render() {
     attrs: {
       "for": "sales_contract"
     }
-  }, [_vm._v("TT Type")])], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("PI Type")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-xs-12 col-sm-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
@@ -60045,7 +60091,7 @@ var render = function render() {
       reduce: function reduce(type) {
         return type.value;
       },
-      placeholder: "Choose TT Payment Type..."
+      placeholder: "Choose PI Payment Type..."
     },
     model: {
       value: _vm.inputs.tt_payment_type,
@@ -60058,7 +60104,7 @@ var render = function render() {
     attrs: {
       "for": "sales_contract"
     }
-  }, [_vm._v("TT Payment Type")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm._l(_vm.singleBoms, function (singleBom, bomIndex) {
+  }, [_vm._v("PI Payment Type")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm._l(_vm.singleBoms, function (singleBom, bomIndex) {
     return _c("div", {
       staticClass: "mb-5"
     }, [_c("div", {
@@ -61087,7 +61133,7 @@ var render = function render() {
       reduce: function reduce(type) {
         return type.value;
       },
-      placeholder: "Choose TT Type..."
+      placeholder: "Choose PI Type..."
     },
     model: {
       value: _vm.pidata.tt_foc_type,
@@ -61100,7 +61146,7 @@ var render = function render() {
     attrs: {
       "for": "sales_contract"
     }
-  }, [_vm._v("TT Type")])], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("PI Type")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-xs-12 col-sm-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
@@ -61113,7 +61159,7 @@ var render = function render() {
       reduce: function reduce(type) {
         return type.value;
       },
-      placeholder: "Choose TT Payment Type..."
+      placeholder: "Choose PI Payment Type..."
     },
     model: {
       value: _vm.pidata.tt_payment_type,
@@ -61126,7 +61172,7 @@ var render = function render() {
     attrs: {
       "for": "sales_contract"
     }
-  }, [_vm._v("TT Payment Type")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm._l(_vm.pidata.piDetails, function (orderDeta, index) {
+  }, [_vm._v("PI Payment Type")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm._l(_vm.pidata.piDetails, function (orderDeta, index) {
     return _c("div", {
       staticClass: "mb-5"
     }, [_c("div", {
@@ -63107,7 +63153,7 @@ var render = function render() {
       reduce: function reduce(type) {
         return type.value;
       },
-      placeholder: "Choose TT Type..."
+      placeholder: "Choose PI Type..."
     },
     model: {
       value: _vm.inputs.tt_foc_type,
@@ -63120,7 +63166,7 @@ var render = function render() {
     attrs: {
       "for": "sales_contract"
     }
-  }, [_vm._v("TT Type")])], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("PI Type")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-xs-12 col-sm-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
@@ -63133,7 +63179,7 @@ var render = function render() {
       reduce: function reduce(type) {
         return type.value;
       },
-      placeholder: "Choose TT Payment Type..."
+      placeholder: "Choose PI Payment Type..."
     },
     model: {
       value: _vm.inputs.tt_payment_type,
@@ -63146,7 +63192,7 @@ var render = function render() {
     attrs: {
       "for": "sales_contract"
     }
-  }, [_vm._v("TT Payment Type")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm._l(_vm.singleBoms, function (singleBom, bomIndex) {
+  }, [_vm._v("PI Payment Type")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm._l(_vm.singleBoms, function (singleBom, bomIndex) {
     return _c("div", {
       staticClass: "mb-5"
     }, [_c("div", {
@@ -64218,7 +64264,7 @@ var render = function render() {
       reduce: function reduce(type) {
         return type.value;
       },
-      placeholder: "Choose TT Type..."
+      placeholder: "Choose PI Type..."
     },
     model: {
       value: _vm.pidata.tt_foc_type,
@@ -64231,7 +64277,7 @@ var render = function render() {
     attrs: {
       "for": "sales_contract"
     }
-  }, [_vm._v("TT Type")])], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("PI Type")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-xs-12 col-sm-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
@@ -64244,7 +64290,7 @@ var render = function render() {
       reduce: function reduce(type) {
         return type.value;
       },
-      placeholder: "Choose TT Payment Type..."
+      placeholder: "Choose PI Payment Type..."
     },
     model: {
       value: _vm.pidata.tt_payment_type,
@@ -64257,7 +64303,7 @@ var render = function render() {
     attrs: {
       "for": "sales_contract"
     }
-  }, [_vm._v("TT Payment Type")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm._l(_vm.pidata.piDetails, function (orderData, index) {
+  }, [_vm._v("PI Payment Type")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm._l(_vm.pidata.piDetails, function (orderData, index) {
     return _c("div", {
       staticClass: "mb-5"
     }, [_c("div", {
@@ -107693,7 +107739,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.column_section_content[data-v-15e4f912] {\r\n    height: 355px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.scolumn_section_content[data-v-15e4f912] {\r\n    height: 278px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.v-expansion-panel-header[data-v-15e4f912] {\r\n    background: white;\r\n    border: 1px solid #ccc;\r\n    width: 100%;\r\n    display: flex;\r\n    justify-content: space-between;\r\n    padding: 5px;\r\n    margin-bottom: 20px;\r\n    border-radius: 5px;\n}\n.color-panel .v-expansion-panel-content[data-v-15e4f912] {\r\n    position: absolute !important;\r\n    background: white;\r\n    z-index: 999;\r\n    min-width: 100%;\r\n    box-shadow: 0 1px 1px rgb(0 0 0 / 50%);\r\n    top: 34px;\n}\n.add-more-icon[data-v-15e4f912] {\r\n    position: absolute;\r\n    top: 35%;\r\n    left: 3px;\r\n    font-size: 20px;\n}\n.tex-head[data-v-15e4f912] {\r\n    background: #ceebee;\n}\n.toolTip[data-v-15e4f912] {\r\n    width: 100%;\r\n    height: 100%;\r\n    position: fixed;\r\n    top: 0;\r\n    /* height: 170px; */\r\n    margin: 0 auto;\r\n    left: 0;\r\n    background: rgba(0, 0, 0, 0.28);\r\n    display: block;\r\n    margin-bottom: 5px;\r\n    padding: 5px;\r\n    pointer-events: none;\r\n    transform: translateY(10px);\r\n    transition: all .25s ease-out;\r\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    border-radius: 5px;\r\n    text-align: center;\r\n    z-index: 999;\r\n    border: 1px solid #0badbf;\r\n    opacity: 1;\r\n    pointer-events: auto;\r\n    transform: translateY(0px);\n}\n.toolTip .tex-modal[data-v-15e4f912] {\r\n    top: 100px;\r\n    width: 900px;\r\n    margin: 0 auto;\r\n    background: white;\r\n    border-radius: 5px;\n}\n.toolTip input[data-v-15e4f912] {\r\n    z-index: 9999;\n}\n.bg-yellow[data-v-15e4f912] {\r\n    background-color: yellow;\n}\r\n", ""]);
+exports.push([module.i, "\n.column_section_content[data-v-15e4f912] {\n    height: 355px;\n    overflow: auto;\n    width: auto;\n}\n.scolumn_section_content[data-v-15e4f912] {\n    height: 278px;\n    overflow: auto;\n    width: auto;\n}\n.v-expansion-panel-header[data-v-15e4f912] {\n    background: white;\n    border: 1px solid #ccc;\n    width: 100%;\n    display: flex;\n    justify-content: space-between;\n    padding: 5px;\n    margin-bottom: 20px;\n    border-radius: 5px;\n}\n.color-panel .v-expansion-panel-content[data-v-15e4f912] {\n    position: absolute !important;\n    background: white;\n    z-index: 999;\n    min-width: 100%;\n    box-shadow: 0 1px 1px rgb(0 0 0 / 50%);\n    top: 34px;\n}\n.add-more-icon[data-v-15e4f912] {\n    position: absolute;\n    top: 35%;\n    left: 3px;\n    font-size: 20px;\n}\n.tex-head[data-v-15e4f912] {\n    background: #ceebee;\n}\n.toolTip[data-v-15e4f912] {\n    width: 100%;\n    height: 100%;\n    position: fixed;\n    top: 0;\n    /* height: 170px; */\n    margin: 0 auto;\n    left: 0;\n    background: rgba(0, 0, 0, 0.28);\n    display: block;\n    margin-bottom: 5px;\n    padding: 5px;\n    pointer-events: none;\n    transform: translateY(10px);\n    transition: all .25s ease-out;\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    border-radius: 5px;\n    text-align: center;\n    z-index: 999;\n    border: 1px solid #0badbf;\n    opacity: 1;\n    pointer-events: auto;\n    transform: translateY(0px);\n}\n.toolTip .tex-modal[data-v-15e4f912] {\n    top: 100px;\n    width: 900px;\n    margin: 0 auto;\n    background: white;\n    border-radius: 5px;\n}\n.toolTip input[data-v-15e4f912] {\n    z-index: 9999;\n}\n.bg-yellow[data-v-15e4f912] {\n    background-color: yellow;\n}\n", ""]);
 
 // exports
 
@@ -107712,7 +107758,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.column_section_content[data-v-798e2d88] {\r\n    height: 355px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.scolumn_section_content[data-v-798e2d88] {\r\n    height: 278px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.v-expansion-panel-header[data-v-798e2d88] {\r\n    background: white;\r\n    border: 1px solid #ccc;\r\n    width: 100%;\r\n    display: flex;\r\n    justify-content: space-between;\r\n    padding: 5px;\r\n    margin-bottom: 20px;\r\n    border-radius: 5px;\n}\n.color-panel .v-expansion-panel-content[data-v-798e2d88] {\r\n    position: absolute !important;\r\n    background: white;\r\n    z-index: 999;\r\n    min-width: 100%;\r\n    box-shadow: 0 1px 1px rgb(0 0 0 / 50%);\r\n    top: 34px;\n}\n.add-more-icon[data-v-798e2d88] {\r\n    position: absolute;\r\n    top: 35%;\r\n    left: 3px;\r\n    font-size: 20px;\n}\n.tex-head[data-v-798e2d88] {\r\n    background: #ceebee;\n}\n.toolTip[data-v-798e2d88] {\r\n    width: 100%;\r\n    height: 100%;\r\n    position: fixed;\r\n    top: 0;\r\n    /* height: 170px; */\r\n    margin: 0 auto;\r\n    left: 0;\r\n    background: rgba(0, 0, 0, 0.28);\r\n    display: block;\r\n    margin-bottom: 5px;\r\n    padding: 5px;\r\n    pointer-events: none;\r\n    transform: translateY(10px);\r\n    transition: all .25s ease-out;\r\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    border-radius: 5px;\r\n    text-align: center;\r\n    z-index: 999;\r\n    border: 1px solid #0badbf;\r\n    opacity: 1;\r\n    pointer-events: auto;\r\n    transform: translateY(0px);\n}\n.toolTip .tex-modal[data-v-798e2d88] {\r\n    top: 100px;\r\n    width: 900px;\r\n    margin: 0 auto;\r\n    background: white;\r\n    border-radius: 5px;\n}\n.toolTip input[data-v-798e2d88] {\r\n    z-index: 9999;\n}\n.bg-yellow[data-v-798e2d88] {\r\n    background-color: yellow;\n}\r\n", ""]);
+exports.push([module.i, "\n.column_section_content[data-v-798e2d88] {\n    height: 355px;\n    overflow: auto;\n    width: auto;\n}\n.scolumn_section_content[data-v-798e2d88] {\n    height: 278px;\n    overflow: auto;\n    width: auto;\n}\n.v-expansion-panel-header[data-v-798e2d88] {\n    background: white;\n    border: 1px solid #ccc;\n    width: 100%;\n    display: flex;\n    justify-content: space-between;\n    padding: 5px;\n    margin-bottom: 20px;\n    border-radius: 5px;\n}\n.color-panel .v-expansion-panel-content[data-v-798e2d88] {\n    position: absolute !important;\n    background: white;\n    z-index: 999;\n    min-width: 100%;\n    box-shadow: 0 1px 1px rgb(0 0 0 / 50%);\n    top: 34px;\n}\n.add-more-icon[data-v-798e2d88] {\n    position: absolute;\n    top: 35%;\n    left: 3px;\n    font-size: 20px;\n}\n.tex-head[data-v-798e2d88] {\n    background: #ceebee;\n}\n.toolTip[data-v-798e2d88] {\n    width: 100%;\n    height: 100%;\n    position: fixed;\n    top: 0;\n    /* height: 170px; */\n    margin: 0 auto;\n    left: 0;\n    background: rgba(0, 0, 0, 0.28);\n    display: block;\n    margin-bottom: 5px;\n    padding: 5px;\n    pointer-events: none;\n    transform: translateY(10px);\n    transition: all .25s ease-out;\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    border-radius: 5px;\n    text-align: center;\n    z-index: 999;\n    border: 1px solid #0badbf;\n    opacity: 1;\n    pointer-events: auto;\n    transform: translateY(0px);\n}\n.toolTip .tex-modal[data-v-798e2d88] {\n    top: 100px;\n    width: 900px;\n    margin: 0 auto;\n    background: white;\n    border-radius: 5px;\n}\n.toolTip input[data-v-798e2d88] {\n    z-index: 9999;\n}\n.bg-yellow[data-v-798e2d88] {\n    background-color: yellow;\n}\n", ""]);
 
 // exports
 
@@ -107750,7 +107796,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.sticky-heading[data-v-4f6329ac] {\r\n    position: sticky;\r\n    top: 62px;\r\n    z-index: 999;\r\n    background: #fff;\n}\n.sticky-heading-2[data-v-4f6329ac] {\r\n    position: sticky;\r\n    top: 92px;\r\n    z-index: 999;\r\n    background: #ceebee;\n}\n.tsticky-bottom[data-v-4f6329ac] {\r\n    background: white;\r\n    position: sticky;\r\n    bottom: 0;\r\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\r\n    color: #000;\r\n    z-index: 999;\n}\r\n", ""]);
+exports.push([module.i, "\n.sticky-heading[data-v-4f6329ac] {\n    position: sticky;\n    top: 62px;\n    z-index: 999;\n    background: #fff;\n}\n.sticky-heading-2[data-v-4f6329ac] {\n    position: sticky;\n    top: 92px;\n    z-index: 999;\n    background: #ceebee;\n}\n.tsticky-bottom[data-v-4f6329ac] {\n    background: white;\n    position: sticky;\n    bottom: 0;\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\n    color: #000;\n    z-index: 999;\n}\n", ""]);
 
 // exports
 
@@ -108187,7 +108233,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.column_section_content[data-v-05f0bd72] {\r\n    height: 355px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.scolumn_section_content[data-v-05f0bd72] {\r\n    height: 278px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.v-expansion-panel-header[data-v-05f0bd72] {\r\n    background: white;\r\n    border: 1px solid #ccc;\r\n    width: 100%;\r\n    display: flex;\r\n    justify-content: space-between;\r\n    padding: 5px;\r\n    margin-bottom: 20px;\r\n    border-radius: 5px;\n}\n.color-panel .v-expansion-panel-content[data-v-05f0bd72]{\r\n    position: absolute !important;\r\n    background: white;\r\n    z-index: 999;\r\n    min-width: 100%;\r\n    box-shadow: 0 1px 1px rgb(0 0 0 / 50%);\r\n    top: 34px;\n}\n.add-more-icon[data-v-05f0bd72]{\r\n    position: absolute;\r\n    top: 35%;\r\n    left: 3px;\r\n    font-size: 20px;\n}\n.tex-head[data-v-05f0bd72]{\r\n    background: #ceebee;\n}\n.toolTip[data-v-05f0bd72]{\r\n    width: 100%;\r\n    height: 100%;\r\n    position: fixed;\r\n    top: 0;\r\n    /* height: 170px; */\r\n    margin: 0 auto;\r\n    left: 0;\r\n    background: rgba(0, 0, 0, 0.28);\r\n    display: block;\r\n    margin-bottom: 5px;\r\n    padding: 5px;\r\n    pointer-events: none;\r\n    transform: translateY(10px);\r\n    transition: all .25s ease-out;\r\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    border-radius: 5px;\r\n    text-align: center;\r\n    z-index:999;\r\n    border: 1px solid #0badbf;\r\n    opacity: 1;\r\n    pointer-events: auto;\r\n    transform: translateY(0px);\n}\n.toolTip .tex-modal[data-v-05f0bd72]{\r\n  top: 100px;\r\n  width: 900px;\r\n    margin: 0 auto;\r\n  background: white;\r\n  border-radius: 5px;\n}\n.toolTip input[data-v-05f0bd72]{\r\n    z-index:9999;\n}\n.bg-yellow[data-v-05f0bd72]{\r\n    background-color:yellow;\n}\r\n", ""]);
+exports.push([module.i, "\n.column_section_content[data-v-05f0bd72] {\n    height: 355px;\n    overflow: auto;\n    width: auto;\n}\n.scolumn_section_content[data-v-05f0bd72] {\n    height: 278px;\n    overflow: auto;\n    width: auto;\n}\n.v-expansion-panel-header[data-v-05f0bd72] {\n    background: white;\n    border: 1px solid #ccc;\n    width: 100%;\n    display: flex;\n    justify-content: space-between;\n    padding: 5px;\n    margin-bottom: 20px;\n    border-radius: 5px;\n}\n.color-panel .v-expansion-panel-content[data-v-05f0bd72]{\n    position: absolute !important;\n    background: white;\n    z-index: 999;\n    min-width: 100%;\n    box-shadow: 0 1px 1px rgb(0 0 0 / 50%);\n    top: 34px;\n}\n.add-more-icon[data-v-05f0bd72]{\n    position: absolute;\n    top: 35%;\n    left: 3px;\n    font-size: 20px;\n}\n.tex-head[data-v-05f0bd72]{\n    background: #ceebee;\n}\n.toolTip[data-v-05f0bd72]{\n    width: 100%;\n    height: 100%;\n    position: fixed;\n    top: 0;\n    /* height: 170px; */\n    margin: 0 auto;\n    left: 0;\n    background: rgba(0, 0, 0, 0.28);\n    display: block;\n    margin-bottom: 5px;\n    padding: 5px;\n    pointer-events: none;\n    transform: translateY(10px);\n    transition: all .25s ease-out;\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    border-radius: 5px;\n    text-align: center;\n    z-index:999;\n    border: 1px solid #0badbf;\n    opacity: 1;\n    pointer-events: auto;\n    transform: translateY(0px);\n}\n.toolTip .tex-modal[data-v-05f0bd72]{\n  top: 100px;\n  width: 900px;\n    margin: 0 auto;\n  background: white;\n  border-radius: 5px;\n}\n.toolTip input[data-v-05f0bd72]{\n    z-index:9999;\n}\n.bg-yellow[data-v-05f0bd72]{\n    background-color:yellow;\n}\n", ""]);
 
 // exports
 
@@ -108206,7 +108252,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.fixed_making[data-v-e23a9ece]{\r\n        height: calc(45vh);\r\n        overflow: auto;\n}\n.sticky-heading[data-v-e23a9ece]{\r\n    position: sticky;\r\n    top:62px;\r\n    z-index: 9999;\r\n    background: #fff;\n}\n.sticky-heading-2[data-v-e23a9ece]{\r\n    position: sticky;\r\n    top:92px;\r\n    z-index: 999;\r\n    background: #ceebee;\n}\n.tsticky-bottom[data-v-e23a9ece] {\r\n  background: white;\r\n  position: sticky;\r\n  bottom: 0;\r\n  box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\r\n  color: #000;\r\n  z-index: 9999;\n}\r\n", ""]);
+exports.push([module.i, "\n.fixed_making[data-v-e23a9ece]{\n        height: calc(45vh);\n        overflow: auto;\n}\n.sticky-heading[data-v-e23a9ece]{\n    position: sticky;\n    top:62px;\n    z-index: 9999;\n    background: #fff;\n}\n.sticky-heading-2[data-v-e23a9ece]{\n    position: sticky;\n    top:92px;\n    z-index: 999;\n    background: #ceebee;\n}\n.tsticky-bottom[data-v-e23a9ece] {\n  background: white;\n  position: sticky;\n  bottom: 0;\n  box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\n  color: #000;\n  z-index: 9999;\n}\n", ""]);
 
 // exports
 
@@ -108320,7 +108366,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.custom-control-label[data-v-98911212] {\r\n    min-width: 45px;\n}\n.sidepanel[data-v-98911212] {\r\n    width: auto;\r\n    position: absolute;\r\n    z-index: 1;\r\n    height: auto;\r\n    top: 0;\r\n    left: 0;\r\n    display: inline-block;\n}\n.form-control[data-v-98911212] {\r\n    height: 28px;\n}\n.custom-control[data-v-98911212] {\r\n    padding-top: 4px;\n}\n.report-top-section[data-v-98911212] {\r\n    border-right: 1px solid #ccc;\n}\n.input-col[data-v-98911212] {\r\n    z-index: 0;\n}\n.z-index-1[data-v-98911212] {\r\n    z-index: 1;\n}\n.z-index-2[data-v-98911212] {\r\n    z-index: 2;\n}\n.z-index-3[data-v-98911212] {\r\n    z-index: 3;\n}\n.column_section_content[data-v-98911212] {\r\n    height: 355px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.scolumn_section_content[data-v-98911212] {\r\n    height: 278px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.v-expansion-panel-header[data-v-98911212] {\r\n    background: white;\r\n    border: 1px solid #ccc;\r\n    width: 100%;\r\n    display: flex;\r\n    justify-content: space-between;\r\n    padding: 10px;\r\n    margin-bottom: 20px;\n}\n.form-group.required label[data-v-98911212]::after {\r\n    content: \"*\";\r\n    color: red;\n}\r\n", ""]);
+exports.push([module.i, "\n.custom-control-label[data-v-98911212] {\n    min-width: 45px;\n}\n.sidepanel[data-v-98911212] {\n    width: auto;\n    position: absolute;\n    z-index: 1;\n    height: auto;\n    top: 0;\n    left: 0;\n    display: inline-block;\n}\n.form-control[data-v-98911212] {\n    height: 28px;\n}\n.custom-control[data-v-98911212] {\n    padding-top: 4px;\n}\n.report-top-section[data-v-98911212] {\n    border-right: 1px solid #ccc;\n}\n.input-col[data-v-98911212] {\n    z-index: 0;\n}\n.z-index-1[data-v-98911212] {\n    z-index: 1;\n}\n.z-index-2[data-v-98911212] {\n    z-index: 2;\n}\n.z-index-3[data-v-98911212] {\n    z-index: 3;\n}\n.column_section_content[data-v-98911212] {\n    height: 355px;\n    overflow: auto;\n    width: auto;\n}\n.scolumn_section_content[data-v-98911212] {\n    height: 278px;\n    overflow: auto;\n    width: auto;\n}\n.v-expansion-panel-header[data-v-98911212] {\n    background: white;\n    border: 1px solid #ccc;\n    width: 100%;\n    display: flex;\n    justify-content: space-between;\n    padding: 10px;\n    margin-bottom: 20px;\n}\n.form-group.required label[data-v-98911212]::after {\n    content: \"*\";\n    color: red;\n}\n", ""]);
 
 // exports
 
@@ -108377,7 +108423,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.empty-cell[data-v-0c6d8adf] {\r\n    border: none;\r\n    background: white;\r\n    padding: 5px;\n}\n.total[data-v-0c6d8adf] {\r\n    background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\r\n    width: 100px !important;\n}\n.custom-control-label[data-v-0c6d8adf] {\r\n    min-width: 45px;\n}\n.report-section-fixed[data-v-0c6d8adf] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\n#report-section table thead tr th[data-v-0c6d8adf] {\r\n    position: sticky;\r\n    top: 0;\r\n    border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-0c6d8adf] {\r\n    padding-top: 4px;\n}\n.table-warning[data-v-0c6d8adf] {\r\n    background-color: #fff271;\n}\n.table-danger[data-v-0c6d8adf] {\r\n    background-color: #ff7775;\n}\n.table-success[data-v-0c6d8adf] {\r\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-0c6d8adf] {\r\n        white-space: nowrap !important;\r\n        width: 80px !important;\n}\n.total[data-v-0c6d8adf] {\r\n        background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\r\n        width: 100px !important;\n}\n.empty-cell[data-v-0c6d8adf] {\r\n        border: none;\n}\n.hidden-print[data-v-0c6d8adf] {\r\n        display: none !important;\n}\n}\n.text-block[data-v-0c6d8adf] {\r\n    white-space: nowrap;\r\n    width: 80px;\n}\n.text-block-extra[data-v-0c6d8adf] {\r\n    width: 200px;\n}\n.bg-yellow[data-v-0c6d8adf] {\r\n    background: yellow;\n}\n.modal[data-v-0c6d8adf] {\r\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-0c6d8adf] {\r\n    margin-bottom: 10px;\r\n    position: relative;\r\n    float: right;\n}\n.icon-input i[data-v-0c6d8adf] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.cursor-pointer[data-v-0c6d8adf] {\r\n    cursor: pointer;\n}\n.line-height-15[data-v-0c6d8adf] {\r\n    line-height: 15px;\n}\n.bt-1[data-v-0c6d8adf] {\r\n    border-top: 1px solid #ccc;\n}\n.min-width-td[data-v-0c6d8adf] {\r\n    min-width: 50px;\r\n    display: block;\n}\n.td-fields-text[data-v-0c6d8adf] {\r\n    padding: 3px 4px !important;\n}\n.table-customization[data-v-0c6d8adf] {\r\n    color: #fff;\r\n    background: linear-gradient(to right, #089bab 0, #0db5c8 100%);\n}\n.red-bold[data-v-0c6d8adf] {\r\n    color: red;\r\n    font-weight: bold;\n}\n.tr-right-border[data-v-0c6d8adf] {\r\n    border-right: 2px solid #29b0ce5e;\n}\n.table-warning th[data-v-0c6d8adf], .table-warning td[data-v-0c6d8adf], .table-warning thead th[data-v-0c6d8adf], .table-warning tbody + tbody[data-v-0c6d8adf] {\r\n    border-color: #e0d994;\n}\n.text-blue5[data-v-0c6d8adf]{\r\n    color: #0066ff;\n}\n.width_date[data-v-0c6d8adf]{\r\n  width:100px;\r\n  display:inline-block;\n}\r\n", ""]);
+exports.push([module.i, "\n.empty-cell[data-v-0c6d8adf] {\n    border: none;\n    background: white;\n    padding: 5px;\n}\n.total[data-v-0c6d8adf] {\n    background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\n    width: 100px !important;\n}\n.custom-control-label[data-v-0c6d8adf] {\n    min-width: 45px;\n}\n.report-section-fixed[data-v-0c6d8adf] {\n    height: calc(100vh - 185px);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n#report-section table thead tr th[data-v-0c6d8adf] {\n    position: sticky;\n    top: 0;\n    border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-0c6d8adf] {\n    padding-top: 4px;\n}\n.table-warning[data-v-0c6d8adf] {\n    background-color: #fff271;\n}\n.table-danger[data-v-0c6d8adf] {\n    background-color: #ff7775;\n}\n.table-success[data-v-0c6d8adf] {\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-0c6d8adf] {\n        white-space: nowrap !important;\n        width: 80px !important;\n}\n.total[data-v-0c6d8adf] {\n        background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\n        width: 100px !important;\n}\n.empty-cell[data-v-0c6d8adf] {\n        border: none;\n}\n.hidden-print[data-v-0c6d8adf] {\n        display: none !important;\n}\n}\n.text-block[data-v-0c6d8adf] {\n    white-space: nowrap;\n    width: 80px;\n}\n.text-block-extra[data-v-0c6d8adf] {\n    width: 200px;\n}\n.bg-yellow[data-v-0c6d8adf] {\n    background: yellow;\n}\n.modal[data-v-0c6d8adf] {\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-0c6d8adf] {\n    margin-bottom: 10px;\n    position: relative;\n    float: right;\n}\n.icon-input i[data-v-0c6d8adf] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.cursor-pointer[data-v-0c6d8adf] {\n    cursor: pointer;\n}\n.line-height-15[data-v-0c6d8adf] {\n    line-height: 15px;\n}\n.bt-1[data-v-0c6d8adf] {\n    border-top: 1px solid #ccc;\n}\n.min-width-td[data-v-0c6d8adf] {\n    min-width: 50px;\n    display: block;\n}\n.td-fields-text[data-v-0c6d8adf] {\n    padding: 3px 4px !important;\n}\n.table-customization[data-v-0c6d8adf] {\n    color: #fff;\n    background: linear-gradient(to right, #089bab 0, #0db5c8 100%);\n}\n.red-bold[data-v-0c6d8adf] {\n    color: red;\n    font-weight: bold;\n}\n.tr-right-border[data-v-0c6d8adf] {\n    border-right: 2px solid #29b0ce5e;\n}\n.table-warning th[data-v-0c6d8adf], .table-warning td[data-v-0c6d8adf], .table-warning thead th[data-v-0c6d8adf], .table-warning tbody + tbody[data-v-0c6d8adf] {\n    border-color: #e0d994;\n}\n.text-blue5[data-v-0c6d8adf]{\n    color: #0066ff;\n}\n.width_date[data-v-0c6d8adf]{\n  width:100px;\n  display:inline-block;\n}\n", ""]);
 
 // exports
 

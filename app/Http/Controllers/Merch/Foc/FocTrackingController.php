@@ -659,7 +659,9 @@ class FocTrackingController extends Controller
     public function get_sales_contract(Request $request)
     {
         try {
-            $data['sales_contract'] = DB::table('cm_sales_contract')->where('mr_buyer_b_id', $request->buyer_id)->where('hr_unit_id', $request->unit_id)->get();
+            $data['sales_contract'] = DB::table('cm_sales_contract')->where('mr_buyer_b_id', $request->buyer_id)
+            // ->where('hr_unit_id', $request->unit_id)
+            ->get();
             if ($data['sales_contract']->count() == 0) {
                 $data['sales_contract'] = DB::table('cm_sales_contract')->get();
             }

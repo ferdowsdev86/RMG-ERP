@@ -3,7 +3,7 @@
         <div class="panel-body">
             <v-app>
                 <div class="panel panel-info">
-                    <div class="panel-body">
+                    <div class="panel-body p-0">
                         <div class="row">
                             <div class="col-sm-12 col-md-10">
                                 <div class="btn-group" role="group">
@@ -19,7 +19,7 @@
                                     </div>
                                 </div>
                                 <a href="javascript:void(0)" @click.prevent="refreshTable"
-                                    class="btn btn-primary btn-sm  ml-2">
+                                    class="btn btn-primary btn-sm  ml-2" style="color: white;">
                                     <i class="la la-refresh"></i> Refresh </a>
                             </div>
 
@@ -38,38 +38,280 @@
                             <div class="row">
                                 <div class="col-sm-12 col-md-12">
                                     <div class="table-container">
-                                        <table class="table table-bordered table-sm c-table" id="app-table">
+                                        <table class="table table-bordered table-sm c-table table-striped" id="app-table">
                                             <thead>
                                                 <tr>
-                                                    <th class="text-center table-title"
-                                                        v-for="(column, index) in options.columns" v-if="column.isVisible"
-                                                        :key="index">
-                                                        {{ column.title }}
+                                                    <template v-for="(column, index) in options.columns">
+                                                        <th class="text-center table-title"
+                                                            v-if="column.isVisible && index == 2">
+                                                            <input type="text" name="filter" id="filter_category"
+                                                                v-model="options.filter.prd_type_name" class="pull-left form-control p-1"
+                                                                autocomplete="off" :placeholder="column.title"
+                                                                style="background: white;" />
 
-                                                        <template v-if="column.orderable">
-                                                            <span class="pull-right cursor-pointer"
-                                                                v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
-                                                                @click.prevent="orderable(column)">
-                                                                &#8595;
-                                                            </span>
-                                                            <span class="pull-right cursor-pointer"
-                                                                v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
-                                                                @click.prevent="orderable(column)">
-                                                                &#8593;
-                                                            </span>
-                                                            <span class="pull-right cursor-pointer" v-else
-                                                                @click.prevent="orderable(column)">
-                                                                &#8593; &#8595;
-                                                            </span>
-                                                        </template>
-                                                    </th>
+                                                            <template v-if="column.orderable">
+                                                                <span class="pull-right text-dark cursor-pointer"
+                                                                    v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8595;
+                                                                </span>
+                                                                <span class="pull-right text-dark cursor-pointer"
+                                                                    v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8593;
+                                                                </span>
+                                                                <span class="pull-right text-dark cursor-pointer" v-else
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8593; &#8595;
+                                                                </span>
+                                                            </template>
+                                                        </th>
+                                                        <th class="text-center table-title"
+                                                            v-else-if="column.isVisible && index == 3">
+                                                            <input type="text" name="filter" id="filter_category"
+                                                                v-model="options.filter.stl_no" class="pull-left form-control p-1"
+                                                                autocomplete="off" :placeholder="column.title"
+                                                                style="background: white;" />
+
+                                                            <template v-if="column.orderable">
+                                                                <span class="pull-right text-dark cursor-pointer"
+                                                                    v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8595;
+                                                                </span>
+                                                                <span class="pull-right text-dark cursor-pointer"
+                                                                    v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8593;
+                                                                </span>
+                                                                <span class="pull-right text-dark cursor-pointer" v-else
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8593; &#8595;
+                                                                </span>
+                                                            </template>
+                                                        </th>
+                                                        <th class="text-center table-title"
+                                                            v-else-if="column.isVisible && index == 4">
+                                                            <input type="text" name="filter" id="filter_category"
+                                                                v-model="options.filter.season_or_year"
+                                                                class="pull-left form-control p-1" autocomplete="off"
+                                                                :placeholder="column.title" style="background: white;" />
+
+                                                            <template v-if="column.orderable">
+                                                                <span class="pull-right text-dark cursor-pointer"
+                                                                    v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8595;
+                                                                </span>
+                                                                <span class="pull-right text-dark cursor-pointer"
+                                                                    v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8593;
+                                                                </span>
+                                                                <span class="pull-right text-dark cursor-pointer" v-else
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8593; &#8595;
+                                                                </span>
+                                                            </template>
+                                                        </th>
+                                                        <th class="text-center table-title"
+                                                            v-else-if="column.isVisible && index == 5">
+                                                            <input type="text" name="filter" id="filter_category"
+                                                                v-model="options.filter.buyer" class="pull-left form-control p-1"
+                                                                autocomplete="off" :placeholder="column.title"
+                                                                style="background: white;" />
+
+                                                            <template v-if="column.orderable">
+                                                                <span class="pull-right text-dark cursor-pointer"
+                                                                    v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8595;
+                                                                </span>
+                                                                <span class="pull-right text-dark cursor-pointer"
+                                                                    v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8593;
+                                                                </span>
+                                                                <span class="pull-right text-dark cursor-pointer" v-else
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8593; &#8595;
+                                                                </span>
+                                                            </template>
+                                                        </th>
+                                                        <th class="text-center table-title"
+                                                            v-else-if="column.isVisible && index == 6">
+                                                            <input type="text" name="filter" id="filter_category"
+                                                                v-model="options.filter.br_name" class="pull-left form-control p-1"
+                                                                autocomplete="off" :placeholder="column.title"
+                                                                style="background: white;" />
+
+                                                            <template v-if="column.orderable">
+                                                                <span class="pull-right text-dark cursor-pointer"
+                                                                    v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8595;
+                                                                </span>
+                                                                <span class="pull-right text-dark cursor-pointer"
+                                                                    v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8593;
+                                                                </span>
+                                                                <span class="pull-right text-dark cursor-pointer" v-else
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8593; &#8595;
+                                                                </span>
+                                                            </template>
+                                                        </th>
+                                                        <th class="text-center table-title"
+                                                            v-else-if="column.isVisible && index == 7">
+                                                            <input type="text" name="filter" id="filter_category"
+                                                                v-model="options.filter.stl_product_name"
+                                                                class="pull-left form-control p-1" autocomplete="off"
+                                                                :placeholder="column.title" style="background: white;" />
+
+                                                            <template v-if="column.orderable">
+                                                                <span class="pull-right text-dark cursor-pointer"
+                                                                    v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8595;
+                                                                </span>
+                                                                <span class="pull-right text-dark cursor-pointer"
+                                                                    v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8593;
+                                                                </span>
+                                                                <span class="pull-right text-dark cursor-pointer" v-else
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8593; &#8595;
+                                                                </span>
+                                                            </template>
+                                                        </th>
+                                                        <th class="text-center table-title"
+                                                            v-else-if="column.isVisible && index == 8">
+                                                            <input type="text" name="filter" id="filter_category"
+                                                                v-model="options.filter.stl_smv" class="pull-left form-control p-1"
+                                                                autocomplete="off" :placeholder="column.title"
+                                                                style="background: white;" />
+
+                                                            <template v-if="column.orderable">
+                                                                <span class="pull-right text-dark cursor-pointer"
+                                                                    v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8595;
+                                                                </span>
+                                                                <span class="pull-right text-dark cursor-pointer"
+                                                                    v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8593;
+                                                                </span>
+                                                                <span class="pull-right text-dark cursor-pointer" v-else
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8593; &#8595;
+                                                                </span>
+                                                            </template>
+                                                        </th>
+                                                        <th class="text-center table-title"
+                                                            v-else-if="column.isVisible && index == 9">
+                                                            <input type="text" name="filter" id="filter_category"
+                                                                v-model="options.filter.production_smv"
+                                                                class="pull-left form-control p-1" autocomplete="off"
+                                                                :placeholder="column.title" style="background: white;" />
+
+                                                            <template v-if="column.orderable">
+                                                                <span class="pull-right text-dark cursor-pointer"
+                                                                    v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8595;
+                                                                </span>
+                                                                <span class="pull-right text-dark cursor-pointer"
+                                                                    v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8593;
+                                                                </span>
+                                                                <span class="pull-right text-dark cursor-pointer" v-else
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8593; &#8595;
+                                                                </span>
+                                                            </template>
+                                                        </th>
+                                                        <th class="text-center table-title"
+                                                            v-else-if="column.isVisible && index == 10">
+                                                            <input type="text" name="filter" id="filter_category"
+                                                                v-model="options.filter.agent_fob" class="pull-left form-control p-1"
+                                                                autocomplete="off" :placeholder="column.title"
+                                                                style="background: white;" />
+
+                                                            <template v-if="column.orderable">
+                                                                <span class="pull-right text-dark cursor-pointer"
+                                                                    v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8595;
+                                                                </span>
+                                                                <span class="pull-right text-dark cursor-pointer"
+                                                                    v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8593;
+                                                                </span>
+                                                                <span class="pull-right text-dark cursor-pointer" v-else
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8593; &#8595;
+                                                                </span>
+                                                            </template>
+                                                        </th>
+                                                        <th class="text-center table-title"
+                                                            v-else-if="column.isVisible && index == 11">
+                                                            <input type="text" name="filter" id="filter_category"
+                                                                v-model="options.filter.created_by" class="pull-left form-control p-1"
+                                                                autocomplete="off" :placeholder="column.title"
+                                                                style="background: white;" />
+
+                                                            <template v-if="column.orderable">
+                                                                <span class="pull-right text-dark cursor-pointer"
+                                                                    v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8595;
+                                                                </span>
+                                                                <span class="pull-right text-dark cursor-pointer"
+                                                                    v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8593;
+                                                                </span>
+                                                                <span class="pull-right text-dark cursor-pointer" v-else
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8593; &#8595;
+                                                                </span>
+                                                            </template>
+                                                        </th>
+                                                        <th class="text-center table-title" v-else-if="column.isVisible">
+                                                            {{ column.title }}
+
+                                                            <template v-if="column.orderable">
+                                                                <span class="pull-right cursor-pointer"
+                                                                    v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8595;
+                                                                </span>
+                                                                <span class="pull-right cursor-pointer"
+                                                                    v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8593;
+                                                                </span>
+                                                                <span class="pull-right cursor-pointer" v-else
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8593; &#8595;
+                                                                </span>
+                                                            </template>
+                                                        </th>
+
+                                                    </template>
+
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 <loader v-if="options.loader" :columns="options.columns" />
                                                 <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index"
-                                                    :style="row.smv_status == 'Incomplete' ? 'background: rgb(255, 202, 202);' : ''">
-                                                    <td :style="`text-align:${column.textAlign}`"
+                                                    :style="row.smv_status == 'Incomplete' ? 'background: rgb(255 238 238);' : ''">
+                                                    <td :style="column.key === 'stl_product_name' ? `text-align:${column.textAlign}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 80px;` : `text-align:${column.textAlign}`"
                                                         v-for="(column, column_index) in options.columns"
                                                         :key="column_index">
                                                         <template v-if="column.type === 'sl'">
@@ -87,6 +329,22 @@
                                                             <img :src="row[column.key]"
                                                                 onerror="this.onerror=null; this.src='/assets/files/style/placeholder.png'"
                                                                 alt="" width="30" height="40">
+                                                        </template>
+                                                        <template v-else-if="column.key == 'b_shortname'">
+                                                            <span data-toggle="tooltip" data-placement="top"
+                                                                :title="row.b_name" style="cursor: pointer;">{{
+                                                                    row[column.key] }}</span>
+                                                        </template>
+                                                        <template v-else-if="column.key == 'stl_product_name'">
+                                                            <span data-toggle="tooltip" data-placement="top"
+                                                                :title="row[column.key]" style="cursor: pointer;">{{
+                                                                    row[column.key] }}</span>
+                                                        </template>
+                                                        <template v-else-if="column.key == 'smv_status'">
+                                                            <i class="las f-25"
+                                                                :class="row[column.key] == 'Incomplete' ? 'la-exclamation-triangle text-yellow' : 'la-check-circle text-success'"
+                                                                data-toggle="tooltip" data-placement="top"
+                                                                :title="row[column.key]" style="cursor: pointer;"></i>
                                                         </template>
                                                         <template v-else-if="column.type === 'object'">
                                                             {{ column.modifier(row[column.key], row) }}
@@ -124,10 +382,10 @@
                                 </div>
                             </div>
 
-                            <div class="row row-pagination pt-3" v-if="options.loader === false">
-                                <div class="col-sm-12 col-md-12 d-flex justify-content-center">
+                            <div class="row row-pagination pt-0" v-if="options.loader === false">
+                                <div class="col-sm-12 col-md-12 d-flex justify-content-center pb-0">
                                     <nav aria-label="Page navigation example">
-                                        <ul class="pagination justify-content-end">
+                                        <ul class="pagination justify-content-end mb-0">
                                             <li class="page-item"
                                                 :class="options.meta.current_page === 1 ? 'disabled' : ''">
                                                 <a class="page-link" @click.prevent="getListData(options.links.first)"> <i
@@ -313,7 +571,7 @@ export default {
                         type: "text",
                         key: "prd_type_name",
                         isVisible: true,
-                        orderable: true,
+                        orderable: false,
                         textAlign: 'center'
                     },
                     {
@@ -329,15 +587,15 @@ export default {
                         type: "text",
                         key: "se_name",
                         isVisible: true,
-                        orderable: true,
+                        orderable: false,
                         textAlign: 'left'
                     },
                     {
                         title: "Buyer",
-                        type: "text",
-                        key: "b_name",
+                        type: "b_shortname",
+                        key: "b_shortname",
                         isVisible: true,
-                        orderable: true,
+                        orderable: false,
                         textAlign: 'center'
                     },
                     {
@@ -345,12 +603,12 @@ export default {
                         type: "text",
                         key: "br_name",
                         isVisible: true,
-                        orderable: true,
+                        orderable: false,
                         textAlign: 'center'
                     },
                     {
                         title: "Style Reference 2",
-                        type: "text",
+                        type: "stl_product_name",
                         key: "stl_product_name",
                         isVisible: true,
                         orderable: true,
@@ -365,7 +623,7 @@ export default {
                         textAlign: 'center'
                     },
                     {
-                        title: "Production Smv",
+                        title: "Pr. Smv",
                         type: "link",
                         key: "production_smv",
                         isVisible: true,
@@ -380,14 +638,14 @@ export default {
                         orderable: true,
                         textAlign: 'right'
                     },
-                    {
-                        title: "Local Agent",
-                        type: "text",
-                        key: "agent_name",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign: 'center'
-                    },
+                    // {
+                    //     title: "Local Agent",
+                    //     type: "text",
+                    //     key: "agent_name",
+                    //     isVisible: true,
+                    //     orderable: true,
+                    //     textAlign: 'center'
+                    // },
                     {
                         title: "Created By",
                         type: "text",
@@ -397,8 +655,8 @@ export default {
                         textAlign: 'center'
                     },
                     {
-                        title: "SMV Status",
-                        type: "text",
+                        title: "Status",
+                        type: "smv_status",
                         key: "smv_status",
                         isVisible: true,
                         orderable: true,
@@ -417,7 +675,7 @@ export default {
                 meta: {},
                 links: {},
                 request: {
-                    per_page: 20,
+                    per_page: 15,
                     search: "",
                     orderBy: "",
                     orderDir: "",
@@ -428,7 +686,18 @@ export default {
                     pdf: "",
                     print: "",
                 },
-                filter: {},
+                filter: {
+                    prd_type_name: "",
+                    stl_no: "",
+                    season_or_year: "",
+                    buyer: "",
+                    br_name: "",
+                    stl_product_name: "",
+                    stl_smv: "",
+                    production_smv: "",
+                    agent_fob: "",
+                    created_by: "",
+                },
 
             },
         };
@@ -446,13 +715,34 @@ export default {
         "options.request.search": function () {
             this.getListData();
         },
-        "options.filter.lc_code": function () {
+        "options.filter.prd_type_name": function () {
             this.getListData();
         },
-        "options.filter.file_id": function () {
+        "options.filter.stl_no": function () {
             this.getListData();
         },
-        "options.filter.buyer_id": function () {
+        "options.filter.season_or_year": function () {
+            this.getListData();
+        },
+        "options.filter.buyer": function () {
+            this.getListData();
+        },
+        "options.filter.br_name": function () {
+            this.getListData();
+        },
+        "options.filter.stl_product_name": function () {
+            this.getListData();
+        },
+        "options.filter.stl_smv": function () {
+            this.getListData();
+        },
+        "options.filter.production_smv": function () {
+            this.getListData();
+        },
+        "options.filter.agent_fob": function () {
+            this.getListData();
+        },
+        "options.filter.created_by": function () {
             this.getListData();
         },
     },

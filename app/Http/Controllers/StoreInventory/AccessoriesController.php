@@ -248,6 +248,15 @@ class AccessoriesController extends Controller
             }
 
             $accesories_detail_info = DB::table('mbm_store_inventory.st_accessories_details')->where('st_acc_inspection_sum_id',$input['inspection_data']['st_inspection_id'])->get();
+            // if (!isset($accesories_detail_info->first()->depends_on)) {
+            //     $cm_pi_details = DB::table('cm_pi_details')->whereIn('id', $accesories_detail_info->pluck('cm_pi_details_id'))->get()->keyBy('id');
+            //     collect($accesories_detail_info)->map(function ($q) use ($cm_pi_details) {
+            //         $q->depends_on = isset($cm_pi_details[$q->cm_pi_details_id]) ? $cm_pi_details[$q->cm_pi_details_id]->depends_on : $q->depends_on;
+            //         $q->booking_id = isset($cm_pi_details[$q->cm_pi_details_id]) ? $cm_pi_details[$q->cm_pi_details_id]->booking_id : $q->booking_id;
+            //         $q->clr_id = ((!isset($q->clr_id)) && isset($cm_pi_details[$q->cm_pi_details_id])) ? $cm_pi_details[$q->cm_pi_details_id]->clr_id : $q->clr_id;
+            //         $q->pi_uom_id = ((!isset($q->pi_uom_id)||$q->pi_uom_id=='0') && isset($cm_pi_details[$q->cm_pi_details_id])) ? $cm_pi_details[$q->cm_pi_details_id]->uom : $q->pi_uom_id;
+            //     });
+            // }
             $depends_on = collect($accesories_detail_info)->first()->depends_on;
 
             $item_id = $input['inspection_data']['mr_cat_item_id'];
@@ -255,7 +264,7 @@ class AccessoriesController extends Controller
                 ->where('inspection_type','Accessories')
                 ->first();
 
-            if($item_id == 26){
+            if($item_id == 26||$item_id == 586||$item_id == 189||$item_id == 636){
                 /*
                  * Zipper Section start
                  *
@@ -382,7 +391,7 @@ class AccessoriesController extends Controller
                  *
                  * */
 
-            }else if($item_id == 167){
+            }else if($item_id == 167||$item_id == 632){
 
                 /*
                  * Start Thread Information

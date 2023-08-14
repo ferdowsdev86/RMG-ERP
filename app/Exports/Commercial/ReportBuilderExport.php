@@ -52,6 +52,8 @@ class ReportBuilderExport implements FromView, WithHeadingRow, ShouldAutoSize, W
                     }
                     return view($template, $fields);
                 }
+            }else if($fields['input']['report_type'] == 'export_prc'){
+                return view('commercial.reports.export_prc', $fields);
             }else if($fields['input']['report_type'] == 'file_wise_export_monitoring'){
                 return view('commercial.reports.file_wise_export_monitoring', $fields);
             }else if($fields['input']['report_type'] == 'cash_incentive_monitoring'){

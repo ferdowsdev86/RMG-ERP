@@ -265,7 +265,11 @@
                         </div>
                         <div class="modal-footer">
                             <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="billEntryModal = false">Close</button> 
-                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="save()"> {{ fields.id ? 'Update' : 'Save' }}</button>
+                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="save()" :disabled="btn_loader"> 
+                                <i class="fa fa-save" v-if="!btn_loader"></i>
+                                <i class="fa fa-spinner fa-spin" v-else></i>
+                                {{ fields.id ? 'Update' : 'Save' }}
+                            </button>
                         </div>
                     </form>
                 </div>
@@ -384,6 +388,7 @@ export default {
     name: "Bill_Of_Entry_List",
     data() {
         return {
+            btn_loader: false,
             filterLCNumberInput: "",
             filteFileNoInput: "",
             filterSupplierNameInput: "",
@@ -639,6 +644,7 @@ export default {
 
         },
         save(){
+            this.btn_loader = true;
             try{
                 axios.post('/commercial/import/bill-of-entry/store', this.fields)
                 .then(response => {
@@ -651,6 +657,7 @@ export default {
                             this.errors = response.data.errors;
                         }
                         $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+                        this.btn_loader = false;
                     })
             } catch (e){
                 // console.log('ERROR');

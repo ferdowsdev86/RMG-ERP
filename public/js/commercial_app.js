@@ -24373,6 +24373,7 @@ __webpack_require__.r(__webpack_exports__);
   name: "Bill_Of_Entry_List",
   data: function data() {
     return {
+      btn_loader: false,
       filterLCNumberInput: "",
       filteFileNoInput: "",
       filterSupplierNameInput: "",
@@ -24598,6 +24599,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     save: function save() {
       var _this3 = this;
+      this.btn_loader = true;
       try {
         axios.post('/commercial/import/bill-of-entry/store', this.fields).then(function (response) {
           if (response.data.status === true) {
@@ -24609,6 +24611,7 @@ __webpack_require__.r(__webpack_exports__);
             _this3.errors = response.data.errors;
           }
           $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+          _this3.btn_loader = false;
         });
       } catch (e) {
         // console.log('ERROR');
@@ -109019,14 +109022,19 @@ var render = function render() {
     staticClass: "btn btn-primary btn-sm text-white",
     attrs: {
       type: "button",
-      id: "splTrackDone"
+      id: "splTrackDone",
+      disabled: _vm.btn_loader
     },
     on: {
       click: function click($event) {
         return _vm.save();
       }
     }
-  }, [_vm._v(" " + _vm._s(_vm.fields.id ? "Update" : "Save"))])])])])])]) : _vm._e(), _vm._v(" "), _vm.billEntryModalView ? _c("div", {
+  }, [!_vm.btn_loader ? _c("i", {
+    staticClass: "fa fa-save"
+  }) : _c("i", {
+    staticClass: "fa fa-spinner fa-spin"
+  }), _vm._v("\n                            " + _vm._s(_vm.fields.id ? "Update" : "Save") + "\n                        ")])])])])])]) : _vm._e(), _vm._v(" "), _vm.billEntryModalView ? _c("div", {
     staticClass: "modal fade show",
     staticStyle: {
       display: "block",

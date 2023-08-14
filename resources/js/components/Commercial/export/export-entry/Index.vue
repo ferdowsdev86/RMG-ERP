@@ -1106,7 +1106,7 @@
                                                                                 title="Copy" @click="copyRow(po_list)">
                                                                                 <i class="fa fa-clone" aria-hidden="true"></i>
                                                                             </button>
-                                                                            <button v-if="po_list.po_id && (['DM','XF'].includes(invoice_stage))" type="button"
+                                                                            <button v-if="po_list.po_id" type="button"
                                                                                 class="btn btn-xs btn-primary text-white mr-2 mb-1"
                                                                                 data-toggle="tooltip" data-placement="top"
                                                                                 title="Edit" @click="

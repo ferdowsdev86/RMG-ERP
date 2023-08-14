@@ -1804,6 +1804,129 @@
             </div>
             <!-- End :: Budget And Forcasting Report -->
 
+            <!-- Start :: Export PRC Report -->
+            <div v-else-if="fields.report_type === 'export_prc'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row pt-5">
+                    <div class="col-sm-12" id="printExportMonitoringArea">
+                        <div class="panel">
+                            <div class="panel-body" id="report-section">
+                                <div class="report-section-fixed">
+                                    <table class="table table-bordered table-sm" style="width:100%;margin:0 !important;">
+                                        <tbody>
+                                            <tr>
+                                                <td colspan="3" style="border:1px solid white;">
+                                                    <button
+                                                        type="button"
+                                                        class="btn btn-sm btn-warning hidden-print"
+                                                        @click="printMonitoringReport()"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Print Report"
+                                                        style="font-size: 14px"
+                                                    >
+                                                        <i class="las la-print"></i>
+                                                    </button>
+                                                    <a :href="urldata" target="_blank"
+                                                        type="button"
+                                                        class="btn btn-sm btn-success hidden-print"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Excel Download"
+                                                        style="font-size: 14px"
+                                                    >
+                                                        <i class="fa fa-file-excel-o"></i>
+                                                    </a>
+                                                </td>
+                                                <td colspan="3" style="text-align:center;border:1px solid white;">
+                                                    <h5 style=" margin: 0;font-weight: bold;text-align: center;text-transform: uppercase;">{{ reportName }} Report</h5>
+                                                    <p><b>Day Range: </b>{{ resultData.day_range }}</p>
+                                                </td>
+                                                <td colspan="2" style="border:1px solid white;"></td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="3" style="text-align: left;border:1px solid white;"><b>Unit: </b>{{ resultData.unit }}</td>
+                                                <td colspan="3" style="text-align: center;border:1px solid white;"><b>Buyer: </b>{{ resultData.buyers }}</td>
+                                                <td colspan="2" style="text-align: right;border:1px solid white;"><b>Bank: </b>{{ resultData.banks }}</td>
+                                            </tr>
+                                            <tr><td colspan="8" style="border-left:1px solid white;border-top:1px solid white;border-right:1px solid white;">Run Time: {{resultData.run_time}}</td></tr>
+
+                                            <tr>
+                                                <td class="bg-primary" style="text-align:center;"><b>SL</b></td>
+                                                <td class="bg-primary" style="text-align:center;" colspan="2"><b>MONTH & YEAR</b></td>
+                                                <td class="bg-primary" style="text-align:center;"><b>AMOUNT (USD)</b></td>
+                                                <td class="bg-primary" style="text-align:center;"><b>QUANTITY/DOZ</b></td>
+                                                <td class="bg-primary" style="text-align:center;"><b>NO. DOC</b></td>
+                                                <td class="bg-primary" style="text-align:center;"><b>AMOUNT (BDT)</b></td>
+                                                <td class="bg-primary" style="text-align:center;"><b>PERCENT</b></td>
+                                            </tr>
+                                            <tr v-if="Object.values(resultData.master_data).length === 0">
+                                                <td colspan="8">
+                                                    <p class="text-center">
+                                                        No Data Found!
+                                                    </p>
+                                                </td>
+                                            </tr>
+                                            <template v-else>
+
+                                                <template v-for="(data, k) in Object.values(resultData.master_data)">
+                                                    <tr :key="k">
+                                                        <td width="5%" style="text-align:center;">{{k+1}}</td>
+                                                        <td width="10%" style="text-align:left;">{{data.month}}</td>
+                                                        <td width="10%" style="text-align:center;">{{data.year}}</td>
+                                                        <td width="20%" style="text-align:right;">{{data.amount_usd}}</td>
+                                                        <td width="15%" style="text-align:right;">{{data.qty_dzn}}</td>
+                                                        <td width="10%" style="text-align:center;">{{data.total_doc}}</td>
+                                                        <td width="25%" style="text-align:right;">{{data.amount_bdt}}</td>
+                                                        <td width="5%" style="text-align:right;">{{data.percent}}%</td>
+                                                    </tr>
+                                                </template>
+                                                <tr>
+                                                    <td style="text-align:left;" colspan="3"><b>Total</b></td>
+                                                    <td style="text-align:right;"><b>{{resultData.total_amount_usd}}</b></td>
+                                                    <td style="text-align:right;"><b>{{resultData.total_qty_dzn}}</b></td>
+                                                    <td style="text-align:center;"><b>{{resultData.total_doc}}</b></td>
+                                                    <td style="text-align:right;"><b>{{resultData.total_amount_bdt}}</b></td>
+                                                    <td style="text-align:right;"><b>{{resultData.total_percent}}%</b></td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="text-align:left;" colspan="3"><b>Grand Total</b></td>
+                                                    <td style="text-align:right;"><b>US$ {{resultData.total_amount_usd_text}}</b></td>
+                                                    <td colspan="2"></td>
+                                                    <td style="text-align:right;"><b>Tk. {{ resultData.total_amount_bdt_text }}</b></td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End :: Export PRC Report -->
+
             <!-- Start :: Export Monitoring Report -->
             <div v-else-if="fields.report_type === 'export_monitoring'">
                 <div class="row" v-if="loader">
@@ -2362,6 +2485,7 @@
                 <gsp-report :data="getData.data" :fields="fields"></gsp-report>
             </div>
             <!-- End :: GSP -->
+
             <!-- Start :: Certificate Of Origin Report -->
             <div v-else-if="fields.report_type === 'certificate_of_origin'">
                 <div class="row" v-if="loader">
@@ -2880,157 +3004,6 @@
                 </div>
             </div>
             <!-- End :: Certificate Of Origin Report -->
-            <!-- Start :: Chiles Certificate Of Origin Report -->
-            <div
-                v-else-if="
-                    fields.report_type === 'chiles_certificate_of_origin'
-                "
-            >
-                <div class="row" v-if="loader">
-                    <div class="col">
-                        <div class="panel">
-                            <div class="panel-body pt-5">
-                                <div class="pageload report-section-fixed">
-                                    <div class="animationLoading">
-                                        <div id="container-loader">
-                                            <div id="one"></div>
-                                            <div id="two"></div>
-                                            <div id="three"></div>
-                                        </div>
-                                        <div id="four"></div>
-                                        <div id="five"></div>
-                                        <div id="six"></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div v-else class="row">
-                    <div class="col-sm-12">
-                        <div class="panel">
-                            <div class="panel-body" id="report-section">
-                                <div class="headline">
-                                    <div class="row">
-                                        <div
-                                            class="col-sm-3"
-                                            style="width: 25%; float: left"
-                                        >
-                                            <button
-                                                type="button"
-                                                class="btn btn-sm btn-warning hidden-print"
-                                                @click="printchCoO()"
-                                                data-toggle="tooltip"
-                                                data-placement="top"
-                                                title=""
-                                                data-original-title="Print Report"
-                                                style="font-size: 14px"
-                                            >
-                                                <i class="las la-print"></i>
-                                            </button>
-                                        </div>
-                                        <div
-                                            class="col-sm-6"
-                                            style="width: 50%; float: left"
-                                        >
-                                            <h4
-                                                style="
-                                                    margin: 15px 10px 30px 10px;
-
-                                                    font-weight: bold;
-                                                    text-align: center;
-                                                    text-transform: capitalize;
-                                                "
-                                            >
-                                                {{ reportName }} Report
-                                            </h4>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div
-                                    class="report-section-fixed m-0 p-0"
-                                    v-on:scroll="onScroll"
-                                    id="printArea"
-                                >
-                                    <table
-                                        style="
-                                            margin-top: 2in;
-                                            margin-left: 0.75in;
-                                            width: 6.8in;
-                                        "
-                                    >
-                                        <tr
-                                            style="
-                                                height: 1.125in;
-                                                vertical-align: baseline;
-                                            "
-                                        >
-                                            <td
-                                                rowspan="4"
-                                                style="padding-top: 0.25in"
-                                            >
-                                                under development
-                                            </td>
-                                        </tr>
-                                        <tr
-                                            style="
-                                                height: 1in;
-                                                vertical-align: baseline;
-                                            "
-                                        >
-                                            <td
-                                                rowspan="4"
-                                                style="padding-top: 0.25in"
-                                            >
-                                                under development
-                                            </td>
-                                        </tr>
-                                        <tr
-                                            style="
-                                                height: 0.629in;
-                                                vertical-align: baseline;
-                                            "
-                                        >
-                                            <td rowspan="4"></td>
-                                        </tr>
-                                        <!-- <tr
-                                            style="
-                                                height: 1.75in;
-                                                vertical-align: baseline;
-                                            "
-                                        >
-                                            <td style="width: 2.75in">
-                                                under development
-                                            </td>
-                                            <td style="width: 1.26in">
-                                                under development
-                                            </td>
-                                            <td style="width: 1.25in">
-                                                under development
-                                            </td>
-                                            <td>under development</td>
-                                        </tr> -->
-                                        <!-- <tr
-                                            style="
-                                                height: 0.75in;
-                                                vertical-align: baseline;
-                                            "
-                                        >
-                                            <td
-                                                rowspan="4"
-                                                style="padding-top: 0.25in"
-                                            >
-                                                under development
-                                            </td>
-                                        </tr> -->
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <!-- End :: Chiles Certificate Of Origin Report -->
 
             <!-- Start :: Manufacturer's Report -->
             <div v-else-if="fields.report_type === 'manufacturers_decleration'">
@@ -3764,8 +3737,6 @@
             </div>
             <!-- End :: DAD Transaction Report -->
 
-
-
             <!-- Start :: B255E -->
             <div v-else-if="fields.report_type === 'B255E'">
                 <B255E-report
@@ -4223,7 +4194,8 @@ export default {
                 "file_wise_import_monitoring",
                 "cash_incentive_monitoring",
                 "file_wise_sales_contract_monitoring",
-                "sales_contract_monitoring"
+                "sales_contract_monitoring",
+                'export_prc'
             ],
             previous_balance: 0,
             current_balance: 0,

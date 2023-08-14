@@ -30,7 +30,7 @@ class ExportForwarderController extends Controller
 
     public function list(Request $request)
     {
-     $query = ExportForwarder::select('id','name','address','created_by','updated_by','created_at','updated_at','deleted_at');
+     $query = ExportForwarder::select('id','name','address','license_no','created_by','updated_by','created_at','updated_at','deleted_at');
 	 return $this->commService->sortPaginate($query, $request);
     }
 
@@ -59,6 +59,7 @@ class ExportForwarderController extends Controller
 
         $validator = Validator::make($request->all(), [
             "name" => "required",
+            "license_no" => "required"
         ]);
 
         if ($validator->fails()) {
@@ -86,6 +87,7 @@ class ExportForwarderController extends Controller
                     }
                         $exportForwarder = new ExportForwarder();
                         $exportForwarder->name = $request->name;
+                        $exportForwarder->license_no = $request->license_no;
                         $exportForwarder->address = $val['export_forwarder'];
                         $exportForwarder->created_by = auth()->user()->id;
                         $exportForwarder->save();
@@ -99,6 +101,7 @@ class ExportForwarderController extends Controller
           
             $data["value"] = ExportForwarder::whereIn('id', $getId)
             ->where('name', $request->name)
+            ->where('license_no', $request->license_no)
             ->get();
 
             DB::commit();
@@ -146,6 +149,7 @@ class ExportForwarderController extends Controller
         $validator = Validator::make($request->all(), [
             "name" => "required",
             "address" => "required",
+            "license_no"=> "required",
           
         ]);
 
@@ -156,7 +160,7 @@ class ExportForwarderController extends Controller
             return $data;
         }
         else{
-            if(DB::table('mbmcomm.export_forwarder')->where([['name',$request->name],['address',$request->address],['id','<>',$id]])->whereNull('deleted_at')->exists())
+            if(DB::table('mbmcomm.export_forwarder')->where([['name',$request->name],['address',$request->address],['license_no',$request->license_no],['id','<>',$id]])->whereNull('deleted_at')->exists())
             {
                 $data["message"] = "This record already used!";
                 return $data;

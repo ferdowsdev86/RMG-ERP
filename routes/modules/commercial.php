@@ -395,6 +395,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
 
         Route::get('po_information/{type}/{contract_id}', 'ExportEntry\ExportEntryController@po_information');
         Route::get('invoice_info/{type}/{contract_id}', 'ExportEntry\ExportEntryController@invoice_info');
+        Route::get('air_noc/{id}', 'ExportEntry\ExportEntryController@air_noc');
 
         Route::get('notify-party-list/{country_id}/{buyer_id}', 'ExportEntry\ExportEntryController@notify_party_list');
         Route::post('store', 'ExportEntry\ExportEntryController@store');

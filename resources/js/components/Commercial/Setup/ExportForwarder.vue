@@ -62,10 +62,16 @@
                             <div class="modal-body" style="padding: 0px 15px;">
                                 <div class="container">
                                     <div class="row" v-if="modalType == 'Add'">
-                                        <div class="col-12">
+                                        <div class="col-6">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <input type="text" class="form-control" id="name" v-model="fields.name" placeholder="Name" autocomplete="off" />
                                                 <label for="name">Name</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <input type="text" class="form-control" id="license_no" v-model="fields.license_no" placeholder="License No" autocomplete="off" />
+                                                <label for="license_no">License No</label>
                                             </div>
                                         </div>
                                         <div class="col-12">
@@ -110,10 +116,16 @@
                                         </div>
                                     </div>
                                     <div class="row" v-if="modalType == 'Update'">
-                                        <div class="col-12">
+                                        <div class="col-6">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <input type="text" class="form-control" id="name" v-model="fieldsEdit.name" placeholder="Name" autocomplete="off" />
                                                 <label for="name">Name</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <input type="text" class="form-control" id="license_no" v-model="fieldsEdit.license_no" placeholder="license_no" autocomplete="off" />
+                                                <label for="license_no">License No</label>
                                             </div>
                                         </div>
                                         <div class="col-12">
@@ -174,10 +186,12 @@
                 modalTitle: "",
                 fields: {
                     name: "",
+                    license_no:"",
                     exportForwarderAddress: [{ export_forwarder: "" }],
                 },
                 fieldsEdit: {
                     name: "",
+                    license_no:"",
                     address: "",
                 },
 
@@ -208,7 +222,14 @@
                         filterable: true,
                         divider: true,
                     },
-
+                    {
+                        text: "License No",
+                        value: "license_no",
+                        align: "center",
+                        //   width: "25%",
+                        filterable: true,
+                        divider: true,
+                    },
                     {
                         text: "Actions",
                         value: "actions",
@@ -291,6 +312,7 @@
             addExportForwarder() {
                 (this.fields = {
                     name: "",
+                    license_no:"",
                     exportForwarderAddress: [{ export_forwarder: "" }],
                 }),
                     (this.modalType = "Add");
@@ -302,6 +324,7 @@
                 this.fieldsEdit.id = data.id;
                 this.fieldsEdit.address = data.address;
                 this.fieldsEdit.name = data.name;
+                this.fieldsEdit.license_no = data.license_no;
                 this.fieldsEdit.index = k;
             },
             deleteConfirm() {
@@ -327,6 +350,7 @@
                 this.fieldsEdit.id = data.id;
                 this.fieldsEdit.address = data.address;
                 this.fieldsEdit.name = data.name;
+                this.fieldsEdit.license_no = data.license_no;
                 this.fieldsEdit.index = k;
                 this.modalType = "Update";
                 this.modalTitle = `Edit Export Forwarder`;
@@ -341,10 +365,12 @@
                             var k = this.fieldsEdit.index;
                             console.log(this.filteredData[k]);
                             this.filteredData[k].name = response.data.value.name;
+                            this.filteredData[k].license_no = response.data.value.license_no;
                             this.filteredData[k].address = response.data.value.address;
                             this.fieldsEdit = {
                                 name: "",
                                 address: "",
+                                license_no:""
                             };
                             this.dialogUpdateCheck = false;
                         }
@@ -362,6 +388,7 @@
                         this.getDataLoad();
                         this.fields = {
                             name: "",
+                            license_no:"",
                             exportForwarderAddress: [{ export_forwarder: "" }],
                         };
                         this.dialog = false;

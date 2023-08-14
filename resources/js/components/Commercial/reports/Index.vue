@@ -1189,6 +1189,7 @@ export default {
                 // { key: "Import Bill Due Summary", value: "import_bill_due_summary" },
                 // { key: "Export Bill Receive", value: "export_bill_receive" },
                 { key: "Export PRC", value: "export_prc" },
+                { key: "Export PRC", value: "export_elc_monitoring" },
                 { key: "Export Monitoring", value: "export_monitoring" },
                 { key: "Export History", value: "export_history" },
                 { key: "File Wise Export Monitoring", value: "file_wise_export_monitoring" },
@@ -1948,6 +1949,12 @@ export default {
             if(this.fields.report_type ==='cash_incentive_monitoring')
             {
                 this.columnSection = false;
+            }
+            if(this.fields.report_type === 'export_prc')
+            {
+                this.columnSection = false;
+                this.fields.from_date = this.attributes.export_prc_from_date;
+                this.fields.to_date = this.attributes.export_prc_to_date;
             }
             if(this.fields.report_type ==='export_history')
             {

@@ -2648,11 +2648,19 @@
                                                         class="ace-icon fa fa-download bigger-120"
                                                     ></i></a></td>
                                 </tr>
-                                <tr :key="item.files.length+1">
+                                <tr :key="item.files.length+2">
                                     <td class="text-center">{{item.files.length+2}}</td>
                                     <td class="text-center"> <i class="fa fa-file-pdf-o text-danger fa-3x"></i></td>
                                     <td class="text-left">VGM APL</td>
                                     <td class="text-center"><a target='_blank' :href="`/commercial/export/export-document/vgm-download/${item.id}?type=apl_vgm`"  class="btn btn-sm btn-success"><i
+                                                     class="ace-icon fa fa-download bigger-120"
+                                                    ></i></a></td>
+                                </tr>
+                                <tr :key="item.files.length+3" v-if="[1,11].includes(parseInt(item.ship_mode_id)) && parseInt(item.mr_buyer_b_id) === 72">
+                                    <td class="text-center">{{item.files.length+3}}</td>
+                                    <td class="text-center"> <i class="fa fa-file-pdf-o text-danger fa-3x"></i></td>
+                                    <td class="text-left">AIR NOC</td>
+                                    <td class="text-center"><a target='_blank' :href="`/commercial/export/export-entry/air_noc/${item.id}`"  class="btn btn-sm btn-success"><i
                                                      class="ace-icon fa fa-download bigger-120"
                                                     ></i></a></td>
                                 </tr>

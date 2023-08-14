@@ -46,7 +46,7 @@ class ExportEntryRequest extends CustomFormRequest
                 $this->rules["po_list.$key.po_no"]          = ['required'];
                 $this->rules["po_list.$key.order_no"]       = ['required'];
                 $this->rules["po_list.$key.upx"]            = ['required','numeric','gt:0'];
-                $this->rules["po_list.$key.po_qty"]         = ['required','numeric','gt:0'];
+                // $this->rules["po_list.$key.po_qty"]         = ['required','numeric','gt:0'];
                 $this->rules["po_list.$key.invoice_qty"]    = ['required','numeric','gt:0'];
                 $this->rules["po_list.$key.value"]          = ['required','numeric','gt:0'];
 

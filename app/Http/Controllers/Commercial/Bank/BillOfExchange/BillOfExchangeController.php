@@ -45,7 +45,7 @@ class BillOfExchangeController extends Controller
                             DB::raw("COALESCE(btb_bnk.bank_name,buyerb.bank_name) as buyer_bank"),
                             DB::raw("COALESCE(lean_bnk.bank_name,leanb.bank_name) as lean_bank"),
                             'a.total_invoice_value', 'des.cnt_name as country',
-                            'a.elc_no', 
+                            'a.elc_no',
                         )
                         ->whereNotNull('a.boe_id')
                         ->get()->groupBy('boe_id');
@@ -110,10 +110,10 @@ class BillOfExchangeController extends Controller
                             DB::raw("COALESCE(btb_bnk.bank_name,buyerb.bank_name) as buyer_bank"),
                             DB::raw("COALESCE(lean_bnk.bank_name,leanb.bank_name) as lean_bank"),
                             'a.total_invoice_value', 'des.cnt_name as country',
-                            'a.elc_no', 
+                            'a.elc_no',
                         )
                         ->whereNotNull('a.boe_id');
-        
+
         $exports = $exports->get()->groupBy('boe_id');
 
         $results = [];
@@ -220,7 +220,7 @@ class BillOfExchangeController extends Controller
 
             $selectInvoiceArray = collect($request->invoices)->pluck('id')->all();
             $selectDiffArray = array_diff($exportMasterArray, $selectInvoiceArray);
-        
+
             $billOfExchange = BillOfExchange::find($request->id)->update([
                 'date' => $request->exchange_date,
                 'total_value' => collect($request->invoices)->sum('total_invoice_value'),
@@ -284,9 +284,9 @@ class BillOfExchangeController extends Controller
                             DB::raw("COALESCE(lbb.branch_name,leanbb.branch_name) as lc_bank_branch_name"),
                             DB::raw("COALESCE(lbb.address,leanbb.address) as lc_bank_branch_address"),
                             'a.total_invoice_value', 'des.cnt_name as country',
-                            'a.elc_no', 
+                            'a.elc_no',
                             DB::raw('DATE_FORMAT(a.elc_date,"%d-%m-%Y") as elc_date'),
-                            
+
                         )
                         ->where('mboe.id', $boeId)
                         // ->whereNotNull('a.boe_id')
@@ -317,7 +317,7 @@ class BillOfExchangeController extends Controller
                     ->leftJoin('mbmcomm.bill_of_exchanges as mboe', 'mboe.id', 'a.boe_id')
                     ->select(
                         'a.id',
-                        'c.hr_unit_name',                
+                        'c.hr_unit_name',
                         'mboe.id as boe_id',
                         'mboe.total_value',
                         'a.invoice_no',
@@ -333,16 +333,16 @@ class BillOfExchangeController extends Controller
                         DB::raw("COALESCE(lbb.branch_name,leanbb.branch_name) as lc_bank_branch_name"),
                         DB::raw("COALESCE(lbb.address,leanbb.address) as lc_bank_branch_address"),
                         'a.total_invoice_value', 'des.cnt_name as country',
-                        'a.elc_no', 
+                        'a.elc_no',
                         DB::raw('DATE_FORMAT(a.elc_date,"%d-%m-%Y") as elc_date'),
                         'ba.address','g.ageing'
                     )
-                    
+
                     ->where('a.boe_id',$boeId)
                     ->get();
 
         $invoice = $data->first();
-        
+
         $results = [
             'total_value' => $invoice->total_value,
             'total_value_in_words' => convert_number_to_words($invoice->total_value, 'USD') . ' Only',
@@ -357,7 +357,7 @@ class BillOfExchangeController extends Controller
             'unit' => $invoice->hr_unit_name,
             'today' => Carbon::now()->format('d F, y')
         ];
-        
+
         $results['invoices'] = implode(", ", $data->pluck('invoice_no')->toArray());
         $results['lc_no'] = array_unique($data->pluck('elc_no')->toArray());
         $results['lc_date'] = array_unique($data->pluck('elc_date')->toArray());
@@ -400,12 +400,13 @@ class BillOfExchangeController extends Controller
                             DB::raw("COALESCE(lbb.branch_name,leanbb.branch_name) as lc_bank_branch_name"),
                             DB::raw("COALESCE(lbb.address,leanbb.address) as lc_bank_branch_address"),
                             'a.total_invoice_value', 'des.cnt_name as country',
-                            'a.elc_no', 
+                            'a.elc_no',
                             DB::raw('DATE_FORMAT(a.elc_date,"%d-%m-%Y") as elc_date'),
-                            
+
                         )
                         ->where('a.invoice_no', "LIKE", "%{$search_text}%")
                         ->whereNull('a.boe_id')
+                        ->whereIn('a.lc_type',[1,2])//1=Sales Contract,2=ELC
                         ->get();
 
         return response()->json($invoices);

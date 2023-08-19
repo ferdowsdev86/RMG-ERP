@@ -40380,7 +40380,7 @@ var render = function render() {
       }, [_c("td", {
         staticStyle: {
           "vertical-align": "top !important",
-          baclground: "#ceebee"
+          background: "#ceebee"
         },
         attrs: {
           colspan: "7"
@@ -40482,7 +40482,7 @@ var render = function render() {
           }, [sk === 0 && tk === 0 ? _c("td", {
             staticStyle: {
               "vertical-align": "top !important",
-              baclground: "#ceebee"
+              background: "#ceebee"
             },
             attrs: {
               rowspan: d.rowSpan

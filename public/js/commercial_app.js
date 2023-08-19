@@ -22846,8 +22846,11 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         key: 'Machinaris',
         value: 4
       }, {
-        key: 'Others',
+        key: 'RTGS',
         value: 5
+      }, {
+        key: 'Others',
+        value: 6
       }],
       fields: {
         id: "",
@@ -74951,25 +74954,130 @@ var render = function render() {
       "margin-left": "5px"
     }
   }, [_vm._v("Issue the " + _vm._s(parseInt(_vm.item[0].type) == 1 ? "CIF" : "") + _vm._s(parseInt(_vm.item[0].type) == 2 ? "CPT" : "") + " Certificate")])])])])]), _vm._v(" "), _c("p", [_vm._v("\n                                                Kindly issue the " + _vm._s(parseInt(_vm.item[0].type) == 1 ? "CIF" : "") + _vm._s(parseInt(_vm.item[0].type) == 2 ? "CPT" : "") + " certificate against following EXP Form:\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
-    staticClass: "table table-borderless subject"
-  }, [_c("tbody", [_vm._m(1), _vm._v(" "), _vm._l(_vm.item, function (inv, i) {
+    staticClass: "table table-bordered table-sm subject"
+  }, [_c("tbody", [_c("tr", [_c("td", {
+    staticStyle: {
+      "font-size": "8pt !important",
+      "text-align": "center",
+      "white-space": "nowrap",
+      padding: "5px !important",
+      "font-weight": "bold !important"
+    }
+  }, [_vm._v("Forwarder Name")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "8pt !important",
+      "text-align": "center",
+      "white-space": "nowrap",
+      padding: "5px !important",
+      "font-weight": "bold !important"
+    }
+  }, [_vm._v("Forwarder License")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "8pt !important",
+      "text-align": "center",
+      "white-space": "nowrap",
+      padding: "5px !important",
+      "font-weight": "bold !important"
+    }
+  }, [_vm._v("Invoice No.")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "8pt !important",
+      "text-align": "center",
+      "white-space": "nowrap",
+      padding: "5px !important",
+      "font-weight": "bold !important"
+    }
+  }, [_vm._v("Exp No.")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "8pt !important",
+      "text-align": "center",
+      "white-space": "nowrap",
+      padding: "5px !important",
+      "font-weight": "bold !important"
+    }
+  }, [_vm._v(_vm._s(parseInt(_vm.item[0].type) == 1 ? "BL No." : "AWB No."))]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "8pt !important",
+      "text-align": "center",
+      "white-space": "nowrap",
+      padding: "5px !important",
+      "font-weight": "bold !important"
+    }
+  }, [_vm._v(_vm._s(parseInt(_vm.item[0].type) == 1 ? "BL Date" : "AWB Date"))]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "8pt !important",
+      "text-align": "center",
+      "white-space": "nowrap",
+      padding: "5px !important",
+      "font-weight": "bold !important"
+    }
+  }, [_vm._v("Freight USD")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "8pt !important",
+      "text-align": "center",
+      "white-space": "nowrap",
+      padding: "5px !important",
+      "font-weight": "bold !important"
+    }
+  }, [_vm._v("Freight BDT")])]), _vm._v(" "), _vm._l(_vm.item, function (inv, i) {
     return _c("tr", {
       key: i
     }, [_c("td", {
       staticStyle: {
-        "font-size": "10pt !important"
-      },
-      attrs: {
-        colspan: "2"
+        "font-size": "8pt !important",
+        "text-align": "center",
+        "white-space": "nowrap",
+        padding: "5px !important"
+      }
+    }, [_vm._v(_vm._s(inv.forwarder_name))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "font-size": "8pt !important",
+        "white-space": "nowrap",
+        padding: "5px !important"
+      }
+    }, [_vm._v(_vm._s(inv.license_no))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "font-size": "8pt !important",
+        "text-align": "center",
+        "white-space": "nowrap",
+        padding: "5px !important"
       }
     }, [_vm._v(_vm._s(inv.invoice_no))]), _vm._v(" "), _c("td", {
       staticStyle: {
-        "font-size": "10pt !important"
-      },
-      attrs: {
-        colspan: "4"
+        "font-size": "8pt !important",
+        "text-align": "center",
+        "white-space": "nowrap",
+        padding: "5px !important"
       }
-    }, [_vm._v(_vm._s(inv.exp_no) + " dated " + _vm._s(inv.exp_date))])]);
+    }, [_vm._v(_vm._s(inv.exp_no))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "font-size": "8pt !important",
+        "text-align": "center",
+        "white-space": "nowrap",
+        padding: "5px !important"
+      }
+    }, [_vm._v(_vm._s(inv.bl_no))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "font-size": "8pt !important",
+        "text-align": "center",
+        "white-space": "nowrap",
+        padding: "5px !important"
+      }
+    }, [_vm._v(_vm._s(inv.bl_date))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "font-size": "8pt !important",
+        "text-align": "right",
+        "padding-right": "5px !important",
+        "white-space": "nowrap"
+      }
+    }, [_vm._v(_vm._s(inv.freight_charge_usd))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "font-size": "8pt !important",
+        "text-align": "right",
+        "padding-right": "5px !important",
+        "white-space": "nowrap"
+      }
+    }, [_vm._v(_vm._s(inv.freight_charge_bdt))])]);
   })], 2)]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Kindly acknowledge receipt")]), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Yours truly,")]), _vm._v(" "), _c("p", {
     staticStyle: {
       "margin-top": "5px"
@@ -74987,7 +75095,7 @@ var render = function render() {
     staticClass: "row footer-address-section"
   }, [_c("div", {
     staticClass: "col br-2"
-  }, [_c("p", [_vm._v("\n                                                    Factory: " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_address : "") + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_telephone : "") + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _vm._m(2)])])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("p", [_vm._v("\n                                                    Factory: " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_address : "") + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_telephone : "") + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _vm._m(1)])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("a", {
     staticClass: "prev_btn btn btn-danger btn-sm",
@@ -75025,26 +75133,6 @@ var staticRenderFns = [function () {
       width: "50px;padding:0;vertical-align: top;"
     }
   }, [_c("b", [_vm._v("Subject: ")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("tr", [_c("th", {
-    staticStyle: {
-      "font-size": "10pt !important",
-      "text-decoration": "underline"
-    },
-    attrs: {
-      colspan: "2"
-    }
-  }, [_vm._v("Inv#")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "font-size": "10pt !important",
-      "text-decoration": "underline"
-    },
-    attrs: {
-      colspan: "4"
-    }
-  }, [_vm._v("Exp Form no. & dated")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -105063,17 +105151,22 @@ var render = function render() {
         staticStyle: {
           background: "darkred !important"
         }
-      }, [_vm._v("CHEMICAL PI")]) : parseInt(row.btb_type) === 4 ? _c("span", {
+      }, [_vm._v("CHEMICAL")]) : parseInt(row.btb_type) === 4 ? _c("span", {
         staticClass: "label label-info",
         staticStyle: {
           background: "chocolate !important"
         }
-      }, [_vm._v("MACHINARIS PI")]) : parseInt(row.btb_type) === 5 ? _c("span", {
+      }, [_vm._v("MACHINARIS")]) : parseInt(row.btb_type) === 5 ? _c("span", {
+        staticClass: "label label-secondary",
+        staticStyle: {
+          background: "#00b0ff !important"
+        }
+      }, [_vm._v("RTGS")]) : parseInt(row.btb_type) === 6 ? _c("span", {
         staticClass: "label label-secondary",
         staticStyle: {
           background: "grey !important"
         }
-      }, [_vm._v("OTHERS PI")]) : _vm._e()] : [_vm._v("\n                                                            " + _vm._s(row[column.key]) + "\n                                                        ")]] : column.type === "link" ? [_c("a", {
+      }, [_vm._v("OTHERS")]) : _vm._e()] : [_vm._v("\n                                                            " + _vm._s(row[column.key]) + "\n                                                        ")]] : column.type === "link" ? [_c("a", {
         attrs: {
           href: column.url
         }

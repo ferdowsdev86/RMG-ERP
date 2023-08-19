@@ -171,6 +171,7 @@ class CFExportBillController extends Controller
         ->selectRaw('id,invoice_no,total_invoice_qty,total_invoice_value,bl_no,bl_date')
         ->where('invoice_no',"LIKE","%{$search_text}%")
         ->where('cf_bill_status','0')
+        ->whereIn('lc_type',[1,2])//1=Sales Contract,2=ELC
         ->orderBy('invoice_no')
         ->get();
         return response()->json($data);

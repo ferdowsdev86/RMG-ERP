@@ -194,6 +194,7 @@ class InsuranceSubmissionController extends Controller
             ->where('a.invoice_no', "LIKE", "%{$search_text}%")
             ->whereNull('a.insurance_submit_id')
             ->whereNotNull('a.ex_factory_date')
+            ->whereIn('a.lc_type',[1,2])//1=Sales Contract,2=ELC
             ->orderBy('a.invoice_no', 'asc')
             ->get();
 

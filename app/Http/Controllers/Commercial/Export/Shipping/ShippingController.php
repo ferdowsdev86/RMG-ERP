@@ -18,7 +18,7 @@ class ShippingController extends Controller
      */
     public function index()
     {
-        
+
         $data['permission'] = auth()->user()->hasRole('C&F Admin');
         $data['files']= DB::table('cm_file')->where('status',1)->get();
         $data['buyers']= DB::table('mr_buyer')->get();
@@ -114,7 +114,7 @@ class ShippingController extends Controller
 
 
         return new QueryBuilderBaseDataTableCollection($query);
-    } 
+    }
 
 
 

@@ -24,7 +24,7 @@ class DiscountingController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\View\View 
+     * @return \Illuminate\View\View
      */
     public function index()
     {
@@ -70,17 +70,17 @@ class DiscountingController extends Controller
             $data['value']['currencyList'] = Currency::get();
             $data['value']['bank'] = Bank::get();
             $data['value']['export_bills'] = $this->get_export_info(1)['export_bills'] ?? null;
-            
+
             $data['value']['export_bills'] = collect($data['value']['export_bills'])->map(function ($bill) {
                 $bill->check = false;
                 $bill->discount_value = !isset($bill->discount_value) || $bill->discount_value == null ? 0 : $bill->discount_value;
                 return $bill;
             });
-            
+
             // $data['value']['bank_coa'] = get_available_banks();
             // $data['value'] = $data;
             $data['type'] = 'success';
-            
+
             return response()->json($data, 200);
         } catch (\Exception $e) {
             $data['value'] = [];
@@ -95,7 +95,7 @@ class DiscountingController extends Controller
         DB::beginTransaction();
         // dd($request->all());
         try {
-            
+
             $cm_sales_contact = collect($request->export_bills)->where('check',true)->first();
             // dd($request->export_bills,$cm_sales_contact);
             // dd($cm_sales_contact);
@@ -114,7 +114,7 @@ class DiscountingController extends Controller
                 'created_at' => date('Y-m-d H:i:s'),
                 'created_by' => auth()->user()->id,
             ]);
-            
+
             if ($cm_export_discounting_master_id) {
                 $cm_export_discounting_child = [];
                 $export_master_id = [];
@@ -139,7 +139,7 @@ class DiscountingController extends Controller
                 DB::table('mbmcomm.cm_export_discounting_child')->insert($cm_export_discounting_child);
                 DB::table('mbmcomm.export_master')->whereIn('id',$export_master_id)->update(['discounting_status'=>1]);
             }
-            
+
             DB::commit();
 
             $data['type'] = 'success';
@@ -186,7 +186,7 @@ class DiscountingController extends Controller
             $journalInfo['name'] = 'Discount Loan';
             $journalInfo['des'] = 'Discount Loan';
             $bankName = $export_bill['bank_name'];
-          
+
             $costCenter = $this->financeService->cost_center_by_unit_dept($unit_id, 56); // 56 = commercial department
             if($costCenter == null){
                 $data['type'] = 'error';
@@ -226,7 +226,7 @@ class DiscountingController extends Controller
                 $total_amount += $dad_value;
                 $journalInfo['item_details'][] = ['key'=> 'FCY AMOUNT','value'=> $dad_value];
             }
-            
+
 
             $journalInfo['item_details'][] = ['key'=> 'TOTAL','value'=> number_format($total_amount,2,'.','')];
             $json_details = $journalInfo['item_details'];
@@ -402,7 +402,7 @@ class DiscountingController extends Controller
                 ->leftJoin('bank as lb','a.lc_open_bank_id','lb.id')
                 ->leftJoin('mbmcomm.elc as elc', 'b.elc_id',  'elc.id')
                 ->leftJoin('bank as leanb', 'elc.lean_bank_id',  'leanb.id')
-
+                ->whereIn('b.lc_type',[1,2])//1=Sales Contract,2=ELC
                 ->when(isset($unit_id), function ($q) use ($unit_id) {
                     $q->where('f.hr_unit', $unit_id);
                 })

@@ -59,10 +59,7 @@
                                         :reduce="(file) => file.id"
                                         placeholder="Type To Search File No. ..."
                                     >
-                                        <template slot="no-options"
-                                            >Type To Search File No.
-                                            ...</template
-                                        >
+                                        <template slot="no-options">Type To Search File No. ...</template>
                                     </v-select>
                                     <v-select
                                         v-else-if="
@@ -597,8 +594,32 @@
                                     </div>
                                 </div>
                             </div>
+                            <div class="form-inline" v-if="fields.report_type === 'export_prc'">      
+                                <div class="custom-control custom-radio custom-control-inline" >
+                                    <input type="radio" id="amount_rim_type" class=" custom-control-input" v-model="fields.amount_type" value="1"/>
+                                    <label class="custom-control-label cursor-pointer" for="amount_rim_type"> Invoice Value </label>
+                                </div>
+                                <div class="custom-control custom-radio custom-control-inline">
+                                    <input type="radio" id="amount_invoice_type" class=" custom-control-input" v-model="fields.amount_type" value="2" />
+                                    <label class="custom-control-label cursor-pointer" for="amount_invoice_type"> RIM Value </label>
+                                </div>
+                            </div>
+                            <div class="form-inline mt-2 mb-2" v-if="fields.report_type === 'export_prc'">      
+                                <div class="custom-control custom-radio custom-control-inline" >
+                                    <input type="radio" id="invoice_date_type" class=" custom-control-input" v-model="fields.prc_date_type" value="1"/>
+                                    <label class="custom-control-label cursor-pointer" for="invoice_date_type"> Invoice Date </label>
+                                </div>
+                                <div class="custom-control custom-radio custom-control-inline">
+                                    <input type="radio" id="bl_date_type" class=" custom-control-input" v-model="fields.prc_date_type" value="2" />
+                                    <label class="custom-control-label cursor-pointer" for="bl_date_type"> BL Date </label>
+                                </div>
+                                <div class="custom-control custom-radio custom-control-inline">
+                                    <input type="radio" id="rdt_type" class=" custom-control-input" v-model="fields.prc_date_type" value="3" />
+                                    <label class="custom-control-label cursor-pointer" for="rdt_type"> RDT </label>
+                                </div>
+                            </div>
                             <div
-                                class="row mt-2"
+                                class="row"
                                 id="range-form"
                                 v-if="
                                     fields.report_type !==
@@ -1080,6 +1101,8 @@ export default {
                 elc_id:'',
                 export_master_id: "",
                 export_invoice_type: 1,
+                amount_type: 2,
+                prc_date_type: 3,
                 from_date: "",
                 to_date: "",
                 from_due_date: "",
@@ -2361,6 +2384,8 @@ export default {
             }
             if(this.fields.report_type === 'export_prc')
             {
+                this.fields.amount_type = 2;
+                this.fields.prc_date_type = 3;
                 this.fields.from_date = this.attributes.export_prc_from_date;
                 this.fields.to_date = this.attributes.export_prc_to_date;
             }

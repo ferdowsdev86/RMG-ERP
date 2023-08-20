@@ -40,7 +40,7 @@
 
                     <!-- Start :: Add Modal -->
                     <div id="splTrack-modal" v-if="dialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
-                        <div role="document" class="modal-dialog modal-lg">
+                        <div role="document" class="modal-dialog modal-md">
                             <div class="modal-content">
                                 <div class="modal-header">
                                     <h4 class="modal-title text-primary">Shipping Company</h4>
@@ -52,7 +52,7 @@
                                     <div class="modal-body" style="padding: 0px 15px;">
                                         <div class="container">
                                             <div class="row">
-                                                <div class="col-6">
+                                                <div class="col-12">
                                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                         <input type="text" class="form-control" id="ship_company_name" v-model="fields.ship_company_name" placeholder="Shpping Company" autocomplete="off" />
                                                         <label for="ship_company_name">Shpping Company</label>
@@ -60,11 +60,18 @@
                                                     </div>
                                                 </div>
 
-                                                <div class="col-6">
+                                                <div class="col-12">
                                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                         <input type="text" class="form-control" id="short_name" v-model="fields.short_name" placeholder="Short Name" autocomplete="off" />
                                                         <label for="short_name">Short Name</label>
                                                         <small v-if="errors.short_name" class="text-danger">{{ errors.short_name[0] }}</small>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                                        <input type="text" class="form-control" id="license_no" v-model="fields.license_no" placeholder="Short Name" autocomplete="off" />
+                                                        <label for="license_no">License No.</label>
+                                                        <small v-if="errors.license_no" class="text-danger">{{ errors.license_no[0] }}</small>
                                                     </div>
                                                 </div>
                                             </div>
@@ -102,6 +109,8 @@
                 fields: {
                     ship_company_name: "",
                     short_name: "",
+                    license_no: "",
+
                 },
                 search: "",
                 headers: [
@@ -125,6 +134,14 @@
                     {
                         text: "Short Name",
                         value: "short_name",
+                        align: "center",
+                        //   width: "20%",
+                        filterable: true,
+                        divider: true,
+                    },
+                    {
+                        text: "License NO",
+                        value: "license_no",
                         align: "center",
                         //   width: "20%",
                         filterable: true,
@@ -212,6 +229,7 @@
                 this.fields = {
                     ship_company_name: "",
                     short_name: "",
+                    license_no: "",
                 };
                 this.modalType = "Add";
                 this.dialog = true;
@@ -220,11 +238,13 @@
                 this.errors = {
                     ship_company_name: [],
                     short_name: [],
+                    license_no: [],
                 };
                 this.fields = {
                     id: data.id,
                     ship_company_name: data.ship_company_name,
                     short_name: data.short_name,
+                    license_no: data.license_no,
                     index: k,
                 };
                 this.modalType = "Edit";
@@ -240,6 +260,7 @@
                             console.log(response.data);
                             this.filteredData[k].ship_company_name = response.data.value.ship_company_name;
                             this.filteredData[k].short_name = response.data.value.short_name;
+                            this.filteredData[k].license_no = response.data.value.license_no;
                             this.fields = {
                                 ship_company_name: "",
                                 short_name: "",

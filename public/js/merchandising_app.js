@@ -2756,10 +2756,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.inputField.contract_source = null;
       this.exist_sales_contract = true;
       this.inputField.contract_id = null;
-      this.contract = [];
-      if (this.inputField.unit) {
-        this.getSalesContractInfo();
-      }
+      // this.contract = [];
+      // if (this.inputField.unit) {
+      //     this.getSalesContractInfo();
+      // }
     },
     onChangeSupplier: function onChangeSupplier() {
       var _this3 = this;
@@ -2785,7 +2785,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           while (1) {
             switch (_context.prev = _context.next) {
               case 0:
-                if (!(_this4.inputField.buyer && _this4.inputField.unit)) {
+                if (!_this4.inputField.buyer) {
                   _context.next = 3;
                   break;
                 }
@@ -3107,10 +3107,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.inputField.contract_source = null;
       this.exist_sales_contract = true;
       this.inputField.contract_id = null;
-      this.contract = [];
-      if (this.inputField.unit) {
-        this.getSalesContractInfo();
-      }
+      // this.contract = [];
+      // if (this.inputField.unit) {
+      //     this.getSalesContractInfo();
+      // }
     },
     onChangeSupplier: function onChangeSupplier() {
       var _this3 = this;
@@ -3136,7 +3136,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           while (1) {
             switch (_context.prev = _context.next) {
               case 0:
-                if (!(_this4.inputField.buyer && _this4.inputField.unit)) {
+                if (!_this4.inputField.buyer) {
                   _context.next = 3;
                   break;
                 }
@@ -33080,7 +33080,7 @@ var render = function render() {
         return contract.id;
       },
       placeholder: "Choose Contract...",
-      disabled: _vm.inputField.buyer && _vm.inputField.unit ? false : true
+      disabled: _vm.inputField.buyer ? false : true
     },
     model: {
       value: _vm.inputField.contract_id,
@@ -33782,7 +33782,7 @@ var render = function render() {
         return contract.id;
       },
       placeholder: "Choose Contract...",
-      disabled: _vm.inputField.buyer && _vm.inputField.unit ? false : true
+      disabled: _vm.inputField.buyer ? false : true
     },
     model: {
       value: _vm.inputField.contract_id,
@@ -75244,7 +75244,35 @@ var render = function render() {
     attrs: {
       "for": "range_po_type"
     }
-  }, [_vm._v(" PO ")])])])]) : _vm._e(), _vm._v(" "), _c("div", {
+  }, [_vm._v(" PO ")])]), _vm._v(" "), _vm.fields.report_type !== "cutting_to_ship" ? _c("div", {
+    staticClass: "custom-control custom-radio custom-control-inline"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.range_type,
+      expression: "fields.range_type"
+    }],
+    staticClass: "custom-control-input",
+    attrs: {
+      type: "radio",
+      id: "range_order_type",
+      value: "order"
+    },
+    domProps: {
+      checked: _vm._q(_vm.fields.range_type, "order")
+    },
+    on: {
+      change: function change($event) {
+        return _vm.$set(_vm.fields, "range_type", "order");
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    staticClass: "custom-control-label cursor-pointer",
+    attrs: {
+      "for": "range_order_type"
+    }
+  }, [_vm._v(" Order ")])]) : _vm._e()])]) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "row",
     attrs: {
       id: "range-form"

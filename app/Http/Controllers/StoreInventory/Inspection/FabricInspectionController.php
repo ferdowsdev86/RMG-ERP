@@ -32,7 +32,6 @@ class FabricInspectionController extends Controller
      */
     public function index()
     {
-        article_by_id();
         $tableData = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
             ->select(
                 'f.*',

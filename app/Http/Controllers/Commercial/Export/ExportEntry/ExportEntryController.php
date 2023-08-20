@@ -1,5 +1,5 @@
 <?php
- namespace App\Http\Controllers\Commercial\Export\ExportEntry;
+namespace App\Http\Controllers\Commercial\Export\ExportEntry;
 
 use PDF;
 use Excel;
@@ -60,12 +60,16 @@ class ExportEntryController extends Controller
         $ports = collect(DB::table('mr_port')->select('id', 'port_name', 'cnt_id')->orderBy('cnt_id', 'asc')->get())->groupBy('cnt_id')->all();
         $country_dccodes = DB::table('country_dc_code')->select('id', 'dc_code', 'country_id')->orderBy('country_id', 'asc')->get();
         $country_dccodes = !$country_dccodes->isEmpty() ? collect($country_dccodes)->groupBy('country_id')->all() : collect([]);
-        $warehouse_addresses = DB::table('mbmcomm.cm_warehouse_address')->select('id', 'warehouse_address', 'country_id')->orderBy('country_id', 'asc')->get();
+        $warehouse_addresses = DB::table('mbmcomm.cm_warehouse_address')->select('id', DB::raw("STRIP_TAGS(warehouse_address) as warehouse_address"), 'country_id')->orderBy('country_id', 'asc')->get();
         $warehouse_addresses = !$warehouse_addresses->isEmpty() ? collect($warehouse_addresses)->groupBy('country_id')->all() : collect([]);
-        $shipping_documents = DB::table('mbmcomm.cm_shipping_documents')->select('id', 'documents_address', 'country_id')->orderBy('country_id', 'asc')->get();
+        $shipping_documents = DB::table('mbmcomm.cm_shipping_documents')->select('id', DB::raw("STRIP_TAGS(documents_address) as documents_address"), 'country_id')->orderBy('country_id', 'asc')->get();
         $shipping_documents = !$shipping_documents->isEmpty() ? collect($shipping_documents)->groupBy('country_id')->all() : collect([]);
 
-        $delivery_address = DB::table('mbmcomm.cm_export_delivery_address')->select('id', 'country_id', 'port_id', 'delivery_address')->orderBy('country_id', 'asc')->orderBy('port_id', 'asc')->get();
+        $delivery_address = DB::table('mbmcomm.cm_export_delivery_address')
+        ->select('id', 'country_id', 'port_id', DB::raw("STRIP_TAGS(delivery_address) as delivery_address"))
+        ->orderBy('country_id', 'asc')
+        ->orderBy('port_id', 'asc')->get();
+
         $delivery_address = !$delivery_address->isEmpty() ? collect($delivery_address)->groupBy('port_id')->all() : collect([]);
         $data['countries'] = collect(DB::table('mr_country')
             ->select('cnt_id', 'cnt_name')
@@ -2142,9 +2146,10 @@ class ExportEntryController extends Controller
         return response()->json($file_data);
     }
 
-    public function po_information(int $type,int $contract_id)
+    public function po_information(int $type,int $contract_id, Request $request)
     {
         $data = new stdClass;
+        $export_id = isset($request->export_id) ? $request->export_id : null;
         if($type == 2)
         {
             $file_data = DB::table('mr_purchase_order as po')
@@ -2195,6 +2200,13 @@ class ExportEntryController extends Controller
                     return collect($q)->first();
                 })->values();
             }
+        }
+
+        if($export_id)
+        {
+            $export_child_po = DB::table('mbmcomm.export_child_po_info')->where('export_master_id',$export_id)->pluck('mr_purchase_order_id')->toArray();
+
+            $file_data = collect($file_data)->whereNotIn('po_id',$export_child_po);
         }
 
         if(collect($file_data)->count() > 0)
@@ -2398,10 +2410,10 @@ class ExportEntryController extends Controller
 
     public function buyer_address(int $buyer_id,int $country_id)
     {
-        $address = DB::table('buyer_addresses')->select('id','address')->where([['mr_buyer_id', $buyer_id],['country_id',$country_id]])->get();
+        $address = DB::table('buyer_addresses')->select('id',DB::raw("STRIP_TAGS(address) as address"))->where([['mr_buyer_id', $buyer_id],['country_id',$country_id]])->get();
         if($address->isEmpty())
         {
-            $address = DB::table('buyer_addresses')->select('id','address')->where('mr_buyer_id', $buyer_id)->get();
+            $address = DB::table('buyer_addresses')->select('id',DB::raw("STRIP_TAGS(address) as address"))->where('mr_buyer_id', $buyer_id)->get();
         }
         return response()->json($address);
 
@@ -3207,5 +3219,36 @@ class ExportEntryController extends Controller
             $data['message'] = $th->getMessage();
         }
         return response()->json($data);
+    }
+
+    public function air_noc(int $id)
+    {
+        $export_data = DB::table('mbmcomm.export_master as e')
+        ->join('buyer_addresses as ba','e.buyer_address_id','ba.id')
+        ->join('cm_file as f','e.file_id','f.id')
+        ->join('hr_unit as u','f.hr_unit','u.hr_unit_id')
+        ->selectRaw("
+        e.invoice_no,DATE_FORMAT(e.invoice_date,'%d-%b-%y') as invoice_date,
+        e.exp_no,DATE_FORMAT(e.exp_date,'%d-%b-%y') as exp_date,
+        e.elc_no,DATE_FORMAT(e.elc_date,'%d-%b-%y') as elc_date,
+        e.bl_no,DATE_FORMAT(e.bl_date,'%d-%b-%y') as bl_date,
+        e.lc_type,ba.address,u.hr_unit_name,u.hr_unit_address,u.hr_unit_logo,u.hr_unit_id,u.hr_unit_telephone
+        ")
+        ->where('e.id',$id)
+        ->first();
+        $signatureImage = '';
+        if ($export_data->hr_unit_id == 2 || $export_data->hr_unit_id == 8) {
+            $signatureImage = '/assets/commercial/images/signature/ceil_zahead.png';
+        } else if ($export_data->hr_unit_id == 1) {
+            $signatureImage = '/assets/commercial/images/signature/mbm_zahead.png';
+        } else if ($export_data->hr_unit_id == 4) {
+            $signatureImage = '/assets/commercial/images/signature/mbm_fashion_zahead.png';
+        } else if ($export_data->hr_unit_id == 3) {
+            $signatureImage = '/assets/commercial/images/signature/aql_zahead.png';
+        } else {
+            $signatureImage = '';
+        }
+
+        return PDF::loadView('commercial.export.export_data.air_noc', compact('export_data','signatureImage'))->download($export_data->invoice_no.'_AIR_NOC.pdf');
     }
 }

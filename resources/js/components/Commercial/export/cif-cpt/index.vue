@@ -47,7 +47,7 @@
 
             <!-- Add modal -->
             <div id="right_modal_item" v-if="dialog" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5);">
-                <div class="modal-dialog modal-lg right-modal-width" role="document">
+                <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 95% !important;">
                     <div class="modal-content">
                         <div class="modal-header">
                             <a class="view prev_btn-job" @click="dialog= false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="">
@@ -63,7 +63,7 @@
                                 <div class="container-fluid pt-3">
                                     <div class="row">
                                         <div class="col">
-                                            <div class="row mx-2" style="display: flex; justify-content: space-between;">
+                                            <div class="row" style="display: flex; justify-content: space-between;">
                                                 <div class="col-3 pb-0">
                                                     <div class="form-group has-float-label">
                                                         <v-select
@@ -93,54 +93,58 @@
                                             </div>
                                             <div class="row mt-0">
                                                 <div class="col-12">
-                                                    <div class="panel panel-info">
-                                                        <div class="panel-body">
-                                                            <div class="row">
-                                                                <div class="col-12 border-right border-info">
-                                                                    <div class="table-responsive" style="height: 250px; padding-bottom: 0px; margin-bottom: 0px;">
-                                                                        <table class="table table-sm table-bordered table-hover text-center">
-                                                                            <thead>
-                                                                                <tr class="sticky-top bg-primary">
-                                                                                    <th scope="col" class="bg-primary text-center">File No.</th>
-                                                                                    <th scope="col" class="bg-primary text-center">Bank</th>
-                                                                                    <th scope="col" class="bg-primary text-center">Invoice No</th>
-                                                                                    <th scope="col" class="bg-primary text-center">Invoice Date</th>
-                                                                                    <th scope="col" class="bg-primary text-center">Exp No.</th>
-                                                                                    <th scope="col" class="bg-primary text-center">Exp Date</th>
-                                                                                    <th scope="col" class="bg-primary text-center">Shipping Mode</th>
-                                                                                    <th scope="col" class="bg-primary text-center">Country</th>
 
-                                                                                    <th scope="col" class="bg-primary text-center"><i class="ace-icon fa fa-trash text-white"></i></th>
-                                                                                </tr>
-                                                                            </thead>
-                                                                            <tbody>
-                                                                                <template v-if="fields.invoices.length > 0">
-                                                                                    <tr v-for="(invoice,i) in fields.invoices" :key="i">
-                                                                                        <td class="text-center">{{ invoice.file_no }}</td>
-                                                                                        <td>{{ invoice.negotiating_bank }}</td>
-                                                                                        <td class="text-center">{{ invoice.invoice_no }}</td>
-                                                                                        <td class="text-center">{{ invoice.invoice_date }}</td>
-                                                                                        <td class="text-center">{{ invoice.exp_no }}</td>
-                                                                                        <td class="text-center">{{ invoice.exp_date }}</td>
-                                                                                        <td class="text-center">{{ invoice.shipping_mode_name }}</td>
-                                                                                        <td class="text-center">{{ invoice.cnt_name }}</td>
-                                                                                        <td class="text-center">
-                                                                                            <button type="button" class="btn btn-danger btn-sm" @click="removeInvoice(i)"><i class="ace-icon fa fa-trash text-white"></i></button>
-                                                                                        </td>
-                                                                                    </tr>
-                                                                                </template>
-                                                                                <template v-else>
-                                                                                    <tr>
-                                                                                        <td colspan="10" class="text-center text-danger">No Record Inserted</td>
-                                                                                    </tr>
-                                                                                </template>
-                                                                            </tbody>
-                                                                        </table>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
+                                                    <div class="table-responsive" style="height: 250px; padding-bottom: 0px; margin-bottom: 0px;">
+                                                        <table class="table table-sm table-bordered table-hover text-center">
+                                                            <thead>
+                                                                <tr class="sticky-top bg-primary">
+                                                                    <th scope="col" class="bg-primary text-center">File No.</th>
+                                                                    <th scope="col" class="bg-primary text-center">Bank</th>
+                                                                    <th scope="col" class="bg-primary text-center">Invoice No</th>
+                                                                    <th scope="col" class="bg-primary text-center">Invoice Date</th>
+                                                                    <th scope="col" class="bg-primary text-center">Exp No.</th>
+                                                                    <th scope="col" class="bg-primary text-center">Shipping Mode</th>
+                                                                    <th scope="col" class="bg-primary text-center">Country</th>
+                                                                    <th scope="col" class="bg-primary text-center">Forwarder Name</th>
+                                                                    <th scope="col" class="bg-primary text-center">Forwarder License</th>
+                                                                    <th scope="col" class="bg-primary text-center">BL/AWB NO</th>
+                                                                    <th scope="col" class="bg-primary text-center">BL/AWB DATE</th>
+                                                                    <th scope="col" class="bg-primary text-center">Freight USD</th>
+                                                                    <th scope="col" class="bg-primary text-center">Freight BDT</th>
+
+                                                                    <th scope="col" class="bg-primary text-center"><i class="ace-icon fa fa-trash text-white"></i></th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <template v-if="fields.invoices.length > 0">
+                                                                    <tr v-for="(invoice,i) in fields.invoices" :key="i">
+                                                                        <td class="text-center">{{ invoice.file_no }}</td>
+                                                                        <td>{{ invoice.negotiating_bank }}</td>
+                                                                        <td class="text-center">{{ invoice.invoice_no }}</td>
+                                                                        <td class="text-center">{{ invoice.invoice_date }}</td>
+                                                                        <td class="text-center">{{ invoice.exp_no }}</td>
+                                                                        <td class="text-center">{{ invoice.shipping_mode_name }}</td>
+                                                                        <td class="text-center">{{ invoice.cnt_name }}</td>
+                                                                        <td class="text-center">{{ invoice.forwarder_name }}</td>
+                                                                        <td class="text-center">{{ invoice.license_no }}</td>
+                                                                        <td class="text-center">{{ invoice.bl_no }}</td>
+                                                                        <td class="text-center">{{ invoice.bl_date }}</td>
+                                                                        <td class="text-center">{{ invoice.freight_charge_usd }}</td>
+                                                                        <td class="text-center">{{ invoice.freight_charge_bdt }}</td>
+                                                                        <td class="text-center">
+                                                                            <button type="button" class="btn btn-danger btn-sm" @click="removeInvoice(i)"><i class="ace-icon fa fa-trash text-white"></i></button>
+                                                                        </td>
+                                                                    </tr>
+                                                                </template>
+                                                                <template v-else>
+                                                                    <tr>
+                                                                        <td colspan="10" class="text-center text-danger">No Record Inserted</td>
+                                                                    </tr>
+                                                                </template>
+                                                            </tbody>
+                                                        </table>
                                                     </div>
+                                                                
                                                 </div>
                                             </div>
                                         </div>

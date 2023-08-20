@@ -287,6 +287,7 @@ class ExportShippingDocumentController extends Controller
                 $q->whereNull('a.export_forwarder_id')
                   ->orWhereIn('a.export_forwarder_id', $shippingDocumentMasterId);
             })
+            ->whereIn('a.lc_type',[1,2])//1=Sales Contract,2=ELC
             ->orderBy('a.invoice_no')
             ->get();
 

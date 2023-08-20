@@ -95,7 +95,6 @@ class DirectPiController extends Controller
                     break;
                 }
             }
-            
             $pi_master_id = DB::table('cm_pi_master')->insertGetId([
                 "pi_no" => $input->pi_no,
                 "ship_mode" => $input->ship_mode,
@@ -110,6 +109,7 @@ class DirectPiController extends Controller
                 "booking_master_id" => 0,
                 "pi_type" => $input->pi_type,
                 "pi_status" => "Active",
+                "hs_code" => collect($input->items)->whereNotNull('hs_code')->pluck('hs_code')->first()??'',
                 'created_by'=>auth()->user()->id
             ]);
             // file upload

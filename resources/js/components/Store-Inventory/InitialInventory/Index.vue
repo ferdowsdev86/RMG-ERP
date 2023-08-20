@@ -52,13 +52,16 @@
                                                             PKG Qty
                                                         </th>
                                                         <td>
-                                                            {{ fields.package }}
+                                                            <input type="text" v-model="fields.package" class="form-control" id="pkg_qty" :readonly="fields.direct_status != '1'" />
                                                         </td>
                                                         <th scope="col">
                                                             PKG Uom
                                                         </th>
                                                         <td>
-                                                            {{ fields.pkg_uom }}
+                                                            <v-select class="select-data" id="pkg_uom" :disabled="fields.direct_status != '1'"
+                                                                v-model="fields.pkg_uom_id" :options="Object.values(uoms)" label="measurement_short_name"
+                                                                :reduce="(uom) => uom.id" >
+                                                            </v-select>
                                                         </td>
                                                         <th scope="col">
                                                             Value
@@ -233,13 +236,16 @@
                                                                 PKG Qty
                                                             </th>
                                                             <td>
-                                                                {{ fields.package }}
+                                                                <input type="text" v-model="fields.package" class="form-control" id="pkg_qty" :readonly="fields.direct_status != '1'" />
                                                             </td>
                                                             <th scope="col">
                                                                 PKG Uom
                                                             </th>
                                                             <td>
-                                                                {{ fields.pkg_uom }}
+                                                                <v-select class="select-data" id="pkg_uom" :disabled="fields.direct_status != '1'"
+                                                                    v-model="fields.pkg_uom_id" :options="Object.values(uoms)" label="measurement_short_name"
+                                                                    :reduce="(uom) => uom.id" >
+                                                                </v-select>
                                                             </td>
                                                             <th scope="col">
                                                                 Value
@@ -1018,7 +1024,8 @@ export default {
                     column: 6,
                     input_id_prefix: 'lot-no',
                 },
-            ]
+            ],
+            uoms: [],
         };
     },
     props: ['data'],
@@ -1057,7 +1064,7 @@ export default {
                 });
             });
 
-            return Object.values(item_colors).length > 0 ? item_colors.filter(item => !select_colors.includes(item.itcp)) : [];
+            return item_colors!=null && Object.values(item_colors).length > 0 ? item_colors.filter(item => !select_colors.includes(item.itcp)) : [];
         }
     },
     methods: {
@@ -1346,6 +1353,7 @@ export default {
                 )
                 .then((response) => {
                     if (response.data.type == "success") {
+                        this.uoms = response.data.uoms;
                         this.fields = response.data.item_data;
                         if(response.data.gate_in_detail_found)
                         {
@@ -1353,6 +1361,7 @@ export default {
                             this.package_data = response.data.package_data;
                         }
                         this.inputField.selected_index = this.options.responseData.indexOf(item);
+                        this.fields.pkg_uom_id = item.pkg_uom_id;
                         if (item.mr_cat_id.split(',').includes('1')) {
 
                             if(parseInt(this.fields.gi_type) !== 2 || this.packageTabDisabled === true)
@@ -1379,17 +1388,24 @@ export default {
         save() {
             if(this.fields.pi_or_color_wise !== 'package')
             {
+                let selected_uom = Object.values(this.uoms).filter(uom => uom.id == this.fields.pkg_uom_id);
                 axios
                 .post("/store_inventory/initial_inventory", this.fields)
                 .then((response) => {
-                    if (response.data.type === "success") {
+                    if (response.data.type === "success") {                   
                         $.notify(response.data.message, response.data.type);
                         this.options.responseData[
                             this.inputField.selected_index
                         ].gate_in_status = 2;
                         this.options.responseData[
                             this.inputField.selected_index
-                        ].width = this.inputField.width;
+                        ].package = this.fields.package;
+                        this.options.responseData[
+                            this.inputField.selected_index
+                        ].pkg_uom = selected_uom.length>0 ? selected_uom[0].measurement_short_name : null;
+                        this.options.responseData[
+                            this.inputField.selected_index
+                        ].pkg_uom_id = this.fields.pkg_uom_id;
                         this.dialog = false;
                         this.fab_dialog = false;
                         if (this.fields.id) {
@@ -1411,6 +1427,7 @@ export default {
         },
         saveRoll(type)
         {
+            let selected_uom = Object.values(this.uoms).filter(uom => uom.id == this.fields.pkg_uom_id);
             let formData = new FormData();
             this.fields.type = type;
             formData.append("inputs", JSON.stringify(this.fields));
@@ -1424,6 +1441,16 @@ export default {
                     this.draftBtnLoader = false;
                     $.notify(response.data.message, response.data.type);
                     if (response.data.type === "success") {
+                        this.options.responseData[
+                            this.inputField.selected_index
+                        ].package = this.fields.package;
+                        this.options.responseData[
+                            this.inputField.selected_index
+                        ].pkg_uom = selected_uom.length>0 ? selected_uom[0].measurement_short_name : null;
+                        this.options.responseData[
+                            this.inputField.selected_index
+                        ].pkg_uom_id = this.fields.pkg_uom_id;
+
                         this.package_rolls(this.fields.id);
                         this.package_color = false;
                     }
@@ -1439,6 +1466,16 @@ export default {
                     this.nextBtnLoader = false;
                     $.notify(response.data.message, response.data.type);
                     if (response.data.type === "success") {
+                        this.options.responseData[
+                            this.inputField.selected_index
+                        ].package = this.fields.package;
+                        this.options.responseData[
+                            this.inputField.selected_index
+                        ].pkg_uom = selected_uom.length>0 ? selected_uom[0].measurement_short_name : null;
+                        this.options.responseData[
+                            this.inputField.selected_index
+                        ].pkg_uom_id = this.fields.pkg_uom_id;
+                        
                         this.saveRollModal = false;
                         this.fields.inspection_id = response.data.inspection_id;
                         this.package_rolls(this.fields.id);
@@ -1452,6 +1489,7 @@ export default {
 
         },
         savePkgBtn(){
+            let selected_uom = Object.values(this.uoms).filter(uom => uom.id == this.fields.pkg_uom_id);
             this.draftBtnLoader = false;
             this.nextBtnLoader = false;
             this.btnLoader = true;
@@ -1464,6 +1502,16 @@ export default {
                     this.btnLoader = false;
                     $.notify(response.data.message, response.data.type);
                     if (response.data.type === "success") {
+                        this.options.responseData[
+                            this.inputField.selected_index
+                        ].package = this.fields.package;
+                        this.options.responseData[
+                            this.inputField.selected_index
+                        ].pkg_uom = selected_uom.length>0 ? selected_uom[0].measurement_short_name : null;
+                        this.options.responseData[
+                            this.inputField.selected_index
+                        ].pkg_uom_id = this.fields.pkg_uom_id;
+
                         this.savePkgModal = false;
                         this.fab_dialog = false;
                         this.roll_entry_modal(this.fields.id);

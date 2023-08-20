@@ -52,7 +52,7 @@
                                                     v-model="inputField.contract_id" :options="contract"
                                                     label="lc_contract_no" :reduce="(contract) => contract.id"
                                                     placeholder="Choose Contract..."
-                                                    :disabled="(inputField.buyer && inputField.unit) ? false : true">
+                                                    :disabled="(inputField.buyer) ? false : true">
                                                 </v-select>
                                                 <label for="contract_id">Sales Contract</label>
                                             </div>
@@ -403,10 +403,10 @@ export default {
             this.inputField.contract_source = null;
             this.exist_sales_contract = true;
             this.inputField.contract_id = null;
-            this.contract = [];
-            if (this.inputField.unit) {
-                this.getSalesContractInfo();
-            }
+            // this.contract = [];
+            // if (this.inputField.unit) {
+            //     this.getSalesContractInfo();
+            // }
         },
         onChangeSupplier() {
             Object.values(this.inputField.items).forEach(val => {
@@ -422,7 +422,7 @@ export default {
             }
         },
         async getSalesContractInfo() {
-            if (this.inputField.buyer && this.inputField.unit) {
+            if (this.inputField.buyer) {
                 await axios.get("/merch/foc-tracking-get-sales-contract", { params: { buyer_id: this.inputField.buyer, unit_id: this.inputField.unit } })
                     .then((response) => {
                         if (response.data.type === "success") {

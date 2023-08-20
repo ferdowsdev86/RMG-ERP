@@ -48,7 +48,7 @@ class ManualPIController extends Controller
             $getItems = $this->bookingPiService->filteredOrderItemsList($request);
             // $getItems = $this->bookingPiService->filteredOrderList($request);
             $getItems = collect($getItems)->where('precost_req_qty', '>', 0);
-        
+
             //$data['getItems'] = collect($getItems)->sortBy('mr_material_category_mcat_id');
             $data['getItems'] = collect($getItems)->SortByDesc('order_delivery_date');
             return response()->json($data);
@@ -84,7 +84,7 @@ class ManualPIController extends Controller
             if(isset($data['summary']['item']->supplier_name)){
                 $data['summary']['item']->supplier_name = collect(supplier_by_id())->where('sup_id', $request->booking_supplier_id)->pluck('sup_name')->first()??'';
             }
-            
+
             return response()->json($data);
         } catch (\Exception $e) {
             $data['type'] = 'error';
@@ -1092,10 +1092,10 @@ class ManualPIController extends Controller
                             // check depends status
                             $orderPoFlag = 0;
                             $poSizeFlag = 0;
-                            if(isset($bookItemdetails->orderPo) && count($bookItemdetails->orderPo) > 0){
+                            if(isset($bookItemdetails->orderPo) && is_array($bookItemdetails->orderPo) && count($bookItemdetails->orderPo) > 0){
                                 $orderPoFlag = 1;
                             }
-                            if(isset($bookItemdetails->poSize) && count($bookItemdetails->poSize) > 0){
+                            if(isset($bookItemdetails->poSize) && is_array($bookItemdetails->poSize) && count($bookItemdetails->poSize) > 0){
                                 $poSizeFlag = 1;
                             }
                             if(($orderPoFlag == 0 && $poSizeFlag == 0) && (int)$bookingdetail->depends_on > 0){
@@ -1155,14 +1155,14 @@ class ManualPIController extends Controller
                                 'garments_qty' => $bookingdetail->garments_qty,
                                 'description' => $item_description
                             ]);
-                            
+
                             if($bookingdetail->booking_type == 'po_costing')
                                 {
                                 DB::table('mr_po_bom_costing_booking')->where('id',$bookingdetail->id)->update(['booking_status' => $booking_status, 'booking_ref_id'=>$bookingID]);
                             }else{
                                 DB::table('mr_order_bom_costing_booking')->where('id',$bookingdetail->id)->update(['booking_status' => $booking_status, 'booking_ref_id'=>$bookingID]);
                             }
-                            
+
                             if($bookingdetail->depends_on == '1'){
                                 foreach ($bookItemdetails->orderPo as $key => $po) {
                                     if($po->qty > 0 && $po->booking_qty > 0){

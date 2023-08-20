@@ -1094,20 +1094,20 @@
                                                                         <td class="text-center" style="white-space: nowrap;">
 
                                                                             <button v-if="parseInt(fields.buyer_id) === 49" @click="po_list.tc_status = (parseInt(po_list.tc_status) === 1 ? 0 : 1)" type="button"
-                                                                                class="btn btn-xs text-white mr-1 mb-1" style="background:purple;border:1px solid purple;padding: 2px 1px 0px 1px !important;"
+                                                                                class="btn btn-xs text-white mr-2 mb-1" style="background:purple;border:1px solid purple;padding: 2px 1px 0px 1px !important;"
                                                                                 data-toggle="tooltip" data-placement="top"
                                                                                 title="TC">
                                                                                 <i class="fa " style="font-size:18px;" :class="parseInt(po_list.tc_status) === 1 ? 'fa-check-square' : 'fa-square'" aria-hidden="true"></i>
                                                                             </button>
 
                                                                             <button v-if="parseInt(fields.buyer_id) === 68 && !ex_fty" type="button"
-                                                                                class="btn btn-xs btn-success text-white mr-1 mb-1"
+                                                                                class="btn btn-xs btn-success text-white mr-2 mb-1"
                                                                                 data-toggle="tooltip" data-placement="top"
                                                                                 title="Copy" @click="copyRow(po_list)">
                                                                                 <i class="fa fa-clone" aria-hidden="true"></i>
                                                                             </button>
-                                                                            <button v-if="po_list.po_id && (['DM','XF'].includes(invoice_stage))" type="button"
-                                                                                class="btn btn-xs btn-primary text-white mr-1 mb-1"
+                                                                            <button v-if="po_list.po_id" type="button"
+                                                                                class="btn btn-xs btn-primary text-white mr-2 mb-1"
                                                                                 data-toggle="tooltip" data-placement="top"
                                                                                 title="Edit" @click="
                                                                                     editRow(
@@ -1131,7 +1131,7 @@
                                                                             <button v-if="parseInt(po_list.lock_status) === 1" type="button" data-toggle="tooltip"
                                                                                 data-placement="top" title="Unlock PO"
                                                                                 data-original-title="Unlock PO"
-                                                                                class="btn btn-xs btn-warning mb-1 ml-1" @click="
+                                                                                class="btn btn-xs btn-warning mb-1 ml-2" @click="
                                                                                     unlockPo(i,po_list)
                                                                                 ">
                                                                                 <i class="ace-icon fa fa-lock">
@@ -2567,6 +2567,12 @@ export default {
                         item.cnt_name
                             ?.toLowerCase()
                             .includes(this.searchValue.toLowerCase().trim()) ||
+                        item.stl_no
+                            ?.toLowerCase()
+                            .includes(this.searchValue.toLowerCase().trim()) ||
+                        item.clr_name
+                            ?.toLowerCase()
+                            .includes(this.searchValue.toLowerCase().trim()) ||
                         item.fob_date
                             ?.toLowerCase()
                             .includes(this.searchValue.toLowerCase().trim())
@@ -3356,7 +3362,7 @@ export default {
             setTimeout(() => {
                 axios
                 .get(
-                    `/commercial/export/export-entry/po_information/${parseInt(this.fields.lc_type)}/${parseInt(this.checkedLC)}`
+                    `/commercial/export/export-entry/po_information/${parseInt(this.fields.lc_type)}/${parseInt(this.checkedLC)}?export_id=${data.id}`
                 )
                 .then((response) => {
 
@@ -3551,14 +3557,16 @@ export default {
 
         },
         removeRow(index) {
-            const checked_po_array_index = this.checkedPO.indexOf(
-                this.fields.po_list[index].rand_code
-            );
-            if (checked_po_array_index > -1) {
-                // only splice array when item is found
-                this.checkedPO.splice(checked_po_array_index, 1); // 2nd parameter means remove one item only
-                this.fields.po_list.splice(index, 1);
-                this.calculateTotalValue();
+            if (confirm(`Are you sure for remove po - ${this.fields.po_list[index].po_no}?`)) {
+                const checked_po_array_index = this.checkedPO.indexOf(
+                    this.fields.po_list[index].rand_code
+                );
+                if (checked_po_array_index > -1) {
+                    // only splice array when item is found
+                    this.checkedPO.splice(checked_po_array_index, 1); // 2nd parameter means remove one item only
+                    this.fields.po_list.splice(index, 1);
+                    this.calculateTotalValue();
+                }
             }
         },
         showPOList(lc) {

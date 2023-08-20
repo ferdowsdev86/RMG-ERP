@@ -2565,6 +2565,7 @@ class ReportBuilderController extends Controller
             WHEN byr = 'JGO' THEN 'JAAGO'
             WHEN byr = 'NXT' THEN 'Next'
             ELSE byr END) as buyer,fno as file_no,invno as invoice_no,to_char(invdt,'yyyy-mm-dd') as invoice_date,to_char(td1dt,'yyyy-mm-dd') as bl_date,elcno as elc_no,value,(exrate * value) as value_bdt,dest as country,exrate")
+        ->whereNotNull('rdt')
         ->when(!empty($unit_id),function($q) use ($unit){
             $q->where('unit',$unit);
         })

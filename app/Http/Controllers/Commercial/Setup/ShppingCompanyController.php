@@ -30,8 +30,8 @@ class ShppingCompanyController extends Controller
     }
 
     public function list(Request $request)
-    { 
-        $query = ShippingCompany::select('id','ship_company_name','short_name','created_by','created_at','updated_at','status','updated_by');
+    {
+        $query = ShippingCompany::select('id','ship_company_name','short_name','license_no','created_by','created_at','updated_at','status','updated_by');
         return $this->commService->sortPaginate($query, $request);
     }
 
@@ -56,7 +56,7 @@ class ShppingCompanyController extends Controller
         $input = $request->all();
         $data['status'] = false;
 
-       
+
 
         $validator = Validator::make($request->all(), [
             "short_name" => "required"
@@ -81,7 +81,7 @@ class ShppingCompanyController extends Controller
                 'created_at' => date('Y-m-d H:i:s'),
                 'created_by'=>auth()->user()->id
             ])->all());
-           
+
             $data['status'] = true;
             $data['message'] = 'Data Saved Successfully';
 
@@ -156,7 +156,7 @@ class ShppingCompanyController extends Controller
             ])->all());
             $data['status'] = true;
             $data['message'] = 'Data Update Successfully';
-          
+
             $data["value"] = $shppingCompany;
             DB::commit();
         } catch (\Throwable $th) {

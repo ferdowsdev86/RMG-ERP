@@ -5,7 +5,7 @@
     size: auto;   /* auto is the initial value */
 
     /* this affects the margin in the printer settings */
-    margin:5mm 10mm 5mm 10mm !important;
+    margin:5mm !important;
 }
 .print-hide,.hidden-print{display: none;}
 @media print {
@@ -47,7 +47,7 @@
     border-bottom: 1px solid #000;
     font-size: 10pt !important;
     }
-    
+
     .br-2 {
     border-right: 2px solid #000;
     margin-top: 5px;
@@ -57,7 +57,7 @@
     height:885px !important;
     max-height:885px !important;
     min-height:885px !important;
-    margin:5mm 10mm 5mm 10mm !important;
+    margin:5mm !important;
     /* border: 1px solid black; */
     }
     table{

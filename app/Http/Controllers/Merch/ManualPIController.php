@@ -202,7 +202,7 @@ class ManualPIController extends Controller
                         $bd->total_booking_req_value = number_format((float)$bd->booking_qty * $bd->precost_unit_price, 2, '.', '');
                         $bd->total_booking_value = $bd->item_name == 'Thread' ? 0 : $bd->total_req_value;
                         $bd->total_booking_consumption = $bd->item_name == 'Thread' ? 0 : number_format((float)$b->consumption + $b->extra_qty, 4, '.', '');
-
+                        $bd->gmt_qty = $bd->garments_qty;
                         $bd_data->orderBom = $bd;
 
                         // dd($bd);
@@ -1086,7 +1086,7 @@ class ManualPIController extends Controller
                             // $bookingID = $randOrder . $input->booking_supplier_id;
                             $booking_status = $bookingdetail->total_booking_require_qty <= $bookingdetail->booking_qty ? 1 : 2;
                             if(isset($bookItemdetails->orderPo) && count($bookItemdetails->orderPo) > 0){
-                                $totalGmtQty = collect($bookItemdetails->orderPo)->sum('qty')??0;
+                                $totalGmtQty = collect($bookItemdetails->orderPo)->where('booking_qty', '>', 0)->sum('qty')??0;
                                 $booking_status = $totalGmtQty < $bookingdetail->garments_qty?2:1;
                             }
                             // check depends status
@@ -1101,6 +1101,9 @@ class ManualPIController extends Controller
                             if(($orderPoFlag == 0 && $poSizeFlag == 0) && (int)$bookingdetail->depends_on > 0){
                                 $bookingdetail->depends_on = 0;
                             }
+                            if($bookingdetail->depends_on > 0){
+                                $bookingdetail->gmt_qty = $bookingdetail->garments_qty;
+                            }
                             $id = DB::table('mr_booking')
                             ->insertGetId([
                                 'mr_booking_id' => $bookingID,
@@ -1109,6 +1112,7 @@ class ManualPIController extends Controller
                                 'mr_cat_item_mcat_id' => $bookingdetail->mr_material_category_mcat_id,
                                 'mr_material_color_id' => $bookingdetail->clr_id,
                                 'size' => $bookingdetail->size,
+                                'gmt_qty' => $bookingdetail->gmt_qty,
                                 'qty' => $bookingdetail->garments_qty,
                                 // 'req_qty' => $bookingdetail->precost_req_qty,
                                 'req_qty' => $bookingdetail->total_booking_require_qty,

@@ -209,6 +209,7 @@
                         <th style="font-size: 8px; text-align: center; width: 12%; border: 1px solid black;">Fabrication</th>
                         <th style="font-size: 8px; text-align: center; width: 12%; border: 1px solid black;">Unit Value</th>
                         <th style="font-size: 8px; text-align: center; width: 12%; border: 1px solid black;">Qty/Pkcs</th>
+                          <th style="font-size: 8px; text-align: center; width: 12%; border: 1px solid black;">MAD</th>
                         <th style="font-size: 8px; text-align: center; width: 12%; border: 1px solid black;">Contract Value</th>
                     </tr>
                 </thead>
@@ -217,11 +218,10 @@
                     $total_qty = $total_amount =  0;
                      $last_date = '';
                      $total_amount = number_format((float)$sales->total_value, 2, '.', '');
-
+                  
                     @endphp
                      @if (!$sales_order->isEmpty())
                       @foreach ($sales_order as $item)
-
                     <tr>
                         <td style="font-size: 8px; text-align: center; border: 1px solid black;">{{$loop->iteration}}</td>
                         <td style="font-size: 8px; text-align: center; border: 1px solid black;">{{ $item['order_no']??'' }}</td>
@@ -230,13 +230,14 @@
                         <td style="font-size: 8px; text-align: center; border: 1px solid black;">{{$item['stl_description']??'' }}</td>
                         <td style="font-size: 8px; text-align: center; border: 1px solid black;">${{number_format($item['contract_fob'],2,'.',',')??''}}</td>
                         <td style="font-size: 8px; text-align: center; border: 1px solid black;">{{ $item['total_po_qty']??'' }}</td>
+                        <td style="font-size: 8px; text-align: center; border: 1px solid black;">{{ $item['po_ex_fty']?date('d-m-y',strtotime($item['po_ex_fty'])):'' }}</td>
                         <td style="font-size: 8px; text-align: center; border: 1px solid black;">${{number_format($item['contract_value'],2,'.',',')??''}}</td>
                     </tr>
 
                       @endforeach
                       @else
                     <tr>
-                        <td colspan="8" style="font-size: 8px; text-align: center; border: 1px solid black;">No Data Found</td>
+                        <td colspan="9" style="font-size: 8px; text-align: center; border: 1px solid black;">No Data Found</td>
                     </tr>
                     @endif
 
@@ -244,6 +245,7 @@
                         <td colspan="6" style="font-size: 8px; text-align: center; border: 1px solid black;"><b>GRAND TOTAL</b></td>
 
                         <td style="font-size: 8px; text-align: center; border: 1px solid black;"><b>{{ number_format($sales->total_qty,2,'.',',') }}</b></td>
+                           <td style="font-size: 8px; text-align: center; border: 1px solid black;"></td>
                         <td style="font-size: 8px; text-align: center; border: 1px solid black;"><b>${{ number_format($sales->total_value,2,'.',',') }}</b></td>
                     </tr>
                 </tbody>
@@ -276,7 +278,6 @@
                                 <b style="border-top: 1px solid black; font-size: 12px;">For and on behalf of the Supplier:</b>
                                 <p>{{ $sales->mr_unit->hr_unit_name }}</p>
                                 <p>{{ $sales->mr_unit->hr_unit_address }}</p>
-
                             </div>
                         </td>
                     </tr>

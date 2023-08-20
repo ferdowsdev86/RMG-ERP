@@ -736,7 +736,7 @@
             },
             clearColumnHide() {
                 this.options.columns.map((item) => {
-                    if(item.title=='SL' || item.title=='File No.' || item.title=='Buyer' || item.title=='Invoice No.' || item.title== 'Country' || item.title =='EX Factory Date')
+                    if(item.title=='SL' || item.title=='File No.' || item.title=='Buyer' || item.title=='Invoice No.' || item.title== 'Country' || item.title =='EX Factory Date' || item.title =='Action' )
                     {}
                     else
                     {

@@ -1861,7 +1861,12 @@
                                                 </td>
                                                 <td colspan="3" style="text-align:center;border:1px solid white;">
                                                     <h5 style=" margin: 0;font-weight: bold;text-align: center;text-transform: uppercase;">{{ reportName }} Report</h5>
-                                                    <p><b>Day Range: </b>{{ resultData.day_range }}</p>
+                                                    <p>
+                                                        <b>Date Range: </b>{{ resultData.day_range }}
+                                                        <template v-if="resultData.date_type === 1"> (Invoice Date)</template>
+                                                        <template v-if="resultData.date_type === 2"> (BL Date)</template>
+                                                        <template v-if="resultData.date_type === 3"> (RDT)</template>
+                                                    </p>
                                                 </td>
                                                 <td colspan="2" style="border:1px solid white;"></td>
                                             </tr>
@@ -1875,10 +1880,10 @@
                                             <tr>
                                                 <td class="bg-primary" style="text-align:center;"><b>SL</b></td>
                                                 <td class="bg-primary" style="text-align:center;" colspan="2"><b>MONTH & YEAR</b></td>
-                                                <td class="bg-primary" style="text-align:center;"><b>AMOUNT (USD)</b></td>
+                                                <td class="bg-primary" style="text-align:center;"><b>{{ resultData.amount_type === 1 ? 'INVOICE' : 'RIM' }} AMOUNT (USD)</b></td>
                                                 <td class="bg-primary" style="text-align:center;"><b>QUANTITY/DOZ</b></td>
                                                 <td class="bg-primary" style="text-align:center;"><b>NO. DOC</b></td>
-                                                <td class="bg-primary" style="text-align:center;"><b>AMOUNT (BDT)</b></td>
+                                                <td class="bg-primary" style="text-align:center;"><b>{{ resultData.amount_type === 1 ? 'INVOICE' : 'RIM' }} AMOUNT (BDT)</b></td>
                                                 <td class="bg-primary" style="text-align:center;"><b>PERCENT</b></td>
                                             </tr>
                                             <tr v-if="Object.values(resultData.master_data).length === 0">
@@ -1893,28 +1898,28 @@
                                                 <template v-for="(data, k) in Object.values(resultData.master_data)">
                                                     <tr :key="k">
                                                         <td width="5%" style="text-align:center;">{{k+1}}</td>
-                                                        <td width="10%" style="text-align:left;">{{data.month}}</td>
+                                                        <td width="10%" style="text-align:left;cursor: pointer;color:blue;" @click="showPRCDetailsReport(data,resultData)">{{data.month}}</td>
                                                         <td width="10%" style="text-align:center;">{{data.year}}</td>
-                                                        <td width="20%" style="text-align:right;">{{data.amount_usd}}</td>
+                                                        <td width="20%" style="text-align:right;">{{resultData.amount_type === 1 ? data.inv_value : data.amount_usd}}</td>
                                                         <td width="15%" style="text-align:right;">{{data.qty_dzn}}</td>
                                                         <td width="10%" style="text-align:center;">{{data.total_doc}}</td>
-                                                        <td width="25%" style="text-align:right;">{{data.amount_bdt}}</td>
+                                                        <td width="25%" style="text-align:right;">{{resultData.amount_type === 1 ? data.value_bdt : data.amount_bdt}}</td>
                                                         <td width="5%" style="text-align:right;">{{data.percent}}%</td>
                                                     </tr>
                                                 </template>
                                                 <tr>
                                                     <td style="text-align:left;" colspan="3"><b>Total</b></td>
-                                                    <td style="text-align:right;"><b>{{resultData.total_amount_usd}}</b></td>
+                                                    <td style="text-align:right;"><b>{{ resultData.amount_type === 1 ? resultData.total_inv_value : resultData.total_amount_usd}}</b></td>
                                                     <td style="text-align:right;"><b>{{resultData.total_qty_dzn}}</b></td>
                                                     <td style="text-align:center;"><b>{{resultData.total_doc}}</b></td>
-                                                    <td style="text-align:right;"><b>{{resultData.total_amount_bdt}}</b></td>
+                                                    <td style="text-align:right;"><b>{{resultData.amount_type === 1 ? resultData.total_value_bdt : resultData.total_amount_bdt}}</b></td>
                                                     <td style="text-align:right;"><b>{{resultData.total_percent}}%</b></td>
                                                 </tr>
                                                 <tr>
                                                     <td style="text-align:left;" colspan="3"><b>Grand Total</b></td>
-                                                    <td style="text-align:right;"><b>US$ {{resultData.total_amount_usd_text}}</b></td>
+                                                    <td style="text-align:right;"><b>US$ {{resultData.amount_type === 1 ? resultData.total_inv_value_text  : resultData.total_amount_usd_text}}</b></td>
                                                     <td colspan="2"></td>
-                                                    <td style="text-align:right;"><b>Tk. {{ resultData.total_amount_bdt_text }}</b></td>
+                                                    <td style="text-align:right;"><b>Tk. {{ resultData.amount_type === 1 ? resultData.total_value_bdt_text  : resultData.total_amount_bdt_text }}</b></td>
                                                 </tr>
                                             </template>
                                         </tbody>
@@ -1993,6 +1998,21 @@
                                                 >
                                                     {{ reportName }} Report
                                                 </h5>
+                                                <h5 style="font-size:14px;margin: 0;">
+                                                    <b>Type:</b>
+                                                    <template v-if="parseInt(getData.input.export_invoice_type) === 1">
+                                                        BULK
+                                                    </template>
+                                                    <template v-else-if="parseInt(getData.input.export_invoice_type) === 2">
+                                                        SMS
+                                                    </template>
+                                                    <template v-else-if="parseInt(getData.input.export_invoice_type) === 3">
+                                                        Photo Sample
+                                                    </template>
+                                                    <template v-else>
+                                                        SMS & Photo Sample
+                                                    </template>
+                                                </h5>
                                                 </td>
                                                 <td colspan="2"></td>
                                             </tr>
@@ -2019,21 +2039,21 @@
                                                 <template v-for="(data, k) in Object.values(resultData.buyers)">
                                                     <tr :key="k">
                                                         <td style="text-align:center;border:1px solid black;">{{data.buyer}}</td>
-                                                        <td @click="parseInt(data.dm) > 0 ? showExportMonitoringDetails('dm',data.b_id) : ''" :class="parseInt(data.dm) > 0 ? 'hover-bg' : ''" style="text-align:center;border:1px solid black;">{{data.dm}}</td>
-                                                        <td @click="parseInt(data.xf) > 0 ? showExportMonitoringDetails('xf',data.b_id) : ''" :class="parseInt(data.xf) > 0 ? 'hover-bg' : ''" style="text-align:center;border:1px solid black;">{{data.xf}}</td>
-                                                        <td @click="parseInt(data.xbd) > 0 ? showExportMonitoringDetails('xbd',data.b_id) : ''" :class="parseInt(data.xbd) > 0 ? 'hover-bg' : ''" style="text-align:center;border:1px solid black;">{{data.xbd}}</td>
+                                                        <td @click="parseInt(data.dm) > 0 ? showExportMonitoringDetails('dm',parseInt(getData.input.export_invoice_type),data.b_id) : ''" :class="parseInt(data.dm) > 0 ? 'hover-bg' : ''" style="text-align:center;border:1px solid black;">{{data.dm}}</td>
+                                                        <td @click="parseInt(data.xf) > 0 ? showExportMonitoringDetails('xf',parseInt(getData.input.export_invoice_type),data.b_id) : ''" :class="parseInt(data.xf) > 0 ? 'hover-bg' : ''" style="text-align:center;border:1px solid black;">{{data.xf}}</td>
+                                                        <td @click="parseInt(data.xbd) > 0 ? showExportMonitoringDetails('xbd',parseInt(getData.input.export_invoice_type),data.b_id) : ''" :class="parseInt(data.xbd) > 0 ? 'hover-bg' : ''" style="text-align:center;border:1px solid black;">{{data.xbd}}</td>
                                                         <td style="text-align:center;border:1px solid black;">{{parseInt(data.dm) + parseInt(data.xf) + parseInt(data.xbd)}}</td>
-                                                        <td @click="parseInt(data.sfp) > 0 ? showExportMonitoringDetails('sfp',data.b_id) : ''" :class="parseInt(data.sfp) > 0 ? 'hover-bg' : ''" style="text-align:center;border:1px solid black;">{{data.sfp}}</td>
+                                                        <td @click="parseInt(data.sfp) > 0 ? showExportMonitoringDetails('sfp',parseInt(getData.input.export_invoice_type),data.b_id) : ''" :class="parseInt(data.sfp) > 0 ? 'hover-bg' : ''" style="text-align:center;border:1px solid black;">{{data.sfp}}</td>
                                                         <td style="text-align:right;border:1px solid black;">${{data.total_amount}}K</td>
                                                     </tr>
                                                 </template>
                                                 <tr>
                                                     <td style="text-align:center;border:1px solid black;"><b>Total</b></td>
-                                                    <td @click="parseInt(resultData.total_dm) > 0 ? showExportMonitoringDetails('dm') : ''" :class="parseInt(resultData.total_dm) > 0 ? 'hover-bg' : ''" style="text-align:center;border:1px solid black;"><b>{{resultData.total_dm}}</b></td>
-                                                    <td @click="parseInt(resultData.total_xf) > 0 ? showExportMonitoringDetails('xf') : ''" :class="parseInt(resultData.total_xf) > 0 ? 'hover-bg' : ''" style="text-align:center;border:1px solid black;"><b>{{resultData.total_xf}}</b></td>
-                                                    <td @click="parseInt(resultData.total_xbd) > 0 ? showExportMonitoringDetails('xbd') : ''" :class="parseInt(resultData.total_xbd) > 0 ? 'hover-bg' : ''" style="text-align:center;border:1px solid black;"><b>{{resultData.total_xbd}}</b></td>
+                                                    <td @click="parseInt(resultData.total_dm) > 0 ? showExportMonitoringDetails('dm',parseInt(getData.input.export_invoice_type)) : ''" :class="parseInt(resultData.total_dm) > 0 ? 'hover-bg' : ''" style="text-align:center;border:1px solid black;"><b>{{resultData.total_dm}}</b></td>
+                                                    <td @click="parseInt(resultData.total_xf) > 0 ? showExportMonitoringDetails('xf',parseInt(getData.input.export_invoice_type)) : ''" :class="parseInt(resultData.total_xf) > 0 ? 'hover-bg' : ''" style="text-align:center;border:1px solid black;"><b>{{resultData.total_xf}}</b></td>
+                                                    <td @click="parseInt(resultData.total_xbd) > 0 ? showExportMonitoringDetails('xbd',parseInt(getData.input.export_invoice_type)) : ''" :class="parseInt(resultData.total_xbd) > 0 ? 'hover-bg' : ''" style="text-align:center;border:1px solid black;"><b>{{resultData.total_xbd}}</b></td>
                                                     <td style="text-align:center;border:1px solid black;"><b>{{resultData.buyer_total}}</b></td>
-                                                    <td @click="parseInt(resultData.total_sfp) > 0 ? showExportMonitoringDetails('sfp') : ''" :class="parseInt(resultData.total_sfp) > 0 ? 'hover-bg' : ''" style="text-align:center;border:1px solid black;"><b>{{resultData.total_sfp}}</b></td>
+                                                    <td @click="parseInt(resultData.total_sfp) > 0 ? showExportMonitoringDetails('sfp',parseInt(getData.input.export_invoice_type)) : ''" :class="parseInt(resultData.total_sfp) > 0 ? 'hover-bg' : ''" style="text-align:center;border:1px solid black;"><b>{{resultData.total_sfp}}</b></td>
                                                     <td style="text-align:right;border:1px solid black;"><b>${{resultData.total_amount}}K</b></td>
                                                 </tr>
                                             </template>
@@ -2046,6 +2066,150 @@
                 </div>
             </div>
             <!-- End :: Export Monitoring Report -->
+
+            <!-- Start :: Export ELC Monitoring Report -->
+            <div v-else-if="fields.report_type === 'export_elc_monitoring'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row pt-5">
+                    <div class="col-sm-12" id="printExportMonitoringArea">
+                        <div class="panel">
+                            <div class="panel-body" id="report-section">
+                                <table class="table table-borderless table-sm" style="width:100%;margin:0 !important;">
+                                    <tbody>
+                                        <tr>
+                                            <td style="border:1px solid white;width:25%;">
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-sm btn-warning hidden-print"
+                                                    @click="printMonitoringReport()"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
+                                                    title=""
+                                                    data-original-title="Print Report"
+                                                    style="font-size: 14px"
+                                                >
+                                                    <i class="las la-print"></i>
+                                                </button>
+                                                <button @click="excelMonitoringReport" target="_blank"
+                                                    type="button"
+                                                    class="btn btn-sm btn-success hidden-print"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
+                                                    title=""
+                                                    data-original-title="Excel Download"
+                                                    style="font-size: 14px"
+                                                >
+                                                    <i class="fa fa-file-excel-o"></i>
+                                                </button>
+                                            </td>
+                                            <td style="text-align:center;border:1px solid white;width:50%;">
+                                                <h5
+                                                style="
+                                                    margin: 0;
+                                                    font-weight: bold;
+                                                    font-size:16px;
+                                                    text-align: center;
+                                                    text-transform: uppercase;
+                                                "
+                                            >
+                                                {{ reportName }} Report
+                                            </h5>
+                                            </td>
+                                            <td style="border:1px solid white;width:25%;"></td>
+                                        </tr>
+                                        <tr><td colspan="7" style="border:1px solid white;width:100%;"><b>Run Time: </b> {{resultData.run_time}}</td></tr>
+                                    </tbody>
+                                </table>
+                                <div class="report-section-fixed">
+
+                                    <table class="table table-bordered table-sm" style="width:100%;margin:0 !important;">
+                                        <thead>
+                                            <tr>
+                                                <th class="bg-primary sticky-head" style="text-align:center;"><b>FILE</b></th>
+                                                <th class="bg-primary sticky-head" style="text-align:center;"></th>
+                                                <th class="bg-primary sticky-head" style="text-align:center;"><b>ELC NO.</b></th>
+                                                <th class="bg-primary sticky-head" style="text-align:center;"><b>ELC DATE</b></th>
+                                                <th class="bg-primary sticky-head" style="text-align:center;"><b>BANK</b></th>
+                                                <th class="bg-primary sticky-head" style="text-align:center;"><b>ELC VALUE</b></th>
+                                                <th class="bg-primary sticky-head" style="text-align:center;"><b>EXPORT VALUE</b></th>
+                                                <th class="bg-primary sticky-head" style="text-align:center;"><b>EXPORT DUE</b></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-if="Object.values(resultData.master_data).length === 0">
+                                                <td colspan="8" style="text-align:center;">
+                                                    <p class="text-center">
+                                                        No Data Found!
+                                                    </p>
+                                                </td>
+                                            </tr>
+                                            <template v-else>
+                                                <template v-for="(buyer, b) in resultData.master_data">
+                                                    <tr :key="b"><td colspan="8"><b>Buyer: </b> {{ b }}</td></tr>
+                                                    <template v-for="(file, fno) in buyer.files">
+                                                        <tr v-for="(elc, i) in file.elc_list" :key="b+'_'+fno+'_'+i">
+                                                            <td v-if="i===0" :rowspan="file.rows" style="text-align:center;vertical-align:top !important;">{{ fno }}</td>
+                                                            <td style="text-align:center;">{{ i+1 }}</td>
+                                                            <td style="text-align:center;" :style="parseFloat(elc.total_value) > 0 ? 'color:blue;cursor:pointer;' : ''" @click="parseFloat(elc.total_value) > 0 ? showElcDetailsReport(b,fno,elc) : null">{{ elc.elc_no }}</td>
+                                                            <td style="text-align:center;">{{ elc.elc_date }}</td>
+                                                            <td style="text-align:center;">{{ elc.bank }}</td>
+                                                            <td style="text-align:right;">${{ parseFloat(elc.total_value).toLocaleString('en-US') }}</td>
+                                                            <td style="text-align:right;">${{ parseFloat(elc.export_value).toLocaleString('en-US') }}</td>
+                                                            <td style="text-align:right;">${{ parseFloat(elc.remaining_value).toLocaleString('en-US') }}</td>
+                                                        </tr>
+                                                        <tr :key="fno">
+                                                            <td style="text-align:center;border-right:1px solid white;"><b>{{ fno }} Total</b></td>
+                                                            <td colspan="4" style="border-left:1px solid white;"></td>
+                                                            <td style="text-align:right;"><b>${{ parseFloat(file.total_value).toLocaleString('en-US') }}</b></td>
+                                                            <td style="text-align:right;"><b>${{ parseFloat(file.export_value).toLocaleString('en-US') }}</b></td>
+                                                            <td style="text-align:right;"><b>${{ parseFloat(file.remaining_value).toLocaleString('en-US') }}</b></td>
+                                                        </tr>
+                                                    </template>
+                                                    <tr :key="b+'_1'">
+                                                        <td style="text-align:left;border-right:1px solid white;"><b>{{ b }} Total</b></td>
+                                                        <td colspan="4" style="border-left:1px solid white;"></td>
+                                                        <td style="text-align:right;"><b>${{ parseFloat(buyer.total_value).toLocaleString('en-US') }}</b></td>
+                                                        <td style="text-align:right;"><b>${{ parseFloat(buyer.export_value).toLocaleString('en-US') }}</b></td>
+                                                        <td style="text-align:right;"><b>${{ parseFloat(buyer.remaining_value).toLocaleString('en-US') }}</b></td>
+                                                    </tr>
+                                                </template>
+                                                <tr>
+                                                    <td style="text-align:left;border-right:1px solid white;"><b>Grand Total</b></td>
+                                                    <td colspan="4" style="border-left:1px solid white;"></td>
+                                                    <td style="text-align:right;"><b>${{ parseFloat(resultData.total_value).toLocaleString('en-US') }}</b></td>
+                                                    <td style="text-align:right;"><b>${{ parseFloat(resultData.export_value).toLocaleString('en-US') }}</b></td>
+                                                    <td style="text-align:right;"><b>${{ parseFloat(resultData.remaining_value).toLocaleString('en-US') }}</b></td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End :: Export ELC Monitoring Report -->
+
             <!-- Start :: File Wise Export Monitoring Report -->
             <div v-else-if="fields.report_type === 'file_wise_export_monitoring'">
                 <div class="row" v-if="loader">
@@ -4095,6 +4259,8 @@
         <BuyerBFSummaryReport v-if="buyerBFSummaryReport" :order_data="bf_buyer_data" :start_date="start_date" :end_date="end_date" @hideModal="buyerBFSummaryReport = false" />
         <BFDetailsReport v-if="bfDetailsReport" :order_data="bf_buyer_data" :start_date="start_date" :end_date="end_date" @hideModal="bfDetailsReport = false" />
         <ExportMonitoringDetailsReport v-if="exportMonitoringReport" :report_data="export_monitoring_data"  @hideModal="exportMonitoringReport = false" />
+        <ExportElcDetailsReport v-if="exportElcDetailsReport" :report_data="export_elc_data"  @hideModal="exportElcDetailsReport = false" />
+        <ExportPRCDetailsReport v-if="exportPRCDetailsReport" :report_data="export_prc_data"  @hideModal="exportPRCDetailsReport = false" />
     </div>
 
 </template>
@@ -4116,7 +4282,9 @@ import BuyerWiseImportMonitoring from "./BuyerWiseImportMonitoring.vue";
 import BFDetailsReport from "./BFDetailsReport.vue";
 import ExportMonitoringDetailsReport from "./ExportMonitoringDetailsReport.vue";
 import FocOfImportMonitoring from "./FocOfImportMonitoring.vue";
-import ConsignmentMonitoringReportAir from "./ConsignmentMonitoringReportAir.vue"
+import ConsignmentMonitoringReportAir from "./ConsignmentMonitoringReportAir.vue";
+import ExportElcDetailsReport from "./ExportElcDetailsReport.vue";
+import ExportPRCDetailsReport from "./ExportPRCDetailsReport.vue";
 // import { xhrReq } from "../../../http";
 
 export default {
@@ -4138,7 +4306,9 @@ export default {
         BFOrderReport,
         BuyerBFSummaryReport,
         BFDetailsReport,
-        ExportMonitoringDetailsReport
+        ExportMonitoringDetailsReport,
+        ExportElcDetailsReport,
+        ExportPRCDetailsReport
     },
     data() {
         return {
@@ -4149,7 +4319,11 @@ export default {
             buyerBFSummaryReport: false,
             bfDetailsReport: false,
             exportMonitoringReport:false,
+            exportElcDetailsReport:false,
+            exportPRCDetailsReport:false,
             export_monitoring_data:{},
+            export_elc_data:{},
+            export_prc_data:{},
             resultData: [],
             focData: [],
             getData: [],
@@ -4195,7 +4369,8 @@ export default {
                 "cash_incentive_monitoring",
                 "file_wise_sales_contract_monitoring",
                 "sales_contract_monitoring",
-                'export_prc'
+                'export_prc',
+                'export_elc_monitoring'
             ],
             previous_balance: 0,
             current_balance: 0,
@@ -4727,11 +4902,12 @@ export default {
                 console.log(error);
             });
         },
-        showExportMonitoringDetails(stage,buyer_id = '')
+        showExportMonitoringDetails(stage,invoice_type,buyer_id = '')
         {
             this.exportMonitoringReport = false;
             axios.get("export-monitoring-details-report", {params:{
                 stage:stage,
+                invoice_type:invoice_type,
                 buyer_id: buyer_id,
                 excel: "",
             }})
@@ -4747,6 +4923,38 @@ export default {
             .catch((error) => {
                 console.log(error);
             });
+        },
+        showElcDetailsReport(buyer,file_no,elc)
+        {
+            this.exportElcDetailsReport = false;
+            axios.get("export-elc-details-report", {params:{
+                elc_id: elc.id,
+                buyer:buyer,
+                file_no:file_no,
+                elc_no:elc.elc_no,
+                elc_date:elc.elc_date,
+                excel: "",
+            }})
+            .then((response) => {
+                this.export_elc_data = {};
+                this.export_elc_data = response.data;
+                this.exportElcDetailsReport = true;
+            })
+            .catch((error) => {
+                console.log(error);
+            });
+        },
+        showPRCDetailsReport(data,result_data)
+        {
+            this.export_prc_data = {
+                unit:result_data.unit,
+                buyers:result_data.buyers,
+                banks:result_data.banks,
+                amount_type:result_data.amount_type,
+                date_type:result_data.date_type,
+                data:data
+            };
+            this.exportPRCDetailsReport = true;
         },
         getDateTime() {
             var now     = new Date();

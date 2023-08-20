@@ -40584,13 +40584,13 @@ var render = function render() {
         scope: "col",
         width: "30%"
       }
-    }, [_vm._v("Item")]), _vm._v(" "), parseInt(item.depends_on) == 1 || parseInt(item.depends_on) == 3 ? _c("th", {
+    }, [_vm._v("Item")]), _vm._v(" "), parseInt(item.depends_on) == 1 || parseInt(item.depends_on) == 3 || parseInt(item.depends_on) == 5 ? _c("th", {
       staticClass: "bg-primary text-center",
       attrs: {
         scope: "col",
         width: "15%"
       }
-    }, [_vm._v("Color")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) == 2 || parseInt(item.depends_on) == 3 ? _c("th", {
+    }, [_vm._v("Color")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) == 2 || parseInt(item.depends_on) == 3 || parseInt(item.depends_on) == 5 ? _c("th", {
       staticClass: "bg-primary text-center",
       attrs: {
         scope: "col",
@@ -40631,11 +40631,11 @@ var render = function render() {
           width: "30%",
           rowspan: item.rowSpan
         }
-      }, [_vm._v(_vm._s(item.item_name))]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) == 1 || parseInt(item.depends_on) == 3 ? _c("td", {
+      }, [_vm._v(_vm._s(item.item_name))]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) == 1 || parseInt(item.depends_on) == 3 || parseInt(item.depends_on) == 5 ? _c("td", {
         attrs: {
           width: "15%"
         }
-      }, [s.clr_name ? [item.mr_buyer_b_id === "68" ? _c("span", [_vm._v(_vm._s(s.clr_name) + " | " + _vm._s(s.pc_nine))]) : _c("span", [_vm._v(_vm._s(s.clr_name))])] : _vm._e()], 2) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) == 2 || parseInt(item.depends_on) == 3 ? _c("td", {
+      }, [s.clr_name ? [item.mr_buyer_b_id === "68" ? _c("span", [_vm._v(_vm._s(s.clr_name) + " | " + _vm._s(s.pc_nine))]) : _c("span", [_vm._v(_vm._s(s.clr_name))])] : _vm._e()], 2) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) == 2 || parseInt(item.depends_on) == 3 || parseInt(item.depends_on) == 5 ? _c("td", {
         staticClass: "text-center",
         attrs: {
           width: "15%"

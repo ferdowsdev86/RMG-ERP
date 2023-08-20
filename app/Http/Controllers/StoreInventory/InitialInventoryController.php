@@ -1674,7 +1674,7 @@ class InitialInventoryController extends Controller
 
                     $item->size_details = $size_details;
                 } else {
-                    if ($item->depends_on == 2) {
+                    if ($item->depends_on == 1 || $item->depends_on == 2 || $item->depends_on == 3 || $item->depends_on == 5) {
                         if ($items->first()->direct_status == "1") {
                             $newSizeDetails = collect($size_data)->where('cm_pi_details_id', $item->cm_pi_details_id)->map(function ($s) use($st_accessories_details_data) {
                                 $s->receive_qty = $st_accessories_details_data->where('cm_pi_size_details_id', $s->cm_pi_size_details_id)->first()->receive_qty ?? 0;
@@ -2004,7 +2004,7 @@ class InitialInventoryController extends Controller
                         foreach ($acc_data['size_details'] as $size) {
                             $poId = '';
                             
-                            if (isset($size['mr_product_size_id']) && !empty($size['mr_product_size_id'])) {
+                            if ((isset($size['mr_product_size_id']) && !empty($size['mr_product_size_id']))||(isset($size['clr_id']) && !empty($size['clr_id']))) {
                                 if (isset($size['clr_id']) && (int) $size['clr_id'] > 0) {
                                     $poId = collect($purchaseOrd)->where('order_id', $size['order_id'])->where('clr_id', $size['clr_id'])->pluck('po_id')->first() ?? '';
                                 }

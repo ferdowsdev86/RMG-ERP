@@ -1,4 +1,7 @@
 <?php
+
+use Illuminate\Support\Facades\Route;
+
 Route::get('store_inventory/pi/view/{pi_id}', 'Merch\ProformaInvoice\ProformaInvoiceController@pIReport');
 Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], function () {
     Route::get('/', 'DashboardController@index');
@@ -155,6 +158,11 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/filter_data', 'RequisitionController@filterData');
         Route::get('/stock-item-list', 'RequisitionController@orderStockItemList');
         Route::get('requisition-list', 'RequisitionController@list');
+
+        // sub store requisition
+        Route::post('/sub-store/get-available-lines', 'SubStoreRequisitionController@getAvailableLines');
+        Route::post('/sub-store/get-requisitionables', 'SubStoreRequisitionController@getRequisitionables');
+        Route::apiResource('/sub-store', SubStoreRequisitionController::class, ['except' => ['show', 'update', 'destroy']]);
     });
 
     Route::get('requisition-approval-list', 'RequisitionController@approvalList');
@@ -168,9 +176,9 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     });
 
-      // Stock
-      Route::get('stock', 'StockController@index');
-      Route::get('stock_qty_list', 'StockController@stockQty');
+    // Stock
+    Route::get('stock', 'StockController@index');
+    Route::get('stock_qty_list', 'StockController@stockQty');
 
     //setup
     Route::group(['prefix' => 'setup'], function () {

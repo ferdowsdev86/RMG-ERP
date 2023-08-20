@@ -9,3 +9,6 @@ Vue.component('hourly-production-manage', require('../components/ProductionTrack
 Vue.component('hourly-production-status', require('../components/ProductionTracking/HourlyProductionStatus.vue').default);
 
 Vue.component('wash-production-report', require('../components/ProductionTracking/WashProductionReport.vue').default);
+
+Vue.component('wash-send-receive-report', require('../components/ProductionTracking/WashSendReceiveReport.vue').default);
+

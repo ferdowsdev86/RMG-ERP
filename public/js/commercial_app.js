@@ -21343,7 +21343,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     clearColumnHide: function clearColumnHide() {
       this.options.columns.map(function (item) {
-        if (item.title == 'SL' || item.title == 'File No.' || item.title == 'Buyer' || item.title == 'Invoice No.' || item.title == 'Country' || item.title == 'EX Factory Date') {} else {
+        if (item.title == 'SL' || item.title == 'File No.' || item.title == 'Buyer' || item.title == 'Invoice No.' || item.title == 'Country' || item.title == 'EX Factory Date' || item.title == 'Action') {} else {
           return item.isVisible = false;
         }
       });

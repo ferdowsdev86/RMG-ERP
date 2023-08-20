@@ -47,7 +47,11 @@
                                         <td colspan="13" style="text-align:center;"><h3 style="font-size:18px;font-weight:bold;margin:0;">EXPORT PRC DETAILS REPORT</h3></td>
                                     </tr>
                                     <tr>
-                                        <td colspan="13" style="text-align:center;"><b>DATE: </b> {{ report_data.data.start_date+' TO '+report_data.data.end_date }}</td>
+                                        <td colspan="13" style="text-align:center;"><b>DATE: </b> {{ report_data.data.start_date+' TO '+report_data.data.end_date }}
+                                            <template v-if="report_data.date_type === 1"> (Invoice Date)</template>
+                                            <template v-if="report_data.date_type === 2"> (BL Date)</template>
+                                            <template v-if="report_data.date_type === 3"> (RDT)</template>
+                                        </td>
                                     </tr>
                                     <tr>
                                         <td colspan="4" style="text-align: left;border:1px solid white;"><b>Unit: </b>{{ report_data.unit }}</td>
@@ -67,11 +71,14 @@
                                     <th class="sticky-head bg-primary" style="text-align:center;border: 1px solid #dee2e6;">SC/LC NO</th>
                                     <th class="sticky-head bg-primary" style="text-align:center;border: 1px solid #dee2e6;">COUNTRY</th>
                                     <th class="sticky-head bg-primary" style="text-align:center;border: 1px solid #dee2e6;">QTY/DZN</th>
-                                    <th class="sticky-head bg-primary" style="text-align:center;border: 1px solid #dee2e6;">INVOICE VALUE (USD)</th>
-                                    <th class="sticky-head bg-primary" style="text-align:center;border: 1px solid #dee2e6;">RIM VALUE (USD)</th>
-                                    <th class="sticky-head bg-primary" style="text-align:center;border: 1px solid #dee2e6;">RDT</th>
-                                    <th class="sticky-head bg-primary" style="text-align:center;border: 1px solid #dee2e6;">EX. RATE</th>
-                                    <th class="sticky-head bg-primary" style="text-align:center;border: 1px solid #dee2e6;">AMOUNT (BDT)</th>
+                                    <th class="sticky-head bg-primary" style="text-align:center;border: 1px solid #dee2e6;">{{ report_data.amount_type === 1 ? 'INVOICE' : 'RIM' }} VALUE (USD)</th>
+                                    <th class="sticky-head bg-primary" style="text-align:center;border: 1px solid #dee2e6;">
+                                        <template v-if="report_data.date_type === 1">Invoice Date</template>
+                                        <template v-if="report_data.date_type === 2">BL Date</template>
+                                        <template v-if="report_data.date_type === 3">RDT</template>
+                                    </th>
+                                    <th class="sticky-head bg-primary" style="text-align:center;border: 1px solid #dee2e6;">EXCHANGE RATE</th>
+                                    <th class="sticky-head bg-primary" style="text-align:center;border: 1px solid #dee2e6;">{{ report_data.amount_type === 1 ? 'INVOICE' : 'RIM' }} AMOUNT (BDT)</th>
                                 </thead>
                                 <tbody>
                                     <template v-if="Object.values(report_data.data.export_data).length > 0">
@@ -84,19 +91,21 @@
                                             <td style="text-align:center;border: 1px solid #dee2e6;white-space: nowrap;">{{ invoice.elc_no }}</td>
                                             <td style="text-align:center;border: 1px solid #dee2e6;white-space: nowrap;">{{ invoice.country }}</td>
                                             <td style="text-align:center;border: 1px solid #dee2e6;">{{ parseFloat(invoice.qty_dzn).toFixed(2) }}</td>
-                                            <td style="text-align:right;border: 1px solid #dee2e6;">{{ parseFloat(invoice.value).toLocaleString('en-US')  }}</td>
-                                            <td style="text-align:right;border: 1px solid #dee2e6;">{{ parseFloat(invoice.rim_value).toLocaleString('en-US')  }}</td>
-                                            <td style="text-align:center;white-space: nowrap;border: 1px solid #dee2e6;">{{ invoice.rdt }}</td>
+                                            <td style="text-align:right;border: 1px solid #dee2e6;">{{ report_data.amount_type === 1 ? parseFloat(invoice.value).toLocaleString('en-US') :  parseFloat(invoice.rim_value).toLocaleString('en-US')  }}</td>
+                                            <td style="text-align:center;white-space: nowrap;border: 1px solid #dee2e6;">
+                                                <template v-if="report_data.date_type === 1">{{ invoice.invoice_date }}</template>
+                                                <template v-if="report_data.date_type === 2">{{ invoice.bl_date }}</template>
+                                                <template v-if="report_data.date_type === 3">{{ invoice.rdt }}</template>
+                                            </td>
                                             <td style="text-align:right;border: 1px solid #dee2e6;">{{ invoice.exrate }}</td>
-                                            <td style="text-align:right;border: 1px solid #dee2e6;">{{ parseFloat(invoice.amount_bdt).toLocaleString('en-US')  }}</td>
+                                            <td style="text-align:right;border: 1px solid #dee2e6;">{{ report_data.amount_type === 1 ? parseFloat(invoice.value_bdt).toLocaleString('en-US') : parseFloat(invoice.amount_bdt).toLocaleString('en-US')  }}</td>
                                         </tr>
                                         <tr>
                                             <td colspan="7" style="border: 1px solid #dee2e6;"><b>Total</b></td>
                                             <td style="text-align:center;border: 1px solid #dee2e6;"><b>{{ report_data.data.qty_dzn }}</b></td>
-                                            <td style="text-align:right;border: 1px solid #dee2e6;"><b>{{ report_data.data.inv_value }}</b></td>
-                                            <td style="text-align:center;border: 1px solid #dee2e6;"><b>{{ report_data.data.amount_usd }}</b></td>
+                                            <td style="text-align:right;border: 1px solid #dee2e6;"><b>{{ report_data.amount_type === 1 ? report_data.data.inv_value : report_data.data.amount_usd }}</b></td>
                                             <td colspan="2" style="border: 1px solid #dee2e6;"></td>
-                                            <td style="text-align:right;border: 1px solid #dee2e6;"><b>{{ report_data.data.amount_bdt }}</b></td>
+                                            <td style="text-align:right;border: 1px solid #dee2e6;"><b>{{ report_data.amount_type === 1 ? report_data.data.value_bdt : report_data.data.amount_bdt }}</b></td>
                                         </tr>
                                     </template>
                                     <template v-else>

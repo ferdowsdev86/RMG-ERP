@@ -596,6 +596,10 @@
             },
             changeConsumption(key, items, details){
                 let item = items[key];
+                item.pi_qty = Math.round(item.pi_unit_consumption*item.garment_qty);
+                if(details.uom_name === 'gross'){
+                    item.pi_qty = parseFloat((item.pi_unit_consumption*item.garment_qty)/144).toFixed(2);
+                }
                 let total = 0;
                 let bookingConsum = 0;
                 let bookingMaxQty = 0;
@@ -604,10 +608,7 @@
                 let totalPrice = 0;
                 $.each(items, function(index, val){
                     if(val.pi_unit_consumption !== ''){
-                        val.pi_qty = Math.round(val.pi_unit_consumption*val.garment_qty);
-                        if(details.uom_name === 'gross'){
-                            val.pi_qty = parseFloat((val.pi_unit_consumption*val.garment_qty)/144).toFixed(2);
-                        }
+                        
                         if(typeof details.increase_status !== 'undefined' && details.increase_status === 1){
                             $.each(details.buyer_items, function(index, el) {
                                 let toQty = el.to_qty !== null?el.to_qty:100000;

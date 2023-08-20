@@ -1861,7 +1861,12 @@
                                                 </td>
                                                 <td colspan="3" style="text-align:center;border:1px solid white;">
                                                     <h5 style=" margin: 0;font-weight: bold;text-align: center;text-transform: uppercase;">{{ reportName }} Report</h5>
-                                                    <p><b>Day Range: </b>{{ resultData.day_range }}</p>
+                                                    <p>
+                                                        <b>Date Range: </b>{{ resultData.day_range }}
+                                                        <template v-if="resultData.date_type === 1"> (Invoice Date)</template>
+                                                        <template v-if="resultData.date_type === 2"> (BL Date)</template>
+                                                        <template v-if="resultData.date_type === 3"> (RDT)</template>
+                                                    </p>
                                                 </td>
                                                 <td colspan="2" style="border:1px solid white;"></td>
                                             </tr>
@@ -1875,10 +1880,10 @@
                                             <tr>
                                                 <td class="bg-primary" style="text-align:center;"><b>SL</b></td>
                                                 <td class="bg-primary" style="text-align:center;" colspan="2"><b>MONTH & YEAR</b></td>
-                                                <td class="bg-primary" style="text-align:center;"><b>AMOUNT (USD)</b></td>
+                                                <td class="bg-primary" style="text-align:center;"><b>{{ resultData.amount_type === 1 ? 'INVOICE' : 'RIM' }} AMOUNT (USD)</b></td>
                                                 <td class="bg-primary" style="text-align:center;"><b>QUANTITY/DOZ</b></td>
                                                 <td class="bg-primary" style="text-align:center;"><b>NO. DOC</b></td>
-                                                <td class="bg-primary" style="text-align:center;"><b>AMOUNT (BDT)</b></td>
+                                                <td class="bg-primary" style="text-align:center;"><b>{{ resultData.amount_type === 1 ? 'INVOICE' : 'RIM' }} AMOUNT (BDT)</b></td>
                                                 <td class="bg-primary" style="text-align:center;"><b>PERCENT</b></td>
                                             </tr>
                                             <tr v-if="Object.values(resultData.master_data).length === 0">
@@ -1895,26 +1900,26 @@
                                                         <td width="5%" style="text-align:center;">{{k+1}}</td>
                                                         <td width="10%" style="text-align:left;cursor: pointer;color:blue;" @click="showPRCDetailsReport(data,resultData)">{{data.month}}</td>
                                                         <td width="10%" style="text-align:center;">{{data.year}}</td>
-                                                        <td width="20%" style="text-align:right;">{{data.amount_usd}}</td>
+                                                        <td width="20%" style="text-align:right;">{{resultData.amount_type === 1 ? data.inv_value : data.amount_usd}}</td>
                                                         <td width="15%" style="text-align:right;">{{data.qty_dzn}}</td>
                                                         <td width="10%" style="text-align:center;">{{data.total_doc}}</td>
-                                                        <td width="25%" style="text-align:right;">{{data.amount_bdt}}</td>
+                                                        <td width="25%" style="text-align:right;">{{resultData.amount_type === 1 ? data.value_bdt : data.amount_bdt}}</td>
                                                         <td width="5%" style="text-align:right;">{{data.percent}}%</td>
                                                     </tr>
                                                 </template>
                                                 <tr>
                                                     <td style="text-align:left;" colspan="3"><b>Total</b></td>
-                                                    <td style="text-align:right;"><b>{{resultData.total_amount_usd}}</b></td>
+                                                    <td style="text-align:right;"><b>{{ resultData.amount_type === 1 ? resultData.total_inv_value : resultData.total_amount_usd}}</b></td>
                                                     <td style="text-align:right;"><b>{{resultData.total_qty_dzn}}</b></td>
                                                     <td style="text-align:center;"><b>{{resultData.total_doc}}</b></td>
-                                                    <td style="text-align:right;"><b>{{resultData.total_amount_bdt}}</b></td>
+                                                    <td style="text-align:right;"><b>{{resultData.amount_type === 1 ? resultData.total_value_bdt : resultData.total_amount_bdt}}</b></td>
                                                     <td style="text-align:right;"><b>{{resultData.total_percent}}%</b></td>
                                                 </tr>
                                                 <tr>
                                                     <td style="text-align:left;" colspan="3"><b>Grand Total</b></td>
-                                                    <td style="text-align:right;"><b>US$ {{resultData.total_amount_usd_text}}</b></td>
+                                                    <td style="text-align:right;"><b>US$ {{resultData.amount_type === 1 ? resultData.total_inv_value_text  : resultData.total_amount_usd_text}}</b></td>
                                                     <td colspan="2"></td>
-                                                    <td style="text-align:right;"><b>Tk. {{ resultData.total_amount_bdt_text }}</b></td>
+                                                    <td style="text-align:right;"><b>Tk. {{ resultData.amount_type === 1 ? resultData.total_value_bdt_text  : resultData.total_amount_bdt_text }}</b></td>
                                                 </tr>
                                             </template>
                                         </tbody>
@@ -4945,6 +4950,8 @@ export default {
                 unit:result_data.unit,
                 buyers:result_data.buyers,
                 banks:result_data.banks,
+                amount_type:result_data.amount_type,
+                date_type:result_data.date_type,
                 data:data
             };
             this.exportPRCDetailsReport = true;

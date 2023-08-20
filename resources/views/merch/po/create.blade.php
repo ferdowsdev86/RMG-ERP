@@ -108,7 +108,7 @@
                 </div>
             </div>
             @php
-                $existBuyer = [68, 47, 44, 49,51];
+                $existBuyer = [68, 47, 44, 49, 51, 159];
             @endphp
             @if(isset($order) && $order != null)
                 @if(auth()->user()->canany(['Manage Po']))
@@ -135,6 +135,7 @@
                                     <input type="hidden" name="b_id" id="b_id" value="{{ $order->mr_buyer_b_id }}">
                                     <input type="hidden" name="style" id="style_name" value="{{ trim($order->style->stl_no) }}">
                                     <input type="hidden" name="season_code" id="style_name" value="{{ $getSeason[$order->style->mr_season_se_id]->se_name??'' }}">
+                                    <input type="hidden" name="month_year" id="month_year" value="{{ $order->order_year.'-'.$order->order_month }}">
                                     <div class="process w-100 mt-3" id="process-file">
                                         <div class="alert alert-danger alert-dismissible" role="alert" id="alert-section" style="display:none;"><button type="button" class="close text-black" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button> <p id="alert-message"></p></div>
                                         @if(in_array($order->mr_buyer_b_id, [47]))

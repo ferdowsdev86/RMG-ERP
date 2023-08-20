@@ -34,7 +34,7 @@ class DirectStationaryInventoryController extends Controller
         $data = [
             'hr_units' => Unit::query()->whereIn('hr_unit_id', explode(",", auth()->user()->unit_permissions))->select('hr_unit_id as value', 'hr_unit_short_name as label')->whereIn('hr_unit_id', [1, 2, 3, 8])->orderBy('hr_unit_name', 'desc')->whereNotIn('hr_unit_id', [4,5,9,16])->get(),
             'uoms' => DB::table('uom')->select('measurement_name as label')->get()->toArray(),
-            'items' => [],
+            'items' => StoreDirectStationaryStock::select('item_name as label')->distinct()->get()->toArray(),
             'attributes' => [
                 'current_date' => now()->format('Y-m-d')
             ]

@@ -48,7 +48,9 @@
                                             fields.report_type ===
                                             'dad_transaction' || fields.report_type === 'import_vat_return'
                                             || fields.report_type === 'import_monitoring' || fields.report_type === 'po_wise_ex_fty'
-                                            || fields.report_type === 'po_wise_ex_bd' || fields.report_type === 'consignment_import_monitoring'
+                                            || fields.report_type === 'po_wise_ex_bd'
+                                            || fields.report_type === 'consignment_import_monitoring'
+                                            || fields.report_type === 'export_elc_monitoring'
                                         "
                                         v-model="fields.file_no"
                                         multiple
@@ -228,7 +230,7 @@
                                     ></v-select>
 
                                     <v-select
-                                        v-else-if="['import_monitoring','export_history','export_prc'].includes(fields.report_type)"
+                                        v-else-if="['import_monitoring','export_history','export_prc','export_sms_and_photo_sample_history','export_elc_monitoring'].includes(fields.report_type)"
                                         v-model="fields.bank" multiple
                                         :options="attributes.erp_banks"
                                         label="bank_name"
@@ -251,7 +253,7 @@
                         <!-- End :: File No. Select Box -->
 
                         <!-- Start :: Invoice No. Select Box -->
-                        <div class="row" v-if="fields.report_type === 'export_history'">
+                        <div class="row" v-if="['export_history','export_sms_and_photo_sample_history'].includes(fields.report_type)">
                             <div class="col-sm-3">
                                 <button
                                     class="btn btn-sm w-100p btn-outline-primary"
@@ -303,6 +305,20 @@
                             <label for="report_type">Report Type </label>
                         </div>
                         <!-- End :: Report Type Select Box -->
+
+                        <!-- Start :: Export Invoice Type Select Box -->
+                        <div v-if="fields.report_type === 'export_monitoring'" class="form-group has-float-label select-search-group capitalize">
+                            <v-select
+                                v-model="fields.export_invoice_type"
+                                :options="export_invoice_types"
+                                label="key"
+                                :reduce="(report_type) => report_type.value"
+                                placeholder="Choose invoice type..."
+                            >
+                            </v-select>
+                            <label for="report_type">Invoice Type </label>
+                        </div>
+                        <!-- End :: Export Invoice Type Select Box -->
 
                         <!-- Start :: Available Columns Checkbox -->
                         <div class="report_format_section">
@@ -386,8 +402,10 @@
                                 v-if="fields.report_type === 'import_monitoring' || fields.report_type === 'po_wise_ex_fty'
                                  || fields.report_type === 'po_wise_ex_bd'
                                   || fields.report_type === 'export_history'
+                                  || fields.report_type === 'export_sms_and_photo_sample_history'
                                   || fields.report_type === 'sales_contract_monitoring'
                                   || fields.report_type === 'export_prc'
+                                  || fields.report_type === 'export_elc_monitoring'
                                   "
                             >
                                 <v-select
@@ -492,6 +510,16 @@
 
                                 <label for="lc_no">L/C No </label>
                             </div>
+
+                            <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'export_elc_monitoring'">
+                                <v-select v-model="fields.elc_id" :filterable="false" :options="elc_list" label="elc_no"
+                                    :reduce="elc=>elc.id" @search="onSearchELC" id="elc_id" placeholder="Type to search ELC No. ...">
+                                <template slot="no-options">
+                                Type to search ELC No. ...
+                                </template>
+                                </v-select>
+                                <label for="elc_id" >ELC No.</label>
+                            </div>
                             <div class="form-group has-float-label select-search-group has-required" v-if="fields.report_type === 'lc'">
                                 <v-select
                                     v-model="fields.lc_app_bank"
@@ -588,11 +616,14 @@
                                     fields.report_type !== 'btb_certificate' &&
                                 fields.report_type !== 'Shipping_Guarantee_Submission' &&  fields.report_type !== 'budgeting_and_forcasting' && fields.report_type != 'fund_position_summary' &&
                                 fields.report_type !== 'consignment_import_monitoring' && fields.report_type !== 'import_monitoring' && fields.report_type !== 'proceeds_realization_certificate'
-                                && fields.report_type !== 'export_monitoring' && fields.report_type !== 'file_wise_export_monitoring' && fields.report_type !== 'export_history'
+                                && fields.report_type !== 'export_monitoring' && fields.report_type !== 'file_wise_export_monitoring'
+                                 && fields.report_type !== 'export_history'
+                                 && fields.report_type !== 'export_sms_and_photo_sample_history'
                                  && fields.report_type !== 'file_wise_sales_contract_monitoring'
                                  && fields.report_type !== 'file_wise_import_monitoring'
                                  && fields.report_type !== 'cash_incentive_monitoring'
                                  && fields.report_type !== 'sales_contract_monitoring'
+                                 && fields.report_type !== 'export_elc_monitoring'
                                 "
                             >
                                 <div class="col">
@@ -766,7 +797,7 @@
 
                                 </div>
                             </div> -->
-                            <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'file_wise_export_monitoring' || fields.report_type === 'export_history'">
+                            <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'file_wise_export_monitoring' || fields.report_type === 'export_history' || fields.report_type === 'export_sms_and_photo_sample_history'">
                                 <v-select v-model="export_dates_checked" multiple @input="setExportSearchDates"
                                     :options="export_search_dates" label="key"
                                     :reduce="
@@ -776,7 +807,7 @@
                                 ></v-select>
                                 <label for="dates">Dates</label>
                             </div>
-                            <div class="row mt-2" id="range-form" v-if="fields.report_type === 'file_wise_export_monitoring' || fields.report_type === 'export_history'">
+                            <div class="row mt-2" id="range-form" v-if="fields.report_type === 'file_wise_export_monitoring' || fields.report_type === 'export_history' || fields.report_type === 'export_sms_and_photo_sample_history'">
                                 <template v-for="(dates,i) in fields.export_search_dates">
                                     <div class="col-md-12" :key="i">
                                         <div class="row">
@@ -1032,7 +1063,9 @@ export default {
             dialog:false,
             filter_lc_no: "",
             items:[{key:'Fabric',value:'FAB'},{key:'Accessories',value:'ACC'},{key:'Fabric & Accessories',value:'FAB & ACC'}],
+            export_invoice_types:[{key:'Bulk',value:1},{key:'SMS',value:2},{key:'Photo Sample',value:3},{key:'SMS & Photo Sample',value:4}],
             export_invoices:[],
+            elc_list:[],
             fields: {
                 preference_criterion: null,
                 report_type: "import_bill_due_monitoring",
@@ -1044,7 +1077,9 @@ export default {
                 bank: [],
                 unit: [],
                 btb:[],
+                elc_id:'',
                 export_master_id: "",
+                export_invoice_type: 1,
                 from_date: "",
                 to_date: "",
                 from_due_date: "",
@@ -1189,9 +1224,10 @@ export default {
                 // { key: "Import Bill Due Summary", value: "import_bill_due_summary" },
                 // { key: "Export Bill Receive", value: "export_bill_receive" },
                 { key: "Export PRC", value: "export_prc" },
-                { key: "Export PRC", value: "export_elc_monitoring" },
                 { key: "Export Monitoring", value: "export_monitoring" },
+                { key: "Export ELC Monitoring", value: "export_elc_monitoring" },
                 { key: "Export History", value: "export_history" },
+                { key: "Export SMS And Photo Sample History", value: "export_sms_and_photo_sample_history" },
                 { key: "File Wise Export Monitoring", value: "file_wise_export_monitoring" },
                 { key: "PO Wise Ex-Fty", value: "po_wise_ex_fty" },
                 { key: "PO Wise Ex-BD", value: "po_wise_ex_bd" },
@@ -1347,6 +1383,14 @@ export default {
                 if (!this.fields.file_id) {
                     flag = false;
                     $.notify("File Field Is Required!", "error");
+                }else {
+                    flag = true;
+                }
+            }
+            if (this.fields.report_type === 'export_monitoring') {
+                if (!this.fields.export_invoice_type) {
+                    flag = false;
+                    $.notify("Invoice type is required!", "error");
                 }else {
                     flag = true;
                 }
@@ -1928,6 +1972,7 @@ export default {
             }
             if(this.fields.report_type ==='export_monitoring')
             {
+                this.fields.export_invoice_type = 1;
                 this.columnSection = false;
             }
             if(this.fields.report_type ==='file_wise_export_monitoring')
@@ -1956,7 +2001,11 @@ export default {
                 this.fields.from_date = this.attributes.export_prc_from_date;
                 this.fields.to_date = this.attributes.export_prc_to_date;
             }
-            if(this.fields.report_type ==='export_history')
+            if(this.fields.report_type === 'export_elc_monitoring')
+            {
+                this.columnSection = false;
+            }
+            if(['export_history','export_sms_and_photo_sample_history'].includes(this.fields.report_type))
             {
                 this.columnSection = true;
                 this.availableColumn = [
@@ -2255,6 +2304,25 @@ export default {
                         // loading(false);
                     });
             }
+        },
+        onSearchELC(search, loading) {
+
+            loading(true);
+            axios
+                .get(
+                    `/commercial/reports/elc-list/${search}`
+                )
+                .then((response) => {
+                    this.elc_list=[];
+                    this.elc_list = response.data;
+                })
+                .catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                })
+                .finally(() => {
+                    loading(false);
+                });
         },
         selected_lc(){
             this.fields.btb=[];

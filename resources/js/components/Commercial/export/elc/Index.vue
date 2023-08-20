@@ -1072,8 +1072,8 @@ export default {
                 {
                     total_checked++;
                     pi_data.push(item);
-                    total_qty += item.qty;
-                    total_value += item.value;
+                    total_qty += parseInt(item.qty);
+                    total_value += parseFloat(item.value);
                 }
             });
             if (total_checked > 0) {
@@ -1215,10 +1215,15 @@ export default {
             };
             try {
                 axios.get("/commercial/export/elc/" + data.id).then((response) => {
-                    this.loader = false;
+
                     this.fields.amends = response.data.amends;
-                    this.fields.buyer_bank_branch_id = parseInt(response.data.buyer_bank_branch_id);
-                    this.fields.lean_bank_branch_id = parseInt(response.data.lean_bank_branch_id);
+                    setTimeout(() => {
+                        this.fields.buyer_bank_branch_id = parseInt(response.data.buyer_bank_branch_id);
+                        this.fields.lean_bank_branch_id = parseInt(response.data.lean_bank_branch_id);
+                        this.loader = false;
+                    }, 1000);
+
+
                 });
             } catch (e) {
                 console.log(e);

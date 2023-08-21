@@ -4079,6 +4079,15 @@ __webpack_require__.r(__webpack_exports__);
       } else {
         item.booking_max_qty = Math.round(item.booking_consumption * item.qty);
       }
+      if (typeof itemSum.orderBom.increase_status !== 'undefined' && itemSum.orderBom.increase_status === 1) {
+        $.each(itemSum.orderBom.buyer_items, function (index, el) {
+          var toQty = el.to_qty !== null ? el.to_qty : 100000;
+          if (item.booking_max_qty >= el.form_qty && item.booking_max_qty <= toQty) {
+            item.booking_max_qty = parseFloat(item.booking_max_qty) + parseFloat(el.extra_qty);
+            return false;
+          }
+        });
+      }
       var total = 0;
       var bookingConsum = 0;
       var bookingMaxQty = 0;
@@ -4087,16 +4096,6 @@ __webpack_require__.r(__webpack_exports__);
       var itemCount = 0;
       $.each(items, function (index, val) {
         if (val.booking_consumption !== '') {
-          if (typeof itemSum.orderBom.increase_status !== 'undefined' && itemSum.orderBom.increase_status === 1) {
-            $.each(itemSum.orderBom.buyer_items, function (index, el) {
-              var toQty = el.to_qty !== null ? el.to_qty : 100000;
-              if (val.booking_max_qty >= el.form_qty && val.booking_max_qty <= toQty) {
-                val.booking_max_qty = parseFloat(val.booking_max_qty) + parseFloat(el.extra_qty);
-                // break;
-                return false;
-              }
-            });
-          }
           val.booking_qty = val.booking_max_qty;
           val.total_booking_price = parseFloat(val.booking_unit_price * val.booking_consumption).toFixed(4);
           val.variation_unit_price = parseFloat(itemSum.orderBom.precost_unit_price - val.booking_unit_price).toFixed(4);

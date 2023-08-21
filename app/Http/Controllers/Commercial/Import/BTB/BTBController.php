@@ -92,7 +92,6 @@ class BTBController extends Controller
             {
                 $data['message'] = 'This LC Number is already exist!';
             }else{
-
                 $btb_master = BTBMaster::create(collect($request->validated())
                 ->except(['id','bank','item','btb_child'])
                 ->merge(['mr_cat_id'=>$request->item_id,'mr_supplier_id'=>$request->mr_supplier_id,
@@ -372,6 +371,7 @@ class BTBController extends Controller
                         $bank_coa = !$bank_accounts->isEmpty() ? collect($bank_accounts)->where('unit_id',$file_info->hr_unit)->sortBy('bat_id')->groupBy('bat_id')->map(function($q){
                             return collect($q)->first();
                         }) : [];
+                        
                         foreach ($request->btb_child as $key => $value) {
                             $value['mc_code'] = '';
                             if(!empty($value['marine_cover_no']) && $insurance_company)
@@ -610,7 +610,7 @@ class BTBController extends Controller
                                             'total_pi_value' => $pi['pi_value'],
                                             'status' => $pi['tt_foc_type'] == 2 ? 1 : $pi['id_status'],
                                         ];
-                                        if(in_array($pi['id_status'],[2,3])){
+                                        if(in_array($pi['id_status'],[2,3,4])){
                                             $new_increased_decreased_pi[] = $pi['pi_id'];
                                         }
                                         if($pi['ref_pi_id'])
@@ -783,11 +783,13 @@ class BTBController extends Controller
             $q->total_pi_value = $q->ref_pi_id ? number_format($q->pi_value - $q->ref_pi_value,2,'.','') : $q->pi_value;
             if($pi_value == $q->total_pi_value)
             {
-                $q->id_status = 0;
+                $q->id_status = 0;//Regular
             }else if(($q->pi_value - ($q->ref_pi_value ?? 0)) > 0){
-                $q->id_status = 2;
+                $q->id_status = 2;//Increased
             }else if(($q->pi_value - ($q->ref_pi_value ?? 0)) < 0){
-                $q->id_status = 3;
+                $q->id_status = 3;//Descreased
+            }else{
+                $q->id_status = 4;//Others
             }
 
             $pi_child = isset($pi_details[$q->pi_id]) ? $pi_details[$q->pi_id] : [];
@@ -891,11 +893,13 @@ class BTBController extends Controller
             $q->total_pi_value = $q->ref_pi_id ? number_format($q->pi_value - $q->ref_pi_value,2,'.','') :  $q->pi_value;
             if($pi_value == $q->total_pi_value)
             {
-                $q->id_status = 0;
+                $q->id_status = 0;//Regular
             }else if(($q->pi_value - ($q->ref_pi_value ?? 0)) > 0){
-                $q->id_status = 2;
+                $q->id_status = 2;//Increased
             }else if(($q->pi_value - ($q->ref_pi_value ?? 0)) < 0){
-                $q->id_status = 3;
+                $q->id_status = 3;//Decreased
+            }else{
+                $q->id_status = 4;//Others
             }
             return $q;
         });

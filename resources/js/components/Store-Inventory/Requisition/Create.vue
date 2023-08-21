@@ -73,6 +73,7 @@
                                                 <th class="vertical-align">{{ fields.type === 1 ? 'Color' : 'Description'}}</th>
                                                 <th class="vertical-align">UOM</th>
                                                 <th class="vertical-align">Order Qty</th>
+                                                <th class="vertical-align" v-if="fields.type === 1">PO QTY</th>
                                                 <th class="vertical-align">Consumption</th>
                                                 <th class="vertical-align" v-if="fields.type === 1">Approved <br> Consumption</th>
                                                 <th class="vertical-align">Required Qty</th>
@@ -126,6 +127,9 @@
                                                     <v-select v-model="item.uom_id" :options="uomList" label="measurement_name" :reduce="(uom) => uom.id" placeholder="Choose UOM..." :id="'uom-'+i"></v-select>
                                                 </td>
                                                 <td class="text-center" style="width:100px;">{{item.garment_qty}}</td>
+                                                <td v-if="fields.type === 1" class="text-center">
+                                                    {{ item.po_qty }}
+                                                </td>
                                                 <td class="text-center">{{item.unit_consumption}}</td>
                                                 <td v-if="fields.type === 1" class="text-center" :class="!item.approved_consumption ? 'table-danger' : ''">
                                                     <input type="text" class="form-control text-center bg-white" @input="calculateQty(i,item)" v-model="item.approved_consumption" :id="`approved_consumption_${i}}`">
@@ -186,7 +190,7 @@
                     items:[
                         {item_id:"",color:"",garment_qty:"",unit_consumption:"",approved_consumption:"",cutting_percentage:"",final_require_qty:"",color_list:[],clr_id:"",size_id:"",
                         tape_id:"",size_length:"",brand_id:'',brand:'',tex_id:'',shade_id:'',
-                        require_qty:"",total_issue_qty:"",available_qty:"",requisition_qty:"",uom_id:""}
+                        require_qty:"",total_issue_qty:"",available_qty:"",requisition_qty:"",uom_id:"", po_qty: ""}
                     ]
                 },
                 unitList: [],
@@ -243,7 +247,8 @@
                                 total_issue_qty: "",
                                 available_qty: "",
                                 requisition_qty: "",
-                                uom_id: ""
+                                uom_id: "",
+                                po_qty: "",
                             }
                         ];
                         break;
@@ -277,7 +282,8 @@
                                 total_issue_qty: "",
                                 available_qty: "",
                                 requisition_qty: "",
-                                uom_id: ""
+                                uom_id: "",
+                                po_qty: "",
                             }
                         ];
                     case 'buyer':
@@ -309,7 +315,8 @@
                                 total_issue_qty: "",
                                 available_qty: "",
                                 requisition_qty: "",
-                                uom_id: ""
+                                uom_id: "",
+                                po_qty: "",
                             }
                         ];
                         break;
@@ -340,7 +347,8 @@
                                 total_issue_qty: "",
                                 available_qty: "",
                                 requisition_qty: "",
-                                uom_id: ""
+                                uom_id: "",
+                                po_qty: "",
                             }
                         ];
                         break;
@@ -369,7 +377,8 @@
                                 total_issue_qty: "",
                                 available_qty: "",
                                 requisition_qty: "",
-                                uom_id: ""
+                                uom_id: "",
+                                po_qty: "",
                             }
                         ];
                         break;
@@ -428,7 +437,7 @@
                 this.fields.items = [
                         {item_id:"",color:"",garment_qty:"",unit_consumption:"",approved_consumption:"",cutting_percentage:"",final_require_qty:"",color_list:[],clr_id:"",size_id:"",
                         tape_id:"",size_length:"",brand_id:'',brand:'',tex_id:'',shade_id:'',
-                        require_qty:"",total_issue_qty:"",available_qty:"",requisition_qty:"",uom_id:""}
+                        require_qty:"",total_issue_qty:"",available_qty:"",requisition_qty:"",uom_id:"",po_qty: ""}
                     ];
                 this.itemList = [];
 
@@ -459,6 +468,7 @@
                          params: {
                             order_id: this.fields.order_id,
                             type: this.fields.type,
+                            po_id: this.fields.po_id,
                         },
                     })
                     .then((response) => {
@@ -495,10 +505,12 @@
 
                 if(this.fields.type == 1){
                     let item_data = item.color_list.filter((clr) => parseInt(clr.clr_id) == parseInt(item.clr_id))[0];
+                    console.log(item_data);
                     item.garment_qty=item_data.garment_qty;
                     item.unit_consumption=item_data.pi_consumption;
                     item.clr_id=item.clr_id;
-                    item.require_qty=parseFloat((item_data.garment_qty ? parseInt(item_data.garment_qty) : 0) * (item_data.pi_consumption ? parseFloat(item_data.pi_consumption) : 0)).toFixed(2);
+                    item.po_qty=item_data.po_qty;
+                    item.require_qty=parseFloat((item_data.po_qty ? parseInt(item_data.po_qty) : 0) * (item_data.pi_consumption ? parseFloat(item_data.pi_consumption) : 0)).toFixed(2);
                     item.total_issue_qty= item_data.total_issue_qty ? parseFloat(item_data.total_issue_qty).toFixed(2) : 0;
                     item.available_qty=item_data.qty ? parseFloat(item_data.qty).toFixed(2) : 0;
                     item.requisition_qty="";
@@ -531,8 +543,13 @@
             calculateQty(index,item)
             {
                 let consumption = item.approved_consumption > 0 ? parseFloat(item.approved_consumption) : 0;
-                let garment_qty = item.garment_qty > 0 ? parseFloat(item.garment_qty) : 0;
-                item.require_qty = parseInt(consumption * garment_qty);
+                if(this.fields.type === 1){
+                    let po_qty = item.po_qty > 0 ? parseFloat(item.po_qty) : 0;
+                    item.require_qty = parseInt(consumption * po_qty);
+                }else{
+                    let garment_qty = item.garment_qty > 0 ? parseFloat(item.garment_qty) : 0;
+                    item.require_qty = parseInt(consumption * garment_qty);
+                }
             },
             calculateFinalQty(index,item)
             {

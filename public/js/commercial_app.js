@@ -14894,12 +14894,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           left: e.pageX - 40,
           top: e.pageY - 300
         });
-        // $("#dialog-box").toggleClass('show');
         $("#open-dropdown").toggleClass("show");
-        // return false;
       });
     });
-
     this.getListData();
   },
   watch: {
@@ -15067,38 +15064,53 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     getContractList: function getContractList() {
       var _this5 = this;
       this.sc_list = [];
-      axios.get("/commercial/export/elc-contract-list/".concat(this.fields.file_id)).then(function (response) {
-        _this5.sc_list = response.data.items;
-        Object.values(_this5.sc_list).forEach(function (item) {
-          item.checked = false;
-        });
-        if (_this5.fields.id) {
-          if (Object.values(_this5.fields.amends[_this5.amend_index].items).length > 0) {
-            var total_checked = 0;
-            Object.values(_this5.fields.amends[_this5.amend_index].items).forEach(function (item) {
+      if (this.fields.id) {
+        axios.get("/commercial/export/elc-contract-list/".concat(this.fields.file_id, "?elc_id=").concat(this.fields.id, "&&amend_id=").concat(this.fields.amends[this.amend_index].id)).then(function (response) {
+          _this5.sc_list = response.data.items;
+          var total_checked = 0;
+          Object.values(_this5.sc_list).forEach(function (item) {
+            console.log(_this5.fields.amends[_this5.amend_index].items.map(function (value) {
+              return value.id;
+            }));
+            if (_this5.fields.amends[_this5.amend_index].items.map(function (value) {
+              return value.id;
+            }).includes(item.id)) {
               item.checked = true;
               total_checked++;
-              _this5.sc_list.push(item);
-            });
-            if (_this5.sc_list.length === total_checked) {
-              _this5.isCheckAll = true;
             } else {
-              _this5.isCheckAll = false;
+              item.checked = false;
             }
+          });
+          if (_this5.sc_list.length > 0 && _this5.sc_list.length === total_checked) {
+            _this5.isCheckAll = true;
+          } else {
+            _this5.isCheckAll = false;
           }
-        } else {
+          _this5.contract_pi_dialog = true;
+        })["catch"](function (error) {
+          console.log(error);
+          _this5.errors = true;
+        });
+      } else {
+        axios.get("/commercial/export/elc-contract-list/".concat(this.fields.file_id)).then(function (response) {
+          _this5.sc_list = response.data.items;
+          Object.values(_this5.sc_list).forEach(function (item) {
+            item.checked = false;
+          });
           _this5.fields.buyer_id = response.data.buyer_id;
-        }
-        _this5.contract_pi_dialog = true;
-      })["catch"](function (error) {
-        console.log(error);
-        _this5.errors = true;
-      });
+          _this5.isCheckAll = false;
+          _this5.contract_pi_dialog = true;
+        })["catch"](function (error) {
+          console.log(error);
+          _this5.errors = true;
+        });
+      }
     },
-    showContractList: function showContractList(amend_id) {
+    showContractList: function showContractList() {
       if (this.fields.id) {
         this.getContractList();
       } else {
+        this.isCheckAll = false;
         this.contract_pi_dialog = true;
       }
     },
@@ -15155,10 +15167,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       axios.get('/commercial/export/sales_contract/branch/' + data).then(function (response) {
         if (condition == 1) {
           _this6.buyer_bank_branches = response.data;
-          _this6.fields.buyer_bank_branch_id = '';
+          // this.fields.buyer_bank_branch_id='';
         } else {
           _this6.lean_bank_branches = response.data;
-          _this6.fields.lean_bank_branch_id = '';
+          // this.fields.lean_bank_branch_id='';
         }
       })["catch"](function (error) {
         console.log(error);
@@ -15256,7 +15268,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             _this7.fields.buyer_bank_branch_id = parseInt(response.data.buyer_bank_branch_id);
             _this7.fields.lean_bank_branch_id = parseInt(response.data.lean_bank_branch_id);
             _this7.loader = false;
-          }, 1000);
+          }, 500);
         });
       } catch (e) {
         console.log(e);
@@ -15341,6 +15353,20 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
               _this10.editIndex = '';
               _this10.dialog = false;
             }
+          });
+        } catch (e) {
+          console.log(e);
+        }
+      }
+    },
+    lockUnlockContractPI: function lockUnlockContractPI(amend, index, item) {
+      if (confirm("Are you sure to unlock - ".concat(item.code, "?"))) {
+        try {
+          axios.get("/commercial/export/elc-change-lock-unlock-status?id=".concat(item.id)).then(function (response) {
+            if (response.data.status === "success") {
+              amend.items[index].lock_status = '0';
+            }
+            $.notify(response.data.message, response.data.status);
           });
         } catch (e) {
           console.log(e);
@@ -23067,8 +23093,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           if (this.amend_index !== 0) {
             if (parseFloat(this.total_amend_pi_value) > 0) {
               this.fields.btb_child[this.amend_index].amend_reason = 'Increase';
-            } else {
+            } else if (parseFloat(this.total_amend_pi_value) < 0) {
               this.fields.btb_child[this.amend_index].amend_reason = 'Decrease';
+            } else {
+              this.fields.btb_child[this.amend_index].amend_reason = 'Others';
             }
           }
           this.calculateTotalValue();
@@ -23118,8 +23146,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           _this3.pi_list = res.data.pi_data;
           _this3.supplier_pi_modal = true;
         } else {
-          // $.notify('No PI Data Found','error');
-          // this.fields.btb_child.splice(amend_index, 1);
           _this3.fields.btb_child[amend_index].amend_no = amend_index > 0 ? parseInt(_this3.fields.btb_child[amend_index - 1].amend_no) + 1 : 0;
           _this3.fields.btb_child[amend_index].amend_date = res.data.current_date;
           _this3.fields.btb_child[amend_index].amend_reason = 'Decrease';
@@ -23193,8 +23219,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         this.fields.btb_child[this.fields.btb_child.length - 1].amount = parseFloat(amount.toString().replace(/-/g, '').trim()).toFixed(2);
         if (parseFloat(amount) > 0) {
           this.fields.btb_child[this.fields.btb_child.length - 1].amend_reason = 'Increase';
-        } else {
+        } else if (parseFloat(amount) < 0) {
           this.fields.btb_child[this.fields.btb_child.length - 1].amend_reason = 'Decrease';
+        } else {
+          this.fields.btb_child[this.fields.btb_child.length - 1].amend_reason = 'Others';
         }
         this.calculateTotalValue();
         this.supplier_pi_modal = false;
@@ -76627,12 +76655,35 @@ var render = function render() {
     }, [_vm._m(2, true), _vm._v(" "), _c("tbody", [Object.values(amend.items).length > 0 ? _vm._l(amend.items, function (item, k) {
       return _c("tr", {
         key: k
-      }, [_c("td", [_vm._v(_vm._s(k + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sc_no))]), _vm._v(" "), _c("td", {
+      }, [_c("td", {
+        staticClass: "text-center"
+      }, [_c("button", {
+        staticClass: "btn btn-sm",
+        "class": parseInt(item.lock_status) === 1 ? "btn-danger" : "btn-warning",
+        attrs: {
+          type: "button"
+        },
+        on: {
+          click: function click($event) {
+            parseInt(item.lock_status) === 1 ? _vm.lockUnlockContractPI(amend, k, item) : null;
+          }
+        }
+      }, [_c("i", {
+        "class": parseInt(item.lock_status) === 1 ? "fa fa-lock" : "fa fa-unlock"
+      })])]), _vm._v(" "), _c("td", {
+        staticClass: "text-center"
+      }, [_vm._v(_vm._s(k + 1))]), _vm._v(" "), _c("td", {
+        staticClass: "text-center"
+      }, [_vm._v(_vm._s(item.code))]), _vm._v(" "), _c("td", {
+        staticClass: "text-center"
+      }, [_vm._v(_vm._s(item.sc_no))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
       }, [_vm._v(_vm._s(item.qty))]), _vm._v(" "), _c("td", {
         staticClass: "text-right"
       }, [_vm._v(_vm._s(item.value))])]);
-    }) : [_vm._m(3, true)], _vm._v(" "), _c("tr", [_c("td", [_c("button", {
+    }) : [_vm._m(3, true)], _vm._v(" "), _c("tr", [_c("td", {
+      staticClass: "text-center"
+    }, [_c("button", {
       directives: [{
         name: "show",
         rawName: "v-show",
@@ -76646,7 +76697,7 @@ var render = function render() {
       },
       on: {
         click: function click($event) {
-          return _vm.showContractList(amend.id);
+          return _vm.showContractList();
         }
       }
     }, [_c("i", {
@@ -76785,12 +76836,7 @@ var render = function render() {
       "margin-bottom": "100px"
     }
   }, [_c("table", {
-    staticClass: "table table-bordered table-striped c-table table-sm",
-    attrs: {
-      cellpadding: "0",
-      cellspacing: "0",
-      border: "0"
-    }
+    staticClass: "table table-bordered table-striped c-table table-sm"
   }, [_c("thead", [_c("th", {
     staticClass: "sticky-head text-center bg-primary",
     staticStyle: {
@@ -76798,7 +76844,10 @@ var render = function render() {
       width: "50px"
     }
   }, [_c("div", {
-    staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
+    staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox",
+    staticStyle: {
+      "margin-left": "10px"
+    }
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -76808,7 +76857,6 @@ var render = function render() {
     }],
     staticClass: "custom-control-input",
     attrs: {
-      disabled: _vm.contractList.length != 0 ? false : true,
       type: "checkbox",
       id: "item-check-pi"
     },
@@ -76872,7 +76920,10 @@ var render = function render() {
     }, [_c("td", {
       staticClass: "text-center"
     }, [_c("div", {
-      staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
+      staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox",
+      staticStyle: {
+        "margin-left": "10px"
+      }
     }, [_c("input", {
       directives: [{
         name: "model",
@@ -76913,7 +76964,13 @@ var render = function render() {
       attrs: {
         "for": "item-check-" + (k + 1)
       }
-    })])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(k + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sc_no))]), _vm._v(" "), _c("td", {
+    })])]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(k + 1))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.code))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.sc_no))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.qty))]), _vm._v(" "), _c("td", {
       staticClass: "text-right"
@@ -77116,7 +77173,13 @@ var render = function render() {
     }, [_vm._m(14, true), _vm._v(" "), _c("tbody", [Object.values(amend.items).length > 0 ? _vm._l(amend.items, function (item, k) {
       return _c("tr", {
         key: k
-      }, [_c("td", [_vm._v(_vm._s(k + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sc_no))]), _vm._v(" "), _c("td", {
+      }, [_c("td", {
+        staticClass: "text-center"
+      }, [_vm._v(_vm._s(k + 1))]), _vm._v(" "), _c("td", {
+        staticClass: "text-center"
+      }, [_vm._v(_vm._s(item.code))]), _vm._v(" "), _c("td", {
+        staticClass: "text-center"
+      }, [_vm._v(_vm._s(item.sc_no))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
       }, [_vm._v(_vm._s(item.qty))]), _vm._v(" "), _c("td", {
         staticClass: "text-right"
@@ -77208,6 +77271,11 @@ var staticRenderFns = [function () {
     staticStyle: {
       "vertical-align": "middle"
     }
+  }), _vm._v(" "), _c("th", {
+    staticClass: "sticky-head text-center bg-primary",
+    staticStyle: {
+      "vertical-align": "middle"
+    }
   }, [_vm._v("Sl No.")]), _vm._v(" "), _c("th", {
     staticClass: "sticky-head text-center bg-primary",
     staticStyle: {
@@ -77235,7 +77303,7 @@ var staticRenderFns = [function () {
   return _c("tr", [_c("td", {
     staticClass: "text-center text-danger",
     attrs: {
-      colspan: "5"
+      colspan: "6"
     }
   }, [_vm._v("No Data Found")])]);
 }, function () {
@@ -77243,7 +77311,7 @@ var staticRenderFns = [function () {
     _c = _vm._self._c;
   return _c("td", {
     attrs: {
-      colspan: "2"
+      colspan: "3"
     }
   }, [_c("b", [_vm._v("Total")])]);
 }, function () {
@@ -104618,9 +104686,13 @@ var render = function render() {
       staticClass: "text-danger"
     }, [_vm._v("Removed")]) : parseInt(pi.id_status) === 2 ? _c("span", {
       staticClass: "text-primary"
-    }, [_vm._v("Increased")]) : _c("span", {
+    }, [_vm._v("Increased")]) : parseInt(pi.id_status) === 3 ? _c("span", {
       staticClass: "text-warning"
-    }, [_vm._v("Decreased")])]), _vm._v(" "), _c("td", {
+    }, [_vm._v("Decreased")]) : _c("span", {
+      staticStyle: {
+        color: "chocolate"
+      }
+    }, [_vm._v("Others")])]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [parseInt(pi.block_status) === 1 ? [_c("span", {
       staticClass: "label label-primary"
@@ -104955,9 +105027,13 @@ var render = function render() {
       staticClass: "text-danger"
     }, [_vm._v("Removed")]) : parseInt(pi.id_status) === 2 ? _c("span", {
       staticClass: "text-primary"
-    }, [_vm._v("Increased")]) : _c("span", {
-      staticClass: "text-warning"
-    }, [_vm._v("Decreased")])]), _vm._v(" "), _c("td", {
+    }, [_vm._v("Increased")]) : parseInt(pi.id_status) === 3 ? _c("span", {
+      staticClass: "text-primary"
+    }, [_vm._v("Decreased")]) : _c("span", {
+      staticStyle: {
+        color: "chocolate"
+      }
+    }, [_vm._v("Others")])]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [parseInt(pi.block_status) === 1 ? [_c("span", {
       staticClass: "label label-primary"
@@ -171816,7 +171892,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.report-header[data-v-2995416e] {\n    display: none;\n}\n.wd100[data-v-2995416e] {\n    width: 100px !important;\n}\n.form-control[data-v-2995416e] {\n    height: 35px !important;\n}\n.form-group label[data-v-2995416e] {\n    color: black !important;\n}\n.vs__search[data-v-2995416e] {\n    height: 16px !important;\n}\n.modal-header[data-v-2995416e] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-2995416e] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-2995416e] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-2995416e] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n#amendment_section td[data-v-2995416e] {\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-2995416e],\n#amendment_section td[data-v-2995416e] {\n    font-size: 11px;\n}\n#amendment_section th[data-v-2995416e],\n#charge_section td[data-v-2995416e] {\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-2995416e] {\n    border: 1px solid #eee;\n}\n.cursor-pointer[data-v-2995416e] {\n    cursor: pointer;\n}\n.font12[data-v-2995416e] {\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-2995416e],\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-2995416e],\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-2995416e] {\n    font-size: 12px !important;\n}\n.delete_title[data-v-2995416e] {\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-2995416e]::after {\n    display: none !important;\n}\n.card[data-v-2995416e] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-2995416e] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-2995416e] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-2995416e] {\n    position: absolute;\n    top: -13px;\n    left: 15px;\n    background: white;\n    padding: 0px 5px 5px 5px;\n    font-weight: 500;\n}\n.form-group[data-v-2995416e] {\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-2995416e] {\n    position: absolute;\n    top: 0px;\n    right: 16px;\n    background: white;\n    width: 35px;\n    height: 35px;\n    border-radius: 0 6px 6px 0;\n    padding: 9px 0;\n    font-size: 10px;\n    text-align: center;\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-2995416e] {\n    width: 80px !important;\n}\n.icon-input[data-v-2995416e] {\n    position: relative;\n}\n.icon-input i[data-v-2995416e] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.remove-icon[data-v-2995416e] {\n    position: absolute;\n    left: -5px;\n    top: -5px;\n    z-index: 99;\n    font-size: 17px;\n    color: red;\n    background: white;\n    border-radius: 50%;\n}\n\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-2995416e] {\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-2995416e] {\n    background: #ff6f00;\n    bottom: 100%;\n    color: #fff;\n    display: block;\n    left: -65px;\n    margin-bottom: 5px;\n    opacity: 0;\n    padding: 5px;\n    pointer-events: none;\n    position: absolute;\n    width: 250px;\n    transform: translateY(10px);\n    transition: all 0.25s ease-out;\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    border-radius: 5px;\n    text-align: center;\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-2995416e]:before {\n    bottom: -20px;\n    content: \" \";\n    display: block;\n    height: 20px;\n    left: 0;\n    position: absolute;\n    width: 100%;\n}\n\n/* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-2995416e]:after {\n    border-left: solid transparent 10px;\n    border-right: solid transparent 10px;\n    border-top: solid #ff6f00 10px;\n    bottom: -10px;\n    content: \" \";\n    height: 0;\n    left: 50%;\n    margin-left: -13px;\n    position: absolute;\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-2995416e] {\n    opacity: 1;\n    pointer-events: auto;\n    transform: translateY(0px);\n}\n.custom-bg[data-v-2995416e] {\n    background: #e9ecef;\n}\n.sticky-head[data-v-2995416e] {\n    position: sticky;\n    top: 0;\n    background: #fff;\n}\n.c-table td[data-v-2995416e] {\n    white-space: nowrap;\n}\n.table-title[data-v-2995416e] {\n    background-color: #089bab;\n    color: #ffffff;\n}\n.per_page[data-v-2995416e] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-2995416e] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-2995416e] {\n    position: absolute;\n    width: 25px;\n    height: 25px;\n    pointer-events: none;\n    color: #aaa;\n    background: white;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    margin-top: 5px;\n    margin-left: 2px;\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-2995416e] {\n    position: relative;\n    /*z-index: 2;*/\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-2995416e] {\n    border-radius: 20px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-2995416e]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-2995416e] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-2995416e]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-2995416e]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-2995416e]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-2995416e]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-2995416e]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-2995416e] {\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-2995416e] {\n    left: -60px !important;\n}\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-2995416e] {\n    width: 100%;\n    height: 550px;\n    overflow: scroll;\n}\ntable th[data-v-2995416e],\ntable td[data-v-2995416e] {\n    white-space: nowrap;\n}\ntable tr th[data-v-2995416e]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 11;\n    /* background: #089bab; */\n}\ntable td[data-v-2995416e]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable tr th[data-v-2995416e] {\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    background: #089bab;\n}\n.custom-label-warning[data-v-2995416e] {\n    background: orange !important;\n    color: #fff !important;\n}\n.custom-label-success[data-v-2995416e] {\n    background: #2fa360 !important;\n    color: #fff !important;\n}\n", ""]);
+exports.push([module.i, "\n.report-header[data-v-2995416e] {\n    display: none;\n}\n.wd100[data-v-2995416e] {\n    width: 100px !important;\n}\n.form-control[data-v-2995416e] {\n    height: 35px !important;\n}\n.form-group label[data-v-2995416e] {\n    color: black !important;\n}\n.vs__search[data-v-2995416e] {\n    height: 16px !important;\n}\n.modal-header[data-v-2995416e] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-2995416e] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-2995416e] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-2995416e] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n#amendment_section td[data-v-2995416e] {\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-2995416e],\n#amendment_section td[data-v-2995416e] {\n    font-size: 11px;\n}\n#amendment_section th[data-v-2995416e],\n#charge_section td[data-v-2995416e] {\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-2995416e] {\n    border: 1px solid #eee;\n}\n.cursor-pointer[data-v-2995416e] {\n    cursor: pointer;\n}\n.font12[data-v-2995416e] {\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-2995416e],\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-2995416e],\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-2995416e] {\n    font-size: 12px !important;\n}\n.delete_title[data-v-2995416e] {\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-2995416e]::after {\n    display: none !important;\n}\n.card[data-v-2995416e] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-2995416e] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-2995416e] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-2995416e] {\n    position: absolute;\n    top: -13px;\n    left: 15px;\n    background: white;\n    padding: 0px 5px 5px 5px;\n    font-weight: 500;\n}\n.form-group[data-v-2995416e] {\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-2995416e] {\n    position: absolute;\n    top: 0px;\n    right: 16px;\n    background: white;\n    width: 35px;\n    height: 35px;\n    border-radius: 0 6px 6px 0;\n    padding: 9px 0;\n    font-size: 10px;\n    text-align: center;\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-2995416e] {\n    width: 80px !important;\n}\n.icon-input[data-v-2995416e] {\n    position: relative;\n}\n.icon-input i[data-v-2995416e] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.remove-icon[data-v-2995416e] {\n    position: absolute;\n    left: -5px;\n    top: -5px;\n    z-index: 99;\n    font-size: 17px;\n    color: red;\n    background: white;\n    border-radius: 50%;\n}\n\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-2995416e] {\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-2995416e] {\n    background: #ff6f00;\n    bottom: 100%;\n    color: #fff;\n    display: block;\n    left: -65px;\n    margin-bottom: 5px;\n    opacity: 0;\n    padding: 5px;\n    pointer-events: none;\n    position: absolute;\n    width: 250px;\n    transform: translateY(10px);\n    transition: all 0.25s ease-out;\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    border-radius: 5px;\n    text-align: center;\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-2995416e]:before {\n    bottom: -20px;\n    content: \" \";\n    display: block;\n    height: 20px;\n    left: 0;\n    position: absolute;\n    width: 100%;\n}\n\n/* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-2995416e]:after {\n    border-left: solid transparent 10px;\n    border-right: solid transparent 10px;\n    border-top: solid #ff6f00 10px;\n    bottom: -10px;\n    content: \" \";\n    height: 0;\n    left: 50%;\n    margin-left: -13px;\n    position: absolute;\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-2995416e] {\n    opacity: 1;\n    pointer-events: auto;\n    transform: translateY(0px);\n}\n.custom-bg[data-v-2995416e] {\n    background: #e9ecef;\n}\n.sticky-head[data-v-2995416e] {\n    position: sticky;\n    top: 0;\n    background: #fff;\n}\n.c-table td[data-v-2995416e] {\n    white-space: nowrap;\n}\n.table-title[data-v-2995416e] {\n    background-color: #089bab;\n    color: #ffffff;\n}\n.per_page[data-v-2995416e] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-2995416e] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-2995416e] {\n    position: absolute;\n    width: 25px;\n    height: 25px;\n    pointer-events: none;\n    color: #aaa;\n    background: white;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    margin-top: 5px;\n    margin-left: 2px;\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-2995416e] {\n    position: relative;\n    /*z-index: 2;*/\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-2995416e] {\n    border-radius: 20px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-2995416e]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-2995416e] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-2995416e]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-2995416e]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-2995416e]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-2995416e]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-2995416e]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-2995416e] {\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-2995416e] {\n    left: -60px !important;\n}\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-2995416e] {\n    width: 100%;\n    height: 550px;\n    overflow: scroll;\n}\ntable th[data-v-2995416e],\ntable td[data-v-2995416e] {\n    white-space: nowrap;\n}\ntable tr th[data-v-2995416e]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 11;\n    /* background: #089bab; */\n}\ntable td[data-v-2995416e]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable tr th[data-v-2995416e] {\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    background: #089bab;\n}\n.custom-label-warning[data-v-2995416e] {\n    background: orange !important;\n    color: #fff !important;\n}\n.custom-label-success[data-v-2995416e] {\n    background: #2fa360 !important;\n    color: #fff !important;\n}\n.custom-control-input:checked~.custom-control-label[data-v-2995416e]::before{\n    border-color: #ff6a00 !important;\n    background-color: #ff6a00 !important;\n}\n", ""]);
 
 // exports
 

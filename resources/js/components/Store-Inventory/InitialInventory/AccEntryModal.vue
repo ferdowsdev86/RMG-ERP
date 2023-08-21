@@ -184,8 +184,8 @@
                                                     <thead>
                                                         <tr class="sticky-top">
                                                             <th scope="col" class="bg-primary text-center" width="30%">Item</th>
-                                                            <th scope="col" class="bg-primary text-center" width="15%" v-if="parseInt(item.depends_on) == 1 || parseInt(item.depends_on) == 3">Color</th>
-                                                            <th scope="col" class="bg-primary text-center" width="15%" v-if="parseInt(item.depends_on) == 2 || parseInt(item.depends_on) == 3">Size</th>
+                                                            <th scope="col" class="bg-primary text-center" width="15%" v-if="parseInt(item.depends_on) == 1 || parseInt(item.depends_on) == 3 || parseInt(item.depends_on) == 5">Color</th>
+                                                            <th scope="col" class="bg-primary text-center" width="15%" v-if="parseInt(item.depends_on) == 2 || parseInt(item.depends_on) == 3 || parseInt(item.depends_on) == 5">Size</th>
                                                             <th scope="col" class="bg-primary text-center" width="10%">UOM</th>
                                                             <th scope="col" class="bg-primary text-center" width="10%">Qty</th>
                                                             <th scope="col" class="bg-primary text-center" width="15%"> Receive Qty</th>
@@ -195,13 +195,13 @@
                                                     <tbody>
                                                         <tr v-for="(s,sk)  in item.size_details" :key="sk">
                                                             <td width="30%" v-if="sk === 0" :rowspan="item.rowSpan" style="vertical-align: top !important;">{{item.item_name}}</td>
-                                                            <td width="15%"  v-if="parseInt(item.depends_on) == 1 || parseInt(item.depends_on) == 3">
+                                                            <td width="15%"  v-if="parseInt(item.depends_on) == 1 || parseInt(item.depends_on) == 3 || parseInt(item.depends_on) == 5">
                                                                 <template v-if="s.clr_name">
                                                                     <span v-if="item.mr_buyer_b_id === '68'">{{ s.clr_name }} | {{ s.pc_nine }}</span>
                                                                      <span v-else>{{ s.clr_name }}</span>
                                                                 </template>
                                                             </td>
-                                                            <td width="15%" class="text-center" v-if="parseInt(item.depends_on) == 2 || parseInt(item.depends_on) == 3">{{s.size_name}}</td>
+                                                            <td width="15%" class="text-center" v-if="parseInt(item.depends_on) == 2 || parseInt(item.depends_on) == 3 || parseInt(item.depends_on) == 5">{{s.size_name}}</td>
                                                             <td width="10%" class="text-center">{{s.uom_name}}</td>
                                                             <td width="10%" class="text-center">{{s.pi_qty}}</td>
                                                             <td width="15%" :class="s.receive_qty ? 'table-warning' : 'table-danger'">

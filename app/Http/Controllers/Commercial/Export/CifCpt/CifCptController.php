@@ -176,7 +176,7 @@ class CifCptController extends Controller
              DB::raw("COALESCE(b.btb_bank_id,elc.buyer_bank_id) as btb_bank_id"),
              DB::raw("COALESCE(b.lc_open_bank_id,elc.lean_bank_id) as bank_id"),
              DB::raw("COALESCE(btb_bnk.bank_name,buyerb.bank_name) as lc_issue_bank"),
-             DB::raw("COALESCE(lean_bnk.bank_name,leanb.bank_name) as negotiating_bank"),
+             DB::raw("COALESCE(lean_bnk.short_code,leanb.short_code) as negotiating_bank"),
              DB::raw("COALESCE(b.mr_buyer_b_id,elc.buyer_id) as mr_buyer_b_id"),
              DB::raw("COALESCE(b.lc_bank_branch_id,elc.lean_bank_branch_id) as branch_id"),
             'a.ship_mode_id',
@@ -198,6 +198,8 @@ class CifCptController extends Controller
             'a.ship_mode',
             'a.eta_destination_date',
             'a.bl_no',
+            'e.ship_company_name as forwarder_name','e.license_no',DB::raw("DATE_FORMAT(bl_date,'%d-%b-%y') as bl_date"),
+                'a.feeder_dollar_amount as freight_charge_usd','a.feeder_amount as freight_charge_bdt'
         )
         ->where('a.cif_cpt_master_id', $id)
         ->get();
@@ -224,13 +226,12 @@ class CifCptController extends Controller
             ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
             ->leftJoin('bank_branch as buyerbb', 'elc.buyer_bank_branch_id', '=', 'buyerbb.id')
             ->leftJoin('bank_branch as leanbb', 'elc.lean_bank_branch_id', '=', 'leanbb.id')
-
             ->select(
                 'a.id',
                 'a.invoice_no',
-                 DB::raw('DATE_FORMAT(a.invoice_date,"%d-%m-%Y") as invoice_date'),
+                 DB::raw('DATE_FORMAT(a.invoice_date,"%d-%b-%y") as invoice_date'),
                 'a.exp_no',
-                 DB::raw('DATE_FORMAT(a.exp_date,"%d-%m-%Y") as exp_date'),
+                 DB::raw('DATE_FORMAT(a.exp_date,"%d-%b-%y") as exp_date'),
                  DB::raw("COALESCE(bbb.branch_name,buyerbb.branch_name) as buyer_bank_branch_name"),
                  DB::raw("COALESCE(bbb.address,buyerbb.address) as buyer_bank_branch_address"),
                  DB::raw("COALESCE(lbb.branch_name,leanbb.branch_name) as lc_bank_branch_name"),
@@ -260,7 +261,8 @@ class CifCptController extends Controller
                 'a.ship_mode',
                 'cm.type',
                 'a.eta_destination_date',
-                'a.bl_no',
+                'a.bl_no','e.ship_company_name as forwarder_name','e.license_no',DB::raw("DATE_FORMAT(bl_date,'%d-%b-%y') as bl_date"),
+                'a.feeder_dollar_amount as freight_charge_usd','a.feeder_amount as freight_charge_bdt'
             )
             ->where('a.cif_cpt_master_id', $id)
             ->get();
@@ -303,7 +305,7 @@ class CifCptController extends Controller
              DB::raw("COALESCE(b.btb_bank_id,elc.buyer_bank_id) as btb_bank_id"),
              DB::raw("COALESCE(b.lc_open_bank_id,elc.lean_bank_id) as bank_id"),
              DB::raw("COALESCE(btb_bnk.bank_name,buyerb.bank_name) as lc_issue_bank"),
-             DB::raw("COALESCE(lean_bnk.bank_name,leanb.bank_name) as negotiating_bank"),
+             DB::raw("COALESCE(lean_bnk.short_code,leanb.short_code) as negotiating_bank"),
              DB::raw("COALESCE(b.mr_buyer_b_id,elc.buyer_id) as mr_buyer_b_id"),
              DB::raw("COALESCE(b.lc_bank_branch_id,elc.lean_bank_branch_id) as branch_id"),
             'a.ship_mode_id',
@@ -325,10 +327,13 @@ class CifCptController extends Controller
             'a.ship_mode',
             'a.eta_destination_date',
             'a.bl_no',
+            'e.ship_company_name as forwarder_name','e.license_no',DB::raw("DATE_FORMAT(bl_date,'%d-%b-%y') as bl_date"),
+                'a.feeder_dollar_amount as freight_charge_usd','a.feeder_amount as freight_charge_bdt'
         )
         ->where('a.invoice_no', "LIKE", "%{$search_text}%")
         ->whereNull('a.cif_cpt_master_id')
         ->whereNotNull('a.ex_factory_date')
+        ->whereIn('a.lc_type',[1,2])//1=Sales Contract,2=ELC
         ->orderBy('a.invoice_no', 'asc')
         ->get();
         return response()->json($invoices);

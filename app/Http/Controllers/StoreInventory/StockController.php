@@ -84,8 +84,8 @@ class StockController extends Controller
             ->leftJoin('mr_product_size as siz', 'a.size_id', 'siz.id')
             ->where('a.order_id',$request->order_id)
             ->where('a.item_id',$request->item_id)
-            ->where('a.remaining_qty', '<>' , 0)
-            ->where('a.remaining_qty', '<>' , null)
+            ->where('a.remaining_qty', '<>', '0')
+            ->whereNotNull('a.remaining_qty')
             ->select('a.*', 'b.name as warehouse_name', 'm_tex.tex_name', 's_sd.shade_name', 'c.name as bin_name','e.clr_name', 'd.sup_roll_no', 'siz.mr_product_pallete_name')
             ->get();
 

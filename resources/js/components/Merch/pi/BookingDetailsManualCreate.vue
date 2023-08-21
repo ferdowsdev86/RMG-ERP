@@ -173,7 +173,8 @@
                                                     <td v-else ></td>
                                                     <td class="text-right">
                                                         <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Garments Qty"  class="number fwb">
-                                                            {{ orderDeta.orderBom.garments_qty }}
+                                                            <!-- {{ orderDeta.orderBom.garments_qty }} -->
+                                                            {{ orderDeta.orderBom.depends_on === '0'?orderDeta.orderBom.gmt_qty:orderDeta.orderBom.garments_qty }}
                                                         </a>
                                                     </td>
                                                     <td>
@@ -210,7 +211,10 @@
                                                         <td class="text-right"> {{ details.color_name }}</td>
                                                         <td class="text-right"> {{ details.size }}</td>
 
-                                                        <td class="text-right"> {{ orderDeta.orderBom.garments_qty }}</td>
+                                                        <td class="text-right"> 
+                                                            <!-- {{ orderDeta.orderBom.garments_qty }} -->
+                                                            <input type="number" step="any" v-model="orderDeta.orderBom.garments_qty" class="form-control cursor-pointer" @input="changeSinGarmentQty(orderDeta.orderBom)">
+                                                        </td>
 
                                                         <td class="table-warning" :class="orderDeta.orderBom.consumption_status">
                                                             <input type="number" step="any" v-model="orderDeta.orderBom.total_booking_consumption" class="form-control cursor-pointer" @input="changeSinConsumption(orderDeta.orderBom)">
@@ -385,7 +389,6 @@
                                     </div>
                                 </div>
                             </div>
-                            <br>
                         </div>
 
                     </div>
@@ -427,6 +430,7 @@
                             <div class="row">
                                 <div class='col-xs-12 col-sm-12 pr0'>
                                     <div class="submit-invoice invoice-save-btn pull-right">
+                                        <h5 v-if="fields.tt_foc_type > 0" class="text-danger text-right d-inline">This PI reviews top management, because the PI type is {{ fields.tt_foc_type == '1'?'TT':'RTGS' }}.  </h5>
                                         <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Save</button>
                                     </div>
                                 </div>
@@ -872,6 +876,25 @@
             changeSummary(item){
                 item.total_booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(2)
                 this.summaryCalChange();
+            },
+            changeSinGarmentQty(item){
+                if(parseInt(item.garments_qty) === 0 || item.garments_qty == ''){
+                    item.total_booking_consumption = 0;
+                    item.booking_unit_price = 0;
+                }else{
+                    if(parseFloat(item.garments_qty) > parseFloat(item.gmt_qty)){
+                        $.notify("The garment qty can't exceed the costing garment qty!", 'error');
+                        item.garments_qty = item.gmt_qty;
+                    }
+                    if(parseFloat(item.total_booking_consumption) === 0){
+                        item.total_booking_consumption = item.unit_consumption;
+                    }
+
+                    if(parseFloat(item.booking_unit_price) === 0){
+                        item.booking_unit_price = item.precost_unit_price
+                    }
+                }
+                this.changeSinConsumption(item);
             },
             changeSinConsumption(item){
                 /*if(parseFloat(item.total_booking_consumption) > parseFloat(item.unit_consumption)){

@@ -194,6 +194,9 @@ export default {
                                 // this.zipperOnLoadComponentCalcultation();
                             }
                         }
+                        if(typeof response.data.booking_master.sup_type !== 'undefined' && response.data.booking_master.sup_type != ''){
+                            this.inputs.pi_category = response.data.booking_master.sup_type;
+                        }
                         this.dataLoading = false;
 
                     }else{

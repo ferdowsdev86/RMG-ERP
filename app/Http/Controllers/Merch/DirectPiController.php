@@ -48,8 +48,10 @@ class DirectPiController extends Controller
         $otherItems = DB::table('mr_cat_item')
             ->select('id as mr_cat_item_id', 'item_name', 'mcat_id as item_cat_id')
             // ->whereIn('mcat_id', [4,5,6])
-            ->get();
-        $data['chemical_items'] = collect($otherItems)->where('item_cat_id', 5)->all();
+            ->get()
+            ->toArray();
+        $chemicalItems = collect($otherItems)->where('item_cat_id', 5)->toArray();
+        $data['chemical_items'] = array_values($chemicalItems);
         $data['machine_items'] = collect($otherItems)->where('item_cat_id', 4)->all();
         $data['other_items'] = collect($otherItems)->all();
         return view('merch.direct_pi.create', compact('data'));
@@ -93,7 +95,6 @@ class DirectPiController extends Controller
                     break;
                 }
             }
-            
             $pi_master_id = DB::table('cm_pi_master')->insertGetId([
                 "pi_no" => $input->pi_no,
                 "ship_mode" => $input->ship_mode,
@@ -108,6 +109,7 @@ class DirectPiController extends Controller
                 "booking_master_id" => 0,
                 "pi_type" => $input->pi_type,
                 "pi_status" => "Active",
+                "hs_code" => collect($input->items)->whereNotNull('hs_code')->pluck('hs_code')->first()??'',
                 'created_by'=>auth()->user()->id
             ]);
             // file upload

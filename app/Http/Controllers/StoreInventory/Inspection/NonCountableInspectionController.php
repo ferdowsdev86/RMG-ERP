@@ -39,7 +39,7 @@ class NonCountableInspectionController extends Controller
             $query = DB::table('mbm_store_inventory.st_accessories_inspection_summary as a')
             ->leftJoin('mbm_store_inventory.gate_in_details as gd','a.gi_child_id','gd.id')
             ->leftJoin('mbmcomm.import_child_item_details as pid', 'gd.import_child_details_id', 'pid.id')
-            ->leftJoin('mr_cat_item as i','pid.mr_cat_item_id','i.id')
+            ->leftJoin('mr_cat_item as i','gd.mr_cat_item_id','i.id')
             ->leftJoin('mr_order_entry as o','gd.order_id','o.order_id')
             ->leftJoin('mbm_store_inventory.st_inspection_master as m','a.inspection_id','m.id')
             ->leftJoin('mbm_store_inventory.gate_in as g','m.gi_id','g.id')

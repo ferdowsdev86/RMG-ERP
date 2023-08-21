@@ -591,10 +591,9 @@ class AccessoriesController extends Controller
 
                                 $current_stock_qty = $accesories_detail_info[$i]->current_stock_qty ;
                                 $updated_stock_qty = $current_stock_qty + $accesories_detail_info[$i]->receive_qty;
-
                                 StStocks::where('order_id',$input['inspection_data']['order_id'])
                                 ->where('item_id',$input['inspection_data']['mr_cat_item_id'])
-                                ->where('size_id',$q->size_id)
+                                ->where('size_id',$accesories_detail_info[$i]->size_id)
                                 ->update(
                                     [
                                         'qty' => $updated_stock_qty,
@@ -697,7 +696,7 @@ class AccessoriesController extends Controller
 
                                 StStocks::where('order_id',$input['inspection_data']['order_id'])
                                 ->where('item_id',$input['inspection_data']['mr_cat_item_id'])
-                                ->where('clr_id',$q->clr_id)
+                                ->where('clr_id',$accesories_detail_info[$i]->clr_id)
                                 ->update(
                                     [
                                         'qty' => $updated_stock_qty,
@@ -840,7 +839,7 @@ class AccessoriesController extends Controller
                     $data["warehouse_name"] = $ware_house_list[$data["warehouse_id"]];
                     $data["bin_id"] = $input['bin_id'];
                     $data["bin_name"] =  $bin_list[$input['bin_id']];
-                }else if($depends_on ==3){
+                }else if($depends_on ==3||$depends_on ==5){
                     $prev_stock_qty = 0;
                     $accesories_detail_info = collect($accesories_detail_info)->map(function($q) use($input){
 
@@ -889,6 +888,7 @@ class AccessoriesController extends Controller
                                     'pi_details_id' => $pi_details_id,
                                     'unit_price' => $unitPrice,
                                     'clr_id' => $input['inspection_data']['clr_id'],
+                                    'size_id' => $accesories_detail_info[$i]->size_id,
                                     'sup_id' => $input['inspection_data']['mr_supplier_id'],
                                     'style_id' => $input['inspection_data']['mr_style_stl_id'],
                                     'buyer_id' => $input['inspection_data']['mr_buyer_b_id'],
@@ -911,8 +911,8 @@ class AccessoriesController extends Controller
 
                                 StStocks::where('order_id',$input['inspection_data']['order_id'])
                                 ->where('item_id',$input['inspection_data']['mr_cat_item_id'])
-                                ->where('size_id',$q->size_id)
-                                ->where('clr_id',$q->clr_id)
+                                ->where('size_id',$accesories_detail_info[$i]->size_id)
+                                ->where('clr_id',$accesories_detail_info[$i]->clr_id)
                                 ->update(
                                     [
                                         'qty' => $updated_stock_qty,

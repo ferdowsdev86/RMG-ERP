@@ -397,7 +397,7 @@ class ThreadTexConsumptionController extends Controller
         $data["status"] = false;
         try {
             $data["status"] = true;
-            $data['value'] = supplier_by_id();
+            $data['value'] = collect(supplier_by_id())->where('status', 1)->values();
         } catch (\Throwable $th) {
             $data["message"] = $th->getMessage();
         }

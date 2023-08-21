@@ -146,6 +146,14 @@ $segment5 = request()->segment(5);
             </li>
          @endif
 
+         @if (auth()->user()->canany(['Wash Production Report']))
+            <li class="{{ $segment2 == 'wash_send_receive_status' ? 'active' : '' }}">
+                <a href="{{ url('/production-tracking/wash_send_receive_status')}}" class="iq-waves-effect">
+                    <i class="las la-calendar-day"></i><span>Wash Send & Receive Status</span>
+                </a>
+            </li>
+         @endif
+
 
     </ul>
 </nav>

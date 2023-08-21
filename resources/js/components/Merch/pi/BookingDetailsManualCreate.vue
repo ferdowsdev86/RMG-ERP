@@ -70,17 +70,17 @@
                         <div class="col-xs-12 col-sm-2">
                             <div class="form-group has-float-label has-required">
                                 <div  class="form-group has-float-label has-required">
-                                    <v-select id="sales_contract" class="select-data" v-model="fields.tt_foc_type" :options="tt_types" label="name" :reduce="(type) => type.value" placeholder="Choose TT Type..."></v-select>
+                                    <v-select id="sales_contract" class="select-data" v-model="fields.tt_foc_type" :options="tt_types" label="name" :reduce="(type) => type.value" placeholder="Choose PI Type..."></v-select>
 
-                                    <label for="sales_contract">TT Type</label>
+                                    <label for="sales_contract">PI Type</label>
                                 </div>
                             </div>
                         </div>
                         <div class="col-xs-12 col-sm-2">
                             <div class="form-group has-float-label">
-                                <v-select id="sales_contract" class="select-data" v-model="fields.tt_payment_type" :options="tt_payment_types" label="name" :reduce="(type) => type.value" placeholder="Choose TT Payment Type..."></v-select>
+                                <v-select id="sales_contract" class="select-data" v-model="fields.tt_payment_type" :options="tt_payment_types" label="name" :reduce="(type) => type.value" placeholder="Choose PI Payment Type..."></v-select>
 
-                                <label for="sales_contract">TT Payment Type</label>
+                                <label for="sales_contract">PI Payment Type</label>
                             </div>
                         </div>
                     </div>
@@ -173,7 +173,8 @@
                                                     <td v-else ></td>
                                                     <td class="text-right">
                                                         <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Garments Qty"  class="number fwb">
-                                                            {{ orderDeta.orderBom.garments_qty }}
+                                                            <!-- {{ orderDeta.orderBom.garments_qty }} -->
+                                                            {{ orderDeta.orderBom.depends_on === '0'?orderDeta.orderBom.gmt_qty:orderDeta.orderBom.garments_qty }}
                                                         </a>
                                                     </td>
                                                     <td>
@@ -210,7 +211,10 @@
                                                         <td class="text-right"> {{ details.color_name }}</td>
                                                         <td class="text-right"> {{ details.size }}</td>
 
-                                                        <td class="text-right"> {{ orderDeta.orderBom.garments_qty }}</td>
+                                                        <td class="text-right"> 
+                                                            <!-- {{ orderDeta.orderBom.garments_qty }} -->
+                                                            <input type="number" step="any" v-model="orderDeta.orderBom.garments_qty" class="form-control cursor-pointer" @input="changeSinGarmentQty(orderDeta.orderBom)">
+                                                        </td>
 
                                                         <td class="table-warning" :class="orderDeta.orderBom.consumption_status">
                                                             <input type="number" step="any" v-model="orderDeta.orderBom.total_booking_consumption" class="form-control cursor-pointer" @input="changeSinConsumption(orderDeta.orderBom)">
@@ -247,8 +251,8 @@
                                                                 </a>
                                                             </p>
                                                         </td>
-                                                        <td class="text-right" v-if="orderDeta.po_status === 'yes'"> {{ item.qty }}</td>
-                                                        <td v-else class="table-warning" :class="item.garment_qty_status">
+                                                        <!-- <td class="text-right" v-if="orderDeta.po_status === 'yes'"> {{ item.qty }}</td> -->
+                                                        <td class="table-warning" :class="item.garment_qty_status">
                                                             <input type="number" step="any" v-model="item.qty" class="form-control cursor-pointer" @input="changeGarmentQty(k,orderDeta.orderPo, orderDeta.orderBom.garments_qty, orderDeta)">
                                                         </td>
                                                         <td class="table-warning" :class="item.consumption_status">
@@ -385,7 +389,6 @@
                                     </div>
                                 </div>
                             </div>
-                            <br>
                         </div>
 
                     </div>
@@ -427,6 +430,7 @@
                             <div class="row">
                                 <div class='col-xs-12 col-sm-12 pr0'>
                                     <div class="submit-invoice invoice-save-btn pull-right">
+                                        <h5 v-if="fields.tt_foc_type > 0" class="text-danger text-right d-inline">This PI reviews top management, because the PI type is {{ fields.tt_foc_type == '1'?'TT':'RTGS' }}.  </h5>
                                         <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Save</button>
                                     </div>
                                 </div>
@@ -461,13 +465,15 @@
                 block_pi:[],
                 sales_contract:[],
                 contract_id: null,
-                tt_types:[{name:'No',value:0},{name:'Yes',value:1}],
+                tt_types:[{name:'Regular',value:0},{name:'TT',value:1},{name:'RTGS',value:3}],
                 tt_payment_types:[{name:'No',value:0},{name:'Yes',value:1}],
             }
         },
         props:['getdata', 'summary', 'fields', 'suppliers', 'pi_categories', 'ship_modes'],
         created(){
             setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
+            // this.fields.tt_foc_type = 0;
+            // this.fields.tt_payment_type = 0;
             setTimeout(function(){
                 $('html, body').animate({
                     scrollTop: $("#booking-details").offset().top
@@ -542,6 +548,18 @@
                 $.each(items, function(index, val){
                     if(val.qty !== ''){
                         garmentQty += parseFloat(val.qty);
+                    }
+                    if(parseInt(val.qty) === 0 || val.qty == ''){
+                        val.booking_consumption = 0;
+                        val.booking_unit_price = 0;
+                    }else{
+                        if(parseInt(val.booking_consumption) === 0){
+                            val.booking_consumption = itemSum.orderBom.unit_consumption;
+                        }
+
+                        if(parseInt(val.booking_unit_price) === 0){
+                            val.booking_unit_price = itemSum.orderBom.precost_unit_price
+                        }
                     }
                 });
                 itemSum.total_garments = garmentQty;
@@ -858,6 +876,25 @@
             changeSummary(item){
                 item.total_booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(2)
                 this.summaryCalChange();
+            },
+            changeSinGarmentQty(item){
+                if(parseInt(item.garments_qty) === 0 || item.garments_qty == ''){
+                    item.total_booking_consumption = 0;
+                    item.booking_unit_price = 0;
+                }else{
+                    if(parseFloat(item.garments_qty) > parseFloat(item.gmt_qty)){
+                        $.notify("The garment qty can't exceed the costing garment qty!", 'error');
+                        item.garments_qty = item.gmt_qty;
+                    }
+                    if(parseFloat(item.total_booking_consumption) === 0){
+                        item.total_booking_consumption = item.unit_consumption;
+                    }
+
+                    if(parseFloat(item.booking_unit_price) === 0){
+                        item.booking_unit_price = item.precost_unit_price
+                    }
+                }
+                this.changeSinConsumption(item);
             },
             changeSinConsumption(item){
                 /*if(parseFloat(item.total_booking_consumption) > parseFloat(item.unit_consumption)){

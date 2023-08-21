@@ -50,6 +50,7 @@ class BTBController extends Controller
         ->leftJoin('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
         ->leftJoin('mbmcomm.setup_lc_type as l','btb.lc_type_id','=','l.id')
         ->leftJoin('mbmcomm.setup_btb_from_date as fd','btb.from_date_id','=','fd.id')
+        ->where('btb.status',1)
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('btb.lc_number', 'like', "%{$request->search}%")
@@ -91,7 +92,6 @@ class BTBController extends Controller
             {
                 $data['message'] = 'This LC Number is already exist!';
             }else{
-
                 $btb_master = BTBMaster::create(collect($request->validated())
                 ->except(['id','bank','item','btb_child'])
                 ->merge(['mr_cat_id'=>$request->item_id,'mr_supplier_id'=>$request->mr_supplier_id,
@@ -371,6 +371,7 @@ class BTBController extends Controller
                         $bank_coa = !$bank_accounts->isEmpty() ? collect($bank_accounts)->where('unit_id',$file_info->hr_unit)->sortBy('bat_id')->groupBy('bat_id')->map(function($q){
                             return collect($q)->first();
                         }) : [];
+                        
                         foreach ($request->btb_child as $key => $value) {
                             $value['mc_code'] = '';
                             if(!empty($value['marine_cover_no']) && $insurance_company)
@@ -609,7 +610,7 @@ class BTBController extends Controller
                                             'total_pi_value' => $pi['pi_value'],
                                             'status' => $pi['tt_foc_type'] == 2 ? 1 : $pi['id_status'],
                                         ];
-                                        if(in_array($pi['id_status'],[2,3])){
+                                        if(in_array($pi['id_status'],[2,3,4])){
                                             $new_increased_decreased_pi[] = $pi['pi_id'];
                                         }
                                         if($pi['ref_pi_id'])
@@ -741,14 +742,18 @@ class BTBController extends Controller
         ->when($lc_type == 0, function($q) use ($file_id){
             $q->where('pim.tt_foc_type',0)->whereIn('pim.pi_type',[0,1])->where([['sc.file_no_id',$file_id],['pim.btb_status','<>',1]]);//0=Regular,1= Direct Pi
         })
-        ->when($lc_type == 3, function($q) use ($file_id){//3=
-            $q->where('pim.tt_foc_type',0)->where('pim.pi_type',2)->where([['pim.file_id',$file_id],['pim.btb_status','<>',1]]);//2=Chemical PI
+        ->when($lc_type == 3, function($q) use ($file_id){
+            $q->where('pim.tt_foc_type',0)->where('pim.pi_type',2)->where([['pim.file_id',$file_id],['pim.btb_status','<>',1]]);//Chemical PI
         })
         ->when($lc_type == 4, function($q) use ($file_id){
-            $q->where('pim.tt_foc_type',0)->where('pim.pi_type',3)->where([['pim.file_id',$file_id],['pim.btb_status','<>',1]]);//3=Machinaris PI
+            $q->where('pim.tt_foc_type',0)->where('pim.pi_type',3)->where([['pim.file_id',$file_id],['pim.btb_status','<>',1]]);//Machinaris PI
         })
         ->when($lc_type == 5, function($q) use ($file_id){
-            $q->where('pim.tt_foc_type',0)->where('pim.pi_type',4)->where([['pim.file_id',$file_id],['pim.btb_status','<>',1]]);//4=Others PI
+            $q->whereIn('pim.pi_type',[0,1])
+            ->where([['pim.tt_foc_type',3],['sc.file_no_id',$file_id],['pim.btb_status','<>',1]]);//RTGS PI
+        })
+        ->when($lc_type == 6, function($q) use ($file_id){
+            $q->where('pim.tt_foc_type',0)->where('pim.pi_type',4)->where([['pim.file_id',$file_id],['pim.btb_status','<>',1],['pim.tt_approval_status',1]]);//Others PI
         })
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
@@ -778,11 +783,13 @@ class BTBController extends Controller
             $q->total_pi_value = $q->ref_pi_id ? number_format($q->pi_value - $q->ref_pi_value,2,'.','') : $q->pi_value;
             if($pi_value == $q->total_pi_value)
             {
-                $q->id_status = 0;
+                $q->id_status = 0;//Regular
             }else if(($q->pi_value - ($q->ref_pi_value ?? 0)) > 0){
-                $q->id_status = 2;
+                $q->id_status = 2;//Increased
             }else if(($q->pi_value - ($q->ref_pi_value ?? 0)) < 0){
-                $q->id_status = 3;
+                $q->id_status = 3;//Descreased
+            }else{
+                $q->id_status = 4;//Others
             }
 
             $pi_child = isset($pi_details[$q->pi_id]) ? $pi_details[$q->pi_id] : [];
@@ -860,6 +867,10 @@ class BTBController extends Controller
             $q->where('pim.tt_foc_type',0)->where('pim.pi_type',3)->where('pim.file_id',$request->file_id);//3=Machinaris PI
         })
         ->when($request->btb_type == 5, function($q) use ($request){
+            $q->whereIn('pim.pi_type',[0,1])
+            ->where([['pim.tt_foc_type',3],['sc.file_no_id',$request->file_id],['pim.btb_status','<>',1],['pim.tt_approval_status',1]]);//RTGS PI
+        })
+        ->when($request->btb_type == 6, function($q) use ($request){
             $q->where('pim.tt_foc_type',0)->where('pim.pi_type',4)->where('pim.file_id',$request->file_id);//4=Others PI
         })
         ->select(
@@ -882,11 +893,13 @@ class BTBController extends Controller
             $q->total_pi_value = $q->ref_pi_id ? number_format($q->pi_value - $q->ref_pi_value,2,'.','') :  $q->pi_value;
             if($pi_value == $q->total_pi_value)
             {
-                $q->id_status = 0;
+                $q->id_status = 0;//Regular
             }else if(($q->pi_value - ($q->ref_pi_value ?? 0)) > 0){
-                $q->id_status = 2;
+                $q->id_status = 2;//Increased
             }else if(($q->pi_value - ($q->ref_pi_value ?? 0)) < 0){
-                $q->id_status = 3;
+                $q->id_status = 3;//Decreased
+            }else{
+                $q->id_status = 4;//Others
             }
             return $q;
         });

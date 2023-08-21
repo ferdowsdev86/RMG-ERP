@@ -93,8 +93,8 @@
                                                 <th style="vertical-align: middle;" width="15%">Style</th>
                                                 <th style="vertical-align: middle;" width="10%">Order No</th>
                                                 <th style="vertical-align: middle;" width="10%">PO No</th>
-                                                <th style="vertical-align: middle;" width="10%">Color Code</th>
-                                                <th style="vertical-align: middle;" width="10%">Color Qty</th>
+                                                <th style="vertical-align: middle;" width="10%">Clr Code</th>
+                                                <th style="vertical-align: middle;" width="10%">Clr Qty</th>
                                                 <th v-if="fields.status == 'Out' && fields.opr_id == 1" style="vertical-align: middle;" width="15%">Total Output Qty</th>
                                                 <th v-else style="vertical-align: middle;" width="15%">IN Qty</th>
                                                 <th style="vertical-align: middle;" width="15%">OUT Qty</th>
@@ -131,7 +131,7 @@
 
                                                             {{ prd_data.line_name }}
                                                         </td>
-                                                        <td colspan="8" v-if="prd_data.value.length === 0"
+                                                        <td colspan="10" v-if="prd_data.value.length === 0"
                                                             class="prod-relative1">
                                                             <button class="btn btn-xs add-new-line"
                                                                 @click="addNewPo(prd_data, fk, lk)"><i
@@ -180,7 +180,7 @@
 
 
                                                         <td v-if="!show_in">
-                                                            <div class="row"
+                                                            <!-- <div class="row"
                                                                 style="margin-top: 0px !important; margin-bottom: 0px !important;"
                                                                 v-if="pro.po_status === '2'">
                                                                 <div class="col-11" style="padding-right: 0px !important;">
@@ -194,14 +194,28 @@
                                                                         style="margin-left: -41px !important;  border: none !important; font-size: 13px !important;"
                                                                         class="btn btn-outline-primary"
                                                                         @click="sizeQtyCalculation(prd_data, pro)"
-                                                                        disabled><i
+                                                                        disabled>888<i
                                                                             style=" margin: 3px 1px !important; font-size: 16px !important;"
                                                                             class="fa fa-plus-square"
                                                                             aria-hidden="true"></i></button>
                                                                 </div>
 
+                                                            </div> -->
+
+                                                            <div class="input-group mb-3" v-if="pro.po_status === '2'">
+                                                                <input type="number" v-model="pro.in_qty" class="form-control" step="any" placeholder="0" aria-label="0" aria-describedby="out-qty2" @input="sizeQtyStatus(prd_data, pro)">
+                                                                <span class="input-group-text" id="out-qty2">
+                                                                    <button type="button"
+                                                                        style="padding: 0px; border: none; border-radius: none;"
+                                                                        class="btn btn-outline-primary"
+                                                                        @click="sizeQtyCalculation(prd_data, pro)" disabled><i
+                                                                            style=" margin: 3px 1px !important; font-size: 16px !important;"
+                                                                            class="fa fa-plus-square"
+                                                                            aria-hidden="true"></i></button>
+                                                                </span>
                                                             </div>
-                                                            <div class="row"
+
+                                                            <!-- <div class="row"
                                                                 style="margin-top: 0px !important; margin-bottom: 0px !important;"
                                                                 v-if="pro.po_status === '1'">
                                                                 <div class="col-11" style="padding-right: 0px !important;">
@@ -214,15 +228,27 @@
                                                                     <button type="button"
                                                                         style="margin-left: -41px !important;  border: none !important; font-size: 13px !important;"
                                                                         class="btn btn-outline-primary"
-                                                                        @click="sizeQtyCalculation(prd_data, pro)"><i
+                                                                        @click="sizeQtyCalculation(prd_data, pro)">666<i
                                                                             style=" margin: 3px 1px !important; font-size: 16px !important;"
                                                                             class="fa fa-plus-square"
                                                                             aria-hidden="true"></i></button>
                                                                 </div>
+                                                            </div> -->
 
-
+                                                            <div class="input-group mb-3" v-if="pro.po_status === '1'">
+                                                                <input type="number" v-model="pro.in_qty" class="form-control" step="any" placeholder="0" aria-label="0" aria-describedby="out-qty2" @input="sizeQtyStatus(prd_data, pro)" disabled>
+                                                                <span class="input-group-text" id="out-qty2">
+                                                                    <button type="button"
+                                                                        style="padding: 0px; border: none; border-radius: none;"
+                                                                        class="btn btn-outline-primary"
+                                                                        @click="sizeQtyCalculation(prd_data, pro)"><i
+                                                                            style=" margin: 3px 1px !important; font-size: 16px !important;"
+                                                                            class="fa fa-plus-square"
+                                                                            aria-hidden="true"></i></button>
+                                                                </span>
                                                             </div>
-                                                            <div class="row"
+
+                                                            <!-- <div class="row"
                                                                 style="margin-top: 0px !important; margin-bottom: 0px !important;"
                                                                 v-if="pro.po_status === '0'">
                                                                 <div class="col-11" style="padding-right: 0px !important;">
@@ -235,13 +261,24 @@
                                                                     <button type="button"
                                                                         style="margin-left: -41px !important;  border: none !important; font-size: 13px !important;"
                                                                         class="btn btn-outline-primary"
-                                                                        @click="sizeQtyCalculation(prd_data, pro)"><i
+                                                                        @click="sizeQtyCalculation(prd_data, pro)">777<i
                                                                             style=" margin: 3px 1px !important; font-size: 16px !important;"
                                                                             class="fa fa-plus-square"
                                                                             aria-hidden="true"></i></button>
                                                                 </div>
+                                                            </div> -->
 
-
+                                                            <div class="input-group mb-3" v-if="pro.po_status === '0'">
+                                                                <input type="number" v-model="pro.in_qty" class="form-control" step="any" placeholder="0" aria-label="0" aria-describedby="out-qty1" @input="sizeQtyStatus(prd_data, pro)">
+                                                                <span class="input-group-text" id="out-qty1">
+                                                                    <button type="button"
+                                                                        style="padding: 0px; border: none; border-radius: none;"
+                                                                        class="btn btn-outline-primary"
+                                                                        @click="sizeQtyCalculation(prd_data, pro)"><i
+                                                                            style=" margin: 3px 1px !important; font-size: 16px !important;"
+                                                                            class="fa fa-plus-square"
+                                                                            aria-hidden="true"></i></button>
+                                                                </span>
                                                             </div>
                                                         </td>
                                                         <td v-else>
@@ -257,7 +294,7 @@
                                                             </template>
                                                             
                                                             <template v-else>
-                                                                <div class="row"
+                                                                <!-- <div class="row"
                                                                     style="margin-top: 0px !important; margin-bottom: 0px !important;"
                                                                     v-if="pro.po_status === '2'">
                                                                     <div class="col-11" style="padding-right: 0px !important;">
@@ -276,8 +313,21 @@
                                                                                 class="fa fa-plus-square"
                                                                                 aria-hidden="true"></i></button>
                                                                     </div>
+                                                                </div> -->
+
+                                                                <div class="input-group mb-3" v-if="pro.po_status === '2'">
+                                                                    <input type="number" v-model="pro.out_qty" class="form-control" step="any" placeholder="0" aria-label="0" aria-describedby="out-qty2" @input="sizeQtyStatus(prd_data, pro)">
+                                                                    <span class="input-group-text" id="out-qty2">
+                                                                        <button type="button"
+                                                                            style="padding: 0px; border: none; border-radius: none;"
+                                                                            class="btn btn-outline-primary"
+                                                                            @click="sizeQtyCalculation(prd_data, pro)" disabled><i
+                                                                                style=" margin: 3px 1px !important; font-size: 16px !important;"
+                                                                                class="fa fa-plus-square"
+                                                                                aria-hidden="true"></i></button>
+                                                                    </span>
                                                                 </div>
-                                                                <div class="row"
+                                                                <!-- <div class="row"
                                                                     style="margin-top: 0px !important; margin-bottom: 0px !important;"
                                                                     v-if="pro.po_status === '1'">
                                                                     <div class="col-11" style="padding-right: 0px !important;">
@@ -296,8 +346,22 @@
                                                                                 aria-hidden="true"></i></button>
                                                                     </div>
 
+                                                                </div> -->
+
+
+                                                                <div class="input-group mb-3" v-if="pro.po_status === '1'">
+                                                                    <input type="number" v-model="pro.out_qty" class="form-control" step="any" placeholder="0" aria-label="0" aria-describedby="out_qty1" @input="sizeQtyStatus(prd_data, pro)" disabled>
+                                                                    <span class="input-group-text" id="out_qty1">
+                                                                        <button type="button"
+                                                                            style="padding: 0px; border: none; border-radius: none;"
+                                                                            class="btn btn-outline-primary"
+                                                                            @click="sizeQtyCalculation(prd_data, pro)"><i
+                                                                                style=" margin: 3px 1px !important; font-size: 16px !important;"
+                                                                                class="fa fa-plus-square"
+                                                                                aria-hidden="true"></i></button>
+                                                                    </span>
                                                                 </div>
-                                                                <div class="row"
+                                                                <!-- <div class="row"
                                                                     style="margin-top: 0px !important; margin-bottom: 0px !important;"
                                                                     v-if="pro.po_status === '0'">
                                                                     <div class="col-11" style="padding-right: 0px !important;">
@@ -310,11 +374,24 @@
                                                                         <button type="button"
                                                                             style="margin-left: -41px !important; border: none !important; font-size: 13px !important;"
                                                                             class="btn btn-outline-primary"
-                                                                            @click="sizeQtyCalculation(prd_data, pro)"><i
+                                                                            @click="sizeQtyCalculation(prd_data, pro)">666<i
                                                                                 style=" margin: 3px 1px !important; font-size: 16px !important;"
                                                                                 class="fa fa-plus-square"
                                                                                 aria-hidden="true"></i></button>
                                                                     </div>
+                                                                </div> -->
+                                                                <!-- {{ pro.po_status }} -->
+                                                                <div class="input-group mb-3" v-if="pro.po_status === '0'">
+                                                                    <input type="number" v-model="pro.out_qty" class="form-control" step="any" placeholder="0" aria-label="0" aria-describedby="out_qty3" @input="sizeQtyStatus(prd_data, pro)">
+                                                                    <span class="input-group-text" id="out_qty3">
+                                                                        <button type="button"
+                                                                            style="padding: 0px; border: none; border-radius: none;"
+                                                                            class="btn btn-outline-primary"
+                                                                            @click="sizeQtyCalculation(prd_data, pro)"><i
+                                                                                style=" margin: 3px 1px !important; font-size: 16px !important;"
+                                                                                class="fa fa-plus-square"
+                                                                                aria-hidden="true"></i></button>
+                                                                    </span>
                                                                 </div>
                                                             </template>
                                                             <!-- <div class="row"
@@ -514,7 +591,8 @@
                             <houly-output-table v-if="displayHourlyOutputTable" 
                             :hourlyOutputData="hourlyOutputData" 
                             :heading="hourlyOutputHeadingData" 
-                            :hourlyModalData="hourlyModalData"></houly-output-table>
+                            :hourlyModalData="hourlyModalData"
+                            :hourOutputTotal="hourOutputTotal"></houly-output-table>
                         </template>
                     </div>
                 </div>
@@ -757,6 +835,7 @@ export default {
             hourlyOutputHeadingData: [],
             hourlyOutputData: [],
             hourlyModalData: {},
+            hourOutputTotal: 0,
             hourlyTarget: 0,
             outputUpdateKeyMap: {},
             isLast: false,
@@ -910,9 +989,10 @@ export default {
             if (flag === 0) {
                 this.result_data = [];
                 this.loading = true;
-                axios.get(this.url + '/production-tracking/daily-production/create', {
-                    params: self.fields
-                })
+                axios
+                    .get(this.url + '/production-tracking/daily-production/create', {
+                        params: self.fields
+                    })
                     .then(response => {
                         if (response.data.type === 'success') {
                             this.result_data = response.data.value;
@@ -921,6 +1001,15 @@ export default {
                             this.loadDisable();
                         } else {
                             $.notify(response.data.message, response.data.type);
+                        }
+                    })
+                    .catch(error => {
+                        if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
+                            $.notify("Your session has expired. Redirect to login in 3 second.", "error");
+
+                            setTimeout(() => {
+                                window.location.replace(`${window.location.origin}/login`);
+                            }, 3000);
                         }
                     });
             } else {
@@ -938,7 +1027,8 @@ export default {
             this.selected_po = [];
             this.po_loading = true;
             $("#poModal").modal('show');
-            axios.post(this.url + '/production-tracking/daily-production-po', { data: data, input: this.fields })
+            axios
+                .post(this.url + '/production-tracking/daily-production-po', { data: data, input: this.fields })
                 .then(response => {
                     if (response.data.type === 'success') {
                         console.log(response.data.value);
@@ -946,6 +1036,15 @@ export default {
                         this.po_loading = false;
                     } else {
                         $.notify(response.data.message, response.data.type);
+                    }
+                })
+                .catch(error => {
+                    if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
+                        $.notify("Your session has expired. Redirect to login in 3 second.", "error");
+
+                        setTimeout(() => {
+                            window.location.replace(`${window.location.origin}/login`);
+                        }, 3000);
                     }
                 });
         },
@@ -1063,6 +1162,15 @@ export default {
                     if (response.data.type === 'success') {
                         this.dailyProductionLoad();
                     }
+                })
+                .catch(error => {
+                    if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
+                        $.notify("Your session has expired. Redirect to login in 3 second.", "error");
+
+                        setTimeout(() => {
+                            window.location.replace(`${window.location.origin}/login`);
+                        }, 3000);
+                    }
                 });
         },
         sizeQtyCalculation(prd_data, pro) {
@@ -1091,6 +1199,7 @@ export default {
 
         },
         sizeQtyStatus(prd_data, pro) {
+            console.log(prd_data, pro)
             this.currentIndex = pro;
             this.productionData = prd_data;
             // this.calculateTotal(this.productionData,this.currentIndex);
@@ -1175,7 +1284,8 @@ export default {
                 }
             }
             // console.log(dataToBeSent);
-            axios.post(this.url + '/production-tracking/hourly-production-outputs', dataToBeSent)
+            axios
+                .post(this.url + '/production-tracking/hourly-production-outputs', dataToBeSent)
                 .then(response => {
                     this.displayHourlyOutputTable = true;
                     if (response.data.type=='success') {
@@ -1185,6 +1295,7 @@ export default {
                         let targetQty = parseFloat(response.data.value.target.target_qty);
                         let targetPerHour = targetQty / hour;
                         this.hourlyTarget = Math.ceil(targetPerHour);
+                        this.hourOutputTotal = response.data.data.daily_production.prod_qty;
 
                         // console.log('dfasdf');
                         // find selected unit index
@@ -1232,6 +1343,14 @@ export default {
                     if (error && error.response && error.response.status == 500) {
                         $.notify(error.response.data.message);
                     }
+
+                    if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
+                        $.notify("Your session has expired. Redirect to login in 3 second.", "error");
+
+                        setTimeout(() => {
+                            window.location.replace(`${window.location.origin}/login`);
+                        }, 3000);
+                    }
                 });
         },
         closeHourlyOutputModal() {
@@ -1246,7 +1365,8 @@ export default {
                 this.line = {};
                 this.hourlyOutputHeadingData = {};
 
-                axios.get(`/production-tracking/daily-production/${daily_production_id}`)
+                axios
+                    .get(`/production-tracking/daily-production/${daily_production_id}`)
                     .then(response => {
 
                         // console.log("floor:"+this.targetFloorKey);
@@ -1290,6 +1410,15 @@ export default {
                         }
                         
                         this.outputUpdateKeyMap = {};
+                    })
+                    .catch(error => {
+                        if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
+                            $.notify("Your session has expired. Redirect to login in 3 second.", "error");
+
+                            setTimeout(() => {
+                                window.location.replace(`${window.location.origin}/login`);
+                            }, 3000);
+                        }
                     });
 
             /*if(this.autoSaveFlag === true){

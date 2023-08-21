@@ -32,7 +32,7 @@ class HourlyProductionController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Response|\Illuminate\View\View|\Illuminate\Contracts\View\Factory
      */
     public function index()
     {
@@ -46,10 +46,12 @@ class HourlyProductionController extends Controller
             ];
         
             return view('production.hourly-production-output.index', compact('data'));
-        } catch (\Exception $exception) {
+        } catch (\Exception $e) {
+            $data['type'] = 'error';
+            
+            $data['message'] = "Something went wrong. Ref: " . error_logger($e);
 
-            toastr()->error($exception->getMessage());
-            return redirect()->back();
+            return response()->json($data, 400);
         }
     }
 
@@ -132,6 +134,7 @@ class HourlyProductionController extends Controller
             $data['value'] = $value;
             $data['data'] = [
                 'daily_production_id' => $dailyProductionId,
+                'daily_production' => $dailyProduction
             ];
 
             DB::commit();

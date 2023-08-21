@@ -78,7 +78,7 @@ class BankAcceptanceEntryController extends Controller
 
             if($bank_acceptance)
             {
-                $this->ledger_data($bank_acceptance);
+                $this->ledger_data($bank_acceptance,$request);
 
                 $this->loan_ledger_data($bank_acceptance);
 
@@ -176,7 +176,7 @@ class BankAcceptanceEntryController extends Controller
         ->where('btb.lc_number',"LIKE","%{$search_text}%")
         ->where('btb.btb_type',0)
         ->whereNull('btb.close_date')
-        ->select('btb.id','b.bank_name','btb.lc_number','btb.lc_period','btb.supplier_period')
+        ->select('btb.id','b.bank_name','btb.lc_number','btb.lc_period','btb.supplier_period','btb.from_date_id')
         ->orderBy('btb.id')
         ->get();
 
@@ -186,7 +186,8 @@ class BankAcceptanceEntryController extends Controller
     public function lc_invoice_list($btb_master_id)
     {
         $data = DB::table('mbmcomm.import_master AS a')
-        ->select('a.id','a.transp_doc_no1 as bl_no','a.transp_doc_date as bl_date',DB::raw("(REPLACE(FORMAT(IFNULL(a.pkg_value,0), 2), ',', '')) AS value"),'g.file_no',
+        ->select('a.id','a.transp_doc_no1 as bl_no','a.transp_doc_date as bl_date','a.transp_doc_date as sorting_date',
+        DB::raw("(REPLACE(FORMAT(IFNULL(a.pkg_value,0), 2), ',', '')) AS value"),'g.file_no',
             's.sup_name')
         ->join('mbmcomm.btb_master AS b','a.btb_master_id','b.id')
         ->join('mr_supplier as s','b.mr_supplier_id','=','s.sup_id')
@@ -234,7 +235,7 @@ class BankAcceptanceEntryController extends Controller
             ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
             ->where('acc.id', $request->id)->first();
 
-            $import_master = DB::table('mbmcomm.import_master')->where('cm_bank_acpt_id',$request->id)->first();
+            $import_master = implode(', ',DB::table('mbmcomm.import_master')->where('cm_bank_acpt_id',$request->id)->pluck('transp_doc_no1')->toArray());
 
             $file_info = $this->financeService->file_info($cm_bank_acpt->file_id);
             $cost_center = $this->financeService->cost_center_by_unit_dept($file_info->hr_unit,56);//56=Commercial Department
@@ -291,11 +292,12 @@ class BankAcceptanceEntryController extends Controller
                         'source_point' => 'INTEREST CHARGING',
                         'show_json_data' => 1,
                         'details' => [
-                            ['key'=> 'B/L NO.','value'=> $import_master->transp_doc_no1],
+                            ['key'=> 'ILC NO.','value'=> $cm_bank_acpt->lc_number],
+                            ['key'=> 'B/L NO.','value'=> $import_master],
                             ['key'=> 'AMOUNT','value'=> $total_amount],
                             ['key'=> 'INTEREST CHARGING','value'=> 'YES'],
                         ],
-                        'subject_id' => $import_master->id,
+                        'subject_id' => $cm_bank_acpt->id,
                         'subject_type' => 'interest_charging',
                     ];
 
@@ -305,18 +307,18 @@ class BankAcceptanceEntryController extends Controller
                         'chart_of_account_id' => $upas_interest_coa_account,
                         'debit' => $total_amount,
                         'credit' => 0,
-                        'narration' => "UPAS Interest :: [B/L NO. - $import_master->transp_doc_no1]",
+                        'narration' => "UPAS Interest :: [ILC NO:: $cm_bank_acpt->lc_number and B/L NO.:: $import_master]",
                         'type' => 'interest_charging',
-                        'source' => $import_master->id
+                        'source' => $cm_bank_acpt->id
                     ]);
                     array_push($item_data, [
                         'cost_centre_id' => $cost_center ? $cost_center->id : null,
                         'chart_of_account_id' => $bank_upas_coa_account,
                         'debit' => 0,
                         'credit' => $total_amount,
-                        'narration' => "UPAS :: [B/L NO. - $import_master->transp_doc_no1]",
+                        'narration' => "UPAS :: [ILC NO:: $cm_bank_acpt->lc_number and B/L NO.:: $import_master]",
                         'type' => 'interest_charging',
-                        'source' => $import_master->id,
+                        'source' => $cm_bank_acpt->id,
                     ]);
                     // dd($item_data);
                     $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'UPASS INTEREST', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
@@ -339,12 +341,13 @@ class BankAcceptanceEntryController extends Controller
                     'source_point' => 'LOAN SETTLEMENT',
                     'show_json_data' => 1,
                     'details' => [
-                        ['key'=> 'B/L NO.','value'=> $import_master->transp_doc_no1],
+                        ['key'=> 'ILC NO.','value'=> $cm_bank_acpt->lc_number],
+                        ['key'=> 'B/L NO.','value'=> $import_master],
                         ['key'=> 'BANK','value'=> $cm_bank_acpt->bank_name],
                         ['key'=> 'AMOUNT','value'=> $total_amount],
                         ['key'=> 'LOAN SETTLEMENT','value'=> 'YES'],
                     ],
-                    'subject_id' => $import_master->id,
+                    'subject_id' => $cm_bank_acpt->id,
                     'subject_type' => 'loan_settlement',
                 ];
 
@@ -353,7 +356,7 @@ class BankAcceptanceEntryController extends Controller
                 if(!in_array($cm_bank_acpt->lc_type_id,[1,7,9]))
                 {
 
-                    $loan_provision_amount = Entry::where('subject_id',$import_master->id)->whereIn('subject_type',['supplier_loan_creation',
+                    $loan_provision_amount = Entry::where('subject_id',$cm_bank_acpt->id)->whereIn('subject_type',['supplier_loan_creation',
                     'interest_charging'])->sum('debit');
 
                     array_push($item_data, [
@@ -361,9 +364,9 @@ class BankAcceptanceEntryController extends Controller
                         'chart_of_account_id' => $upas_coa_account,
                         'debit' => number_format($loan_provision_amount,2,'.',''),
                         'credit' => 0,
-                        'narration' => "Loan Settlement :: [B/L NO. - $import_master->transp_doc_no1]",
+                        'narration' => "Loan Settlement :: [ILC NO:: $cm_bank_acpt->lc_number and B/L NO.:: $import_master]",
                         'type' => 'loan_settlement',
-                        'source' => $import_master->id
+                        'source' => $cm_bank_acpt->id
                     ]);
 
                     // dd($total_amount,number_format($request->interest_amount * $exchange_rate->rate,2,'.',''),$loan_provision_amount,$exchange_rate->rate);
@@ -375,9 +378,9 @@ class BankAcceptanceEntryController extends Controller
                             'chart_of_account_id' => $upas_expense_coa_account,
                             'debit' => $total_amount > number_format($loan_provision_amount,2,'.','') ? number_format($total_amount - $loan_provision_amount,2,'.','') : 0,
                             'credit' => $total_amount < number_format($loan_provision_amount,2,'.','') ? number_format($loan_provision_amount - $total_amount,2,'.','') : 0,
-                            'narration' => "Loan Settlement UPAS Interest Expense :: [B/L NO. - $import_master->transp_doc_no1]",
+                            'narration' => "Loan Settlement UPAS Interest Expense :: [ILC NO:: $cm_bank_acpt->lc_number and B/L NO.:: $import_master]",
                             'type' => 'loan_settlement',
-                            'source' => $import_master->id
+                            'source' => $cm_bank_acpt->id
                         ]);
                     }
 
@@ -389,9 +392,9 @@ class BankAcceptanceEntryController extends Controller
                         'chart_of_account_id' => $upas_coa_account,
                         'debit' => $interest_amount > 0 ? ($total_amount-$interest_amount) :  $total_amount,
                         'credit' => 0,
-                        'narration' => "Loan Settlement :: [B/L NO. - $import_master->transp_doc_no1]",
+                        'narration' => "Loan Settlement :: [ILC NO:: $cm_bank_acpt->lc_number and B/L NO.:: $import_master]",
                         'type' => 'loan_settlement',
-                        'source' => $import_master->id
+                        'source' =>$cm_bank_acpt->id
                     ]);
                     if($interest_amount > 0)
                     {
@@ -400,9 +403,9 @@ class BankAcceptanceEntryController extends Controller
                             'chart_of_account_id' => $upas_expense_coa_account,
                             'debit' => $interest_amount,
                             'credit' => 0,
-                            'narration' => "Loan Settlement UPAS Expense :: [B/L NO. - $import_master->transp_doc_no1]",
+                            'narration' => "Loan Settlement UPAS Expense :: [ILC NO:: $cm_bank_acpt->lc_number and B/L NO.:: $import_master]",
                             'type' => 'loan_settlement',
-                            'source' => $import_master->id
+                            'source' =>$cm_bank_acpt->id
                         ]);
                     }
 
@@ -413,12 +416,12 @@ class BankAcceptanceEntryController extends Controller
                     'chart_of_account_id' => $bank_coa_account,
                     'debit' => 0,
                     'credit' => $total_amount,
-                    'narration' => "Loan Settlement ::  [B/L NO. - $import_master->transp_doc_no1 and Bank - $cm_bank_acpt->bank_name]",
+                    'narration' => "Loan Settlement :: $cm_bank_acpt->bank_name [ILC NO:: $cm_bank_acpt->lc_number and B/L NO.:: $import_master]",
                     'type' => 'loan_settlement',
-                    'source' => $import_master->id,
+                    'source' =>$cm_bank_acpt->id,
                 ]);
 
-                $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'LS', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
+                $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Loan Settlement', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
 
             }
 
@@ -433,7 +436,7 @@ class BankAcceptanceEntryController extends Controller
         return$data;
     }
 
-    protected function ledger_data($bank_acceptance)
+    protected function ledger_data($bank_acceptance,$data)
     {
         try {
             $git_coa_account = coa_info(102010101);//102010101= GIT-Material value
@@ -450,21 +453,26 @@ class BankAcceptanceEntryController extends Controller
                 $file_info = $this->financeService->file_info($btb_master->file_id);
                 $cost_center = $this->financeService->cost_center_by_unit_dept($file_info->hr_unit,56);//56=Commercial Department
 
-                $import_master = DB::table('mbmcomm.import_master')->where('cm_bank_acpt_id',$bank_acceptance->id)->first();
+                $import_master = implode(', ',DB::table('mbmcomm.import_master')->where('cm_bank_acpt_id',$bank_acceptance->id)->pluck('transp_doc_no1')->toArray());
 
                 $total_amount = number_format($bank_acceptance->value * $exchange_rate->rate,2,'.','');
+                $invoices = collect($data->invoice_list)->map(function($q) use ($exchange_rate){
+                    $q['value'] = number_format($q['value'] * $exchange_rate->rate,2,'.','');
+                    return $q;
+                })->pluck('value','id')->all();
+
                 $json_data = (object)[
                     'source_point' => 'GIT Bank Acceptance',
                     'show_json_data' => 1,
                     'details' => [
-                        ['key'=> 'B/L NO.','value'=> $import_master->transp_doc_no1],
+                        ['key'=> 'ILC NO.','value'=> $btb_master->lc_number],
+                        ['key'=> 'B/L NO.','value'=> $import_master],
                         ['key'=> 'SUPPLIER','value'=> $btb_master->sup_name.' ['.$btb_master->sup_code.']'],
-                        ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
                         ['key'=> 'AMOUNT','value'=> $total_amount],
                         ['key'=> 'GIT','value'=> 'YES'],
                     ],
-                    'subject_id' => $import_master->id,
-                    'subject_type' => 'git_bank_acceptane_imp',
+                    'subject_id' => $bank_acceptance->id,
+                    'subject_type' => 'git_bank_acceptane_imp'
                 ];
 
                 $item_data = [];
@@ -473,7 +481,7 @@ class BankAcceptanceEntryController extends Controller
                     'chart_of_account_id' => $git_coa_account->id,
                     'debit' => $total_amount,
                     'credit' => 0,
-                    'narration' => "GIT :: $import_master->transp_doc_no1 Material",
+                    'narration' => "GIT :: $import_master Material",
                     'type' => 'git',
                     'source' => $bank_acceptance->id,
                 ]);
@@ -486,7 +494,7 @@ class BankAcceptanceEntryController extends Controller
                     'type' => 'git',
                     'source' => $bank_acceptance->id
                 ]);
-                $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+                $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data,json_encode($invoices));
                 $supplier_ledger = (object)[
                     'supplier_id' => $btb_master->sup_id,
                     'date' => date('Y-m-d'),
@@ -494,7 +502,7 @@ class BankAcceptanceEntryController extends Controller
                     'credit' => $total_amount,
                     'payment_type' => 'bank-transfer',
                     'payment_details' => 'GIT Supplier Trade Payable',
-                    'notes' => "GIT :: [B/L NO.:$import_master->transp_doc_no1] Trade Payable",
+                    'notes' => "GIT :: [B/L NO.:$import_master] Trade Payable",
                     'bank_account_id' => 0,
                     'supplier_payment_id' => 0,
                     'exchange_rate_id' =>  $exchange_rate->id
@@ -515,23 +523,22 @@ class BankAcceptanceEntryController extends Controller
     {
         $loan = DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
         ->select('acc.*','s.sup_id',
-        's.sup_name','s.sup_code','s.payable_account_id','btb.lc_number','btb.lc_type_id','btb.company_id','btb.bank_id','btb.file_id','imp.transp_doc_no1 as bl_no','imp.id as import_master_id',
+        's.sup_name','s.sup_code','s.payable_account_id','btb.lc_number','btb.lc_type_id','btb.company_id','btb.bank_id','btb.file_id',
         DB::raw("(REPLACE(FORMAT(IFNULL(acc.value,0), 2), ',', '')) AS value"))
         ->join('mbmcomm.btb_master as btb','acc.btb_master_id','=','btb.id')
-        ->join('mbmcomm.import_master as imp','acc.id','=','imp.cm_bank_acpt_id')
         ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
         ->where('acc.id',$bank_acceptance->id)
         ->first();
+
+        $import_masters = implode(', ',DB::table('mbmcomm.import_master')->where('cm_bank_acpt_id',$bank_acceptance->id)->pluck('transp_doc_no1')->toArray());
         if($loan->lc_type_id == 1)
         {
             try {
-
-                // $bank_coa_account = coa_info(302040101);//HSBC UPAS
                 $exchange_rate = $this->financeService->current_exchange_rate('USD');
                 $file_info = $this->financeService->file_info($loan->file_id);
                 $cost_center = $this->financeService->cost_center_by_unit_dept($file_info->hr_unit,56);//56=Commercial Department
                 $bank_accounts =  $this->financeService->bank_coa($loan->bank_id,$file_info->hr_unit);
-                $bank_coa_account = $bank_accounts ? $bank_accounts->upas_acc_id : null;
+                $bank_coa_account = $bank_accounts ? $bank_accounts->upas_acc_id : null;//Bank UPAS
                 if($bank_coa_account && $loan->payable_account_id)
                 {
                     DB::table('mbmcomm.cm_bank_acceptance_imp')->where('id',$loan->id)->update(['loan_journal_status'=>1]);
@@ -540,12 +547,13 @@ class BankAcceptanceEntryController extends Controller
                         'source_point' => 'SUPPLIER PAYMENT & LOAN CREATION',
                         'show_json_data' => 1,
                         'details' => [
-                            ['key'=> 'B/L NO.','value'=> $loan->bl_no],
+                            ['key'=> 'ILC NO.','value'=> $loan->lc_number],
+                            ['key'=> 'B/L NO.','value'=> $import_masters],
                             ['key'=> 'SUPPLIER','value'=> $loan->sup_name.' ['.$loan->sup_code.']'],
                             ['key'=> 'AMOUNT','value'=> $total_amount],
                             ['key'=> 'SUPPLIER PAYMENT & LOAN CREATION','value'=> 'YES'],
                         ],
-                        'subject_id' => $loan->import_master_id,
+                        'subject_id' => $bank_acceptance->id,
                         'subject_type' => 'supplier_payment_loan_creation',
                     ];
 
@@ -555,18 +563,18 @@ class BankAcceptanceEntryController extends Controller
                         'chart_of_account_id' => $loan->payable_account_id,
                         'debit' => $total_amount,
                         'credit' => 0,
-                        'narration' => $loan->sup_name.' ['.$loan->sup_code.']',
+                        'narration' => 'ILC NO.::'.$loan->lc_number.' Supplier::'.$loan->sup_name.' ['.$loan->sup_code.']',
                         'type' => 'supplier_payment_loan_creation',
-                        'source' => $loan->import_master_id
+                        'source' => $bank_acceptance->id
                     ]);
                     array_push($item_data, [
                         'cost_centre_id' => $cost_center ? $cost_center->id : null,
                         'chart_of_account_id' => $bank_coa_account,
                         'debit' => 0,
                         'credit' => $total_amount,
-                        'narration' => "B/L NO :: $loan->bl_no",
+                        'narration' => 'ILC NO.::'.$loan->lc_number.' B/L NO :: '. $import_masters,
                         'type' => 'supplier_payment_loan_creation',
-                        'source' => $loan->import_master_id,
+                        'source' => $bank_acceptance->id,
                     ]);
 
                     $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'SPLC', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
@@ -578,7 +586,7 @@ class BankAcceptanceEntryController extends Controller
                         'credit' => 0,
                         'payment_type' => 'bank-transfer',
                         'payment_details' => 'Supplier Payment & Loan Creation',
-                        'notes' =>  "B/L NO :: $loan->bl_no",
+                        'notes' =>  'Supplier Payment & Loan Creation ILC NO.::'.$loan->lc_number.' B/L NO :: '. $import_masters,
                         'bank_account_id' => $bank_coa_account,
                         'supplier_payment_id' => 0,
                         'exchange_rate_id' =>  $exchange_rate->id

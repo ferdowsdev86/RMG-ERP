@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\StoreInventory\NoneCountDefectPoint;
 use App\Models\StoreInventory\AccessoriesInspection;
+use App\Models\StoreInventory\AccessoriesInspectionSummary;
 use App\Http\Resources\StoreInventory\AccNonCountableResource;
 
 class NonCountableInspectionController extends Controller
@@ -35,10 +36,10 @@ class NonCountableInspectionController extends Controller
                     $to_date = $request->to_date;
                 }
             }
-            $query = DB::table('mbm_store_inventory.st_accessories_inspection as a')
+            $query = DB::table('mbm_store_inventory.st_accessories_inspection_summary as a')
             ->leftJoin('mbm_store_inventory.gate_in_details as gd','a.gi_child_id','gd.id')
             ->leftJoin('mbmcomm.import_child_item_details as pid', 'gd.import_child_details_id', 'pid.id')
-            ->leftJoin('mr_cat_item as i','pid.mr_cat_item_id','i.id')
+            ->leftJoin('mr_cat_item as i','gd.mr_cat_item_id','i.id')
             ->leftJoin('mr_order_entry as o','gd.order_id','o.order_id')
             ->leftJoin('mbm_store_inventory.st_inspection_master as m','a.inspection_id','m.id')
             ->leftJoin('mbm_store_inventory.gate_in as g','m.gi_id','g.id')
@@ -87,7 +88,7 @@ class NonCountableInspectionController extends Controller
 
         $data['type'] = 'error';
         try {
-            $inspection_data =  DB::table('mbm_store_inventory.st_accessories_inspection as a')
+            $inspection_data =  DB::table('mbm_store_inventory.st_accessories_inspection_summary as a')
             ->leftJoin('mbm_store_inventory.gate_in_details as gd','a.gi_child_id','gd.id')
             ->leftJoin('mbmcomm.import_child_item_details as pid', 'gd.import_child_details_id', 'pid.id')
             ->leftJoin('mr_cat_item as i','pid.mr_cat_item_id','i.id')
@@ -153,7 +154,7 @@ class NonCountableInspectionController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            $inspected_data = AccessoriesInspection::with('check_points')->findOrFail($request->id);
+            $inspected_data = AccessoriesInspectionSummary::with('check_points')->findOrFail($request->id);
 
             if($inspected_data)
             {

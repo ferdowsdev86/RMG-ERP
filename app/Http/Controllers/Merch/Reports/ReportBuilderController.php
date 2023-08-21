@@ -1787,7 +1787,7 @@ class ReportBuilderController extends Controller
                     $q->file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
                     $q->created_by = $users[$q->created_by]??'';
                     $q->delay_code = $q->priority_flag=='1'?'D8':'Blank';
-                    $q->pre_recycled = $q->re_cycle_flag=='1'?'reCycle':'No';
+                    $q->pre_recycled = $q->re_cycle_flag=='1'?'Pre Recycled':'No';
                     return $q;
                 });
 
@@ -3317,6 +3317,7 @@ class ReportBuilderController extends Controller
         ->leftJoin('mr_style as b', 'a.mr_style_stl_id', 'b.stl_id')
         ->leftJoin('hr_unit as c', 'a.unit_id', 'c.hr_unit_id')
         // ->leFtJoin('mr_season as d','a.mr_season_se_id' ,'d.se_id')
+        ->where('a.order_qty', '>', 0)
         ->select('a.order_id', 'a.order_code', 'a.order_qty', 'a.mr_buyer_b_id', 'a.order_delivery_date','a.pcd', 'b.stl_no', 'c.hr_unit_short_name')
         ->when(isset($input['style']) && count($input['style']) > 0, function ($q) use ($input) {
             $q->whereIn('b.stl_id', $input['style']);
@@ -3360,8 +3361,9 @@ class ReportBuilderController extends Controller
             ->leftJoin('mbmcomm.import_master as im', 'ic.import_id', 'im.id')
             ->leftJoin('mbmcomm.btb_master as bm', 'im.btb_master_id', 'bm.id')->whereIn('ic.cm_pi_master_id', $piIds)->get()->keyBy('cm_pi_master_id')->unique();
         $consingItemWise = DB::table('mbmcomm.import_child_item_details as icid')
-            ->select('icid.cm_pi_master_id','icid.cm_pi_details_id', 'icid.qty')
+            ->select('icid.cm_pi_master_id','icid.cm_pi_details_id', DB::raw('SUM(icid.qty) AS qty'), DB::raw('SUM(icid.imp_value) AS value'))
             ->whereIn('icid.cm_pi_master_id', $piIds)
+            ->groupBy('cm_pi_details_id')
             ->get()
             ->keyBy('cm_pi_details_id');
         // dd($consingItemWise);
@@ -3410,6 +3412,7 @@ class ReportBuilderController extends Controller
                     $p->btb_status = isset($pi_details[$p->bom_cost_bk_id]) ? $pi_details[$p->bom_cost_bk_id][0]->btb_status : '0';
                     $p->consignment_status = isset($pi_details[$p->bom_cost_bk_id]) && isset($consignment[$p->pi_id]) ? '1' : '0';
                     $p->consignment_qty = $consingItemWise[$p->pi_details_id]->qty??0;
+                    $p->consignment_value = $consingItemWise[$p->pi_details_id]->value??0;
                     $p->lc_no = $consignment[$p->pi_id]->lc_number??'';
                     $p->lc_value = $consignment[$p->pi_id]->total_amend_amount??0;
                     $p->received_status = isset($st_inventory[$p->bom_cost_bk_id]) ? '1' : '0';

@@ -56,13 +56,17 @@
                                                     {{ (parseInt(row_index) + parseInt(1)) }}
                                                 </template>
                                                 <template v-else-if="column.type === 'text'">
-                                                        <template v-if="column.key === 'tt_payment'">
+                                                        <template v-if="column.key === 'pi_no'">
+                                                            <span  class="text-center" :class="parseInt(row.cm_download_status) === 1 ? 'label label-success':''" data-toggle="tooltip" data-placement="top" :title="parseInt(row.cm_download_status) === 1 ? 'Pi File Download' : ''">{{ row[column.key] }}</span>
+                                                        </template>
+                                                        <template v-else-if="column.key === 'tt_payment'">
                                                             <template v-if="parseInt(row.block_status) === 1">
                                                                 <span  class="label label-primary">BLOCK PI</span>
                                                             </template>
                                                             <template v-else>
                                                                 <span v-if="parseInt(row.tt_foc_type) === 1 && parseInt(row.pi_type) === 0" class="label label-success" style="background:green !important;">TT</span>
                                                                 <span v-else-if="parseInt(row.tt_foc_type) === 2 && parseInt(row.pi_type) === 0" class="label label-warning" style="background:orange !important;">FOC TT</span>
+                                                                <span v-else-if="parseInt(row.tt_foc_type) === 3 && parseInt(row.pi_type) === 0" class="label label-warning" style="background:orange !important;">RTGS</span>
                                                                 <span v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 0"  class="label label-primary">REGULAR PI</span>
                                                                 <span v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 1"  class="label label-primary">DIRECT PI</span>
                                                                 <span v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 2"  class="label label-danger"  style="background:darkred !important;">CHEMICAL PI</span>
@@ -630,7 +634,7 @@ export default {
                 if (row.pi_type == '1' || row.pi_type == '2' || row.pi_type == '3' || row.pi_type == '4') {
                     this.file_dialog_title = row.pi_no;
                     this.inputFile.pi_master_id = row.id;
-                    this.onSearchFile(row.file_no)
+                    this.onSearchFile(row.file_no);
                     this.inputFile.file_id = row.file_id ? parseInt(row.file_id) : null;
                     setTimeout(() => {
                         this.setFile();
@@ -641,7 +645,7 @@ export default {
             }
         },
         onSearchFile(search) {
-            if (search.length) {
+            if (search!=null && search.length) {
                 // this.searchFile(search);
                 // loading(true);
                 axios.get("/commercial/import/pi/search/file_list/",

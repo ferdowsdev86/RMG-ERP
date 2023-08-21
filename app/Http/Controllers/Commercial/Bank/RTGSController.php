@@ -258,6 +258,7 @@ class RTGSController extends Controller
         'e.id as export_master_id','e.invoice_no','e.exp_no', 'e.total_invoice_value as amount')
         ->where('e.rtgs_status','<>','1')
         ->whereRaw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) = ?",[$bank_id])
+        ->whereIn('e.lc_type',[1,2])//1=Sales Contract,2=ELC
         ->orderByDesc('f.file_no')
         ->orderByDesc('e.id')
         ->get();

@@ -49,11 +49,11 @@ class UpasInterest extends Command
         $loans = DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
             ->select('acc.*','s.sup_id',
             's.sup_name','s.sup_code','s.payable_account_id','btb.file_id','btb.bank_id','b.bank_name',
-            'btb.lc_number','btb.lc_type_id','btb.company_id','imp.transp_doc_no1 as bl_no','imp.id as import_master_id',
+            'btb.lc_number','btb.lc_type_id','btb.company_id',
             DB::raw("(REPLACE(FORMAT(IFNULL(acc.value,0), 2), ',', '')) AS value"))
             ->join('mbmcomm.btb_master as btb','acc.btb_master_id','=','btb.id')
             ->join('bank as b','btb.bank_id','=','b.id')
-            ->join('mbmcomm.import_master as imp','acc.id','=','imp.cm_bank_acpt_id')
+            // ->join('mbmcomm.import_master as imp','acc.id','=','imp.cm_bank_acpt_id')
             ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
             ->whereNull('acc.dad_date')
             ->whereNotIn('btb.lc_type_id',[1,7,9])
@@ -72,6 +72,7 @@ class UpasInterest extends Command
             try {
                 $exchange_rate = $this->financeService->current_exchange_rate('USD');
                 foreach ($loans as $loan) {
+                    $import_master = implode(', ',DB::table('mbmcomm.import_master')->where('cm_bank_acpt_id',$loan->id)->pluck('transp_doc_no1')->toArray());
                     $file_info = $this->financeService->file_info($loan->file_id);
                     $cost_center = $this->financeService->cost_center_by_unit_dept($file_info->hr_unit,56);//56=Commercial Department
                     $bank_coa =  $this->financeService->bank_coa($loan->bank_id,$file_info->hr_unit);
@@ -104,11 +105,12 @@ class UpasInterest extends Command
                                 'source_point' => 'INTEREST CHARGING',
                                 'show_json_data' => 1,
                                 'details' => [
-                                    ['key'=> 'B/L NO.','value'=> $loan->bl_no],
+                                    ['key'=> 'ILC NO.','value'=> $loan->lc_number],
+                                    ['key'=> 'B/L NO.','value'=> $import_master],
                                     ['key'=> 'AMOUNT','value'=> $total_amount],
                                     ['key'=> 'INTEREST CHARGING','value'=> 'YES'],
                                 ],
-                                'subject_id' => $loan->import_master_id,
+                                'subject_id' => $loan->id,
                                 'subject_type' => 'interest_charging',
                             ];
 
@@ -118,18 +120,18 @@ class UpasInterest extends Command
                                 'chart_of_account_id' => $upas_interest_coa_account,
                                 'debit' => $total_amount,
                                 'credit' => 0,
-                                'narration' => "UPAS Interest :: [B/L NO. - $loan->bl_no]",
+                                'narration' => "UPAS Interest :: [ILC NO:: $loan->lc_number and B/L NO.:: $import_master]",
                                 'type' => 'interest_charging',
-                                'source' => $loan->import_master_id
+                                'source' => $loan->id
                             ]);
                             array_push($item_data, [
                                 'cost_centre_id' => $cost_center ? $cost_center->id : null,
                                 'chart_of_account_id' => $bank_upas_coa_account,
                                 'debit' => 0,
                                 'credit' => $total_amount,
-                                'narration' => "UPAS :: [B/L NO. - $loan->bl_no]",
+                                'narration' => "UPAS :: [ILC NO:: $loan->lc_number and B/L NO.:: $import_master]",
                                 'type' => 'interest_charging',
-                                'source' => $loan->import_master_id,
+                                'source' => $loan->id,
                             ]);
                             $entry_type_id = 5;
                             $datetime = date('Y-m-d H:i:s');

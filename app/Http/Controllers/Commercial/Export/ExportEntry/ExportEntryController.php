@@ -1,5 +1,5 @@
 <?php
- namespace App\Http\Controllers\Commercial\Export\ExportEntry;
+namespace App\Http\Controllers\Commercial\Export\ExportEntry;
 
 use PDF;
 use Excel;
@@ -60,12 +60,16 @@ class ExportEntryController extends Controller
         $ports = collect(DB::table('mr_port')->select('id', 'port_name', 'cnt_id')->orderBy('cnt_id', 'asc')->get())->groupBy('cnt_id')->all();
         $country_dccodes = DB::table('country_dc_code')->select('id', 'dc_code', 'country_id')->orderBy('country_id', 'asc')->get();
         $country_dccodes = !$country_dccodes->isEmpty() ? collect($country_dccodes)->groupBy('country_id')->all() : collect([]);
-        $warehouse_addresses = DB::table('mbmcomm.cm_warehouse_address')->select('id', 'warehouse_address', 'country_id')->orderBy('country_id', 'asc')->get();
+        $warehouse_addresses = DB::table('mbmcomm.cm_warehouse_address')->select('id', DB::raw("STRIP_TAGS(warehouse_address) as warehouse_address"), 'country_id')->orderBy('country_id', 'asc')->get();
         $warehouse_addresses = !$warehouse_addresses->isEmpty() ? collect($warehouse_addresses)->groupBy('country_id')->all() : collect([]);
-        $shipping_documents = DB::table('mbmcomm.cm_shipping_documents')->select('id', 'documents_address', 'country_id')->orderBy('country_id', 'asc')->get();
+        $shipping_documents = DB::table('mbmcomm.cm_shipping_documents')->select('id', DB::raw("STRIP_TAGS(documents_address) as documents_address"), 'country_id')->orderBy('country_id', 'asc')->get();
         $shipping_documents = !$shipping_documents->isEmpty() ? collect($shipping_documents)->groupBy('country_id')->all() : collect([]);
 
-        $delivery_address = DB::table('mbmcomm.cm_export_delivery_address')->select('id', 'country_id', 'port_id', 'delivery_address')->orderBy('country_id', 'asc')->orderBy('port_id', 'asc')->get();
+        $delivery_address = DB::table('mbmcomm.cm_export_delivery_address')
+        ->select('id', 'country_id', 'port_id', DB::raw("STRIP_TAGS(delivery_address) as delivery_address"))
+        ->orderBy('country_id', 'asc')
+        ->orderBy('port_id', 'asc')->get();
+
         $delivery_address = !$delivery_address->isEmpty() ? collect($delivery_address)->groupBy('port_id')->all() : collect([]);
         $data['countries'] = collect(DB::table('mr_country')
             ->select('cnt_id', 'cnt_name')
@@ -248,6 +252,8 @@ class ExportEntryController extends Controller
                                 $export_status = 3;
                             }
                             $purchase_order->update([
+                                'updated_by' => auth()->user()->id,
+                                'updated_at' => date('Y-m-d H:i:s'),
                                 'export_qty' => $export_qty,
                                 'export_status' => $request->buyer_id == 51 ? 1 : $export_status,
                             ]);
@@ -345,12 +351,12 @@ class ExportEntryController extends Controller
         $data->notify_party_contacts = $export_invoice->notify_party_contact_id ? explode(',', $export_invoice->notify_party_contact_id) : [];
         $export_po_list = DB::table('mbmcomm.export_child_po_info as epo')
             ->selectRaw("epo.id, epo.mr_purchase_order_id as po_id, po.po_no, epo.mr_order_entry_order_id as order_id, o.order_code as order_no,
-        epo.dept_no_isd as isd, epo.cbm, epo.qty_dzn, epo.gross_weight, epo.net_weight, epo.net_net_weight as n_n_weight,
-        epo.ffc_code, po.po_ex_fty as fob_date, epo.unit_price as upx, po.po_qty as actual_qty,epo.po_qty,epo.total_export_qty ,epo.inv_qty as invoice_qty,
-        epo.carton_qty, epo.value, epo.gs_unit_price as gs_upx, epo.gs_value, epo.type, epo.clr_code, epo.size, epo.hs_code_id, epo.fabric_code,epo.lot_no,
-        epo.mon, epo.cat_no, epo.ware_id, epo.production_unit_id as unit_id,epo.old_inv_qty,epo.lock_status,
-        epo.discount_amount,c.cnt_name,st.stl_no,m.clr_name,po.selling_fob,epo.fabric_description,epo.garment_description,epo.delivery_id,
-        epo.material_group,epo.inr,epo.sl_no,epo.tc_status")
+            epo.dept_no_isd as isd, epo.cbm, epo.qty_dzn, epo.gross_weight, epo.net_weight, epo.net_net_weight as n_n_weight,
+            epo.ffc_code, po.po_ex_fty as fob_date, epo.unit_price as upx, po.po_qty as actual_qty,epo.po_qty,epo.total_export_qty ,epo.inv_qty as invoice_qty,
+            epo.carton_qty, epo.value, epo.gs_unit_price as gs_upx, epo.gs_value, epo.type, epo.clr_code, epo.size, epo.hs_code_id, epo.fabric_code,epo.lot_no,
+            epo.mon, epo.cat_no, epo.ware_id, epo.production_unit_id as unit_id,epo.old_inv_qty,epo.lock_status,
+            epo.discount_amount,c.cnt_name,st.stl_no,m.clr_name,po.selling_fob,epo.fabric_description,epo.garment_description,epo.delivery_id,
+            epo.material_group,epo.inr,epo.sl_no,epo.tc_status,epo.custom_price")
             ->join('mr_purchase_order as po', 'epo.mr_purchase_order_id', '=', 'po.po_id')
             ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
             ->join('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
@@ -532,6 +538,8 @@ class ExportEntryController extends Controller
                                         $export_status = 3;
                                     }
                                     $purchase_order->update([
+                                        'updated_by' => auth()->user()->id,
+                                        'updated_at' => date('Y-m-d H:i:s'),
                                         'export_qty' => $export_qty,
                                         'export_status' => $request->buyer_id == 51 ? 1 : $export_status,
                                     ]);
@@ -578,6 +586,8 @@ class ExportEntryController extends Controller
                                         $export_status = 3;
                                     }
                                     $purchase_order->update([
+                                        'updated_by' => auth()->user()->id,
+                                        'updated_at' => date('Y-m-d H:i:s'),
                                         'export_qty' => $export_qty,
                                         'export_status' => $request->buyer_id == 51 ? 1 : $export_status,
                                     ]);
@@ -616,9 +626,11 @@ class ExportEntryController extends Controller
                             }
                         }
 
-                        if (count($export_remove_po) > 0) {
+                        if (count($export_remove_po) > 0 && empty($export->ex_factory_date)) {
                             ExportChildPOInfo::whereIn('mr_purchase_order_id',$export_remove_po)->delete();
                             PurchaseOrder::whereIn('po_id',$export_remove_po)->update([
+                                'updated_by' => auth()->user()->id,
+                                'updated_at' => date('Y-m-d H:i:s'),
                                 'export_qty' => 0,
                                 'export_status' => 3,
                             ]);
@@ -761,7 +773,9 @@ class ExportEntryController extends Controller
                 'a.sl_no',
                 'a.lot_no','a.tc_status',
                 DB::raw("CONCAT(d.po_no,'_',c.stl_no) as po_style"),
-                'a.mr_order_entry_order_id','a.delivery_id','a.material_group','a.inr',DB::raw("REPLACE(FORMAT((a.inv_qty * IFNULL(a.inr,0)),2),',','') AS inr_total")
+                'a.mr_order_entry_order_id','a.delivery_id','a.material_group',
+                'a.inr',DB::raw("REPLACE(FORMAT((a.inv_qty * IFNULL(a.inr,0)),2),',','') AS inr_total"),
+                'a.custom_price',DB::raw("REPLACE(FORMAT((a.inv_qty * IFNULL(a.custom_price,0)),2),',','') AS custom_total")
             )
             ->where('a.export_master_id', $id)
             ->orderBy('a.id', 'asc')
@@ -789,7 +803,8 @@ class ExportEntryController extends Controller
             ];
             if (!$import->isEmpty()) {
                 foreach ($import as $key => $value) {
-                    if ($key == 0) {
+
+                    if ($key == 1) {
                         if (collect($value)->whereNotNull('delivery')->count() > 0) {
                             $items['Fabrics'] = collect($value)->whereNotNull('delivery')->first()->delivery;
                         }
@@ -800,7 +815,7 @@ class ExportEntryController extends Controller
                         }
                     }
                     if ($key == 3) {
-                        if (collect($value)->whereNotNull('delivery')->count() > 0) {
+                        if (collect($value)->whereNotNull('delivery')->where('mr_cat_item_id', 55)->count() > 0) {
                             $items['Carton'] = collect($value)->whereNotNull('delivery')->where('mr_cat_item_id', 55)->first()->delivery;
                         }
                     }
@@ -1066,6 +1081,8 @@ class ExportEntryController extends Controller
         }
         $export->po_info = $export_po;
         $export->total_invoice_value_in_words = convert_number_to_words($export->total_invoice_value, $export->currency_name ? $export->currency_name : 'USD') . ' ONLY';
+        $export->custom_total = number_format(collect($export_po)->sum('custom_total'), 2, '.', '');
+        $export->custom_total_invoice_value_in_words = $export->custom_total > 0 ? convert_number_to_words($export->custom_total, $export->currency_name ? $export->currency_name : 'USD') . ' ONLY' : '';
 
         $export->carton_measurement = '';
         $carton_size = collect($export_po)
@@ -1584,7 +1601,7 @@ class ExportEntryController extends Controller
         return response()->json($export);
     }
 
-    public function download_invoice(int $id, string $type)
+    public function download_invoice(int $id, string $type, Request $request)
     {
         try {
             $export = ExportMaster::export_info($id);
@@ -1689,7 +1706,8 @@ class ExportEntryController extends Controller
                     'a.lot_no',
                     'a.tc_status',
                     DB::raw("CONCAT(d.po_no,'_',c.stl_no) as po_style"),
-                    'a.mr_order_entry_order_id','a.delivery_id','a.material_group','a.inr',DB::raw("REPLACE(FORMAT((a.inv_qty * IFNULL(a.inr,0)),2),',','') AS inr_total")
+                    'a.mr_order_entry_order_id','a.delivery_id','a.material_group','a.inr',DB::raw("REPLACE(FORMAT((a.inv_qty * IFNULL(a.inr,0)),2),',','') AS inr_total"),
+                    'a.custom_price',DB::raw("REPLACE(FORMAT((a.inv_qty * IFNULL(a.custom_price,0)),2),',','') AS custom_total")
                 )
                 ->where('a.export_master_id', $id)
                 ->orderBy('a.id', 'asc')
@@ -1727,7 +1745,7 @@ class ExportEntryController extends Controller
                             }
                         }
                         if ($key == 3) {
-                            if (collect($value)->whereNotNull('delivery')->count() > 0) {
+                            if (collect($value)->whereNotNull('delivery')->where('mr_cat_item_id', 55)->count() > 0) {
                                 $items['Carton'] = collect($value)->whereNotNull('delivery')->where('mr_cat_item_id', 55)->first()->delivery;
                             }
                         }
@@ -1993,6 +2011,8 @@ class ExportEntryController extends Controller
             }
             $export->po_info = $export_po;
             $export->total_invoice_value_in_words = convert_number_to_words($export->total_invoice_value, $export->currency_name ? $export->currency_name : 'USD') . ' ONLY';
+            $export->custom_total = number_format(collect($export_po)->sum('custom_total'), 2, '.', '');
+            $export->custom_total_invoice_value_in_words = $export->custom_total > 0 ? convert_number_to_words($export->custom_total, $export->currency_name ? $export->currency_name : 'USD') . ' ONLY' : '';
 
             $export->carton_measurement = '';
             $carton_size = collect($export_po)
@@ -2007,6 +2027,8 @@ class ExportEntryController extends Controller
                 }
                 $export->ctn_measurement = rtrim($ctn_measurement, '<br>');
             }
+            $export->view_type = $request->view_type;
+
             if ($type == 'excel') {
                 $filename = 'Export-Invoice-' . $export->invoice_no . '.xlsx';
                 return Excel::download(new ExportInvoiceExport($export), $filename);
@@ -2124,9 +2146,10 @@ class ExportEntryController extends Controller
         return response()->json($file_data);
     }
 
-    public function po_information(int $type,int $contract_id)
+    public function po_information(int $type,int $contract_id, Request $request)
     {
         $data = new stdClass;
+        $export_id = isset($request->export_id) ? $request->export_id : null;
         if($type == 2)
         {
             $file_data = DB::table('mr_purchase_order as po')
@@ -2141,7 +2164,9 @@ class ExportEntryController extends Controller
                     'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', 'po.po_qty','po.export_qty','po.export_status',
                     'o.order_id', 'o.order_code', 'po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight',
                     'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.stl_id','st.stl_no','m.clr_name',
-                    'e.buyer_id as mr_buyer_b_id','po.material_group','po.po_type', DB::raw("(CASE WHEN po.po_type= 'regular' THEN m.clr_code ELSE po.remarks END) as clr_code")
+                    'e.buyer_id as mr_buyer_b_id','po.material_group','po.po_type',
+                    DB::raw("(CASE WHEN po.po_type= 'regular' THEN m.clr_code ELSE po.remarks END) as clr_code"),
+                    'po.re_cycle_flag'
                 )
                 ->orderBy('po.po_id')
                 ->get();
@@ -2160,7 +2185,8 @@ class ExportEntryController extends Controller
                 'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', 'po.po_qty','po.export_qty','po.export_status',
                 'sc.mr_buyer_b_id', 'ord.order_id', 'ord.order_code','po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight',
                 'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','o.stl_id','st.stl_no','m.clr_name',
-                'o.cm_sales_contract_amend_id','po.material_group','po.po_type', DB::raw("(CASE WHEN po.po_type= 'regular' THEN m.clr_code ELSE po.remarks END) as clr_code")
+                'o.cm_sales_contract_amend_id','po.material_group','po.po_type', DB::raw("(CASE WHEN po.po_type= 'regular' THEN m.clr_code ELSE po.remarks END) as clr_code"),
+                'po.re_cycle_flag'
             )
             ->when($type == 3,function($q){
                 $q->where('ord.order_type',2);
@@ -2174,6 +2200,13 @@ class ExportEntryController extends Controller
                     return collect($q)->first();
                 })->values();
             }
+        }
+
+        if($export_id)
+        {
+            $export_child_po = DB::table('mbmcomm.export_child_po_info')->where('export_master_id',$export_id)->pluck('mr_purchase_order_id')->toArray();
+
+            $file_data = collect($file_data)->whereNotIn('po_id',$export_child_po);
         }
 
         if(collect($file_data)->count() > 0)
@@ -2265,7 +2298,7 @@ class ExportEntryController extends Controller
                 $po->stl_no = $p->stl_no;
                 $po->item = $po_detail ? $po_detail->item : '';
                 $po->garment_description = $po_detail ? $po_detail->garment_description : '';
-                $po->fabric_description = $po_detail ? $po_detail->fabric_description : '';
+                $po->fabric_description = $p->re_cycle_flag == 1 ? 'Recycle' : ($po_detail ? $po_detail->fabric_description : '');
                 $po->isd = '';
                 $po->cbm = $export_po_details ? $export_po_details->cbm : $p->cbm;
                 $po->qty_dzn = '';
@@ -2274,6 +2307,7 @@ class ExportEntryController extends Controller
                 $po->n_n_weight = $export_po_details ? $export_po_details->net_net_weight : $p->net_net_weight;
                 $po->ffc_code = '';
                 $po->fob_date = $p->fob_date;
+                $po->custom_price = $p->upx;
                 $po->upx = $p->upx;
                 $po->upx_uom = 'Pcs';
                 $po->actual_qty = $p->actual_qty;
@@ -2376,10 +2410,10 @@ class ExportEntryController extends Controller
 
     public function buyer_address(int $buyer_id,int $country_id)
     {
-        $address = DB::table('buyer_addresses')->select('id','address')->where([['mr_buyer_id', $buyer_id],['country_id',$country_id]])->get();
+        $address = DB::table('buyer_addresses')->select('id',DB::raw("STRIP_TAGS(address) as address"))->where([['mr_buyer_id', $buyer_id],['country_id',$country_id]])->get();
         if($address->isEmpty())
         {
-            $address = DB::table('buyer_addresses')->select('id','address')->where('mr_buyer_id', $buyer_id)->get();
+            $address = DB::table('buyer_addresses')->select('id',DB::raw("STRIP_TAGS(address) as address"))->where('mr_buyer_id', $buyer_id)->get();
         }
         return response()->json($address);
 
@@ -3185,5 +3219,36 @@ class ExportEntryController extends Controller
             $data['message'] = $th->getMessage();
         }
         return response()->json($data);
+    }
+
+    public function air_noc(int $id)
+    {
+        $export_data = DB::table('mbmcomm.export_master as e')
+        ->join('buyer_addresses as ba','e.buyer_address_id','ba.id')
+        ->join('cm_file as f','e.file_id','f.id')
+        ->join('hr_unit as u','f.hr_unit','u.hr_unit_id')
+        ->selectRaw("
+        e.invoice_no,DATE_FORMAT(e.invoice_date,'%d-%b-%y') as invoice_date,
+        e.exp_no,DATE_FORMAT(e.exp_date,'%d-%b-%y') as exp_date,
+        e.elc_no,DATE_FORMAT(e.elc_date,'%d-%b-%y') as elc_date,
+        e.bl_no,DATE_FORMAT(e.bl_date,'%d-%b-%y') as bl_date,
+        e.lc_type,ba.address,u.hr_unit_name,u.hr_unit_address,u.hr_unit_logo,u.hr_unit_id,u.hr_unit_telephone
+        ")
+        ->where('e.id',$id)
+        ->first();
+        $signatureImage = '';
+        if ($export_data->hr_unit_id == 2 || $export_data->hr_unit_id == 8) {
+            $signatureImage = '/assets/commercial/images/signature/ceil_zahead.png';
+        } else if ($export_data->hr_unit_id == 1) {
+            $signatureImage = '/assets/commercial/images/signature/mbm_zahead.png';
+        } else if ($export_data->hr_unit_id == 4) {
+            $signatureImage = '/assets/commercial/images/signature/mbm_fashion_zahead.png';
+        } else if ($export_data->hr_unit_id == 3) {
+            $signatureImage = '/assets/commercial/images/signature/aql_zahead.png';
+        } else {
+            $signatureImage = '';
+        }
+
+        return PDF::loadView('commercial.export.export_data.air_noc', compact('export_data','signatureImage'))->download($export_data->invoice_no.'_AIR_NOC.pdf');
     }
 }

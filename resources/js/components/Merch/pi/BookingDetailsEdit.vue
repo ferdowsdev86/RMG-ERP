@@ -98,17 +98,17 @@
                         <div class="col-xs-12 col-sm-2">
                             <div class="form-group has-float-label has-required">
                                 <div  class="form-group has-float-label has-required">
-                                    <v-select id="sales_contract" class="select-data" v-model="getdata.tt_foc_type" :options="tt_types" label="name" :reduce="(type) => type.value" placeholder="Choose TT Type..."></v-select>
+                                    <v-select id="sales_contract" class="select-data" v-model="getdata.tt_foc_type" :options="tt_types" label="name" :reduce="(type) => type.value" placeholder="Choose PI Type..."></v-select>
 
-                                    <label for="sales_contract">TT Type</label>
+                                    <label for="sales_contract">PI Type</label>
                                 </div>
                             </div>
                         </div>
                         <div class="col-xs-12 col-sm-2">
                             <div class="form-group has-float-label">
-                                <v-select id="sales_contract" class="select-data" v-model="getdata.tt_payment_type" :options="tt_payment_types" label="name" :reduce="(type) => type.value" placeholder="Choose TT Payment Type..."></v-select>
+                                <v-select id="sales_contract" class="select-data" v-model="getdata.tt_payment_type" :options="tt_payment_types" label="name" :reduce="(type) => type.value" placeholder="Choose PI Payment Type..."></v-select>
 
-                                <label for="sales_contract">TT Payment Type</label>
+                                <label for="sales_contract">PI Payment Type</label>
                             </div>
                         </div>
                     </div>
@@ -495,7 +495,7 @@
                 },
                 block_pi:[],
                 sales_contract:[],
-                tt_types:[{name:'No',value:0},{name:'Yes',value:1}],
+                tt_types:[{name:'Regular',value:0},{name:'TT',value:1},{name:'RTGS',value:3}],
                 tt_payment_types:[{name:'No',value:0},{name:'Yes',value:1}],
             }
         },
@@ -596,6 +596,10 @@
             },
             changeConsumption(key, items, details){
                 let item = items[key];
+                item.pi_qty = Math.round(item.pi_unit_consumption*item.garment_qty);
+                if(details.uom_name === 'gross'){
+                    item.pi_qty = parseFloat((item.pi_unit_consumption*item.garment_qty)/144).toFixed(2);
+                }
                 let total = 0;
                 let bookingConsum = 0;
                 let bookingMaxQty = 0;
@@ -604,10 +608,7 @@
                 let totalPrice = 0;
                 $.each(items, function(index, val){
                     if(val.pi_unit_consumption !== ''){
-                        val.pi_qty = Math.round(val.pi_unit_consumption*val.garment_qty);
-                        if(details.uom_name === 'gross'){
-                            val.pi_qty = parseFloat((val.pi_unit_consumption*val.garment_qty)/144).toFixed(2);
-                        }
+                        
                         if(typeof details.increase_status !== 'undefined' && details.increase_status === 1){
                             $.each(details.buyer_items, function(index, el) {
                                 let toQty = el.to_qty !== null?el.to_qty:100000;

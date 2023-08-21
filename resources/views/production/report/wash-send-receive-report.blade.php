@@ -1,0 +1,193 @@
+
+<div class="row fs-10 m-0">
+    <div class="col-sm-12 table-responsive">
+<table class="table table-bordered" style="width: 100% !important;">
+      <thead>
+             <tr class="text-center">
+                <th colspan="17" style="text-align: center; font-weight: bold; border: 1px solid white; vertical-align: middle; font-size: 26px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">{{$headerData['unit_name']}}</th>
+            </tr>
+            <tr class="text-center">
+                <th colspan="17" style="text-align: center; font-weight: bold; border: 1px solid white; vertical-align: middle; font-size: 18px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">WASH SEND &amp; RECEIVE STATUS</th>
+            </tr>
+             <tr class="text-center">
+                <th colspan="17" style="text-align: center; font-weight: bold; border: 1px solid white; vertical-align: middle; font-size: 14px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">Production Date:&nbsp;&nbsp;{{$headerData['production_date']}}</th>
+            </tr>
+           
+        </thead>
+
+</table>
+
+        <table class="table table-bordered" style="width: 100% !important;">
+            <thead>
+            <tr class="text-center">
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" rowspan="2">BUYER <br> NAME</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" rowspan="2">STYLE NAME</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" rowspan="2">PO NO.</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" rowspan="2">COLOR NAME</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" rowspan="2">ITEM</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" rowspan="2">COUNTRY <br> NAME</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" rowspan="2">ORDER QTY</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" rowspan="2">DELIVERY <br> DATE</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" rowspan="2">CUT QTY</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" colspan="3">SEND STATUS</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" rowspan="2">WASH SEND  <br> BALANCE</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" colspan="3">RCVD STATUS</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" rowspan="2">WASH RCVD  <br> BALANCE</th>
+            </tr>
+              <tr class="text-center">
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">Prev Day</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">DAY</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">TOTAL</th>
+               <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">Prev Day</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">DAY</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">TOTAL</th>
+            </tr>
+            </thead>
+            <tbody>
+            @php
+                $noOfItem =0;
+                $totalOrderQty = 0;
+                $totalPOQty = 0;
+              
+                $totalDayWashReceivedQty = 0;
+                $totalWashReceivedQty = 0;
+                $totalWashReceivedWIP = 0;
+              
+                $totalCuttingTotalBalance = 0;
+                $cuttingTotalBalance = 0;
+             
+              
+                $totalDayInputTotalSewing = 0;
+                $totalDayInputBalance = 0;
+                $colSpan = [];
+
+                $totalSendPrevDay = 0;
+                $totalSendDay = 0;
+                $totalSendDayTotal = 0;
+
+                $totalReceivePrevDay = 0;
+                $totalReceiveDay = 0;
+                $totalReceiveDayTotal = 0;
+
+                $totalWashSendBalance = 0;
+                $totalWashReceiveBalance = 0;
+
+            @endphp
+            @foreach($dailyProductionReportData as $buyerWiseKey =>$buyerWiseData)
+                @php $buyerWiseColSpan = 0  @endphp
+                @foreach ($buyerWiseData as $styleWiseKey => $styleWiseData)
+                    @php $styleWiseColSpan = 0  @endphp
+                    @foreach ($styleWiseData as $orderWiseDataKey => $orderWiseData)
+                        @php $orderWiseColSpan = 0  @endphp
+                        @foreach ($orderWiseData as $poWiseKey => $poWiseData)
+                        @foreach ($poWiseData as $poWiseKey2 => $poWiseData2)
+                            @php
+                                $buyerWiseColSpan++;
+                                $styleWiseColSpan++;
+                                $orderWiseColSpan++;
+                                $colSpan[$buyerWiseKey]['buyerWiseColSpan'] = $buyerWiseColSpan;
+                                $colSpan[$buyerWiseKey][$styleWiseKey]['styleWiseColSpan'] = $styleWiseColSpan;
+                                $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey]['orderWiseColSpan'] = $orderWiseColSpan;
+                                $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey][$poWiseKey]['poWiseColSpan'] = count($poWiseData);
+                            @endphp
+                        @endforeach
+                        @endforeach
+                    @endforeach
+                @endforeach
+            @endforeach
+
+            @foreach($dailyProductionReportData as $buyerWiseKey =>$buyerWiseData)
+                @foreach ($buyerWiseData as $styleWiseKey => $styleWiseData)
+                    @foreach ($styleWiseData as $orderWiseDataKey => $orderWiseData)
+                        @foreach ($orderWiseData as $poWiseKey => $poWiseData)
+                            @foreach ($poWiseData as $colorWiseKey => $colorWiseData)
+                                @php
+                                    $noOfItem++;
+                                    $itemName = $colorWiseData->first()->first()->stl_garment_description ?? '';
+                                    $countryName = $colorWiseData->first()->first()->cnt_name ?? '';
+                                
+                                    $orderQty = $colorWiseData->first()->first()->order_qty ?? 0;
+                                    $deliveryDate = $colorWiseData->first()->first()->po_ex_fty ?? 0;
+                                    $poQty = $colorWiseData->first()->first()->po_qty ?? 0;
+
+                                    $sendPrevDay = $colorWiseData->first()->first()->sendPrevDay ?? 0;
+                                    $sendDay = $colorWiseData->first()->first()->sendDay ?? 0;
+                                    $sendDayTotal = $colorWiseData->first()->first()->sendDayTotal ?? 0;
+
+                                    $receivePrevDay = $colorWiseData->first()->first()->receivePrevDay ?? 0;
+                                    $receiveDay = $colorWiseData->first()->first()->receiveDay ?? 0;
+                                    $receiveDayTotal = $colorWiseData->first()->first()->receiveDayTotal ?? 0;
+
+                                    $washSendBalance = $colorWiseData->first()->first()->washSendBalance ?? 0;
+                                    $washReceiveBalance = $colorWiseData->first()->first()->washReceiveBalance ?? 0;
+
+                                    $totalOrderQty +=$orderQty;
+                                    $totalPOQty +=$poQty;
+
+                                    $totalSendPrevDay +=$sendPrevDay;
+                                    $totalSendDay +=$sendDay;
+                                    $totalSendDayTotal +=$sendDayTotal;
+
+                                    $totalReceivePrevDay +=$receivePrevDay;
+                                    $totalReceiveDay +=$receiveDay;
+                                    $totalReceiveDayTotal +=$receiveDayTotal;
+
+                                    $totalWashSendBalance +=$washSendBalance;
+                                    $totalWashReceiveBalance +=$washReceiveBalance;
+                                @endphp
+
+                                <tr class="text-center">
+
+                                 @if($loop->parent->parent->parent->index == 0 && $loop->parent->parent->index == 0  && $loop->parent->index == 0 && $loop->index == 0)
+                                        <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey]['buyerWiseColSpan']}}">{{$buyerWiseKey}}</td>
+                                    @endif
+                                   
+                                    @if($loop->parent->parent->index == 0  && $loop->parent->index == 0 && $loop->index == 0)
+                                        <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey]['styleWiseColSpan'] }}">{{ $styleWiseKey }}</td>
+                                    @endif
+                                    @if($loop->index == 0)
+                                        <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{  $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey][$poWiseKey]['poWiseColSpan'] }}">{{ $poWiseKey }}</td>
+                                    @endif
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $colorWiseKey ?? '' }}</td>
+                                    @if($loop->parent->parent->index == 0  && $loop->parent->index == 0 && $loop->index == 0)
+                                        <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey]['styleWiseColSpan'] }}">{{ $itemName }}</td>
+                                    @endif
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $countryName }}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $orderQty }}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $deliveryDate }}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $poQty }}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{$sendPrevDay}}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{$sendDay}}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{$sendDayTotal}}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{$washSendBalance}}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{$receivePrevDay}}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{$receiveDay}}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{$receiveDayTotal}}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{$washReceiveBalance}}</td>
+                                   
+                             </tr>
+
+            
+                            @endforeach
+                        @endforeach
+                    @endforeach
+                @endforeach
+            @endforeach
+            <tr class="font-bold ">
+                <td colspan="6" style="font-weight: bold; border: 1px solid black; vertical-align: middle; color:blue; text-transform:uppercase;">Grand Total ({{$headerData['floor_name']}})</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalOrderQty }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;"></td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalPOQty }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;" >{{ $totalSendPrevDay }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;" >{{ $totalSendDay }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalSendDayTotal }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{$totalWashSendBalance}}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{$totalReceivePrevDay}}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{$totalReceiveDay}}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{$totalReceiveDayTotal}}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{$totalWashReceiveBalance}}</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

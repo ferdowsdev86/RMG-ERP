@@ -224,7 +224,7 @@ class AttendanceOperationController extends Controller
     		$tableName = get_att_table($request['unit']);
             /*if($request['unit'] == 2){
                 $monthEx = explode('-', $request['report_from']);
-                if($monthEx[1] == '06'){
+                if($monthEx[1] == '07'){
                     $tableName = 'hr_att_temp';
                 }
             }*/

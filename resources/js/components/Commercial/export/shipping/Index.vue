@@ -150,8 +150,9 @@
                                             </div>
                                         </div>
                                         <hr />
-                                        <div class="dropdown-item">
-                                            <button class="btn btn-sm btn-default float-right" type="button" @click="resetColumnHide">Clear</button>
+                                        <div class="row">
+                                        <div class="col-6"><button class="btn btn-sm btn-default " type="button" @click="clearColumnHide">Uncheck All</button></div>
+                                        <div class="col-6"><button class="btn btn-sm btn-default float-right" type="button" @click="resetColumnHide">Clear</button></div>
                                         </div>
                                     </div>
                                 </div>
@@ -731,6 +732,16 @@
             resetColumnHide() {
                 this.options.columns.map((item) => {
                     return (item.isVisible = true);
+                });
+            },
+            clearColumnHide() {
+                this.options.columns.map((item) => {
+                    if(item.title=='SL' || item.title=='File No.' || item.title=='Buyer' || item.title=='Invoice No.' || item.title== 'Country' || item.title =='EX Factory Date' || item.title =='Action' )
+                    {}
+                    else
+                    {
+                        return (item.isVisible = false);
+                    }
                 });
             },
             async exportData(url, type) {

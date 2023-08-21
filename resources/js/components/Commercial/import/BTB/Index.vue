@@ -65,9 +65,10 @@
                                                                 <span v-if="parseInt(row.btb_type) === 0" class="label label-success">REGULAR</span>
                                                                 <span v-if="parseInt(row.btb_type) === 1" class="label label-success" style="background:green !important;">TT</span>
                                                                 <span v-else-if="parseInt(row.btb_type) === 2" class="label label-warning" style="background:orange !important;">FOC TT</span>
-                                                                <span v-else-if="parseInt(row.btb_type) === 3"  class="label label-danger"  style="background:darkred !important;">CHEMICAL PI</span>
-                                                                <span v-else-if="parseInt(row.btb_type) === 4"  class="label label-info"  style="background:chocolate !important;">MACHINARIS PI</span>
-                                                                <span v-else-if="parseInt(row.btb_type) === 5"  class="label label-secondary"  style="background:grey !important;">OTHERS PI</span>
+                                                                <span v-else-if="parseInt(row.btb_type) === 3"  class="label label-danger"  style="background:darkred !important;">CHEMICAL</span>
+                                                                <span v-else-if="parseInt(row.btb_type) === 4"  class="label label-info"  style="background:chocolate !important;">MACHINARIS</span>
+                                                                <span v-else-if="parseInt(row.btb_type) === 5"  class="label label-secondary"  style="background:#00b0ff !important">RTGS</span>
+                                                                <span v-else-if="parseInt(row.btb_type) === 6"  class="label label-secondary"  style="background:grey !important;">OTHERS</span>
                                                             </template>
                                                             <template v-else>
                                                                 {{ row[column.key] }}
@@ -978,7 +979,8 @@ export default {
                 {key:'FOC TT',value:2},
                 {key:'Chemical',value:3},
                 {key:'Machinaris',value:4},
-                {key:'Others',value:5},
+                {key:'RTGS',value:5},
+                {key:'Others',value:6},
             ],
             fields:{
                 id:"",
@@ -1347,7 +1349,15 @@ export default {
         },
 
         setLCType(){
-            this.fields.lc_type_id = parseInt(this.fields.btb_type) === 1 || parseInt(this.fields.btb_type) === 2 ? '7' : '';
+            if( parseInt(this.fields.btb_type) === 1 || parseInt(this.fields.btb_type) === 2)
+            {
+                this.fields.lc_type_id = '7';
+            }else if(parseInt(this.fields.btb_type) === 5)
+            {
+                this.fields.lc_type_id = '9';
+            }else{
+                this.fields.lc_type_id = '';
+            }
         },
 
         addBTB(){
@@ -1399,6 +1409,7 @@ export default {
                 btb_type:0
 
             };
+            this.isCheckAll = false;
             this.dialog = true;
             this.modalType = 'Add';
             this.modalTitle = `BTB ENTRY`;

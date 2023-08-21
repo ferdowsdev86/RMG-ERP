@@ -7,6 +7,7 @@ use App\Models\StoreInventory\StInventory;
 use App\Models\StoreInventory\StoreInventoryIssue;
 use App\Models\StoreInventory\StoreInventoryRequisition;
 use App\Models\StoreInventory\StoreInventoryRequisitionDetails;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Services\Common\CommonService;
 use App\Services\Finance\FinanceService;
 use App\Support\Collection;
@@ -39,38 +40,85 @@ class StoreIssueController extends Controller
     {
         //
         $getRequisition = [];
-
         return view('store_inventory.issue.list',compact('getRequisition'));
     }
 
-    public function issueList()
+
+    public function dataTable(Request $request)
     {
-        //
-        $buyer = buyer_by_id();
+       
+        // $itemCat = item_category_by_id();
 
-        $getRequisition = DB::table('mbm_store_inventory.st_issue as i')
-        ->leftJoin('mbm_store_inventory.st_requisition as r','i.requisition_id', 'r.id')
-        ->leftJoin('mr_style as s', 'r.style_id', 's.stl_id')
-        ->leftJoin('mr_order_entry as o', 'r.order_id', 'o.order_id')
-        ->select('r.*','i.issue_no','s.stl_no', 'o.order_code','i.id as i_id')
-        ->get();
-
-
-        $itemCat = item_category_by_id();
-        $user = DB::table('users')->pluck('name', 'id');
-
-        $getRequisition = collect($getRequisition)
-            ->map(function($q)use($buyer, $itemCat, $user){
-                $q->buyer_name = $buyer[$q->buyer_id]->b_shortname??'';
-                $q->item_category = $itemCat[$q->item_type]->mcat_name??'';
-                $q->approval_name = $user[$q->approve_by]??'';
-                return $q;
+        $query = DB::table('mbm_store_inventory.st_issue as i')
+             ->leftJoin('mbm_store_inventory.st_requisition as r','i.requisition_id', 'r.id')
+             ->leftJoin('mr_style as s', 'r.style_id', 's.stl_id')
+             ->leftJoin('mr_order_entry as o', 'r.order_id', 'o.order_id')
+             ->leftJoin('mr_buyer as b', 'r.buyer_id','b.b_id')
+             ->leftJoin('users as u', 'r.approve_by','u.id')
+             ->leftJoin('mr_material_category as mat','r.item_type','mat.mcat_id')
+             ->select('r.*','mat.mcat_name as item_category','u.name as approval_name','i.issue_no','b.b_shortname as buyer_name','i.issue_date','s.stl_no', 'o.order_code','i.id as i_id')
+             ->when($request->filled('issue_no'), function ($q) use ($request) {
+                $q->where('i.issue_no', $request->issue_no);
+            })
+            ->when($request->filled('po_no'), function ($q) use ($request) {
+                $q->where('i.po_no', $request->po_no);
+            })
+            ->when($request->filled('item_category'), function ($q) use ($request) {
+                $q->where('mat.mcat_name', $request->item_category);
+            })
+            ->when($request->filled('stl_no'), function ($q) use ($request) {
+                $q->where('s.stl_no', $request->stl_no);
+            })
+            ->when($request->filled('order_code'), function ($q) use ($request) {
+                $q->where('o.order_code', $request->order_code);
+            })
+            ->when($request->filled('buyer_name'), function ($q) use ($request) {
+                $q->where('b.b_shortname', $request->buyer_name);
+            })
+            ->when($request->filled('requisition_date'), function ($q) use ($request) {
+                $q->where('r.requisition_date', $request->requisition_date);
+            })
+            ->when($request->filled('issue_date'), function ($q) use ($request) {
+                $q->where('i.issue_date', $request->issue_date);
+            })
+            ->when($request->filled('search'), function ($q) use ($request) {
+            $q->where(function ($o) use ($request) {
+                $o->where('i.issue_no', 'like', "%{$request->search}%")
+                 ->orWhere('i.issue_date', 'like', "%{$request->search}%")
+                 ->orWhere('o.order_code', 'like', "%{$request->search}%")
+                 ->orWhere('r.po_no', 'like', "%{$request->search}%")
+                 ->orWhere('s.stl_no', 'like', "%{$request->search}%")
+                 ->orWhere('b.b_shortname', 'like', "%{$request->search}%")
+                 ->orWhere('u.name', 'like', "%{$request->search}%")
+                 ->orWhere('mat.mcat_name', 'like', "%{$request->search}%")
+                 ->orWhere('r.requisition_date', 'like', "%{$request->search}%");
             });
+            })
+            ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+                $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+            })
+            ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+                $q->orderByDesc('id');
+            })
+            ->get();
 
-        $perPage = $request->itemsPerPage??10;
+        // $query = collect($getRequisition)->map(function ($q, $k) use ($itemCat) {
+        //     $q->item_category = $itemCat[$q->item_type]->mcat_name??'';
+        //     return $q;
+        // });
 
-        return (new Collection($getRequisition))->paginate($perPage);
-    }
+        if ($request->per_page == 'All' && $query->count() > 0) {
+            $per_page = $query->count();
+        } else if ($request->per_page == 'All' && $query->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $request->per_page;
+        }
+
+        $query = $query->paginate($per_page);
+
+        return new QueryBuilderBaseDataTableCollection($query);
+    } 
 
     /**
      * Show the form for creating a new resource.

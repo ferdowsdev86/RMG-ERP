@@ -2,8 +2,10 @@
 namespace App\Http\Controllers\Merch\ContractPI;
 
 use Illuminate\Http\Request;
+use App\Models\Commercial\ELC;
 use App\Models\Merch\ContractPI;
 use Illuminate\Support\Facades\DB;
+use App\Models\Commercial\ELCAmend;
 use App\Http\Controllers\Controller;
 use App\Exports\Commercial\ExportEntryExcel;
 use App\Http\Resources\Merchandise\ContractPIResources;
@@ -19,7 +21,9 @@ class ContractPIController extends Controller
     public function getList(Request $request)
     {
         $data = DB::table('contract_pi AS a')
-            ->select( 'a.*','e.elc_no','b.lc_contract_no','cf.file_no','c.b_shortname',DB::raw("CASE WHEN a.status = 0 THEN 'PENDING' ELSE 'SENT' END as status_label"))
+            ->select( 'a.*','e.elc_no','b.lc_contract_no','cf.file_no','c.b_shortname',
+            DB::raw("CASE WHEN a.status = 0 THEN 'PENDING' WHEN a.status = 1 THEN 'SENT' ELSE 'RETURNED' END as status_label"),
+            DB::raw("CASE WHEN a.lock_status = 0 THEN 'UNLOCKED' ELSE 'LOCKED' END as lock_status_label"))
             ->leftJoin('cm_sales_contract AS b', 'a.cm_sales_contract_id', 'b.id')
             ->leftJoin('mbmcomm.elc AS e', 'a.elc_id', 'e.id')
             ->leftJoin('mr_buyer AS c', 'b.mr_buyer_b_id', 'c.b_id')
@@ -44,7 +48,7 @@ class ContractPIController extends Controller
                     ->orWhere('cf.file_no', 'like', "%{$request->search}%")
                     ->orWhere('c.b_shortname', 'like', "%{$request->search}%")
                     ->orWhere('a.code', 'like', "%{$request->search}%")
-                    ->orWhere('a.lc_code', 'like', "%{$request->search}%");
+                    ->orWhere('e.elc_no', 'like', "%{$request->search}%");
             })
             ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
                 $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
@@ -166,16 +170,37 @@ class ContractPIController extends Controller
     public function send_to_commercial(int $id)
     {
         $data['type'] = 'error';
+        DB::beginTransaction();
         try {
-            $contract = ContractPI::find($id)->update(['status'=>1,'updated_by'=>auth()->user()->id]);
-            if($contract)
+            $contract = ContractPI::find($id);
+            if($contract->update(['status'=>1,'lock_status' => 1,'updated_by'=>auth()->user()->id]))
             {
+                if($contract->elc_id)
+                {
+                    $contract_pi_orders = (DB::table('contract_pi_orders as cpo')
+                    ->join('contract_pi as cp','cpo.contract_pi_id','cp.id')
+                    ->where('cp.elc_id',$contract->elc_id)
+                    ->select('cp.amend_id','cpo.order_qty','cpo.contract_value')
+                    ->get())->groupBy('amend_id')->map(function($q){
+                        return (object)[
+                            'total_qty' => collect($q)->sum('order_qty'),
+                            'total_value' => number_format(collect($q)->sum('contract_value'),2,'.',''),
+                        ];
+                    });
+                    ELC::findOrFail($contract->elc_id)->update(['total_qty'=> (int) collect($contract_pi_orders)->sum('total_qty'),'total_value'=> number_format(collect($contract_pi_orders)->sum('total_value'),2,'.','')]);
+
+                    foreach ($contract_pi_orders as $key => $value) {
+                        ELCAmend::findOrFail($key)->update(['total_qty'=> $value->total_qty,'total_value'=> $value->total_value]);
+                    }
+                }
                 $data['type'] = 'success';
                 $data['message'] = "Sent successfully";
             }else{
                 $data['message'] = "Failed to send!";
             }
+            DB::commit();
         } catch (\Throwable $th) {
+            DB::rollBack();
             $data['message'] = $th->getMessage();
         }
         return response()->json($data);
@@ -205,6 +230,9 @@ class ContractPIController extends Controller
 
     public function sales_contract_order_list(int $amend_id)
     {
+        // $sc_amend = DB::table('cm_sales_contract_amend')->where('id',$amend_id)->first();
+        // $latest_amend = DB::table('cm_sales_contract_amend')->where('cm_sales_contract_id',$sc_amend->cm_sales_contract_id)->orderByDesc('id')->first();
+
         $sc_list = DB::table('cm_sales_contract_order as sco')
         ->leftJoin('mr_order_entry as o','sco.mr_order_entry_order_id','o.order_id')
         ->where('sco.cm_sales_contract_amend_id',$amend_id)

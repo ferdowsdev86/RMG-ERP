@@ -533,7 +533,8 @@
                                                   <span v-if="parseInt(pi.id_status) === 0"></span>
                                                   <span v-else-if="parseInt(pi.id_status) === 1" class="text-danger">Removed</span>
                                                   <span v-else-if="parseInt(pi.id_status) === 2" class="text-primary">Increased</span>
-                                                  <span v-else class="text-warning">Decreased</span>
+                                                  <span v-else-if="parseInt(pi.id_status) === 3" class="text-warning">Decreased</span>
+                                                  <span v-else style="color:chocolate;">Others</span>
                                               </td>
                                               <td class="text-center">
                                                     <template v-if="parseInt(pi.block_status) === 1">
@@ -674,7 +675,8 @@
                                                   <span v-if="parseInt(pi.id_status) === 0"></span>
                                                   <span v-else-if="parseInt(pi.id_status) === 1" class="text-danger">Removed</span>
                                                   <span v-else-if="parseInt(pi.id_status) === 2" class="text-primary">Increased</span>
-                                                  <span v-else class="text-warning">Decreased</span>
+                                                  <span v-else-if="parseInt(pi.id_status) === 3" class="text-primary">Decreased</span>
+                                                  <span v-else  style="color:chocolate;">Others</span>
                                               </td>
                                               <td class="text-center">
                                                     <template v-if="parseInt(pi.block_status) === 1">
@@ -774,7 +776,8 @@
                     {key:'FOC TT',value:2},
                     {key:'Chemical',value:3},
                     {key:'Machinaris',value:4},
-                    {key:'Others',value:5},
+                    {key:'RTGS',value:5},
+                    {key:'Others',value:6},
                 ],
                 fields:{
                     id:"",
@@ -967,8 +970,10 @@
                             if(parseFloat(this.total_amend_pi_value) > 0)
                             {
                                 this.fields.btb_child[this.amend_index].amend_reason = 'Increase';
-                            }else{
+                            }else if(parseFloat(this.total_amend_pi_value) < 0){
                                 this.fields.btb_child[this.amend_index].amend_reason = 'Decrease';
+                            }else{
+                                this.fields.btb_child[this.amend_index].amend_reason = 'Others';
                             }
                         }
                         this.calculateTotalValue();
@@ -1006,8 +1011,6 @@
                         this.pi_list = res.data.pi_data;
                         this.supplier_pi_modal = true;
                     }else{
-                        // $.notify('No PI Data Found','error');
-                        // this.fields.btb_child.splice(amend_index, 1);
                         this.fields.btb_child[amend_index].amend_no = amend_index > 0 ? parseInt(this.fields.btb_child[amend_index - 1].amend_no) + 1 : 0;
                         this.fields.btb_child[amend_index].amend_date = res.data.current_date;
                         this.fields.btb_child[amend_index].amend_reason = 'Decrease';
@@ -1067,7 +1070,6 @@
                 }
             },
             confirmSelectedPI() {
-
                 if (this.checkedPI.length > 0) {
                     this.fields.btb_child[this.fields.btb_child.length - 1].pi_id = [];
                     let amount = 0;
@@ -1084,8 +1086,10 @@
                     if(parseFloat(amount) > 0)
                     {
                         this.fields.btb_child[this.fields.btb_child.length - 1].amend_reason = 'Increase';
-                    }else{
+                    }else if(parseFloat(amount) < 0){
                         this.fields.btb_child[this.fields.btb_child.length - 1].amend_reason = 'Decrease';
+                    }else{
+                        this.fields.btb_child[this.fields.btb_child.length - 1].amend_reason = 'Others';
                     }
                     this.calculateTotalValue();
                     this.supplier_pi_modal = false;

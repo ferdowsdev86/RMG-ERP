@@ -31,27 +31,31 @@ class HourlyProductionOutputService extends BaseService
         $data['message'] = 'Something went wrong';
 
         try {
-            // get latest hour
-            // $nthHour = $this->generateNthHour($request);
+            if (!isset($request['prod_qty']) || intval($request['prod_qty']) == 0) {
+                DB::rollback();
 
-            // dd($nthHour);
+                $data['message'] = 'Hourly production quantity can not be 0 [zero]';
 
-            // if system suggested nth hour is less than supplied nth hour, system nth hour to supplied nth hour - 1 will take 0;
-            // if ($nthHour < intval($request['nth_hour'])) {
-            //     $data['prev_data'] = [];
-            //     for ($i = $nthHour; $i < intval($request['nth_hour']); $i++) {
-            //         $hourlyInput = HourlyProductionOutput::create([
-            //             'daily_production_id' => intval($request['daily_production_id']),
-            //             'production_date' => Carbon::parse($request['production_date'])->format('Y-m-d'),
-            //             'hr_line_id' => intval($request['hr_line_id']),
-            //             'nth_hour' => $i,
-            //             'prod_qty' => 0,
-            //         ]);
+                return $data;
+            }
 
-            //         $data['prev_data'][] = $hourlyInput->toArray();
-            //         unset($hourlyInput);
-            //     }
-            // }
+            if (!isset($request['daily_production_id']) || intval($request['daily_production_id']) == 0) {
+                DB::rollback();
+
+                $data['message'] = 'Daily production association required.';
+
+                return $data;
+            }
+
+            $dailyProduction = DailyProduction::find($request['daily_production_id']);
+
+            if (!$dailyProduction) {
+                DB::rollBack();
+
+                $data['message'] = 'Daily production doesn\'t exists!';
+
+                return $data;
+            }
 
             $productionDate = Carbon::parse($request['production_date'])->format('Y-m-d');
 
@@ -63,43 +67,49 @@ class HourlyProductionOutputService extends BaseService
             if ($hourlyEntry->exists()) {
                 $hourlyEntry->delete();
             }
-
-            // daily production
-            $hourlyProductionOutput = HourlyProductionOutput::create([
-                'daily_production_id' => intval($request['daily_production_id']),
+            
+            $hourlyProductionOutput = $dailyProduction->outputs()->create([
                 'production_date' => $productionDate,
                 'hr_line_id' => intval($request['hr_line_id']),
                 'nth_hour' => $request['nth_hour'],
                 'prod_qty' => intval($request['prod_qty']),
             ]);
 
-            $dailyProduction = DailyProduction::find($hourlyProductionOutput->daily_production_id);
+            if ($hourlyProductionOutput) {
+                $totalHourlyOut = $dailyProduction->outputs()->sum('prod_qty');
 
-            if (!$dailyProduction) {
+                $dailyProduction->prod_qty = $totalHourlyOut;
+                $saved = $dailyProduction->save();
+
+                if ($saved) {
+                    DB::commit();
+
+                    // event(new HourlyOutputInserted);
+
+                    $data['type'] = 'success';
+                    $data['message'] = 'Successfully save';
+                    $data['data'] = [
+                        'hourly_data' => $hourlyProductionOutput,
+                        'daily_data' => $dailyProduction
+                    ];
+
+                    return $data;
+                }
+
                 DB::rollback();
-
-                $data['message'] = 'Daily production not found.';
-                return $data;
-            }
-
-            $dailyProduction->prod_qty = intval($dailyProduction->prod_qty) + intval($hourlyProductionOutput->prod_qty);
-            $saved = $dailyProduction->save();
-
-            // event(new HourlyOutputInserted);
-            if (!$saved) {
-                DB::rollback();
-
+    
                 $data['message'] = 'Unable to update daily production.';
+
                 return $data;
             }
 
-            DB::commit();
-            // fire an broadcasting event
-            $data['type'] = 'success';
-            $data['message'] = 'Successfully save';
-            $data['data'] = $hourlyProductionOutput;
+            DB::rollback();
+    
+            $data['message'] = 'Unable to update daily production.';
 
             return $data;
+
+            
         } catch (\Exception $e) {
             DB::rollback();
             
@@ -167,7 +177,6 @@ class HourlyProductionOutputService extends BaseService
             $prevQty = $hourlyOutput->prod_qty;
             $hourlyOutput->prod_qty = $request->prod_qty;
             $hourlyOutput->save();
-            // dd($request);
 
             $dailyProduction = DailyProduction::find($hourlyOutput->daily_production_id);
 
@@ -178,7 +187,9 @@ class HourlyProductionOutputService extends BaseService
                 return $data;
             }
 
-            $dailyProduction->prod_qty = intval($dailyProduction->prod_qty) - intval($prevQty) + intval($hourlyOutput->prod_qty);
+            $totalHourlyOut = $dailyProduction->outputs()->sum('prod_qty');
+
+            $dailyProduction->prod_qty = $totalHourlyOut;
             $saved = $dailyProduction->save();
 
             if (!$saved) {
@@ -193,7 +204,10 @@ class HourlyProductionOutputService extends BaseService
             // fire an broadcasting event
             $data['type'] = 'success';
             $data['message'] = 'Successfully save';
-            $data['data'] = $hourlyOutput;
+            $data['data'] = [
+                'hourly_data' => $hourlyOutput,
+                'daily_data' => $dailyProduction,
+            ];
 
             return $data;
         } catch (\Exception $e) {

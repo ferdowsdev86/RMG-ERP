@@ -1677,7 +1677,7 @@ if(!function_exists('merchandise_approval_notification')){
             })->sortByDesc('notification_date')->filter()->all();
         }
 
-        
+
         $salesContractAmendmentData = SalesContractAmend::with(['process','getContract'])
         ->whereHas('process')
         ->whereHas('getContract', function ($query) {
@@ -1940,7 +1940,7 @@ function get_dates($from_date, $to_date)
     $fromDate = strtotime($from_date);
     $endDate = strtotime($to_date);
     // 86400 sec = 24 hrs = 60*60*24 = 1 day
-    for ($currentDate = $fromDate; $currentDate <= $endDate; $currentDate += (86400)) {                             
+    for ($currentDate = $fromDate; $currentDate <= $endDate; $currentDate += (86400)) {
         $dates[] = date('Y-m-d', $currentDate);
     }
     return $dates;
@@ -2079,7 +2079,74 @@ if (!function_exists('error_logger')) {
     {
         $ref = Str::random(6).'-'.Str::random(4);
         Log::error(print_r(['message' => $e->getMessage(), 'reference' => $ref], true));
-        
+
         return $ref;
+    }
+}
+if (!function_exists('number_format_eng_short')) {
+    function number_format_eng_short( $n, $precision = 1 ) {
+        // if ($n < 900) {
+        //     // 0 - 900
+        //     $n_format = number_format($n, $precision);
+        //     $suffix = '';
+        // } else if ($n < 900000) {
+        //     // 0.9k-850k
+        //     $n_format = number_format($n / 1000, $precision);
+        //     $suffix = 'K';
+        // } else
+        if ($n < 900000000) {
+            // 0.9m-850m
+            $n_format = number_format($n / 1000000, $precision);
+            $suffix = 'Million';
+        } else if ($n < 900000000000) {
+            // 0.9b-850b
+            $n_format = number_format($n / 1000000000, $precision);
+            $suffix = 'Billion';
+        } else {
+            // 0.9t+
+            $n_format = number_format($n / 1000000000000, $precision);
+            $suffix = 'Trillion';
+        }
+
+      // Remove unecessary zeroes after decimal. "1.0" -> "1"; "1.00" -> "1"
+      // Intentionally does not affect partials, eg "1.50" -> "1.50"
+        if ( $precision > 0 ) {
+            $dotzero = '.' . str_repeat( '0', $precision );
+            $n_format = str_replace( $dotzero, '', $n_format );
+        }
+
+        return $n_format .' '. $suffix;
+    }
+}
+
+if (!function_exists('number_format_bng_short')) {
+    function number_format_bng_short( $n, $precision = 1) {
+
+        if ($n < 900) {
+            // 0 - 900
+            $n_format = number_format($n, $precision);
+            $suffix = '';
+        } else if ($n < 90000) {
+            // 0.9k-850k
+            $n_format = number_format($n / 1000, $precision);
+            $suffix = 'Thousand';
+        } else if ($n < 9000000) {
+            // 0.9k-850k
+            $n_format = number_format($n / 100000, $precision);
+            $suffix = 'Lakh';
+        } else{
+            // 0.9m-850m
+            $n_format = number_format($n / 10000000, $precision);
+            $suffix = 'Crore';
+        }
+
+      // Remove unecessary zeroes after decimal. "1.0" -> "1"; "1.00" -> "1"
+      // Intentionally does not affect partials, eg "1.50" -> "1.50"
+        if ( $precision > 0 ) {
+            $dotzero = '.' . str_repeat( '0', $precision );
+            $n_format = str_replace( $dotzero, '', $n_format );
+        }
+
+        return $n_format .' '. $suffix;
     }
 }

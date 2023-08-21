@@ -194,7 +194,7 @@ class ElcController extends Controller
 
         $contracts = DB::table('contract_pi as cpi')
         ->leftJoin('cm_sales_contract as sc','cpi.cm_sales_contract_id','sc.id')
-        ->select('cpi.id','cpi.code','sc.lc_contract_no as sc_no','sc.mr_buyer_b_id as buyer_id',
+        ->select('cpi.id','cpi.code','cpi.lock_status','sc.lc_contract_no as sc_no','sc.mr_buyer_b_id as buyer_id',
         DB::raw("(SELECT SUM(order_qty) FROM contract_pi_orders as amend WHERE amend.contract_pi_id = cpi.id) as qty"),
         DB::raw("(SELECT REPLACE(FORMAT(SUM(contract_value),2),',','') FROM contract_pi_orders as amend WHERE amend.contract_pi_id = cpi.id) as value"),'cpi.amend_id',DB::raw("true as checked"))
         ->where('cpi.elc_id',$id)
@@ -208,19 +208,33 @@ class ElcController extends Controller
         return response()->json($master);
     }
 
-    public function contract_pi_list(int $file_id)
+    public function contract_pi_list(int $file_id,Request $request)
     {
+        
+        $elc_id = isset($request->elc_id) ? $request->elc_id : ''; 
+        $amend_id = isset($request->amend_id) ? $request->amend_id : ''; 
         $sc_list =  DB::table('contract_pi as cpi')
         ->leftJoin('cm_sales_contract as sc','cpi.cm_sales_contract_id','sc.id')
         ->select('cpi.id','cpi.code','sc.lc_contract_no as sc_no','sc.mr_buyer_b_id as buyer_id',
         DB::raw("(SELECT SUM(order_qty) FROM contract_pi_orders as amend WHERE amend.contract_pi_id = cpi.id) as qty"),
-        DB::raw("(SELECT REPLACE(FORMAT(SUM(contract_value),2),',','') FROM contract_pi_orders as amend WHERE amend.contract_pi_id = cpi.id) as value"),DB::raw("false as checked"))
+        DB::raw("(SELECT REPLACE(FORMAT(SUM(contract_value),2),',','') FROM contract_pi_orders as amend WHERE amend.contract_pi_id = cpi.id) as value"),DB::raw("false as checked"),'cpi.lock_status')
         ->where('sc.file_no_id',"LIKE",$file_id)
         ->whereNull('elc_id')->where('cpi.status',1)
         ->orderBy('cpi.id','asc')
         ->get();
         $data = (object)[];
         $data->buyer_id = collect($sc_list)->count() > 0 ? collect($sc_list)->first()->buyer_id : '';
+        if($elc_id && $amend_id){
+            $amend_sc_list =  DB::table('contract_pi as cpi')
+            ->leftJoin('cm_sales_contract as sc','cpi.cm_sales_contract_id','sc.id')
+            ->select('cpi.id','cpi.code','sc.lc_contract_no as sc_no','sc.mr_buyer_b_id as buyer_id',
+            DB::raw("(SELECT SUM(order_qty) FROM contract_pi_orders as amend WHERE amend.contract_pi_id = cpi.id) as qty"),
+            DB::raw("(SELECT REPLACE(FORMAT(SUM(contract_value),2),',','') FROM contract_pi_orders as amend WHERE amend.contract_pi_id = cpi.id) as value"),DB::raw("false as checked"),'cpi.lock_status')
+            ->where([['cpi.elc_id',$elc_id],['cpi.amend_id',$amend_id]])
+            ->orderBy('cpi.id','asc')
+            ->get();
+            $sc_list = collect($sc_list)->merge($amend_sc_list);
+        }
         $data->items = $sc_list;
         return response()->json($data);
     }
@@ -234,6 +248,24 @@ class ElcController extends Controller
         return response()->json($file_list);
     }
 
+
+    public function lock_unlock_contract_pi(Request $request)
+    {
+        $data['status'] = 'error';
+        try {
+            $result = DB::table('contract_pi')->where('id',$request->id)->update(['lock_status' => 0,'status'=>2,'return_by'=>auth()->user()->id,'updated_at'=>date('Y-m-d H:i:s')]);
+            if($result)
+            {
+                $data['status'] = 'success';
+                $data['message'] = 'Unlocked successfully';
+            }else{
+                $data['message'] = 'Failed to unlock!';
+            }
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
 }
 
 ?>

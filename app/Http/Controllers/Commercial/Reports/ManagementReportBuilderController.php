@@ -2101,14 +2101,15 @@ class ManagementReportBuilderController extends Controller
 
     public function cash_incentive_monitoring_report($input)
     {
+        $oracleDB = oracle_db();
+
         $file_id = isset($input['file_id']) ? $input['file_id'] : [];
         $buyer_ids = isset($input['buyers']) ? $input['buyers'] : [];
         $bank_ids = isset($input['bank_id']) ? $input['bank_id'] : [];
 
         $files = DB::select("SELECT f.id,f.file_no,
         (SELECT b.b_shortname FROM cm_sales_contract as sc INNER JOIN mr_buyer as b ON sc.mr_buyer_b_id = b.b_id WHERE sc.file_no_id = f.id LIMIT 1) as buyer,
-        (SELECT b.short_code FROM cm_sales_contract as sc INNER JOIN bank as b ON sc.lc_open_bank_id = b.id WHERE sc.file_no_id = f.id LIMIT 1) as bank FROM cm_file as f WHERE type=1");
-
+        (SELECT b.short_code FROM cm_sales_contract as sc INNER JOIN bank as b ON sc.lc_open_bank_id = b.id WHERE sc.file_no_id = f.id LIMIT 1) as bank FROM cm_file as f WHERE type=1 ORDER BY f.file_no ASC");
         if(!empty($file_id)){
             $files = collect($files)->whereIn('id',$file_id);
         }
@@ -2116,7 +2117,6 @@ class ManagementReportBuilderController extends Controller
             $buyers = collect(buyer_by_id())->whereIn('b_id',$buyer_ids)->pluck('b_shortname')->all();
             $files = collect($files)->whereIn('buyer',$buyers);
         }
-
 
         $incentive_one_not_submitted_invoices = DB::table("mbmcomm.cm_bank_advice_child as bac")
         ->join('mbmcomm.export_master as em','bac.export_master_id','em.id')
@@ -2210,11 +2210,14 @@ class ManagementReportBuilderController extends Controller
         ->leftJoin('mr_buyer as b','cim.buyer_id','b.b_id')
         ->leftJoin('bank as bnk','cim.lean_bank_id','bnk.id')
         ->select('f.file_no','cim.incentive_type',
-         DB::raw("(SELECT REPLACE(FORMAT(SUM(cc.invoice_value),2),',','') FROM mbmcomm.cm_cash_incentive_child as cc WHERE
-          cc.cash_incentive_master_id = cim.id) as total_invoice_value"),'cim.total_rim_value','cim.total_net_fob_value',
+         DB::raw("(SELECT REPLACE(FORMAT(SUM(cc.invoice_value),2),',','') FROM mbmcomm.cm_cash_incentive_child
+          as cc WHERE
+          cc.cash_incentive_master_id = cim.id) as total_invoice_value"),'cim.total_rim_value',
+          'cim.total_net_fob_value',
           'cim.total_fread_value','cim.total_insurance_value','cim.status','cim.fc_dt',
           'cim.total_incentive_value',DB::raw("CONCAT(f.file_no,'_',cim.incentive_type) as file_incentive"),
-          DB::raw("(SELECT COUNT(cic.id) FROM mbmcomm.cm_cash_incentive_child as cic WHERE cic.cash_incentive_master_id = cim.id) as total_invoice"))
+          DB::raw("(SELECT COUNT(cic.id) FROM mbmcomm.cm_cash_incentive_child as cic WHERE
+          cic.cash_incentive_master_id = cim.id) as total_invoice"))
         ->when(count($file_id) > 0,function($q) use ($file_id){
             $q->whereIn('cim.file_id',$file_id);
         })
@@ -2226,23 +2229,47 @@ class ManagementReportBuilderController extends Controller
             return collect($q)->groupBy('file_incentive');
         });
 
+        // dd($incentives);
+
+        $oracle_incentives = collect($oracleDB->table('EXPORT_CASH_INCENTIVE AS eci')
+        ->leftJoin('INSENTIVE_CHILD as ic','eci.invno','ic.invno')
+        ->select('eci.fno as file_no','eci.pct as incentive_type','ic.insentive_ref',
+        'eci.ram as rim_value',
+        'eci.actual_fread_amo as fread_amount','eci.insurance_charge as insurance_amount',
+        'eci.value as total_invoice_value','eci.rdt'
+         )
+        ->where('eci.rdt','>=','2020-01-01')
+        ->get())->whereNull('insentive_ref')->map(function($q){
+            $q->net_fob_value = number_format($q->rim_value - (($q->feeder_dollar_amount ?? 0) + ($q->insurance_dollar_amount ?? 0)),2,'.','');
+            $q->incentinve_four =  number_format($q->net_fob_value * ($q->incentive_type == 4 ? 0.04 : 0),2,'.','');
+            $q->incentinve_one =  number_format($q->net_fob_value * 0.01,2,'.','');
+            $q->rdt = date('Y-m-d',strtotime($q->rdt.' +179 days'));
+            $q->is_missed = $q->rdt < date('Y-m-d') ? 1 : 2;//1=Yes,2=No
+            return $q;
+        });
 
 
         foreach ($files as $key => $file) {
-
 
             $file->one_percent_applied_invoices = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  collect($incentives[$file->file_no][$file->file_no.'_1'])->sum('total_invoice') : 0) : 0;
             $file->four_percent_applied_invoices = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_4']) ?  collect($incentives[$file->file_no][$file->file_no.'_4'])->sum('total_invoice') : 0) : 0;
 
             $file->one_percent_missed_invoices = isset($incentive_one_not_submitted_invoices[$file->file_no]) ? $incentive_one_not_submitted_invoices[$file->file_no]->total_missed_invoice : 0;
+            $file->one_percent_missed_invoices +=  collect($oracle_incentives)->where('file_no',$file->file_no)->where('incentinve_one','>',0)->where('is_missed',1)->count();
+
             $file->four_percent_missed_invoices = isset($incentive_four_not_submitted_invoices[$file->file_no]) ? $incentive_four_not_submitted_invoices[$file->file_no]->total_missed_invoice : 0;
+            $file->four_percent_missed_invoices +=  collect($oracle_incentives)->where('file_no',$file->file_no)->where('incentinve_four','>',0)->where('is_missed',1)->count();
 
             $file->one_percent_remaining_invoices = isset($incentive_one_not_submitted_invoices[$file->file_no]) ? $incentive_one_not_submitted_invoices[$file->file_no]->total_available_invoice : 0;
+            $file->one_percent_remaining_invoices +=  collect($oracle_incentives)->where('file_no',$file->file_no)->where('incentinve_one','>',0)->where('is_missed',2)->count();
+
             $file->four_percent_remaining_invoices = isset($incentive_four_not_submitted_invoices[$file->file_no]) ? $incentive_four_not_submitted_invoices[$file->file_no]->total_available_invoice : 0;
+            $file->four_percent_remaining_invoices +=  collect($oracle_incentives)->where('file_no',$file->file_no)->where('incentinve_four','>',0)->where('is_missed',2)->count();
 
             $file->total_one_percent_invoices = $file->one_percent_applied_invoices + $file->one_percent_remaining_invoices + $file->one_percent_missed_invoices;
             $file->total_four_percent_invoices = $file->four_percent_applied_invoices + $file->four_percent_remaining_invoices + $file->four_percent_missed_invoices;
 
+            //One Percent Total
             $file->one_percent_total_invoice_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_1'])->sum('total_invoice_value'),2,'.','') : 0) : 0;
             $file->one_percent_total_rim_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_1'])->sum('total_rim_value'),2,'.','') : 0) : 0;
             $file->one_percent_total_freight_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_1'])->sum('total_fread_value'),2,'.','') : 0) : 0;
@@ -2250,6 +2277,7 @@ class ManagementReportBuilderController extends Controller
             $file->one_percent_total_net_fob_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_1'])->sum('total_net_fob_value'),2,'.','') : 0) : 0;
             $file->one_percent_total_incentive_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_1'])->sum('total_incentive_value'),2,'.','') : 0) : 0;
 
+            //One Percent Remaining
             $file->one_percent_remaining_invoice_value = isset($incentive_one_not_submitted_invoices[$file->file_no]) ? $incentive_one_not_submitted_invoices[$file->file_no]->total_invoice_value : 0;
             $file->one_percent_remaining_rim_value = isset($incentive_one_not_submitted_invoices[$file->file_no]) ? $incentive_one_not_submitted_invoices[$file->file_no]->total_rim_value : 0;
             $file->one_percent_remaining_freight_value = isset($incentive_one_not_submitted_invoices[$file->file_no]) ? $incentive_one_not_submitted_invoices[$file->file_no]->total_freight_value : 0;
@@ -2257,11 +2285,25 @@ class ManagementReportBuilderController extends Controller
             $file->one_percent_remaining_net_fob_value = isset($incentive_one_not_submitted_invoices[$file->file_no]) ? $incentive_one_not_submitted_invoices[$file->file_no]->net_fob_value : 0;
             $file->one_percent_remaining_incentive_value = isset($incentive_one_not_submitted_invoices[$file->file_no]) ? $incentive_one_not_submitted_invoices[$file->file_no]->incentive_value : 0;
 
+            $file->one_percent_remaining_invoice_value += number_format(collect($oracle_incentives)->where('file_no',$file->file_no)->where('incentinve_one','>',0)->where('is_missed',2)->sum('total_invoice_value'),2,'.','');
+            $file->one_percent_remaining_rim_value += number_format(collect($oracle_incentives)->where('file_no',$file->file_no)->where('incentinve_one','>',0)->where('is_missed',2)->sum('rim_value'),2,'.','');
+            $file->one_percent_remaining_freight_value += number_format(collect($oracle_incentives)->where('file_no',$file->file_no)->where('incentinve_one','>',0)->where('is_missed',2)->sum('fread_amount'),2,'.','');
+            $file->one_percent_remaining_insurance_value += number_format(collect($oracle_incentives)->where('file_no',$file->file_no)->where('incentinve_one','>',0)->where('is_missed',2)->sum('insurance_amount'),2,'.','');
+            $file->one_percent_remaining_net_fob_value += number_format(collect($oracle_incentives)->where('file_no',$file->file_no)->where('incentinve_one','>',0)->where('is_missed',2)->sum('net_fob_value'),2,'.','');
+            $file->one_percent_remaining_incentive_value += number_format(collect($oracle_incentives)->where('file_no',$file->file_no)->where('incentinve_one','>',0)->where('is_missed',2)->sum('incentinve_one'),2,'.','');
+
+            //One Percent Missed
             $file->one_percent_missed_rim_value = isset($incentive_one_not_submitted_invoices[$file->file_no]) ? $incentive_one_not_submitted_invoices[$file->file_no]->total_missed_rim_value : 0;
             $file->one_percent_missed_freight_value = isset($incentive_one_not_submitted_invoices[$file->file_no]) ? $incentive_one_not_submitted_invoices[$file->file_no]->total_missed_freight_value : 0;
             $file->one_percent_missed_insurance_value = isset($incentive_one_not_submitted_invoices[$file->file_no]) ? $incentive_one_not_submitted_invoices[$file->file_no]->total_missed_insurance_value : 0;
             $file->one_percent_missed_incentive_value = isset($incentive_one_not_submitted_invoices[$file->file_no]) ? $incentive_one_not_submitted_invoices[$file->file_no]->missed_incentive_value : 0;
 
+            $file->one_percent_missed_rim_value += number_format(collect($oracle_incentives)->where('file_no',$file->file_no)->where('incentinve_one','>',0)->where('is_missed',1)->sum('rim_value'),2,'.','');
+            $file->one_percent_missed_freight_value += number_format(collect($oracle_incentives)->where('file_no',$file->file_no)->where('incentinve_one','>',0)->where('is_missed',1)->sum('fread_amount'),2,'.','');
+            $file->one_percent_missed_insurance_value += number_format(collect($oracle_incentives)->where('file_no',$file->file_no)->where('incentinve_one','>',0)->where('is_missed',1)->sum('insurance_amount'),2,'.','');
+            $file->one_percent_missed_incentive_value += number_format(collect($oracle_incentives)->where('file_no',$file->file_no)->where('incentinve_one','>',0)->where('is_missed',1)->sum('incentinve_one'),2,'.','');
+
+            //Four Percent Toatl
             $file->four_percent_total_invoice_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_4']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_4'])->sum('total_invoice_value'),2,'.','') : 0) : 0;
             $file->four_percent_total_rim_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_4']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_4'])->sum('total_rim_value'),2,'.','') : 0) : 0;
             $file->four_percent_total_freight_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_4']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_4'])->sum('total_fread_value'),2,'.','') : 0) : 0;
@@ -2269,6 +2311,7 @@ class ManagementReportBuilderController extends Controller
             $file->four_percent_total_net_fob_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_4']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_4'])->sum('total_net_fob_value'),2,'.','') : 0) : 0;
             $file->four_percent_total_incentive_value = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_4']) ?  number_format(collect($incentives[$file->file_no][$file->file_no.'_4'])->sum('total_incentive_value'),2,'.','') : 0) : 0;
 
+            //Four Percent Remaining
             $file->four_percent_remaining_invoice_value = isset($incentive_four_not_submitted_invoices[$file->file_no]) ? $incentive_four_not_submitted_invoices[$file->file_no]->total_invoice_value : 0;
             $file->four_percent_remaining_rim_value = isset($incentive_four_not_submitted_invoices[$file->file_no]) ? $incentive_four_not_submitted_invoices[$file->file_no]->total_rim_value : 0;
             $file->four_percent_remaining_freight_value = isset($incentive_four_not_submitted_invoices[$file->file_no]) ? $incentive_four_not_submitted_invoices[$file->file_no]->total_freight_value : 0;
@@ -2276,10 +2319,24 @@ class ManagementReportBuilderController extends Controller
             $file->four_percent_remaining_net_fob_value = isset($incentive_four_not_submitted_invoices[$file->file_no]) ? $incentive_four_not_submitted_invoices[$file->file_no]->net_fob_value : 0;
             $file->four_percent_remaining_incentive_value = isset($incentive_four_not_submitted_invoices[$file->file_no]) ? $incentive_four_not_submitted_invoices[$file->file_no]->incentive_value : 0;
 
+            $file->four_percent_remaining_invoice_value += number_format(collect($oracle_incentives)->where('file_no',$file->file_no)->where('incentinve_four','>',0)->where('is_missed',2)->sum('total_invoice_value'),2,'.','');
+            $file->four_percent_remaining_rim_value += number_format(collect($oracle_incentives)->where('file_no',$file->file_no)->where('incentinve_four','>',0)->where('is_missed',2)->sum('rim_value'),2,'.','');
+            $file->four_percent_remaining_freight_value += number_format(collect($oracle_incentives)->where('file_no',$file->file_no)->where('incentinve_four','>',0)->where('is_missed',2)->sum('fread_amount'),2,'.','');
+            $file->four_percent_remaining_insurance_value += number_format(collect($oracle_incentives)->where('file_no',$file->file_no)->where('incentinve_four','>',0)->where('is_missed',2)->sum('insurance_amount'),2,'.','');
+            $file->four_percent_remaining_net_fob_value += number_format(collect($oracle_incentives)->where('file_no',$file->file_no)->where('incentinve_four','>',0)->where('is_missed',2)->sum('net_fob_value'),2,'.','');
+            $file->four_percent_remaining_incentive_value += number_format(collect($oracle_incentives)->where('file_no',$file->file_no)->where('incentinve_four','>',0)->where('is_missed',2)->sum('incentinve_four'),2,'.','');
+
+
+            //Four Percent Missed
             $file->four_percent_missed_rim_value = isset($incentive_four_not_submitted_invoices[$file->file_no]) ? $incentive_four_not_submitted_invoices[$file->file_no]->total_missed_rim_value : 0;
             $file->four_percent_missed_freight_value = isset($incentive_four_not_submitted_invoices[$file->file_no]) ? $incentive_four_not_submitted_invoices[$file->file_no]->total_missed_freight_value : 0;
             $file->four_percent_missed_insurance_value = isset($incentive_four_not_submitted_invoices[$file->file_no]) ? $incentive_four_not_submitted_invoices[$file->file_no]->total_missed_insurance_value : 0;
             $file->four_percent_missed_incentive_value = isset($incentive_four_not_submitted_invoices[$file->file_no]) ? $incentive_four_not_submitted_invoices[$file->file_no]->missed_incentive_value : 0;
+
+            $file->four_percent_missed_rim_value += number_format(collect($oracle_incentives)->where('file_no',$file->file_no)->where('incentinve_four','>',0)->where('is_missed',1)->sum('rim_value'),2,'.','');
+            $file->four_percent_missed_freight_value += number_format(collect($oracle_incentives)->where('file_no',$file->file_no)->where('incentinve_four','>',0)->where('is_missed',1)->sum('fread_amount'),2,'.','');
+            $file->four_percent_missed_insurance_value += number_format(collect($oracle_incentives)->where('file_no',$file->file_no)->where('incentinve_four','>',0)->where('is_missed',1)->sum('insurance_amount'),2,'.','');
+            $file->four_percent_missed_incentive_value += number_format(collect($oracle_incentives)->where('file_no',$file->file_no)->where('incentinve_four','>',0)->where('is_missed',1)->sum('incentinve_four'),2,'.','');
 
             // $file->total_invoice_value = number_format((float)$file->one_percent_total_invoice_value + (float)$file->four_percent_total_invoice_value,2,'.','');
             //Summary
@@ -2495,7 +2552,7 @@ class ManagementReportBuilderController extends Controller
         ->leftJoin('mbmcomm.cm_bank_acceptance_imp as ba','btb.id','ba.btb_master_id')
         ->select('f.file_no as fno','btb.lc_number',
         DB::raw("(CASE WHEN b.short_code='DBL' THEN 'DBM' WHEN b.short_code='HSBC'
-        THEN 'HBC' WHEN b.short_code='CITI' THEN 'CTB' ELSE b.short_code END) as bnk"),'btb.total_amend_amount','ba.value','ba.dad_amount','ba.dad_date')
+        THEN 'HBC' WHEN b.short_code='CITI' THEN 'CTB' ELSE b.short_code END) as bnk"),'btb.total_amend_amount','ba.id as accpt_id','ba.value','ba.dad_amount','ba.dad_date')
         ->get();
 
 
@@ -2624,22 +2681,32 @@ class ManagementReportBuilderController extends Controller
 
             $btb_percentage = $lc_amount > 0 && $btb_amount > 0 ? (int) round(($btb_amount * 100) / $lc_amount) : 0;
 
-            $bills_paid = number_format(collect($bills)
+            $bills_paid = number_format(collect($erp_btb)->where('fno',$file->fno)
+            ->where('bnk',$file->bank)
+            ->whereNotNull('accpt_id')
+            ->whereNotNull('dad_date')
+            ->sum('value'),2,'.','');
+
+            $bills_paid += number_format(collect($bills)//Oracle
             ->where('fno',$file->fno)
             ->where('bnk',$file->bank)
             ->whereNotNull('pmtdt')
             ->where('ilc_nbr','<>','FOC')
             ->sum('value'),2,'.','');
-            $bills_paid += number_format(collect($erp_btb)->where('fno',$file->fno)->where('bnk',$file->bank)->whereNotNull('dad_date')->sum('value'),2,'.','');
 
-            $bills_due = number_format(collect($bills)
+            $bills_due = number_format(collect($erp_btb)->where('fno',$file->fno)
+            ->where('bnk',$file->bank)
+            ->whereNotNull('accpt_id')
+            ->whereNull('dad_date')
+            ->sum('value'),2,'.','');
+
+            $bills_due += number_format(collect($bills)//Oracle
             ->where('fno',$file->fno)
             ->where('bnk',$file->bank)
             ->whereNull('pmtdt')
             ->whereNotNull('duedt')
             ->where('ilc_nbr','<>','FOC')
             ->sum('value'),2,'.','');
-            $bills_due += number_format(collect($erp_btb)->where('fno',$file->fno)->where('bnk',$file->bank)->whereNull('dad_date')->sum('value'),2,'.','');
 
             $accp_due = $btb_amount - $bills_paid - $bills_due;
 

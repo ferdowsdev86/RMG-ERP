@@ -623,6 +623,7 @@ class InitialInventoryController extends Controller
                 ]
             );
             $insId = $inspection->id;
+            $cm_pi_details_info = DB::table('cm_pi_details')->whereIn('id', $pi_data->pluck('cm_pi_details_id'))->get()->keyBy('id');
             foreach ($pi_data as $key => $details) {
 
                 $color_Data = collect($request->item_color_article_data)
@@ -660,6 +661,8 @@ class InitialInventoryController extends Controller
                             'stl_id' => $details->stl_id,
                             'depends_on' => $details->depends_on,
                             'pi_unit_price' => $details->unit_price ?? null,
+                            'mr_order_bom_costing_booking_id' => $cm_pi_details_info[$details->cm_pi_details_id]->mr_order_bom_costing_booking_id ?? null,
+                            'bom_type' => $cm_pi_details_info[$details->cm_pi_details_id]->bom_type ?? null,
                         ]
                     );
                 } else {
@@ -685,6 +688,8 @@ class InitialInventoryController extends Controller
                             'act_qty' => $details->act_qty,
                             'cutable_witdh' => isset($color_Data[0]) ? $color_Data[0]['cutable_witdh'] : '',
                             'art_id' => $details->article_id,
+                            'mr_order_bom_costing_booking_id' => $cm_pi_details_info[$details->cm_pi_details_id]->mr_order_bom_costing_booking_id ?? null,
+                            'bom_type' => $cm_pi_details_info[$details->cm_pi_details_id]->bom_type ?? null,
                         ]
                     );
                 }
@@ -2790,7 +2795,7 @@ class InitialInventoryController extends Controller
 
             $rolls = [];
             foreach (json_decode($request->colors) as $colors) {
-                // dd()
+                // dd($colors);
                 foreach ($colors->rolls as $roll) {
                     $rolls[] = collect($roll)->merge([
                         'cutable_witdh' => $roll->cutable_width,
@@ -2881,7 +2886,7 @@ class InitialInventoryController extends Controller
                 $color->gi_id = $clr_data->gi_id;
                 $color->clr_id = $clr_data->reference_clr_id;
                 $color->clr_name = $clr_data->clr_name;
-                $color->clr_ref_code = $clr_data->reference_clr_code;
+                $color->code = $clr_data->reference_clr_code;
                 $color->width = collect($q)->first()->cutable_witdh;
                 $color->total_roll = collect($q)->count();
                 $color->total_roll_qty = number_format(collect($q)->sum('inv_yds'), 2, '.', '');
@@ -2961,11 +2966,11 @@ class InitialInventoryController extends Controller
     {
         $data['type'] = 'error';
         DB::beginTransaction();
-        try {
+        // try {
             // dd(json_decode($request->inputs));
             $inputs = json_decode($request->inputs);
             $pi_data = collect($inputs->pi_data);
-
+            $cm_pi_details_info = DB::table('cm_pi_details')->whereIn('id', $pi_data->pluck('cm_pi_details_id'))->get()->keyBy('id');
             $colors = json_decode($request->colors);
             // dd($colors,$pi_data);
             $color_data = [];
@@ -3021,7 +3026,7 @@ class InitialInventoryController extends Controller
                         'roll_qty' => count($clr->clr_roll_ids),
                         'reference_clr_id' => $color->clr_id,
                         'reference_clr_name' => $color->clr_name,
-                        'reference_clr_code' => $color->clr_ref_code,
+                        'reference_clr_code' => $color->code,
                         'price' => $clr->price
                     ];
                     $pi_roll_id = [];
@@ -3066,7 +3071,9 @@ class InitialInventoryController extends Controller
                             'cutable_witdh' => $clr->cutable_width ?? null,
                             'art_id' => $pi->article_id,
                             'roll_id' => $pi->roll_ids,
-                            'pi_unit_price' => $pi->unit_price
+                            'pi_unit_price' => $pi->unit_price,
+                            'mr_order_bom_costing_booking_id' => $cm_pi_details_info[$pi->cm_pi_details_id]->mr_order_bom_costing_booking_id ?? null,
+                            'bom_type' => $cm_pi_details_info[$pi->cm_pi_details_id]->bom_type ?? null,
                         ];
                     }
                     $clr->pi_data = $clr_pi_data;
@@ -3157,10 +3164,10 @@ class InitialInventoryController extends Controller
             }
 
             DB::commit();
-        } catch (\Exception $e) {
-            DB::rollback();
-            $data['message'] = $e->getMessage();
-        }
+        // } catch (\Exception $e) {
+        //     DB::rollback();
+        //     $data['message'] = $e->getMessage();
+        // }
         return response()->json($data);
     }
     public function update_barcode_status(Request $request)

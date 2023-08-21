@@ -33478,7 +33478,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     onSearchFile: function onSearchFile(search) {
       var _this5 = this;
-      if (search.length) {
+      if (search != null && search.length) {
         // this.searchFile(search);
         // loading(true);
         axios.get("/commercial/import/pi/search/file_list/", {

@@ -1622,6 +1622,7 @@ class PoService
                                 'rfid_requirement' => $rfid_requirement
                             ];
                             $sizeQty = [];
+                            unset($color);
                         }
                     }
                 }

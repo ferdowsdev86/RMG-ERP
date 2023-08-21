@@ -13441,7 +13441,8 @@ __webpack_require__.r(__webpack_exports__);
           total_issue_qty: "",
           available_qty: "",
           requisition_qty: "",
-          uom_id: ""
+          uom_id: "",
+          po_qty: ""
         }]
       },
       unitList: [],
@@ -13501,7 +13502,8 @@ __webpack_require__.r(__webpack_exports__);
             total_issue_qty: "",
             available_qty: "",
             requisition_qty: "",
-            uom_id: ""
+            uom_id: "",
+            po_qty: ""
           }];
           break;
         case 'unit':
@@ -13533,7 +13535,8 @@ __webpack_require__.r(__webpack_exports__);
             total_issue_qty: "",
             available_qty: "",
             requisition_qty: "",
-            uom_id: ""
+            uom_id: "",
+            po_qty: ""
           }];
         case 'buyer':
           this.fields.style_id = null;
@@ -13563,7 +13566,8 @@ __webpack_require__.r(__webpack_exports__);
             total_issue_qty: "",
             available_qty: "",
             requisition_qty: "",
-            uom_id: ""
+            uom_id: "",
+            po_qty: ""
           }];
           break;
         case 'style':
@@ -13592,7 +13596,8 @@ __webpack_require__.r(__webpack_exports__);
             total_issue_qty: "",
             available_qty: "",
             requisition_qty: "",
-            uom_id: ""
+            uom_id: "",
+            po_qty: ""
           }];
           break;
         case 'order':
@@ -13619,7 +13624,8 @@ __webpack_require__.r(__webpack_exports__);
             total_issue_qty: "",
             available_qty: "",
             requisition_qty: "",
-            uom_id: ""
+            uom_id: "",
+            po_qty: ""
           }];
           break;
         default:
@@ -13691,7 +13697,8 @@ __webpack_require__.r(__webpack_exports__);
         total_issue_qty: "",
         available_qty: "",
         requisition_qty: "",
-        uom_id: ""
+        uom_id: "",
+        po_qty: ""
       }];
       this.itemList = [];
       var po_data = this.poList.filter(function (po) {
@@ -13723,7 +13730,8 @@ __webpack_require__.r(__webpack_exports__);
       axios.get(this.url + "/store_inventory/requisition/stock-item-list", {
         params: {
           order_id: this.fields.order_id,
-          type: this.fields.type
+          type: this.fields.type,
+          po_id: this.fields.po_id
         }
       }).then(function (response) {
         if (response.data.type === 'success') {
@@ -13762,10 +13770,12 @@ __webpack_require__.r(__webpack_exports__);
         var item_data = item.color_list.filter(function (clr) {
           return parseInt(clr.clr_id) == parseInt(item.clr_id);
         })[0];
+        console.log(item_data);
         item.garment_qty = item_data.garment_qty;
         item.unit_consumption = item_data.pi_consumption;
         item.clr_id = item.clr_id;
-        item.require_qty = parseFloat((item_data.garment_qty ? parseInt(item_data.garment_qty) : 0) * (item_data.pi_consumption ? parseFloat(item_data.pi_consumption) : 0)).toFixed(2);
+        item.po_qty = item_data.po_qty;
+        item.require_qty = parseFloat((item_data.po_qty ? parseInt(item_data.po_qty) : 0) * (item_data.pi_consumption ? parseFloat(item_data.pi_consumption) : 0)).toFixed(2);
         item.total_issue_qty = item_data.total_issue_qty ? parseFloat(item_data.total_issue_qty).toFixed(2) : 0;
         item.available_qty = item_data.qty ? parseFloat(item_data.qty).toFixed(2) : 0;
         item.requisition_qty = "";
@@ -13796,8 +13806,13 @@ __webpack_require__.r(__webpack_exports__);
     },
     calculateQty: function calculateQty(index, item) {
       var consumption = item.approved_consumption > 0 ? parseFloat(item.approved_consumption) : 0;
-      var garment_qty = item.garment_qty > 0 ? parseFloat(item.garment_qty) : 0;
-      item.require_qty = parseInt(consumption * garment_qty);
+      if (this.fields.type === 1) {
+        var po_qty = item.po_qty > 0 ? parseFloat(item.po_qty) : 0;
+        item.require_qty = parseInt(consumption * po_qty);
+      } else {
+        var garment_qty = item.garment_qty > 0 ? parseFloat(item.garment_qty) : 0;
+        item.require_qty = parseInt(consumption * garment_qty);
+      }
     },
     calculateFinalQty: function calculateFinalQty(index, item) {
       var require_qty = item.require_qty ? parseFloat(item.require_qty) : 0;
@@ -44442,7 +44457,9 @@ var render = function render() {
     staticClass: "vertical-align"
   }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
-  }, [_vm._v("Order Qty")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Order Qty")]), _vm._v(" "), _vm.fields.type === 1 ? _c("th", {
+    staticClass: "vertical-align"
+  }, [_vm._v("PO QTY")]) : _vm._e(), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
   }, [_vm._v("Consumption")]), _vm._v(" "), _vm.fields.type === 1 ? _c("th", {
     staticClass: "vertical-align"
@@ -44578,7 +44595,9 @@ var render = function render() {
       staticStyle: {
         width: "100px"
       }
-    }, [_vm._v(_vm._s(item.garment_qty))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(item.garment_qty))]), _vm._v(" "), _vm.fields.type === 1 ? _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                                " + _vm._s(item.po_qty) + "\n                                            ")]) : _vm._e(), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.unit_consumption))]), _vm._v(" "), _vm.fields.type === 1 ? _c("td", {
       staticClass: "text-center",

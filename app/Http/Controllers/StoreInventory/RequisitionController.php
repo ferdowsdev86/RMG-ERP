@@ -117,11 +117,11 @@ class RequisitionController extends Controller
                 $query->where('item.mcat_id','<>',1);
             }
             $query = $query->get();
-
+            $po = DB::table('mr_purchase_order')->where('po_id', $request->po_id)->first();
             $items = collect([]);
             if(!$query->isEmpty())
             {
-                $items = collect($query)->groupBy('item_id')->map(function($q) use ($order_id){
+                $items = collect($query)->groupBy('item_id')->map(function($q) use ($order_id, $po){
                     $item = (object)[];
                     $item->item_id = collect($q)->first()->item_id;
                     $item->item_name = collect($q)->first()->item_name;
@@ -130,11 +130,12 @@ class RequisitionController extends Controller
                     $item->depends_on = collect($q)->first()->depends_on;
                     if($item->item_type == 1)
                     {
-                        $item->colors = collect($q)->map(function($c) use ($order_id){
+                        $item->colors = collect($q)->map(function($c) use ($order_id,$po){
                                 $issue_data = DB::table("mbm_store_inventory.st_requisition_details as std")
                                 ->leftJoin('mbm_store_inventory.st_requisition as sr','std.requisition_id','sr.id')
                                 ->where([['sr.order_id',$order_id],['std.item_id',$c->id],['std.clr_id',$c->clr_id],['sr.delivery_status',1]])
                                 ->sum('std.qty');
+                            $c->po_qty = $po->po_qty??null;
                             $c->total_issue_qty = $issue_data ?? 0;
                             return $c;
                         });

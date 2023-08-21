@@ -398,6 +398,7 @@
                                                                                         <table class="table table-bordered table-striped c-table table-sm" cellpadding="0"
                                                                                                 cellspacing="0" border="0">
                                                                                                 <thead>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary"></th>
                                                                                                     <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Sl No.</th>
                                                                                                     <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Tracking Code</th>
                                                                                                     <th style="vertical-align: middle" class="sticky-head text-center bg-primary">SC No.</th>
@@ -407,27 +408,28 @@
                                                                                                 <tbody>
                                                                                                     <template v-if="Object.values(amend.items).length > 0">
                                                                                                         <tr v-for="(item, k) in amend.items" :key="k">
-                                                                                                            <td>{{ k+1 }}</td>
-                                                                                                            <td>{{ item.code }}</td>
-                                                                                                            <td>{{ item.sc_no }}</td>
+                                                                                                            <td class="text-center"><button type="button" @click="parseInt(item.lock_status) === 1 ? lockUnlockContractPI(amend,k,item) : null" class="btn btn-sm" :class="parseInt(item.lock_status) === 1 ? 'btn-danger' : 'btn-warning'"><i :class="parseInt(item.lock_status) === 1 ? 'fa fa-lock' : 'fa fa-unlock'"></i></button></td>
+                                                                                                            <td class="text-center">{{ k+1 }}</td>
+                                                                                                            <td class="text-center">{{ item.code }}</td>
+                                                                                                            <td class="text-center">{{ item.sc_no }}</td>
                                                                                                             <td class="text-center">{{item.qty}}</td>
                                                                                                             <td class="text-right">{{item.value}}</td>
                                                                                                         </tr>
                                                                                                     </template>
                                                                                                     <template v-else>
-                                                                                                        <tr><td colspan="5" class="text-center text-danger">No Data Found</td></tr>
+                                                                                                        <tr><td colspan="6" class="text-center text-danger">No Data Found</td></tr>
                                                                                                     </template>
                                                                                                     <tr>
-                                                                                                        <td>
+                                                                                                        <td class="text-center">
                                                                                                             <button v-show="contractList.length > 0 || modalType === 'Edit'" type="button"
                                                                                                                 class="btn btn-sm btn-success"
                                                                                                                 title="Show PO List" @click="
-                                                                                                                    showContractList(amend.id)
+                                                                                                                    showContractList()
                                                                                                                 ">
                                                                                                                 <i class="fa fa-list"></i>
                                                                                                             </button>
                                                                                                         </td>
-                                                                                                        <td colspan="2"><b>Total</b></td>
+                                                                                                        <td colspan="3"><b>Total</b></td>
                                                                                                         <td class="text-center"><b>{{amend.total_qty}}</b></td>
                                                                                                         <td  class="text-right"><b>{{amend.total_value}}</b></td>
                                                                                                     </tr>
@@ -491,12 +493,11 @@
                                 <i class="fa fa-search"></i>
                             </div>
                             <div class="col-md-12 table-responsive" style="margin-bottom:100px;">
-                                <table class="table table-bordered table-striped c-table table-sm" cellpadding="0"
-                                    cellspacing="0" border="0">
+                                <table class="table table-bordered table-striped c-table table-sm">
                                     <thead>
                                             <th style="vertical-align: middle;width:50px;" class="sticky-head text-center bg-primary">
-                                                <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                    <input :disabled="contractList.length != 0 ? false : true" type="checkbox" class="custom-control-input" :id="'item-check-pi'"
+                                                <div class="custom-control custom-checkbox custom-control-inline move-checkbox" style="margin-left: 10px;">
+                                                    <input type="checkbox" class="custom-control-input" :id="'item-check-pi'"
                                                         v-model="isCheckAll" @click="checkPIAll()" />
                                                     <label class="custom-control-label" :for="'item-check-pi'"></label>
                                                 </div>
@@ -511,14 +512,14 @@
                                         <template v-if="Object.values(contractList).length > 0">
                                                 <tr v-for="(item, k) in contractList" :key="k">
                                                     <td class="text-center">
-                                                        <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                        <div class="custom-control custom-checkbox custom-control-inline move-checkbox" style="margin-left: 10px;">
                                                             <input type="checkbox" class="custom-control-input" :id="'item-check-' + (k+1)" v-model="item.checked" @change="selectedPIItem()" />
                                                             <label class="custom-control-label" :for="'item-check-' + (k+1)"></label>
                                                         </div>
                                                     </td>
-                                                    <td>{{ k+1 }}</td>
-                                                    <td>{{ item.code }}</td>
-                                                    <td>{{ item.sc_no }}</td>
+                                                    <td class="text-center">{{ k+1 }}</td>
+                                                    <td class="text-center">{{ item.code }}</td>
+                                                    <td class="text-center">{{ item.sc_no }}</td>
                                                     <td class="text-center">{{item.qty}}</td>
                                                     <td class="text-right">{{item.value}}</td>
                                                 </tr>
@@ -660,9 +661,9 @@
                                                                                                 <tbody>
                                                                                                     <template v-if="Object.values(amend.items).length > 0">
                                                                                                         <tr v-for="(item, k) in amend.items" :key="k">
-                                                                                                            <td>{{ k+1 }}</td>
-                                                                                                            <td>{{ item.code }}</td>
-                                                                                                            <td>{{ item.sc_no }}</td>
+                                                                                                            <td class="text-center">{{ k+1 }}</td>
+                                                                                                            <td class="text-center">{{ item.code }}</td>
+                                                                                                            <td class="text-center">{{ item.sc_no }}</td>
                                                                                                             <td class="text-center">{{item.qty}}</td>
                                                                                                             <td class="text-right">{{item.value}}</td>
                                                                                                         </tr>
@@ -863,9 +864,7 @@ export default {
                 let htmldata = $(this).find(".dropdown-menu-right").html();
                 $("#open-dropdown").html(htmldata);
                 $("#open-dropdown").css({ left: e.pageX - 40, top: e.pageY - 300 });
-                // $("#dialog-box").toggleClass('show');
                 $("#open-dropdown").toggleClass("show");
-                // return false;
             });
         });
         this.getListData();
@@ -1020,30 +1019,26 @@ export default {
         getContractList()
         {
             this.sc_list = [];
-            axios.get(`/commercial/export/elc-contract-list/${this.fields.file_id}`)
+            if(this.fields.id)
+            {
+                axios.get(`/commercial/export/elc-contract-list/${this.fields.file_id}?elc_id=${this.fields.id}&&amend_id=${this.fields.amends[this.amend_index].id}`)
                     .then((response) => {
                         this.sc_list = response.data.items;
+                        let total_checked = 0;
                         Object.values(this.sc_list).forEach((item) => {
-                            item.checked = false;
-                        });
-                        if(this.fields.id)
-                        {
-                            if(Object.values(this.fields.amends[this.amend_index].items).length > 0)
+                            console.log((this.fields.amends[this.amend_index].items).map(value => value.id));
+                            if((this.fields.amends[this.amend_index].items).map(value => value.id).includes(item.id))
                             {
-                                let total_checked = 0;
-                                Object.values(this.fields.amends[this.amend_index].items).forEach((item) => {
-                                    item.checked = true;
-                                    total_checked++;
-                                    this.sc_list.push(item);
-                                });
-                                if (this.sc_list.length === total_checked) {
-                                    this.isCheckAll = true;
-                                }else {
-                                    this.isCheckAll = false;
-                                }
+                                item.checked = true;
+                                total_checked++;
+                            }else{
+                                item.checked = false;
                             }
-                        }else{
-                            this.fields.buyer_id = response.data.buyer_id;
+                        });
+                        if (this.sc_list.length > 0 && (this.sc_list.length === total_checked)) {
+                            this.isCheckAll = true;
+                        }else {
+                            this.isCheckAll = false;
                         }
                         this.contract_pi_dialog = true;
                     })
@@ -1051,13 +1046,32 @@ export default {
                         console.log(error);
                         this.errors = true;
                     });
+            }else{
+                axios.get(`/commercial/export/elc-contract-list/${this.fields.file_id}`)
+                    .then((response) => {
+                        this.sc_list = response.data.items;
+                        Object.values(this.sc_list).forEach((item) => {
+                            item.checked = false;
+                        });
+                        this.fields.buyer_id = response.data.buyer_id;
+                        this.isCheckAll = false;
+                        this.contract_pi_dialog = true;
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    });
+            }
+
         },
-        showContractList(amend_id)
+        showContractList()
         {
             if(this.fields.id)
             {
+                
                 this.getContractList();
             }else{
+                this.isCheckAll = false;
                 this.contract_pi_dialog = true;
             }
 
@@ -1118,10 +1132,10 @@ export default {
 
                     if(condition==1){
                         this.buyer_bank_branches=response.data;
-                        this.fields.buyer_bank_branch_id='';
+                        // this.fields.buyer_bank_branch_id='';
                     }else{
                         this.lean_bank_branches=response.data;
-                        this.fields.lean_bank_branch_id='';
+                        // this.fields.lean_bank_branch_id='';
                     }
                 })
                 .catch((error) => {
@@ -1221,8 +1235,7 @@ export default {
                         this.fields.buyer_bank_branch_id = parseInt(response.data.buyer_bank_branch_id);
                         this.fields.lean_bank_branch_id = parseInt(response.data.lean_bank_branch_id);
                         this.loader = false;
-                    }, 1000);
-
+                    }, 500);
 
                 });
             } catch (e) {
@@ -1245,7 +1258,6 @@ export default {
                 console.log(e);
             }
         },
-
         save() {
             if(!this.fields.file_id)
             {
@@ -1333,7 +1345,25 @@ export default {
                 }
             }
         },
-
+        lockUnlockContractPI(amend,index,item)
+        {
+            if (confirm(`Are you sure to unlock - ${item.code}?`)) {
+                try {
+                    axios
+                    .get(
+                        `/commercial/export/elc-change-lock-unlock-status?id=${item.id}`
+                    )
+                    .then((response) => {
+                        if (response.data.status === "success") {
+                            amend.items[index].lock_status = '0';
+                        }
+                        $.notify(response.data.message, response.data.status);
+                    });
+                } catch (e) {
+                    console.log(e);
+                }
+            }
+        }
     },
 };
 </script>
@@ -1689,5 +1719,9 @@ export default {
     .custom-label-success {
         background: #2fa360 !important;
         color: #fff !important;
+    }
+    .custom-control-input:checked~.custom-control-label::before{
+        border-color: #ff6a00 !important;
+        background-color: #ff6a00 !important;
     }
 </style>

@@ -142,7 +142,12 @@
                                                 </template>
                                                 <template v-else-if="column.type === 'text'">
                                                     <template v-if="column.key === 'status_label'">
-                                                        <span :class="row[column.key] === 'SENT' ? 'label custom-label-success' : 'label custom-label-warning'">{{ row[column.key] }}</span>
+                                                        <span v-if="row[column.key] === 'SENT'" class="label custom-label-primary"><i class="fa fa-paper-plane"></i> {{ row[column.key] }}</span>
+                                                        <span v-else-if="row[column.key] === 'RETURNED'" class="label bg-danger"><i class="fa fa-undo"></i> {{ row[column.key] }}</span>
+                                                        <span v-else class="label custom-label-warning"><i class="fa fa-info-circle"></i> {{ row[column.key] }}</span>
+                                                    </template>
+                                                    <template v-else-if="column.key === 'lock_status_label'">
+                                                        <span :class="row[column.key] === 'LOCKED' ? 'label bg-danger' : 'label custom-label-success'"><i :class="row[column.key] === 'LOCKED' ? 'fa fa-lock' : 'fa fa-unlock'"></i> {{ row[column.key] }}</span>
                                                     </template>
                                                     <template v-else>
                                                         {{ row[column.key] }}
@@ -165,7 +170,7 @@
                                                             <i class="las la-cog icon-action action-icon-group"></i>
                                                         </a>
                                                         <div class="dropdown-menu dropdown-button-menu">
-                                                            <a v-if="row['status_label'] === 'PENDING'"
+                                                            <a v-if="row['status_label'] !== 'SENT'"
                                                                 type="button"
                                                                 class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                 data-toggle="tooltip"
@@ -180,7 +185,7 @@
                                                                 <i class="ace-icon fa fa-file-text bigger-120"></i>
                                                                 <span class="text-black">{{ row[column.key].view.name }}</span>
                                                             </a>
-                                                            <a v-if="row['status_label'] === 'PENDING'" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" data-toggle="tooltip" data-placement="top" title="Send To Commercial" @click="send_to_commercial(row, options.responseData.indexOf(row))">
+                                                            <a v-if="row['status_label'] !== 'SENT'" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" data-toggle="tooltip" data-placement="top" title="Send To Commercial" @click="send_to_commercial(row, options.responseData.indexOf(row))">
                                                                 <i class="ace-icon fa fa-share-square-o bigger-120"></i>
                                                                 <span class="text-black">{{ row[column.key].send_to_commercial.name }}</span>
                                                             </a>
@@ -236,25 +241,7 @@
                     </div>
                 </template>
 
-                <template v-for="(row, row_index) in options.responseData">
-                    <div
-                        class="dropdown-menu dropdown-menu-right"
-                        :id="'open-dropdown-'+row_index"
-                        style="position: absolute; transform: translate3d(-24px, 25px, 0px); top: 0px; left: 0px; will-change: transform;"
-                        x-placement="bottom-start"
-                    >
-                        <a v-if="row['status_label'] === 'PENDING'" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" data-toggle="tooltip" data-placement="top" title="Edit" @click="editItem(row, options.responseData.indexOf(row))">
-                            <i class="ace-icon fa fa-pencil bigger-120"></i> Edit
-                        </a>
-                        <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" data-toggle="tooltip" data-placement="top" title="View" @click="viewItem(row)">
-                            <i class="ace-icon fa fa-file-text bigger-120"></i> View
-                        </a>
-
-                        <a v-if="row['status_label'] === 'PENDING'" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" data-toggle="tooltip" data-placement="top" title="Send To Commercial" @click="send_to_commercial(row, options.responseData.indexOf(row))">
-                            <i class="ace-icon fa fa-share-square-o bigger-120"></i> Send To Commercial
-                        </a>
-                    </div>
-                </template>
+                
             </div>
         </div>
 
@@ -377,7 +364,8 @@
                                                             </tbody>
                                                             <tfoot>
                                                                 <tr>
-                                                                    <td colspan="6" class="bg-primary"><b>Total</b></td>
+                                                                    <td colspan="5" class="bg-primary"><b>Total</b></td>
+                                                                    <td class="text-center bg-primary"><b> {{ fields.lc_qty }}</b></td>
                                                                     <td class="text-right bg-primary"><b>$ {{ fields.lc_value }}</b></td>
                                                                 </tr>
                                                             </tfoot>
@@ -512,7 +500,8 @@
                                                             </tbody>
                                                             <tfoot>
                                                                 <tr>
-                                                                    <td colspan="6" class="bg-primary"><b>Total</b></td>
+                                                                    <td colspan="5" class="bg-primary"><b>Total</b></td>
+                                                                    <td class="text-center bg-primary"><b>{{ viewData.lc_qty }}</b></td>
                                                                     <td class="text-right bg-primary"><b>$ {{ viewData.lc_value }}</b></td>
                                                                 </tr>
                                                             </tfoot>
@@ -657,9 +646,6 @@
 <script>
 export default {
     name: "ContractPI",
-    components: {
-
-    },
     data() {
         return {
             loader: true,
@@ -749,6 +735,13 @@ export default {
                         title: "Status",
                         type: "text",
                         key: "status_label",
+                        isVisible: true,
+                        orderable: false,
+                    },
+                    {
+                        title: "Lock Status",
+                        type: "text",
+                        key: "lock_status_label",
                         isVisible: true,
                         orderable: false,
                     },
@@ -970,6 +963,7 @@ export default {
                 cm_sales_contract_amend_id:"",
                 contract_amend_value:0,
                 lc_value:0,
+                lc_qty:0,
             };
             this.dialog = true;
             this.modalType = "Add";
@@ -982,9 +976,13 @@ export default {
 
         calculateTotalValue() {
             let sum_value = 0;
-            Object.values(this.fields.orders).forEach((item) => {
-                sum_value += item.contract_value ? parseFloat(item.contract_value) : 0;
-            });
+            let sum_qty = 0;
+            if(Object.values(this.fields.orders).length > 0)
+            {
+                sum_qty += Object.values(this.fields.orders).reduce((n, {order_qty}) => parseInt(n) + parseInt(order_qty), 0);
+                sum_value += Object.values(this.fields.orders).reduce((n, {contract_value}) => parseFloat(n) + parseFloat(contract_value), 0)
+            }
+            this.fields.lc_qty = sum_qty;
             this.fields.lc_value = sum_value.toFixed(2);
         },
         onSearchFile(search, loading) {
@@ -1068,13 +1066,14 @@ export default {
             this.total_order_qty = 0;
             this.total_order_value = 0;
             if (this.checkedOrder.length > 0) {
-                Object.values(this.checkedOrder).forEach((item) => {
-                    let data = this.orderList.filter((order) => {
-                        return parseInt(order.order_id) == parseInt(item);
-                    })[0];
-                    this.total_order_qty += parseFloat(data.order_qty);
-                    this.total_order_value += parseFloat(data.contract_value);
+                let data = Object.values(this.orders).filter((order) => {
+                    return this.checkedOrder.includes(order.order_id);
                 });
+                if(data.length > 0)
+                {
+                    this.total_order_qty += data.reduce((n, {order_qty}) => parseInt(n) + parseInt(order_qty), 0);
+                    this.total_order_value += data.reduce((n, {contract_value}) => parseFloat(n) + parseFloat(contract_value), 0)
+                }
             }
             this.total_order_value = (this.total_order_value).toFixed(2);
         },
@@ -1082,13 +1081,9 @@ export default {
 
             if (this.checkedOrder.length > 0) {
                 this.fields.orders = [];
-                Object.values(this.checkedOrder).forEach((item) => {
-                    let data = this.orderList.filter((order) => {
-                        return parseInt(order.order_id) == parseInt(item);
-                    })[0];
-                    this.fields.orders.push(data);
+                this.fields.orders = Object.values(this.orders).filter((order) => {
+                    return this.checkedOrder.includes(order.order_id);
                 });
-
                 this.calculateTotalValue();
                 this.orderListDataModal = false;
             } else {
@@ -1129,6 +1124,8 @@ export default {
                     if (res.data.type === 'success') {
                         this.options.responseData[index].status = '1';
                         this.options.responseData[index].status_label = 'SENT';
+                        this.options.responseData[index].lock_status = '1';
+                        this.options.responseData[index].lock_status_label = 'LOCKED';
                     }
                 });
             } catch (e) {
@@ -1158,12 +1155,15 @@ export default {
                 cm_sales_contract_id:data.cm_sales_contract_id,
                 cm_sales_contract_amend_id:data.cm_sales_contract_amend_id,
                 contract_amend_value:data.contract_amend_value,
-                lc_value:data.lc_value,
+                lc_value:0,
+                lc_qty:0,
             };
             try {
                 axios.get("/merch/contract-pi/" + data.id).then((response) => {
                     this.loader = false;
                     this.fields.orders = response.data.orders;
+
+                    this.calculateTotalValue();
 
                     Object.values(this.fields.orders).forEach((item) => {
                         this.checkedOrder.push(item.order_id);
@@ -1194,7 +1194,7 @@ export default {
                     console.log(error);
                     this.errors = true;
                 });
-
+            
 
         },
         update() {

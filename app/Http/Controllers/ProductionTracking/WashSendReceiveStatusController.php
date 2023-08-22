@@ -109,17 +109,27 @@ class WashSendReceiveStatusController extends Controller
                 ->where('stl_id',$dailyProduction->stl_id)
                 ->where('order_id',$dailyProduction->order_id)
                 ->where('po_id',$dailyProduction->po_id)
-                ->where('clr_id',$dailyProduction->clr_id)
-                ->where('prod_date',$productionDate)
-                ->where('mr_operation_type_id',$dailyProduction->mr_operation_type_id);
+                ->where('clr_id',$dailyProduction->clr_id);
 
-                $dailyProduction->sendPrevDay = $dailyProductionQtyWash->where('status','In')->where('prod_date','<',$productionDate)->sortDesc()->first()->prod_qty ?? 0;
-                $dailyProduction->sendDay = $dailyProductionQtyWash->where('status','In')->where('prod_date','=',$productionDate)->first()->prod_qty ?? 0;
-                $dailyProduction->sendDayTotal = $dailyProductionQtyWash->where('status','In')->where('prod_date', '<=', $productionDate)->sum('prod_qty') ?? 0;
 
-                $dailyProduction->receivePrevDay = $dailyProductionQtyWash->where('status','Out')->where('prod_date','<',$productionDate)->sortDesc()->first()->prod_qty ?? 0;
-                $dailyProduction->receiveDay = $dailyProductionQtyWash->where('status','Out')->where('prod_date','=',$productionDate)->first()->prod_qty ?? 0;
-                $dailyProduction->receiveDayTotal = $dailyProductionQtyWash->where('status','Out')->where('prod_date', '<=', $productionDate)->sum('prod_qty') ?? 0;
+               $dailyProduction->cutQty = $dailyProductionQtyWash->where('mr_operation_type_id',1)->where('status','Out')->where('prod_date', '<=', $productionDate)->sum('prod_qty') ?? 0;
+               
+               if(intval($dailyProduction->clr_qty) >= intval($dailyProduction->cutQty) )
+               {
+                $dailyProduction->cutQtyPercentage = 0;
+               }
+               else
+               {
+                $dailyProduction->cutQtyPercentage = number_format((((intval($dailyProduction->cutQty)-intval($dailyProduction->clr_qty))/intval($dailyProduction->clr_qty))*100), 2, '.', '');
+               }
+               
+                $dailyProduction->sendPrevDay = $dailyProductionQtyWash->where('mr_operation_type_id',9)->where('status','In')->where('prod_date','<',$productionDate)->sortDesc()->first()->prod_qty ?? 0;
+                $dailyProduction->sendDay = $dailyProductionQtyWash->where('prod_date',$productionDate)->where('mr_operation_type_id',9)->where('status','In')->where('prod_date','=',$productionDate)->first()->prod_qty ?? 0;
+                $dailyProduction->sendDayTotal = $dailyProductionQtyWash->where('mr_operation_type_id',9)->where('status','In')->where('prod_date', '<=', $productionDate)->sum('prod_qty') ?? 0;
+
+                $dailyProduction->receivePrevDay = $dailyProductionQtyWash->where('mr_operation_type_id',9)->where('status','Out')->where('prod_date','<',$productionDate)->sortDesc()->first()->prod_qty ?? 0;
+                $dailyProduction->receiveDay = $dailyProductionQtyWash->where('prod_date',$productionDate)->where('mr_operation_type_id',9)->where('status','Out')->where('prod_date','=',$productionDate)->first()->prod_qty ?? 0;
+                $dailyProduction->receiveDayTotal = $dailyProductionQtyWash->where('mr_operation_type_id',9)->where('status','Out')->where('prod_date', '<=', $productionDate)->sum('prod_qty') ?? 0;
 
                 $dailyProduction->washSendBalance = (int) $dailyProduction->po_qty - (int) $dailyProduction->sendDayTotal;
                 $dailyProduction->washReceiveBalance = (int) $dailyProduction->sendDayTotal - (int) $dailyProduction->receiveDayTotal;
@@ -143,7 +153,6 @@ class WashSendReceiveStatusController extends Controller
                         });
                 });
 
-     
            $washSendReceiveContentView = view('production.report.wash-send-receive-report', compact('dailyProductionReportData','headerData'))->render();
 
             $data['value'] = $washSendReceiveContentView;

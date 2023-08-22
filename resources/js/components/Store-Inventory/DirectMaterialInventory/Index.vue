@@ -42,6 +42,7 @@
                                                 <thead>
                                                     <tr>
                                                         <th class="text-center">Unit</th>
+                                                        <th class="text-center">Challan No.</th>
                                                         <th class="text-center">Category</th>
                                                         <th class="text-center">Buyer</th>
                                                         <th class="text-center">Supplier</th>
@@ -75,6 +76,7 @@
                                                             <template v-if="tableData.length > 0">
                                                                 <tr v-for="(row, index) in tableData" :key="index">
                                                                     <td class="text-center" v-html="row.hr_unit_short_name"></td>
+                                                                    <td class="text-center" v-html="row.challan_no"></td>
                                                                     <td class="text-center text-wrap" v-html="row.category"></td>
                                                                     <td class="text-center text-wrap" v-html="row.b_name"></td>
                                                                     <td class="text-center text-wrap" v-html="row.sup_name"></td>
@@ -210,6 +212,7 @@ export default {
                 ],
                 fields: {
                     category: 'fabrics',
+                    challan_no: null,
                     hr_unit_id: null,
                     mr_buyer_id: null,
                     mr_supplier_id: null,
@@ -315,6 +318,7 @@ export default {
                 ],
                 fields: {
                     category: 'fabrics',
+                    challan_no: null,
                     hr_unit_id: null,
                     mr_buyer_id: null,
                     mr_supplier_id: null,

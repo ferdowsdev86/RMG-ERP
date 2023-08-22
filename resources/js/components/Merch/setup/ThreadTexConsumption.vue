@@ -485,6 +485,8 @@ export default {
             thread_remarks: [],
             errors: {},
             duplicateThread: {},
+            perviousFields: {},
+            pervious_supplier_id : null
         };
     },
     props: ["attributes"],
@@ -492,10 +494,12 @@ export default {
         this.tableData = this.attributes.items;
         this.colors = Object.values(this.attributes.colors);
         this.shades = Object.values(this.attributes.shades);
-        this.filterShades = Object.values(this.attributes.shades);
-        this.tex_list = Object.values(this.attributes.tex_list);
+        this.filterShades = [];
+        this.tex_list = [];
+        this.filterTex = Object.values(this.attributes.tex_list);
         this.thread_brands = Object.values(this.attributes.thread_brands);
         this.thread_remarks = Object.values(this.attributes.remarks);
+
         this.getAllSupplier()
     },
     computed: {
@@ -550,8 +554,39 @@ export default {
                 });
         },
         filterShadesHandler() {
+
             this.checkColorAndSupplierExistence();
-            this.filterShades = this.shades.filter(shade => shade.supplier_id == this.supplier_shade_fields.supplier_id)
+            this.filterShades = this.shades.filter(shade => shade.supplier_id == this.supplier_shade_fields.supplier_id);
+            this.tex_list = this.filterTex.filter(tex => tex.sup_id == this.supplier_shade_fields.supplier_id);
+        
+            if( parseInt(this.supplier_shade_fields.supplier_id) != parseInt(this.pervious_supplier_id))
+            {
+                Object.values(this.fields.additional).forEach((currentElement) => { 
+                currentElement.shade_id = null;
+                if(currentElement.tex_and_consumptions.length>0){
+                 for (let i = 0; i < currentElement.tex_and_consumptions.length; i++) 
+                 { 
+                    currentElement.tex_and_consumptions[i].tex_id = null;
+                 }
+                }
+            })
+
+            Object.values(this.fields.commons).forEach((currentElement) => { 
+                currentElement.shade_id = null;
+                if(currentElement.tex_and_consumptions.length>0){
+                 for (let i = 0; i < currentElement.tex_and_consumptions.length; i++) 
+                 { 
+                    currentElement.tex_and_consumptions[i].tex_id = null;
+                 }
+                }
+            })
+
+            }
+            else
+            {   
+                this.fields.commons = JSON.parse(JSON.stringify(this.perviousFields.commons));
+                this.fields.additional = JSON.parse(JSON.stringify(this.perviousFields.additional));
+            }
         },
         addSupplierShadeRow() {
             this.supplier_shade_fields.shade.push({shade_name: ''});
@@ -700,10 +735,19 @@ export default {
                 if (response.data.status === true) {
                     this.fields.commons = Object.values(response.data.commons);
                     this.fields.additional = Object.values(response.data.additional);
-                    this.all_brand = response.data.brand_id ? parseInt(response.data.brand_id) : null
-                    this.supplier_shade_fields.supplier_id = response.data.mr_supplier_id
+                    this.all_brand = response.data.brand_id ? parseInt(response.data.brand_id) : null;
+                    this.supplier_shade_fields.supplier_id = response.data.mr_supplier_id;
+
+                    this.filterShades = this.shades.filter(shade => shade.supplier_id == this.supplier_shade_fields.supplier_id);
+                    this.tex_list = this.filterTex.filter(tex => tex.sup_id == this.supplier_shade_fields.supplier_id);
+
+
                     this.duplicateThread.clr_id = data.clr_id;
-                    this.duplicateThread.supplier_id = response.data.mr_supplier_id
+                    this.duplicateThread.supplier_id = response.data.mr_supplier_id;
+                    this.pervious_supplier_id = this.supplier_shade_fields.supplier_id;
+                    this.perviousFields.commons = JSON.parse(JSON.stringify(response.data.commons));
+                    this.perviousFields.additional = JSON.parse(JSON.stringify(response.data.additional));
+
                 }
 
             });
@@ -727,8 +771,15 @@ export default {
                 if (response.data.status === true) {
                     this.fields.commons = Object.values(response.data.commons);
                     this.fields.additional = Object.values(response.data.additional);
-                    this.all_brand = response.data.brand_id ? parseInt(response.data.brand_id) : null
-                    this.supplier_shade_fields.supplier_id = response.data.mr_supplier_id
+                    this.all_brand = response.data.brand_id ? parseInt(response.data.brand_id) : null;
+                    this.supplier_shade_fields.supplier_id = response.data.mr_supplier_id;
+
+                    this.filterShades = this.shades.filter(shade => shade.supplier_id == this.supplier_shade_fields.supplier_id);
+                    this.tex_list = this.filterTex.filter(tex => tex.sup_id == this.supplier_shade_fields.supplier_id);
+
+                    this.pervious_supplier_id = this.supplier_shade_fields.supplier_id;
+                    this.perviousFields.commons = JSON.parse(JSON.stringify(response.data.commons));
+                    this.perviousFields.additional = JSON.parse(JSON.stringify(response.data.additional));
                 }
 
             });

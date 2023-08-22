@@ -313,6 +313,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
     Route::get('elc-file-list/{search_text}', 'ElcController@file_list');
     Route::get('elc-contract-list/{file_id}', 'ElcController@contract_pi_list');
     Route::post('elc-amend-contract-list', 'ElcController@amend_contract_pi_list');
+    Route::get('elc-change-lock-unlock-status', 'ElcController@lock_unlock_contract_pi');
 });
 
 //--EXPORT-Data Entry

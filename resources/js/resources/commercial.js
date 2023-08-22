@@ -98,3 +98,4 @@ Vue.component('country-dc-code', require('../components/Global-Setting/CountryDC
 Vue.component('globalsetting-port', require('../components/Global-Setting/Port.vue').default);
 
 Vue.component('bill-of-exchange', require('./../components/Commercial/Bank/BillOfExchange/index.vue').default);
+Vue.component('pi-revision', require('./../components/Commercial/import/pi/Revision.vue').default);

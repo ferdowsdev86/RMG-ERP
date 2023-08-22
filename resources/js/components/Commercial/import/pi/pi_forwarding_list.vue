@@ -123,7 +123,7 @@
                                                                 <i class="fa fa-arrow-circle-left" :class="parseInt(row.status) == 1 || parseInt(row.status) == 6 ? '' : 'text-muted'"></i>
                                                                 <span class="text-black">Return</span>
                                                             </a>
-                                                            <a v-if="row.btb_status=='0'&&(row.pi_type == '1' || row.pi_type == '2' || row.pi_type == '3' || row.pi_type == '4')" @click="add_file(row)" 
+                                                            <a v-if="row.btb_status=='0'&&(row.pi_type == '1' || row.pi_type == '2' || row.pi_type == '3' || row.pi_type == '4')" @click="add_file(row)"
                                                                 class="dropdown-item btn btn-sm btn-secondary hidden-print">
                                                                 <i class="fa fa-file"></i>
                                                                 <span class="text-black">File</span>
@@ -299,7 +299,7 @@
 
 <script>
 export default {
-    name: "SalesContract",
+    name: "PIForwarding",
     data() {
         return {
             file_dialog: false,
@@ -634,7 +634,7 @@ export default {
                 if (row.pi_type == '1' || row.pi_type == '2' || row.pi_type == '3' || row.pi_type == '4') {
                     this.file_dialog_title = row.pi_no;
                     this.inputFile.pi_master_id = row.id;
-                    this.onSearchFile(row.file_no)
+                    this.onSearchFile(row.file_no);
                     this.inputFile.file_id = row.file_id ? parseInt(row.file_id) : null;
                     setTimeout(() => {
                         this.setFile();
@@ -645,7 +645,7 @@ export default {
             }
         },
         onSearchFile(search) {
-            if (search.length) {
+            if (search!=null && search.length) {
                 // this.searchFile(search);
                 // loading(true);
                 axios.get("/commercial/import/pi/search/file_list/",

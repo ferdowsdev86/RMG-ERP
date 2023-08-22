@@ -29,7 +29,7 @@ class ThreadTexConsumptionController extends Controller
             ->get();
         $data['tex_list'] = DB::table('mr_tex_count as a')
             ->leftJoin('mr_supplier as b', 'a.supplier_id', 'b.sup_id')
-            ->select('a.id', DB::raw("CONCAT(CONCAT(a.tex_name,'-',a.tex_type),'-',b.sup_name) AS tex_name"))
+            ->select('a.id','b.sup_id', DB::raw("CONCAT(CONCAT(a.tex_name,'-',a.tex_type),'-',b.sup_name) AS tex_name"))
             ->get();
         $data['thread_brands'] = MrThreadBrand::get();
         $data['items'] = ThreadTexConsumptionMaster::orderBy('id', 'desc')->get();
@@ -397,7 +397,7 @@ class ThreadTexConsumptionController extends Controller
         $data["status"] = false;
         try {
             $data["status"] = true;
-            $data['value'] = supplier_by_id();
+            $data['value'] = collect(supplier_by_id())->where('status', 1)->values();
         } catch (\Throwable $th) {
             $data["message"] = $th->getMessage();
         }

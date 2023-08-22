@@ -153,6 +153,13 @@ class SalesContractController extends Controller
                 $order_type = 'FOC';
             }else if ($q->order_type ==3){
                 $order_type = 'Combine';
+            }else if ($q->order_type ==4){
+                $order_type = 'Chemical';
+            
+            }else if ($q->order_type ==5){
+                $order_type = 'SMS';
+            }else{
+                $order_type = 'Not Defined';
             }
             $q->order_type_text = $order_type;
             
@@ -376,6 +383,13 @@ class SalesContractController extends Controller
                     $order_type = 'FOC';
                 }else if ($q->order_type ==3){
                     $order_type = 'Combine';
+                }else if ($q->order_type ==4){
+                    $order_type = 'Chemical';
+                
+                }else if ($q->order_type ==5){
+                    $order_type = 'SMS';
+                }else{
+                    $order_type = 'Not Defined';
                 }
                 $q->order_type_text = $order_type;
 
@@ -552,6 +566,13 @@ class SalesContractController extends Controller
                     $order_type = 'FOC';
                 }else if ($q->order_type ==3){
                     $order_type = 'Combine';
+                }else if ($q->order_type ==4){
+                    $order_type = 'Chemical';
+                
+                }else if ($q->order_type ==5){
+                    $order_type = 'SMS';
+                }else{
+                    $order_type = 'Not Defined';
                 }
                 $q->order_type_text = $order_type;
 
@@ -666,6 +687,14 @@ class SalesContractController extends Controller
                 $order_type = 'FOC';
             }else if ($q->order_type ==3){
                 $order_type = 'Combine';
+            
+            }else if ($q->order_type ==4){
+                $order_type = 'Chemical';
+            
+            }else if ($q->order_type ==5){
+                $order_type = 'SMS';
+            }else{
+                $order_type = 'Not Defined';
             }
             $q->order_type_text = $order_type;
 
@@ -896,6 +925,13 @@ class SalesContractController extends Controller
                     $order_type = 'FOC';
                 }else if ($q->order_type ==3){
                     $order_type = 'Combine';
+                }else if ($q->order_type ==4){
+                    $order_type = 'Chemical';
+                
+                }else if ($q->order_type ==5){
+                    $order_type = 'SMS';
+                }else{
+                    $order_type = 'Not Defined';
                 }
                 $q->order_type_text = $order_type;
 
@@ -1074,6 +1110,13 @@ class SalesContractController extends Controller
                     $order_type = 'FOC';
                 }else if ($q->order_type ==3){
                     $order_type = 'Combine';
+                }else if ($q->order_type ==4){
+                    $order_type = 'Chemical';
+                
+                }else if ($q->order_type ==5){
+                    $order_type = 'SMS';
+                }else{
+                    $order_type = 'Not Defined';
                 }
                 $q->order_type_text = $order_type;
 

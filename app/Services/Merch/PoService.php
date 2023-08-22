@@ -2371,8 +2371,8 @@ class PoService
                 $summary['country_address'] = $getCnt['country_address'];
                 $summary['po_delivery_country'] = $getCnt['country_id'];
                 // get all color section
-                $colors = $this->ovsSummaryColor($page);
-                // dd($colors);
+                $colors = $this->ovsSummaryColor($page, $summary['clr_codes'], $summary['po_colors']);
+                
                 // shipment date
                 $shipEx = explode('Shipment Date', $page);
                 if(count($shipEx) > 1){
@@ -2579,6 +2579,12 @@ class PoService
                 continue;
             }
             $dataFormat['summery'] = $data_result[$i]['summery'];
+            if(isset($dataFormat['summery']['clr_codes'])){
+                unset($dataFormat['summery']['clr_codes']);
+            }
+            if(isset($dataFormat['summery']['po_colors'])){
+                unset($dataFormat['summery']['po_colors']);
+            }
             $dataFormat['value'] = $data_result[$i]['value'];
             $result = $this->po->poAutoInsert($dataFormat, $otherInfo);
 
@@ -2636,6 +2642,32 @@ class PoService
             $vendorCode = preg_replace('/[^0-9]+/', '', $vendorExPos);*/
             $vendorCode = array_values(array_filter(preg_split('/\s+/', $vendorEx[1])))[0]??'';
         }
+        // colors
+        $getColor = explode('Swatch', $texts);
+        $clrCode = [];
+        $getPoColors = [];
+        if(isset($getColor[1]) && strpos($getColor[1], 'Item Code') !== false){
+            $getColorSub = substr($getColor[1], 0, strpos($getColor[1], 'Item Code'));
+            $getColorSub = preg_replace( "/Color/", " ", $getColorSub);
+            $pattern = "/\(([0-9]{4})\)/i";
+            preg_match_all($pattern, $getColorSub, $arrayClrCode);
+            if(isset($arrayClrCode[0])){
+                $clrCode = $arrayClrCode[0];
+                $clrCodeR = array_values(array_filter(preg_split('/\n|\t\n|\r\n?/', $getColorSub)));
+                foreach ($clrCodeR as $key => $value) {
+                    $value = trim($value);
+                    if($value != ''){
+                        foreach ($clrCode as $key => $code) {
+                            if(strpos($value, $code) !== false){
+                                $getPoColors[] = $value;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        
         $summary = [
             'po_no' => $po_no,
             'order_id' => $request->order_id,
@@ -2646,11 +2678,13 @@ class PoService
             'vendor_code' => $vendorCode,
             'selling_fob' => '',
             'rfid_requirement' => '',
+            'clr_codes' =>$clrCode,
+            'po_colors' =>$getPoColors
         ];
         return $summary;
     }
 
-    public function ovsSummaryColor($page)
+    public function ovsSummaryColor($page, $clrCodes, $poColors)
     {
         $colors = [];
         $colorSection = $page;
@@ -2690,10 +2724,19 @@ class PoService
                 $clrRem = str_replace('In Store Date', '', $clrRem);
                 $clrRem = preg_replace('/([\r\n\n])/', '-', $clrRem);
                 $clrRem = preg_replace('~-{2,}~', '--', $clrRem);
+                // color
+                $addColor = '';
+                foreach ($poColors as $key => $col) {
+                    $removeSpaceClr = preg_replace('/([\r\n\n\s])/', '', $clrRem);
+                    $removeSpaceCol = preg_replace('/([\r\n\n\s])/', '', $col);
+                    if(strpos($removeSpaceClr, $removeSpaceCol) !== false){
+                        $addColor = preg_replace('(\\(.*?\\))', '', $col);
+                    }
+                }
                 $clrRem = explode("--", $clrRem);
                 $clrRem = array_map('trim', $clrRem);
                 $clrRef = array_values(array_filter($clrRem))[0];
-                $colors[] = trim($clrRef);
+                $colors[] = trim($addColor != ''?$addColor:$clrRef);
             }
         }else{
             // $page = str_replace("\r\n\r\n".'Net Cost'."\r\n", '', $page);
@@ -2722,7 +2765,6 @@ class PoService
                 // dump(trim($clrRef));
             }
         }
-
         return $colors;
     }
 

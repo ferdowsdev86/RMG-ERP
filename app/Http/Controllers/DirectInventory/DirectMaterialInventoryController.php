@@ -77,6 +77,7 @@ class DirectMaterialInventoryController extends Controller
                 if ($request->category == 'accessories') {
                     $dataToBeStore['category'] = 2;
                 }
+                $dataToBeStore['challan_no'] = Str::upper($request->challan_no);
                 $dataToBeStore['item_name'] = Str::lower($dataToBeStore['item_name']);
                 $dataToBeStore['item_name'] = trim($dataToBeStore['item_name']);
                 $dataToBeStore['quantity'] = floatval($dataToBeStore['quantity']);
@@ -149,6 +150,7 @@ class DirectMaterialInventoryController extends Controller
         $receives = StoreDirectMatetialReceive::query();
         $receives->select(
             'st_dir_material_rcv.id',
+            'st_dir_material_rcv.challan_no', 
             'st_dir_material_rcv.mr_order_no',
             'st_dir_material_rcv.mr_po_no',
             'st_dir_material_rcv.mr_style_no',

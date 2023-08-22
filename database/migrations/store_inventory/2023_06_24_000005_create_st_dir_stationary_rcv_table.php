@@ -16,6 +16,7 @@ class CreateStDirStationaryRcvTable extends Migration
         Schema::create('st_dir_stationary_rcv', function (Blueprint $table) {
             $table->id();
             $table->unsignedInteger('hr_unit_id');
+            $table->string('challan_no')->unique();
             $table->string('item_name');
             $table->string('uom')->nullable();
             $table->unsignedInteger('quantity');

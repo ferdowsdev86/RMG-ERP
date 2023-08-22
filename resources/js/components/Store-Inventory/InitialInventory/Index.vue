@@ -1030,47 +1030,6 @@ export default {
                 },
             ],
             uoms: [],
-            colors_data:[
-                {
-                    clr_name:'Red',
-                    clr_qty:1000,
-                    clr_rolls:[
-                        {
-                            roll_no:'111',
-                            roll_qty:200,
-                        },
-                        {
-                            roll_no:'222',
-                            roll_qty:200,
-                        },
-                        {
-                            roll_no:'333',
-                            roll_qty:200,
-                        },
-                        {
-                            roll_no:'444',
-                            roll_qty:200,
-                        },
-                        {
-                            roll_no:'555',
-                            roll_qty:200,
-                        },
-                    ],
-                    styles:[
-                        {
-                            stl_id:1,
-                            stl_qty:0,
-                            stl_colors:[
-                                {
-                                    clr_id:'',
-                                    clr_qty:0,
-                                    clr_rolls:[],
-                                }
-                            ]
-                        }
-                    ]
-                }
-            ]
         };
     },
     props: ['data'],

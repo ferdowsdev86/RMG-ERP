@@ -8081,6 +8081,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }],
       fields: {
         category: 'niddle',
+        challan_no: null,
         hr_unit_id: null,
         item_name: null,
         item_description: null,
@@ -8190,6 +8191,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         }],
         fields: {
           category: 'niddle',
+          challan_no: null,
           hr_unit_id: null,
           item_name: null,
           item_description: null,
@@ -8557,6 +8559,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }],
       fields: {
         category: 'fabrics',
+        challan_no: null,
         hr_unit_id: null,
         mr_buyer_id: null,
         mr_supplier_id: null,
@@ -8678,6 +8681,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         }],
         fields: {
           category: 'fabrics',
+          challan_no: null,
           hr_unit_id: null,
           mr_buyer_id: null,
           mr_supplier_id: null,
@@ -9149,6 +9153,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       data: this.data,
       fields: {
         category: null,
+        challan_no: null,
         hr_unit_id: null,
         item_name: null,
         uom: null,
@@ -9239,6 +9244,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         data: this.data,
         fields: {
           category: null,
+          challan_no: null,
           hr_unit_id: null,
           item_name: null,
           uom: null,
@@ -11133,35 +11139,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     }, {
       column: 6,
       input_id_prefix: 'lot-no'
-    }]), _defineProperty(_ref, "uoms", []), _defineProperty(_ref, "colors_data", [{
-      clr_name: 'Red',
-      clr_qty: 1000,
-      clr_rolls: [{
-        roll_no: '111',
-        roll_qty: 200
-      }, {
-        roll_no: '222',
-        roll_qty: 200
-      }, {
-        roll_no: '333',
-        roll_qty: 200
-      }, {
-        roll_no: '444',
-        roll_qty: 200
-      }, {
-        roll_no: '555',
-        roll_qty: 200
-      }],
-      styles: [{
-        stl_id: 1,
-        stl_qty: 0,
-        stl_colors: [{
-          clr_id: '',
-          clr_qty: 0,
-          clr_rolls: []
-        }]
-      }]
-    }]), _ref;
+    }]), _defineProperty(_ref, "uoms", []), _ref;
   },
   props: ['data'],
   created: function created() {
@@ -29449,7 +29427,23 @@ var render = function render() {
     staticClass: "panel-body approval-panel-body web-view"
   }, [_c("table", {
     staticClass: "table table-bordered"
-  }, [_c("thead", [_c("tr", [_c("th", [_vm._v("Unit")]), _vm._v(" "), _c("th", [_vm._v("Category")]), _vm._v(" "), _c("th", [_vm._v("Item")]), _vm._v(" "), _c("th", [_vm._v("Model")]), _vm._v(" "), _c("th", [_vm._v("Type")]), _vm._v(" "), _c("th", [_vm._v("UOM")]), _vm._v(" "), _c("th", [_vm._v("Quantity")])])]), _vm._v(" "), _c("tbody", [_vm.loading ? [_c("tr", [_c("td", {
+  }, [_c("thead", [_c("tr", [_c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("Unit")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("Challan No.")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("Category")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("Model")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("Type")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("Quantity")])])]), _vm._v(" "), _c("tbody", [_vm.loading ? [_c("tr", [_c("td", {
     attrs: {
       colspan: "12"
     }
@@ -29496,6 +29490,11 @@ var render = function render() {
       staticClass: "text-center",
       domProps: {
         innerHTML: _vm._s(row.hr_unit_short_name)
+      }
+    }), _vm._v(" "), _c("td", {
+      staticClass: "text-center",
+      domProps: {
+        innerHTML: _vm._s(row.challan_no)
       }
     }), _vm._v(" "), _c("td", {
       staticClass: "text-center",
@@ -29736,6 +29735,33 @@ var render = function render() {
     staticClass: "col-sm-12 col-md-6 px-1"
   }, [_c("div", {
     staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.$parent.passDataToForm.fields.challan_no,
+      expression: "$parent.passDataToForm.fields.challan_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "challan_no"
+    },
+    domProps: {
+      value: _vm.$parent.passDataToForm.fields.challan_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.$parent.passDataToForm.fields, "challan_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _vm._m(0), _vm._v(" "), _vm.$parent.errors.challan_no ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.$parent.errors.challan_no[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-12 col-md-6 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
   }, [_c("v-select", {
     attrs: {
       options: _vm.$parent.passDataToForm.categories,
@@ -29758,7 +29784,7 @@ var render = function render() {
     }
   }, [_c("template", {
     slot: "no-options"
-  }, [_vm._v("\n                                         Type to search type ...\n                                     ")])], 2), _vm._v(" "), _vm._m(0), _vm._v(" "), _vm.$parent.errors.category ? _c("small", {
+  }, [_vm._v("\n                                         Type to search type ...\n                                     ")])], 2), _vm._v(" "), _vm._m(1), _vm._v(" "), _vm.$parent.errors.category ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.$parent.errors.category[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-6 px-1"
@@ -29815,7 +29841,7 @@ var render = function render() {
     }
   }, [_c("template", {
     slot: "no-options"
-  }, [_vm._v("\n                                         Type to search type ...\n                                     ")])], 2), _vm._v(" "), _vm._m(1), _vm._v(" "), _vm.$parent.errors.hr_unit_id ? _c("small", {
+  }, [_vm._v("\n                                         Type to search type ...\n                                     ")])], 2), _vm._v(" "), _vm._m(2), _vm._v(" "), _vm.$parent.errors.hr_unit_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.$parent.errors.hr_unit_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-6 px-1"
@@ -29880,7 +29906,7 @@ var render = function render() {
       },
       expression: "$parent.passDataToForm.fields.item_name"
     }
-  }), _vm._v(" "), _vm._m(2), _vm._v(" "), _vm.$parent.errors.item_name ? _c("small", {
+  }), _vm._v(" "), _vm._m(3), _vm._v(" "), _vm.$parent.errors.item_name ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.$parent.errors.item_name[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-6 px-1"
@@ -29936,7 +29962,7 @@ var render = function render() {
     }
   }, [_c("template", {
     slot: "no-options"
-  }, [_vm._v("\n                                         Type to search type ...\n                                     ")])], 2), _vm._v(" "), _vm._m(3), _vm._v(" "), _vm.$parent.errors.uom ? _c("small", {
+  }, [_vm._v("\n                                         Type to search type ...\n                                     ")])], 2), _vm._v(" "), _vm._m(4), _vm._v(" "), _vm.$parent.errors.uom ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.$parent.errors.uom[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-6 px-1"
@@ -29994,7 +30020,7 @@ var render = function render() {
         _vm.$set(_vm.$parent.passDataToForm.fields, "quantity", $event.target.value);
       }
     }
-  }), _vm._v(" "), _vm._m(4), _vm._v(" "), _vm.$parent.errors.quantity ? _c("small", {
+  }), _vm._v(" "), _vm._m(5), _vm._v(" "), _vm.$parent.errors.quantity ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.$parent.errors.quantity[0]))]) : _vm._e()])])]), _vm._v(" "), _c("additional-columns", {
     attrs: {
@@ -30003,6 +30029,16 @@ var render = function render() {
   })], 1)])])])]);
 };
 var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("label", {
+    attrs: {
+      "for": "challan_no"
+    }
+  }, [_vm._v("Challan No. "), _c("span", {
+    staticClass: "text-danger"
+  }, [_vm._v("*")])]);
+}, function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("label", {
@@ -30681,6 +30717,8 @@ var render = function render() {
     staticClass: "text-center"
   }, [_vm._v("Unit")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
+  }, [_vm._v("Challan No.")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
   }, [_vm._v("Category")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
   }, [_vm._v("Buyer")]), _vm._v(" "), _c("th", {
@@ -30750,6 +30788,11 @@ var render = function render() {
       staticClass: "text-center",
       domProps: {
         innerHTML: _vm._s(row.hr_unit_short_name)
+      }
+    }), _vm._v(" "), _c("td", {
+      staticClass: "text-center",
+      domProps: {
+        innerHTML: _vm._s(row.challan_no)
       }
     }), _vm._v(" "), _c("td", {
       staticClass: "text-center text-wrap",
@@ -31017,6 +31060,33 @@ var render = function render() {
     staticClass: "col-sm-12 col-md-6 px-1"
   }, [_c("div", {
     staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.$parent.passDataToForm.fields.challan_no,
+      expression: "$parent.passDataToForm.fields.challan_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "challan_no"
+    },
+    domProps: {
+      value: _vm.$parent.passDataToForm.fields.challan_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.$parent.passDataToForm.fields, "challan_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _vm._m(0), _vm._v(" "), _vm.$parent.errors.challan_no ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.$parent.errors.challan_no[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-12 col-md-6 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
   }, [_c("v-select", {
     attrs: {
       options: _vm.$parent.passDataToForm.categories,
@@ -31041,7 +31111,7 @@ var render = function render() {
     slot: "no-options"
   }, [_vm._v("\n                                         Type to search type ...\n                                     ")]), _vm._v(" "), _vm.$parent.errors.category ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.$parent.errors.category[0]))]) : _vm._e()], 2), _vm._v(" "), _vm._m(0)], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.$parent.errors.category[0]))]) : _vm._e()], 2), _vm._v(" "), _vm._m(1)], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-6 px-1"
   }, [_c("div", {
     staticClass: "form-group m-0 has-float-label select-search-group"
@@ -31094,7 +31164,7 @@ var render = function render() {
     }
   }, [_c("template", {
     slot: "no-options"
-  }, [_vm._v("\n                                         Type to search type ...\n                                     ")])], 2), _vm._v(" "), _vm._m(1), _vm._v(" "), _vm.$parent.errors.hr_unit_id ? _c("small", {
+  }, [_vm._v("\n                                         Type to search type ...\n                                     ")])], 2), _vm._v(" "), _vm._m(2), _vm._v(" "), _vm.$parent.errors.hr_unit_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.$parent.errors.hr_unit_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-6 px-1"
@@ -31157,7 +31227,7 @@ var render = function render() {
     }
   }, [_c("template", {
     slot: "no-options"
-  }, [_vm._v("\n                                         Type to search type ...\n                                     ")])], 2), _vm._v(" "), _vm._m(2), _vm._v(" "), _vm.$parent.errors.mr_buyer_id ? _c("small", {
+  }, [_vm._v("\n                                         Type to search type ...\n                                     ")])], 2), _vm._v(" "), _vm._m(3), _vm._v(" "), _vm.$parent.errors.mr_buyer_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.$parent.errors.mr_buyer_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-6 px-1"
@@ -31229,7 +31299,7 @@ var render = function render() {
       },
       expression: "$parent.passDataToForm.fields.mr_style_no"
     }
-  }), _vm._v(" "), _vm._m(3), _vm._v(" "), _vm.$parent.errors.mr_style_no ? _c("small", {
+  }), _vm._v(" "), _vm._m(4), _vm._v(" "), _vm.$parent.errors.mr_style_no ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.$parent.errors.mr_style_no[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-6 px-1"
@@ -31292,7 +31362,7 @@ var render = function render() {
     }
   }, [_c("template", {
     slot: "no-options"
-  }, [_vm._v("\n                                         Type to search type ...\n                                     ")])], 2), _vm._v(" "), _vm._m(4), _vm._v(" "), _vm.$parent.errors.item_name ? _c("small", {
+  }, [_vm._v("\n                                         Type to search type ...\n                                     ")])], 2), _vm._v(" "), _vm._m(5), _vm._v(" "), _vm.$parent.errors.item_name ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.$parent.errors.item_name[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-6 px-1"
@@ -31348,7 +31418,7 @@ var render = function render() {
     }
   }, [_c("template", {
     slot: "no-options"
-  }, [_vm._v("\n                                         Type to search type ...\n                                     ")])], 2), _vm._v(" "), _vm._m(5), _vm._v(" "), _vm.$parent.errors.uom ? _c("small", {
+  }, [_vm._v("\n                                         Type to search type ...\n                                     ")])], 2), _vm._v(" "), _vm._m(6), _vm._v(" "), _vm.$parent.errors.uom ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.$parent.errors.uom[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-6 px-1"
@@ -31404,7 +31474,7 @@ var render = function render() {
         _vm.$set(_vm.$parent.passDataToForm.fields, "quantity", $event.target.value);
       }, _vm.setValue]
     }
-  }), _vm._v(" "), _vm._m(6), _vm._v(" "), _vm.$parent.errors.quantity ? _c("small", {
+  }), _vm._v(" "), _vm._m(7), _vm._v(" "), _vm.$parent.errors.quantity ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.$parent.errors.quantity[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-6 px-1"
@@ -31429,7 +31499,7 @@ var render = function render() {
     }
   }, [_c("template", {
     slot: "no-options"
-  }, [_vm._v("\n                                         Type to search type ...\n                                     ")])], 2), _vm._v(" "), _vm._m(7), _vm._v(" "), _vm.$parent.errors.art_name ? _c("small", {
+  }, [_vm._v("\n                                         Type to search type ...\n                                     ")])], 2), _vm._v(" "), _vm._m(8), _vm._v(" "), _vm.$parent.errors.art_name ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.$parent.errors.art_name[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-6 px-1"
@@ -31590,6 +31660,16 @@ var render = function render() {
   })], 1)])])])]);
 };
 var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("label", {
+    attrs: {
+      "for": "challan_no"
+    }
+  }, [_vm._v("Challan No. "), _c("span", {
+    staticClass: "text-danger"
+  }, [_vm._v("*")])]);
+}, function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("label", {
@@ -32443,7 +32523,21 @@ var render = function render() {
     staticClass: "panel-body approval-panel-body web-view"
   }, [_c("table", {
     staticClass: "table table-bordered"
-  }, [_c("thead", [_c("tr", [_c("th", [_vm._v("Unit")]), _vm._v(" "), _c("th", [_vm._v("Category")]), _vm._v(" "), _c("th", [_vm._v("Item")]), _vm._v(" "), _c("th", [_vm._v("UOM")]), _vm._v(" "), _c("th", [_vm._v("Quantity")]), _vm._v(" "), _c("th", [_vm._v("Value")])])]), _vm._v(" "), _c("tbody", [_vm.loading ? [_c("tr", [_c("td", {
+  }, [_c("thead", [_c("tr", [_c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("Unit")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("Challan No.")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("Category")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("Quantity")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("Value")])])]), _vm._v(" "), _c("tbody", [_vm.loading ? [_c("tr", [_c("td", {
     attrs: {
       colspan: "12"
     }
@@ -32490,6 +32584,11 @@ var render = function render() {
       staticClass: "text-center",
       domProps: {
         innerHTML: _vm._s(row.hr_unit_short_name)
+      }
+    }), _vm._v(" "), _c("td", {
+      staticClass: "text-center",
+      domProps: {
+        innerHTML: _vm._s(row.challan_no)
       }
     }), _vm._v(" "), _c("td", {
       staticClass: "text-center",
@@ -32726,6 +32825,33 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
+      value: _vm.$parent.passDataToForm.fields.challan_no,
+      expression: "$parent.passDataToForm.fields.challan_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "challan_no"
+    },
+    domProps: {
+      value: _vm.$parent.passDataToForm.fields.challan_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.$parent.passDataToForm.fields, "challan_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _vm._m(0), _vm._v(" "), _vm.$parent.errors.challan_no ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.$parent.errors.challan_no[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-12 col-md-6 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
       value: _vm.$parent.passDataToForm.fields.category,
       expression: "$parent.passDataToForm.fields.category"
     }],
@@ -32744,7 +32870,7 @@ var render = function render() {
         _vm.$set(_vm.$parent.passDataToForm.fields, "category", $event.target.value);
       }
     }
-  }), _vm._v(" "), _vm._m(0), _vm._v(" "), _vm.$parent.errors.category ? _c("small", {
+  }), _vm._v(" "), _vm._m(1), _vm._v(" "), _vm.$parent.errors.category ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.$parent.errors.category[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-6 px-1"
@@ -32770,7 +32896,7 @@ var render = function render() {
     }
   }, [_c("template", {
     slot: "no-options"
-  }, [_vm._v("\n                                         Type to search type ...\n                                     ")])], 2), _vm._v(" "), _vm._m(1), _vm._v(" "), _vm.$parent.errors.hr_unit_id ? _c("small", {
+  }, [_vm._v("\n                                         Type to search type ...\n                                     ")])], 2), _vm._v(" "), _vm._m(2), _vm._v(" "), _vm.$parent.errors.hr_unit_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.$parent.errors.hr_unit_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-6 px-1"
@@ -32804,7 +32930,7 @@ var render = function render() {
       },
       expression: "$parent.passDataToForm.fields.item_name"
     }
-  }), _vm._v(" "), _vm._m(2), _vm._v(" "), _vm.$parent.errors.item_name ? _c("small", {
+  }), _vm._v(" "), _vm._m(3), _vm._v(" "), _vm.$parent.errors.item_name ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.$parent.errors.item_name[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-6 px-1"
@@ -32829,7 +32955,7 @@ var render = function render() {
     }
   }, [_c("template", {
     slot: "no-options"
-  }, [_vm._v("\n                                         Type to search type ...\n                                     ")])], 2), _vm._v(" "), _vm._m(3), _vm._v(" "), _vm.$parent.errors.uom ? _c("small", {
+  }, [_vm._v("\n                                         Type to search type ...\n                                     ")])], 2), _vm._v(" "), _vm._m(4), _vm._v(" "), _vm.$parent.errors.uom ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.$parent.errors.uom[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-6 px-1"
@@ -32856,7 +32982,7 @@ var render = function render() {
         _vm.$set(_vm.$parent.passDataToForm.fields, "quantity", $event.target.value);
       }
     }
-  }), _vm._v(" "), _vm._m(4), _vm._v(" "), _vm.$parent.errors.quantity ? _c("small", {
+  }), _vm._v(" "), _vm._m(5), _vm._v(" "), _vm.$parent.errors.quantity ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.$parent.errors.quantity[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-6 px-1"
@@ -32896,6 +33022,16 @@ var render = function render() {
   })], 1)])])])]);
 };
 var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("label", {
+    attrs: {
+      "for": "challan_no"
+    }
+  }, [_vm._v("Challan No. "), _c("span", {
+    staticClass: "text-danger"
+  }, [_vm._v("*")])]);
+}, function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("label", {
@@ -67969,7 +68105,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.sticky_head[data-v-0d29340b]{\r\n    position: sticky;\r\n    top: 0;\r\n    background: #0796a5;\r\n    color: white;\r\n    z-index: 99;\n}\n.modal-header[data-v-0d29340b] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 999;\n}\n.modal-header[data-v-0d29340b] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-0d29340b] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-0d29340b] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 999;\n}\n.heading-list[data-v-0d29340b]{\r\n    list-style:none;\r\n    margin:0;\r\n    padding:0;\n}\n.heading-list li[data-v-0d29340b]:first-child {\r\n    border-bottom:1px solid #dee2e6;\r\n    color:white;\r\n    font-weight:bold;\n}\n.heading-list li[data-v-0d29340b]{\r\n    color:white;\r\n    font-weight:bold;\n}\n.icon-input[data-v-0d29340b] {\r\n    position: relative;\n}\n.icon-input i[data-v-0d29340b] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.right-modal-width-100[data-v-0d29340b]{\r\n    width:83% !important;\n}\n@media screen\r\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-0d29340b]{\r\n        width:100% !important;\n}\n}\n.btn-gp[data-v-0d29340b]{\r\n    display:flex;\r\n    justify-content: center;\r\n    align-items: center;\n}\n.btn-gp span[data-v-0d29340b]{width:40px;}\n.border-bootom-grey[data-v-0d29340b]{\r\n    border-bottom:1px solid #dee2e6;\n}\n.border-grey[data-v-0d29340b]{\r\n    border:1px solid #dee2e6;\n}\r\n", ""]);
+exports.push([module.i, "\n.sticky_head[data-v-0d29340b]{\n    position: sticky;\n    top: 0;\n    background: #0796a5;\n    color: white;\n    z-index: 99;\n}\n.modal-header[data-v-0d29340b] {\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 999;\n}\n.modal-header[data-v-0d29340b] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-0d29340b] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-0d29340b] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n  z-index: 999;\n}\n.heading-list[data-v-0d29340b]{\n    list-style:none;\n    margin:0;\n    padding:0;\n}\n.heading-list li[data-v-0d29340b]:first-child {\n    border-bottom:1px solid #dee2e6;\n    color:white;\n    font-weight:bold;\n}\n.heading-list li[data-v-0d29340b]{\n    color:white;\n    font-weight:bold;\n}\n.icon-input[data-v-0d29340b] {\n    position: relative;\n}\n.icon-input i[data-v-0d29340b] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.right-modal-width-100[data-v-0d29340b]{\n    width:83% !important;\n}\n@media screen\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-0d29340b]{\n        width:100% !important;\n}\n}\n.btn-gp[data-v-0d29340b]{\n    display:flex;\n    justify-content: center;\n    align-items: center;\n}\n.btn-gp span[data-v-0d29340b]{width:40px;}\n.border-bootom-grey[data-v-0d29340b]{\n    border-bottom:1px solid #dee2e6;\n}\n.border-grey[data-v-0d29340b]{\n    border:1px solid #dee2e6;\n}\n", ""]);
 
 // exports
 
@@ -67988,7 +68124,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.sticky_head[data-v-3e988665]{\r\n    position: sticky;\r\n    top: 0;\r\n    background: #0796a5;\r\n    color: white;\r\n    z-index: 99;\n}\n.modal-header[data-v-3e988665] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 999;\n}\n.modal-header[data-v-3e988665] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-3e988665] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-3e988665] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 999;\n}\n.heading-list[data-v-3e988665]{\r\n    list-style:none;\r\n    margin:0;\r\n    padding:0;\n}\n.heading-list li[data-v-3e988665]:first-child {\r\n    border-bottom:1px solid #dee2e6;\r\n    color:white;\r\n    font-weight:bold;\n}\n.heading-list li[data-v-3e988665]{\r\n    color:white;\r\n    font-weight:bold;\n}\n.icon-input[data-v-3e988665] {\r\n    position: relative;\n}\n.icon-input i[data-v-3e988665] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.right-modal-width-100[data-v-3e988665]{\r\n    width:83% !important;\n}\n@media screen\r\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-3e988665]{\r\n        width:100% !important;\n}\n}\n.btn-gp[data-v-3e988665]{\r\n    display:flex;\r\n    justify-content: center;\r\n    align-items: center;\n}\n.btn-gp span[data-v-3e988665]{width:40px;}\n.chk_container[data-v-3e988665] {\r\n  display: block;\r\n  position: relative;\r\n  padding-left: 35px;\r\n  margin-bottom: 12px;\r\n  cursor: pointer;\r\n  font-size: 22px;\r\n  -webkit-user-select: none;\r\n  -moz-user-select: none;\r\n  user-select: none;\n}\r\n\r\n/* Hide the browser's default checkbox */\n.chk_container input[data-v-3e988665] {\r\n  position: absolute;\r\n  opacity: 0;\r\n  cursor: pointer;\r\n  height: 0;\r\n  width: 0;\n}\r\n\r\n", ""]);
+exports.push([module.i, "\n.sticky_head[data-v-3e988665]{\n    position: sticky;\n    top: 0;\n    background: #0796a5;\n    color: white;\n    z-index: 99;\n}\n.modal-header[data-v-3e988665] {\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 999;\n}\n.modal-header[data-v-3e988665] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-3e988665] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-3e988665] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n  z-index: 999;\n}\n.heading-list[data-v-3e988665]{\n    list-style:none;\n    margin:0;\n    padding:0;\n}\n.heading-list li[data-v-3e988665]:first-child {\n    border-bottom:1px solid #dee2e6;\n    color:white;\n    font-weight:bold;\n}\n.heading-list li[data-v-3e988665]{\n    color:white;\n    font-weight:bold;\n}\n.icon-input[data-v-3e988665] {\n    position: relative;\n}\n.icon-input i[data-v-3e988665] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.right-modal-width-100[data-v-3e988665]{\n    width:83% !important;\n}\n@media screen\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-3e988665]{\n        width:100% !important;\n}\n}\n.btn-gp[data-v-3e988665]{\n    display:flex;\n    justify-content: center;\n    align-items: center;\n}\n.btn-gp span[data-v-3e988665]{width:40px;}\n.chk_container[data-v-3e988665] {\n  display: block;\n  position: relative;\n  padding-left: 35px;\n  margin-bottom: 12px;\n  cursor: pointer;\n  font-size: 22px;\n  -webkit-user-select: none;\n  -moz-user-select: none;\n  user-select: none;\n}\n\n/* Hide the browser's default checkbox */\n.chk_container input[data-v-3e988665] {\n  position: absolute;\n  opacity: 0;\n  cursor: pointer;\n  height: 0;\n  width: 0;\n}\n\n", ""]);
 
 // exports
 
@@ -68292,7 +68428,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.sticky_head[data-v-6cab90f2]{\r\n    position: sticky;\r\n    top: 0;\r\n    background: #0796a5;\r\n    color: white;\r\n    z-index: 99;\n}\n.modal-header[data-v-6cab90f2] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 999;\n}\n.modal-header[data-v-6cab90f2] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-6cab90f2] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-6cab90f2] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 999;\n}\n.heading-list[data-v-6cab90f2]{\r\n    list-style:none;\r\n    margin:0;\r\n    padding:0;\n}\n.heading-list li[data-v-6cab90f2]:first-child {\r\n    border-bottom:1px solid #dee2e6;\r\n    color:white;\r\n    font-weight:bold;\n}\n.heading-list li[data-v-6cab90f2]{\r\n    color:white;\r\n    font-weight:bold;\n}\n.icon-input[data-v-6cab90f2] {\r\n    position: relative;\n}\n.icon-input i[data-v-6cab90f2] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.right-modal-width-100[data-v-6cab90f2]{\r\n    width:83% !important;\n}\n@media screen\r\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-6cab90f2]{\r\n        width:100% !important;\n}\n}\n.btn-gp[data-v-6cab90f2]{\r\n    display:flex;\r\n    justify-content: center;\r\n    align-items: center;\n}\n.btn-gp span[data-v-6cab90f2]{width:40px;}\r\n", ""]);
+exports.push([module.i, "\n.sticky_head[data-v-6cab90f2]{\n    position: sticky;\n    top: 0;\n    background: #0796a5;\n    color: white;\n    z-index: 99;\n}\n.modal-header[data-v-6cab90f2] {\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 999;\n}\n.modal-header[data-v-6cab90f2] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-6cab90f2] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-6cab90f2] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n  z-index: 999;\n}\n.heading-list[data-v-6cab90f2]{\n    list-style:none;\n    margin:0;\n    padding:0;\n}\n.heading-list li[data-v-6cab90f2]:first-child {\n    border-bottom:1px solid #dee2e6;\n    color:white;\n    font-weight:bold;\n}\n.heading-list li[data-v-6cab90f2]{\n    color:white;\n    font-weight:bold;\n}\n.icon-input[data-v-6cab90f2] {\n    position: relative;\n}\n.icon-input i[data-v-6cab90f2] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.right-modal-width-100[data-v-6cab90f2]{\n    width:83% !important;\n}\n@media screen\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-6cab90f2]{\n        width:100% !important;\n}\n}\n.btn-gp[data-v-6cab90f2]{\n    display:flex;\n    justify-content: center;\n    align-items: center;\n}\n.btn-gp span[data-v-6cab90f2]{width:40px;}\n", ""]);
 
 // exports
 
@@ -68748,7 +68884,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.empty-cell[data-v-2dfcffee] {\r\n    border: none;\r\n    background: white;\n}\n.report-section-fixed[data-v-2dfcffee] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\n#report-section table thead tr th[data-v-2dfcffee] {\r\n    position: sticky;\r\n    top: 0;\r\n    border-bottom: 1px solid #ccc;\n}\n.sticky-head[data-v-2dfcffee] {\r\n    position: sticky;\r\n    top: 0;\r\n    background: white;\n}\n#printArea table thead tr th[data-v-2dfcffee] {\r\n    border-bottom: none !important;\n}\n.table-warning[data-v-2dfcffee] {\r\n    background-color: #fff271;\n}\n.table-danger[data-v-2dfcffee] {\r\n    background-color: #ff7775;\n}\n.table-success[data-v-2dfcffee] {\r\n    background-color: #4ac223;\n}\n.modal[data-v-2dfcffee] {\r\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.roll-table tr td[data-v-2dfcffee]{\r\n    height: 28px !important;padding:2px !important;font-size:10px;\n}\r\n", ""]);
+exports.push([module.i, "\n.empty-cell[data-v-2dfcffee] {\n    border: none;\n    background: white;\n}\n.report-section-fixed[data-v-2dfcffee] {\n    height: calc(100vh - 185px);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n#report-section table thead tr th[data-v-2dfcffee] {\n    position: sticky;\n    top: 0;\n    border-bottom: 1px solid #ccc;\n}\n.sticky-head[data-v-2dfcffee] {\n    position: sticky;\n    top: 0;\n    background: white;\n}\n#printArea table thead tr th[data-v-2dfcffee] {\n    border-bottom: none !important;\n}\n.table-warning[data-v-2dfcffee] {\n    background-color: #fff271;\n}\n.table-danger[data-v-2dfcffee] {\n    background-color: #ff7775;\n}\n.table-success[data-v-2dfcffee] {\n    background-color: #4ac223;\n}\n.modal[data-v-2dfcffee] {\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.roll-table tr td[data-v-2dfcffee]{\n    height: 28px !important;padding:2px !important;font-size:10px;\n}\n", ""]);
 
 // exports
 
@@ -199886,7 +200022,7 @@ var app = new Vue({
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
 
 
 /***/ })

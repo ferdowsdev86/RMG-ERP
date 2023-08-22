@@ -771,7 +771,7 @@ class InitialInventoryController extends Controller
                 ->select('icd.*', 'o.mr_style_stl_id as stl_id','s.stl_no', 'i.item_name', 'cm_pi.pi_no', 'cm_pi.pi_date')
                 ->get();
 
-            $style_list = collect($consignment_pi_info)->pluck('stl_no','stl_id')->unique()->all();
+            // $style_list = collect($consignment_pi_info)->pluck('stl_no','stl_id')->unique()->all();
 
             $import_pi_article = DB::table("mbmcomm.import_child_pi as a")
                 ->leftJoin('cm_pi_details as b', 'a.cm_pi_details_id', 'b.id')
@@ -1030,7 +1030,7 @@ class InitialInventoryController extends Controller
             $gate_in_data->files = DB::table('mbm_store_inventory.st_file')->where(['subject_id' => $gate_id, 'subject_type' => 'gate_in'])->get();
 
             $gate_in_data->pi_or_color_wise = null;
-            $gate_in_data->style_list = $style_list;
+            // $gate_in_data->style_list = $style_list;
             $data['uoms'] = uom_by_id();
             $data['item_data'] = $gate_in_data;
             $data['type'] = 'success';

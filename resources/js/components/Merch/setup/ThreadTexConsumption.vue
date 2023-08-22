@@ -494,10 +494,12 @@ export default {
         this.tableData = this.attributes.items;
         this.colors = Object.values(this.attributes.colors);
         this.shades = Object.values(this.attributes.shades);
-        this.filterShades = Object.values(this.attributes.shades);
-        this.tex_list = Object.values(this.attributes.tex_list);
+        this.filterShades = [];
+        this.tex_list = [];
+        this.filterTex = Object.values(this.attributes.tex_list);
         this.thread_brands = Object.values(this.attributes.thread_brands);
         this.thread_remarks = Object.values(this.attributes.remarks);
+
         this.getAllSupplier()
     },
     computed: {
@@ -555,8 +557,8 @@ export default {
 
             this.checkColorAndSupplierExistence();
             this.filterShades = this.shades.filter(shade => shade.supplier_id == this.supplier_shade_fields.supplier_id);
-            console.log(this.supplier_shade_fields.supplier_id,this.pervious_supplier_id);
-
+            this.tex_list = this.filterTex.filter(tex => tex.sup_id == this.supplier_shade_fields.supplier_id);
+        
             if( parseInt(this.supplier_shade_fields.supplier_id) != parseInt(this.pervious_supplier_id))
             {
                 Object.values(this.fields.additional).forEach((currentElement) => { 
@@ -735,6 +737,11 @@ export default {
                     this.fields.additional = Object.values(response.data.additional);
                     this.all_brand = response.data.brand_id ? parseInt(response.data.brand_id) : null;
                     this.supplier_shade_fields.supplier_id = response.data.mr_supplier_id;
+
+                    this.filterShades = this.shades.filter(shade => shade.supplier_id == this.supplier_shade_fields.supplier_id);
+                    this.tex_list = this.filterTex.filter(tex => tex.sup_id == this.supplier_shade_fields.supplier_id);
+
+
                     this.duplicateThread.clr_id = data.clr_id;
                     this.duplicateThread.supplier_id = response.data.mr_supplier_id;
                     this.pervious_supplier_id = this.supplier_shade_fields.supplier_id;
@@ -766,6 +773,10 @@ export default {
                     this.fields.additional = Object.values(response.data.additional);
                     this.all_brand = response.data.brand_id ? parseInt(response.data.brand_id) : null;
                     this.supplier_shade_fields.supplier_id = response.data.mr_supplier_id;
+
+                    this.filterShades = this.shades.filter(shade => shade.supplier_id == this.supplier_shade_fields.supplier_id);
+                    this.tex_list = this.filterTex.filter(tex => tex.sup_id == this.supplier_shade_fields.supplier_id);
+
                     this.pervious_supplier_id = this.supplier_shade_fields.supplier_id;
                     this.perviousFields.commons = JSON.parse(JSON.stringify(response.data.commons));
                     this.perviousFields.additional = JSON.parse(JSON.stringify(response.data.additional));

@@ -935,7 +935,7 @@ class BookingPiService
                                     'pi_qty' => $po->booking_qty,
                                     'bk_value' => $po->bk_value,
                                     'pi_value' => $po->booking_value,
-                                    'carton_type_id' => $po->carton_type_id,
+                                    'carton_type_id' => $po->carton_type_id??'',
                                     'created_at' => date('Y-m-d H:i:s')
                                 ]);
                             }
@@ -1062,7 +1062,7 @@ class BookingPiService
                                 'pi_price' => $po['pi_price'],
                                 'pi_qty' => $po['pi_qty'],
                                 'pi_value' => $po['pi_value'],
-                                'carton_type_id' => $po['carton_type_id'],
+                                'carton_type_id' => $po['carton_type_id']??'',
                                 'updated_at' => date('Y-m-d H:i:s')
                             ]);
                         }

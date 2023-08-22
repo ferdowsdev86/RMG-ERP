@@ -51,6 +51,9 @@
                 @if($user->can('Sub Store Requisition') || $user->hasRole('Super Admin'))
                 <li class="@if($segment2 == 'requisition' && $segment3 == 'sub-store') active @endif"><a
                         href="{{ url('store_inventory/requisition/sub-store') }}"><i class="las la-folder-plus"></i> Sub Store</a></li>
+
+                <li class="@if($segment2 == 'requisition' && $segment3 == 'sub-store-requisition-history') active @endif"><a
+                        href="{{ url('store_inventory/requisition/sub-store-requisition-history') }}"><i class="las la-folder-plus"></i> Requisition History</a></li>
                 @endif
             </ul>
         </li>

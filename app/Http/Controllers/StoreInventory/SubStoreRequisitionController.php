@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Exceptions\UserDisplayableException;
 use App\Services\StoreInventory\SubStoreRequisitionService;
+use Illuminate\Http\Resources\Json\JsonResource;
 
 class SubStoreRequisitionController extends Controller
 {
@@ -100,5 +101,27 @@ class SubStoreRequisitionController extends Controller
         }
         
         return response()->json($requisitions, $status);
+    }
+
+    /**
+     * Undocumented function
+     *
+     * @return \Illuminate\View\View|\Illuminate\Contracts\View\Factory
+     */
+    public function history()
+    {
+        $data['lastSegment'] = request()->segment(count(request()->segments()));
+        $data['units'] = collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5,9,16])->sortByDesc('hr_unit_name')->values();
+        $data['operation_types'] = Operation::query()->select('opr_id', 'opr_name')->where('opr_id', 2)->get();
+        $data['current_date'] = now()->format('Y-m-d');
+
+        // $this->service->getAllRequisitions();
+
+        return view('store_inventory.sub_store_requisition.list', compact('data'));
+    }
+
+    public function xhrHistory()
+    {
+        return JsonResource::collection($this->service->getAllRequisitions());
     }
 }

@@ -163,6 +163,10 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::post('/sub-store/get-available-lines', 'SubStoreRequisitionController@getAvailableLines');
         Route::post('/sub-store/get-requisitionables', 'SubStoreRequisitionController@getRequisitionables');
         Route::apiResource('/sub-store', SubStoreRequisitionController::class, ['except' => ['show', 'update', 'destroy']]);
+
+        // sub store requisition history
+        Route::get('/sub-store-requisition-history', 'SubStoreRequisitionController@history');
+        Route::post('/sub-store-requisition-history', 'SubStoreRequisitionController@xhrHistory');
     });
 
     Route::get('requisition-approval-list', 'RequisitionController@approvalList');

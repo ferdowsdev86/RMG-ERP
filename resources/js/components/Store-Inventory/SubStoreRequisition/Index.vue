@@ -86,6 +86,41 @@
                 </div>
             </template>
         </div>
+
+        <v-app>
+            <v-dialog v-model="dialog" transition="dialog-bottom-transition" max-width="600" height="600">
+                <v-card>
+                    <v-card-title class="modal-card-title">
+                        <h6 class="font-weight-bold modal-h4 text-center">Received By</h6>
+                    </v-card-title>
+                    <v-card-text class="card-padding">
+                        <v-container>
+                            <v-row>
+                                <v-col style="margin-bottom: 100px;">
+                                    <v-select v-model="fields.received_by" label="text"
+                                        :reduce="item => item.value" :filterable="false"
+                                        :options="data.users" id="received_by"
+                                        @search="searchUser"
+                                        placeholder="Type to search user ...">
+                                    </v-select>
+                                </v-col>
+                            </v-row>
+                        </v-container>
+                    </v-card-text>
+                    <v-card-actions>
+                        <v-spacer></v-spacer>
+                        <v-btn color="blue darken-1" text @click="cancelReceive">
+                            Close
+                        </v-btn>
+                        <v-btn color="blue darken-1" @click="receive">
+                            Done
+                        </v-btn>
+                    </v-card-actions>
+                </v-card>
+            </v-dialog>
+
+        </v-app>
+        
     </div>
 </template>
 <script>
@@ -100,21 +135,27 @@ export default {
                 opr_id: 2,
                 production_date: null,
                 line_id: null,
+                received_by: null
             },
             data: {
                 units: [],
                 operations: [],
                 lines: [],
-                requisitionables: []
+                requisitionables: [],
+                users: [],
             },
             showReqitionables: false,
+            requisitionables: [],
             loading: false,
             errors: [],
+            dialog: false,
         };
     },
     props: ["attributes"],
     components: { Requisitionables },
-   
+    created() {
+        this.getUsers();
+    },
     methods: {
         getAvailableLine() {
             this.fields.line_id = null;
@@ -195,32 +236,58 @@ export default {
                     });
             }
         },
+        searchUser(search, loading) {
+            if (search.length > 2 || search.length == 0) {
+                this.fields.received_by = null;
 
-        save() {
-            this.loading = true;
-            this.showReqitionables = false;
-            
-            let requisitionables = [];
-            Object.values(this.data.requisitionables).map(req => {
-                req.map(r => {
-                    if (r.checked && parseInt(r.new_issue) > 0) {
-                        requisitionables.push(r)
-                    }
+                loading(true);
+
+                this.getUsers(search, loading);
+            }
+        },
+        getUsers(s = null, loading=null) {
+            let formData = {};
+            if (s != null) {
+                formData.s = s;
+            }
+            axios.post('/xhr-get-users', formData)
+                .then(response => {
+                    this.data.users = response.data
+                    console.log(response.data)
                 })
-            });
+                .finally(() => {
+                    if (loading != null) {
+                        loading(false);
+                    }
+                });
+        },
 
-            axios.post('/store_inventory/requisition/sub-store', {
+        cancelReceive() {
+            this.loading = false;
+            this.showReqitionables = true;
+            this.dialog = false;
+            this.fields.received_by = null;
+        },
+
+        receive() {
+            if (parseInt(this.fields.received_by) > 0) {
+                axios.post('/store_inventory/requisition/sub-store', {
                         'unit_id': this.fields.unit_id,
                         'opr_id': this.fields.opr_id,
                         'production_date': this.fields.production_date,
                         'line_id': this.fields.line_id,
-                        'requisitionables': requisitionables
+                        'received_by': this.fields.received_by,
+                        'requisitionables': this.requisitionables
                     }).then(response => {
                         this.data.requisitionables = response.data
                         this.showReqitionables = true;
                         this.loading = false;
 
                         $.notify("Requisition data has been saved.", "success");
+
+                        this.showReqitionables = true;
+                        this.dialog = false;
+                        this.fields.received_by = null;
                     })
                     .catch(error => {
                         this.showReqitionables = true;
@@ -235,7 +302,41 @@ export default {
                         }
 
                         this.loading = false;
+
+                        this.showReqitionables = true;
+                        this.dialog = false;
+                        this.fields.received_by = null;
                     });
+            } else {
+                $.notify("Please select the receiver name", "error");
+            }
+            
+        },
+
+        save() {
+            this.requisitionables = [];
+            Object.values(this.data.requisitionables).map(req => {
+                req.map(r => {
+                    if (r.checked && parseInt(r.new_issue) > 0) {
+                        this.requisitionables.push(r)
+                    }
+                })
+            });
+
+            if (this.requisitionables.length == 0) {
+                $.notify("Please select requisitionables or your selected requisitionables doesn't have issue quantity.");
+            }
+
+            // this.getUsers();
+
+            if (this.requisitionables.length > 0) {
+                this.loading = true;
+                this.showReqitionables = false;
+                this.dialog = true;
+                this.fields.received_by = null;
+            }
+
+            
         },
     },
 };

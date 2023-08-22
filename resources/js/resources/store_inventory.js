@@ -72,3 +72,4 @@ Vue.component("direct-stationary-inventory",require("../components/Store-Invento
 Vue.component("direct-stationary-inventory-stock",require("../components/Store-Inventory/DirectStationaryStock/Index.vue").default);
 
 Vue.component('sub-store-requisition', require('./../components/Store-Inventory/SubStoreRequisition/Index.vue').default);
+Vue.component('sub-store-requisition-list', require('./../components/Store-Inventory/SubStoreRequisition/List.vue').default);

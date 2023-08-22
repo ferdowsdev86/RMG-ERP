@@ -1,6 +1,7 @@
 <template>
-    <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;">
-        <div class="modal-dialog modal-md right-modal-width" role="document">
+    <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show"
+        aria-modal="true" style="display: block;">
+        <div class="modal-dialog modal-lg right-modal-width" role="document">
             <div class="modal-content">
                 <div class="modal-header">
                     <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Anti Mold Bags Statement">
@@ -37,7 +38,7 @@
                                                             </p>
                                                         </div>
                                                     </div> <!-- Header -->
-                                                    
+
                                                     <div class="bill-content" style="font-size: 12px; line-height: 16px;">
                                                         <p style="text-align: justify;">{{ item.ageing }} days end of the month after shipment date of this first bill of exchange (second being unpaid)<br />Pay to {{ item.lean_bank }}, {{ item.lean_bank_address }}. Or order the sum of</p>
                                                         <p>U.S. {{ item.total_value_in_words }} </p>
@@ -57,7 +58,7 @@
                                                         <p>To: {{ item.buyer_bank }}, {{ item.buyer_bank_address }}</p>
                                                     </div><!-- body -->
                                                 </div>
-                                                    
+
                                                 <div class="float-right text-right" style="font-size: 12px; line-height: 16px;">
                                                     <p class="pb-5" style="text-align: right;">{{ item.unit }}</p>
                                                     <p style="text-align: right;">Authorized Signature.</p>
@@ -76,9 +77,9 @@
                                                             </p>
                                                         </div>
                                                     </div> <!-- Header -->
-                                                    
+
                                                     <div class="bill-content" style="font-size: 12px; line-height: 16px;">
-                                                        <p style="text-align: justify;">{{ item.ageing }} days end of the month after shipment date of this second bill of exchange (first being unpaid)<br />Pay to {{ item.lean_bank }}, {{ item.lean_bank_address }}. Or order the sum of 
+                                                        <p style="text-align: justify;">{{ item.ageing }} days end of the month after shipment date of this second bill of exchange (first being unpaid)<br />Pay to {{ item.lean_bank }}, {{ item.lean_bank_address }}. Or order the sum of
                                                         </p>
                                                         <p>U.S. {{ item.total_value_in_words }} </p>
                                                         <p style="text-align: justify;">Value received and charge the same to account of {{ item.buyer_bank }}, {{ item.buyer_bank_address }} <br />Down under: {{ item.address }}</p>
@@ -97,7 +98,7 @@
                                                         <p>To: {{ item.buyer_bank }}, {{ item.buyer_bank_address }}</p>
                                                     </div><!-- body -->
                                                 </div>
-                                                    
+
                                                 <div class="float-right" style="font-size: 12px; line-height: 16px;">
                                                     <p class="pb-5" style="text-align: right;">{{ item.unit }}</p>
                                                     <p style="text-align: right;">Authorized Signature.</p>
@@ -232,11 +233,5 @@
     .bill-content > p {
         margin-top: 10px;
         margin-bottom: 10px;
-    }
-    .modal-content {
-        width: 65%;
-    }
-    .modal-dialog {
-        right: -560px !important;
     }
 </style>

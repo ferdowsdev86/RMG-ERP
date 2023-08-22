@@ -736,6 +736,10 @@
                                                                     </tbody>
                                                                 </table>
                                                             </template>
+
+                                                            <!-- Start :: Manual Color Roll Distribution  -->
+
+                                                            <!-- End :: Manual Color Roll Distribution  -->
                                                         </div>
                                                     </div>
                                                 </div>
@@ -1026,6 +1030,47 @@ export default {
                 },
             ],
             uoms: [],
+            colors_data:[
+                {
+                    clr_name:'Red',
+                    clr_qty:1000,
+                    clr_rolls:[
+                        {
+                            roll_no:'111',
+                            roll_qty:200,
+                        },
+                        {
+                            roll_no:'222',
+                            roll_qty:200,
+                        },
+                        {
+                            roll_no:'333',
+                            roll_qty:200,
+                        },
+                        {
+                            roll_no:'444',
+                            roll_qty:200,
+                        },
+                        {
+                            roll_no:'555',
+                            roll_qty:200,
+                        },
+                    ],
+                    styles:[
+                        {
+                            stl_id:1,
+                            stl_qty:0,
+                            stl_colors:[
+                                {
+                                    clr_id:'',
+                                    clr_qty:0,
+                                    clr_rolls:[],
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
         };
     },
     props: ['data'],
@@ -1392,7 +1437,7 @@ export default {
                 axios
                 .post("/store_inventory/initial_inventory", this.fields)
                 .then((response) => {
-                    if (response.data.type === "success") {                   
+                    if (response.data.type === "success") {
                         $.notify(response.data.message, response.data.type);
                         this.options.responseData[
                             this.inputField.selected_index
@@ -1475,7 +1520,7 @@ export default {
                         this.options.responseData[
                             this.inputField.selected_index
                         ].pkg_uom_id = this.fields.pkg_uom_id;
-                        
+
                         this.saveRollModal = false;
                         this.fields.inspection_id = response.data.inspection_id;
                         this.package_rolls(this.fields.id);

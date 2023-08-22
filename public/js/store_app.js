@@ -11133,7 +11133,35 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     }, {
       column: 6,
       input_id_prefix: 'lot-no'
-    }]), _defineProperty(_ref, "uoms", []), _ref;
+    }]), _defineProperty(_ref, "uoms", []), _defineProperty(_ref, "colors_data", [{
+      clr_name: 'Red',
+      clr_qty: 1000,
+      clr_rolls: [{
+        roll_no: '111',
+        roll_qty: 200
+      }, {
+        roll_no: '222',
+        roll_qty: 200
+      }, {
+        roll_no: '333',
+        roll_qty: 200
+      }, {
+        roll_no: '444',
+        roll_qty: 200
+      }, {
+        roll_no: '555',
+        roll_qty: 200
+      }],
+      styles: [{
+        stl_id: 1,
+        stl_qty: 0,
+        stl_colors: [{
+          clr_id: '',
+          clr_qty: 0,
+          clr_rolls: []
+        }]
+      }]
+    }]), _ref;
   },
   props: ['data'],
   created: function created() {
@@ -11389,7 +11417,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       /*if (index < inputs.length) {
           if (column == '3') {
               inputs[index + 1].focus();
-            } else if (column == '4') {
+           } else if (column == '4') {
               inputs[index + 3].focus();
           }
       }*/
@@ -68340,7 +68368,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\r\n    width: 102% !important;\r\n    border-radius: 6px !important;\r\n    height: auto !important;\n}\n.vs__search,\r\n.vs__search:focus {\r\n    -webkit-appearance: none;\r\n    -moz-appearance: none;\r\n    appearance: none;\r\n    background: none;\r\n    border: 1px solid transparent;\r\n    border-left: none;\r\n    box-shadow: none;\r\n    color: var(--vs-search-input-color);\r\n    flex-grow: 1;\r\n    font-size: var(--vs-font-size);\r\n    line-height: var(--vs-line-height);\r\n    margin: 4px 0 0;\r\n    max-width: 100%;\r\n    outline: none;\r\n    padding: 0 7px;\r\n    width: 0;\r\n    z-index: 1;\r\n    height: 20px;\n}\n.add-more-icon {\r\n    position: absolute;\r\n    top: 35%;\r\n    left: 3px;\r\n    font-size: 20px;\n}\n.sticky-top1 {\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 4;\r\n    background: white;\n}\n.sticky-top2 {\r\n    position: sticky;\r\n    top: 75px;\r\n    z-index: 3;\r\n    background: white;\n}\n.sticky-top3 {\r\n    position: sticky;\r\n    top: 150px;\r\n    z-index: 1;\n}\n.sticky-top4{\r\n    position: sticky;\r\n    bottom: 0;\r\n    left: 0;\r\n    background: white;\r\n    width: 100%;\r\n    z-index: 2;\n}\r\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n.add-more-icon {\n    position: absolute;\n    top: 35%;\n    left: 3px;\n    font-size: 20px;\n}\n.sticky-top1 {\n    position: sticky;\n    top: 0;\n    z-index: 4;\n    background: white;\n}\n.sticky-top2 {\n    position: sticky;\n    top: 75px;\n    z-index: 3;\n    background: white;\n}\n.sticky-top3 {\n    position: sticky;\n    top: 150px;\n    z-index: 1;\n}\n.sticky-top4{\n    position: sticky;\n    bottom: 0;\n    left: 0;\n    background: white;\n    width: 100%;\n    z-index: 2;\n}\n", ""]);
 
 // exports
 

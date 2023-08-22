@@ -44269,7 +44269,7 @@ var render = function render() {
       "aria-modal": "true"
     }
   }, [_c("div", {
-    staticClass: "modal-dialog modal-md right-modal-width",
+    staticClass: "modal-dialog modal-lg right-modal-width",
     attrs: {
       role: "document"
     }
@@ -44423,7 +44423,7 @@ var render = function render() {
     staticStyle: {
       "text-align": "justify"
     }
-  }, [_vm._v(_vm._s(_vm.item.ageing) + " days end of the month after shipment date of this second bill of exchange (first being unpaid)"), _c("br"), _vm._v("Pay to " + _vm._s(_vm.item.lean_bank) + ", " + _vm._s(_vm.item.lean_bank_address) + ". Or order the sum of \n                                                    ")]), _vm._v(" "), _c("p", [_vm._v("U.S. " + _vm._s(_vm.item.total_value_in_words) + " ")]), _vm._v(" "), _c("p", {
+  }, [_vm._v(_vm._s(_vm.item.ageing) + " days end of the month after shipment date of this second bill of exchange (first being unpaid)"), _c("br"), _vm._v("Pay to " + _vm._s(_vm.item.lean_bank) + ", " + _vm._s(_vm.item.lean_bank_address) + ". Or order the sum of\n                                                    ")]), _vm._v(" "), _c("p", [_vm._v("U.S. " + _vm._s(_vm.item.total_value_in_words) + " ")]), _vm._v(" "), _c("p", {
     staticStyle: {
       "text-align": "justify"
     }
@@ -44813,7 +44813,7 @@ var render = function render() {
     staticClass: "fa fa-spinner fa-spin"
   }) : _vm._e(), _vm._v(" "), _c("i", {
     staticClass: "fa fa-floppy-o"
-  }), _vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update") + "\n                                ")])])])])])])]) : _vm._e(), _vm._v(" "), _vm.billOfExchangeView ? _c("BillOfExchange", {
+  }), _vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update") + "\n                                ")])])])])])])]) : _vm._e()]), _vm._v(" "), _vm.billOfExchangeView ? _c("BillOfExchange", {
     attrs: {
       item: _vm.billOfExchangeViewData
     },
@@ -44822,7 +44822,7 @@ var render = function render() {
         _vm.billOfExchangeView = false;
       }
     }
-  }) : _vm._e()], 1)]);
+  }) : _vm._e()], 1);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -171869,7 +171869,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.p[data-v-a7749eaa] {\n    text-align: justify !important;\n}\n.bt-1[data-v-a7749eaa] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-a7749eaa] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-a7749eaa] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-a7749eaa] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-a7749eaa] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-a7749eaa] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-a7749eaa] {\n    height: 800px !important;\n    min-height: 800px !important;\n}\n.modal-footer[data-v-a7749eaa] {\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-a7749eaa] {\n    font-size: 12px;\n}\ntable.subject td[data-v-a7749eaa] {\n    padding: 0px !important;\n}\n.download-table td[data-v-a7749eaa] {\n    border: 1px solid #dee2e6 !important;\n}\n.download-table th[data-v-a7749eaa] {\n    color: white !important;\n}\n.custom-table[data-v-a7749eaa] {\n    margin: 0 !important;\n    color: black !important;\n}\n.custom-table[data-v-a7749eaa] {\n    border: 0px !important;\n}\n.custom-table th[data-v-a7749eaa],\n.custom-table td[data-v-a7749eaa] {\n    border: 1px solid black;\n}\n.c-table td[data-v-a7749eaa] {\n    white-space: nowrap;\n}\n.bill-content > p[data-v-a7749eaa] {\n    margin-top: 10px;\n    margin-bottom: 10px;\n}\n.modal-content[data-v-a7749eaa] {\n    width: 65%;\n}\n.modal-dialog[data-v-a7749eaa] {\n    right: -560px !important;\n}\n", ""]);
+exports.push([module.i, "\n.p[data-v-a7749eaa] {\n    text-align: justify !important;\n}\n.bt-1[data-v-a7749eaa] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-a7749eaa] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-a7749eaa] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-a7749eaa] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-a7749eaa] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-a7749eaa] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-a7749eaa] {\n    height: 800px !important;\n    min-height: 800px !important;\n}\n.modal-footer[data-v-a7749eaa] {\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-a7749eaa] {\n    font-size: 12px;\n}\ntable.subject td[data-v-a7749eaa] {\n    padding: 0px !important;\n}\n.download-table td[data-v-a7749eaa] {\n    border: 1px solid #dee2e6 !important;\n}\n.download-table th[data-v-a7749eaa] {\n    color: white !important;\n}\n.custom-table[data-v-a7749eaa] {\n    margin: 0 !important;\n    color: black !important;\n}\n.custom-table[data-v-a7749eaa] {\n    border: 0px !important;\n}\n.custom-table th[data-v-a7749eaa],\n.custom-table td[data-v-a7749eaa] {\n    border: 1px solid black;\n}\n.c-table td[data-v-a7749eaa] {\n    white-space: nowrap;\n}\n.bill-content > p[data-v-a7749eaa] {\n    margin-top: 10px;\n    margin-bottom: 10px;\n}\n", ""]);
 
 // exports
 

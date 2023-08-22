@@ -103,6 +103,7 @@ class DirectStationaryInventoryController extends Controller
         $receives = StoreDirectStationaryReceive::query();
         $receives->select(
             'st_dir_stationary_rcv.id',
+            'st_dir_stationary_rcv.challan_no', 
             'st_dir_stationary_rcv.category', 
             'hr_unit.hr_unit_short_name',
             'st_dir_stationary_rcv.item_name', 

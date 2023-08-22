@@ -198,8 +198,9 @@
                 </div>
             </div>
             <!-- start add modal -->
-            <BillOfExchange v-if="billOfExchangeView" :item="billOfExchangeViewData" @hideModal="billOfExchangeView = false" />
+
         </div>
+        <BillOfExchange v-if="billOfExchangeView" :item="billOfExchangeViewData" @hideModal="billOfExchangeView = false" />
     </div>
 </template>
 <script>

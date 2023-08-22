@@ -329,13 +329,13 @@ class BillOfExchangeController extends Controller
                         DB::raw("COALESCE(btb_bnk.bank_name,buyerb.bank_name) as buyer_bank"),
                         DB::raw("COALESCE(lean_bnk.bank_name,leanb.bank_name) as lean_bank"),
                             DB::raw("COALESCE(bbb.branch_name,buyerbb.branch_name) as buyer_bank_branch_name"),
-                        DB::raw("COALESCE(bbb.address,buyerbb.address) as buyer_bank_branch_address"),
+                        DB::raw("STRIP_TAGS(COALESCE(bbb.address,buyerbb.address)) as buyer_bank_branch_address"),
                         DB::raw("COALESCE(lbb.branch_name,leanbb.branch_name) as lc_bank_branch_name"),
-                        DB::raw("COALESCE(lbb.address,leanbb.address) as lc_bank_branch_address"),
+                        DB::raw("STRIP_TAGS(COALESCE(lbb.address,leanbb.address)) as lc_bank_branch_address"),
                         'a.total_invoice_value', 'des.cnt_name as country',
                         'a.elc_no',
                         DB::raw('DATE_FORMAT(a.elc_date,"%d-%m-%Y") as elc_date'),
-                        'ba.address','g.ageing'
+                         DB::raw("STRIP_TAGS(ba.address) as address"),'g.ageing'
                     )
 
                     ->where('a.boe_id',$boeId)

@@ -184,6 +184,7 @@ class DirectMachinaryInventoryController extends Controller
         $receives->select(
             'st_dir_machinary_rcv.id',
             'st_dir_machinary_rcv.category', 
+            'st_dir_machinary_rcv.challan_no', 
             'hr_unit.hr_unit_short_name',
             'st_dir_machinary_rcv.item_name', 
             'st_dir_machinary_rcv.item_description', 

@@ -123,7 +123,7 @@
                                                                 <i class="fa fa-arrow-circle-left" :class="parseInt(row.status) == 1 || parseInt(row.status) == 6 ? '' : 'text-muted'"></i>
                                                                 <span class="text-black">Return</span>
                                                             </a>
-                                                            <a v-if="row.btb_status=='0'&&(row.pi_type == '1' || row.pi_type == '2' || row.pi_type == '3' || row.pi_type == '4')" @click="add_file(row)" 
+                                                            <a v-if="row.btb_status=='0'&&(row.pi_type == '1' || row.pi_type == '2' || row.pi_type == '3' || row.pi_type == '4')" @click="add_file(row)"
                                                                 class="dropdown-item btn btn-sm btn-secondary hidden-print">
                                                                 <i class="fa fa-file"></i>
                                                                 <span class="text-black">File</span>
@@ -299,7 +299,7 @@
 
 <script>
 export default {
-    name: "SalesContract",
+    name: "PIForwarding",
     data() {
         return {
             file_dialog: false,

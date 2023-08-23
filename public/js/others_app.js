@@ -9582,7 +9582,8 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         designation_id: "",
         unit_id: "",
         from_date: "",
-        to_date: ""
+        to_date: "",
+        line_no: ""
       },
       pagination: {
         current_page: 1
@@ -9694,7 +9695,8 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         designation_id: "",
         unit_id: "",
         from_date: "",
-        to_date: ""
+        to_date: "",
+        line_no: ""
       };
       this.pagination = {
         current_page: 1
@@ -27794,6 +27796,34 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
+      value: _vm.query.line_no,
+      expression: "query.line_no"
+    }],
+    staticClass: "form-control float-right",
+    attrs: {
+      type: "text"
+    },
+    domProps: {
+      value: _vm.query.line_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.query, "line_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "buyer"
+    }
+  }, [_vm._v("Line No.")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-4 col-md-2 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
       value: _vm.query.contact_no,
       expression: "query.contact_no"
     }],
@@ -27906,7 +27936,7 @@ var render = function render() {
       "for": "to_date"
     }
   }, [_vm._v("To DOJ")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-4 col-md-10"
+    staticClass: "col-sm-4 col-md-8"
   }, [_c("div", {
     staticClass: "form-group m-0 text-center pull-right"
   }, [_c("button", {

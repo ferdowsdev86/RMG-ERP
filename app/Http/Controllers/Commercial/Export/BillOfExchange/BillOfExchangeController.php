@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Commercial\Bank\BillOfExchange;
+namespace App\Http\Controllers\Commercial\Export\BillOfExchange;
 
 use Carbon\Carbon;
 use Illuminate\Support\Str;
@@ -78,7 +78,7 @@ class BillOfExchangeController extends Controller
         // dump($results);
         $data['bill_of_exchanges'] = $results;
 
-        return view('commercial.bank.bill_of_exchange.index', compact('data'));
+        return view('commercial.export.bill_of_exchange.index', compact('data'));
     }
 
     public function search()
@@ -163,7 +163,7 @@ class BillOfExchangeController extends Controller
         // dump($results);
         // $data['bill_of_exchanges'] = $results;
 
-        // return view('commercial.bank.bill_of_exchange.index', compact('data'));
+        // return view('commercial.export.bill_of_exchange.index', compact('data'));
     }
 
     public function store(Request $request)

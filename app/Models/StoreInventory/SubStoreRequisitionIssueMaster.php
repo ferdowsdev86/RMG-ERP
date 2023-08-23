@@ -38,6 +38,14 @@ class SubStoreRequisitionIssueMaster extends Model
         return $this->hasMany(SubStoreRequisitionIssueDetail::class, 'master_id', 'id');
     }
 
+    public function requisition()
+    {
+        return $this->belongsTo(SubStoreRequisition::class, 'requisition_id', 'id');
+    }
+
+    /********************************************
+     ***************** Accessors ****************
+     ********************************************/
     public function getTotalIssQtyAttribute()
     {
         return $this->details()->sum('total_iss_qty');

@@ -10,7 +10,7 @@ class DirectMachinaryInventoryRequest extends BaseRequest
     {
         return [
             "category" => "required",
-            "challan_no" => "required|unique:st_dir_machinary_rcv,challan_no",
+            "challan_no" => "required",
             "hr_unit_id" => "required|exists:hr_unit,hr_unit_id",
             "item_name" => "required",
             "item_description" => "nullable",

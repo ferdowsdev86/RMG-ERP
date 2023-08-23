@@ -61,10 +61,6 @@ class SkillMatrixController extends Controller
                 ->whereIn('u.hr_unit_id', auth()->user()->unit_permissions())
                 // ->whereNotIn('h.worker_id', $employeesMinus)
                 ->get();
-
-      
-
- 
     
         $data['machines'] = DB::table('mbm_ie.machine_library')->select('id','machine_short_name')->get();
         $data['operations'] = DB::table('mbm_ie.operation_list')->select('id','operation_name')->get();
@@ -98,6 +94,7 @@ class SkillMatrixController extends Controller
             $unit_id = $request->has('unit_id') && !empty($request->unit_id) ? $request->unit_id : '';
             $designation_id = $request->has('designation_id') && !empty($request->designation_id) ? $request->designation_id : '';
             $department_id = $request->has('department_id') && !empty($request->department_id) ? $request->department_id : '';
+            $line_no = $request->has('line_no') && !empty($request->line_no) ? $request->line_no : '';
 
             if($request->has('from_date') && $request->has('to_date'))
             {
@@ -128,6 +125,9 @@ class SkillMatrixController extends Controller
             })
             ->when($contact_no, function($q) use ($contact_no){
                 $q->where('contract_no','LIKE',"%{$contact_no}%");
+            })
+            ->when($line_no, function($q) use ($line_no){
+                $q->where('line_no','LIKE',"%{$line_no}%");
             })
             ->when($unit_id, function($q) use ($unit_id){
                 $q->where('unit_id',$unit_id);

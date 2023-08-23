@@ -49888,11 +49888,26 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col-sm-12"
   }, [_c("div", {
+    staticClass: "pull-right mb-1 px-1"
+  }, [_c("a", {
+    staticClass: "btn btn-sm btn-success hidden-print",
+    attrs: {
+      href: "/store_inventory/inspection/fabric-inspection-excel?gate_in_id=" + _vm.item.gate_in_id + "&ref_clr_name=" + _vm.item.ref_clr_name + "&reference_clr_id=" + _vm.item.reference_clr_id + "&reference_clr_code=" + _vm.item.reference_clr_code + "&type=1",
+      target: "_blank",
+      id: "excel",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Excel Download"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o"
+  })])]), _vm._v(" "), _c("div", {
     staticClass: "pull-right mb-1"
   }, [_c("a", {
     staticClass: "btn btn-sm btn-info hidden-print",
     attrs: {
-      href: "/store_inventory/inspection/fabric-inspection-excel?gate_in_id=" + _vm.item.gate_in_id + "&ref_clr_name=" + _vm.item.ref_clr_name + "&reference_clr_id=" + _vm.item.reference_clr_id + "&reference_clr_code=" + _vm.item.reference_clr_code,
+      href: "/store_inventory/inspection/fabric-inspection-excel?gate_in_id=" + _vm.item.gate_in_id + "&ref_clr_name=" + _vm.item.ref_clr_name + "&reference_clr_id=" + _vm.item.reference_clr_id + "&reference_clr_code=" + _vm.item.reference_clr_code + "&type=2",
       target: "_blank",
       id: "excel",
       "data-toggle": "tooltip",

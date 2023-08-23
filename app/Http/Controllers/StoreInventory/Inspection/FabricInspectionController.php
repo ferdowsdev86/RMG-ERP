@@ -889,6 +889,7 @@ class FabricInspectionController extends Controller
             $data['gate']->composition = $data['inspection_data']->first()->composition ?? null;
             $data['gate']->art_name = $data['inspection_data']->first()->art_name ?? null;
             $data['gate']->color = $request->ref_clr_name ?? null;
+            $data['type'] = $request->type;
             $filename = 'fabric_inspection_report';
             $filename .= '.xlsx';
             return Excel::download(new ExportFabricInspection($data), $filename);

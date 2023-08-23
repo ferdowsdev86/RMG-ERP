@@ -121559,11 +121559,11 @@ var render = function render() {
         }
       }
     }, [_vm._v("\n                                                        ↑\n                                                        ↓\n                                                    ")])] : _vm._e()], 2) : _vm._e();
-  }), 0)]), _vm._v(" "), _c("tbody", [_vm.options.loader ? _c("loader", {
+  }), 0)]), _vm._v(" "), _c("tbody", [_vm.options.loader ? _c("tr", [_c("td", {
     attrs: {
-      columns: _vm.options.columns
+      colspan: _vm.options.columns.length
     }
-  }) : _vm._l(_vm.options.responseData, function (row, row_index) {
+  }, [_vm._m(2)])]) : _vm._l(_vm.options.responseData, function (row, row_index) {
     return _c("tr", {
       key: row_index,
       "class": row.delivery ? "consignment-delivery-date" : "",
@@ -122921,6 +122921,48 @@ var staticRenderFns = [function () {
   }, [_c("h6", {
     staticClass: "bold"
   }, [_vm._v("\n                                        You can show or hide your specific column\n                                    ")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "panel"
+  }, [_c("div", {
+    staticClass: "panel-body pt-5"
+  }, [_c("div", {
+    staticClass: "pageload report-section-fixed"
+  }, [_c("div", {
+    staticClass: "animationLoading"
+  }, [_c("div", {
+    attrs: {
+      id: "container-loader"
+    }
+  }, [_c("div", {
+    attrs: {
+      id: "one"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "two"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "three"
+    }
+  })]), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "four"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "five"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "six"
+    }
+  })])])])])])]);
 }];
 render._withStripped = true;
 

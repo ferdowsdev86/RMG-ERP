@@ -58,6 +58,7 @@ Vue.component("direct-gate-in",require("../components/Store-Inventory/DirectGate
 
 // issue 
 Vue.component('store-inventory-direct-issue-create', require('../components/Store-Inventory/DirectIssue/Create.vue').default);
+Vue.component('store-inventory-direct-issue-edit', require('../components/Store-Inventory/DirectIssue/Edit.vue').default);
 
 // material
 Vue.component("direct-material-inventory",require("../components/Store-Inventory/DirectMaterialInventory/Index.vue").default);

@@ -162,7 +162,7 @@
                             padding-bottom: 0px !important;
                         "
                     >
-                    {{ $export->lc_type == 1 ? 'CONTRACT' : 'L/C'}} NO.: {{strtoupper($export->elc_no)}}
+                    {{ $export->lc_type == 2 ? 'L/C' : 'CONTRACT'}} NO.: {{strtoupper($export->elc_no)}}
                     </th>
                     <th
                         colspan="2"
@@ -185,155 +185,310 @@
                     </th>
                 </tr>
 
-                <tr class="text-center">
-                    <th
-                        colspan="4"
-                        style="font-weight: bold; border: 1px solid black; vertical-align: top;
+                @if($export->mr_buyer_b_id == 68 && $export->country_id == 10)
+                    <tr>
+                        <th colspan="4" style="font-weight: bold; border: 1px solid black; vertical-align: top;
                          font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important;
                           padding-top: 0px !important; padding-bottom: 0px !important;height:100px;"
-                    >
-                        NEGOTIATING BANK:<br>
+                        >
+                        <p style="margin: 0;">CONSIGNEE:</p>
+                        {!! str_replace(['&NBSP;','&'],['','&amp;'] ,Str::upper($export->np_address)) !!}
+                        </th>
+                        <th colspan="5"
+                            style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                            margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"
+                        >
+                            {{ $export->lc_type == 2 ? 'L/C' : 'CONTRACT'}} ISSUING BANK: <br>
+                            {{strtoupper($export->lc_issue_bank)}} <br>
+                        {!! str_replace(['&NBSP;','&'],['','&amp;'] ,Str::upper($export->buyer_bank_branch_address)) !!}
+                        </th>
+                    </tr>
+                    @if(!$export->delivery_address && count($export->notify_party_contacts) == 0)
+                        <tr>
+                            <td colspan="4"
+                            style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important;
+                            margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
+                            >
+                                APPLICANT ADDRESS: <br>
+                                {!! str_replace(['&NBSP;','&'],['','&amp;'],Str::upper($export->address)) !!}
+                            </td>
+                            <td colspan="5"
+                            style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                            margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
+                            >
+                            <p style="margin:0;">NEGOTIATING BANK:</p>
+                            {{strtoupper($export->negotiating_bank)}} <br>
+                           {!! str_replace(['&NBSP;','&'],['','&amp;'] ,Str::upper($export->lc_bank_branch_address)) !!}
+                           @if ($export->mr_buyer_b_id == 70)
+                           <br>
+                           SWIFT CODE : {{strtoupper($export->lc_bank_branch_swift_code)}} <br />
+                           A/C NO - {{strtoupper($export->lc_bank_branch_acc_no)}}
+                           @endif
+                            </td>
+                        </tr>
+                    @endif
+                    @if($export->delivery_address && count($export->notify_party_contacts) > 0)
+                    <tr>
+                        <td colspan="4"
+                        style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important;
+                        margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
+                        >
+                            APPLICANT ADDRESS: <br>
+                            {!! str_replace(['&NBSP;','&'],['','&amp;'],Str::upper($export->address)) !!}
+                        </td>
+                        <td colspan="5"
+                        style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                        margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
+                        >
+                       NEGOTIATING BANK:
                         {{strtoupper($export->negotiating_bank)}} <br>
-                       {!! str_replace('&','&amp;' ,Str::upper($export->lc_bank_branch_address)) !!}
+                       {!! str_replace(['&NBSP;','&'],['','&amp;'] ,Str::upper($export->lc_bank_branch_address)) !!}
                        @if ($export->mr_buyer_b_id == 70)
                        <br>
                        SWIFT CODE : {{strtoupper($export->lc_bank_branch_swift_code)}} <br />
                        A/C NO - {{strtoupper($export->lc_bank_branch_acc_no)}}
                        @endif
-                    </th>
-                    <th
-                        colspan="5"
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4"
+                        style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important;
+                        margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
+                        >
+                            <p style="margin:0;">DELIVERY ADDRESS: </p>
+                        {!! str_replace(['&NBSP;','&'],['','&amp;'] ,Str::upper($export->delivery_address)) !!}
+                        </td>
+                        <td colspan="5"
+                        style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important;
+                        margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:{{80 * count($export->notify_party_contacts)}}px;"
+                        >
+                            @foreach ($export->notify_party_contacts as $key => $party)
+                            <p style="margin:0;">ALSO NOTIFY PARTY {{ count($export->notify_party_contacts) > 1 ? $key+1 : '' }}:</p>
+                            {!! str_replace(['&NBSP;','&'],['','&amp;'] ,Str::upper($party->address)) !!}
+                            @endforeach
+                        </td>
+                    </tr>
+                    @endif
+
+                    @if($export->delivery_address && count($export->notify_party_contacts) === 0)
+                    <tr>
+                        <td colspan="4"
+                        style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important;
+                        margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
+                        >
+                            APPLICANT ADDRESS: <br>
+                            {!! str_replace(['&NBSP;','&'],['','&amp;'],Str::upper($export->address)) !!}
+                        </td>
+                        <td colspan="5" rowspan="2"
                         style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
-                         margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"
-                    >
-                        {{ $export->lc_type == 1 ? 'CONTRACT' : 'L/C'}} ISSUING BANK: <br>
-                        {{strtoupper($export->lc_issue_bank)}} <br>
-                       {!! str_replace('&','&amp;' ,Str::upper($export->buyer_bank_branch_address)) !!}
-                    </th>
-                </tr>
+                        margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
+                        >
+                        NEGOTIATING BANK:<br>
+                        {{strtoupper($export->negotiating_bank)}} <br>
+                       {!! str_replace(['&NBSP;','&'],['','&amp;'] ,Str::upper($export->lc_bank_branch_address)) !!}
+                       @if ($export->mr_buyer_b_id == 70)
+                       <br>
+                       SWIFT CODE : {{strtoupper($export->lc_bank_branch_swift_code)}} <br />
+                       A/C NO - {{strtoupper($export->lc_bank_branch_acc_no)}}
+                       @endif
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4"
+                        style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important;
+                        margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
+                        >
+                        <p style="margin:0;">DELIVERY ADDRESS:</p>
+                        {!! str_replace(['&NBSP;','&'],['','&amp;'] ,Str::upper($export->delivery_address)) !!}
+                        </td>
+                    </tr>
+                    @endif
 
-                @if(!$export->delivery_address && count($export->notify_party_contacts) == 0)
-                <tr>
-                    <td colspan="4"
-                      style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important;
-                       margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
-                    >
-                        APPLICANT ADDRESS: <br>
-                        {!! str_replace('&','&amp;',Str::upper($export->address)) !!}
-                    </td>
-                    <td colspan="5"
-                      style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
-                       margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
-                    >
-                        NOTIFY PARTY: <br>
-                        {!! str_replace('&','&amp;' ,Str::upper($export->np_address)) !!}
-                    </td>
-                </tr>
-                @endif
-
-                 @if($export->delivery_address && count($export->notify_party_contacts) > 0)
-                <tr>
-                    <td colspan="4"
-                      style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
-                       margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
-                    >
-                        APPLICANT ADDRESS: <br>
-                       {!! str_replace('&','&amp;',Str::upper($export->address)) !!}
-                    </td>
-
-                    <td colspan="5"
-                      style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important;
-                       margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:{{80 * count($export->notify_party_contacts)}}px;"
-                    >
-                        @foreach ($export->notify_party_contacts as $key => $party)
-                        ALSO NOTIFY PARTY {{ count($export->notify_party_contacts) > 1 ? $key+1 : '' }}:<br>
-                        {!! str_replace('&','&amp;' ,Str::upper($party->address)) !!}
-                         @endforeach
-                    </td>
-                </tr>
-
-                <tr>
-                    <td colspan="4"
-                      style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important;
-                       margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
-                    >
-                        NOTIFY PARTY: <br>
-                       {!! str_replace('&','&amp;' ,Str::upper($export->np_address)) !!}
-                    </td>
-                    <td colspan="5"
-                      style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
-                      margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
-                    >
-                        DELIVERY ADDRESS: <br>
-                       {!! str_replace('&','&amp;' ,Str::upper($export->delivery_address)) !!}
-                    </td>
-                </tr>
-
-
-                @endif
-
-
-                @if($export->delivery_address && count($export->notify_party_contacts) === 0)
-                <tr>
-                    <td colspan="4"
-                     style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
-                     margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
-                    >
-                        APPLICANT ADDRESS: <br>
-                       {!! str_replace('&','&amp;' ,Str::upper($export->address)) !!}
-                    </td>
-                    <td colspan="5" rowspan="2"
-                     style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
-                      margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
-                    >
-                      DELIVERY ADDRESS:
-                       {!! str_replace('&','&amp;' ,Str::upper($export->delivery_address)) !!}
-                    </td>
-                </tr>
-                 <tr>
-                    <td colspan="4"
-                     style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
-                      margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
-                    >
-                        NOTIFY PARTY:
-                       {!! str_replace('&','&amp;' ,Str::upper($export->np_address)) !!}
-                    </td>
-                </tr>
-                @endif
-
-
-             @if(!$export->delivery_address && count($export->notify_party_contacts) > 0)
-                <tr>
-                    <td colspan="4"
-                     style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important;
-                     margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
-                    >
-                        APPLICANT ADDRESS: <br>
-                       {!! str_replace('&','&amp;' ,Str::upper($export->address)) !!}
-                    </td>
-                    <td colspan="5" rowspan="2"
-                     style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
-                      margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:{{80 * count($export->notify_party_contacts)}}px;"
-                    >
+                    @if(!$export->delivery_address && count($export->notify_party_contacts) > 0)
+                    <tr>
+                        <td colspan="4"
+                        style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important;
+                        margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
+                        >
+                            APPLICANT ADDRESS: <br>
+                            {!! str_replace(['&NBSP;','&'],['','&amp;'],Str::upper($export->address)) !!}
+                        </td>
+                        <td colspan="5" rowspan="2"
+                        style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                        margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
+                        >
+                        NEGOTIATING BANK:<br>
+                        {{strtoupper($export->negotiating_bank)}} <br>
+                       {!! str_replace(['&NBSP;','&'],['','&amp;'] ,Str::upper($export->lc_bank_branch_address)) !!}
+                       @if ($export->mr_buyer_b_id == 70)
+                       <br>
+                       SWIFT CODE : {{strtoupper($export->lc_bank_branch_swift_code)}} <br />
+                       A/C NO - {{strtoupper($export->lc_bank_branch_acc_no)}}
+                       @endif
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4"
+                        style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important;
+                        margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
+                        >
                         @if(!$export->notify_party_contacts->isEmpty())
                         @foreach ($export->notify_party_contacts as $key => $party)
-                         ALSO NOTIFY PARTY {{ $key+1 }}: <br>
-                         {!! str_replace('&','&amp;' ,Str::upper($party->address)) !!}
+                        <p style="margin:0;">ALSO NOTIFY PARTY {{ count($export->notify_party_contacts) > 1 ? $key+1 : '' }}:</p>
+                        {!! str_replace(['&NBSP;','&'],['','&amp;'] ,Str::upper($party->address)) !!}
                         @endforeach
                         @endif
-                    </td>
-                </tr>
+                        </td>
+                    </tr>
+                    @endif
+                @else
+                    <tr>
+                        <th
+                            colspan="4"
+                            style="font-weight: bold; border: 1px solid black; vertical-align: top;
+                            font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important;
+                            padding-top: 0px !important; padding-bottom: 0px !important;height:100px;"
+                        >
+                            NEGOTIATING BANK:<br>
+                            {{strtoupper($export->negotiating_bank)}} <br>
+                        {!! str_replace(['&NBSP;','&'],['','&amp;'] ,Str::upper($export->lc_bank_branch_address)) !!}
+                        @if ($export->mr_buyer_b_id == 70)
+                        <br>
+                        SWIFT CODE : {{strtoupper($export->lc_bank_branch_swift_code)}} <br />
+                        A/C NO - {{strtoupper($export->lc_bank_branch_acc_no)}}
+                        @endif
+                        </th>
+                        <th
+                            colspan="5"
+                            style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                            margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"
+                        >
+                            {{ $export->lc_type == 2 ? 'L/C' : 'CONTRACT'}} ISSUING BANK: <br>
+                            {{strtoupper($export->lc_issue_bank)}} <br>
+                        {!! str_replace(['&NBSP;','&'],['','&amp;'] ,Str::upper($export->buyer_bank_branch_address)) !!}
+                        </th>
+                    </tr>
 
-                <tr>
-                    <td colspan="4"
-                     style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
-                     margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
-                    >
-                        NOTIFY PARTY: <br>
-                        {!! str_replace('&','&amp;' ,Str::upper($export->np_address)) !!}
-                    </td>
-                </tr>
-            @endif
+                    @if(!$export->delivery_address && count($export->notify_party_contacts) == 0)
+                        <tr>
+                            <td colspan="4"
+                            style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important;
+                            margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
+                            >
+                                APPLICANT ADDRESS: <br>
+                                {!! str_replace(['&NBSP;','&'],['','&amp;'],Str::upper($export->address)) !!}
+                            </td>
+                            <td colspan="5"
+                            style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                            margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
+                            >
+                                <p style="margin:0;">NOTIFY PARTY:</p>
+                                {!! str_replace(['&NBSP;','&'],['','&amp;'] ,Str::upper($export->np_address)) !!}
+                            </td>
+                        </tr>
+                    @endif
+
+                    @if($export->delivery_address && count($export->notify_party_contacts) > 0)
+                        <tr>
+                            <td colspan="4"
+                            style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                            margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
+                            >
+                                APPLICANT ADDRESS: <br>
+                            {!! str_replace(['&NBSP;','&'],['','&amp;'],Str::upper($export->address)) !!}
+                            </td>
+
+                            <td colspan="5"
+                            style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important;
+                            margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:{{80 * count($export->notify_party_contacts)}}px;"
+                            >
+                                @foreach ($export->notify_party_contacts as $key => $party)
+                                <p style="margin: 0;">ALSO NOTIFY PARTY {{ count($export->notify_party_contacts) > 1 ? $key+1 : '' }}:</p>
+                                {!! str_replace(['&NBSP;','&'],['','&amp;'] ,Str::upper($party->address)) !!}
+                                @endforeach
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td colspan="4"
+                            style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important;
+                            margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
+                            >
+                                <p style="margin: 0;">NOTIFY PARTY:</p>
+                            {!! str_replace(['&NBSP;','&'],['','&amp;'] ,Str::upper($export->np_address)) !!}
+                            </td>
+                            <td colspan="5"
+                            style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                            margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
+                            >
+                                <p style="margin: 0;">DELIVERY ADDRESS:</p>
+                            {!! str_replace(['&NBSP;','&'],['','&amp;'] ,Str::upper($export->delivery_address)) !!}
+                            </td>
+                        </tr>
+                    @endif
+
+                    @if($export->delivery_address && count($export->notify_party_contacts) === 0)
+                        <tr>
+                            <td colspan="4"
+                            style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                            margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
+                            >
+                                APPLICANT ADDRESS: <br>
+                            {!! str_replace(['&NBSP;','&'],['','&amp;'] ,Str::upper($export->address)) !!}
+                            </td>
+                            <td colspan="5" rowspan="2"
+                            style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                            margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
+                            >
+                            <p style="margin: 0;">DELIVERY ADDRESS:</p>
+                            {!! str_replace(['&NBSP;','&'],['','&amp;'] ,Str::upper($export->delivery_address)) !!}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="4"
+                            style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                            margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
+                            >
+                            <p style="margin: 0;">NOTIFY PARTY:</p>
+                            {!! str_replace(['&NBSP;','&'],['','&amp;'] ,Str::upper($export->np_address)) !!}
+                            </td>
+                        </tr>
+                    @endif
+
+                    @if(!$export->delivery_address && count($export->notify_party_contacts) > 0)
+                        <tr>
+                            <td colspan="4"
+                            style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important;
+                            margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
+                            >
+                            APPLICANT ADDRESS:<br>
+                            {!! str_replace(['&NBSP;','&'],['','&amp;'] ,Str::upper($export->address)) !!}
+                            </td>
+                            <td colspan="5" rowspan="2"
+                            style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                            margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:{{80 * count($export->notify_party_contacts)}}px;"
+                            >
+                                @if(!$export->notify_party_contacts->isEmpty())
+                                @foreach ($export->notify_party_contacts as $key => $party)
+                                <p style="margin: 0;"> ALSO NOTIFY PARTY {{ count($export->notify_party_contacts) > 1 ? $key+1 : '' }}:</p>
+                                {!! str_replace(['&NBSP;','&'],['','&amp;'] ,Str::upper($party->address)) !!}
+                                @endforeach
+                                @endif
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td colspan="4"
+                            style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                            margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;"
+                            >
+                                <p style="margin: 0;">NOTIFY PARTY:</p>
+                                {!! str_replace(['&NBSP;','&'],['','&amp;'] ,Str::upper($export->np_address)) !!}
+                            </td>
+                        </tr>
+                    @endif
+
+                @endif
 
                 @if($export->country_id==99)
                 <tr class="text-center">

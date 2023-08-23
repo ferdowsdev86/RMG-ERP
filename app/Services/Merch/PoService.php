@@ -2316,7 +2316,6 @@ class PoService
     public function ovsSizeBreakDownFormat($texts, $request)
     {
         $summary = $this->ovsMainSummary($texts, $request);
-        // dd($summary);
         $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
         $getCountry = collect(country_by_id())->pluck('cnt_id', 'cnt_code');
         if($request->style == $summary['po_no']){
@@ -2372,13 +2371,14 @@ class PoService
                 $summary['country_address'] = $getCnt['country_address'];
                 $summary['po_delivery_country'] = $getCnt['country_id'];
                 // get all color section
-                $colors = $this->ovsSummaryColor($page);
-                // dd($colors);
+                $colors = $this->ovsSummaryColor($page, $summary['clr_codes'], $summary['po_colors']);
+                
                 // shipment date
                 $shipEx = explode('Shipment Date', $page);
                 if(count($shipEx) > 1){
                     unset($shipEx[0]);
                 }
+
                 $shipments = [];
                 foreach ($shipEx as $key => $ship) {
                     if(strpos($ship, $summary['ship_mode']) !== false){
@@ -2415,7 +2415,6 @@ class PoService
                     }
                     $getData = $dExp[1];
                 }
-                
                 $getData = preg_split('/\n|\t\n|\r\n?/', $getData);
                 $getData = array_values(array_filter($getData, 'strlen'));
                 array_shift($getData);
@@ -2425,11 +2424,10 @@ class PoService
                 $getData = implode("\n", $getData);
                 $spacekeyword = ' ';
                 $getData = preg_replace("/($spacekeyword)/i", "\n", $getData);
-                // dump($getData);
                 $keyword = 'Qty';
                 $getData = preg_replace("/($keyword)/i", '', $getData);
                 $getDEx = array_values(array_filter(explode("\n", $getData), 'strlen'));
-                // dump($getDEx);
+                // dd($getDEx);
                 // single letter issue
                 if(count(array_intersect($getDEx, ['XS', 'S', 'X', 'XX', 'M', 'L', 'XL'])) > 0){
                     $numbers = preg_replace('/[^0-9]/', '', $getDEx);
@@ -2454,7 +2452,8 @@ class PoService
                         }
                     }
                 }else{
-                    $getDEx = array_map('trim', $getDEx);
+                    $getDEx = array_values(array_map('trim', $getDEx));
+                    
                     $key = array_search ('Total', $getDEx);
                     $divKey = $key+1;
                     // dd($getDEx, $divKey);
@@ -2463,6 +2462,35 @@ class PoService
                         array_pop($dataChunk);
                     }
                     $dataKeyValue = array_chunk($dataChunk, 2);
+                    if(isset($dataChunk[1])){
+                        if(count($dataChunk[0]) != count($dataChunk[1])){
+                            if(!is_numeric($getDEx[0])){
+                                $letters = array();
+                                $numbers = array();
+                                foreach($getDEx as $element){
+                                    if(is_numeric($element)){
+                                        $numbers[] = $element;
+                                    }else{
+                                        $letters[] = $element;
+                                    }
+                                }
+                                $letterKey = count($letters);
+                                $numbers = array_slice($numbers, 0, $letterKey, true);
+                                // $getNewDEx = array_merge($letters, $numbers);
+                                $skey = array_search('Total', $letters);
+                                $sKey = $skey+1;
+                                $letterChunk = array_chunk($letters, $sKey);
+                                $numberChunk = array_chunk($numbers, $sKey);
+                                
+                                $dataKeyValue = [];
+                                for ($sk=0; $sk < count($letterChunk); $sk++) { 
+                                    $dataKeyValue[$sk][] = $letterChunk[$sk];
+                                    $dataKeyValue[$sk][] = $numberChunk[$sk];
+                                }
+                            }
+                        }
+                    }
+                    
                     if($i > 0){
                         $sizeKey = array_keys($res);
                         array_push($sizeKey, 'Total');
@@ -2501,10 +2529,7 @@ class PoService
                             }
                         }
                     }
-                    
                 }
-                // dd($dataKeyValue);
-                // dump($dataKeyValue);
                 
                 foreach ($dataKeyValue as $key => $keyValueChunk) {
                     $keyValueChunk = array_values($keyValueChunk);
@@ -2512,7 +2537,6 @@ class PoService
                     array_pop($keyValueChunk[1]);
                     // str_replace('-', '/', $str);
                     $keyValueChunk[0] = str_replace('-', '/', $keyValueChunk[0]);
-                    // dd($keyValueChunk);
                     $res = array_combine($keyValueChunk[0], $keyValueChunk[1]);
                     $clr = $colors[$key];
                     $summary['color'] = $clr;
@@ -2555,6 +2579,12 @@ class PoService
                 continue;
             }
             $dataFormat['summery'] = $data_result[$i]['summery'];
+            if(isset($dataFormat['summery']['clr_codes'])){
+                unset($dataFormat['summery']['clr_codes']);
+            }
+            if(isset($dataFormat['summery']['po_colors'])){
+                unset($dataFormat['summery']['po_colors']);
+            }
             $dataFormat['value'] = $data_result[$i]['value'];
             $result = $this->po->poAutoInsert($dataFormat, $otherInfo);
 
@@ -2584,16 +2614,26 @@ class PoService
         if(isset($incoEx[1])){
             $incoExPos = substr($incoEx[1], 0, strpos($incoEx[1], "Hanging / Flat"));
             $inco_term = trim(preg_split('/\n|\t\n|\r\n?/', $incoExPos)[0]);
+            if(strpos($inco_term, 'Means of Transport') !== false){
+                $inco_term = substr($inco_term, 0, strpos($inco_term, 'Means of Transport'));
+                $inco_term = trim($inco_term);
+            }
             //$inco_term = trim(preg_replace('/([\r\n])/', '', $incoExPos));
         }
         
         // ship mode
         $ship_mode = '';
         $shipModeEx = explode('Means of Trans:', $texts);
+        $shipExtract = 'Style Coll';
         if(isset($shipModeEx[1])){
-            $shipModeExPos = substr($shipModeEx[1], 0, strpos($shipModeEx[1], "Style Coll"));
+            $shipModeExPos = substr($shipModeEx[1], 0, strpos($shipModeEx[1], $shipExtract));
             $ship_mode = trim(preg_split('/\n|\t\n|\r\n?/', $shipModeEx[1])[0]);
             //$ship_mode = trim(preg_replace('/([\r\n\n])/', '', $shipModeExPos));
+        }else{
+            $shipModeEx = explode('Means of Transport:', $texts);
+            $shipExtract = 'Departure';
+            $shipModeExPos = substr($shipModeEx[1], 0, strpos($shipModeEx[1], $shipExtract));
+            $ship_mode = trim($shipModeExPos);
         }
         $vendorEx = explode('Main Supplier:', $texts);
         $vendorCode = '';
@@ -2602,6 +2642,32 @@ class PoService
             $vendorCode = preg_replace('/[^0-9]+/', '', $vendorExPos);*/
             $vendorCode = array_values(array_filter(preg_split('/\s+/', $vendorEx[1])))[0]??'';
         }
+        // colors
+        $getColor = explode('Swatch', $texts);
+        $clrCode = [];
+        $getPoColors = [];
+        if(isset($getColor[1]) && strpos($getColor[1], 'Item Code') !== false){
+            $getColorSub = substr($getColor[1], 0, strpos($getColor[1], 'Item Code'));
+            $getColorSub = preg_replace( "/Color/", " ", $getColorSub);
+            $pattern = "/\(([0-9]{4})\)/i";
+            preg_match_all($pattern, $getColorSub, $arrayClrCode);
+            if(isset($arrayClrCode[0])){
+                $clrCode = $arrayClrCode[0];
+                $clrCodeR = array_values(array_filter(preg_split('/\n|\t\n|\r\n?/', $getColorSub)));
+                foreach ($clrCodeR as $key => $value) {
+                    $value = trim($value);
+                    if($value != ''){
+                        foreach ($clrCode as $key => $code) {
+                            if(strpos($value, $code) !== false){
+                                $getPoColors[] = $value;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        
         $summary = [
             'po_no' => $po_no,
             'order_id' => $request->order_id,
@@ -2612,11 +2678,13 @@ class PoService
             'vendor_code' => $vendorCode,
             'selling_fob' => '',
             'rfid_requirement' => '',
+            'clr_codes' =>$clrCode,
+            'po_colors' =>$getPoColors
         ];
         return $summary;
     }
 
-    public function ovsSummaryColor($page)
+    public function ovsSummaryColor($page, $clrCodes, $poColors)
     {
         $colors = [];
         $colorSection = $page;
@@ -2656,10 +2724,19 @@ class PoService
                 $clrRem = str_replace('In Store Date', '', $clrRem);
                 $clrRem = preg_replace('/([\r\n\n])/', '-', $clrRem);
                 $clrRem = preg_replace('~-{2,}~', '--', $clrRem);
+                // color
+                $addColor = '';
+                foreach ($poColors as $key => $col) {
+                    $removeSpaceClr = preg_replace('/([\r\n\n\s])/', '', $clrRem);
+                    $removeSpaceCol = preg_replace('/([\r\n\n\s])/', '', $col);
+                    if(strpos($removeSpaceClr, $removeSpaceCol) !== false){
+                        $addColor = preg_replace('(\\(.*?\\))', '', $col);
+                    }
+                }
                 $clrRem = explode("--", $clrRem);
                 $clrRem = array_map('trim', $clrRem);
                 $clrRef = array_values(array_filter($clrRem))[0];
-                $colors[] = trim($clrRef);
+                $colors[] = trim($addColor != ''?$addColor:$clrRef);
             }
         }else{
             // $page = str_replace("\r\n\r\n".'Net Cost'."\r\n", '', $page);
@@ -2688,7 +2765,6 @@ class PoService
                 // dump(trim($clrRef));
             }
         }
-
         return $colors;
     }
 

@@ -29,6 +29,7 @@
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" rowspan="2">ORDER QTY</th>
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" rowspan="2">DELIVERY <br> DATE</th>
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" rowspan="2">CUT QTY</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" rowspan="2">CUT QTY (%)</th>
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" colspan="3">SEND STATUS</th>
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" rowspan="2">WASH SEND  <br> BALANCE</th>
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" colspan="3">RCVD STATUS</th>
@@ -106,10 +107,10 @@
                                     $itemName = $colorWiseData->first()->first()->stl_garment_description ?? '';
                                     $countryName = $colorWiseData->first()->first()->cnt_name ?? '';
                                 
-                                    $orderQty = $colorWiseData->first()->first()->order_qty ?? 0;
+                                    $orderQty = $colorWiseData->first()->first()->po_qty ?? 0;
                                     $deliveryDate = $colorWiseData->first()->first()->po_ex_fty ?? 0;
-                                    $poQty = $colorWiseData->first()->first()->po_qty ?? 0;
-
+                                    $cutQty = $colorWiseData->first()->first()->cutQty ?? 0;
+                                    $cutQtyPercentage = $colorWiseData->first()->first()->cutQtyPercentage ?? 0;
                                     $sendPrevDay = $colorWiseData->first()->first()->sendPrevDay ?? 0;
                                     $sendDay = $colorWiseData->first()->first()->sendDay ?? 0;
                                     $sendDayTotal = $colorWiseData->first()->first()->sendDayTotal ?? 0;
@@ -122,7 +123,7 @@
                                     $washReceiveBalance = $colorWiseData->first()->first()->washReceiveBalance ?? 0;
 
                                     $totalOrderQty +=$orderQty;
-                                    $totalPOQty +=$poQty;
+                                    $totalPOQty +=$cutQty;
 
                                     $totalSendPrevDay +=$sendPrevDay;
                                     $totalSendDay +=$sendDay;
@@ -155,7 +156,8 @@
                                      <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $countryName }}</td>
                                      <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $orderQty }}</td>
                                      <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $deliveryDate }}</td>
-                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $poQty }}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $cutQty }}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $cutQtyPercentage}} %</td>
                                      <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{$sendPrevDay}}</td>
                                      <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{$sendDay}}</td>
                                      <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{$sendDayTotal}}</td>
@@ -178,6 +180,7 @@
                 <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalOrderQty }}</td>
                 <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;"></td>
                 <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalPOQty }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;"></td>
                 <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;" >{{ $totalSendPrevDay }}</td>
                 <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;" >{{ $totalSendDay }}</td>
                 <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalSendDayTotal }}</td>

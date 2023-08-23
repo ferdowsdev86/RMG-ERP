@@ -9,6 +9,19 @@
                             <div class="col-sm-12 col-md-6 px-1">
                                 <div
                                     class="form-group m-0 has-float-label select-search-group">
+                                    <input
+                                        type="text"
+                                        v-model="$parent.passDataToForm.fields.challan_no"
+                                        class="form-control"
+                                        id="challan_no"
+                                    />
+                                    <label for="challan_no">Challan No. <span class="text-danger">*</span></label>
+                                    <small v-if="$parent.errors.challan_no" class="text-danger">{{ $parent.errors.challan_no[0] }}</small>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-6 px-1">
+                                <div
+                                    class="form-group m-0 has-float-label select-search-group">
                                     <v-select v-model="$parent.passDataToForm.fields.category"
                                               :options="$parent.passDataToForm.categories"
                                               label="label"

@@ -10,6 +10,7 @@ class DirectInventoryRequest extends BaseRequest
     {
         return [
             "category" => "required",
+            "challan_no" => "required",
             "hr_unit_id" => "required|exists:hr_unit,hr_unit_id",
             "mr_buyer_id" => "required|exists:mr_buyer,b_id",
             "mr_supplier_id" => "nullable",
@@ -41,6 +42,7 @@ class DirectInventoryRequest extends BaseRequest
     {
         return [
             "category.required" => "Please select a category.",
+            "challan_no.required" => "Please enter a challan no.",
             "hr_unit_id.required" => "Please select an unit",
             "mr_buyer_id.required" => "Please select a buyer",
             "item_name.required" => "Please select an item",

@@ -353,20 +353,20 @@ class DirectIssueController extends Controller
         DB::beginTransaction();
         try {
             $stock_table = $this->getTypeWiseTypeTable(intval($request->type))['stock_table'];
-            $totalAmount = 0;
-            foreach ($request->items as $key => $item) {
-                $stock_data = collect($request->stock_data)->where('id', $item['stock_id'])->first();
-                DB::table($stock_table)
-                    ->where('id', $item['stock_id'])
-                    ->update(['stock_qty' => ($stock_data['stock_qty'] + ($item['previous_issue_qty'] - $item['issue_qty']))]);
-                DB::table('st_dir_issue_details')
-                ->where('id', $item['id'])
-                    ->update(['issue_qty' => $item['issue_qty']]);
+            // $totalAmount = 0;
+            // foreach ($request->items as $key => $item) {
+            //     $stock_data = collect($request->stock_data)->where('id', $item['stock_id'])->first();
+            //     DB::table($stock_table)
+            //         ->where('id', $item['stock_id'])
+            //         ->update(['stock_qty' => ($stock_data['stock_qty'] + ($item['previous_issue_qty'] - $item['issue_qty']))]);
+            //     DB::table('st_dir_issue_details')
+            //     ->where('id', $item['id'])
+            //         ->update(['issue_qty' => $item['issue_qty']]);
 
-                if ($item['stock_qty'] > 0) {
-                    $totalAmount += number_format((float)($item['item_price']), 2, '.', '');
-                }
-            }
+            //     if ($item['stock_qty'] > 0) {
+            //         $totalAmount += number_format((float)($item['item_price']), 2, '.', '');
+            //     }
+            // }
             if (isset($request->order['order_id']) && $request->order['order_id'] != '') {
                 $orderId = $request->order['order_id'] ?? '';
             } elseif (isset($request->po['order_id']) && $request->po['order_id'] != '') {
@@ -386,7 +386,7 @@ class DirectIssueController extends Controller
                     'po_id' => $request->po['po_id'] ?? '',
                     'remarks' => $request->remarks,
                     'issue_date' => $issue_date,
-                    'total_amount' => $totalAmount,
+                    // 'total_amount' => $totalAmount,
                     'updated_by' => auth()->user()->id,
                 ]);
             $issueId = $id;

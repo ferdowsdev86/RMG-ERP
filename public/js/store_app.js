@@ -30076,7 +30076,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: _vm.selected_items,
-        expression: "\r\n                                                                selected_items\r\n                                                            "
+        expression: "selected_items"
       }],
       staticClass: "custom-control-input",
       attrs: {
@@ -30190,7 +30190,8 @@ var render = function render() {
       }],
       staticClass: "form-control bg-white",
       attrs: {
-        type: "number"
+        type: "number",
+        readonly: ""
       },
       domProps: {
         value: item.issue_qty

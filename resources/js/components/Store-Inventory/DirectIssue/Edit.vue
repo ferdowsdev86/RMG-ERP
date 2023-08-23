@@ -127,21 +127,8 @@
                                             <td>{{ item.stock_qty }}</td>
                                             <td>
                                                 <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                    <input type="checkbox" class="custom-control-input" :id="
-                                                                'item-' +
-                                                                item.id
-                                                            " v-model="
-                                                                selected_items
-                                                            " :value="item" @change="
-                                                                itemOnChange(
-                                                                    item,
-                                                                    $event
-                                                                )
-                                                            " />
-                                                    <label class="custom-control-label control-labelbox" :for="
-                                                                'item-' +
-                                                                item.id
-                                                            "></label>
+                                                    <input type="checkbox" class="custom-control-input" :id="'item-' + item.id" v-model="selected_items" :value="item" @change="itemOnChange(item, $event)"/>
+                                                    <label class="custom-control-label control-labelbox" :for="'item-' +item.id"></label>
                                                 </div>
                                             </td>
                                         </tr>
@@ -224,7 +211,7 @@
                                                     }}
                                             </td>
                                             <td style="width: 150px">
-                                                <input type="number" class="form-control bg-white" v-model="item.issue_qty" @input="
+                                                <input type="number" class="form-control bg-white" readonly v-model="item.issue_qty" @input="
                                                             qtyCheck(i, item)
                                                         " />
                                                 <input type="hidden" v-model="
@@ -356,7 +343,7 @@ export default {
                 remarks: "",
                 unit_id: null,
                 category: null,
-                stock_data:{},
+                stock_data: {},
             },
             employees: [],
             lines: [],

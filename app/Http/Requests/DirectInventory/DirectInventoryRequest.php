@@ -10,7 +10,7 @@ class DirectInventoryRequest extends BaseRequest
     {
         return [
             "category" => "required",
-            "challan_no" => "required|unique:st_dir_material_rcv,challan_no",
+            "challan_no" => "required",
             "hr_unit_id" => "required|exists:hr_unit,hr_unit_id",
             "mr_buyer_id" => "required|exists:mr_buyer,b_id",
             "mr_supplier_id" => "nullable",

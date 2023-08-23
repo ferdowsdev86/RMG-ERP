@@ -373,6 +373,7 @@ class InitialInventoryController extends Controller
 
         return Excel::download(new InitialInventoryExport($query, $columns), 'Initial-inventory.xlsx');
     }
+
     public function pdf()
     {
         $exportRequestInfo = json_decode(request()->get('q'));
@@ -440,6 +441,7 @@ class InitialInventoryController extends Controller
 
         return $pdf->download('Initial-inventory.pdf');
     }
+
     public function printInitialInventory()
     {
         $exportRequestInfo = json_decode(request()->get('q'));
@@ -505,22 +507,6 @@ class InitialInventoryController extends Controller
         return view('store_inventory.common-print', compact('query', 'columns'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(Request $request)
     {
         DB::beginTransaction();
@@ -780,9 +766,12 @@ class InitialInventoryController extends Controller
                 // ->leftJoin('mr_material_color as c', 'icd.clr_id', 'c.clr_id')
                 ->leftJoin('cm_pi_master as cm_pi', 'icd.cm_pi_master_id', 'cm_pi.id')
                 ->leftJoin('mr_order_entry as o', 'icd.order_id', 'o.order_id')
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
                 ->where('icd.import_id', $gate_in_data->import_master_id)
-                ->select('icd.*', 'o.mr_style_stl_id as stl_id', 'i.item_name', 'cm_pi.pi_no', 'cm_pi.pi_date')
+                ->select('icd.*', 'o.mr_style_stl_id as stl_id','s.stl_no', 'i.item_name', 'cm_pi.pi_no', 'cm_pi.pi_date')
                 ->get();
+
+            // $style_list = collect($consignment_pi_info)->pluck('stl_no','stl_id')->unique()->all();
 
             $import_pi_article = DB::table("mbmcomm.import_child_pi as a")
                 ->leftJoin('cm_pi_details as b', 'a.cm_pi_details_id', 'b.id')
@@ -1041,6 +1030,7 @@ class InitialInventoryController extends Controller
             $gate_in_data->files = DB::table('mbm_store_inventory.st_file')->where(['subject_id' => $gate_id, 'subject_type' => 'gate_in'])->get();
 
             $gate_in_data->pi_or_color_wise = null;
+            // $gate_in_data->style_list = $style_list;
             $data['uoms'] = uom_by_id();
             $data['item_data'] = $gate_in_data;
             $data['type'] = 'success';
@@ -2008,7 +1998,7 @@ class InitialInventoryController extends Controller
                         // dd($acc_data['size_details']);
                         foreach ($acc_data['size_details'] as $size) {
                             $poId = '';
-                            
+
                             if ((isset($size['mr_product_size_id']) && !empty($size['mr_product_size_id']))||(isset($size['clr_id']) && !empty($size['clr_id']))) {
                                 if (isset($size['clr_id']) && (int) $size['clr_id'] > 0) {
                                     $poId = collect($purchaseOrd)->where('order_id', $size['order_id'])->where('clr_id', $size['clr_id'])->pluck('po_id')->first() ?? '';
@@ -2140,7 +2130,7 @@ class InitialInventoryController extends Controller
                             $counter++;
                         }
                     } else {
-                        
+
                         $result = StAccessoriesDetail::updateOrCreate([
                             'gate_in_id' => $value['gate_in_id'],
                             'gate_in_details_id' => $value['gate_in_details_id'],
@@ -2285,7 +2275,8 @@ class InitialInventoryController extends Controller
                 'g.measurement_short_name',
                 'h.stl_description',
                 'i.construction',
-                'h.stl_id'
+                'h.stl_id',
+                'h.stl_no',
                 // 'acc.receive_qty',
             ])
             ->whereIn('a.id', $pi_ids)
@@ -3081,7 +3072,7 @@ class InitialInventoryController extends Controller
 
                 // dd($color);
             }
-           
+
             $fabric_summary = DB::table('mbm_store_inventory.gate_in_details_fabric_summary')->insert($color_data);
             // dd($color_data,$gate_in_details_data,$fabric_summary);
             $po_data = [];

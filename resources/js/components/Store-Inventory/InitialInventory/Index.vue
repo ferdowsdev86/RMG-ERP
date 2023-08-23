@@ -736,6 +736,10 @@
                                                                     </tbody>
                                                                 </table>
                                                             </template>
+
+                                                            <!-- Start :: Manual Color Roll Distribution  -->
+
+                                                            <!-- End :: Manual Color Roll Distribution  -->
                                                         </div>
                                                     </div>
                                                 </div>
@@ -1392,7 +1396,7 @@ export default {
                 axios
                 .post("/store_inventory/initial_inventory", this.fields)
                 .then((response) => {
-                    if (response.data.type === "success") {                   
+                    if (response.data.type === "success") {
                         $.notify(response.data.message, response.data.type);
                         this.options.responseData[
                             this.inputField.selected_index
@@ -1475,7 +1479,7 @@ export default {
                         this.options.responseData[
                             this.inputField.selected_index
                         ].pkg_uom_id = this.fields.pkg_uom_id;
-                        
+
                         this.saveRollModal = false;
                         this.fields.inspection_id = response.data.inspection_id;
                         this.package_rolls(this.fields.id);

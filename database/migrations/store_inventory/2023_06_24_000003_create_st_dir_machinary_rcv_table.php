@@ -16,6 +16,7 @@ class CreateStDirMachinaryRcvTable extends Migration
         Schema::create('st_dir_machinary_rcv', function (Blueprint $table) {
             $table->id();
             $table->unsignedInteger('hr_unit_id');
+            $table->string('challan_no')->unique();
             $table->enum('category', ['niddle', 'electric', 'maintanance']);
             $table->varchar('item_name');
             $table->varchar('item_description')->nullable();

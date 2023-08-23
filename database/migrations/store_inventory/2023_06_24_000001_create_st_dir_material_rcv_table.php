@@ -16,6 +16,7 @@ class CreateStDirMaterialRcvTable extends Migration
         Schema::create('st_dir_material_rcv', function (Blueprint $table) {
             $table->id();
             $table->unsignedInteger('mcat_id');
+            $table->string('challan_no')->unique();
             $table->unsignedInteger('hr_unit_id');
             $table->integer('mr_buyer_id');
             $table->string('mr_supplier_id')->nullable();

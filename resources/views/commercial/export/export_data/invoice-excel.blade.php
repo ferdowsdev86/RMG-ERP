@@ -298,6 +298,16 @@
                 </tr>
                 @endif
 
+                @if($export->mr_buyer_b_id==121) <!-- PEPE JEANS -->
+                <tr class="text-center">
+                    <th colspan="9"
+                        style="text-align:center;font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
+                        margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">
+                        TERMS OF DELIVERY AND PAYMENT: 90 DAYS AT SIGHT
+                    </th>
+                </tr>
+                @endif
+
                 <tr class="text-center">
                     <th colspan="2"
                         style="font-weight: bold; border: 1px solid black; vertical-align: top;

@@ -36,6 +36,13 @@
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label select-search-group">
                                  <input class="form-control float-right" type="text"
+                                v-model="query.line_no" />
+                                <label for="buyer">Line No.</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-4 col-md-2 px-1">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                 <input class="form-control float-right" type="text"
                                 v-model="query.contact_no" />
                                 <label for="buyer">Contact No.</label>
                             </div>
@@ -81,7 +88,7 @@
                             </div>
                         </div>
 
-                        <div class="col-sm-4 col-md-10">
+                        <div class="col-sm-4 col-md-8">
                             <div class="form-group m-0 text-center pull-right">
                                 <button
                                     type="button"
@@ -692,6 +699,7 @@ data() {
             unit_id:"",
             from_date: "",
             to_date: "",
+            line_no:""
         },
         pagination: {
             current_page: 1
@@ -818,6 +826,7 @@ methods: {
                 unit_id:"",
                 from_date: "",
                 to_date: "",
+                line_no:""
             };
             this.pagination = {
                 current_page: 1

@@ -25729,8 +25729,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     this.tableData = this.attributes.items;
     this.colors = Object.values(this.attributes.colors);
     this.shades = Object.values(this.attributes.shades);
-    this.filterShades = Object.values(this.attributes.shades);
-    this.tex_list = Object.values(this.attributes.tex_list);
+    this.filterShades = [];
+    this.tex_list = [];
+    this.filterTex = Object.values(this.attributes.tex_list);
     this.thread_brands = Object.values(this.attributes.thread_brands);
     this.thread_remarks = Object.values(this.attributes.remarks);
     this.getAllSupplier();
@@ -25790,7 +25791,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.filterShades = this.shades.filter(function (shade) {
         return shade.supplier_id == _this2.supplier_shade_fields.supplier_id;
       });
-      console.log(this.supplier_shade_fields.supplier_id, this.pervious_supplier_id);
+      this.tex_list = this.filterTex.filter(function (tex) {
+        return tex.sup_id == _this2.supplier_shade_fields.supplier_id;
+      });
       if (parseInt(this.supplier_shade_fields.supplier_id) != parseInt(this.pervious_supplier_id)) {
         Object.values(this.fields.additional).forEach(function (currentElement) {
           currentElement.shade_id = null;
@@ -25992,6 +25995,12 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           _this7.fields.additional = Object.values(response.data.additional);
           _this7.all_brand = response.data.brand_id ? parseInt(response.data.brand_id) : null;
           _this7.supplier_shade_fields.supplier_id = response.data.mr_supplier_id;
+          _this7.filterShades = _this7.shades.filter(function (shade) {
+            return shade.supplier_id == _this7.supplier_shade_fields.supplier_id;
+          });
+          _this7.tex_list = _this7.filterTex.filter(function (tex) {
+            return tex.sup_id == _this7.supplier_shade_fields.supplier_id;
+          });
           _this7.duplicateThread.clr_id = data.clr_id;
           _this7.duplicateThread.supplier_id = response.data.mr_supplier_id;
           _this7.pervious_supplier_id = _this7.supplier_shade_fields.supplier_id;
@@ -26019,6 +26028,12 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           _this8.fields.additional = Object.values(response.data.additional);
           _this8.all_brand = response.data.brand_id ? parseInt(response.data.brand_id) : null;
           _this8.supplier_shade_fields.supplier_id = response.data.mr_supplier_id;
+          _this8.filterShades = _this8.shades.filter(function (shade) {
+            return shade.supplier_id == _this8.supplier_shade_fields.supplier_id;
+          });
+          _this8.tex_list = _this8.filterTex.filter(function (tex) {
+            return tex.sup_id == _this8.supplier_shade_fields.supplier_id;
+          });
           _this8.pervious_supplier_id = _this8.supplier_shade_fields.supplier_id;
           _this8.perviousFields.commons = JSON.parse(JSON.stringify(response.data.commons));
           _this8.perviousFields.additional = JSON.parse(JSON.stringify(response.data.additional));

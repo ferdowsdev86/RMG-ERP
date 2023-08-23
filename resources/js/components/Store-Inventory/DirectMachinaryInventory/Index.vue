@@ -41,13 +41,14 @@
                                             <table class="table table-bordered">
                                                 <thead>
                                                     <tr>
-                                                        <th>Unit</th>
-                                                        <th>Category</th>
-                                                        <th>Item</th>
-                                                        <th>Model</th>
-                                                        <th>Type</th>
-                                                        <th>UOM</th>
-                                                        <th>Quantity</th>
+                                                        <th class="text-center">Unit</th>
+                                                        <th class="text-center">Challan No.</th>
+                                                        <th class="text-center">Category</th>
+                                                        <th class="text-center">Item</th>
+                                                        <th class="text-center">Model</th>
+                                                        <th class="text-center">Type</th>
+                                                        <th class="text-center">UOM</th>
+                                                        <th class="text-center">Quantity</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -68,6 +69,7 @@
                                                         <template v-if="tableData.length > 0">
                                                             <tr v-for="(row, index) in tableData" :key="index">
                                                                 <td class="text-center" v-html="row.hr_unit_short_name"></td>
+                                                                <td class="text-center" v-html="row.challan_no"></td>
                                                                 <td class="text-center" v-html="row.category"></td>
                                                                 <td class="text-center" v-html="row.item_name"></td>
                                                                 <td class="text-center" v-html="row.model"></td>
@@ -200,6 +202,7 @@ export default {
                 ],
                 fields: {
                     category: 'niddle',
+                    challan_no: null,
                     hr_unit_id: null,
                     item_name: null,
                     item_description: null,
@@ -294,6 +297,7 @@ export default {
                 ],
                 fields: {
                     category: 'niddle',
+                    challan_no: null,
                     hr_unit_id: null,
                     item_name: null,
                     item_description: null,

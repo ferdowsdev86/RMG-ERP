@@ -339,7 +339,7 @@
         },
         methods: {
             doSearch() { // initial fetch/ search/ pagination
-                axios.get('/commercial/bank/bill_of_exchanges/search', {
+                axios.get('/commercial/export/bill_of_exchanges/search', {
                     params: {
                         page: this.page,
                         search: this.search
@@ -362,7 +362,7 @@
                 if (search && search.length) {
                     loading(true);
                     axios
-                        .get(`/commercial/bank/bill_of_exchanges/invoice_list/${search}`)
+                        .get(`/commercial/export/bill_of_exchanges/invoice_list/${search}`)
                         .then((response) => {
                             this.invoices = response.data;
                         })
@@ -399,7 +399,7 @@
                 this.billOfExchangeViewData = {};
 
                 try {
-                    axios.get("/commercial/bank/bill_of_exchanges/view/" + item.id).then((response) => {
+                    axios.get("/commercial/export/bill_of_exchanges/view/" + item.id).then((response) => {
                         // console.log(response);
                         this.billOfExchangeViewData = response.data;
                         this.billOfExchangeView = true;
@@ -428,7 +428,7 @@
                 this.fields.index = k;
 
                 try {
-                    axios.get("/commercial/bank/bill_of_exchanges/edit/" + data.id).then((response) => {
+                    axios.get("/commercial/export/bill_of_exchanges/edit/" + data.id).then((response) => {
                         this.fields.invoices = response.data;
                         this.fields.exchange_date = response.data[0].date;
                         this.modalType = "Update";
@@ -449,7 +449,7 @@
                     this.save_btn_loading = true;
 
                     try {
-                        axios.post("/commercial/bank/bill_of_exchanges/update", this.fields).then((response) => {
+                        axios.post("/commercial/export/bill_of_exchanges/update", this.fields).then((response) => {
                             if (response.data.status === true) {
                                 this.dialog = false;
                                 this.save_btn_loading = false;
@@ -474,7 +474,7 @@
                 } else {
                     this.save_btn_loading = true;
 
-                    axios.post("/commercial/bank/bill_of_exchanges/store", this.fields)
+                    axios.post("/commercial/export/bill_of_exchanges/store", this.fields)
                     .then((response) => {
                         this.save_btn_loading = false;
                         if (response.data.status === true) {

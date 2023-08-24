@@ -54,6 +54,8 @@ class BankAcceptanceEntryController extends Controller
 
             $data['currencyList']= Currency::get();
 
+            $data['is_admin'] = auth()->user()->hasRole('Super Admin');
+
             return view('commercial/import/bank-acceptance-entry/index', compact('data'));
         } catch (\Exception $e) {
             $msg= $e->getMessage();
@@ -154,8 +156,11 @@ class BankAcceptanceEntryController extends Controller
         $data['status'] = false;
         DB::beginTransaction();
         try {
-            $deleted = CmBankAcceptanceImp::find($id)->delete();
-            if($deleted){
+            $bank_acceptance = CmBankAcceptanceImp::find($id);
+
+            DB::table('mbmcomm.import_master')->where('cm_bank_acpt_id',$id)->update(['cm_bank_acpt_id'=>null,'bank_acceptance_status'=>0]);
+
+            if($bank_acceptance->delete()){
                 $data['status'] = true;
                 $data['message'] = 'Data Has Been Deleted';
             }else{

@@ -277,7 +277,7 @@
                                             Type to search type ...
                                         </template>
                                     </v-select>
-                                    <label for="article">Atricle/ Code <span class="text-danger">*</span></label>
+                                    <label for="article">Atricle/ Code <span class="text-danger" v-if="$parent.passDataToForm.fields.category == 'fabrics'">*</span></label>
                                     <small v-if="$parent.errors.art_name" class="text-danger">{{ $parent.errors.art_name[0] }}</small>
                                 </div>
                             </div>

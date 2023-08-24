@@ -44,7 +44,12 @@ class BTBController extends Controller
         'l.lc_type_name','fd.name as from_date_name',
         DB::raw("CASE WHEN btb.interest_type = '1' THEN 'Interest'
          ELSE 'Without Interest' END AS interest"), DB::raw("CASE WHEN btb.mr_cat_id = '2,3' THEN 'ACC'
-         WHEN btb.mr_cat_id = '1' THEN 'FAB' WHEN btb.mr_cat_id = '2' THEN 'ACC' WHEN btb.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS item"))
+         WHEN btb.mr_cat_id = '1' THEN 'FAB'
+         WHEN btb.mr_cat_id = '2' THEN 'ACC'
+         WHEN btb.mr_cat_id = '3' THEN 'ACC'
+         WHEN btb.mr_cat_id = '4' THEN 'MACHINE'
+         WHEN btb.mr_cat_id = '5' THEN 'CHEMICAL'
+         ELSE 'FAB & ACC' END AS item"))
         ->leftJoin('cm_file as f','btb.file_id','=','f.id')
         ->leftJoin('bank as b','btb.bank_id','=','b.id')
         ->leftJoin('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
@@ -371,7 +376,7 @@ class BTBController extends Controller
                         $bank_coa = !$bank_accounts->isEmpty() ? collect($bank_accounts)->where('unit_id',$file_info->hr_unit)->sortBy('bat_id')->groupBy('bat_id')->map(function($q){
                             return collect($q)->first();
                         }) : [];
-                        
+
                         foreach ($request->btb_child as $key => $value) {
                             $value['mc_code'] = '';
                             if(!empty($value['marine_cover_no']) && $insurance_company)

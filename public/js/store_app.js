@@ -32689,7 +32689,13 @@ var render = function render() {
     }
   }, [_c("template", {
     slot: "no-options"
-  }, [_vm._v("\n                                         Type to search type ...\n                                     ")])], 2), _vm._v(" "), _vm._m(8), _vm._v(" "), _vm.$parent.errors.art_name ? _c("small", {
+  }, [_vm._v("\n                                         Type to search type ...\n                                     ")])], 2), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "article"
+    }
+  }, [_vm._v("Atricle/ Code "), _vm.$parent.passDataToForm.fields.category == "fabrics" ? _c("span", {
+    staticClass: "text-danger"
+  }, [_vm._v("*")]) : _vm._e()]), _vm._v(" "), _vm.$parent.errors.art_name ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.$parent.errors.art_name[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-6 px-1"
@@ -32927,16 +32933,6 @@ var staticRenderFns = [function () {
       "for": "quantity"
     }
   }, [_vm._v("Quantity "), _c("span", {
-    staticClass: "text-danger"
-  }, [_vm._v("*")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("label", {
-    attrs: {
-      "for": "article"
-    }
-  }, [_vm._v("Atricle/ Code "), _c("span", {
     staticClass: "text-danger"
   }, [_vm._v("*")])]);
 }];
@@ -201349,7 +201345,7 @@ var app = new Vue({
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
 
 
 /***/ })

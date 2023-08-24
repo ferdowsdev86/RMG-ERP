@@ -676,6 +676,8 @@ class ReportBuilderController extends Controller
         $brands = brand_by_id();
         $buyers = buyer_by_id();
         $seasons = season_by_id();
+        $productType = product_type_by_id();
+        $gmtType = garment_type_by_id();
 
         $wash_types = $this->style_wash_types();
         $unit = [];
@@ -747,7 +749,7 @@ class ReportBuilderController extends Controller
                     END) AS month'),
                     'a.mr_buyer_b_id as buyer',
                     'a.order_id',
-                    'c.stl_id', 'a.mr_buyer_b_id as b_id',
+                    'c.stl_id', 'c.prd_type_id', 'c.gmt_id', 'a.mr_buyer_b_id as b_id',
                     DB::raw('round((a.order_qty*c.stl_smv)/60) as sah'),
                     // oracle_db()->select("SELECT fno AS file_no from mbm_order WHERE erp_id=? ",['a.order_id'])
                     // DB::raw('null as file_no')
@@ -965,14 +967,15 @@ class ReportBuilderController extends Controller
 
         $orderPoQty = PurchaseOrder::orderWisePoQty();
 
-        $report_data = collect($erpOrders)->map(function ($q) use ($styleFob, $orderFob, $washCost, $wash_types,
-            $input,$orderPoQty,$oracleOrdersFile, $sales_contact_info,$units,$brands,$buyers,$seasons) {
+        $report_data = collect($erpOrders)->map(function ($q) use ($styleFob, $orderFob, $washCost, $wash_types, $input,$orderPoQty,$oracleOrdersFile, $sales_contact_info,$units,$brands,$buyers,$seasons, $productType, $gmtType) {
             // $q->cm =  $q->cm != null ? $q->cm : $styleFob[$q->stl_id]->styleCM ?? 0;
             // $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
             $q->unit = isset($units[$q->unit]) ? $units[$q->unit]['hr_unit_short_name'] : $q->unit;
             $q->buyer = isset($buyers[$q->buyer]) ? $buyers[$q->buyer]->b_shortname : $q->buyer;
             $q->brand = isset($brands[$q->brand]) ? $brands[$q->brand]->br_name : $q->brand;
             $q->season = isset($seasons[$q->season]) ? $seasons[$q->season]->se_name : $q->season;
+            $q->product_type = $productType[$q->prd_type_id]->prd_type_name??'';
+            $q->garment_type = $gmtType[$q->gmt_id]->gmt_name??'';
             $q->orderCM = $orderFob[$q->order_id]->orderCM ?? 0;
             $q->total_fob = $orderFob[$q->order_id]->orderFob ?? 0;
             $q->total_order_fob = $q->order_qty * $q->total_fob;

@@ -286,7 +286,31 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <loader v-if="options.loader" :columns="options.columns" />
+                                            <!-- <loader v-if="options.loader" :columns="options.columns" /> -->
+                                            <tr v-if="options.loader">
+                                                <td :colspan="options.columns.length ">
+                                                    <div>
+                                                        <div class="col">
+                                                            <div class="panel">
+                                                                <div class="panel-body pt-5">
+                                                                    <div class="pageload report-section-fixed">
+                                                                        <div class="animationLoading">
+                                                                            <div id="container-loader">
+                                                                                <div id="one"></div>
+                                                                                <div id="two"></div>
+                                                                                <div id="three"></div>
+                                                                            </div>
+                                                                            <div id="four"></div>
+                                                                            <div id="five"></div>
+                                                                            <div id="six"></div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                            </tr>
                                             <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index"
                                                 :class="row.delivery ? 'consignment-delivery-date' : ''"
                                                 @dblclick="goEdit(row)">

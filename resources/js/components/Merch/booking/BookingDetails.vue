@@ -198,7 +198,7 @@
                                                 </template>
                                                 <template v-if="orderDeta.orderBom.depends_on === '3' || orderDeta.orderBom.depends_on === '5'" v-for="(po,c) in orderDeta.orderPo">
                                                     <tr class="type-active top_fixed_area">
-                                                        <td colspan="8">
+                                                        <td>
                                                             <h4 class="capilize" >
                                                                 <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Garments Color"  class="number fwb">
                                                                     {{ po.color_name }}
@@ -211,10 +211,31 @@
                                                                 </a>
                                                             </h4>
                                                         </td>
-                                                        <td colspan="2">
+                                                        <td>
+                                                            <h4 class="capilize text-right" >
+                                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Garment Qty Summary"  class="number fwb">
+                                                                    {{ po.po_gmt_qty }}
+                                                                </a>
+                                                            </h4>
+                                                        </td>
+                                                        <td>
+                                                            <input type="number" step="any" v-model="po.po_avg_consumption" class="form-control cursor-pointer" @input="globalPoChange(orderDeta, po, po.po_avg_consumption, 'unit_consumption')" :placeholder="po.po_avg_consumption">
+                                                        </td>
+                                                        <td>
+                                                            <input type="number" step="any" v-model="po.po_avg_price" class="form-control cursor-pointer" @input="globalPoChange(orderDeta, po, po.po_avg_price, 'booking_unit_price')" :placeholder="po.po_avg_price">
+                                                        </td>
+                                                        <td colspan="4"></td>
+                                                        <td>
                                                             <h4 class="capilize" >
                                                                 <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Qty Summary"  class="number fwb">
                                                                     {{ po.po_booking_qty }}
+                                                                </a>
+                                                            </h4>
+                                                        </td>
+                                                        <td>
+                                                            <h4 class="capilize text-right" >
+                                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Value Summary"  class="number fwb">
+                                                                    {{ po.po_booking_value }}
                                                                 </a>
                                                             </h4>
                                                         </td>
@@ -712,8 +733,10 @@
                 let totalPrice = 0;
                 let itemCount = 0;
                 let subQty = 0;
+                let subValue = 0;
                 $.each(multiItems, function(i, mitem){
                     subQty = 0;
+                    subValue = 0;
                     $.each(mitem.poSize, function(index, val){
                         if(val.booking_consumption !== ''){
                             // 
@@ -722,12 +745,14 @@
                             bookingMaxQty += parseFloat(val.booking_max_qty);
                             bookingValue += parseFloat(val.booking_value);
                             subQty += Math.round(val.booking_qty);
+                            subValue += parseFloat(val.booking_value);
                             if(parseFloat(val.booking_qty) > 0 || parseFloat(val.booking_consumption) > 0){
                                 itemCount += 1;
                             }
                         }
                     });
                     mitem.po_booking_qty = subQty;
+                    mitem.po_booking_value = parseFloat(subValue).toFixed(2);
                 });
                 if(parseFloat(total) > 0){
                     itemSum.total_book_consum = parseFloat(parseFloat(total)/itemCount).toFixed(4);
@@ -774,7 +799,9 @@
                 let bookingValue = 0;
                 let totalPrice = 0;
                 let itemCount = 0;
+                let subValue = 0;
                 $.each(multiItems, function(i, mitem){
+                    subValue = 0;
                     $.each(mitem.poSize, function(index, val){
                         if(val.booking_unit_price !== ''){
                             val.total_booking_price = parseFloat(val.booking_unit_price*val.booking_consumption).toFixed(4);
@@ -783,11 +810,13 @@
                             total += parseFloat(parseFloat(val.booking_unit_price).toFixed(4));
                             totalPrice += parseFloat(val.total_booking_price);
                             bookingValue += parseFloat(val.booking_value);
+                            subValue += parseFloat(val.booking_value);
                             if(parseFloat(val.booking_qty) > 0 || parseFloat(val.booking_unit_price) > 0){
                                 itemCount += 1;
                             }
                         }
                     });
+                    mitem.po_booking_value = parseFloat(subValue).toFixed(2);
                 });
                 if(parseFloat(totalPrice) > 0){
                     itemSum.total_book_price = parseFloat(parseFloat(totalPrice)/itemCount).toFixed(4);
@@ -830,8 +859,10 @@
                 let bookingMaxQty = 0;
                 let self = this;
                 let subQty = 0;
+                let subValue = 0;
                 $.each(multiItems, function(i, mitem){
                     subQty = 0;
+                    subValue = 0;
                     $.each(mitem.poSize, function(index, val){
                         if(itemSum.orderBom.uom === 'Gross'){
                             val.booking_max_qty = parseFloat((val.booking_consumption*val.qty)/144).toFixed(2);
@@ -847,9 +878,11 @@
                             bookingQty += parseFloat(val.booking_qty);
                             subQty += Math.round(val.booking_qty);
                             bookingValue += parseFloat(val.booking_value);
+                            subValue += parseFloat(val.booking_value);
                         }
                     });
                     mitem.po_booking_qty = subQty;
+                    mitem.po_booking_value = parseFloat(subValue).toFixed(2);
                 });
                 if(itemSum.orderBom.uom === 'Gross' || itemSum.orderBom.uom === 'Dozen'){
                     itemSum.total_book_req_qty = parseFloat(bookingQty).toFixed(2);
@@ -953,6 +986,11 @@
                     });
                 }else if([3,5].includes(depends_on)){
                     $.each(poData, function(i, po){
+                        if(col == 'unit_consumption'){
+                            po.po_avg_consumption = setValue;
+                        }else if(col == 'booking_unit_price'){
+                            po.po_avg_price = setValue;
+                        }
                         $.each(po.poSize, function(key, val){
                             // console.log(key, val, orderDeta.orderPo,po.poSize, orderDeta.orderBom.unit_consumption, orderDeta);
                             if(col == 'unit_consumption'){
@@ -966,6 +1004,24 @@
                                 self.changeMultiQty(key, orderDeta.orderPo,po.poSize, orderDeta.orderBom.total_booking_price, orderDeta)
                             }
                         });
+                    });
+                }
+            },
+            globalPoChange(orderDeta, po, setValue, col){
+                let self = this;
+                if(setValue === '' || setValue === null){
+                    setValue = 0;
+                }
+                let depends_on = parseInt(orderDeta.orderBom.depends_on);
+                if([3,5].includes(depends_on)){
+                    $.each(po.poSize, function(key, val){
+                        if(col == 'unit_consumption'){
+                            val.booking_consumption = setValue;
+                            self.changeMultiConsumption(key, orderDeta.orderPo,po.poSize, orderDeta.orderBom.unit_consumption, orderDeta)
+                        }else if(col == 'booking_unit_price'){
+                            val.booking_unit_price = setValue;
+                            self.changeMultiPrice(key, orderDeta.orderPo,po.poSize, orderDeta.orderBom.total_price, orderDeta)
+                        }
                     });
                 }
             },

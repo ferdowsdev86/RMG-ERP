@@ -30,10 +30,10 @@ $i =1;
                 </td>
                 <td>
                     {{ $pi->desc??''}}
-                    @if(isset($pi->carton_type_id) && $pi->carton_type_id != '')
+                    @if(isset($pi->carton_type_id) && $pi->carton_type_id != '' && $pi->carton_type_id != 0)
                     
                         <br>
-                        {{$carton_type[$pi->carton_type_id]->type}}
+                        {{$carton_type[$pi->carton_type_id]->type??''}}
                     @endif
                 </td>
                 
@@ -141,10 +141,10 @@ $i =1;
                             <td>
 
                                 {{ $pi->desc??''}}
-                                @if(isset($pi->carton_type_id) && $pi->carton_type_id != '')
+                                @if(isset($pi->carton_type_id) && $pi->carton_type_id != ''  && $pi->carton_type_id != 0)
                                 
                                     <br>
-                                    {{$carton_type[$pi->carton_type_id]->type}}
+                                    {{$carton_type[$pi->carton_type_id]->type??''}}
                                 @endif
                             </td>
                             <td>@if ($pi->greige_size != '')

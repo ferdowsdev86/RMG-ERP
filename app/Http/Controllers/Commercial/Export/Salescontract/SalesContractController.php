@@ -731,8 +731,8 @@ class SalesContractController extends Controller
 
         // $data['bank']=DB::table('bank')->whereNull('deleted_at')->select('bank_name','id')->get();
 
-        $data['bank'] = Bank::with('branch')->orderByDesc('id')->get();
-        $data['branch'] = Branch::get();
+        $data['bank'] = Bank::with('branch')->where('status', 1)->orderByDesc('id')->get();
+        $data['branch'] = Branch::where('status', 1)->get();
 
         $data['file'] = DB::table('cm_file')->select('id', 'file_no')->get();
         // $data['currency_mode']=collect(currency_mode())->map(function ($value,$key) {

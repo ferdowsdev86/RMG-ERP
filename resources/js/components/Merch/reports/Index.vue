@@ -1202,27 +1202,30 @@ export default {
                     }
                 }
             } else if (this.fields.report_type === "cutting_to_ship") {
-                    if (this.fields.from_date === "") {
-                        $.notify("From date is required", "error");
-                    } else if (this.fields.to_date === "") {
-                        $.notify("To date is required", "error");
-                    } else {
-                        if (
-                            Date.parse(this.fields.to_date) <
-                            Date.parse(this.fields.from_date)
-                        ) {
-                            $.notify(
-                                "To date must be greater than or equal from date",
-                                "error"
-                            );
-                        } else {
-                            this.reportShow = true;
-                            this.$router.push({
-                                name: "filterReport",
-                                params: { report_type: data },
-                            });
-                        }
-                    }
+                let report_submit = true;
+                let msg = '';
+                if (this.fields.from_date === "") {
+                    msg = "From date is required";
+                    report_submit = false;
+                }else if (this.fields.to_date === "") {
+                    msg = "To date is required";
+                    report_submit = false;
+                }else if (Date.parse(this.fields.to_date) < Date.parse(this.fields.from_date)) {
+                    msg = "To date must be greater than or equal from date";
+                    report_submit = false;
+                } 
+                if(this.fields.order !== '' && this.fields.order !== null){
+                    report_submit = true;
+                }
+                if(report_submit == true){
+                    this.reportShow = true;
+                    this.$router.push({
+                        name: "filterReport",
+                        params: { report_type: data },
+                    });
+                }else{
+                    $.notify(msg, "error");
+                }
             }  else if (this.fields.report_type === "bom_monitoring") {
                 let bom_monitoring_submit = true;
                 if (!this.fields.monitoring_type) {
@@ -1308,7 +1311,7 @@ export default {
                     bom_monitoring_detail_report_submit = false;
                     msg = 'To date must be greater than or equal from date';
                 }
-                if(this.fields.order != '' || this.fields.style.length > 0){
+                if(this.fields.order !== '' && this.fields.order !== null){
                     bom_monitoring_detail_report_submit = true;
                 }
                 if (bom_monitoring_detail_report_submit == true) {

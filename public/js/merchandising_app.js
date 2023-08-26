@@ -20675,33 +20675,39 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "style"
         }, {
           sl: 10,
-          name: "season"
+          name: "product_type"
         }, {
           sl: 11,
-          name: "order_qty"
+          name: "garment_type"
         }, {
           sl: 12,
-          name: "pcd_date"
+          name: "season"
         }, {
           sl: 13,
-          name: "ex_factory_date"
+          name: "order_qty"
         }, {
           sl: 14,
-          name: "smv"
+          name: "pcd_date"
         }, {
           sl: 15,
-          name: "cm"
+          name: "ex_factory_date"
         }, {
           sl: 16,
-          name: "wash_cm"
+          name: "smv"
         }, {
           sl: 17,
-          name: "wash_type"
+          name: "cm"
         }, {
           sl: 18,
-          name: "total_fob"
+          name: "wash_cm"
         }, {
           sl: 19,
+          name: "wash_type"
+        }, {
+          sl: 20,
+          name: "total_fob"
+        }, {
+          sl: 21,
           name: "sah"
         }];
       } else if (this.fields.report_type === "pcd_incorrect") {

@@ -16,7 +16,7 @@ use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
 use PhpOffice\PhpSpreadsheet\Cell\DefaultValueBinder;
 
-class ExportFabricInspection extends DefaultValueBinder implements FromView, WithHeadingRow, ShouldAutoSize, WithEvents,WithCustomValueBinder
+class ExportFabricInspection extends DefaultValueBinder implements FromView, WithHeadingRow, ShouldAutoSize, WithEvents, WithCustomValueBinder
 {
     use Exportable;
     public $data;
@@ -56,6 +56,9 @@ class ExportFabricInspection extends DefaultValueBinder implements FromView, Wit
         // $export['export']->total_weight = $total_weight;
         // $export['export']->total_cbm = $total_cbm;
         // $export['export']->exp_no = strval($export['export']->exp_no);
+        if ($export['type'] == '2') {
+            return view('store_inventory.inspection.fabric.fabric_inspection_export_type_two', compact('export'));
+        }
 
         return view('store_inventory.inspection.fabric.fabric_inspection_export', compact('export'));
     }

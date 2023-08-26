@@ -620,7 +620,7 @@ Route::get('hr/payroll/increment-employeewise', 'Hr\Payroll\IncrementController@
 Route::post('hr/payroll/increment-action', 'Hr\Payroll\IncrementController@incrementAction');
 
 Route::get('hr/payroll/increment-process', 'Hr\Payroll\IncrementController@process');
-Route::get('hr/payroll/increment-on-process', 'Hr\Payroll\IncrementController@viewOnApproval');
+Route::get('hr/payroll/increment-on-process', 'Hr\Payroll\IncrementController@viewOnApproval')->middleware(['permission:Increment Approval|Increment Process|Manage Increment']);
 Route::get('hr/payroll/increment-on-process-delete/{id}', 'Hr\Payroll\IncrementController@deleteOnApproval');
 
 Route::get('hr/payroll/increment-on-approved', 'Hr\Payroll\IncrementController@onApproved');

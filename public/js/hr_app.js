@@ -106662,11 +106662,7 @@ Vue.component('add-permission', __webpack_require__(/*! ./../components/Hr/Admin
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-<<<<<<< HEAD
 module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\hr_app.js */"./resources/js/hr_app.js");
-=======
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\hr_app.js */"./resources/js/hr_app.js");
->>>>>>> 954ea61cc063eb53f53bd3fdc06bf651322a1f8d
 
 
 /***/ })

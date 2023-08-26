@@ -28152,7 +28152,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         meta: {},
         links: {},
         request: {
-          per_page: 'All',
+          per_page: 20,
           search: localStorage.getItem('consignment_search'),
           orderBy: "",
           orderDir: ""

@@ -46,6 +46,7 @@ class VesselBookingController extends Controller
                             ->leftjoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
                             ->leftJoin('mr_material_color as m','po.clr_id','=','m.clr_id')
                        ->select('po_id',DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(po.po_no,' | ',st.stl_no),' | ',c.cnt_name),' | ',m.clr_name),' | ',po.po_qty) as po_no"))
+                       ->where('po.vessel_book',0)
                        ->get();
      
        return view('commercial.export.vessel_booking.index', compact('data'));
@@ -79,23 +80,31 @@ class VesselBookingController extends Controller
 
         DB::beginTransaction();
         try {
-            $vesselBooking = new VesselBooking();
-            $vesselBooking->unit_id = $inputField->unit;
-            $vesselBooking->buyer_id = $inputField->buyer;
-            $vesselBooking->date_type = $inputField->date_type;
-            $vesselBooking->to_date = $inputField->to_date;
-            $vesselBooking->from_date = $inputField->from_date;
-            $vesselBooking->week_no = $inputField->week_no;
-    
-            $vesselBooking->good_handover_date = $booking->good_handover_date;
-            $vesselBooking->shipping_name =$booking->shipping_name;
-            $vesselBooking->shipping_line = $booking->shipping_line;
-            $vesselBooking->booking_qty = $booking->booking_qty;
-            $vesselBooking->total_po = $booking->total_po;
-            
-            $vesselBooking->created_by = auth()->user()->id;
-            $vesselBooking->created_at = date('Y-m-d H:i:s');
-            $vesselBooking->save();
+
+            $vesselBooking = VesselBooking::updateOrCreate(
+                [
+                    'good_handover_date' => $booking->good_handover_date,
+                    'shipping_name' => $booking->shipping_name,
+                    'shipping_line' => $booking->shipping_line,
+                    'booking_qty' => $booking->booking_qty,
+                    'total_po' => $booking->total_po,
+                ],
+                [
+                   'unit_id' => $inputField->unit,
+                   'buyer_id' => $inputField->buyer,
+                   'date_type' => $inputField->date_type,
+                   'to_date'  => $inputField->to_date,
+                   'from_date'  => $inputField->from_date,
+                   'week_no' => $inputField->week_no,
+                   'good_handover_date'  => $booking->good_handover_date,
+                   'shipping_name'  => $booking->shipping_name,
+                   'shipping_line'  => $booking->shipping_line,
+                   'booking_qty'  => $booking->booking_qty,
+                   'total_po'  =>$booking->total_po,
+                   'created_at' => date('Y-m-d H:i:s'),
+                   'created_by' => auth()->user()->id
+                ]
+            );
 
           
 
@@ -105,27 +114,10 @@ class VesselBookingController extends Controller
                 $purchesOrder->vessel_book = 1;
                 $purchesOrder->save();
 
-                //updateOrCreate
-
-                // $VesselBookingDetails = new VesselBookingDetails();
-                // $VesselBookingDetails->vessel_id = $vesselBooking->id;
-                // $VesselBookingDetails->po_id = $val->po_id;
-                // $VesselBookingDetails->po_qty = $val->po_qty;
-
-                // $VesselBookingDetails->booking_date = date('Y-m-d');
-                // $VesselBookingDetails->po_qty = $val->po_qty;
-                // $VesselBookingDetails->line_status = 0;
-                // $VesselBookingDetails->line_booking_no = null;
-              
-                // $VesselBookingDetails->created_by = auth()->user()->id;
-                // $VesselBookingDetails->created_at = date('Y-m-d H:i:s');
-                // $VesselBookingDetails->save();
-
                 $vesselBookingDetails = VesselBookingDetails::updateOrCreate(
                     [
                         'po_id' => $val->po_id,
-                        'created_at' => date('Y-m-d H:i:s'),
-                
+                        'po_qty' => $val->po_qty,
                     ],
                     [
                         'vessel_id' => $vesselBooking->id,
@@ -140,22 +132,8 @@ class VesselBookingController extends Controller
                 );
               }
            
-
             $data['status'] = true;
             $data['message'] = 'Data Saved Successfully';
-
-
-            // $vesselBookingData = VesselBooking::with('vessel_booking_details')->findOrFail($vesselBooking->id);
-            // $data['value']  = collect($vesselBookingData)->map(function ($item, $key) use ($getCountry){ 
-            //     $country = [];
-            //     foreach ($item->vessel_booking_details as $vesselBookingDetails) 
-            //     { 
-            //     $countryArray = $vesselBookingDetails->po->po_delivery_country !=null? $getCountry[$vesselBookingDetails->po->po_delivery_country]:'' ;
-            //     $country[] = $countryArray;
-            //     }
-            //     $item->country = implode(",",array_unique($country));
-            //     return $item;
-            // });
 
             DB::commit();
         } catch (\Throwable $th) {

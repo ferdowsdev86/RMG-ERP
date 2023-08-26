@@ -26568,9 +26568,15 @@ var render = function render() {
           staticStyle: {
             "vertical-align": "middle"
           }
-        }, [_vm._v(_vm._s(styleData.totalOutQty))]), _vm._v(" "), _c("td", {
+        }, [_vm._v(_vm._s(styleData.totalOutQty))]), _vm._v(" "), styleData.variation >= 0 ? _c("td", {
           staticStyle: {
-            "vertical-align": "middle"
+            "vertical-align": "middle",
+            color: "green"
+          }
+        }, [_vm._v(_vm._s(styleData.variation))]) : _c("td", {
+          staticStyle: {
+            "vertical-align": "middle",
+            color: "red"
           }
         }, [_vm._v(_vm._s(styleData.variation))])])];
       }), _vm._v(" "), _c("tr", [_c("td", {

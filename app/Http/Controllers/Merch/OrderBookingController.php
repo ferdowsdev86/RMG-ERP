@@ -2199,7 +2199,11 @@ class OrderBookingController extends Controller
                                 $cs->total_booking_price = number_format((float)$cs->booking_consumption * $cs->booking_unit_price, 4, '.', '');
                                 if ($bd->depends_on == 3 || $bd->depends_on == 5) {
                                     $cs->poSize = $poSizeGroup;
+                                    $cs->po_gmt_qty = collect($cs->poSize)->sum('qty')??0;
+                                    $cs->po_avg_consumption = number_format(collect($cs->poSize)->avg('booking_consumption')??0, 4, '.', '');
+                                    $cs->po_avg_price = number_format(collect($cs->poSize)->avg('booking_unit_price')??0, 4, '.', '');
                                     $cs->po_booking_qty = collect($cs->poSize)->sum('booking_qty')??0;
+                                    $cs->po_booking_value = number_format(collect($cs->poSize)->sum('booking_value')??0, 2, '.', '');
                                 }
                                 return $cs;
                             })->sortBy('size_name')->values();

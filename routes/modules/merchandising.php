@@ -532,6 +532,9 @@ Route::group(['prefix' => 'merch/setup', 'namespace' => 'Merch\Setup'], function
     //Size Measurement
     Route::resource('size_measurement', 'SizeMeasurementController');
     Route::post('excel_data_upload', 'SizeMeasurementController@excelDataUpload');
+    Route::get('size_measurement_list','SizeMeasurementController@dataTable');
+
+    
 
     //Tape color
     Route::resource('tape_color', 'TapeColorController');

@@ -124,7 +124,8 @@
                                                             <td style="vertical-align: middle;">{{styleData.totalInQty}}</td>
                                                             <td style="vertical-align: middle;">{{styleData.out_qty }}</td>
                                                             <td style="vertical-align: middle;">{{styleData.totalOutQty}}</td>
-                                                            <td style="vertical-align: middle;">{{styleData.variation}}</td>
+                                                            <td style="vertical-align: middle; color: green;" v-if="styleData.variation>=0">{{styleData.variation}}</td>
+                                                            <td style="vertical-align: middle; color: red;" v-else>{{styleData.variation}}</td>
                                                         </tr>
                                                     </template>
                                                     <tr>

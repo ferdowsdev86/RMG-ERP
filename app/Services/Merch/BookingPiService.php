@@ -1340,7 +1340,6 @@ class BookingPiService
 
             $items = collect($orders)->merge($po_wise_orders)->sortBy('booking_id');
 
-
             $booking_details = count($items) > 0 ?  DB::table('mr_booking_details')->whereIn('booking_id',collect($items)->pluck('booking_id')->all())->get() : [];
             $zipper_details = count($items) > 0 ?  DB::table('mr_booking_size_details')->whereIn('booking_id',collect($items)->pluck('booking_id')->all())->get() : [];
 
@@ -1369,29 +1368,29 @@ class BookingPiService
             })->filter();
 
             $itemDetails = collect($getItems)->sortBy('category_name');
-
+            $ordids = collect($items)->pluck('order_id')->unique();
             $purchaseOrder = DB::table('mr_purchase_order')
                 ->select('mr_order_entry_order_id', 'po_id', 'po_qty', 'clr_id', 'po_delivery_country', 'remarks', 'po_no')
-                ->get()
-                ->groupBy('mr_order_entry_order_id', true);
-            collect($purchaseOrder)->map(function ($q) use ($countries) {
+                ->whereIn('mr_order_entry_order_id', $ordids)
+                ->get();
+            $poIds = collect($purchaseOrder)->pluck('po_id')->unique();
+            $purchaseOrder = collect($purchaseOrder)->groupBy('mr_order_entry_order_id', true)->map(function ($q) use ($countries) {
                 collect($q)->map(function($r) use ($countries){
                     $r->po_delivery_country_name = $countries[$r->po_delivery_country]->cnt_name ?? null;
                     return $r;
                 });
                 return $q;
             });
+            
             $poSizes = DB::table('mr_po_size_qty')
                 ->select('id', 'po_id', 'mr_product_size_id', 'qty')
+                ->whereIn('po_id', $poIds)
                 ->get();
-                // ->groupBy('po_id', true);
+            
+            /*$poSizes = DB::table('mr_po_size_qty')
+                ->select('id', 'po_id', 'mr_product_size_id', 'qty')
+                ->get();*/
 
-            // $getTexCount = DB::table('mr_tex_count')
-            //     ->select('id', 'supplier_id', 'tex_name', 'length', 'price',  DB::raw("'' as brand"),
-            //     DB::raw("'' as unit_consumption"), DB::raw("'0' as req_qty"), DB::raw("'0' as booking_qty"),
-            //     DB::raw("'0' as booking_price"),DB::raw("'' as price_difference"),DB::raw("'0' as total_value"))
-            //     ->get()
-            //     ->groupBy('supplier_id', true);
             $size_measurements = DB::table('mr_size_measurements')->get();
 
             $getPoCosting = [];

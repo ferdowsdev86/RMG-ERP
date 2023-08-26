@@ -10,6 +10,7 @@ use App\Models\Merch\Supplier;
 use Illuminate\Http\Request;
 use Rap2hpoutre\FastExcel\FastExcel;
 use Validator,DB,Excel;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class SizeMeasurementController extends Controller
 {
@@ -23,7 +24,7 @@ class SizeMeasurementController extends Controller
     {
         $data['sizeMeasurement'] = MrSizeMeasurement::with(['supplier','style'])->orderBy('id', 'desc')->get();
 
-        $data['supplier'] = Supplier::get();
+        $data['supplier'] = Supplier::where('status',1)->get();
         $data['style']  = DB::table('mr_style as s')
         ->select([
             "s.stl_id",
@@ -45,6 +46,47 @@ class SizeMeasurementController extends Controller
 
         return view('merch.setup.size_measurement',compact('data'));
     }
+
+    public function dataTable(Request $request)
+    {
+     
+        $query =  DB::table('mr_size_measurements as msm')
+       ->leftJoin("mr_supplier as sup", "sup.sup_id", "=", "msm.supplier_id")
+       ->leftJoin("mr_style as stl", "stl.stl_id", "=", "msm.style_id")
+       ->select('msm.*','sup.sup_name','stl.stl_no')
+       ->whereNull('deleted_at')
+       ->when($request->filled('search'), function ($q) use ($request) {
+            $q->where(function ($o) use ($request) {
+                $o->where('sup.sup_name', 'like', "%{$request->search}%")
+                 ->orWhere('stl.stl_no', 'like', "%{$request->search}%")
+                 ->orWhere('msm.style_reference', 'like', "%{$request->search}%")
+                 ->orWhere('msm.size', 'like', "%{$request->search}%")
+                 ->orWhere('msm.measurement', 'like', "%{$request->search}%")
+                 ->orWhere('msm.additional_measurement', 'like', "%{$request->search}%")
+                 ->orWhere('msm.drawcord_measurement', 'like', "%{$request->search}%");
+            });
+            })
+            ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+                $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+            })
+            ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+                $q->orderByDesc('id');
+            })
+            ->get();
+
+
+        if ($request->per_page == 'All' && $query->count() > 0) {
+            $per_page = $query->count();
+        } else if ($request->per_page == 'All' && $query->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $request->per_page;
+        }
+
+        $query = $query->paginate($per_page);
+
+        return new QueryBuilderBaseDataTableCollection($query);
+    } 
 
     /**
      * Show the form for creating a new resource.
@@ -290,7 +332,7 @@ class SizeMeasurementController extends Controller
     public function destroy($id)
     {
         //
-        $sizeMeasurement["type"] = "error";
+            $sizeMeasurement["type"] = "error";
         try {
             $sizeMeasurement = MrSizeMeasurement::findOrFail($id);
             $sizeMeasurement->delete();

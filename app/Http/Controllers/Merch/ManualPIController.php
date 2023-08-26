@@ -294,8 +294,8 @@ class ManualPIController extends Controller
                                     $cs->clr_id = $cns[0]->clr_id;
                                     $cs->remarks = $cns[0]->remarks;
                                     $cs->additional_color = $cns[0]->additional_color;
-                                    $cs->po_delivery_country_name = $cns[0]->po_delivery_country_name;
-                                    $cs->po_delivery_country_id = $cns[0]->po_delivery_country;
+                                    $cs->po_delivery_country_name = $cns[0]->po_delivery_country_name??'';
+                                    $cs->po_delivery_country_id = $cns[0]->po_delivery_country??null;
                                     $cs->size_length = '';
                                     $cs->tex_count = '';
                                     $cs->thread_brand = '';

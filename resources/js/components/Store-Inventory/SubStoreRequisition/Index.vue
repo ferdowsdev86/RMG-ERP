@@ -154,7 +154,8 @@ export default {
     props: ["attributes"],
     components: { Requisitionables },
     created() {
-        this.getUsers();
+        this.data.users = this.attributes.users;
+        // this.getUsers();
     },
     methods: {
         getAvailableLine() {
@@ -237,30 +238,54 @@ export default {
             }
         },
         searchUser(search, loading) {
+            let self  = this;
             if (search.length > 2 || search.length == 0) {
                 this.fields.received_by = null;
 
                 loading(true);
 
-                this.getUsers(search, loading);
+                let formData = {};
+                if (search != null && search.length > 2) {
+                    formData.s = search;
+                    
+                    axios.post('/xhr-get-users', formData)
+                        .then(response => {
+                            // self.$nextTick(() => {
+                                this.data.users = [];
+                                this.data.users =  response.data
+                            // })
+                            // this.data.users = [];
+                            // this.data.users =  response.data
+                        })
+                        .finally(() => {
+                            if (loading != null) {
+                                loading(false);
+                            }
+                        });
+                }
+
+                loading(false);
+                
             }
         },
-        getUsers(s = null, loading=null) {
-            let formData = {};
-            if (s != null) {
-                formData.s = s;
-            }
-            axios.post('/xhr-get-users', formData)
-                .then(response => {
-                    this.data.users = response.data
-                    console.log(response.data)
-                })
-                .finally(() => {
-                    if (loading != null) {
-                        loading(false);
-                    }
-                });
-        },
+        // getUsers(search, loading=null) {
+        //     let formData = {};
+        //     if (search != null && search.length > 2) {
+        //         formData.s = search;
+        //     }
+        //     axios.post('/xhr-get-users', formData)
+        //         .then(response => {
+        //             // console.log(response.data)
+        //             this.data.users = [];
+        //             this.data.users =  response.data
+        //             console.log(this.data.users);
+        //         })
+        //         .finally(() => {
+        //             if (loading != null) {
+        //                 loading(false);
+        //             }
+        //         });
+        // },
 
         cancelReceive() {
             this.loading = false;
@@ -316,7 +341,7 @@ export default {
         save() {
             this.requisitionables = [];
             Object.values(this.data.requisitionables).map(req => {
-                req.map(r => {
+                req.details.map(r => {
                     if (r.checked && parseInt(r.new_issue) > 0) {
                         this.requisitionables.push(r)
                     }
@@ -327,13 +352,13 @@ export default {
                 $.notify("Please select requisitionables or your selected requisitionables doesn't have issue quantity.");
             }
 
-            // this.getUsers();
-
             if (this.requisitionables.length > 0) {
                 this.loading = true;
                 this.showReqitionables = false;
                 this.dialog = true;
                 this.fields.received_by = null;
+
+                // this.getUsers(null);
             }
 
             

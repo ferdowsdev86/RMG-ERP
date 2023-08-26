@@ -7,6 +7,7 @@ use Illuminate\Support\Str;
 use App\Services\BaseService;
 use Illuminate\Support\Facades\DB;
 use App\Exceptions\UserDisplayableException;
+use App\Models\StoreInventory\SubStoreRequisition;
 use App\Models\StoreInventory\SubStoreRequisitionIssueDetail;
 use App\Models\StoreInventory\SubStoreRequisitionIssueMaster;
 
@@ -41,7 +42,6 @@ class SubStoreRequisitionService extends BaseService
                                             ->where('dp.prod_qty', '<>', 0)
                                             ->where('dp.status', 'In')
                                             ->where('l.hr_line_id', $request['line_id'])->groupBy('dp.order_id')->get()->keyBy('order_id');
-
 
             $orderIds = array_keys($totalProductionByOrderId->toArray());
 
@@ -80,6 +80,7 @@ class SubStoreRequisitionService extends BaseService
                         ->whereIn('bom.order_id', $orderIds)
                         ->groupBy('bom_id')
                         ->get()->keyBy('item_id');
+            // dd($stocks);
             
             $bomCostingGrpByOrderId = $bomCosting->groupBy('order_id');
             $requisitionables = [];
@@ -93,7 +94,10 @@ class SubStoreRequisitionService extends BaseService
                     $reqQty = ceil(floatval($item->unit_consumption) * floatval($order->prod_qty)); // unit consumption is calculated from the database
                     $alreadyIssuedQty = isset($alreadyIssuedRequestionsData[$order_id]) && isset($alreadyIssuedRequestionsData[$order_id][$item->item_id]) ? intval($alreadyIssuedRequestionsData[$order_id][$item->item_id]) : 0;
                     $requisitionableQty = $reqQty - $alreadyIssuedQty;
-                    $requisitionables[$order->order_code][$itemId] = [
+                    if (!isset($requisitionables[$order->order_code])) $requisitionables[$order->order_code] = [];
+                    $requisitionables[$order->order_code]['checked'] =  false;
+                    if (!isset($requisitionables[$order->order_code]['details'])) $requisitionables[$order->order_code]['details'] = [];
+                    $requisitionables[$order->order_code]['details'][$itemId] = [
                         'order_id' => $order_id,
                         'pi_unit_price' => $piUnitPrice,
                         'bom_id' => $bomId,
@@ -133,7 +137,6 @@ class SubStoreRequisitionService extends BaseService
     public function store($request)
     {
         DB::beginTransaction();
-        // dd($request);
         try {
             if (count($request['requisitionables']) == 0) throw new UserDisplayableException('Please select requisitionables.');
 
@@ -143,58 +146,40 @@ class SubStoreRequisitionService extends BaseService
             })->groupBy('order_id');
 
             if ($requitionables->count() == 0) throw new UserDisplayableException('Please select requisitionables or you selected requisitionables doesn\'t have issue quantity.');
+
+            $code = Carbon::now()->format('ym').Str::upper(Str::random(6));
+            $subStoreRequisition = SubStoreRequisition::create([
+                'code' => $code,
+                'req_date' => $request['production_date'],
+                'unit_id' => $request['unit_id'],
+                'opr_id' => $request['opr_id'],
+                'line_id' => $request['line_id'],
+                'received_by' => $request['received_by']
+            ]);
             
             // group by requisitionables by order id
-            $requitionables->map(function($requisition, $orderId) use ($request) {
+            $requitionables->map(function($requisition, $orderId) use ($request, $subStoreRequisition) {
                 // create sub store requisition issue master for each order id group
-                $subStoreRequisitionIssueMaster = SubStoreRequisitionIssueMaster::where('req_date', $request['production_date'])
-                                                                                    ->where('unit_id', $request['unit_id'])
-                                                                                    ->where('opr_id', $request['opr_id'])
-                                                                                    ->where('line_id', $request['line_id'])
-                                                                                    ->where('order_id', $orderId)
-                                                                                    ->where('prod_qty', $requisition->first()['prod_qty']);
-                
-                if ($subStoreRequisitionIssueMaster->exists()) {
-                    $master = $subStoreRequisitionIssueMaster->first();
-                } else {
-                    $code = Carbon::now()->format('ym').Str::upper(Str::random(6));
-                   
-                    $master = SubStoreRequisitionIssueMaster::create(
+                $master = SubStoreRequisitionIssueMaster::create(
+                    [
+                        'requisition_id' => $subStoreRequisition->id,
+                        'order_id' => $orderId,
+                        'prod_qty' => $requisition->first()['prod_qty']
+                    ]
+                );
+
+                $requisition->map(function($item) use ($master, $orderId) {
+                    
+                    $detail = SubStoreRequisitionIssueDetail::create(
                         [
-                            'code' => $code,
-                            'req_date' => $request['production_date'],
-                            'unit_id' => $request['unit_id'],
-                            'opr_id' => $request['opr_id'],
-                            'line_id' => $request['line_id'],
-                            'order_id' => $orderId,
-                            'prod_qty' => $requisition->first()['prod_qty'],
-                            'received_by' => $request['received_by']
+                            'master_id' => $master->id,
+                            'mr_order_bom_costing_booking_id' => $item['bom_id'],
+                            'item_id' => $item['item_id'],
+                            'unit_consumption' => $item['per_unit_cost'],
+                            'req_qty' => $item['req_qty'],
+                            'pi_unit_price' => $item['pi_unit_price']
                         ]
                     );
-                }
-                $requisition->map(function($item) use ($master, $orderId) {
-                    // create sub store requisition issue details
-                    $subStoreRequisitionIssueDetails = SubStoreRequisitionIssueDetail::where('master_id', $master->id)
-                                                    ->where('mr_order_bom_costing_booking_id', $item['bom_id'])
-                                                    ->where('item_id', $item['item_id'])
-                                                    ->where('unit_consumption', $item['per_unit_cost'])
-                                                    ->where('req_qty', $item['req_qty'])
-                                                    ->where('pi_unit_price', $item['pi_unit_price']);
-
-                    if ($subStoreRequisitionIssueDetails->exists()) {
-                        $detail = $subStoreRequisitionIssueDetails->first();
-                    } else {
-                        $detail = SubStoreRequisitionIssueDetail::create(
-                            [
-                                'master_id' => $master->id,
-                                'mr_order_bom_costing_booking_id' => $item['bom_id'],
-                                'item_id' => $item['item_id'],
-                                'unit_consumption' => $item['per_unit_cost'],
-                                'req_qty' => $item['req_qty'],
-                                'pi_unit_price' => $item['pi_unit_price']
-                            ]
-                        );
-                    }
 
                     // search remaining quantity from st_inventory group by item id on collection
                     $stocks = DB::table('mbm_store_inventory.st_inventory as si')
@@ -287,35 +272,47 @@ class SubStoreRequisitionService extends BaseService
 
     public function getAllRequisitions()
     {
-        $requisitions = DB::table('sub_store_requisition_issue_master as m')
-            ->select('m.code', 'm.req_date', 'hu.hr_unit_short_name as unit', 'hu.hr_unit_name as unit_name', 'hu.hr_unit_address as unit_address', 'hu.hr_unit_logo as unit_logo', 'hf.hr_floor_name as floor', 'hl.hr_line_name as line', 'o.opr_name as operation', 'odr.order_code', 'm.prod_qty', 'item.item_name', 's.id as detail_id', 's.mr_order_bom_costing_booking_id as bom_id', 's.unit_consumption as consumption', 's.req_qty', 's.total_iss_qty', 's.pi_unit_price as pi_price', 'rsp.st_inventory_id', 'rsp.iss_qty', 'rsp.created_at', 'u.name as created_by', 'r.name as received_by')
-            ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', 'm.unit_id')
-            ->leftJoin('mr_operation as o', 'o.opr_id', 'm.opr_id')
-            ->leftJoin('hr_line as hl', 'hl.hr_line_id', 'm.line_id')
-            ->leftJoin('hr_floor as hf', 'hf.hr_floor_id', 'hl.hr_line_floor_id')
-            ->leftJoin('mr_order_entry as odr', 'odr.order_id', 'm.order_id')
-            ->leftJoin('sub_store_requisition_issue_details as s', 's.master_id', 'm.id')
-            ->leftJoin('mr_cat_item as item', 'item.id', 's.item_id')
-            ->leftJoin('sub_store_requisition_issue_st_inventory_pivot as rsp', 'rsp.sub_store_requisition_issue_detail_id', 's.id')
-            ->leftJoin('users as u', 'u.id', 'm.created_by')
-            ->leftJoin('users as r', 'r.id', 'm.received_by')
-            ->get();
+        $requisitions = DB::table('sub_store_requisitions as r')
+                            ->select('r.code', 'r.req_date', 'u.hr_unit_short_name as unit', 'u.hr_unit_name as unit_name', 'u.hr_unit_address as unit_address', 'u.hr_unit_logo as unit_logo', 'f.hr_floor_name as floor', 'l.hr_line_name as line', 'o.opr_name as operation', 'odr.order_code', 'm.prod_qty', 'i.item_name', 'sd.id as detail_id', 'sd.mr_order_bom_costing_booking_id as bom_id', 'sd.unit_consumption as consumption', 'sd.req_qty', 'sd.total_iss_qty', 'sd.pi_unit_price as pi_price', 'rsp.st_inventory_id', 'rsp.iss_qty', 'r.created_at', 'w.name as created_by', 'x.name as received_by')
+                            ->leftJoin('hr_unit as u', 'u.hr_unit_id', 'r.unit_id')
+                            ->leftJoin('mr_operation as o', 'o.opr_id', 'r.opr_id')
+                            ->leftJoin('hr_line as l', 'l.hr_line_id', 'r.line_id')
+                            ->leftJoin('hr_floor as f', 'f.hr_floor_id', 'l.hr_line_floor_id')
+                            ->leftJoin('sub_store_requisition_issue_master as m', 'm.requisition_id', 'r.id')
+                            ->leftJoin('mr_order_entry as odr', 'odr.order_id', 'm.order_id')
+                            ->leftJoin('sub_store_requisition_issue_details as sd', 'sd.master_id', 'm.id')
+                            ->leftJoin('mr_cat_item as i', 'i.id', 'sd.item_id')
+                            ->leftJoin('sub_store_requisition_issue_st_inventory_pivot as rsp', 'rsp.sub_store_requisition_issue_detail_id', 'sd.id')
+                            ->leftJoin('users as w', 'w.id', 'r.created_by')
+                            ->leftJoin('users as x', 'x.id', 'r.received_by')
+                            ->orderBy('r.created_at', 'desc')
+                            ->get();
 
-        $requisitionGrpBy = $requisitions->groupBy('code');
- 
-        $requisitionGrpBy = $requisitionGrpBy->map(function($requisition) {
-            return $requisition->groupBy('detail_id');
-        });
+        if (request()->has('search') && strlen(request()->search) > 2) {
+            $search = strtolower(request()->search);
+            $requisitions = $requisitions->filter(function ($requisition) use ($search) {
+                return false !== strpos($requisition->req_date, $search) 
+                        || false !== strpos(strtolower($requisition->unit), $search) 
+                        || false !== strpos(strtolower($requisition->code), $search) 
+                        || false !== strpos(strtolower($requisition->unit_name), $search) 
+                        || false !== strpos(strtolower($requisition->floor), $search) 
+                        || false !== strpos(strtolower($requisition->line), $search) 
+                        || false !== strpos(strtolower($requisition->order_code), $search) 
+                        || false !== strpos(strtolower($requisition->item_name), $search) 
+                        || false !== strpos(strtolower($requisition->created_by), $search)
+                        || false !== strpos(strtolower($requisition->received_by), $search);
+            });
+        }
 
         $data = [];
 
         $requisitions->map(function($requisition) use (&$data) {
             $code = $requisition->code;
-            if (!isset($data[$code])) $data[$code] = [];
             
+            if (!isset($data[$code])) $data[$code] = [];
             $data[$code]['date'] = $requisition->req_date;
             $data[$code]['code'] = $requisition->code;
-            $data[$code]['order'] = $requisition->order_code;
+
             if (!isset($data[$code]['unit'])) $data[$code]['unit'] = [];
             $data[$code]['unit']['short_name'] = $requisition->unit;
             $data[$code]['unit']['name'] = $requisition->unit_name;
@@ -323,48 +320,36 @@ class SubStoreRequisitionService extends BaseService
             $data[$code]['unit']['logo'] = $requisition->unit_logo;
             $data[$code]['floor_n_line'] = $requisition->line . ' of ' . $requisition->floor;
             $data[$code]['operation'] = $requisition->operation;
-            $data[$code]['prod_qty'] = ceil($requisition->req_qty);
-            $data[$code]['items'][$requisition->detail_id] = $requisition->item_name . '(' . ceil($requisition->total_iss_qty) . ')';
-            $data[$code]['consumption'] = sprintf("%0.4f", $requisition->consumption);
-            if (!isset($data[$code]['details'][$requisition->bom_id])) $data[$code]['details'][$requisition->bom_id] = [];
-            $data[$code]['details'][$requisition->bom_id]['bom_id'] = $requisition->bom_id;
-            $data[$code]['details'][$requisition->bom_id]['detail_id'] = $requisition->detail_id;
-            $data[$code]['details'][$requisition->bom_id]['item'] = $requisition->item_name;
-            $data[$code]['details'][$requisition->bom_id]['total_iss_qty'] = ceil($requisition->total_iss_qty);
-            $data[$code]['details'][$requisition->bom_id]['pi_price'] = $requisition->pi_price;
-            $data[$code]['details'][$requisition->bom_id]['consumption'] = sprintf("%0.4f", $requisition->consumption);
-            if (!isset($data[$code]['details'][$requisition->bom_id]['details'][$requisition->st_inventory_id])) $data[$code]['details'][$requisition->bom_id]['details'][$requisition->st_inventory_id] = [];
-            $data[$code]['details'][$requisition->bom_id]['details'][$requisition->st_inventory_id]['st_inventory'] = $requisition->st_inventory_id;
-            $data[$code]['details'][$requisition->bom_id]['details'][$requisition->st_inventory_id]['iss_qty'] = ceil($requisition->iss_qty);
-            $data[$code]['created_by'] = $requisition->created_by;
+
+            if (!isset($data[$code]['orders'])) $data[$code]['orders'] = [];
+            $order = $requisition->order_code . " (" . $requisition->prod_qty . ")";
+            if (!in_array($order, $data[$code]['orders'])) $data[$code]['orders'][] = $order;
+
+            $data[$code]['items'][$requisition->detail_id] = $requisition->item_name . ' (' . ceil($requisition->total_iss_qty) . ')';
+
+            $data[$code]['details'][$requisition->order_code]['prod_qty'] = $requisition->prod_qty;
+            if (!isset($data[$code]['details'][$requisition->order_code]['details'])) $data[$code]['details'][$requisition->order_code]['details'] = [];
+            if (!isset($data[$code]['details'][$requisition->order_code]['details'][$requisition->bom_id])) $data[$code]['details'][$requisition->order_code]['details'][$requisition->bom_id] = [];
+
+            $data[$code]['details'][$requisition->order_code]['details'][$requisition->bom_id]['bom_id'] = $requisition->bom_id;
+            $data[$code]['details'][$requisition->order_code]['details'][$requisition->bom_id]['detail_id'] = $requisition->detail_id;
+            $data[$code]['details'][$requisition->order_code]['details'][$requisition->bom_id]['item'] = $requisition->item_name;
+            $data[$code]['details'][$requisition->order_code]['details'][$requisition->bom_id]['total_iss_qty'] = ceil($requisition->total_iss_qty);
+            $data[$code]['details'][$requisition->order_code]['details'][$requisition->bom_id]['pi_price'] = $requisition->pi_price;
+            $data[$code]['details'][$requisition->order_code]['details'][$requisition->bom_id]['consumption'] = $requisition->consumption;
+            $data[$code]['details'][$requisition->order_code]['details'][$requisition->bom_id]['consumption'] = sprintf("%0.4f", $requisition->consumption);
+            if (!isset($data[$code]['details'][$requisition->order_code]['details'][$requisition->bom_id])) $data[$code]['details'][$requisition->order_code]['details'][$requisition->bom_id] = [];
+            if (!isset($data[$code]['details'][$requisition->order_code]['details'][$requisition->bom_id]['details'])) $data[$code]['details'][$requisition->order_code]['details'][$requisition->bom_id]['details'] = [];
+            if (!isset($data[$code]['details'][$requisition->order_code]['details'][$requisition->bom_id]['details'][$requisition->st_inventory_id])) $data[$code]['details'][$requisition->order_code]['details'][$requisition->bom_id]['details'][$requisition->st_inventory_id] = [];
+
+            $data[$code]['details'][$requisition->order_code]['details'][$requisition->bom_id]['details'][$requisition->st_inventory_id]['st_inventory'] = $requisition->st_inventory_id;
+            $data[$code]['details'][$requisition->order_code]['details'][$requisition->bom_id]['details'][$requisition->st_inventory_id]['iss_qty'] = ceil($requisition->iss_qty);
+
+            $data[$code]['issued_by'] = $requisition->created_by;
             $data[$code]['received_by'] = $requisition->received_by;
+
         });
-
-        // print("<pre>");
-        // print_r($data);
-        // print_r($requisitions->toArray());
-        // die;
-
+        
         return collect($data)->paginate(10);
-        // // transform the data for display
-        // $requisitions->map(function($requisition, $code) use (&$data) {
-        //     $data[$code] = [];
-
-        //     $requisition->map(function($detail, $detailId) use ($code, &$data) {
-        //         $data[$code]['code'] = $code;
-        //         $data[$code]['details'][$detailId] = [
-        //             ''
-        //         ];
-        //     });
-        // });
-
-        // $requisitions->map(function($requisition, $code) {
-        //     $data[$code] = [];
-        //     $data[$code][''];
-        // });
-        // print("<pre>");
-        // print_r($data);
-        // print_r($requisitions->toArray());
-        // dd('..');
     }
 }

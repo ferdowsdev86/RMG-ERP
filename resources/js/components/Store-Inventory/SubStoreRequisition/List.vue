@@ -7,9 +7,19 @@
                         <v-row>
                             <v-col>
                                 <div class="panel-heading">
-                                    <v-card-title class="custom-header">
-                                        Sub Store Requisition List
-                                    </v-card-title>
+                                    <v-row>
+                                        <v-col>
+                                            <v-card-title class="custom-header">
+                                                Sub Store Requisition List
+                                            </v-card-title>
+                                        </v-col>
+                                        <v-col>
+                                            <v-text-field label="Search" variant="outlined" v-model="fields.search" @input="searchRequisitionHistory"></v-text-field>
+                                        </v-col>
+                                    </v-row>
+                                    
+                                    
+                                    <!-- <input type="search" autofocus="autofocus" placeholder="Type here to search..." class="form-control border-primary search-input clearable"></div> -->
                                 </div>
 
                                 <div class="panel-body approval-panel-body web-view horizontal-scroll">
@@ -20,9 +30,10 @@
                                                 <th>Code</th>
                                                 <th>Unit</th>
                                                 <th>Floor and Line</th>
-                                                <th>Production Qty.</th>
+                                                <th>Order (Prod. Qty)</th>
                                                 <th>Items</th>
-                                                <th>Consumption</th>
+                                                <th>Issued By</th>
+                                                <th>Received By</th>
                                                 <th>Action</th>
                                             </tr>
                                         </thead>
@@ -37,9 +48,10 @@
                                                     <td>{{ row.code }}</td>
                                                     <td>{{ row.unit.short_name }}</td>
                                                     <td>{{ row.floor_n_line }}</td>
-                                                    <td>{{ row.prod_qty }}</td>
+                                                    <td>{{ row.orders.reduce((a, i) => a + ', ' + i) }}</td>
                                                     <td>{{ row.items.reduce((a, i) => a + ', ' + i) }}</td>
-                                                    <td>{{ row.consumption }}</td>
+                                                    <td>{{ row.issued_by }}</td>
+                                                    <td>{{ row.received_by }}</td>
                                                     <td>
                                                         <button type="button" class="btn btn-success" @click="viewDetails(row)"><i data-v-5d1ea584="" class="fa fa-eye"></i> View
                                                         </button>
@@ -54,56 +66,7 @@
                         </v-row>
                     </v-main>
                 </v-app>
-                <!-- <div class="row">
-                    <div class="col-sm-12" style="width: 50%; float: left">
-                        <h4 style="
-                                margin: 4px 10px;
-                                font-weight: bold;
-                                text-align: center;
-                                text-transform: capitalize;
-                            ">
-                            Sub Store Requisition List
-                        </h4>
-                    </div>
-                </div>
-                <div class="row">
-                    <table class="table table-bordered">
-                        <thead>
-                            <tr>
-                                <th>Date</th>
-                                <th>Code</th>
-                                <th>Unit</th>
-                                <th>Floor and Line</th>
-                                <th>Production Qty.</th>
-                                <th>Items</th>
-                                <th>Consumption</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <template v-if="data.length == 0">
-                                 <td colspan="8" class="text-center">No Records Found</td>
-                            </template>
-                            
-                            <tr v-else>
-                                <tr v-for="(row, key) in data" :key="key" style="line-height: 40px;">
-                                    <td>{{ row.date }}</td>
-                                    <td>{{ row.code }}</td>
-                                    <td>{{ row.unit }}</td>
-                                    <td>{{ row.floor_n_line }}</td>
-                                    <td>{{ row.prod_qty }}</td>
-                                    <td>{{ row.items.reduce((a, i) => a + ', ' + i) }}</td>
-                                    <td>{{ row.consumption }}</td>
-                                    <td>
-                                        <button type="button" class="btn btn-success" @click="viewDetails(row)"><i data-v-5d1ea584="" class="fa fa-eye"></i> View
-                                        </button>
-                                    </td>
-                                </tr>
-                            </tr>
-                        </tbody>
-                    </table>
-                    <pagination v-model="page" :records="meta.total" :per-page="meta.per_page" @paginate="getRequisitionHistory"/>
-                </div> -->
+              
             </div>
             <!--Modal start-->
 
@@ -194,14 +157,6 @@
                                                             <tr>
                                                                 <td class="size-6em"><b>Operation: </b></td>
                                                                 <td class="size-6em">{{ requisition.operation }}</td>
-                                                                <td class="size-6em"><b>Order Code: </b></td>
-                                                                <td class="size-6em">{{ requisition.order }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td class="size-6em"><b>Prod Qty:</b></td>
-                                                                <td class="size-6em">{{ requisition.prod_qty }}</td>
-                                                                <td class="size-6em"><b>Created By:</b></td>
-                                                                <td class="size-6em">{{ requisition.created_by }}</td>
                                                             </tr>
                                                         </tbody>
                                                     </table>
@@ -216,21 +171,34 @@
                                                         </tbody>
                                                     </table>
                                                     
-                                                    <table class="table table-bordered" style="width: 100% !important;">
+                                                    <table class="table table-bordered" style="width: 100% !important;" v-for="(details, order) in requisition.details" :key="order">
                                                         <thead>
                                                             <tr class="text-center">
                                                                 <th class="text-left size-6em" width="10%">SL</th>
                                                                 <th class="text-left size-6em" width="50%">Item</th>
                                                                 <th class="text-right size-6em" width="20%">Consumption</th>
-                                                                <th class="text-center size-6em" width="20%">Quantity</th>
+                                                                <th class="text-right size-6em" width="20%">Quantity</th>
                                                             </tr>
                                                         </thead>
                                                         <tbody>
-                                                            <tr v-for="(r, i) in requisition.details" :key="i">
+                                                            <tr>
+                                                                <td colspan="3" class="size-6em"><strong>{{ order }}</strong></td>
+                                                                <td class="text-right size-6em"><small><strong>Prod. Qty - </strong></small>{{ details.prod_qty }} </td>
+                                                            </tr>
+                                                            <tr v-for="(r, i) in details.details" :key="i">
                                                                 <td class="text-left size-6em">{{ i + 1 }}</td>
                                                                 <td class="text-left size-6em">{{ r.item }}</td>
                                                                 <td class="text-right size-6em">{{ r.consumption }}</td>
-                                                                <td class="text-center size-6em">{{ r.total_iss_qty }}</td>
+                                                                <td class="text-right size-6em">{{ r.total_iss_qty }}</td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+
+                                                    <table v-if="fields.search" class="table table-borderless">
+                                                        <tbody>
+                                                            <tr>
+                                                                <th class="size-6em">Note: </th>
+                                                                <td class="size-6em">This result is generated with keyword, '{{ fields.search }}'</td>
                                                             </tr>
                                                         </tbody>
                                                     </table>
@@ -245,7 +213,7 @@
                                                                 <td class="text-center">&nbsp;</td>
                                                                 <td class="text-center">&nbsp;</td>
                                                                 <td class="text-center">&nbsp;</td>
-                                                                <td class="text-center size-6em">{{ requisition.created_by }}</td>
+                                                                <td class="text-center size-6em">{{ requisition.issued_by }}</td>
                                                                 <td class="text-center">&nbsp;</td>
                                                                 <td class="text-center">&nbsp;</td>
                                                             </tr>
@@ -314,10 +282,7 @@ export default {
     data() {
         return {
             fields: {
-                unit_id: null,
-                opr_id: 2,
-                production_date: null,
-                line_id: null,
+                search: null,
             },
             data: [],
             links: {},
@@ -338,16 +303,20 @@ export default {
         this.getRequisitionHistory();
     },
     methods: {
+        searchRequisitionHistory() {
+            this.page = 1;
+            this.getRequisitionHistory();
+        },
         getRequisitionHistory() {
+            let formData = {}
+
+            if (this.fields.search && this.fields.search.length > 2) {
+                formData.search = this.fields.search
+            }
             axios
-                .post('/store_inventory/requisition/sub-store-requisition-history', { 
-                    unit_id: this.fields.unit_id,
-                    opr_id: this.fields.opr_id,
-                    production_date: this.fields.production_date
-                })
+                .post(`/store_inventory/requisition/sub-store-requisition-history?page=${this.page}`, formData)
                 .then(response => {
                     this.data = response.data.data;
-                    console.log(this.data)
                     this.links = response.data.link;
                     this.meta = response.data.meta;
                 })

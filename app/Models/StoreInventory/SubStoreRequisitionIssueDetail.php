@@ -8,25 +8,10 @@ class SubStoreRequisitionIssueDetail extends Model
 {
 	protected $table = 'sub_store_requisition_issue_details';
 	protected $primaryKey = 'id';
-    protected $guarded = ['created_by', 'updated_by'];
 
-    protected $dates = [
-        'created_at', 'updated_at'
-    ];
+    protected $guarded = [];
 
-    /**
-     * The "booted" method of the model.
-     */
-    protected static function booted(): void
-    {
-        static::creating(function (SubStoreRequisitionIssueDetail $model) {
-            $model->created_by = auth()->user()->id;
-        });
-
-        static::updating(function (SubStoreRequisitionIssueDetail $model) {
-            $model->updated_by = auth()->user()->id;
-        });
-    }
+    public $timestamps = false;
     
     /********************************************
      *************** Relationships **************

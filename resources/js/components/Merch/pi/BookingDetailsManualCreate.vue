@@ -123,6 +123,12 @@
                                                         <label for="width">Width</label>
                                                     </div>
                                                 </div>
+                                                <div class="col-sm-4 pr-0">
+                                                    <div class="form-group has-float-label mb-3">
+                                                        <input type="text" class="form-control" id="stl-no" :value="detailSingle.orderBom.stl_no" placeholder="Style No" autocomplete="off" readonly>
+                                                        <label for="stl-no">Style No</label>
+                                                    </div>
+                                                </div>
                                                 <div class="col-sm-2">
                                                     <div class="form-group has-float-label mb-3">
                                                         <input type="text" class="form-control" id="hs_code"
@@ -150,8 +156,9 @@
 
                                                 <tr class="text-center active ">
                                                     <th class="vertical-align" v-if="details.depends_on !== '0' && details.depends_on !== ''">
-                                                        <p v-if="details.depends_on === '1' || details.depends_on === '3'">Color</p>
-                                                        <p v-if="details.depends_on === '2' || details.depends_on === '3'">Size</p>
+                                                        <p v-if="details.depends_on === '1' || details.depends_on === '3' || details.depends_on === '5'">Color</p>
+                                                        <p v-if="details.depends_on === '2' || details.depends_on === '3' || details.depends_on === '5' || details.depends_on === '6'">Size</p>
+                                                        <p v-if="details.depends_on === '4'">Country</p>
                                                     </th>
                                                     <template v-else>
                                                         <th class="vertical-align">Color</th>
@@ -165,6 +172,7 @@
                                                     <th class="vertical-align" width="100">Required Qty</th>
                                                     <th class="vertical-align" width="140">Booking Qty</th>
                                                     <th class="vertical-align" width="120">Required Value</th>
+                                                    <th v-if="details.item_name === 'Carton' && details.depends_on === '4'" class="vertical-align" width="120">Carton Type</th>
                                                 </tr>
                                             </thead>
                                             <tbody class="xyz-body " v-for="orderDeta in details.orderDetails">
@@ -177,13 +185,16 @@
                                                             {{ orderDeta.orderBom.depends_on === '0'?orderDeta.orderBom.gmt_qty:orderDeta.orderBom.garments_qty }}
                                                         </a>
                                                     </td>
-                                                    <td>
-                                                        <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Unit Consumption"  class="number fwb">
+                                                    <td class="table-success">
+                                                        <input v-if="parseInt(orderDeta.orderBom.depends_on) > 0" type="number" step="any" v-model="orderDeta.orderBom.global_unit_consumption" class="form-control cursor-pointer" @input="globalChange(orderDeta, orderDeta.orderBom.global_unit_consumption, 'unit_consumption')" :placeholder="orderDeta.orderBom.unit_consumption">
+
+                                                        <a v-else data-toggle="tooltip" data-placement="top" title="" data-original-title="Unit Consumption"  class="number fwb">
                                                             {{ orderDeta.orderBom.unit_consumption }}
                                                         </a>
                                                     </td>
-                                                    <td>
-                                                        <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Unit Price"  class="number fwb">
+                                                    <td class="table-success">
+                                                        <input v-if="parseInt(orderDeta.orderBom.depends_on) > 0" type="number" step="any" v-model="orderDeta.orderBom.global_unit_price" class="form-control cursor-pointer" @input="globalChange(orderDeta, orderDeta.orderBom.global_unit_price, 'booking_unit_price')" :placeholder="orderDeta.orderBom.precost_unit_price">
+                                                        <a v-else data-toggle="tooltip" data-placement="top" title="" data-original-title="Unit Price"  class="number fwb">
                                                             {{ orderDeta.orderBom.precost_unit_price }}
                                                         </a>
                                                     </td>
@@ -198,7 +209,9 @@
                                                             {{ orderDeta.orderBom.precost_req_qty }}
                                                         </a>
                                                     </td>
-                                                    <td></td>
+                                                    <td class="table-success">
+                                                        <input v-if="parseInt(orderDeta.orderBom.depends_on) > 0" type="number" step="any" v-model="orderDeta.orderBom.global_qty" class="form-control cursor-pointer" @input="globalChange(orderDeta, orderDeta.orderBom.global_qty, 'booking_qty')">
+                                                    </td>
                                                     <td class="text-right">
                                                         <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Requied Value"  class="number fwb">
                                                             {{ orderDeta.orderBom.precost_value }}
@@ -273,18 +286,46 @@
                                                         <td class="text-right"> {{ item.booking_value }}</td>
                                                     </tr>
                                                 </template>
-                                                <template v-if="orderDeta.orderBom.depends_on === '3'" v-for="(po,c) in orderDeta.orderPo">
+                                                <template v-if="orderDeta.orderBom.depends_on === '3' || orderDeta.orderBom.depends_on === '5'" v-for="(po,c) in orderDeta.orderPo">
                                                     <tr class="type-active top_fixed_area">
-                                                        <td colspan="9">
+                                                        <td>
                                                             <h4 class="capilize" >
                                                                 <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Garments Color"  class="number fwb">
                                                                     {{ po.color_name }}
                                                                 </a>
-                                                                <a v-if="po.remarks !== null && fields.buyer_id === '68'" data-toggle="tooltip" data-placement="top" title="" data-original-title="PC9"  class="number fwb">
-                                                                &nbsp; &nbsp; | &nbsp; &nbsp; {{ po.remarks }}
+                                                                <a v-if="orderDeta.orderBom.depends_on === '5'" data-toggle="tooltip" data-placement="top" title="" data-original-title="PO NO"  class="number fwb">
+                                                                &nbsp; &nbsp; | &nbsp; &nbsp; {{ po.po_no }}
                                                                 </a>
                                                                 <a v-if="po.additional_color !== null && fields.buyer_id === '68'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Color Name"  class="number fwb">
                                                                 &nbsp; &nbsp; | &nbsp; &nbsp; {{ po.additional_color }}
+                                                                </a>
+                                                            </h4>
+                                                        </td>
+                                                        <td>
+                                                            <h4 class="capilize text-right" >
+                                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Garment Qty Summary"  class="number fwb">
+                                                                    {{ po.po_gmt_qty }}
+                                                                </a>
+                                                            </h4>
+                                                        </td>
+                                                        <td>
+                                                            <input type="number" step="any" v-model="po.po_avg_consumption" class="form-control cursor-pointer" @input="globalPoChange(orderDeta, po, po.po_avg_consumption, 'unit_consumption')" :placeholder="po.po_avg_consumption">
+                                                        </td>
+                                                        <td>
+                                                            <input type="number" step="any" v-model="po.po_avg_price" class="form-control cursor-pointer" @input="globalPoChange(orderDeta, po, po.po_avg_price, 'booking_unit_price')" :placeholder="po.po_avg_price">
+                                                        </td>
+                                                        <td colspan="3"></td>
+                                                        <td>
+                                                            <h4 class="capilize" >
+                                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Qty Summary"  class="number fwb">
+                                                                    {{ po.po_booking_qty }}
+                                                                </a>
+                                                            </h4>
+                                                        </td>
+                                                        <td>
+                                                            <h4 class="capilize text-right" >
+                                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Value Summary"  class="number fwb">
+                                                                    {{ po.po_booking_value }}
                                                                 </a>
                                                             </h4>
                                                         </td>
@@ -321,7 +362,7 @@
                                                         </tr>
                                                     </template>
                                                 </template>
-                                                <template v-if="orderDeta.orderBom.depends_on === '2'" v-for="(item,k) in orderDeta.poSize">
+                                                <template v-if="orderDeta.orderBom.depends_on === '2' || orderDeta.orderBom.depends_on === '6'" v-for="(item,k) in orderDeta.poSize">
 
                                                     <tr>
                                                         <td>
@@ -350,6 +391,54 @@
                                                         </td>
 
                                                         <td class="text-right"> {{ item.booking_value }}</td>
+                                                    </tr>
+                                                </template>
+                                                <template v-if="orderDeta.orderBom.depends_on === '4'" v-for="(item,k) in orderDeta.orderPo">
+                                                    <tr>
+                                                        <td>
+                                                            <p>
+                                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Country"  class="number fwb">
+                                                                {{ item.po_delivery_country_name }}
+                                                                </a>
+                                                            </p>
+                                                            <p>
+                                                                <a v-if="item.remarks !== null && fields.buyer_id === '68'" data-toggle="tooltip" data-placement="top" title="" data-original-title="PC9"  class="number fwb">
+                                                                {{ item.remarks }}  &nbsp; | &nbsp;
+                                                                </a>
+                                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Color Name"  class="number fwb">
+                                                                {{ item.additional_color }}
+                                                                </a>
+                                                            </p>
+                                                        </td>
+                                                        <!-- <td class="text-right" v-if="orderDeta.po_status === 'yes'"> {{ item.qty }}</td> -->
+                                                        <td class="table-warning" :class="item.garment_qty_status">
+                                                            <input type="number" step="any" v-model="item.qty" class="form-control cursor-pointer" @input="changeGarmentQty(k,orderDeta.orderPo, orderDeta.orderBom.garments_qty, orderDeta)">
+                                                        </td>
+                                                        <td class="table-warning" :class="item.consumption_status">
+                                                            <input type="number" step="any" v-model="item.booking_consumption" class="form-control cursor-pointer" @input="changeConsumption(k,orderDeta.orderPo, orderDeta.orderBom.unit_consumption, orderDeta)">
+                                                        </td>
+
+                                                        <td class="table-warning" :class="item.price_status">
+                                                            <input type="number" step="any" v-model="item.booking_unit_price" class="form-control cursor-pointer" @input="changePrice(k,orderDeta.orderPo, orderDeta.orderBom.total_price, orderDeta)">
+                                                        </td>
+                                                        <td>{{ item.total_booking_price }}</td>
+                                                        <td>{{ item.variation_unit_price }}</td>
+
+                                                        <td class="text-right"> {{ item.booking_max_qty }}</td>
+                                                        <td class="table-warning":class="item.qty_status">
+                                                            <input type="number" step="any" v-model="item.booking_qty" class="form-control cursor-pointer price-amount" @input="changeQty(k,orderDeta.orderPo, orderDeta.orderBom.total_booking_price, orderDeta)">
+                                                        </td>
+
+                                                        <td class="text-right"> {{ item.booking_value }}</td>
+                                                        <td v-if="details.item_name === 'Carton' && details.depends_on === '4'" class="text-right">
+                                                            <v-select v-model="item.carton_type_id" :options="fields.carton_types" label="type" :reduce="type=>type.id" placeholder="Choose Carton Type">
+                                                                <template slot="option.id" slot-scope="option">
+                                                                  <div style="display: flex; align-items: baseline">
+                                                                    <p>{{ option.type }}</p>
+                                                                  </div>
+                                                                </template>
+                                                            </v-select>
+                                                        </td>
                                                     </tr>
                                                 </template>
                                                 <tr v-if="orderDeta.orderBom.depends_on !== '' && orderDeta.orderBom.depends_on > 0 ">
@@ -383,6 +472,7 @@
                                                         <p v-if="parseFloat(orderDeta.total_book_value) > parseFloat(orderDeta.orderBom.precost_value)" class="text-red">{{ orderDeta.total_book_value }}</p>
                                                         <p v-else>{{ orderDeta.total_book_value }}</p>
                                                     </td>
+                                                    <td v-if="details.item_name === 'Carton' && details.depends_on === '4'"></td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -545,6 +635,7 @@
             },
             changeGarmentQty(key, items, req, itemSum){
                 let garmentQty = 0;
+                let item = items[key];
                 $.each(items, function(index, val){
                     if(val.qty !== ''){
                         garmentQty += parseFloat(val.qty);
@@ -574,29 +665,39 @@
                     });
                 }*/
                 this.changeConsumption(key, items, req, itemSum);
-                this.summaryCalChange();
+                // this.summaryCalChange();
             },
             changeConsumption(key, items, req, itemSum){
                 // console.log(key, items, itemSum)
+                let self = this;
                 let item = items[key];
+                if(itemSum.orderBom.uom === 'Gross'){
+                    item.booking_max_qty = parseFloat((item.booking_consumption*item.qty)/144).toFixed(2);
+                }else if(itemSum.orderBom.uom === 'Dozen'){
+                    item.booking_max_qty = parseFloat((item.booking_consumption*item.qty)/12).toFixed(2);
+                }else if(self.fields.buyer_id === '68' && itemSum.orderBom.uom === 'Yard'){
+                    item.booking_max_qty = Math.floor(item.booking_consumption*item.qty);
+                }else{
+                    item.booking_max_qty = Math.round(item.booking_consumption*item.qty);
+                }
+                if(typeof itemSum.orderBom.increase_status !== 'undefined' && itemSum.orderBom.increase_status === 1){
+                    $.each(itemSum.orderBom.buyer_items, function(index, el) {
+                        let toQty = el.to_qty !== null?el.to_qty:100000;
+                        if (item.booking_max_qty >= el.form_qty && item.booking_max_qty <= toQty) {
+                            item.booking_max_qty = parseFloat(item.booking_max_qty) + parseFloat(el.extra_qty);
+                            return false;
+                        }
+                    });
+                }
                 let total = 0;
                 let bookingConsum = 0;
                 let bookingMaxQty = 0;
                 let bookingValue = 0;
                 let totalPrice = 0;
                 let itemCount = 0;
-                let self = this;
+                
                 $.each(items, function(index, val){
                     if(val.booking_consumption !== ''){
-                        if(itemSum.orderBom.uom === 'Gross'){
-                            val.booking_max_qty = parseFloat((val.booking_consumption*val.qty)/144).toFixed(2);
-                        }else if(itemSum.orderBom.uom === 'Dozen'){
-                            val.booking_max_qty = parseFloat((val.booking_consumption*val.qty)/12).toFixed(2);
-                        }else if(self.fields.buyer_id === '68' && itemSum.orderBom.uom === 'Yard'){
-                            val.booking_max_qty = Math.floor(val.booking_consumption*val.qty);
-                        }else{
-                            val.booking_max_qty = Math.round(val.booking_consumption*val.qty);
-                        }
                         val.booking_qty = Math.round(val.booking_max_qty);
                         val.total_booking_price = parseFloat(val.booking_unit_price*val.booking_consumption).toFixed(4);
                         val.variation_unit_price = parseFloat(itemSum.orderBom.precost_unit_price - val.booking_unit_price).toFixed(4);
@@ -700,9 +801,11 @@
                 }*/
                 item.booking_value = parseFloat(item.booking_unit_price*item.booking_qty).toFixed(4);
                 let bookingQty = 0;
+                let bookingVal = 0;
                 $.each(items, function(index, val){
                     if(val.booking_qty !== ''){
                         bookingQty += parseFloat(val.booking_qty);
+                        bookingVal += parseFloat(val.booking_value);
                     }
                 });
                 if(itemSum.orderBom.uom === 'Gross' || itemSum.orderBom.uom === 'Dozen'){
@@ -711,43 +814,52 @@
                     itemSum.total_book_req_qty = Math.round(bookingQty);
                 }
                 itemSum.orderBom.booking_qty = itemSum.total_book_req_qty;
-                itemSum.total_book_value = parseFloat(parseFloat(bookingQty * itemSum.total_book_unit_price)).toFixed(2);
+                itemSum.total_book_value = parseFloat(bookingVal).toFixed(2);
                 itemSum.orderBom.total_booking_value = itemSum.total_book_value;
                 this.summaryCalChange();
             },
             changeMultiConsumption(key, multiItems, items, req, itemSum){
                 // console.log(key, items)
                 let item = items[key];
+                let self = this;
+                if(itemSum.orderBom.uom === 'Gross'){
+                    item.booking_max_qty = parseFloat((item.booking_consumption*item.qty)/144).toFixed(2);
+                }else if(itemSum.orderBom.uom === 'Dozen'){
+                    item.booking_max_qty = parseFloat((item.booking_consumption*item.qty)/12).toFixed(2);
+                }else if(self.fields.buyer_id === '68' && itemSum.orderBom.uom === 'Yard'){
+                    item.booking_max_qty = Math.floor(item.booking_consumption*item.qty);
+                }else{
+                    item.booking_max_qty = Math.round(item.booking_consumption*item.qty);
+                }
+                item.booking_qty = item.booking_max_qty;
+                item.total_booking_price = parseFloat(item.booking_unit_price*item.booking_consumption).toFixed(4);
+                item.variation_unit_price = parseFloat(itemSum.orderBom.precost_unit_price - item.booking_unit_price).toFixed(4);
+                item.booking_value = parseFloat(item.booking_unit_price*item.booking_qty).toFixed(2);
+
                 let total = 0;
                 let bookingConsum = 0;
                 let bookingMaxQty = 0;
                 let bookingValue = 0;
                 let totalPrice = 0;
                 let itemCount = 0;
-                let self = this;
+                let subQty = 0;
+                let subValue = 0;
                 $.each(multiItems, function(i, mitem){
+                    subQty = 0;
+                    subValue = 0;
                     $.each(mitem.poSize, function(index, val){
                         if(val.booking_consumption !== ''){
                             itemCount += 1;
-                            if(itemSum.orderBom.uom === 'Gross'){
-                                val.booking_max_qty = parseFloat((val.booking_consumption*val.qty)/144).toFixed(2);
-                            }else if(itemSum.orderBom.uom === 'Dozen'){
-                                val.booking_max_qty = parseFloat((val.booking_consumption*val.qty)/12).toFixed(2);
-                            }else if(self.fields.buyer_id === '68' && itemSum.orderBom.uom === 'Yard'){
-                                val.booking_max_qty = Math.floor(val.booking_consumption*val.qty);
-                            }else{
-                                val.booking_max_qty = Math.round(val.booking_consumption*val.qty);
-                            }
-                            val.booking_qty = Math.round(val.booking_max_qty);
-                            val.total_booking_price = parseFloat(val.booking_unit_price*val.booking_consumption).toFixed(4);
-                            val.variation_unit_price = parseFloat(itemSum.orderBom.precost_unit_price - val.booking_unit_price).toFixed(4);
-                            val.booking_value = parseFloat(val.booking_unit_price*val.booking_qty).toFixed(4);
                             total += parseFloat(parseFloat(val.booking_consumption).toFixed(4));
                             totalPrice += parseFloat(val.total_booking_price);
                             bookingMaxQty += parseFloat(val.booking_max_qty);
                             bookingValue += parseFloat(val.booking_value);
+                            subQty += Math.round(val.booking_qty);
+                            subValue += parseFloat(val.booking_value);
                         }
                     });
+                    mitem.po_booking_qty = subQty;
+                    mitem.po_booking_value = parseFloat(subValue).toFixed(2);
                 });
                 if(parseFloat(total) > 0){
                     itemSum.total_book_consum = parseFloat(parseFloat(total)/itemCount).toFixed(4);
@@ -779,7 +891,7 @@
                 }
 
                 if(parseFloat(bookingValue) > 0){
-                    itemSum.total_book_value = parseFloat(parseFloat(bookingValue)).toFixed(2);
+                    itemSum.total_book_value = parseFloat(bookingValue).toFixed(2);
                     itemSum.orderBom.total_booking_value = itemSum.total_book_value;
                 }
 
@@ -841,8 +953,13 @@
                 item.booking_value = parseFloat(item.booking_unit_price*item.booking_qty).toFixed(4);
                 let bookingQty = 0;
                 let bookingMaxQty = 0;
+                let bookingValue = 0;
                 let self = this;
+                let subQty = 0;
+                let subValue = 0;
                 $.each(multiItems, function(i, mitem){
+                    subQty = 0;
+                    subValue = 0;
                     $.each(mitem.poSize, function(index, val){
                         if(itemSum.orderBom.uom === 'Gross'){
                             val.booking_max_qty = parseFloat((val.booking_consumption*val.qty)/144).toFixed(2);
@@ -856,8 +973,13 @@
                         bookingMaxQty += parseFloat(val.booking_max_qty);
                         if(val.booking_qty !== ''){
                             bookingQty += parseFloat(val.booking_qty);
+                            subQty += Math.round(val.booking_qty);
+                            bookingValue += parseFloat(val.booking_value);
+                            subValue += parseFloat(val.booking_value);
                         }
                     });
+                    mitem.po_booking_qty = subQty;
+                    mitem.po_booking_value = parseFloat(subValue).toFixed(2);
                 });
 
                 if(itemSum.orderBom.uom === 'Gross' || itemSum.orderBom.uom === 'Dozen'){
@@ -869,7 +991,7 @@
                 }
 
                 itemSum.orderBom.booking_qty = itemSum.total_book_req_qty;
-                itemSum.total_book_value = parseFloat(parseFloat(bookingQty * itemSum.total_book_unit_price)).toFixed(2);
+                itemSum.total_book_value = parseFloat(bookingValue).toFixed(2);
                 itemSum.orderBom.total_booking_value = itemSum.total_book_value;
                 this.summaryCalChange();
             },
@@ -929,6 +1051,70 @@
                     item.booking_qty = Math.round(item.total_booking_require_qty);
                 }*/
                 this.changeSummary(item);
+            },
+            globalChange(orderDeta, setValue, col){
+                let self = this;
+                if(setValue === '' || setValue === null){
+                    setValue = 0;
+                }
+                let depends_on = parseInt(orderDeta.orderBom.depends_on);
+                let poData = orderDeta.orderPo;
+                if([2,6].includes(depends_on)){
+                    poData = orderDeta.poSize;
+                }
+                if([1,2,4,6].includes(depends_on)){
+                    poData.forEach((val, key) => {
+                        if(col == 'unit_consumption'){
+                            val.booking_consumption = setValue;
+                            this.changeConsumption(key,poData, orderDeta.orderBom.unit_consumption, orderDeta)
+                        }else if(col == 'booking_unit_price'){
+                            val.booking_unit_price = setValue;
+                            this.changePrice(key,poData, orderDeta.orderBom.total_price, orderDeta)
+                        }else if(col == 'booking_qty'){
+                            val.booking_qty = setValue;
+                            this.changeQty(key,poData, orderDeta.orderBom.total_booking_price, orderDeta)
+                        }
+                    });
+                }else if([3,5].includes(depends_on)){
+                    $.each(poData, function(i, po){
+                        if(col == 'unit_consumption'){
+                            po.po_avg_consumption = setValue;
+                        }else if(col == 'booking_unit_price'){
+                            po.po_avg_price = setValue;
+                        }
+                        $.each(po.poSize, function(key, val){
+                            // console.log(key, val, orderDeta.orderPo,po.poSize, orderDeta.orderBom.unit_consumption, orderDeta);
+                            if(col == 'unit_consumption'){
+                                val.booking_consumption = setValue;
+                                self.changeMultiConsumption(key, orderDeta.orderPo,po.poSize, orderDeta.orderBom.unit_consumption, orderDeta)
+                            }else if(col == 'booking_unit_price'){
+                                val.booking_unit_price = setValue;
+                                self.changeMultiPrice(key, orderDeta.orderPo,po.poSize, orderDeta.orderBom.total_price, orderDeta)
+                            }else if(col == 'booking_qty'){
+                                val.booking_qty = setValue;
+                                self.changeMultiQty(key, orderDeta.orderPo,po.poSize, orderDeta.orderBom.total_booking_price, orderDeta)
+                            }
+                        });
+                    });
+                }
+            },
+            globalPoChange(orderDeta, po, setValue, col){
+                let self = this;
+                if(setValue === '' || setValue === null){
+                    setValue = 0;
+                }
+                let depends_on = parseInt(orderDeta.orderBom.depends_on);
+                if([3,5].includes(depends_on)){
+                    $.each(po.poSize, function(key, val){
+                        if(col == 'unit_consumption'){
+                            val.booking_consumption = setValue;
+                            self.changeMultiConsumption(key, orderDeta.orderPo,po.poSize, orderDeta.orderBom.unit_consumption, orderDeta)
+                        }else if(col == 'booking_unit_price'){
+                            val.booking_unit_price = setValue;
+                            self.changeMultiPrice(key, orderDeta.orderPo,po.poSize, orderDeta.orderBom.total_price, orderDeta)
+                        }
+                    });
+                }
             },
             formSubmit(){
                 let flag = 0;

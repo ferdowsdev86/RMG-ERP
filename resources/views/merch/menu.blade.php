@@ -574,7 +574,7 @@
                     @endif
 
                     @if($user->can('Thread Brand') || $user->hasRole('Super Admin'))
-                        <li class="@if($segment2 == 'setup' && $segment3=='tape_color') active @endif">
+                        <li class="@if($segment2 == 'setup' && $segment3=='thread_brand') active @endif">
                             <a href="{{ url('merch/setup/thread_brand') }}"><i class="las la-folder-plus"></i>Thread Brand</a>
                         </li>
                     @endif

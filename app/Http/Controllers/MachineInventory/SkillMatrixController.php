@@ -18,6 +18,18 @@ class SkillMatrixController extends Controller
     public function index()
     {
 
+    //  $skillMatrixMaster = DB::table('mbm_ie.skill_matrix_master as skm')
+    //  ->leftJoin('mbm_ie.skill_matrix_details as skd','skm.id','skd.master_id')
+    //  ->leftJoin('mbm_ie.operation_list as ol','skd.operation_id','ol.id')
+    //  ->select('skm.employee_id','skm.temp_id','ol.operation_name as operation_name','skm.last_update_date','skd.operation_id as skm_operation_id')
+    //  ->whereNull('ol.operation_name')
+    //  ->whereNotNull('skd.operation_id')
+    //   ->groupBy('skm.employee_id')
+    //  ->get();
+
+    //  dd($skillMatrixMaster);
+
+
     //    $emp = DB::table('mbm_ie.skill_matrix_master')->pluck('employee_id');
       
     //     $hrValue = DB::table('hr_as_basic_info as h')

@@ -24,8 +24,8 @@ Vue.use(Vuetify)
 require('./resources/merchandising');
 require('./resources/mkt');
 
-// Datatable Core Component
-// require('./resources/datatable');
+//Datatable Core Component
+require('./resources/datatable');
 
 const app = new Vue({
     el: '#app',

@@ -1263,7 +1263,7 @@ export default {
                 meta: {},
                 links: {},
                 request: {
-                    per_page: 'All',
+                    per_page: 20,
                     search: localStorage.getItem('consignment_search'),
                     orderBy: "",
                     orderDir: ""

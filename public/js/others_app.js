@@ -38318,7 +38318,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input[data-v-71ec8703] {\r\n    width: 102% !important;\r\n    border-radius: 6px !important;\r\n    height: auto !important;\n}\n.vs__search[data-v-71ec8703],\r\n.vs__search[data-v-71ec8703]:focus {\r\n    -webkit-appearance: none;\r\n    -moz-appearance: none;\r\n    appearance: none;\r\n    background: none;\r\n    border: 1px solid transparent;\r\n    border-left: none;\r\n    box-shadow: none;\r\n    color: var(--vs-search-input-color);\r\n    flex-grow: 1;\r\n    font-size: var(--vs-font-size);\r\n    line-height: var(--vs-line-height);\r\n    margin: 4px 0 0;\r\n    max-width: 100%;\r\n    outline: none;\r\n    padding: 0 7px;\r\n    width: 0;\r\n    z-index: 1;\r\n    height: 20px;\n}\n.modal-main-containers[data-v-71ec8703] {\r\n    height: 238px;\r\n    overflow: auto;\n}\n.has-search .form-control-feedback[data-v-71ec8703] {\r\n    position: absolute;\r\n    z-index: 2;\r\n    display: block;\r\n    width: 2.375rem;\r\n    height: 2.375rem;\r\n    line-height: 2.2rem;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-71ec8703] {\r\n    position: relative;\r\n    z-index: 2;\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-71ec8703] {\r\n    border-radius: 20px !important;\r\n    padding-left: 30px !important;\n}\r\n\r\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input[data-v-71ec8703] {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search[data-v-71ec8703],\n.vs__search[data-v-71ec8703]:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n.modal-main-containers[data-v-71ec8703] {\n    height: 238px;\n    overflow: auto;\n}\n.has-search .form-control-feedback[data-v-71ec8703] {\n    position: absolute;\n    z-index: 2;\n    display: block;\n    width: 2.375rem;\n    height: 2.375rem;\n    line-height: 2.2rem;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-71ec8703] {\n    position: relative;\n    z-index: 2;\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-71ec8703] {\n    border-radius: 20px !important;\n    padding-left: 30px !important;\n}\n\n", ""]);
 
 // exports
 
@@ -38337,7 +38337,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-659a737a] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-659a737a] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-659a737a] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-659a737a] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\r\n\r\n\r\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\r\n\r\n\r\n\r\n/* CSS Triangles - see Trevor's post */\n#invoice_table td b[data-v-659a737a] {\r\n    font-size: 10px;\n}\n#invoice_table th[data-v-659a737a],\r\n#invoice_table th[data-v-659a737a] {\r\n    white-space: nowrap;\n}\n.input_size[data-v-659a737a] {\r\n    font-size: 10px;\r\n    height: 30px !important;\n}\n.switch[data-v-659a737a] {\r\n    position: relative;\r\n    display: inline-block;\r\n    width: 50px;\r\n    height: 25px;\r\n    margin: 0;\r\n    vertical-align: middle;\n}\n.switch input[data-v-659a737a] {\r\n    display: none;\n}\n.slider[data-v-659a737a] {\r\n    position: absolute;\r\n    cursor: pointer;\r\n    top: 0;\r\n    left: 0;\r\n    right: 0;\r\n    bottom: 0;\r\n    background-color: #101010;\r\n    transition: 0.4s;\n}\n.slider[data-v-659a737a]:before {\r\n    position: absolute;\r\n    content: \"\";\r\n    height: 20px;\r\n    width: 20px;\r\n    left: 3px;\r\n    bottom: 3px;\r\n    background-color: white;\r\n    transition: 0.4s;\n}\ninput:checked+.slider[data-v-659a737a] {\r\n    background-color: #089bab;\n}\ninput:focus+.slider[data-v-659a737a] {\r\n    box-shadow: 0 0 1px #101010;\n}\ninput:checked+.slider[data-v-659a737a]:before {\r\n    transform: translateX(24px);\n}\n.slider.round[data-v-659a737a] {\r\n    border-radius: 34px;\n}\n.slider.round[data-v-659a737a]:before {\r\n    border-radius: 50%;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-659a737a] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-659a737a] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-659a737a] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-659a737a] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n\n\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n\n\n\n/* CSS Triangles - see Trevor's post */\n#invoice_table td b[data-v-659a737a] {\n    font-size: 10px;\n}\n#invoice_table th[data-v-659a737a],\n#invoice_table th[data-v-659a737a] {\n    white-space: nowrap;\n}\n.input_size[data-v-659a737a] {\n    font-size: 10px;\n    height: 30px !important;\n}\n.switch[data-v-659a737a] {\n    position: relative;\n    display: inline-block;\n    width: 50px;\n    height: 25px;\n    margin: 0;\n    vertical-align: middle;\n}\n.switch input[data-v-659a737a] {\n    display: none;\n}\n.slider[data-v-659a737a] {\n    position: absolute;\n    cursor: pointer;\n    top: 0;\n    left: 0;\n    right: 0;\n    bottom: 0;\n    background-color: #101010;\n    transition: 0.4s;\n}\n.slider[data-v-659a737a]:before {\n    position: absolute;\n    content: \"\";\n    height: 20px;\n    width: 20px;\n    left: 3px;\n    bottom: 3px;\n    background-color: white;\n    transition: 0.4s;\n}\ninput:checked+.slider[data-v-659a737a] {\n    background-color: #089bab;\n}\ninput:focus+.slider[data-v-659a737a] {\n    box-shadow: 0 0 1px #101010;\n}\ninput:checked+.slider[data-v-659a737a]:before {\n    transform: translateX(24px);\n}\n.slider.round[data-v-659a737a] {\n    border-radius: 34px;\n}\n.slider.round[data-v-659a737a]:before {\n    border-radius: 50%;\n}\n", ""]);
 
 // exports
 
@@ -92942,6 +92942,99 @@ var QrcodeVue = {
 }(typeof self === "undefined" ? typeof global === "undefined" ? this : global : self));
 
 /* WEBPACK VAR INJECTION */}.call(this, __webpack_require__(/*! ./../webpack/buildin/global.js */ "./node_modules/webpack/buildin/global.js"), __webpack_require__(/*! ./../process/browser.js */ "./node_modules/process/browser.js")))
+
+/***/ }),
+
+/***/ "./node_modules/simple-print/lib/index.js":
+/*!************************************************!*\
+  !*** ./node_modules/simple-print/lib/index.js ***!
+  \************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+/* WEBPACK VAR INJECTION */(function(global) {
+
+function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+function _defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } }
+
+function _createClass(Constructor, protoProps, staticProps) { if (protoProps) _defineProperties(Constructor.prototype, protoProps); if (staticProps) _defineProperties(Constructor, staticProps); return Constructor; }
+
+var SimplePrint =
+/*#__PURE__*/
+function () {
+  function SimplePrint() {
+    var _ref = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {},
+        _ref$name = _ref.name,
+        name = _ref$name === void 0 ? '_blank' : _ref$name,
+        _ref$specs = _ref.specs,
+        specs = _ref$specs === void 0 ? ['fullscreen=yes', 'titlebar=yes', 'scrollbars=yes'] : _ref$specs,
+        _ref$replace = _ref.replace,
+        replace = _ref$replace === void 0 ? true : _ref$replace,
+        _ref$styles = _ref.styles,
+        styles = _ref$styles === void 0 ? [] : _ref$styles;
+
+    _classCallCheck(this, SimplePrint);
+
+    this.name = name;
+    this.specs = specs;
+    this.replace = replace;
+    this.styles = styles;
+  }
+
+  _createClass(SimplePrint, [{
+    key: "render",
+    value: function render(element) {
+      var cb = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : function () {
+        return true;
+      };
+      element = !!element.length ? element[0] : element;
+      if (!(element instanceof Element || element instanceof HTMLDocument)) return window.alert("Element to print can't be found!");
+      if (Array.isArray(this.specs)) this.specs = !!this.specs.length ? this.specs.join(',') : '';
+      var win = window.open('', this.name, this.specs, this.replace);
+      win.document.write("<html><head><title>".concat(document.title, "</title></head><body>").concat(element.innerHTML, "</body></html>"));
+      this.styles.forEach(function (style) {
+        var link = win.document.createElement('link');
+        link.setAttribute('rel', 'stylesheet');
+        link.setAttribute('type', 'text/css');
+        link.setAttribute('href', style);
+        win.document.getElementsByTagName('head')[0].appendChild(link);
+      });
+      setTimeout(function () {
+        win.document.close();
+        win.focus();
+        win.print();
+        win.close();
+        cb();
+      }, 1000);
+    }
+  }, {
+    key: "options",
+    set: function set() {
+      var _ref2 = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {},
+          _ref2$name = _ref2.name,
+          name = _ref2$name === void 0 ? this.name : _ref2$name,
+          _ref2$specs = _ref2.specs,
+          specs = _ref2$specs === void 0 ? this.specs : _ref2$specs,
+          _ref2$replace = _ref2.replace,
+          replace = _ref2$replace === void 0 ? this.replace : _ref2$replace,
+          _ref2$styles = _ref2.styles,
+          styles = _ref2$styles === void 0 ? this.styles : _ref2$styles;
+
+      this.name = name;
+      this.specs = specs;
+      this.replace = replace;
+      this.styles = styles;
+    }
+  }]);
+
+  return SimplePrint;
+}();
+
+global.SimplePrint = SimplePrint;
+module.exports = SimplePrint;
+/* WEBPACK VAR INJECTION */}.call(this, __webpack_require__(/*! ./../../webpack/buildin/global.js */ "./node_modules/webpack/buildin/global.js")))
 
 /***/ }),
 
@@ -175781,8 +175874,10 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var vue_popperjs__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(vue_popperjs__WEBPACK_IMPORTED_MODULE_3__);
 /* harmony import */ var vue_popperjs_dist_vue_popper_css__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! vue-popperjs/dist/vue-popper.css */ "./node_modules/vue-popperjs/dist/vue-popper.css");
 /* harmony import */ var vue_popperjs_dist_vue_popper_css__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(vue_popperjs_dist_vue_popper_css__WEBPACK_IMPORTED_MODULE_4__);
-/* harmony import */ var vuetify__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! vuetify */ "./node_modules/vuetify/dist/vuetify.js");
-/* harmony import */ var vuetify__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(vuetify__WEBPACK_IMPORTED_MODULE_5__);
+/* harmony import */ var simple_print__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! simple-print */ "./node_modules/simple-print/lib/index.js");
+/* harmony import */ var simple_print__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(simple_print__WEBPACK_IMPORTED_MODULE_5__);
+/* harmony import */ var vuetify__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! vuetify */ "./node_modules/vuetify/dist/vuetify.js");
+/* harmony import */ var vuetify__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(vuetify__WEBPACK_IMPORTED_MODULE_6__);
 __webpack_require__(/*! ./bootstrap */ "./resources/js/bootstrap.js");
 window.Vue = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.common.js");
 
@@ -175798,7 +175893,8 @@ Vue.use(__webpack_require__(/*! vue-moment */ "./node_modules/vue-moment/dist/vu
 
 Vue.component('popper', vue_popperjs__WEBPACK_IMPORTED_MODULE_3___default.a);
 
-Vue.use(vuetify__WEBPACK_IMPORTED_MODULE_5___default.a);
+
+Vue.use(vuetify__WEBPACK_IMPORTED_MODULE_6___default.a);
 __webpack_require__(/*! ./resources/compliance */ "./resources/js/resources/compliance.js");
 __webpack_require__(/*! ./resources/billBooking */ "./resources/js/resources/billBooking.js");
 __webpack_require__(/*! ./resources/machineInventory */ "./resources/js/resources/machineInventory.js");
@@ -175814,7 +175910,7 @@ var app = new Vue({
       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
     }
   },
-  vuetify: new vuetify__WEBPACK_IMPORTED_MODULE_5___default.a()
+  vuetify: new vuetify__WEBPACK_IMPORTED_MODULE_6___default.a()
 });
 
 /***/ }),
@@ -175920,7 +176016,7 @@ Vue.component('sk-style-list', __webpack_require__(/*! ../components/Machine-Inv
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\others_app.js */"./resources/js/others_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\others_app.js */"./resources/js/others_app.js");
 
 
 /***/ })

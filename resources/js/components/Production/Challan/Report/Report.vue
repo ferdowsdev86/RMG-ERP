@@ -144,7 +144,7 @@
                                             <td> {{ ch_d.po_qty }} </td>
                                             <td></td>
                                             <td> {{ ch_d.shift_qty }} </td>
-                                            <td> {{ ch_d.po_qty - ch_d.shift_qty }} </td>
+                                            <td> {{ ch_d.shift_qty - ch_d.po_qty }} </td>
                                             <td> {{ ch_d.carton_qty }} </td>
                                             <td></td>
                                             <td> {{ ch_d.country_fob }} </td>
@@ -166,7 +166,7 @@
                                             <td> {{ ch_d.po_qty }} </td>
                                             <td></td>
                                             <td> {{ ch_d.shift_qty }} </td>
-                                            <td> {{ ch_d.po_qty - ch_d.shift_qty }}</td>
+                                            <td> {{ ch_d.shift_qty - ch_d.po_qty  }}</td>
                                             <td> {{ ch_d.carton_qty }} </td>
                                             <td></td>
                                             <td> {{ ch_d.country_fob }} </td>

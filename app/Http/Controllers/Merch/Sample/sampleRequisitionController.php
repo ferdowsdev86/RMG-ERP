@@ -457,16 +457,22 @@ class sampleRequisitionController extends Controller
             "sample_name",
             "sample_id"
         );
-        $data["style"] = collect(
-            DB::Select('call mrf_style("' . $req->buyer . '")')
-        )
-            ->pluck("stl_no", "stl_id")
-            ->toArray();
-        $data["season"] = collect(
-            DB::Select('call mrf_season("' . $req->buyer . '")')
-        )
+        $data["style"] = DB::table('mr_style')->where('mr_buyer_b_id', $req->buyer)
+        ->pluck("stl_no", "stl_id")
+        ->toArray();
+        // $data["style"] = collect(
+        //     DB::Select('call mrf_style("' . $req->buyer . '")')
+        // )
+        //     ->pluck("stl_no", "stl_id")
+        //     ->toArray();
+        $data["season"] = DB::table('mr_season')->where('b_id', $req->buyer)
             ->pluck("se_name", "se_id")
             ->toArray();
+        // $data["season"] = collect(
+        //     DB::Select('call mrf_season("' . $req->buyer . '")')
+        // )
+        //     ->pluck("se_name", "se_id")
+        //     ->toArray();
         $data["supplier"] = collect(supplier_by_id())
             ->pluck("sup_name", "sup_id")
             ->toArray();

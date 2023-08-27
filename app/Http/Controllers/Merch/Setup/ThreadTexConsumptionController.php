@@ -21,16 +21,22 @@ class ThreadTexConsumptionController extends Controller
     public function index()
     {
         $data['colors'] = material_color_by_id();
-        // $data['shades'] = thread_shade_by_id();
+
+        $data['buyers'] = collect(buyer_by_id())->whereIn('b_id', auth()->user()->buyer_permissions())
+        ->all();
 
         $data['shades'] = DB::table('mr_supplier_shades as a')
             ->leftJoin('mr_supplier as b', 'a.supplier_id', 'b.sup_id')
             ->select('a.id', 'a.supplier_id', 'b.sup_name', DB::raw("CONCAT(a.shade_name,'-',b.sup_name) AS shade_name"))
             ->get();
+
         $data['tex_list'] = DB::table('mr_tex_count as a')
             ->leftJoin('mr_supplier as b', 'a.supplier_id', 'b.sup_id')
-            ->select('a.id','b.sup_id', DB::raw("CONCAT(CONCAT(a.tex_name,'-',a.tex_type),'-',b.sup_name) AS tex_name"))
+            ->leftJoin('mr_buyer as byr', 'a.b_id', 'byr.b_id')
+           ->select('a.id','b.sup_id', DB::raw("CONCAT(CONCAT(a.tex_name,'-',a.tex_type,'-',byr.b_shortname),'-',b.sup_name) AS tex_name"))
+            ->whereIn('a.b_id', auth()->user()->buyer_permissions())
             ->get();
+
         $data['thread_brands'] = MrThreadBrand::get();
         $data['items'] = ThreadTexConsumptionMaster::orderBy('id', 'desc')->get();
 //        $data['items'] = $data['items']->groupBy('mr_supplier_id');

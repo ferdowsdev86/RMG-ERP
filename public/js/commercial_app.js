@@ -5258,6 +5258,7 @@ __webpack_require__.r(__webpack_exports__);
         //Audit Credit Date
         res_person: '',
         //Responsible Person
+        total_invoice_value: 0,
         total_rim_value: 0,
         total_fread_value: 0,
         total_insurance_value: 0,
@@ -5462,12 +5463,14 @@ __webpack_require__.r(__webpack_exports__);
     },
     calculate_incentive_value: function calculate_incentive_value() {
       var _this5 = this;
+      var total_invoice_value = 0;
       var total_rim_value = 0;
       var total_fread_value = 0;
       var total_insurance_value = 0;
       var total_net_fob_value = 0;
       var total_incentive_value = 0;
       Object.values(this.fields.invoices).forEach(function (item) {
+        total_invoice_value += item.invoice_value > 0 ? parseFloat(item.invoice_value) : 0;
         total_rim_value += item.rim_value > 0 ? parseFloat(item.rim_value) : 0;
         var fread_amount = item.fread_amount ? parseFloat(item.fread_amount) : 0;
         var insurance_amount = item.insurance_amount ? parseFloat(item.insurance_amount) : 0;
@@ -5478,6 +5481,7 @@ __webpack_require__.r(__webpack_exports__);
         total_net_fob_value += parseFloat(item.net_fob_value);
         total_incentive_value += parseFloat(item.incentive_value);
       });
+      this.fields.total_invoice_value = parseFloat(total_invoice_value).toFixed(2);
       this.fields.total_rim_value = parseFloat(total_rim_value).toFixed(2);
       this.fields.total_fread_value = parseFloat(total_fread_value).toFixed(2);
       this.fields.total_insurance_value = parseFloat(total_insurance_value).toFixed(2);
@@ -5612,6 +5616,7 @@ __webpack_require__.r(__webpack_exports__);
         //Audit Firm Name
         status: '',
         //Responsible Person
+        total_invoice_value: 0,
         total_rim_value: 0,
         total_fread_value: 0,
         total_insurance_value: 0,
@@ -5790,6 +5795,7 @@ __webpack_require__.r(__webpack_exports__);
         this.fields.afn = ''; //Audit Firm Name
         this.fields.status = ''; //Responsible Person
         this.invoiceListDataModal = true;
+        this.fields.total_invoice_value = 0;
         this.fields.total_rim_value = 0;
         this.fields.total_fread_value = 0;
         this.fields.total_insurance_value = 0;
@@ -5883,12 +5889,14 @@ __webpack_require__.r(__webpack_exports__);
     },
     calculate_incentive_value: function calculate_incentive_value() {
       var _this7 = this;
+      var total_invoice_value = 0;
       var total_rim_value = 0;
       var total_fread_value = 0;
       var total_insurance_value = 0;
       var total_net_fob_value = 0;
       var total_incentive_value = 0;
       Object.values(this.fields.invoices).forEach(function (item) {
+        total_invoice_value += item.invoice_value > 0 ? parseFloat(item.invoice_value) : 0;
         total_rim_value += item.rim_value > 0 ? parseFloat(item.rim_value) : 0;
         var fread_amount = item.fread_amount ? parseFloat(item.fread_amount) : 0;
         var insurance_amount = item.insurance_amount ? parseFloat(item.insurance_amount) : 0;
@@ -5899,6 +5907,7 @@ __webpack_require__.r(__webpack_exports__);
         total_net_fob_value += parseFloat(item.net_fob_value);
         total_incentive_value += parseFloat(item.incentive_value);
       });
+      this.fields.total_invoice_value = parseFloat(total_invoice_value).toFixed(2);
       this.fields.total_rim_value = parseFloat(total_rim_value).toFixed(2);
       this.fields.total_fread_value = parseFloat(total_fread_value).toFixed(2);
       this.fields.total_insurance_value = parseFloat(total_insurance_value).toFixed(2);
@@ -51743,6 +51752,36 @@ var render = function render() {
       directives: [{
         name: "model",
         rawName: "v-model.trim",
+        value: invoice.invoice_value,
+        expression: "invoice.invoice_value",
+        modifiers: {
+          trim: true
+        }
+      }],
+      staticClass: "form-control text-right",
+      "class": parseFloat(invoice.invoice_value) > 0 ? "" : "bg-danger text-white",
+      staticStyle: {
+        width: "100px"
+      },
+      attrs: {
+        type: "text"
+      },
+      domProps: {
+        value: invoice.invoice_value
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(invoice, "invoice_value", $event.target.value.trim());
+        },
+        blur: function blur($event) {
+          return _vm.$forceUpdate();
+        }
+      }
+    })]), _vm._v(" "), _c("td", [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model.trim",
         value: invoice.rim_value,
         expression: "invoice.rim_value",
         modifiers: {
@@ -51894,6 +51933,8 @@ var render = function render() {
   }), _vm._v(" "), _c("td", {
     staticClass: "sticky-footer text-right font-weight-bold"
   }, [_vm._v("Total")]), _vm._v(" "), _c("td", {
+    staticClass: "sticky-footer text-right font-weight-bold"
+  }, [_vm._v(_vm._s(_vm.fields.total_invoice_value > 0 ? _vm.fields.total_invoice_value : ""))]), _vm._v(" "), _c("td", {
     staticClass: "sticky-footer text-right font-weight-bold"
   }, [_vm._v(_vm._s(_vm.fields.total_rim_value > 0 ? _vm.fields.total_rim_value : ""))]), _vm._v(" "), _c("td", {
     staticClass: "sticky-footer text-right font-weight-bold"
@@ -52238,7 +52279,7 @@ var render = function render() {
     staticClass: "modal right fade show",
     staticStyle: {
       display: "block",
-      background: "rgba(0,0,0,0.5)"
+      background: "rgba(0, 0, 0, 0.5)"
     },
     attrs: {
       id: "right_modal_item",
@@ -52248,6 +52289,9 @@ var render = function render() {
     }
   }, [_c("div", {
     staticClass: "modal-dialog modal-lg right-modal-width",
+    staticStyle: {
+      width: "95% !important"
+    },
     attrs: {
       role: "document"
     }
@@ -52664,6 +52708,11 @@ var staticRenderFns = [function () {
       "z-index": "99 !important"
     }
   }, [_vm._v("RDT")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center sticky-head2",
+    staticStyle: {
+      "z-index": "99 !important"
+    }
+  }, [_vm._v("Inv Value")]), _vm._v(" "), _c("th", {
     staticClass: "text-center sticky-head2",
     staticStyle: {
       "z-index": "99 !important"
@@ -53439,6 +53488,36 @@ var render = function render() {
       directives: [{
         name: "model",
         rawName: "v-model.trim",
+        value: invoice.invoice_value,
+        expression: "invoice.invoice_value",
+        modifiers: {
+          trim: true
+        }
+      }],
+      staticClass: "form-control text-right",
+      "class": parseFloat(invoice.invoice_value) > 0 ? "" : "bg-danger text-white",
+      staticStyle: {
+        width: "100px"
+      },
+      attrs: {
+        type: "text"
+      },
+      domProps: {
+        value: invoice.invoice_value
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(invoice, "invoice_value", $event.target.value.trim());
+        },
+        blur: function blur($event) {
+          return _vm.$forceUpdate();
+        }
+      }
+    })]), _vm._v(" "), _c("td", [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model.trim",
         value: invoice.rim_value,
         expression: "invoice.rim_value",
         modifiers: {
@@ -53590,6 +53669,8 @@ var render = function render() {
   }), _vm._v(" "), _c("td", {
     staticClass: "sticky-footer text-right font-weight-bold"
   }, [_vm._v("Total")]), _vm._v(" "), _c("td", {
+    staticClass: "sticky-footer text-right font-weight-bold"
+  }, [_vm._v(_vm._s(_vm.fields.total_invoice_value > 0 ? _vm.fields.total_invoice_value : ""))]), _vm._v(" "), _c("td", {
     staticClass: "sticky-footer text-right font-weight-bold"
   }, [_vm._v(_vm._s(_vm.fields.total_rim_value > 0 ? _vm.fields.total_rim_value : ""))]), _vm._v(" "), _c("td", {
     staticClass: "sticky-footer text-right font-weight-bold"
@@ -53934,7 +54015,7 @@ var render = function render() {
     staticClass: "modal right fade show",
     staticStyle: {
       display: "block",
-      background: "rgba(0,0,0,0.5)"
+      background: "rgba(0, 0, 0, 0.5)"
     },
     attrs: {
       id: "right_modal_item",
@@ -53944,6 +54025,9 @@ var render = function render() {
     }
   }, [_c("div", {
     staticClass: "modal-dialog modal-lg right-modal-width",
+    staticStyle: {
+      width: "95% !important"
+    },
     attrs: {
       role: "document"
     }
@@ -54360,6 +54444,11 @@ var staticRenderFns = [function () {
       "z-index": "99 !important"
     }
   }, [_vm._v("RDT")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center sticky-head2",
+    staticStyle: {
+      "z-index": "99 !important"
+    }
+  }, [_vm._v("Inv Value")]), _vm._v(" "), _c("th", {
     staticClass: "text-center sticky-head2",
     staticStyle: {
       "z-index": "99 !important"

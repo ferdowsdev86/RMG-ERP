@@ -199,6 +199,7 @@
                                         <th class="text-center sticky-head2">Country</th>
                                         <th class="text-center sticky-head2" style="z-index:99 !important;">Vsl Sail</th>
                                         <th class="text-center sticky-head2" style="z-index:99 !important;">RDT</th>
+                                        <th class="text-center sticky-head2" style="z-index:99 !important;">Inv Value</th>
                                         <th class="text-center sticky-head2" style="z-index:99 !important;">Rim Value</th>
                                         <th class="text-center sticky-head2" style="z-index:99 !important;">Freight Charge</th>
                                         <th class="text-center sticky-head2" style="z-index:99 !important;">Insurance Amount</th>
@@ -243,6 +244,9 @@
                                         </td>
                                         <td>
                                             <input type="date" style="width:100px;" class="form-control" v-model="invoice.rdt" />
+                                        </td>
+                                        <td>
+                                            <input type="text" style="width:100px;" class="form-control text-right" :class="parseFloat(invoice.invoice_value) > 0 ? '' : 'bg-danger text-white'" v-model.trim="invoice.invoice_value" />
                                         </td>
                                         <td>
                                             <input type="text" style="width:100px;" class="form-control text-right" :class="parseFloat(invoice.rim_value) > 0 ? '' : 'bg-danger text-white'" @input="calculate_incentive_value" v-model.trim="invoice.rim_value" />
@@ -290,6 +294,7 @@
                                         <td class="sticky-footer text-right font-weight-bold"></td>
                                         <td class="sticky-footer text-right font-weight-bold"></td>
                                         <td class="sticky-footer text-right font-weight-bold">Total</td>
+                                        <td class="sticky-footer text-right font-weight-bold">{{ fields.total_invoice_value > 0 ? fields.total_invoice_value : '' }}</td>
                                         <td class="sticky-footer text-right font-weight-bold">{{ fields.total_rim_value > 0 ? fields.total_rim_value : '' }}</td>
                                         <td class="sticky-footer text-right font-weight-bold">{{ fields.total_fread_value > 0 ? fields.total_fread_value : '' }}</td>
                                         <td class="sticky-footer text-right font-weight-bold">{{ fields.total_insurance_value > 0 ? fields.total_insurance_value : '' }}</td>
@@ -364,7 +369,7 @@
                                         <td>
                                             <input type="checkbox" id="check" v-model="btb.check" :value="false" @change="check_all_btb_data_are_select_or_not()" />
                                         </td>
-                                        
+
                                     </tr>
                                 </tbody>
                             </table>
@@ -382,8 +387,9 @@
         </div>
 
         <!-- Start :: Invoice Modal -->
-        <div v-if="invoiceListDataModal" id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
-            <div class="modal-dialog modal-lg right-modal-width" role="document" >
+        <div v-if="invoiceListDataModal" id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show"
+            aria-modal="true" style="display: block;background: rgba(0, 0, 0, 0.5);">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 95% !important;">
                 <div class="modal-content">
                     <div class="modal-header">
                         <a class="view prev_btn-job" @click="invoiceListDataModal=false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
@@ -557,6 +563,7 @@ export default {
                 fc_dt:'',//Fund Credit Date
                 afn:'',//Audit Firm Name
                 status:'',//Responsible Person
+                total_invoice_value:0,
                 total_rim_value:0,
                 total_fread_value:0,
                 total_insurance_value:0,
@@ -645,8 +652,8 @@ export default {
                         );
                 });
             }
-            
-            
+
+
             let found_uncheck_btb = false;
             Object.values(filteredBtb).forEach(function (val) {
                 if (val.check == false) {
@@ -766,6 +773,7 @@ export default {
                 this.fields.afn = '';//Audit Firm Name
                 this.fields.status = '';//Responsible Person
                 this.invoiceListDataModal = true;
+                this.fields.total_invoice_value = 0;
                 this.fields.total_rim_value = 0;
                 this.fields.total_fread_value = 0;
                 this.fields.total_insurance_value = 0;
@@ -854,12 +862,14 @@ export default {
         },
         calculate_incentive_value()
         {
+            let total_invoice_value = 0;
             let total_rim_value = 0;
             let total_fread_value = 0;
             let total_insurance_value = 0;
             let total_net_fob_value = 0;
             let total_incentive_value = 0;
             Object.values(this.fields.invoices).forEach((item) => {
+                total_invoice_value += item.invoice_value > 0 ? parseFloat(item.invoice_value) : 0;
                 total_rim_value += item.rim_value > 0 ? parseFloat(item.rim_value) : 0;
                 let fread_amount = item.fread_amount ? parseFloat(item.fread_amount) : 0;
                 let insurance_amount = item.insurance_amount ? parseFloat(item.insurance_amount) : 0;
@@ -870,6 +880,7 @@ export default {
                 total_net_fob_value += parseFloat(item.net_fob_value);
                 total_incentive_value += parseFloat(item.incentive_value);
             });
+            this.fields.total_invoice_value = parseFloat(total_invoice_value).toFixed(2);
             this.fields.total_rim_value = parseFloat(total_rim_value).toFixed(2);
             this.fields.total_fread_value = parseFloat(total_fread_value).toFixed(2);
             this.fields.total_insurance_value = parseFloat(total_insurance_value).toFixed(2);

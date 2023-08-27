@@ -1,13 +1,7 @@
 <template>
-    <div
-        id="right_modal_item"
-        role="dialog"
-        aria-labelledby="right_modal_item"
-        class="modal right fade show"
-        aria-modal="true"
-        style="display: block"
-    >
-        <div class="modal-dialog modal-lg right-modal-width" role="document">
+    <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show"
+        aria-modal="true" style="display: block;background: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 95% !important;">
             <div class="modal-content">
                 <div class="modal-header">
                     <a
@@ -101,7 +95,7 @@
                                                             </template>
                                                             <tr class="bg-primary">
                                                                 <td colspan="5">Total</td>
-                                                                
+
                                                                 <td class="text-center">
                                                                     {{ t.total_receive_qty }}
                                                                 </td>

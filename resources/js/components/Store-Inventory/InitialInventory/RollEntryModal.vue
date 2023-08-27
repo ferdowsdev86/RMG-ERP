@@ -1,7 +1,7 @@
 <template>
     <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show"
-        aria-modal="true" style="display: block;">
-        <div class="modal-dialog modal-lg right-modal-width" role="document">
+        aria-modal="true" style="display: block;background: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 95% !important;">
             <div class="modal-content">
                 <div class="modal-header">
                     <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal"

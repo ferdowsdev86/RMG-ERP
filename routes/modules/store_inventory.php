@@ -60,6 +60,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/get_roll_info/{gate_id}', 'InitialInventoryController@get_roll_info');
         Route::get('/get_acc_info/{gate_id}', 'InitialInventoryController@get_acc_info');
         Route::post('/package_store', 'InitialInventoryController@package_store');
+        Route::post('/manual_package_store', 'InitialInventoryController@manual_package_store');
         Route::post('/roll_store', 'InitialInventoryController@roll_store');
         Route::post('/package_roll_draft', 'InitialInventoryController@package_roll_draft');
         Route::post('/package_roll_store', 'InitialInventoryController@package_roll_store');

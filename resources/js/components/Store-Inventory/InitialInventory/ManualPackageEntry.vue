@@ -1,0 +1,424 @@
+<template>
+    <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show"
+        aria-modal="true" style="display: block;background: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 95% !important;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal"
+                        data-placement="top" title="" data-original-title="Freight Certificate">
+                        <i class="las la-chevron-left"></i>
+                    </a>
+                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Manual Package Entry</h5>
+                    <button type="button" class="close" @click="$emit('hideModal')" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-content-result content-result" id="body_result_section">
+                        <div class="panel">
+                            <div class="panel-body p-0">
+                                <div class="col-md-12">
+                                    <table class="table table-sm table-bordered">
+                                        <thead>
+                                            <tr class="sticky-top">
+                                                <th scope="col" class="text-center bg-primary" style="white-space:nowrap;">SL</th>
+                                                <th scope="col" class="text-center bg-primary">Color Group</th>
+                                                <th scope="col" class="text-center bg-primary" style="white-space:nowrap;">Total Roll</th>
+                                                <th scope="col" class="text-center bg-primary" style="white-space:nowrap;">Total Qty</th>
+                                                <th scope="col" class="text-center bg-primary" style="width:180px;">Color</th>
+                                                <th scope="col" class="text-center bg-primary" style="width:180px;">Color Roll</th>
+                                                <th scope="col" class="text-center bg-primary" style="width:180px;">Color Qty</th>
+                                                <th scope="col" class="text-center bg-primary" style="width:200px;">Style</th>
+                                                <th scope="col" class="text-center bg-primary" style="white-space:nowrap;">Style Roll</th>
+                                                <th scope="col" class="text-center bg-primary" style="white-space:nowrap;">Style Qty</th>
+                                                <th scope="col" class="text-center bg-primary"></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                        <template v-for="(color,i) in fields.manual_colors">
+                                            <template v-for="(roll_color,j) in color.colors">
+                                                <tr v-for="(style,k) in roll_color.styles" :key="i+'_'+j+'_'+k">
+                                                    <td class="text-center" style="white-space:nowrap;" v-if="j === 0 && k === 0" :rowspan="color.colors.reduce((n, {row}) => parseInt(n) + parseInt(row), 0)">{{ i+1 }}</td>
+                                                    <td class="text-center" style="white-space:nowrap;" v-if="j === 0 && k === 0" :rowspan="color.colors.reduce((n, {row}) => parseInt(n) + parseInt(row), 0)">{{ color.clr_name }}</td>
+                                                    <td class="text-center" style="white-space:nowrap;" v-if="j === 0 && k === 0" :rowspan="color.colors.reduce((n, {row}) => parseInt(n) + parseInt(row), 0)">{{ color.total_roll }}</td>
+                                                    <td class="text-center" style="white-space:nowrap;" v-if="j === 0 && k === 0" :rowspan="color.colors.reduce((n, {row}) => parseInt(n) + parseInt(row), 0)">{{ color.total_roll_qty }}</td>
+                                                    <td v-if="k===0" style="position:relative;padding-left:25px;" :rowspan="roll_color.styles.length">
+                                                        <a v-if="j === 0" data-toggle="tooltip" data-placement="top"
+                                                        title="" data-original-title="Add More Color"
+                                                        @click="addMoreManualColor(color)">
+                                                            <i class="fa fa-plus-circle text-success add-more-icon"></i>
+                                                        </a>
+                                                        <a v-else data-toggle="tooltip" data-placement="top"
+                                                        title="" data-original-title="Remove" @click="removeManualColor(color,j)">
+                                                            <i class="fa fa-minus-circle text-danger add-more-icon"></i>
+                                                        </a>
+
+                                                        <v-select v-model="roll_color.clr_id" style="width:200px;background:white;" :id="`item-color-${i}-${j}`" :options="color_list" label="clr_name" :reduce="color=>color.clr_id" placeholder="Select Color">
+
+                                                        </v-select>
+
+                                                    </td>
+                                                    <td v-if="k===0" style="text-align:center;padding-left:25px;" :rowspan="roll_color.styles.length">
+                                                        {{ roll_color.total_roll }}
+                                                    </td>
+                                                    <td v-if="k===0" style="text-align:center;padding-left:25px;" :rowspan="roll_color.styles.length">
+                                                        {{ roll_color.receive_qty }}
+                                                    </td>
+                                                    <td style="position:relative;padding-left:25px;">
+                                                        <a v-if="k === 0" data-toggle="tooltip" data-placement="top"
+                                                        title="" data-original-title="Add More Color"
+                                                        @click="addMoreManualColorStyle(roll_color)">
+                                                            <i class="fa fa-plus-circle text-success add-more-icon"></i>
+                                                        </a>
+                                                        <a v-else data-toggle="tooltip" data-placement="top"
+                                                        title="" data-original-title="Remove" @click="removeManualColorStyle(roll_color,k)">
+                                                            <i class="fa fa-minus-circle text-danger add-more-icon"></i>
+                                                        </a>
+
+                                                        <v-select v-model="style.stl_id" style="width:300px;background:white;" :id="`item-style-${i}-${j}-${k}`" :options="fields.style_list" label="stl_no" :reduce="style=>style.stl_id" placeholder="Select Style">
+
+                                                        </v-select>
+
+                                                    </td>
+                                                    <td class="text-center" style="white-space:nowrap;">{{ style.total_roll }}</td>
+                                                    <td class="text-center" style="white-space:nowrap;width: 100px;">
+                                                        <input type="number" min="0" class="form-control text-center" style="width: 100px;" :id="`item-style-${i}-${j}-${k}`" v-model="style.receive_qty">
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <button type="button"
+                                                        :disabled="(style.stl_id && roll_color.clr_id) ? false : true"
+                                                        :style="(!style.stl_id && !roll_color.clr_id) ? 'color:white !important;' : ''"
+                                                                class="btn btn-xs btn-warning"
+                                                                @click="showColorRollList(color,i,j,k)"
+                                                                data-toggle="tooltip"
+                                                                data-placement="top"
+                                                                :title="`Show Roll List`"
+                                                                data-original-title="Show Roll List">
+                                                                <i class="ace-icon fa fa-th-list"></i>
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            </template>
+                                        </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <a class="btn btn-danger btn-sm mr-2" data-toggle="tooltip" data-dismiss="modal"
+                        @click="$emit('hideModal')"><i class="las la-times"></i> Close </a>
+                    <a class="btn btn-primary btn-sm" @click="savePkgModal = true"><i class="las la-save"></i> Save</a>
+                </div>
+            </div>
+        </div>
+
+         <!-- Start :: Manual Color Roll List Modal -->
+        <div id="splTrack-modal" v-if="manual_color_roll_dialog" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+              class="modal fade show" style="
+                  display: block;
+                  padding-left: 0px;
+                  background: rgba(0, 0, 0, 0.5);
+                  overflow: scroll;
+              " aria-modal="true">
+            <div role="document" class="modal-dialog modal-xl" style="width: 1050px !important;margin: 50px auto;left: 0;">
+                <div class="modal-content" style="height: auto !important;">
+                    <div class="modal-header row m-0 bg-primary">
+                        <div class="col-md-6">
+                            <h4 class="modal-title text-white">Roll List</h4>
+                        </div>
+                        <div class="icon-input col-md-4 p-0">
+                            <input class="form-control float-right bg-white" style="width: 250px" type="text"
+                                v-model="searchValue" placeholder="Search..." />
+                            <i class="fa fa-search"></i>
+                        </div>
+                    </div>
+                    <form id="sampleModal">
+                        <div class="modal-body" style="
+                                padding: 0px;
+                            height: 50vh;overflow: scroll;
+                            ">
+                            <div class="container p-o">
+                                <table class="table table-bordered table-sm table-hovered">
+                                    <thead>
+                                        <tr class="sticky-head">
+                                            <th scope="col" class="text-center bg-primary"> SL NO </th>
+                                            <th scope="col" class="text-center bg-primary">Factory Roll No.</th>
+                                            <th scope="col" class="text-center bg-primary">Cutable Witdh</th>
+                                            <th scope="col" class="text-center bg-primary">Supplier Width</th>
+                                            <th scope="col" class="text-center bg-primary">Actual Width</th>
+                                            <th scope="col" class="text-center bg-primary">Supplier Roll No.</th>
+                                            <th scope="col" class="text-center bg-primary">Supplier Length (Yds./Mtr.)</th>
+                                            <th scope="col" class="text-center bg-primary">Lot No.</th>
+                                            <th scope="col" class="text-center bg-primary" style="padding-bottom: 0px;">
+                                                <input type="checkbox" id="check_all" v-model="isCheckAll" @click='checkAllManualRoll()' />
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(roll, i) in colorRollList" :key="i" :style="manual_color_checked_rolls.includes(roll.id) && !style_checked_rolls.includes(roll.id) ? 'background:#ffc3c3;' : ''">
+                                            <td class="text-center">{{ i + 1 }}</td>
+                                            <td class="text-center">{{ roll.roll_no ?? '' }}</td>
+                                            <td class="text-center">{{ roll.cutable_width }}</td>
+                                            <td class="text-center">{{ roll.inv_width }}</td>
+                                            <td class="text-center">{{ roll.act_width }}</td>
+                                            <td class="text-center">{{ roll.sup_roll_no }}</td>
+                                            <td class="text-center">{{ roll.inv_yds }}</td>
+                                            <td class="text-center">{{ roll.lot_no }}</td>
+                                            <td style="text-align: center;">
+                                                <input type="checkbox" :disabled="manual_color_checked_rolls.includes(roll.id) && !style_checked_rolls.includes(roll.id)" v-model="style_checked_rolls" :value="roll.id" @change="updateCheckAllManualRoll"
+                                                    name="roll_no" :id="`roll_no_${roll.id}`" />
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div style="border-top: 1px solid #d7dbda;padding: 10px;text-align: right;">
+                            <table class="table table-borderless m-0 c-table table-sm">
+                                <tbody>
+                                    <tr>
+                                        <td width="70%"></td>
+                                        <td width="30%">
+                                            <div class="form-group has-float-label m-0" style="display: flex;justify-content: space-evenly;">
+                                                <label for="total_qty" >Total Qty</label>
+                                                <input type="text" id="total_qty" style="width:120px;height: 30px;margin-right: 10px;" class="form-control text-right" v-model="total_roll_qty" autocomplete="off" readonly />
+                                                <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                                    @click="manual_color_roll_dialog = false">
+                                                    Close
+                                                </button>
+                                                <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                                                    @click="confirmSelectedRoll()">
+                                                    Confirm
+                                                </button>
+                                            </div>
+
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- End :: Manual Color Roll List Modal -->
+        <v-dialog v-model="savePkgModal" max-width="500px">
+            <v-card>
+                <v-card-title class="font-weight-bold text-center">
+                    <h6 class="delete_title">Are you sure to submit data?</h6>
+                </v-card-title>
+                <v-card-actions>
+                    <v-spacer></v-spacer>
+                    <button text @click="savePkgBtn()" class="btn btn-success btn-sm text-white mr-5">
+                        <i v-if="btnLoader === true" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-check-circle"></i> Yes, Submit
+                    </button>
+                    <button text @click="savePkgModal = false" class="btn btn-danger btn-sm text-white mr-5">
+                        <i class="fa fa-times-circle"></i> Close
+                    </button>
+                    <v-spacer></v-spacer>
+                </v-card-actions>
+            </v-card>
+        </v-dialog>
+    </div>
+</template>
+
+<script>
+export default {
+    name: "ManualPackageEntry",
+    props: ['fields','color_list'],
+    data() {
+        return {
+            loading: false,
+            btnLoader:false,
+            savePkgModal:false,
+            manual_color_roll_dialog:false,
+            manual_group_color_index:'',
+            manual_color_index:'',
+            manual_color_style_index:'',
+            manual_color_rolls:[],
+            manual_color_checked_rolls:[],
+            style_checked_rolls:[],
+            isCheckAll:false,
+            total_roll_qty:0,
+            searchValue:''
+        };
+    },
+    computed: {
+        colorRollList() {
+            let resultArray = this.manual_color_rolls;
+            if (this.searchValue && resultArray.length > 0) {
+                resultArray = resultArray.filter((item) => {
+                    return (
+                        item.roll_no
+                            ?.toLowerCase()
+                            .includes(this.searchValue.toLowerCase().trim())
+                    );
+                });
+            }
+            return resultArray;
+        },
+    },
+    methods: {
+        savePkgBtn(){
+            this.btnLoader = true;
+            axios
+                .post("/store_inventory/initial_inventory/manual_package_store", this.fields)
+                .then((response) => {
+                    this.btnLoader = false;
+                    $.notify(response.data.message, response.data.type);
+                    if (response.data.type === "success") {
+                        this.savePkgModal = false;
+                        this.$emit('hideModal')
+                        this.$emit('rollModel', this.fields.gi_id);
+                    }
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
+        },
+        addMoreManualColor(color)
+        {
+            color.colors.push({
+                            clr_id:'',
+                            clr_name:'',
+                            receive_qty:'',
+                            total_roll:'',
+                            row:1,
+                            styles:[{
+                                stl_id:'',
+                                receive_qty:'',
+                                total_roll:'',
+                                rolls:[]
+                            }]
+                        });
+        },
+        removeManualColor(color,k)
+        {
+            color.colors.splice(k, 1);
+        },
+        addMoreManualColorStyle(roll_color)
+        {
+            roll_color.styles.push({
+                                stl_id:'',
+                                receive_qty:'',
+                                total_roll:'',
+                                rolls:[]
+                            });
+            roll_color.row = parseInt(roll_color.row) + 1;
+        },
+        removeManualColorStyle(roll_color,k)
+        {
+            roll_color.styles.splice(k, 1);
+            roll_color.row = parseInt(roll_color.row) - 1;
+        },
+
+        showColorRollList(color,group_color_index,color_index,style_index)
+        {
+            this.isCheckAll = false;
+            this.manual_group_color_index = group_color_index;
+            this.manual_color_index = color_index;
+            this.manual_color_style_index = style_index;
+            this.manual_color_rolls = color.rolls;
+            this.style_checked_rolls = color.colors[color_index].styles[style_index].rolls.map(roll => roll.id);
+            this.updateCheckAllManualRoll();
+            this.calculateCheckedRollQty();
+            this.manual_color_roll_dialog = true;
+        },
+        confirmSelectedRoll()
+        {
+            if(this.style_checked_rolls.length > 0)
+            {
+                this.fields.manual_colors[this.manual_group_color_index].colors[this.manual_color_index].styles[this.manual_color_style_index].rolls = [];
+                Object.values(this.manual_color_rolls).forEach((roll) => {
+                    if((this.style_checked_rolls).includes(roll.id))
+                    {
+                        this.fields.manual_colors[this.manual_group_color_index].colors[this.manual_color_index].styles[this.manual_color_style_index].rolls.push(roll);
+                    }
+                });
+                this.manualAllCheckedRolls();
+                this.caclculateAllManualColorQty();
+                this.manual_color_roll_dialog = false;
+            }else{
+                $.notify('Please check at least one roll','error');
+            }
+        },
+        caclculateAllManualColorQty()
+        {
+            Object.values(this.fields.manual_colors[this.manual_group_color_index].colors).forEach((color) => {
+                Object.values(color.styles).forEach((style) => {
+                    style.receive_qty = style.rolls.reduce((n, {inv_yds}) => parseInt(n) + parseInt(inv_yds), 0);
+                    style.total_roll  = style.rolls.length;
+                });
+                color.receive_qty = color.styles.reduce((n, {receive_qty}) => parseInt(n) + parseInt(receive_qty), 0);
+                color.total_roll  = color.styles.reduce((n, {total_roll}) => parseInt(n) + parseInt(total_roll), 0);
+            });
+        },
+        checkAllManualRoll()
+        {
+            this.isCheckAll = !this.isCheckAll;
+            this.style_checked_rolls = [];
+            if(this.isCheckAll)
+            {
+                this.style_checked_rolls = this.manual_color_rolls.map(roll => roll.id);
+            }
+            this.calculateCheckedRollQty();
+        },
+        updateCheckAllManualRoll()
+        {
+            if(this.manual_color_rolls.length === this.style_checked_rolls.length){
+                this.isCheckAll = true;
+            }else{
+                this.isCheckAll = false;
+            }
+            this.calculateCheckedRollQty();
+        },
+        calculateCheckedRollQty()
+        {
+            let total_qty = 0;
+            Object.values(this.manual_color_rolls).forEach((roll) => {
+                if((this.style_checked_rolls).includes(roll.id))
+                {
+                    total_qty += parseFloat(roll.inv_yds);
+                }
+            });
+            this.total_roll_qty = total_qty;
+        },
+        manualAllCheckedRolls()
+        {
+            this.manual_color_checked_rolls = [];
+            Object.values(this.fields.manual_colors).forEach((item) => {
+                Object.values(item.colors).forEach((color) => {
+                    Object.values(color.styles).forEach((style) => {
+                        Object.values(style.rolls).forEach((roll) => {
+                            this.manual_color_checked_rolls.push(roll.id);
+                        });
+                    });
+                });
+            });
+        }
+    },
+}
+</script>
+
+<style scoped>
+.icon-input {
+    position: relative;
+}
+.icon-input i {
+    position: absolute;
+    top: 0;
+    right: 0px;
+    width: 30px;
+    height: 35px;
+    background: #0796a5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 0 6px 6px 0;
+    color: white;
+}
+</style>

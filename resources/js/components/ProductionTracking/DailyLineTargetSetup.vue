@@ -12,6 +12,10 @@
                        @click="addNew(true)">
                         <i class="fa fa-plus"></i> Add New Daily Line Target
                     </a>
+                    <a href="javascript:void(0)" class="btn btn-sm btn-primary" title="Add New Daily Line Target Setup"
+                       @click="addDailyLineTarget(true)">
+                        <i class="fa fa-plus"></i> New Daily Line Target
+                    </a>
                 </li>
             </ul>
         </div>
@@ -290,6 +294,63 @@
                     </div>
                 </form>
             </div>
+
+
+            <div id="addDailyLineTargetModal" data-keyboard="false" data-backdrop="static" tabindex="-1"
+                 aria-labelledby="right_modal_navbar" class="modal right fade" style="padding-right: 8px;"
+                 aria-modal="true" role="dialog">
+                <form
+                    @submit.prevent="isEditMode ? updateDailyLineTarget() :(isTarget ? saveDailyLineTarget() : storeStyleInfo())">
+                    <div role="document" class="modal-dialog modal-dialog-right-full" :style="!isEditMode ? 'min-width : 90%' : ''">
+                        <div class="modal-content"  style="padding-right: 160px;">
+                            <div class="modal-header">
+                                <a class="view prev_btn-job" @click="" data-toggle="tooltip" data-dismiss="modal"
+                                   data-placement="top" title="" data-original-title="Back to BTB List">
+                                    <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize font-bolder"
+                                    id="modal-title-right">
+                                    {{
+                                        isTarget ? `${isEditMode ? 'Edit' : 'Add'} Daily Line Targets` : 'Add Production Style Information'
+                                    }}</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <div v-if="formLoading" class="animationLoading">
+                                    <div id="container-loader">
+                                        <div id="one"></div>
+                                        <div id="two"></div>
+                                        <div id="three"></div>
+                                    </div>
+                                    <div id="four"></div>
+                                    <div id="five"></div>
+                                    <div id="six"></div>
+                                    <div id="seven"></div>
+                                </div>
+                                <div v-else id="content-result" class="modal-content-result row px-2">
+                                    <div class="col-md-12 p-4">
+                                        <target-form-components></target-form-components>
+                                        
+                                        <!-- <AddDailyTargetSetup ref="AddDailyTargetSetupComponent" v-if="isTarget"/>
+                                        <AddDailyProduction :fields="fields" v-else/> -->
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button class="btn btn-danger" type="reset" data-toggle="tooltip"
+                                        data-dismiss="modal" @click="closeDailyLineTargetModal()">
+                                    <i class="fa fa-close"></i> Close
+                                </button>
+                                <a href="javascript:void(0)" class="btn btn-sm btn-primary" title="Generate line target" @click="generateLineTarget">
+                                    Save
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 </template>
@@ -298,10 +359,11 @@
 
 import AddDailyTargetSetup from "./components/AddDailyTargetSetup.vue";
 import AddDailyProduction from "./components/AddDailyProduction.vue";
+import TargetFormComponents from "./components/TargetFormComponents.vue"
 
 export default {
     name: "DailyLineTargetSetup",
-    components: {AddDailyProduction, AddDailyTargetSetup},
+    components: {AddDailyProduction, AddDailyTargetSetup, TargetFormComponents},
     props: ['data'],
     data() {
         return {
@@ -315,7 +377,27 @@ export default {
             floors: [],
             attributes: {},
             operation_types: [],
+            allowed_operation: [
+                {
+                    label: 'Cutting',
+                    value: 1
+                },
+                {
+                    label: 'Sewing',
+                    value: 2
+                },
+                {
+                    label: 'Wash',
+                    value: 9
+                },
+                {
+                    label: 'Finishing',
+                    value: 3
+                }
+            ],
             fields: {
+                production_date: null,
+                lines_for_target: [],
                 pt_daily_line_target_id: "",
                 unit_id: "",
                 target_qty: 0,
@@ -351,6 +433,7 @@ export default {
                 item:{},
                 totalQty: 0,
             },
+            formLoading: false,
             search: "",
             options: {},
             loading: true,
@@ -481,6 +564,8 @@ export default {
         this.operation_types = this.data.operation_types;
         this.tableData = this.data.daily_line_targets;
         this.operationtype = this.data.operationtypes;
+        // this.allowed_operation = this.data.allowed_operation;
+        this.fields.production_date = moment().format('YYYY-MM-D');
     },
     watch: {
         options: {
@@ -645,6 +730,139 @@ export default {
                     console.log(err);
                 })
         },
+
+        addDailyLineTarget(isTarget) {
+            // this.isEditMode = false;
+            // this.isTarget = isTarget;
+            // this.fields.unit_id = "";
+            // this.fields.target_qty = "";
+            // this.fields.floor_id = "";
+            // this.fields.line_id = "";
+            // this.fields.hour = "";
+            // this.fields.production_date = "";
+            // this.fields.prod_qty = "";
+            // this.fields.number_worker= "";
+            // this.fields.plan_target= "";
+            // this.fields.monthly_target= "";
+            // this.fields.line_Style_smv = 0;
+            // this.fields.act_hour = 0;
+            // this.fields.act_worker = 0;
+            // this.fields.style_info_details = [
+            //     {
+            //         stl_id: "",
+            //         mr_operation_type_id: "",
+            //         status: this.fields.style_info_details.length ? this.fields.style_info_details[0].status : 'In',
+            //         order_id: "",
+            //         po_id: "",
+            //         clr_id: "",
+            //         prod_qty: "",
+            //         clr_qty: 0,
+            //         remainQty: 0,
+            //         totalProdQty: 0,
+            //         prod_qty_duplicate: 0,
+            //         orders: [],
+            //         purchase_orders: [],
+            //         colors: [],
+            //         washing_status: "",
+            //     }
+            // ]
+
+            $("#addDailyLineTargetModal").modal('show');
+        },
+
+        closeDailyLineTargetModal() {
+            this.fields.lines_for_target = [];
+            
+            // $("#addDailyLineTargetModal").modal('hide')
+            this.setEmptyValue();
+            location.reload();
+        },
+
+        _getFloors() {
+            this.fields.floor_id = null;
+            this.floors = [];
+            this.fields.unit_id ?  this.errors.unit_id = [] : null;
+            let unit_id =  this.fields.unit_id;
+            let opr_id = this.fields.opr_id;
+            this.floors = [];
+            if (unit_id !== null) {
+                axios.post('/production-tracking/get-floors-by-opr-id', {
+                    'unit_id': unit_id,
+                    'opr_id': opr_id
+                })
+                    .then(response => {
+                        this.floors = response.data
+                    })
+                    .catch(err => {
+                        console.error(err)
+                    })
+            }
+        },
+
+
+        generate() {
+            let unit_id = this.fields.unit_id;
+            let opr_id = this.fields.opr_id;
+            let prod_date = this.fields.production_date;
+            let floor_id = this.fields.floor_id;
+
+            this.fields.lines_for_target = [];
+
+            axios.post('/production-tracking/get-available-lines-for-target', {
+                "unit_id": unit_id,
+                "opr_id": opr_id,
+                "prod_date": prod_date,
+                "floor_id": floor_id
+            })
+                .then(response => {
+                    this.$nextTick(() => {
+                        this.fields.lines_for_target = response.data;
+                    });
+                    
+                    // console.log(this.fields.lines_for_target);
+                })
+                .catch(error => {
+                    console.log(error)
+                });
+        },
+
+        generateLineTarget() {
+            let unit_id = this.fields.unit_id;
+            let opr_id = this.fields.opr_id;
+            let prod_date = this.fields.production_date;
+            let floor_id = this.fields.floor_id;
+            let lines_for_target = this.fields.lines_for_target;
+
+            this.formLoading = true;
+            axios.post('/production-tracking/generate-available-lines-for-target', {
+                "unit_id": unit_id,
+                "opr_id": opr_id,
+                "prod_date": prod_date,
+                "floor_id": floor_id,
+                "lines_for_target": lines_for_target
+            })
+                .then(response => {
+                    this.formLoading = false;
+                    // console.log(response.status)
+                    // if (response.status == 200) {
+                        $.notify(response.data.message, 'success');
+                    setTimeout(() => {
+                        location.reload();
+                    }, 100);
+                    // }
+                    this.fields.lines_for_target = [];
+                    this.getDataLoad()
+                    $("#addDailyLineTargetModal").modal('hide')
+                    this.setEmptyValue()
+                })
+                .catch(error => {
+                    this.formLoading = false;
+                    if (error && error.response && error.response.status == 400) {
+                        $.notify(error.response.data.message, 'error');
+                    }
+                })
+        },
+
         addNew(isTarget) {
             this.isEditMode = false;
             this.isTarget = isTarget;

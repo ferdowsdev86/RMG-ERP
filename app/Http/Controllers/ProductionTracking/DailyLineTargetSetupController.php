@@ -26,6 +26,7 @@ use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 
@@ -47,9 +48,25 @@ class DailyLineTargetSetupController extends Controller
     public function index()
     {
         try {
+
+            // $allowedOperation = DB::table('mr_operation')->select('opr_id as value', 'opr_name as label')->whereIn('opr_name', ['Cutting', 'Sewing', 'Wash', 'Finishing'])->get();
+            // $allowedOpr = [];
+            // foreach($allowedOperation as $opr) {
+            //     $key = $opr->value;
+            //     if ($opr->value == 3) $key = 4;
+            //     if ($opr->value == 9) $key = 3;
+            //     $allowedOpr[$key] = [
+            //         'label' => $opr->label,
+            //         'value' => $opr->value,
+            //     ];
+            // }
+
+            // ksort($allowedOpr);
+        
             $data = [
                 'hr_units' => Unit::query()->whereIn('hr_unit_id', explode(",", auth()->user()->unit_permissions))->select('hr_unit_id', 'hr_unit_short_name')->orderBy('hr_unit_name', 'desc')->whereNotIn('hr_unit_id', [4,5,9,16])->get(),
                 'operation_types' => Operation::query()->select('opr_id', 'opr_name')->get(),
+                'allowed_operation' => [],
                 'operationtypes' => Operation::pluck('opr_name','opr_id'),
                 'daily_line_targets' => [],
                 'attributes' => [
@@ -329,4 +346,182 @@ class DailyLineTargetSetupController extends Controller
         }
     }
 
+    public function getFloorsByOprId(Request $request)
+    {
+        $floors = DB::table('hr_line as l')
+                    ->select(DB::raw('DISTINCT(f.hr_floor_id)'), 'f.hr_floor_name')
+                    ->join('hr_floor as f', 'f.hr_floor_id', 'l.hr_line_floor_id')
+                    ->where('l.hr_line_unit_id', $request->unit_id)
+                    ->where('l.opr_id', '<>', NULL)
+                    ->Where('l.opr_id', '<>', '')
+                    ->where('l.opr_id', 'LIKE', '%'.$request->opr_id.'%')
+                    ->get();
+
+        return response()->json($floors);
+    }
+
+    public function getAvailableLinesForTarget(Request $request)
+    {
+        $lineQuery = DB::table('hr_line as l')
+                ->select('l.hr_line_id', 'l.hr_line_name', 'f.hr_floor_name', 'f.hr_floor_id')
+                ->join('hr_floor as f', 'f.hr_floor_id', 'l.hr_line_floor_id')
+                ->where('l.hr_line_unit_id', $request->unit_id)
+                ->where('l.opr_id', '<>', NULL)
+                ->Where('l.opr_id', '<>', '');
+
+        if ($request->has('floor_id') && ($request->floor_id != null || $request->floor_id != "")) {
+            $lineQuery->where('l.hr_line_floor_id', $request->floor_id);
+        }
+
+        $lineResult = $lineQuery->where('l.opr_id', 'LIKE', '%'.$request->opr_id.'%')
+                ->get();
+
+        $existingLineTarget = DB::table('pt_sewing_daily_line_targets')
+            ->where('hr_unit_id', $request->unit_id);
+
+        if ($request->has('floor_id') && ($request->floor_id != null || $request->floor_id != "")) {
+            $existingLineTarget = $existingLineTarget->where('hr_floor_id', $request->floor_id);
+        }
+
+        if ($request->has('prod_date')) {
+            $existingLineTarget = $existingLineTarget->where('production_date', $request->prod_date);
+        }
+
+        $existingLineTarget = $existingLineTarget->get();
+
+        $lineResult = $lineResult->map(function($result) use ($existingLineTarget) {
+            $existingLineTarget = collect($existingLineTarget)
+                                        ->where('hr_line_id', $result->hr_line_id)
+                                        ->where('hr_floor_id', $result->hr_floor_id)->first();
+            
+            $result->target_hour = !is_null($existingLineTarget) && $existingLineTarget->hour ? $existingLineTarget->hour : null;
+
+            $result->floor_quantity = !is_null($existingLineTarget) && $existingLineTarget->target_qty ? $existingLineTarget->target_qty : 0;
+
+            $result->total_worker = !is_null($existingLineTarget) && $existingLineTarget->number_worker ? $existingLineTarget->number_worker : 0;
+            $result->plan_target = !is_null($existingLineTarget) && $existingLineTarget->plan_target ? $existingLineTarget->plan_target : null;
+            $result->monthly_target = !is_null($existingLineTarget) && $existingLineTarget->monthly_target ? $existingLineTarget->monthly_target : 0;
+            $result->actual_hour = !is_null($existingLineTarget) && $existingLineTarget->act_hour ? $existingLineTarget->act_hour : 0;
+            $result->actual_worker = !is_null($existingLineTarget) && $existingLineTarget->act_worker ? $existingLineTarget->act_worker : 0;
+            return $result;
+        });
+
+        return response()->json($lineResult);
+    }
+
+    public function generateAvailableLinesForTarget(Request $request)
+    {
+        DB::beginTransaction();
+        try {
+            if (!$request->has('unit_id') || intval($request->unit_id) == 0) {
+                throw new \Exception("Unit information required.");
+            }
+
+            if (!$request->has('prod_date')) {
+                throw new \Exception("Production date required.");
+            }
+
+            if (!$request->has('opr_id')) {
+                throw new \Exception("Operation information required.");
+            }
+
+            $lines_for_target = collect($request->lines_for_target)->filter(function($line) {
+                return !is_null($line['target_hour']) && !is_null($line['plan_target']);
+            });
+
+            if ($lines_for_target->count() == 0) {
+                throw new \Exception("Please mention both target hour and plan target on alteast one line.");
+            }
+      
+            $lines_for_target->map(function($line) use ($request) {
+                $dailyLineTarget = DailyLineTarget::where('hr_unit_id', $request->unit_id)
+                                                    ->where('hr_floor_id', $line['hr_floor_id'])
+                                                    ->where('hr_line_id', $line['hr_line_id'])
+                                                    ->where('opr_id', $request['opr_id'])
+                                                    ->where('production_date', $request->prod_date);
+
+                if ($dailyLineTarget->exists()) {
+                    $dailyLineTarget->update([
+                        'hr_unit_id' => $request->unit_id,
+                        'hr_floor_id' => $line['hr_floor_id'],
+                        'hr_line_id' => $line['hr_line_id'],
+                        'opr_id' => $request->opr_id,
+                        'hour' => $line['target_hour'],
+                        'act_hour' => $line['actual_hour'],
+                        'act_worker' => $line['actual_worker'],
+                        'line_Style_smv' => $line['line_Style_smv']??0,
+                        'production_date' => $request->prod_date,
+                        'target_qty' => $line['floor_quantity'],
+                        'number_worker' => $line['total_worker'],
+                        'plan_target' => $line['plan_target'],
+                        'monthly_target' => $line['monthly_target'],
+                        'updated_by' => auth()->id(),
+                    ]);
+                } else {
+                    DailyLineTarget::create([
+                        'hr_unit_id' => $request->unit_id,
+                        'hr_floor_id' => $line['hr_floor_id'],
+                        'hr_line_id' => $line['hr_line_id'],
+                        'opr_id' => $request->opr_id,
+                        'hour' => $line['target_hour'],
+                        'act_hour' => $line['actual_hour'],
+                        'act_worker' => $line['actual_worker'],
+                        'line_Style_smv' => $line['line_Style_smv']??0,
+                        'production_date' => $request->prod_date,
+                        'target_qty' => $line['floor_quantity'],
+                        'number_worker' => $line['total_worker'],
+                        'plan_target' => $line['plan_target'],
+                        'monthly_target' => $line['monthly_target'],
+                        'created_by' => auth()->id(),
+                        'updated_by' => auth()->id(),
+                    ]);
+                }
+            });
+
+            // insert wash target
+            $dailyLineWashTarget = DailyLineTarget::where('hr_unit_id', $request->unit_id)
+                                                    ->where('opr_id', 9)
+                                                    ->where('production_date', $request->prod_date);
+
+            if (!$dailyLineWashTarget->exists()) {
+                // retrive wash line
+                $washLine = DB::table('hr_line')
+                    ->select('hr_line_floor_id', 'hr_line_id')
+                    ->where('hr_line_unit_id', $request->unit_id)
+                    ->where('opr_id', 9)->first();
+
+                DailyLineTarget::create([
+                    'hr_unit_id' => $request->unit_id,
+                    'hr_floor_id' => $washLine->hr_line_floor_id,
+                    'hr_line_id' => $washLine->hr_line_id,
+                    'opr_id' => 9,
+                    'hour' => 0,
+                    'act_hour' => 0,
+                    'act_worker' => 0,
+                    'line_Style_smv' => 0,
+                    'production_date' => $request->prod_date,
+                    'target_qty' => 0,
+                    'number_worker' => 0,
+                    'plan_target' => 0,
+                    'monthly_target' => 0,
+                    'created_by' => auth()->id(),
+                    'updated_by' => auth()->id(),
+                ]);
+            }
+
+            DB::commit();
+
+            return response()->json([
+                'type' => 'success',
+                'message' => 'Line target generation successful!'
+            ]);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            
+            return response()->json([
+                'type' => 'error',
+                'message' => $e->getMessage()
+            ], 400);
+        }        
+    }
 }

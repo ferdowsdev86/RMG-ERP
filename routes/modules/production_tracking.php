@@ -7,6 +7,9 @@ Route::get('production-tracking', 'ProductionTracking\ProductionTrackingDashboar
     ->name('production-tracking.dashboard');
 
 Route::prefix('production-tracking')->namespace('ProductionTracking')->group(function (Router $router) {
+    $router->post('get-floors-by-opr-id', 'DailyLineTargetSetupController@getFloorsByOprId');
+    $router->post('get-available-lines-for-target', 'DailyLineTargetSetupController@getAvailableLinesForTarget');
+    $router->post('generate-available-lines-for-target', 'DailyLineTargetSetupController@generateAvailableLinesForTarget');
     $router->resource('daily-line-target-setup', 'DailyLineTargetSetupController');
     $router->post('daily-line-target-style-setup', 'DailyLineTargetSetupController@storeStyle');
     $router->get('floors', 'DailyLineTargetSetupController@floors');

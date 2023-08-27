@@ -25,7 +25,7 @@
                                                 <th scope="col" class="text-center bg-primary">Color Group</th>
                                                 <th scope="col" class="text-center bg-primary" style="white-space:nowrap;">Total Roll</th>
                                                 <th scope="col" class="text-center bg-primary" style="white-space:nowrap;">Total Qty</th>
-                                                <th scope="col" class="text-center bg-primary" style="width:180px;">Color</th>
+                                                <th scope="col" class="text-center bg-primary" style="width:180px;">Color <i class="fa fa-refresh refresh-btn" @click="refresh_color_list"></i></th>
                                                 <th scope="col" class="text-center bg-primary" style="width:180px;">Color Roll</th>
                                                 <th scope="col" class="text-center bg-primary" style="width:180px;">Color Qty</th>
                                                 <th scope="col" class="text-center bg-primary" style="width:200px;">Style</th>
@@ -126,14 +126,7 @@
             <div role="document" class="modal-dialog modal-xl" style="width: 1050px !important;margin: 50px auto;left: 0;">
                 <div class="modal-content" style="height: auto !important;">
                     <div class="modal-header row m-0 bg-primary">
-                        <div class="col-md-6">
                             <h4 class="modal-title text-white">Roll List</h4>
-                        </div>
-                        <div class="icon-input col-md-4 p-0">
-                            <input class="form-control float-right bg-white" style="width: 250px" type="text"
-                                v-model="searchValue" placeholder="Search..." />
-                            <i class="fa fa-search"></i>
-                        </div>
                     </div>
                     <form id="sampleModal">
                         <div class="modal-body" style="
@@ -144,14 +137,28 @@
                                 <table class="table table-bordered table-sm table-hovered">
                                     <thead>
                                         <tr class="sticky-head">
-                                            <th scope="col" class="text-center bg-primary"> SL NO </th>
-                                            <th scope="col" class="text-center bg-primary">Factory Roll No.</th>
-                                            <th scope="col" class="text-center bg-primary">Cutable Witdh</th>
-                                            <th scope="col" class="text-center bg-primary">Supplier Width</th>
-                                            <th scope="col" class="text-center bg-primary">Actual Width</th>
-                                            <th scope="col" class="text-center bg-primary">Supplier Roll No.</th>
-                                            <th scope="col" class="text-center bg-primary">Supplier Length (Yds./Mtr.)</th>
-                                            <th scope="col" class="text-center bg-primary">Lot No.</th>
+                                            <th scope="col" class="text-center bg-primary" style="width:50px !important;">SL NO </th>
+                                            <th scope="col" class="text-center bg-primary">
+                                                <input type="text" class="form-control bg-white text-dark" v-model.trim="btb_filter.roll_no" placeholder="Factory Roll No.">
+                                            </th>
+                                            <th scope="col" class="text-center bg-primary">
+                                                <input type="text" class="form-control bg-white text-dark" v-model.trim="btb_filter.cutable_width" placeholder="Cutable Witdh">
+                                            </th>
+                                            <th scope="col" class="text-center bg-primary">
+                                                <input type="text" class="form-control bg-white text-dark" v-model.trim="btb_filter.inv_width" placeholder="Supplier Width">
+                                            </th>
+                                            <th scope="col" class="text-center bg-primary">
+                                                <input type="text" class="form-control bg-white text-dark" v-model.trim="btb_filter.act_width" placeholder="Actual Width">
+                                            </th>
+                                            <th scope="col" class="text-center bg-primary">
+                                                <input type="text" class="form-control bg-white text-dark" v-model.trim="btb_filter.sup_roll_no" placeholder="Supplier Roll No.">
+                                            </th>
+                                            <th scope="col" class="text-center bg-primary">
+                                                <input type="text" class="form-control bg-white text-dark" v-model.trim="btb_filter.inv_yds" placeholder="Supplier Length (Yds./Mtr.)">
+                                            </th>
+                                            <th scope="col" class="text-center bg-primary">
+                                                <input type="text" class="form-control bg-white text-dark" v-model.trim="btb_filter.lot_no" placeholder="Lot No.">
+                                            </th>
                                             <th scope="col" class="text-center bg-primary" style="padding-bottom: 0px;">
                                                 <input type="checkbox" id="check_all" v-model="isCheckAll" @click='checkAllManualRoll()' />
                                             </th>
@@ -244,21 +251,84 @@ export default {
             style_checked_rolls:[],
             isCheckAll:false,
             total_roll_qty:0,
-            searchValue:''
+            btb_filter:{
+                roll_no:null,
+                cutable_width:null,
+                inv_width:null,
+                act_width:null,
+                sup_roll_no:null,
+                inv_yds:null,
+                lot_no:null,
+            }
         };
     },
     computed: {
         colorRollList() {
             let resultArray = this.manual_color_rolls;
-            if (this.searchValue && resultArray.length > 0) {
+            if (this.btb_filter.sup_roll_no && this.btb_filter.sup_roll_no.trim().length != 0) {
+                resultArray = resultArray.filter((item) => {
+                    return (
+                        item.sup_roll_no
+                            ?.toLowerCase()
+                            .includes(this.btb_filter.sup_roll_no.toLowerCase().trim())
+                    );
+                });
+            }
+            if (this.btb_filter.roll_no && this.btb_filter.roll_no.trim().length != 0) {
                 resultArray = resultArray.filter((item) => {
                     return (
                         item.roll_no
                             ?.toLowerCase()
-                            .includes(this.searchValue.toLowerCase().trim())
+                            .includes(this.btb_filter.roll_no.toLowerCase().trim())
                     );
                 });
             }
+            if (this.btb_filter.cutable_width && this.btb_filter.cutable_width.trim().length != 0) {
+                resultArray = resultArray.filter((item) => {
+                    return (
+                        item.cutable_width
+                            ?.toLowerCase()
+                            .includes(this.btb_filter.cutable_width.toLowerCase().trim())
+                    );
+                });
+            }
+            if (this.btb_filter.inv_width && this.btb_filter.inv_width.trim().length != 0) {
+                resultArray = resultArray.filter((item) => {
+                    return (
+                        item.inv_width
+                            ?.toLowerCase()
+                            .includes(this.btb_filter.inv_width.toLowerCase().trim())
+                    );
+                });
+            }
+            if (this.btb_filter.act_width && this.btb_filter.act_width.trim().length != 0) {
+                resultArray = resultArray.filter((item) => {
+                    return (
+                        item.act_width
+                            ?.toLowerCase()
+                            .includes(this.btb_filter.act_width.toLowerCase().trim())
+                    );
+                });
+            }
+            if (this.btb_filter.inv_yds && this.btb_filter.inv_yds.trim().length != 0) {
+                resultArray = resultArray.filter((item) => {
+                    return (
+                        item.inv_yds
+                            ?.toLowerCase()
+                            .includes(this.btb_filter.inv_yds.toLowerCase().trim())
+                    );
+                });
+            }
+            if (this.btb_filter.lot_no && this.btb_filter.lot_no.trim().length != 0) {
+                resultArray = resultArray.filter((item) => {
+                    return (
+                        item.lot_no
+                            ?.toLowerCase()
+                            .includes(this.btb_filter.lot_no.toLowerCase().trim())
+                    );
+                });
+            }
+
             return resultArray;
         },
     },
@@ -399,6 +469,18 @@ export default {
                     });
                 });
             });
+        },
+        refresh_color_list()
+        {
+            this.color_list = [];
+            axios
+                .get("/store_inventory/initial_inventory/color-list")
+                .then((response) => {
+                    this.color_list = response.data;
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
         }
     },
 }
@@ -420,5 +502,15 @@ export default {
     align-items: center;
     border-radius: 0 6px 6px 0;
     color: white;
+}
+.refresh-btn{
+    color: red;
+    background: white;
+    padding: 4px 5px;
+    border-radius: 50%;
+    box-shadow: 0 2px 3px rgba(0,0,0,0.5);
+}
+.refresh-btn:active{
+    box-shadow: none;
 }
 </style>

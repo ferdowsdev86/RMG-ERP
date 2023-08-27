@@ -3679,5 +3679,16 @@ class InitialInventoryController extends Controller
         return response()->json($data);
     }
 
-
+    public function color_list(Request $request)
+    {
+        $color_name  = isset($request->color_name) ? $request->color_name : '';
+        $data = DB::table('mr_material_color')
+        ->when($color_name,function($q) use ($color_name){
+            $q->where('clr_name','LIKE',"%{$color_name}%");
+        })
+        ->where('status', 1)
+        ->select('clr_id','clr_name')
+        ->get();
+        return response()->json($data);
+    }
 }

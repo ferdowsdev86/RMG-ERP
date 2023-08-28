@@ -197,7 +197,7 @@ class CashIncentiveController extends Controller
             }
 
             $ci_master = CashIncentiveMaster::create(collect($request->all())
-                ->except(['file_id', 'file_no', 'unit_name', 'invoices', 'sc_lc_list', 'certificate', 'btb_information'])
+                ->except(['file_id', 'file_no', 'unit_name', 'invoices', 'sc_lc_list', 'certificate', 'btb_information','total_invoice_value'])
                 ->merge([
                     "code" => $code,
                     "file_id" => DB::table('cm_file')->where('file_no', $request->file_no)->value('id'),
@@ -261,17 +261,7 @@ class CashIncentiveController extends Controller
             ->get();
 
         $already_submitted_invoice_list = CashIncentiveMaster::already_submitted_invoice_list($ci_master->file_no, $ci_master->incentive_type);
-        // $opposite_incentive_submitted_invoice_list = CashIncentiveMaster::opposite_incentive_submitted_invoice_list($ci_master->file_no,$ci_master->incentive_type == 1 ? 4 : 1);
 
-        // if(!$opposite_incentive_submitted_invoice_list->isEmpty())
-        // {
-        //     $invoice_list = collect($opposite_incentive_submitted_invoice_list)->groupBy('invoice_no')->map(function($q){
-        //         return collect($q)->first();
-        //     });
-        // }else{
-        //     $invoice_list = collect([]);
-        // }
-        // dd($invoice_list);
         $oracle_invoice_list = CashIncentiveMaster::oracle_invoice_list($ci_master->file_no, $ci_master->incentive_type, $already_submitted_invoice_list);
         $erp_invoice_list = CashIncentiveMaster::erp_invoice_list($ci_master->file_no, $ci_master->incentive_type, $already_submitted_invoice_list);
         $invoices = collect($ci_master_invoices)->merge($oracle_invoice_list);
@@ -381,7 +371,7 @@ class CashIncentiveController extends Controller
             }
 
             $ci_master = CashIncentiveMaster::findOrFail($inputs['id'])->update(collect($request->all())
-                ->except(['file_id', 'file_no', 'unit_name', 'invoices', 'sc_lc_list', 'certificate', 'id', 'incentive_type', 'unit_id', 'code', 'btb_information'])
+                ->except(['file_id', 'file_no', 'unit_name', 'invoices', 'sc_lc_list', 'certificate', 'id', 'incentive_type', 'unit_id', 'code', 'btb_information','total_invoice_value'])
                 ->merge([
                     "buyer_bank_id" => $buyer_bank_id,
                     "buyer_bank_branch_id" => $buyer_bank_branch_id,

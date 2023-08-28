@@ -1746,7 +1746,8 @@ class InitialInventoryController extends Controller
                             'inv_width' => $roll['inv_width'],
                             'act_width' => $roll['act_width'],
                             'sup_roll_no' => $roll['sup_roll_no'],
-                            'inv_yds' => $roll['inv_yds']
+                            'inv_yds' => $roll['inv_yds'],
+                            'lot_no' => $roll['lot_no'],
                         ]);
                         DB::table('mbm_store_inventory.po_roll')->where('st_inspection_fabric_id', $roll['id'])->update(['roll_qty' => $roll['inv_yds']]);
                         if ($inspection_roll) {
@@ -1853,6 +1854,7 @@ class InitialInventoryController extends Controller
                                 'inv_yds' => $roll['inv_yds'],
                                 'act_yds' => $roll['act_yds'],
                                 'clr_id' => $roll['clr_id'],
+                                'lot_no' => $roll['lot_no'],
                                 'stl_id' => $stlId,
                                 'order_id' => $ordId,
                                 'po_id' => $poId,
@@ -1871,6 +1873,7 @@ class InitialInventoryController extends Controller
                                 'inv_yds' => $roll['inv_yds'],
                                 'act_yds' => $roll['act_yds'],
                                 'clr_id' => $roll['clr_id'],
+                                'lot_no' => $roll['lot_no'],
                                 'stl_id' => $stlId,
                                 'order_id' => $ordId,
                                 'po_id' => $poId,

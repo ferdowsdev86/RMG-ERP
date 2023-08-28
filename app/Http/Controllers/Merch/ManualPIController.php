@@ -408,7 +408,7 @@ class ManualPIController extends Controller
                                 })->sortBy('size_name')->values();
 
                                 // dd($bd_data->orderPo[3]);
-                            if(in_array($bd->depends_on, [2,6]) && count($bd_data->poSize) > 0){
+                            if(in_array($bd->depends_on, [2,6]) && is_array($bd_data->poSize) && count($bd_data->poSize) > 0){
                                 $bd_data->total_garments = collect($bd_data->poSize)->sum('qty');
                                 $totalBookingConsumption = collect($bd_data->poSize)->sum('booking_consumption') ?? 0;
                                 $bd_data->total_book_consum = $totalBookingConsumption > 0 ? number_format((float)($totalBookingConsumption / collect($bd_data->poSize)->count()), 4, '.', '') : 0.0000;
@@ -1232,7 +1232,7 @@ class ManualPIController extends Controller
                             if((int)$bookingdetail->depends_on == 0){
                                 $booking_status = $bookingdetail->garments_qty < $bookingdetail->gmt_qty?2:1;
                             }elseif(in_array((int)$bookingdetail->depends_on, [1,4])){
-                                if(isset($bookItemdetails->orderPo) && count($bookItemdetails->orderPo) > 0){
+                                if(is_array($bookItemdetails->orderPo) && isset($bookItemdetails->orderPo) && count($bookItemdetails->orderPo) > 0){
                                     $totalGmtQty = collect($bookItemdetails->orderPo)->where('booking_qty', '>', 0)->sum('qty')??0;
                                     $booking_status = $totalGmtQty < $bookingdetail->garments_qty?2:1;
                                     $bookingdetail->garments_qty = $totalGmtQty;
@@ -1241,7 +1241,7 @@ class ManualPIController extends Controller
                                     $bookingdetail->total_booking_consumption = collect($bookItemdetails->orderPo)->where('booking_qty', '>', 0)->avg('booking_consumption')??0;
                                 }
                             }elseif(in_array((int)$bookingdetail->depends_on, [2,6])){
-                                if(isset($bookItemdetails->poSize) && count($bookItemdetails->poSize) > 0){
+                                if(is_array($bookItemdetails->poSize) && isset($bookItemdetails->poSize) && count($bookItemdetails->poSize) > 0){
                                     $totalGmtQty = collect($bookItemdetails->poSize)->where('booking_qty', '>', 0)->sum('qty')??0;
                                     $booking_status = $totalGmtQty < $bookingdetail->garments_qty?2:1;
                                     $bookingdetail->garments_qty = $totalGmtQty;
@@ -1250,7 +1250,7 @@ class ManualPIController extends Controller
                                     $bookingdetail->total_booking_consumption = collect($bookItemdetails->poSize)->where('booking_qty', '>', 0)->avg('booking_consumption')??0;
                                 }
                             }elseif(in_array((int)$bookingdetail->depends_on, [3,5])){
-                                if(isset($bookItemdetails->orderPo) && count($bookItemdetails->orderPo) > 0){
+                                if(is_array($bookItemdetails->orderPo) && isset($bookItemdetails->orderPo) && count($bookItemdetails->orderPo) > 0){
                                     $bookingSelect = collect($bookItemdetails->orderPo)->where('po_booking_qty', '>', 0);
                                     $bookingPoSize = array_column($bookingSelect->toArray(), 'poSize');
                                     $bookingMerge = array(); 

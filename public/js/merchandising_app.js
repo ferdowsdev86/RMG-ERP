@@ -26763,7 +26763,15 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         prev_clr_id: data.clr_id,
         index: k
       };
-      axios.get("/merch/setup/thread_tex_consumption/" + data.clr_id + "/edit").then(function (response) {
+      console.log(data.clr_id, data.mr_supplier_id, data);
+      // axios.get("/merch/setup/thread_tex_consumption/" + data.clr_id + "/edit").then((response) => {
+
+      axios.get("/merch/setup/thread_tex_consumption_get", {
+        params: {
+          clr_id: data.clr_id,
+          supplier_id: data.mr_supplier_id
+        }
+      }).then(function (response) {
         if (response.data.status === true) {
           _this7.fields.commons = Object.values(response.data.commons);
           _this7.fields.additional = Object.values(response.data.additional);
@@ -26796,7 +26804,14 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         prev_clr_id: data.clr_id,
         index: k
       };
-      axios.get("/merch/setup/thread_tex_consumption/" + data.clr_id + "/edit").then(function (response) {
+
+      // axios.get("/merch/setup/thread_tex_consumption/" + data.clr_id + "/edit").then((response) => {
+      axios.get("/merch/setup/thread_tex_consumption_get", {
+        params: {
+          clr_id: data.clr_id,
+          supplier_id: data.mr_supplier_id
+        }
+      }).then(function (response) {
         if (response.data.status === true) {
           _this8.fields.commons = Object.values(response.data.commons);
           _this8.fields.additional = Object.values(response.data.additional);

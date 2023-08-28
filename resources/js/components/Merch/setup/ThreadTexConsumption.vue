@@ -723,6 +723,7 @@ export default {
             }).catch((e) => $.notify(e.data.message ?? 'error', "error"));
         },
         copy(data, k) {
+
             this.fields = {
                 clr_id: data.clr_id.toString(),
                 commons: [],
@@ -730,8 +731,16 @@ export default {
                 prev_clr_id: data.clr_id,
                 index: k
             };
+             console.log(data.clr_id,data.mr_supplier_id,data);
+            // axios.get("/merch/setup/thread_tex_consumption/" + data.clr_id + "/edit").then((response) => {
 
-            axios.get("/merch/setup/thread_tex_consumption/" + data.clr_id + "/edit").then((response) => {
+             axios.get("/merch/setup/thread_tex_consumption_get",{
+                params: {
+                     clr_id: data.clr_id,
+                     supplier_id: data.mr_supplier_id
+                            },
+                 }).then((response) => {
+
                 if (response.data.status === true) {
                     this.fields.commons = Object.values(response.data.commons);
                     this.fields.additional = Object.values(response.data.additional);
@@ -767,7 +776,15 @@ export default {
                 index: k
             };
 
-            axios.get("/merch/setup/thread_tex_consumption/" + data.clr_id + "/edit").then((response) => {
+            // axios.get("/merch/setup/thread_tex_consumption/" + data.clr_id + "/edit").then((response) => {
+                axios.get("/merch/setup/thread_tex_consumption_get",{
+                params: {
+                     clr_id: data.clr_id,
+                     supplier_id: data.mr_supplier_id
+                            },
+                 }).then((response) => {
+
+
                 if (response.data.status === true) {
                     this.fields.commons = Object.values(response.data.commons);
                     this.fields.additional = Object.values(response.data.additional);

@@ -20,7 +20,9 @@ class ThreadTexConsumptionController extends Controller
      */
     public function index()
     {
+
         $data['colors'] = material_color_by_id();
+        $data['suppliers'] = supplier_by_id();
 
         $data['buyers'] = collect(buyer_by_id())->whereIn('b_id', auth()->user()->buyer_permissions())
         ->all();
@@ -38,9 +40,12 @@ class ThreadTexConsumptionController extends Controller
             ->get();
 
         $data['thread_brands'] = MrThreadBrand::get();
-        $data['items'] = ThreadTexConsumptionMaster::orderBy('id', 'desc')->get();
+     
+        $data['items'] = ThreadTexConsumptionMaster::select('clr_id','shade_id','type','remarks','mr_supplier_id',DB::raw("CONCAT_WS('-', clr_id, mr_supplier_id) as group_key"))->orderBy('id', 'desc')->get();
+
 //        $data['items'] = $data['items']->groupBy('mr_supplier_id');
-        $data['items'] = $data['items']->groupBy('clr_id');
+        $data['items'] = $data['items']->groupBy('group_key');
+  //      dd($data['items'][3098]);
         $data['remarks'] = DB::table('thread_tex_consumption_remarks')->pluck('remarks');
         $items = [];
         foreach ($data['items'] as $key => $value) {
@@ -50,22 +55,26 @@ class ThreadTexConsumptionController extends Controller
             $shade_name = '';
 
             foreach ($value as $shade) {
-                $shade_name .= $data['shades']->where('id', $shade->shade_id)->first()->shade_name ?? '---';
+                $shade_name .= collect($data['shades'])->where('id', $shade->shade_id)->where('supplier_id', $value->first()->mr_supplier_id)->first()->shade_name ?? '---';
                 if (++$i != $numItems) {
                     $shade_name .= ',';
                 }
             }
 
             $supplier = collect($data['shades'])->where('supplier_id', $value->first()->mr_supplier_id)->first();
+
             $items[] = [
-                'clr_id' => $key ?? null,
-                'clr_name' => $data['colors'][$key]->clr_name ?? null,
+                'clr_id' => $value->first()->clr_id ?? null,
+                'clr_name' => $data['colors'][$value->first()->clr_id]->clr_name ?? null,
                 'shade_name' => $shade_name,
-                'mr_supplier_id' => $supplier->id ?? '',
-                'mr_supplier_name' => $supplier->sup_name ?? '',
+                'mr_supplier_id' => $value->first()->mr_supplier_id ?? '',
+                'mr_supplier_name' => $data['suppliers'][$value->first()->mr_supplier_id]->sup_name ?? null,
             ];
         }
+
         $data['items'] = $items;
+
+       
 
         return view("merch.setup.thread_tex_consumption", compact("data"));
     }
@@ -88,6 +97,8 @@ class ThreadTexConsumptionController extends Controller
      */
     public function store(Request $request)
     {
+           
+
         $data["status"] = false;
 
         $validator = Validator::make(
@@ -164,14 +175,17 @@ class ThreadTexConsumptionController extends Controller
             $numItems = count($shade_ids);
             $i = 0;
             $shade_name = '';
-            $shades = thread_shade_by_id();
 
-            foreach ($shade_ids as $shade) {
-                $shade_name .= $shades[$shade]->shade_name ?? '---';
-                if (++$i != $numItems) {
-                    $shade_name .= ',';
-                }
-            }
+            $shades = DB::table('mr_supplier_shades as a')
+            ->leftJoin('mr_supplier as b', 'a.supplier_id', 'b.sup_id')
+            ->select(DB::raw("CONCAT(a.shade_name,'-',b.sup_name) AS shade_name"))
+            ->whereIn('a.id',$shade_ids)
+            ->pluck('shade_name');
+
+             $shades = array_values( (array) $shades);
+
+            $shade_name = implode(",",$shades[0]);
+
             $supplier = MrSupplier::where('sup_id', $request->mr_supplier_id)->first();
             $return_data->mr_supplier_id = $supplier->sup_id ?? null;
             $return_data->mr_supplier_name = $supplier->sup_name ?? null;
@@ -210,7 +224,8 @@ class ThreadTexConsumptionController extends Controller
 
         $data["status"] = false;
         try {
-            $thread_tex_consumption_master = ThreadTexConsumptionMaster::with('tex_and_consumptions')->where('clr_id', $id)->get();
+            $thread_tex_consumption_master = ThreadTexConsumptionMaster::with('tex_and_consumptions')->where('id', $id)->get();
+           
             $data['brand_id'] = $thread_tex_consumption_master->first()->tex_and_consumptions->first()->brand_id ?? '';
             $data['mr_supplier_id'] = $thread_tex_consumption_master->first()->mr_supplier_id ?? '';
             $data['commons'] = $thread_tex_consumption_master->where('type', 1);
@@ -247,7 +262,7 @@ class ThreadTexConsumptionController extends Controller
         DB::beginTransaction();
         try {
 
-            $thread_tex_consumption_master_ids = ThreadTexConsumptionMaster::where('clr_id', $request->prev_clr_id)->pluck('id');
+            $thread_tex_consumption_master_ids = ThreadTexConsumptionMaster::where('clr_id', $request->prev_clr_id)->where('mr_supplier_id', $request->mr_supplier_id)->pluck('id');
             $new_thread_tex_consumption_master_ids = [];
 
             $thread_tex_consumption_child_ids = ThreadTexConsumptionChild::whereIn('t_t_c_master_id', $thread_tex_consumption_master_ids)->pluck('id');
@@ -332,15 +347,17 @@ class ThreadTexConsumptionController extends Controller
             $numItems = count($shade_ids);
             $i = 0;
             $shade_name = '';
-            $shades = thread_shade_by_id();
 
 
-            foreach ($shade_ids as $shade) {
-                $shade_name .= $shades[$shade]->shade_name ?? '---';
-                if (++$i != $numItems) {
-                    $shade_name .= ',';
-                }
-            }
+            $shades = DB::table('mr_supplier_shades as a')
+            ->leftJoin('mr_supplier as b', 'a.supplier_id', 'b.sup_id')
+            ->select(DB::raw("CONCAT(a.shade_name,'-',b.sup_name) AS shade_name"))
+            ->whereIn('a.id',$shade_ids)
+            ->pluck('shade_name');
+
+            $shades = array_values( (array) $shades);
+            $shade_name = implode(",",$shades[0]);
+
             $supplier = MrSupplier::where('sup_id', $request->mr_supplier_id)->first();
             $return_data->mr_supplier_id = $supplier->sup_id ?? null;
             $return_data->mr_supplier_name = $supplier->sup_name ?? null;
@@ -409,4 +426,24 @@ class ThreadTexConsumptionController extends Controller
         }
         return response()->json($data);
     }
+
+    public function get_data(Request $request)
+    {
+       $data["status"] = false;
+       try {
+           $thread_tex_consumption_master = ThreadTexConsumptionMaster::with('tex_and_consumptions')->where('clr_id', $request->clr_id)->where('mr_supplier_id', $request->supplier_id)->get();
+           $data['brand_id'] = $thread_tex_consumption_master->first()->tex_and_consumptions->first()->brand_id ?? '';
+           $data['mr_supplier_id'] = $thread_tex_consumption_master->first()->mr_supplier_id ?? '';
+           $data['commons'] = $thread_tex_consumption_master->where('type', 1);
+           $data['additional'] = $thread_tex_consumption_master->where('type', 2);
+
+           $data["status"] = true;
+       } catch (\Throwable $th) {
+           $data["message"] = $th->getMessage();
+       }
+
+       return response()->json($data);
+    }
+
+    
 }

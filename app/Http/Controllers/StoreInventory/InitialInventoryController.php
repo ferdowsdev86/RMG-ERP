@@ -753,11 +753,20 @@ class InitialInventoryController extends Controller
             $color_by_id = material_color_by_id();
             $data['package_data'] = collect($gate_in_details_fabric_summary)->groupBy('ref_code')->map(function ($q) {
                 $clr = collect($q)->first();
+                $color_styles = json_decode($clr->style_summary);
+
+                $styles = collect($color_styles)->count() > 0 ? DB::table('mr_style')->whereIn('stl_id',collect($color_styles)->pluck('stl_id')->all())->get()->keyBy('stl_id') : [];
+
                 return (object)[
                     "reference_clr_name" => $clr->reference_clr_name,
                     "act_qty" => collect($q)->sum('act_qty'),
                     "roll_qty" => collect($q)->sum('roll_qty'),
                     "price" => $clr->price,
+                    'styles' => collect($color_styles)->count() > 0 ? collect($color_styles)->map(function($s) use ($styles){
+                        $s->stl_no = isset($styles[$s->stl_id]) ? $styles[$s->stl_id]->stl_no : '';
+                        return $s;
+                    })->values()->all() : [],
+                    'row' => collect($color_styles)->count()
                 ];
             })->values()->all();
 
@@ -771,7 +780,9 @@ class InitialInventoryController extends Controller
                 ->select('icd.*', 'o.mr_style_stl_id as stl_id','s.stl_no', 'i.item_name', 'cm_pi.pi_no', 'cm_pi.pi_date')
                 ->get();
 
-            // $style_list = collect($consignment_pi_info)->pluck('stl_no','stl_id')->unique()->all();
+            $style_list = collect($consignment_pi_info)->pluck('stl_no','stl_id')->unique()->map(function($stl_no,$stl_id){
+                return ['stl_id' => $stl_id,'stl_no' => $stl_no];
+            })->values()->all();
 
             $import_pi_article = DB::table("mbmcomm.import_child_pi as a")
                 ->leftJoin('cm_pi_details as b', 'a.cm_pi_details_id', 'b.id')
@@ -1030,7 +1041,8 @@ class InitialInventoryController extends Controller
             $gate_in_data->files = DB::table('mbm_store_inventory.st_file')->where(['subject_id' => $gate_id, 'subject_type' => 'gate_in'])->get();
 
             $gate_in_data->pi_or_color_wise = null;
-            // $gate_in_data->style_list = $style_list;
+            $gate_in_data->package_type = 'auto';
+            $gate_in_data->style_list = $style_list;
             $data['uoms'] = uom_by_id();
             $data['item_data'] = $gate_in_data;
             $data['type'] = 'success';
@@ -2957,8 +2969,8 @@ class InitialInventoryController extends Controller
     {
         $data['type'] = 'error';
         DB::beginTransaction();
-        // try {
-            // dd(json_decode($request->inputs));
+        try {
+
             $inputs = json_decode($request->inputs);
             $pi_data = collect($inputs->pi_data);
             $cm_pi_details_info = DB::table('cm_pi_details')->whereIn('id', $pi_data->pluck('cm_pi_details_id'))->get()->keyBy('id');
@@ -3155,12 +3167,219 @@ class InitialInventoryController extends Controller
             }
 
             DB::commit();
-        // } catch (\Exception $e) {
-        //     DB::rollback();
-        //     $data['message'] = $e->getMessage();
-        // }
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+        }
         return response()->json($data);
     }
+
+    public function manual_package_store(Request $request)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $color_list = material_color_by_id();
+
+            $pi_data = collect($request->pi_data)->groupBy('cm_pi_master_id')->map(function($q){
+                $pi =  collect($q)->first();
+                $pi['import_child_pi_qty'] = $pi['pi_qty'];
+                return $pi;
+            })->all();
+            $cm_pi_details_info = DB::table('cm_pi_details')->whereIn('id', collect($pi_data)->pluck('cm_pi_details_id'))->get()->keyBy('id');
+            $gi_data = DB::table('mbm_store_inventory.gate_in')->where('id',$request->gi_id)->first();
+
+            $gate_in_details_data = [];
+            foreach ($request->manual_colors as $color) {
+                // dd($color);
+                foreach ($color['colors'] as $key => $clr) {
+                    $style_ids = collect($clr['styles'])->pluck('stl_id')->all();
+                    $style_pi_list = collect($pi_data)->whereIn('stl_id',$style_ids)->all();
+
+                    $color_data[] = [
+                        'gate_in_id' => $request->gi_id,
+                        'import_master_id' => $gi_data->import_master_id,
+                        'mr_cat_item_mcat_id' => collect($style_pi_list)->count() > 0 ? collect($style_pi_list)->first()['mr_cat_item_mcat_id'] : null,
+                        'mr_cat_item_id' => collect($style_pi_list)->count() > 0 ? collect($style_pi_list)->first()['mr_cat_item_id'] : null,
+                        'cutable_witdh' => $color['width'] ?? null,
+                        'pi_uom_id' => collect($style_pi_list)->count() > 0 ? collect($style_pi_list)->first()['pi_uom_id'] : null,
+                        'clr_id' => $clr['clr_id'],
+                        'article_id' => collect($style_pi_list)->count() > 0 ? collect($style_pi_list)->first()['article_id'] : null,
+                        'qty' => $clr['receive_qty'] ?? null,
+                        'act_qty' => $clr['receive_qty'] ?? null,
+                        'roll_qty' => $clr['total_roll'] ?? null,
+                        'reference_clr_id' => $clr['clr_id'],
+                        'reference_clr_name' => isset($color_list[$clr['clr_id']]) ? $color_list[$clr['clr_id']]->clr_name : '',
+                        'reference_clr_code' => $color['code'],
+                        'price' => collect($style_pi_list)->count() > 0 ? collect($style_pi_list)->first()['unit_price'] : 0,
+                        'clr_group_id' => $color['clr_id'],
+                        'clr_group_name' => $color['clr_name'],
+                        'clr_group_code' => $color['code'],
+                        'style_summary' => json_encode(collect($clr['styles'])->map(function($q){
+                            return collect($q)->except('rolls');
+                        })->all())
+                    ];
+
+                    $pi_roll_id = [];
+                    foreach ($clr['styles'] as $style) {
+                        $stl_pi = collect($pi_data)->where('stl_id',$style['stl_id'])->all();
+                        foreach ($stl_pi as $pkey => $pi) {
+                            $pi_qty = $pi['pi_qty'];
+
+                            foreach ($style['rolls'] as $roll) {
+                                if (($pkey + 1) != count($stl_pi)) {
+                                    if(($pi_qty >= ($roll['inv_yds'] * 0.4)) && !in_array($roll['id'], $pi_roll_id))
+                                    {
+                                        if ($pi_qty >= ($roll['inv_yds'] * (40 / 100))) {
+                                            $roll['stl_id'] = $style['stl_id'];
+                                            $roll['order_id'] = $pi['order_id'];
+                                            $roll['clr_id'] = $clr['clr_id'];
+                                            $roll['reference_clr_id'] = $clr['clr_id'];
+                                            $roll['clr_name'] =isset($color_list[$clr['clr_id']]) ? $color_list[$clr['clr_id']]->clr_name : '';
+                                            $roll['reference_clr_code'] =$color['code'];
+                                            $roll['clr_group_id'] =$color['clr_id'];
+                                            $roll['clr_group_name'] =$color['clr_name'];
+                                            $roll['clr_group_code'] =$color['code'];
+                                            $pi_qty -= $roll['inv_yds'];
+                                            $pi_roll_id[] = $roll['id'];
+                                            $pi_data[$pi['cm_pi_master_id']]['rolls'][] = $roll;
+                                            $pi_data[$pi['cm_pi_master_id']]['receive_qty'] += $roll['inv_yds'] ?? 0;
+                                            $pi_data[$pi['cm_pi_master_id']]['act_qty'] += $roll['inv_yds'] ?? 0;
+                                        }
+                                    }
+
+                                }else{
+                                    if(!in_array($roll['id'], $pi_roll_id))
+                                    {
+                                        $roll['stl_id'] = $style['stl_id'];
+                                        $roll['order_id'] = $pi['order_id'];
+                                        $roll['clr_id'] = $clr['clr_id'];
+                                        $roll['reference_clr_id'] = $clr['clr_id'];
+                                        $roll['clr_name'] =isset($color_list[$clr['clr_id']]) ? $color_list[$clr['clr_id']]->clr_name : '';
+                                        $roll['reference_clr_code'] =$color['code'];
+                                        $roll['clr_group_id'] =$color['clr_id'];
+                                        $roll['clr_group_name'] =$color['clr_name'];
+                                        $roll['clr_group_code'] =$color['code'];
+                                        $pi_qty -= $roll['inv_yds'];
+                                        $pi_roll_id[] = $roll['id'];
+                                        $pi_data[$pi['cm_pi_master_id']]['rolls'][] = $roll;
+                                        $pi_data[$pi['cm_pi_master_id']]['receive_qty'] += $roll['inv_yds'] ?? 0;
+                                        $pi_data[$pi['cm_pi_master_id']]['act_qty'] += $roll['inv_yds'] ?? 0;
+                                    }
+                                }
+                            }
+                            $pi_data[$pi['cm_pi_master_id']]['pi_qty'] = $pi_qty > 0 ? $pi_qty : 0;
+                        }
+                    }
+                }
+            }
+
+            $fabric_summary = DB::table('mbm_store_inventory.gate_in_details_fabric_summary')->insert($color_data);
+            $po_data = [];
+            foreach ($pi_data as $key => $pi) {
+                $gi_details = GateInDetails::create(
+                    [
+                        'pi_id' => $pi['cm_pi_master_id'],
+                        'gate_in_id' => $request->gi_id,
+                        'import_master_id' => $gi_data->import_master_id,
+                        'clr_id' => $pi['clr_id'],
+                        'cm_pi_details_id' => $pi['cm_pi_details_id'],
+                        'import_child_details_id' => $pi['id'],
+                        'import_child_pi_qty' => $pi['import_child_pi_qty'],
+                        'receive_qty' => $pi['receive_qty'],
+                        'pi_uom_id' => $pi['pi_uom_id'],
+                        'roll_qty' => count($pi['rolls']),
+                        'mr_cat_item_id' => $pi['mr_cat_item_id'],
+                        'order_id' => $pi['order_id'],
+                        'stl_id' => $pi['stl_id'],
+                        'act_qty' => $pi['receive_qty'],
+                        'cutable_witdh' => $clr['cutable_width'] ?? null,
+                        'art_id' => $pi['article_id'],
+                        'pi_unit_price' => $pi['unit_price'],
+                        'mr_order_bom_costing_booking_id' => $cm_pi_details_info[$pi['cm_pi_details_id']]->mr_order_bom_costing_booking_id ?? null,
+                        'bom_type' => $cm_pi_details_info[$pi['cm_pi_details_id']]->bom_type ?? null,
+                    ]
+                );
+
+                $po_list = DB::table('mr_purchase_order as po')
+                    // ->leftJoin('mr_po_bom_costing_booking as pbm','po.po_id','pbm.po_id')
+                    ->leftJoin('mr_order_bom_costing_booking as obm', 'po.mr_order_entry_order_id', 'obm.order_id')
+                    ->where([['po.mr_order_entry_order_id', $pi['order_id']], ['po.clr_id', $pi['clr_id']], ['obm.mr_cat_item_id', $pi['mr_cat_item_id']]])
+                    ->when(isset($pi['article_id']) && !empty($pi['article_id']), function ($q) use ($pi) {
+                        $q->where('obm.mr_article_id', $pi['article_id']);
+                    })
+                    ->select('po.po_id', DB::raw("(REPLACE(FORMAT(po.po_qty * obm.consumption,2),',','')) as qty"))
+                    ->get();
+
+                foreach ($pi['rolls'] as $roll) {
+                    InspectionFabric::where('id',$roll['id'])->update(collect($roll)->only([
+                        "stl_id","order_id","clr_id","reference_clr_id","clr_name",
+                        "reference_clr_code","clr_group_id", "clr_group_name","clr_group_code"
+                    ])->merge(['gi_child_id' => $gi_details->id])->all());
+                }
+
+                if (!$po_list->isEmpty()) {
+                    $po_roll_id = [];
+                    foreach ($po_list as $pkey => $po) {
+                        $po->inv_qty = 0;
+                        $po->roll_ids = [];
+                        $po_qty = $po->qty;
+                        foreach ($pi['rolls'] as $roll) {
+                            if (($pkey + 1) != count($po_list)) {
+                                if (($po_qty >= ($roll['inv_yds'] * 0.4)) && !in_array($roll['id'], $po_roll_id)) {
+                                    $po_qty -= $roll['inv_yds'];
+                                    $po_roll_id[] = $roll['id'];
+                                    $po->inv_qty += $roll['inv_yds'];
+                                    $po_data[] = [
+                                        'gate_in_id' => $request->gi_id,
+                                        'po_id' => $po->po_id,
+                                        'st_inspection_fabric_id' => $roll['id'],
+                                        'po_qty' => $po->qty,
+                                        'roll_qty' => $roll['inv_yds'],
+                                        'created_by' => auth()->user()->id,
+                                        'created_at' => date('Y-m-d H:i:s')
+                                    ];
+                                }
+                            }else{
+                                $po_qty -= $roll['inv_yds'];
+                                $po_roll_id[] = $roll['id'];
+                                $po->inv_qty += $roll['inv_yds'];
+                                $po_data[] = [
+                                    'gate_in_id' => $request->gi_id,
+                                    'po_id' => $po->po_id,
+                                    'st_inspection_fabric_id' => $roll['id'],
+                                    'po_qty' => $po->qty,
+                                    'roll_qty' => $roll['inv_yds'],
+                                    'created_by' => auth()->user()->id,
+                                    'created_at' => date('Y-m-d H:i:s')
+                                ];
+                            }
+
+
+                        }
+                    }
+                }
+            }
+            $gi_update = DB::table('mbm_store_inventory.gate_in')->where('id', $request->gi_id)->update(['package'=>$request->package,'pkg_uom_id'=>$request->pkg_uom_id,'package_status'=>2]);
+            if (count($po_data) > 0) {
+                DB::table('mbm_store_inventory.po_roll')->insert($po_data);
+            }
+            if($gi_update)
+            {
+                $data['type'] = 'success';
+                $data['message'] = 'Data save successfully';
+            }else{
+                $data['message'] = 'Failed to save data!';
+            }
+
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
     public function update_barcode_status(Request $request)
     {
         $data['type'] = 'error';
@@ -3460,5 +3679,16 @@ class InitialInventoryController extends Controller
         return response()->json($data);
     }
 
-
+    public function color_list(Request $request)
+    {
+        $color_name  = isset($request->color_name) ? $request->color_name : '';
+        $data = DB::table('mr_material_color')
+        ->when($color_name,function($q) use ($color_name){
+            $q->where('clr_name','LIKE',"%{$color_name}%");
+        })
+        ->where('status', 1)
+        ->select('clr_id','clr_name')
+        ->get();
+        return response()->json($data);
+    }
 }

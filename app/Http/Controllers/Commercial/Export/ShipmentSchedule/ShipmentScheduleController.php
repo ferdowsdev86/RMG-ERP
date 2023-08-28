@@ -245,9 +245,9 @@ class ShipmentScheduleController extends Controller
                     ->orderBy('order_id', 'asc')
                     ->first();
 
-                    $q->article = $order_bom_costing_booking->art_name;
-                    $q->sup_name = $order_bom_costing_booking->sup_name;
-                    $q->cnt_name = $order_bom_costing_booking->cnt_name;
+                    $q->article = $order_bom_costing_booking ? $order_bom_costing_booking->art_name : null;
+                    $q->sup_name = $order_bom_costing_booking ? $order_bom_costing_booking->sup_name : null;
+                    $q->cnt_name = $order_bom_costing_booking ? $order_bom_costing_booking->cnt_name : null;
 
                     $q->lc_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
                     $q->file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';

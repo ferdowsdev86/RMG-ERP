@@ -532,6 +532,9 @@ Route::group(['prefix' => 'merch/setup', 'namespace' => 'Merch\Setup'], function
     //Size Measurement
     Route::resource('size_measurement', 'SizeMeasurementController');
     Route::post('excel_data_upload', 'SizeMeasurementController@excelDataUpload');
+    Route::get('size_measurement_list','SizeMeasurementController@dataTable');
+
+    
 
     //Tape color
     Route::resource('tape_color', 'TapeColorController');
@@ -543,10 +546,14 @@ Route::group(['prefix' => 'merch/setup', 'namespace' => 'Merch\Setup'], function
     //Buyer Wise Item
     Route::resource('buyer_wise_item', 'BuyerWiseItemController');
     Route::resource('zipper_standard_size', 'ZipperStandardSizeController');
+
     // thread_tex_consumption
     Route::resource('thread_tex_consumption', 'ThreadTexConsumptionController');
     Route::post('thread_tex_consumption_color_existence_check', 'ThreadTexConsumptionController@checkColorExistence');
     Route::get('get_supplier_by_id', 'ThreadTexConsumptionController@get_supplier_by_id');
+
+    Route::get('thread_tex_consumption_get', 'ThreadTexConsumptionController@get_data');
+
     //Country
     Route::resource('country', 'CountryController');
 

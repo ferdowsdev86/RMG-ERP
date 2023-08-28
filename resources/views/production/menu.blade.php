@@ -86,6 +86,7 @@ $segment5 = request()->segment(5);
                 </a>
             </li>
         @endif
+
         @if (auth()->user()->canany(['Daily Production Create']))
             <li class="{{ $segment2 == 'daily-production' ? 'active' : '' }}">
                 <a href="{{ url('production-tracking/daily-production') }}" class="iq-waves-effect">
@@ -98,33 +99,29 @@ $segment5 = request()->segment(5);
                 </a>
             </li>
 
-            <li class="{{ $segment2 == 'production-state-journal' ? 'active' : '' }}">
-                <a href="{{ url('production/production-state-journal') }}" class="iq-waves-effect">
-                    <i class="las la-plus-circle"></i><span>Production State Journal </span>
-                </a>
-            </li>
+            
 
         @endif
-        @if (auth()->user()->canany(['Daily Production List']))
+        <!-- @if (auth()->user()->canany(['Daily Production List']))
             <li class="{{ $segment2 == 'daily-production-list' ? 'active' : '' }}">
                 <a href="{{ url('/production-tracking/daily-production-list') }}" class="iq-waves-effect">
                     <i class="las la-calendar-day"></i><span>Daily Production List </span>
                 </a>
             </li>
-         @endif
+         @endif -->
          @if (auth()->user()->canany(['Daily Production Report']))
-            <li class="{{ $segment2 == 'daily-production-status' ? 'active' : '' }}">
+            <!-- <li class="{{ $segment2 == 'daily-production-status' ? 'active' : '' }}">
                 <a href="{{ url('/production-tracking/daily-production-status') }}" class="iq-waves-effect">
                     <i class="las la-calendar-day"></i><span>Daily Production Status</span>
                 </a>
-            </li>
+            </li> -->
             <li class="{{ $segment2 == 'hourly-production-status' ? 'active' : '' }}">
                 <a href="{{ url('/production-tracking/hourly-production-status') }}" class="iq-waves-effect">
-                    <i class="las la-calendar-day"></i><span>Hourly Production Status</span>
+                    <i class="las la-calendar-day"></i><span>Production Dashboard</span>
                 </a>
             </li>
          @endif
-          @if (auth()->user()->canany(['Sewing WIP Report']))
+          <!-- @if (auth()->user()->canany(['Sewing WIP Report']))
             <li class="{{ $segment2 == 'sewing_wip_report' ? 'active' : '' }}">
                 <a href="{{ url('/production-tracking/sewing_wip_report') }}" class="iq-waves-effect">
                     <i class="las la-calendar-day"></i><span>Sewing WIP Report</span>
@@ -152,8 +149,59 @@ $segment5 = request()->segment(5);
                     <i class="las la-calendar-day"></i><span>Wash Send & Receive Status</span>
                 </a>
             </li>
-         @endif
+         @endif -->
 
-
+        <li class="@if($segment2 == 'reports') active @endif">
+            <a href="#report" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-file-invoice"></i><span>Reports</span><i class="las la-angle-right iq-arrow-right"></i></a>
+            <ul id="report" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @if (auth()->user()->canany(['Cutting Production Report']))
+                <li class="{{ $segment2 == 'cutting_production_report' ? 'active' : '' }}">
+                    <a href="{{ url('/production-tracking/cutting_production_report')}}" class="iq-waves-effect">
+                        <i class="las la-calendar-day"></i><span>Cutting Production Report</span>
+                    </a>
+                </li>
+                @endif
+                <li class="{{ $segment2 == 'daily-production-status' ? 'active' : '' }}">
+                    <a href="{{ url('/production-tracking/daily-production-status') }}" class="iq-waves-effect">
+                        <i class="las la-calendar-day"></i><span>Daily Production Status</span>
+                    </a>
+                </li>
+                @if (auth()->user()->canany(['Sewing WIP Report']))
+                <li class="{{ $segment2 == 'sewing_wip_report' ? 'active' : '' }}">
+                    <a href="{{ url('/production-tracking/sewing_wip_report') }}" class="iq-waves-effect">
+                        <i class="las la-calendar-day"></i><span>Sewing WIP Report</span>
+                    </a>
+                </li>
+                @endif
+                
+                <!-- @if (auth()->user()->canany(['Wash Production Report']))
+                <li class="{{ $segment2 == 'wash_production_report' ? 'active' : '' }}">
+                    <a href="{{ url('/production-tracking/wash_production_report')}}" class="iq-waves-effect">
+                        <i class="las la-calendar-day"></i><span>Wash Production Report</span>
+                    </a>
+                </li>
+                @endif -->
+                @if (auth()->user()->canany(['Daily Production List']))
+                    <li class="{{ $segment2 == 'daily-production-list' ? 'active' : '' }}">
+                        <a href="{{ url('/production-tracking/daily-production-list') }}" class="iq-waves-effect">
+                            <i class="las la-calendar-day"></i><span>Daily Production List </span>
+                        </a>
+                    </li>
+                @endif
+                @if (auth()->user()->canany(['Wash Production Report']))
+                <li class="{{ $segment2 == 'wash_send_receive_status' ? 'active' : '' }}">
+                    <a href="{{ url('/production-tracking/wash_send_receive_status')}}" class="iq-waves-effect">
+                        <i class="las la-calendar-day"></i><span>Wash Send & Receive Status</span>
+                    </a>
+                </li>
+                @endif
+                
+            </ul>
+        </li>
+        <li class="{{ $segment2 == 'production-state-journal' ? 'active' : '' }}">
+            <a href="{{ url('production/production-state-journal') }}" class="iq-waves-effect">
+                <i class="las la-plus-circle"></i><span>Production State Journal </span>
+            </a>
+        </li>
     </ul>
 </nav>

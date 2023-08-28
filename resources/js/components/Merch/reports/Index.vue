@@ -1202,27 +1202,30 @@ export default {
                     }
                 }
             } else if (this.fields.report_type === "cutting_to_ship") {
-                    if (this.fields.from_date === "") {
-                        $.notify("From date is required", "error");
-                    } else if (this.fields.to_date === "") {
-                        $.notify("To date is required", "error");
-                    } else {
-                        if (
-                            Date.parse(this.fields.to_date) <
-                            Date.parse(this.fields.from_date)
-                        ) {
-                            $.notify(
-                                "To date must be greater than or equal from date",
-                                "error"
-                            );
-                        } else {
-                            this.reportShow = true;
-                            this.$router.push({
-                                name: "filterReport",
-                                params: { report_type: data },
-                            });
-                        }
-                    }
+                let report_submit = true;
+                let msg = '';
+                if (this.fields.from_date === "") {
+                    msg = "From date is required";
+                    report_submit = false;
+                }else if (this.fields.to_date === "") {
+                    msg = "To date is required";
+                    report_submit = false;
+                }else if (Date.parse(this.fields.to_date) < Date.parse(this.fields.from_date)) {
+                    msg = "To date must be greater than or equal from date";
+                    report_submit = false;
+                } 
+                if(this.fields.order !== '' && this.fields.order !== null){
+                    report_submit = true;
+                }
+                if(report_submit == true){
+                    this.reportShow = true;
+                    this.$router.push({
+                        name: "filterReport",
+                        params: { report_type: data },
+                    });
+                }else{
+                    $.notify(msg, "error");
+                }
             }  else if (this.fields.report_type === "bom_monitoring") {
                 let bom_monitoring_submit = true;
                 if (!this.fields.monitoring_type) {
@@ -1308,7 +1311,7 @@ export default {
                     bom_monitoring_detail_report_submit = false;
                     msg = 'To date must be greater than or equal from date';
                 }
-                if(this.fields.order != '' || this.fields.style.length > 0){
+                if(this.fields.order !== '' && this.fields.order !== null){
                     bom_monitoring_detail_report_submit = true;
                 }
                 if (bom_monitoring_detail_report_submit == true) {
@@ -1444,16 +1447,18 @@ export default {
                     { sl: 7, name: "buyer" },
                     { sl: 8, name: "brand" },
                     { sl: 9, name: "style" },
-                    { sl: 10, name: "season" },
-                    { sl: 11, name: "order_qty" },
-                    { sl: 12, name: "pcd_date" },
-                    { sl: 13, name: "ex_factory_date" },
-                    { sl: 14, name: "smv" },
-                    { sl: 15, name: "cm" },
-                    { sl: 16, name: "wash_cm" },
-                    { sl: 17, name: "wash_type" },
-                    { sl: 18, name: "total_fob" },
-                    { sl: 19, name: "sah" },
+                    { sl: 10, name: "product_type" },
+                    { sl: 11, name: "garment_type" },
+                    { sl: 12, name: "season" },
+                    { sl: 13, name: "order_qty" },
+                    { sl: 14, name: "pcd_date" },
+                    { sl: 15, name: "ex_factory_date" },
+                    { sl: 16, name: "smv" },
+                    { sl: 17, name: "cm" },
+                    { sl: 18, name: "wash_cm" },
+                    { sl: 19, name: "wash_type" },
+                    { sl: 20, name: "total_fob" },
+                    { sl: 21, name: "sah" },
                 ];
             }  else if (this.fields.report_type === "pcd_incorrect") {
                 this.brandSection = true;

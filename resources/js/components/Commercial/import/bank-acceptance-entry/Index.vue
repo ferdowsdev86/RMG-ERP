@@ -133,7 +133,7 @@
                                                             >View</span
                                                         >
                                                     </a>
-                                                    <!-- <a
+                                                    <a v-if="attributes.is_admin === true && !item.dad_date"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="
                                                             deleteItem(
@@ -149,7 +149,7 @@
                                                         <span class="text-black"
                                                             >Delete</span
                                                         >
-                                                    </a> -->
+                                                    </a>
                                                 </div>
                                             </div>
                                         </template>

@@ -30,8 +30,14 @@
                 <div class="modal-body p-0">
                     <div class="row" v-if="!loader">
                         <div class="col-sm-12">
+                            <div class="pull-right mb-1 px-1">
+                                <a :href="'/store_inventory/inspection/fabric-inspection-excel?gate_in_id=' + item.gate_in_id + '&ref_clr_name=' + item.ref_clr_name + '&reference_clr_id=' + item.reference_clr_id + '&reference_clr_code=' + item.reference_clr_code + '&type=1'"
+                                    target="_blank" class="btn btn-sm btn-success hidden-print" id="excel"
+                                    data-toggle="tooltip" data-placement="top" title=""
+                                    data-original-title="Excel Download"><i class="fa fa-file-excel-o"></i></a>
+                            </div>
                             <div class="pull-right mb-1">
-                                <a :href="'/store_inventory/inspection/fabric-inspection-excel?gate_in_id=' + item.gate_in_id + '&ref_clr_name=' + item.ref_clr_name + '&reference_clr_id=' + item.reference_clr_id + '&reference_clr_code=' + item.reference_clr_code"
+                                <a :href="'/store_inventory/inspection/fabric-inspection-excel?gate_in_id=' + item.gate_in_id + '&ref_clr_name=' + item.ref_clr_name + '&reference_clr_id=' + item.reference_clr_id + '&reference_clr_code=' + item.reference_clr_code + '&type=2'"
                                     target="_blank" class="btn btn-sm btn-info hidden-print" id="excel"
                                     data-toggle="tooltip" data-placement="top" title=""
                                     data-original-title="Excel Download"><i class="fa fa-file-excel-o"></i></a>

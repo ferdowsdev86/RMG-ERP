@@ -367,8 +367,6 @@ class DailyProductionController extends Controller
 
     public function getPo(Request $request)
     {
-        // dd($request->all());
-
         $data['type'] = 'success';
         $turnOfSize = false;
         try {
@@ -404,6 +402,7 @@ class DailyProductionController extends Controller
             }else{
                 $getDailyProductionAllData = DB::table('daily_productions')
                     ->select('id', 'hr_unit_id', 'stl_id', 'order_id', 'mr_operation_type_id', 'po_id', 'clr_id', 'prod_qty', 'status', DB::raw("CONCAT_WS('-', hr_unit_id, po_id, clr_id, mr_operation_type_id) as group_key"))
+                    ->where('prod_unit_id', $unitId)
                     ->get();
                 if((int)$oprId == 2){
                     $operaId = [1];

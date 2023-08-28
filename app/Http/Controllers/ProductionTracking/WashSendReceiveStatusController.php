@@ -131,7 +131,7 @@ class WashSendReceiveStatusController extends Controller
                 $dailyProduction->receiveDay = $dailyProductionQtyWash->where('prod_date',$productionDate)->where('mr_operation_type_id',9)->where('status','Out')->where('prod_date','=',$productionDate)->first()->prod_qty ?? 0;
                 $dailyProduction->receiveDayTotal = $dailyProductionQtyWash->where('mr_operation_type_id',9)->where('status','Out')->where('prod_date', '<=', $productionDate)->sum('prod_qty') ?? 0;
 
-                $dailyProduction->washSendBalance = (int) $dailyProduction->po_qty - (int) $dailyProduction->sendDayTotal;
+                $dailyProduction->washSendBalance = (int) $dailyProduction->cutQty - (int) $dailyProduction->sendDayTotal;
                 $dailyProduction->washReceiveBalance = (int) $dailyProduction->sendDayTotal - (int) $dailyProduction->receiveDayTotal;
 
                 return $dailyProduction;
@@ -274,7 +274,7 @@ class WashSendReceiveStatusController extends Controller
                 $dailyProduction->receiveDay = $dailyProductionQtyWash->where('prod_date',$productionDate)->where('mr_operation_type_id',9)->where('status','Out')->where('prod_date','=',$productionDate)->first()->prod_qty ?? 0;
                 $dailyProduction->receiveDayTotal = $dailyProductionQtyWash->where('mr_operation_type_id',9)->where('status','Out')->where('prod_date', '<=', $productionDate)->sum('prod_qty') ?? 0;
 
-                $dailyProduction->washSendBalance = (int) $dailyProduction->po_qty - (int) $dailyProduction->sendDayTotal;
+                $dailyProduction->washSendBalance = (int) $dailyProduction->cutQty - (int) $dailyProduction->sendDayTotal;
                 $dailyProduction->washReceiveBalance = (int) $dailyProduction->sendDayTotal - (int) $dailyProduction->receiveDayTotal;
 
                 return $dailyProduction;

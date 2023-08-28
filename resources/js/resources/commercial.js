@@ -97,5 +97,5 @@ Vue.component('buyer-notify-party', require('./../components/Merch/setup/BuyerNo
 Vue.component('country-dc-code', require('../components/Global-Setting/CountryDCCode.vue').default);
 Vue.component('globalsetting-port', require('../components/Global-Setting/Port.vue').default);
 
-Vue.component('bill-of-exchange', require('./../components/Commercial/Bank/BillOfExchange/index.vue').default);
+Vue.component('bill-of-exchange', require('./../components/Commercial/export/BillOfExchange/index.vue').default);
 Vue.component('pi-revision', require('./../components/Commercial/import/pi/Revision.vue').default);

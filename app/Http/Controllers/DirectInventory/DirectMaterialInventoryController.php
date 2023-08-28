@@ -37,7 +37,7 @@ class DirectMaterialInventoryController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\View\View|\Illuminate\Contracts\View\Factory
      */
     public function index()
     {
@@ -64,8 +64,8 @@ class DirectMaterialInventoryController extends Controller
 
     public function store(DirectInventoryRequest $request)
     {
-        // DB::beginTransaction();
-        // try {
+        DB::beginTransaction();
+        try {
             if ($request->category == 'fabrics' || $request->category == 'accessories') {
 
                 // $mcat_id = MrCatItem::find($request->mr_item_id)->mcat_id;
@@ -77,12 +77,14 @@ class DirectMaterialInventoryController extends Controller
                 if ($request->category == 'accessories') {
                     $dataToBeStore['category'] = 2;
                 }
+                $qty = floatval($dataToBeStore['quantity']);
+                $rate = floatval($dataToBeStore['unit_price']);
                 $dataToBeStore['challan_no'] = Str::upper($request->challan_no);
                 $dataToBeStore['item_name'] = Str::lower($dataToBeStore['item_name']);
                 $dataToBeStore['item_name'] = trim($dataToBeStore['item_name']);
-                $dataToBeStore['quantity'] = floatval($dataToBeStore['quantity']);
-                $dataToBeStore['unit_price'] = floatval($dataToBeStore['unit_price']);
-                $dataToBeStore['value'] = floatval($dataToBeStore['value']);
+                $dataToBeStore['quantity'] = $qty;
+                $dataToBeStore['unit_price'] = $rate;
+                $dataToBeStore['value'] = $qty * $rate;
 
                 $receive = StoreDirectMatetialReceive::create($dataToBeStore);
 
@@ -133,16 +135,16 @@ class DirectMaterialInventoryController extends Controller
 
                 return response()->json($data, 200);
             }
-        // } catch (\Exception $e) {
-        //     DB::rollback();
+        } catch (\Exception $e) {
+            DB::rollback();
 
-        //     Log::debug($e->getMessage());
+            Log::debug($e->getMessage());
 
-        //     $data['type'] = 'error';
-        //     $data['message'] = "Something went wrong, Please try later.";
+            $data['type'] = 'error';
+            $data['message'] = "Something went wrong, Please try later.";
 
-        //     return response()->json($data, 400);
-        // }
+            return response()->json($data, 400);
+        }
     }
 
     function getAllWithPagination()
@@ -170,10 +172,10 @@ class DirectMaterialInventoryController extends Controller
             'mr_supplier.sup_name'
         );
         // $receives->join('mr_cat_item', 'mr_cat_item.id', 'st_dir_material_rcv.mr_item_id');
-        $receives->join('hr_unit', 'hr_unit.hr_unit_id', 'st_dir_material_rcv.hr_unit_id');
-        $receives->join('mr_material_category', 'mr_material_category.mcat_id', 'st_dir_material_rcv.category');
-        $receives->join('mr_buyer', 'mr_buyer.b_id', 'st_dir_material_rcv.mr_buyer_id');
-        $receives->join('mr_supplier', 'mr_supplier.sup_id', 'st_dir_material_rcv.mr_supplier_id');
+        $receives->leftJoin('hr_unit', 'hr_unit.hr_unit_id', 'st_dir_material_rcv.hr_unit_id');
+        $receives->leftJoin('mr_material_category', 'mr_material_category.mcat_id', 'st_dir_material_rcv.category');
+        $receives->leftJoin('mr_buyer', 'mr_buyer.b_id', 'st_dir_material_rcv.mr_buyer_id');
+        $receives->leftJoin('mr_supplier', 'mr_supplier.sup_id', 'st_dir_material_rcv.mr_supplier_id');
         $receives->whereIn('st_dir_material_rcv.hr_unit_id', [1,2,3,8]);
         $receives->orderBy('id', 'desc');
 

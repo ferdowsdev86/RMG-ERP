@@ -2056,7 +2056,7 @@ class ExportEntryController extends Controller
                 $q->where('po.po_no', "LIKE", "%{$search_text}%")->orWhere('st.stl_no', "LIKE", "%{$search_text}%");
             })
             ->where([['po.export_status', '<>',1],['po.sent_commercial',1]])
-            ->select('po.po_id', DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(po.po_no,' | ',st.stl_no),' | ',c.cnt_name),' | ',m.clr_name),' | ',po.po_qty) as po_no"),'e.id as contract_id')
+            ->select('po.po_id', DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(CONCAT(po.po_no,' | ',o.order_code),' | ',st.stl_no),' | ',c.cnt_name),' | ',m.clr_name),' | ',po.po_qty) as po_no"),'e.id as contract_id')
             ->orderBy('po.po_id', 'asc')
             ->get();
 
@@ -2073,9 +2073,9 @@ class ExportEntryController extends Controller
             })
             ->where([['po.export_status', '<>',1],['po.sent_commercial',1]])
             ->when($type == 3,function($q){
-                $q->where('ord.order_type',2);
+                $q->where('ord.order_type',5);//5=SMS
             })
-            ->select('po.po_id', DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(po.po_no,' | ',st.stl_no),' | ',c.cnt_name),' | ',m.clr_name),' | ',po.po_qty) as po_no"),
+            ->select('po.po_id', DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(CONCAT(po.po_no,' | ',ord.order_code),' | ',st.stl_no),' | ',c.cnt_name),' | ',m.clr_name),' | ',po.po_qty) as po_no"),
             'o.cm_sales_contract_id as contract_id','o.cm_sales_contract_amend_id')
             ->orderBy('po.po_id', 'asc')
             ->orderByDesc('o.cm_sales_contract_amend_id')
@@ -2189,7 +2189,7 @@ class ExportEntryController extends Controller
                 'po.re_cycle_flag'
             )
             ->when($type == 3,function($q){
-                $q->where('ord.order_type',2);
+                $q->where('ord.order_type',5);//5=SMS
             })
             ->orderBy('po.po_id')
             ->orderByDesc('o.cm_sales_contract_amend_id')

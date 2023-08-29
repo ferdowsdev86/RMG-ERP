@@ -242,6 +242,7 @@ Route::group(['prefix' => 'direct-inventory', 'namespace' => 'DirectInventory'],
     Route::post('get-items-by-category', 'DirectMachinaryInventoryController@getItemsByCategory');
     // Material Inventory
     Route::get('material-receives/get-all-with-pagination', 'DirectMaterialInventoryController@getAllWithPagination');
+    Route::post('material-receives/get-all-with-pagination', 'DirectMaterialInventoryController@getAllWithPagination');
     Route::apiResource('material-receives', 'DirectMaterialInventoryController');
     Route::get('material-stocks', 'DirectMaterialInventoryController@materialStocks');
     Route::post('material-stocks', 'DirectMaterialInventoryController@materialStockReports');

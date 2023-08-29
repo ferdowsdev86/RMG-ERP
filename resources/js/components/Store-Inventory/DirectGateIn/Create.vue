@@ -20,6 +20,22 @@
                         <div class="row">
                             <div class="col-3 pb-0">
                                 <div class="form-group has-float-label has-required">
+                                    <input type="text" v-model="inputField.supplier_name" @input="getSupplierWisePi(1)"  @keyup.enter="getSupplierWisePi(2)" class="form-control" id="supplier"
+                                        autocomplete="off" placeholder="Enter Supplier Name" />
+                                    <label for="supplier">Supplier</label>
+                                </div>
+                            </div>
+                            <!-- <div class="col-3 pb-0">
+                                <div class="form-group has-required has-float-label">
+                                    <v-select class="select-data" id="supplier" v-model="inputField.supplier_id"
+                                        :options="supplier" label="sup_name" :reduce="(sup) => sup.sup_id"
+                                        @input="getSupplierWisePi" placeholder="Choose Supplier...">
+                                    </v-select>
+                                    <label for="supplier">Supplier</label>
+                                </div>
+                            </div> -->
+                            <div class="col-3 pb-0">
+                                <div class="form-group has-float-label has-required">
                                     <input type="text" v-model="inputField.challan_no" class="form-control" id="challan_no"
                                         autocomplete="off" placeholder="Enter Challan No" />
                                     <label for="challan_no">Challan No</label>
@@ -44,139 +60,68 @@
                         </div>
                         <hr />
                         <div class="row">
-                            <div class="col-3 pt-3 pb-0">
-                                <div class="form-group has-required has-float-label">
-                                    <v-select class="select-data" id="supplier" v-model="inputField.supplier_id"
-                                        :options="supplier" label="sup_name" :reduce="(sup) => sup.sup_id"
-                                        @input="getSupplierWisePi" placeholder="Choose Supplier...">
-                                    </v-select>
-                                    <label for="supplier">Supplier</label>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-8 py-0">
-                                <div class=" table-responsive" style="height: 340px; width: auto">
+                            <div class="col-9 py-0">
+                                <div class=" table-responsive" style="height: calc(100vh - 200px); width: auto">
                                     <table class="table table-hover table-sm table-bordered" style="text-align: center">
                                         <thead>
                                             <tr style="background: aliceblue;" class="sticky-top">
-                                                <th scope="col" style="
-                                                                                vertical-align: middle;
-                                                                            ">
-                                                    <input v-if="
-                                                        Object.keys(
-                                                            inputField.pi
-                                                        ).length > 0
-                                                    " type="checkbox" id="check" v-model="check_all_pi" :value="false"
-                                                        @change="
-                                                            check_all_pi_data()
-                                                        " />
+                                                <th scope="col" style="vertical-align: middle;">
+                                                    <input v-if="Object.keys(inputField.pi).length > 0" type="checkbox" id="check" v-model="check_all_pi" :value="false" @change="check_all_pi_data()" />
                                                 </th>
-                                                <th scope="col" style="
-                                                                                vertical-align: middle;
-                                                                            ">
-                                                    <input v-model="filter_pi_no" type="text" name="filter"
-                                                        id="filter_pi_no" class="form-control" autocomplete="off"
-                                                        placeholder="PI. No." :readonly="
-                                                            Object.keys(
-                                                                inputField.pi
-                                                            ).length == 0
-                                                        " />
+                                                <th scope="col" style="vertical-align: middle;">
+                                                    <input v-model="filter_pi_no" type="text" name="filter" id="filter_pi_no" class="form-control" autocomplete="off" placeholder="PI. No." :readonly="Object.keys(inputField.pi).length == 0" />
                                                 </th>
-                                                <th scope="col" style="
-                                                                                vertical-align: middle;
-                                                                            ">
-                                                    <input v-model="filter_unit" type="text" name="filter" id="filter_unit"
-                                                        class="form-control" autocomplete="off" placeholder="Unit"
-                                                        :readonly="
-                                                            Object.keys(
-                                                                inputField.pi
-                                                            ).length == 0
-                                                        " />
+                                                <th scope="col" style="vertical-align: middle;">
+                                                    <input v-model="filter_unit" type="text" name="filter" id="filter_unit" class="form-control" autocomplete="off" placeholder="Unit" :readonly="Object.keys(inputField.pi).length == 0" />
                                                 </th>
-                                                <th scope="col" style="
-                                                                                vertical-align: middle;
-                                                                            ">
-                                                    <input v-model="filter_buyer" type="text" name="filter"
-                                                        id="filter_buyer" class="form-control" autocomplete="off"
-                                                        placeholder="Buyer" :readonly="
-                                                            Object.keys(
-                                                                inputField.pi
-                                                            ).length == 0
-                                                        " />
+                                                <th scope="col" style="vertical-align: middle;">
+                                                    <input v-model="filter_buyer" type="text" name="filter" id="filter_buyer" class="form-control" autocomplete="off" placeholder="Buyer" :readonly="Object.keys(inputField.pi).length == 0" />
                                                 </th>
-                                                <th scope="col" style="
-                                                                                vertical-align: middle;
-                                                                            ">
-                                                    <input v-model="filter_mode" type="text" name="filter" id="filter_mode"
-                                                        class="form-control" autocomplete="off" placeholder="Mode"
-                                                        :readonly="
-                                                            Object.keys(
-                                                                inputField.pi
-                                                            ).length == 0
-                                                        " />
+                                                <th scope="col" style="vertical-align: middle;">
+                                                    <input v-model="filter_sup_name" type="text" name="filter" id="filter_sup_name" class="form-control" autocomplete="off" placeholder="Supplier" :readonly="Object.keys(inputField.pi).length == 0" />
                                                 </th>
-                                                <th scope="col" style="
-                                                                                vertical-align: middle;
-                                                                            ">
-                                                    <input v-model="
-                                                        filter_booking_no
-                                                    " type="text" name="filter" id="filter_booking_no"
-                                                        class="form-control" autocomplete="off" placeholder="Booking. No."
-                                                        :readonly="
-                                                            Object.keys(
-                                                                inputField.pi
-                                                            ).length == 0
-                                                        " />
+                                                <th scope="col" style="vertical-align: middle;">
+                                                    <input v-model="filter_booking_no" type="text" name="filter" id="filter_booking_no" class="form-control" autocomplete="off" placeholder="Booking. No." :readonly="Object.keys(inputField.pi).length == 0" />
                                                 </th>
-                                                <th scope="col" style="
-                                                                                vertical-align: middle;
-                                                                            ">
-                                                    <input v-model="
-                                                        filter_category
-                                                    " type="text" name="filter" id="filter_category"
-                                                        class="form-control" autocomplete="off" placeholder="Category"
-                                                        :readonly="
-                                                            Object.keys(
-                                                                inputField.pi
-                                                            ).length == 0
-                                                        " />
+                                                <th scope="col" style="vertical-align: middle;">
+                                                    <input v-model="filter_category" type="text" name="filter" id="filter_category" class="form-control" autocomplete="off" placeholder="Category" :readonly="Object.keys(inputField.pi).length == 0" />
                                                 </th>
-                                                <th scope="col" style="
-                                                                                vertical-align: middle;
-                                                                            ">
-                                                    <input v-model="
-                                                        filter_total_pi_qty
-                                                    " type="text" name="filter" id="filter_total_pi_qty"
-                                                        class="form-control" autocomplete="off" placeholder="Total PI Qty"
-                                                        :readonly="
-                                                            Object.keys(
-                                                                inputField.pi
-                                                            ).length == 0
-                                                        " />
+                                                <th scope="col" style="vertical-align: middle;">
+                                                    <input v-model="filter_total_pi_qty" type="text" name="filter" id="filter_total_pi_qty" class="form-control" autocomplete="off" placeholder="Total PI Qty" :readonly="Object.keys(inputField.pi).length == 0" />
                                                 </th>
-                                                <th scope="col" style="
-                                                                                vertical-align: middle;
-                                                                            ">
-                                                    <input v-model="filter_send_by" type="text" name="filter"
-                                                        id="filter_send_by" class="form-control" autocomplete="off"
-                                                        placeholder="Send By" :readonly="
-                                                            Object.keys(
-                                                                inputField.pi
-                                                            ).length == 0
-                                                        " />
+                                                <th scope="col" style="vertical-align: middle;">
+                                                    <input v-model="filter_send_by" type="text" name="filter" id="filter_send_by" class="form-control" autocomplete="off" placeholder="Send By" :readonly="Object.keys(inputField.pi).length == 0" />
                                                 </th>
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <tr v-for="(
-                                                                            pi_data, index
-                                                                        ) in filteredPiData" :key="index">
+                                            <tr v-if="pi_loader">
+                                                <td colspan="9">
+                                                    <div class="row">
+                                                        <div class="col">
+                                                            <div class="panel">
+                                                                <div class="panel-body pt-5">
+                                                                    <div class="pageload report-section-fixed">
+                                                                        <div class="animationLoading">
+                                                                            <div id="container-loader">
+                                                                                <div id="one"></div>
+                                                                                <div id="two"></div>
+                                                                                <div id="three"></div>
+                                                                            </div>
+                                                                            <div id="four"></div>
+                                                                            <div id="five"></div>
+                                                                            <div id="six"></div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr v-else v-for="(pi_data, index) in filteredPiData" :key="index">
                                                 <td>
-                                                    <input type="checkbox" id="check" v-model="pi_data.check" :value="false"
-                                                        @change="
-                                                            check_all_pi_data_are_select_or_not()
-                                                        " />
+                                                    <input type="checkbox" id="check" v-model="pi_data.check" :value="false" @change="check_all_pi_data_are_select_or_not()" />
                                                 </td>
                                                 <td>
                                                     {{ pi_data.pi_no }}
@@ -189,13 +134,12 @@
                                                 </td>
                                                 <td>
                                                     {{
-                                                        pi_data.shipping_mode_name
+                                                        pi_data.sup_name
                                                     }}
                                                 </td>
                                                 <td>
                                                     {{ pi_data.booking_no }}
                                                 </td>
-
                                                 <td>
                                                     {{ pi_data.pi_category }}
                                                 </td>
@@ -210,14 +154,10 @@
                                     </table>
                                 </div>
                             </div>
-                            <div class="col-4 py-0" style="border-left: 1px solid #eee">
+                            <div class="col-3 py-0" style="border-left: 1px solid #eee">
                                 <div class="photo-section text-center">
                                     <div class="camera-button">
-                                        <button type="button" class="btn btn-sm- btn-outline-primary button is-rounded"
-                                            :class="{
-                                                'is-primary': !isCameraOpen,
-                                                'is-danger': isCameraOpen,
-                                            }" @click="toggleCamera">
+                                        <button type="button" class="btn btn-sm- btn-outline-primary button is-rounded" :class="{'is-primary': !isCameraOpen, 'is-danger': isCameraOpen,}" @click="toggleCamera">
                                             <span v-if="!isCameraOpen">Open Camera</span>
                                             <span v-else>Close Camera</span>
                                         </button>
@@ -246,20 +186,15 @@
                                         </div>
                                     </div>
 
-                                    <div v-if="isCameraOpen" v-show="!isLoading" class="camera-box mt-1"
-                                        :class="{ flash: isShotPhoto }">
+                                    <div v-if="isCameraOpen" v-show="!isLoading" class="camera-box mt-1" :class="{ flash: isShotPhoto }">
                                         <div class="camera-shutter" :class="{ flash: isShotPhoto }"></div>
 
-                                        <video v-show="!isPhotoTaken" ref="camera" width="100%" height="100%"
-                                            autoplay></video>
+                                        <video v-show="!isPhotoTaken" ref="camera" width="100%" height="100%" autoplay></video>
                                     </div>
 
                                     <div v-if="isCameraOpen && !isLoading" class="camera-shoot">
                                         <button type="button" class="button" @click="takePhoto">
-                                            <img :src="
-                                                url +
-                                                '/assets/img/camera--v2.png'
-                                            " />
+                                            <img :src="url + '/assets/img/camera--v2.png'" />
                                         </button>
                                     </div>
                                     <canvas id="photoTaken" ref="canvas" :width="450" :height="375.7"
@@ -269,22 +204,9 @@
                                 <div class="show-photo" v-if="imageData.length > 0">
                                     <div class="row">
                                         <div v-for="(img, k) in imageData" class="col-2 px-1 py-0">
-                                            <a style="
-                                                                            vertical-align: 1px !important;
-                                                                            border: 1px solid red;
-                                                                            border-radius: 25px !important;
-                                                                            background: red !important;
-                                                                            color: #fff !important;
-                                                                            position: relative;
-                                                                            top: 20px;
-                                                                        " type="button" @click="deleteFile(img, k)"
-                                                class="fa fa-times">
+                                            <a style="vertical-align: 1px !important; border: 1px solid red; border-radius: 25px !important; background: red !important; color: #fff !important; position: relative; top: 20px;" type="button" @click="deleteFile(img, k)" class="fa fa-times">
                                             </a>
-                                            <img :src="img" style="
-                                                                            width: 100%;
-                                                                            height: 50px;
-                                                                            margin: 5px;
-                                                                        " />
+                                            <img :src="img" style="width: 100%; height: 50px; margin: 5px;" />
                                         </div>
                                     </div>
                                 </div>
@@ -297,7 +219,9 @@
                             <i class="las la-times"></i> Close
                         </button>
                         <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="store">
-                            <i class="las la-check"></i> Save
+                            <i v-if="btn_loader" class="fa fa-spinner fa-spin"></i>
+                            <i v-else class="las la-check"></i> 
+                            Save
                         </button>
                     </div>
                 </div>
@@ -311,10 +235,12 @@ export default {
     name: "bill_of_entry_submission_Create",
     data() {
         return {
+            btn_loader: false,
+            pi_loader: false,
             filter_pi_no: "",
             filter_unit: "",
             filter_buyer: "",
-            filter_mode: "",
+            filter_sup_name: "",
             filter_booking_no: "",
             filter_category: "",
             filter_total_pi_qty: "",
@@ -333,6 +259,7 @@ export default {
 
             inputField: {
                 supplier_id: null,
+                supplier_name: '',
                 item: null,
                 receive_date: null,
                 challan_no: "",
@@ -382,11 +309,11 @@ export default {
                         );
                 });
             }
-            if (this.filter_mode && this.filter_mode.trim().lenght != 0) {
+            if (this.filter_sup_name && this.filter_sup_name.trim().lenght != 0) {
                 filteredPi = filteredPi.filter((value) => {
-                    return value.shipping_mode_name
+                    return value.sup_name
                         ?.toLowerCase()
-                        .includes(this.filter_mode.trim().toLowerCase().trim());
+                        .includes(this.filter_sup_name.trim().toLowerCase().trim());
                 });
             }
             if (
@@ -439,14 +366,17 @@ export default {
         },
     },
     methods: {
-        getSupplierWisePi() {
-            if (this.inputField.supplier_id) {
+        getSupplierWisePi(type) {
+            this.pi_loader = true;
+            if ((type == 1 && this.inputField.supplier_name.trim().length >= 3) || (type == 2 && this.inputField.supplier_name.trim().length > 0)) {
                 axios
                     .get(
-                        "/store_inventory/direct_gate_in/get_supplier_wise_pi/" +
-                        this.inputField.supplier_id
+                        "/store_inventory/direct_gate_in/get_supplier_wise_pi/", {
+                        params: { supplier_name: this.inputField.supplier_name.trim() }
+                    }
                     )
                     .then((response) => {
+                        this.pi_loader = false;
                         this.check_all_pi = false;
                         this.inputField.pi = Object.values(response.data.pi);
                     })
@@ -454,6 +384,7 @@ export default {
                         this.errors = true;
                     });
             } else {
+                this.pi_loader = false;
                 this.inputField.pi = [];
             }
         },
@@ -586,43 +517,73 @@ export default {
             this.imageData.splice(k, 1);
         },
         store() {
+            this.btn_loader = true;
             if (this.inputField.challan_no.trim().length == 0) {
+                this.btn_loader = false;
                 $.notify("Challan No is required!", "error");
             } else if (this.inputField.item == null) {
+                this.btn_loader = false;
                 $.notify("Item is required!", "error");
-            } else if (this.inputField.supplier_id == null) {
-                $.notify("Supplier is required!", "error");
-            } else if (Object.values(this.inputField.pi).length == 0) {
+            }
+            else if (Object.values(this.inputField.pi).length == 0) {
+                this.btn_loader = false;
                 $.notify("PI Not Found!", "error");
             } else {
                 let found_check_pi = false;
-                Object.values(this.inputField.pi).forEach(function (val) {
-                    if (val.check == true) {
+
+                Object.values(this.inputField.pi).every(v => {
+
+                    if (v.check == true) {
                         found_check_pi = true;
+                        return false;
                     }
+                    return true;
                 });
                 if (found_check_pi) {
-                    let self = this;
-                    this.inputField.images = this.imageData;
-                    axios
-                        .post(
-                            "/store_inventory/direct_gate_in",
-                            this.inputField
-                        )
-                        .then(function (response) {
-                            if (response.data.type === "success") {
-                                if (self.isCameraOpen) {
-                                    self.isCameraOpen = false;
-                                    self.isPhotoTaken = false;
-                                    self.isShotPhoto = false;
-                                    self.stopCameraStream();
+
+                    let filtered_pi = Object.values(this.inputField.pi).filter((pi) => {
+                        return pi.check == true;
+                    });
+                    let first_pi_sup_id = filtered_pi[0].sup_id;
+
+                    let found_unmatched_pi = false;
+                    Object.values(filtered_pi).every(pi_val => {
+
+                        if (pi_val.sup_id != first_pi_sup_id) {
+                            found_unmatched_pi = true;
+                            return false;
+                        }
+                        return true;
+                    });
+                    if (found_unmatched_pi) {
+                        this.btn_loader = false;
+                        $.notify("Please select Same Supplier PI!", "error");
+                    } else {
+                        let self = this;
+                        this.inputField.supplier_id = first_pi_sup_id;
+                        this.inputField.images = this.imageData;
+                        axios
+                            .post(
+                                "/store_inventory/direct_gate_in",
+                                this.inputField
+                            )
+                            .then(function (response) {
+                                if (response.data.type === "success") {
+                                    if (self.isCameraOpen) {
+                                        self.isCameraOpen = false;
+                                        self.isPhotoTaken = false;
+                                        self.isShotPhoto = false;
+                                        self.stopCameraStream();
+                                    }
+                                    self.$emit("tableReset", response.data.value);
+                                    self.$emit("hideModal");
                                 }
-                                self.$emit("tableReset", response.data.value);
-                                self.$emit("hideModal");
-                            }
-                            $.notify(response.data.message, response.data.type);
-                        });
+                                self.btn_loader = false;
+                                $.notify(response.data.message, response.data.type);
+                            });
+                    }
                 } else {
+                    this.btn_loader = false;
                     $.notify("Please select at least one PI!", "error");
                 }
             }

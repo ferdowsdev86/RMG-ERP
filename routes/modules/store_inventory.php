@@ -23,7 +23,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     Route::group(['prefix' => 'direct_gate_in'], function () {
         Route::resource('/', DirectGateInController::class);
-        Route::get('/get_supplier_wise_pi/{sup_id}', 'DirectGateInController@getSupplierWisePiData');
+        Route::get('/get_supplier_wise_pi', 'DirectGateInController@getSupplierWisePiData');
         Route::get('/get_item_wise_pi_data/{pi_id}', 'DirectGateInController@getItemWisePiData');
     });
 

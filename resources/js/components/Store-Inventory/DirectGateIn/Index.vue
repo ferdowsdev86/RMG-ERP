@@ -29,11 +29,10 @@
                                         <v-menu offset-y :close-on-content-click="false">
                                             <template v-slot:activator="{ on, attrs }">
                                                 <v-btn icon v-bind="attrs" v-on="on">
-                                                    <v-icon small :color="
-                                                        filterSalesContractNo
-                                                            ? '#089bab'
-                                                            : ''
-                                                    ">
+                                                    <v-icon small :color="filterSalesContractNo
+                                                        ? '#089bab'
+                                                        : ''
+                                                        ">
                                                         mdi-filter
                                                     </v-icon>
                                                 </v-btn>
@@ -42,14 +41,13 @@
                                                             background-color: white;
                                                             width: 280px;
                                                         ">
-                                                <v-text-field v-model="
-                                                    filterSalesContractNo
-                                                " autofocus class="pa-4" type="text"
+                                                <v-text-field v-model="filterSalesContractNo
+                                                    " autofocus class="pa-4" type="text"
                                                     label="Enter the search term"></v-text-field>
                                                 <v-btn @click="
                                                     filterSalesContractNo =
                                                     ''
-                                                " small text color="primary" class="ml-2 mb-2">Clean</v-btn>
+                                                    " small text color="primary" class="ml-2 mb-2">Clean</v-btn>
                                             </div>
                                         </v-menu>
                                     </template>
@@ -58,11 +56,10 @@
                                         <v-menu offset-y :close-on-content-click="false">
                                             <template v-slot:activator="{ on, attrs }">
                                                 <v-btn icon v-bind="attrs" v-on="on">
-                                                    <v-icon small :color="
-                                                        filterPiNo
-                                                            ? '#089bab'
-                                                            : ''
-                                                    ">
+                                                    <v-icon small :color="filterPiNo
+                                                        ? '#089bab'
+                                                        : ''
+                                                        ">
                                                         mdi-filter
                                                     </v-icon>
                                                 </v-btn>
@@ -84,11 +81,10 @@
                                         <v-menu offset-y :close-on-content-click="false">
                                             <template v-slot:activator="{ on, attrs }">
                                                 <v-btn icon v-bind="attrs" v-on="on">
-                                                    <v-icon small :color="
-                                                        filterSupplier
-                                                            ? '#089bab'
-                                                            : ''
-                                                    ">
+                                                    <v-icon small :color="filterSupplier
+                                                        ? '#089bab'
+                                                        : ''
+                                                        ">
                                                         mdi-filter
                                                     </v-icon>
                                                 </v-btn>
@@ -109,20 +105,18 @@
                                         {{ tableData.indexOf(item) + 1 }}
                                     </template>
                                     <template #item.pi_no="{ item }">
-                                        <td class="text-center v-data-table__divider" :class="
-                                            item.status == 4
-                                                ? 'bg-warning'
-                                                : ''
-                                        ">
+                                        <td class="text-center v-data-table__divider" :class="item.status == 4
+                                            ? 'bg-warning'
+                                            : ''
+                                            ">
                                             {{ item.pi_no }}
                                         </td>
                                     </template>
                                     <template #item.btb_status="{ item }">
-                                        <td class="text-center v-data-table__divider text-white" :class="
-                                            item.btb_status == true
-                                                ? 'table-success'
-                                                : 'table-danger'
-                                        ">
+                                        <td class="text-center v-data-table__divider text-white" :class="item.btb_status == true
+                                            ? 'table-success'
+                                            : 'table-danger'
+                                            ">
                                             {{
                                                 item.btb_status
                                                 ? "Done"
@@ -136,12 +130,13 @@
                                                 aria-haspopup="true" aria-expanded="false" title="Action">
                                                 <i class="las la-cog action-icon-group"></i>
                                             </a>
-                                            <!-- <div class="dropdown-menu"> -->
-                                                <!-- <a :href="`pi/view/${item.id}?view_type=store_view`" type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"><i
-                                                        class="ace-icon fa fa-eye bigger-120"></i>
+                                            <div class="dropdown-menu">
+                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    @click="get_view(item.id)">
+                                                    <i class="ace-icon fa fa-eye bigger-120"></i>
                                                     <span class="text-black">View</span>
                                                 </a>
+                                                <!-- 
                                                 <a :href="
                                                     item.file_exists
                                                         ? '/commercial/import/pi/pi_download/' +
@@ -194,7 +189,7 @@
                                                     <span class="text-black">Send To
                                                         Commercial</span>
                                                 </a> -->
-                                            <!-- </div> -->
+                                            </div>
                                         </div>
                                     </template>
                                 </v-data-table>
@@ -204,6 +199,100 @@
                         </v-col>
                     </v-row>
                 </v-main>
+                <!-- container  modal -->
+                <v-dialog v-model="view_modal" persistent max-width="600px">
+                    <v-card>
+                        <v-card-title class="modal-card-title">
+                            <h6 class="font-weight-bold modal-h4 text-center">
+                                Gate IN Information
+                            </h6>
+                            <v-spacer></v-spacer>
+                            <button type="button" class="btn btn-danger" @click="view_modal = false">
+                                <i class="fa fa-times" aria-hidden="true"></i>
+                            </button>
+                        </v-card-title>
+
+                        <v-card-text class="card-padding">
+                            <v-container>
+
+                                <div class="row">
+                                    <table class="table table-bordered table-hover table-sm">
+                                        <tbody>
+                                            <tr>
+                                                <th scope="row">
+                                                    Challan No
+
+                                                </th>
+                                                <td>{{ view_data.challan_no }}</td>
+                                                <th scope="col">Gate In NO</th>
+                                                <td>{{ view_data.gate_in_code }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th scope="row">
+                                                    Item
+
+                                                </th>
+                                                <td>{{ view_data.item == '1' ? 'Fabric' : "Accessories" }}</td>
+                                                <th scope="col">Receive Date</th>
+                                                <td>{{ view_data.receive_date }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th scope="row">
+                                                    Buyer
+
+                                                </th>
+                                                <td>{{ view_data.b_name }}</td>
+                                                <th scope="col">Supplier</th>
+                                                <td>{{ view_data.sup_name }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th scope="row">
+                                                    Unit
+                                                </th>
+                                                <td>{{ view_data.hr_unit_short_name }}</td>
+                                                <th scope="col">Created By</th>
+                                                <td>{{ view_data.creator_name }}</td>
+                                            </tr>
+
+                                        </tbody>
+                                    </table>
+                                    <table class="table table-bordered table-hover table-sm">
+                                        <thead style="background: #089bab;">
+                                            <tr>
+                                                <th scope="col">SL.</th>
+                                                <th scope="col">PI NO</th>
+                                                <th scope="col">Category</th>
+                                                <th scope="col">Booking NO</th>
+                                                <th scope="col">Mode</th>
+                                                <th scope="col">Send By</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-if="Object.values(view_data.child_data).length == 0">
+                                                <td colspan="6" style="text-align: center;"> NO Data Found!</td>
+                                            </tr>
+                                            <tr v-else v-for="(c_d, index) in view_data.child_data" :key="index">
+                                                <th scope="row">{{ index + 1 }}</th>
+                                                <td>{{ c_d.pi_no }}</td>
+                                                <td>{{ c_d.pi_category }}</td>
+                                                <td>{{ c_d.booking_no }}</td>
+                                                <td>{{ c_d.shipping_mode_name }}</td>
+                                                <td>{{ c_d.sender }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </v-container>
+                        </v-card-text>
+                        <!-- <v-card-actions>
+                            <v-spacer></v-spacer>
+                            <v-btn color="blue darken-1" text @click="view_modal = false">
+                                Close
+                            </v-btn>
+                        </v-card-actions> -->
+                    </v-card>
+                </v-dialog>
+                <!-- container modal -->
             </v-app>
         </div>
         <CreateModal v-if="createModal" @hideModal="createModal = false" @tableReset="tableValue" />
@@ -220,6 +309,8 @@ export default {
     },
     data() {
         return {
+            view_modal: false,
+            view_data: { child_data: {} },
             createModal: false,
             url: window.location.origin,
             filterSalesContractNo: "",
@@ -369,6 +460,15 @@ export default {
         tableValue(value) {
             this.tableData.unshift(value);
         },
+        get_view(direct_id) {
+            this.view_data = { child_data: {} };
+            let self = this;
+            axios.get("/store_inventory/direct_gate_in/show/" + direct_id)
+                .then(function (response) {
+                    self.view_data = response.data;
+                    self.view_modal = true;
+                });
+        }
     },
 };
 </script>

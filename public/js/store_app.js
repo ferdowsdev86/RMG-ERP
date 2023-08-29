@@ -7593,6 +7593,10 @@ __webpack_require__.r(__webpack_exports__);
   },
   data: function data() {
     return {
+      view_modal: false,
+      view_data: {
+        child_data: {}
+      },
       createModal: false,
       url: window.location.origin,
       filterSalesContractNo: "",
@@ -7717,6 +7721,16 @@ __webpack_require__.r(__webpack_exports__);
     },
     tableValue: function tableValue(value) {
       this.tableData.unshift(value);
+    },
+    get_view: function get_view(direct_id) {
+      this.view_data = {
+        child_data: {}
+      };
+      var self = this;
+      axios.get("/store_inventory/direct_gate_in/show/" + direct_id).then(function (response) {
+        self.view_data = response.data;
+        self.view_modal = true;
+      });
     }
   }
 });
@@ -29080,7 +29094,7 @@ var render = function render() {
             callback: function callback($$v) {
               _vm.filterSalesContractNo = $$v;
             },
-            expression: "\n                                                    filterSalesContractNo\n                                                "
+            expression: "filterSalesContractNo\n                                                    "
           }
         }), _vm._v(" "), _c("v-btn", {
           staticClass: "ml-2 mb-2",
@@ -29255,10 +29269,140 @@ var render = function render() {
           }
         }, [_c("i", {
           staticClass: "las la-cog action-icon-group"
-        })])])];
+        })]), _vm._v(" "), _c("div", {
+          staticClass: "dropdown-menu"
+        }, [_c("a", {
+          staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+          attrs: {
+            type: "button"
+          },
+          on: {
+            click: function click($event) {
+              return _vm.get_view(item.id);
+            }
+          }
+        }, [_c("i", {
+          staticClass: "ace-icon fa fa-eye bigger-120"
+        }), _vm._v(" "), _c("span", {
+          staticClass: "text-black"
+        }, [_vm._v("View")])])])])];
       }
     }])
-  })], 1)])], 1)], 1)], 1)], 1), _vm._v(" "), _vm.createModal ? _c("CreateModal", {
+  })], 1)])], 1)], 1), _vm._v(" "), _c("v-dialog", {
+    attrs: {
+      persistent: "",
+      "max-width": "600px"
+    },
+    model: {
+      value: _vm.view_modal,
+      callback: function callback($$v) {
+        _vm.view_modal = $$v;
+      },
+      expression: "view_modal"
+    }
+  }, [_c("v-card", [_c("v-card-title", {
+    staticClass: "modal-card-title"
+  }, [_c("h6", {
+    staticClass: "font-weight-bold modal-h4 text-center"
+  }, [_vm._v("\n                                Gate IN Information\n                            ")]), _vm._v(" "), _c("v-spacer"), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-danger",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: function click($event) {
+        _vm.view_modal = false;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-times",
+    attrs: {
+      "aria-hidden": "true"
+    }
+  })])], 1), _vm._v(" "), _c("v-card-text", {
+    staticClass: "card-padding"
+  }, [_c("v-container", [_c("div", {
+    staticClass: "row"
+  }, [_c("table", {
+    staticClass: "table table-bordered table-hover table-sm"
+  }, [_c("tbody", [_c("tr", [_c("th", {
+    attrs: {
+      scope: "row"
+    }
+  }, [_vm._v("\n                                                    Challan No\n\n                                                ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.view_data.challan_no))]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Gate In NO")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.view_data.gate_in_code))])]), _vm._v(" "), _c("tr", [_c("th", {
+    attrs: {
+      scope: "row"
+    }
+  }, [_vm._v("\n                                                    Item\n\n                                                ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.view_data.item == "1" ? "Fabric" : "Accessories"))]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Receive Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.view_data.receive_date))])]), _vm._v(" "), _c("tr", [_c("th", {
+    attrs: {
+      scope: "row"
+    }
+  }, [_vm._v("\n                                                    Buyer\n\n                                                ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.view_data.b_name))]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Supplier")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.view_data.sup_name))])]), _vm._v(" "), _c("tr", [_c("th", {
+    attrs: {
+      scope: "row"
+    }
+  }, [_vm._v("\n                                                    Unit\n                                                ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.view_data.hr_unit_short_name))]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Created By")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.view_data.creator_name))])])])]), _vm._v(" "), _c("table", {
+    staticClass: "table table-bordered table-hover table-sm"
+  }, [_c("thead", {
+    staticStyle: {
+      background: "#089bab"
+    }
+  }, [_c("tr", [_c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("SL.")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("PI NO")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Category")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Booking NO")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Mode")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Send By")])])]), _vm._v(" "), _c("tbody", [Object.values(_vm.view_data.child_data).length == 0 ? _c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "center"
+    },
+    attrs: {
+      colspan: "6"
+    }
+  }, [_vm._v(" NO Data Found!")])]) : _vm._l(_vm.view_data.child_data, function (c_d, index) {
+    return _c("tr", {
+      key: index
+    }, [_c("th", {
+      attrs: {
+        scope: "row"
+      }
+    }, [_vm._v(_vm._s(index + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(c_d.pi_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(c_d.pi_category))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(c_d.booking_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(c_d.shipping_mode_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(c_d.sender))])]);
+  })], 2)])])])], 1)], 1)], 1)], 1)], 1), _vm._v(" "), _vm.createModal ? _c("CreateModal", {
     on: {
       hideModal: function hideModal($event) {
         _vm.createModal = false;

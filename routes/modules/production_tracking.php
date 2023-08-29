@@ -74,6 +74,10 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->resource('wash_send_receive_status','WashSendReceiveStatusController');
     $router->get('wash_send_receive_excel_report','WashSendReceiveStatusController@excelReport');
 
+    //daily finishing report 
+    $router->resource('daily_finishing_report','FinishingProductionStatusController');
+    $router->get('daily_finishing_excel_report','FinishingProductionStatusController@excelReport');
+
 
 });
 

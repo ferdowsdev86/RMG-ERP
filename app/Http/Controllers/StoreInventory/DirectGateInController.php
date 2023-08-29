@@ -73,15 +73,14 @@ class DirectGateInController extends Controller
         DB::beginTransaction();
         try {
             $gate_in_code = date('ymd') . substr(number_format(time() * rand(), 0, '', ''), 0, 3);
-
             $master_id = DB::table('mbm_store_inventory.direct_gate_in_master')->insertGetId([
                 'gate_in_code' => $gate_in_code,
                 'item' => $request->item,
                 'challan_no' => $request->challan_no,
                 'receive_date' => $request->receive_date ?? null,
                 'mr_supplier_id' => $request->supplier_id ?? null,
-                'mr_buyer_b_id' => collect($request->pi)->first()['mr_buyer_b_id'] ?? null,
-                'unit_id' => collect($request->pi)->first()['unit_id'] ?? null,
+                'mr_buyer_b_id' => collect($request->pi)->where('check', true)->first()['mr_buyer_b_id'] ?? null,
+                'unit_id' => collect($request->pi)->where('check', true)->first()['unit_id'] ?? null,
                 'created_by' => auth()->user()->id,
             ]);
 
@@ -91,8 +90,8 @@ class DirectGateInController extends Controller
                 'd_gate_in_master_id' => $master_id,
                 'mr_cat_id' => $request->item,
                 'mr_supplier_id' => $request->supplier_id ?? null,
-                'mr_buyer_b_id' => collect($request->pi)->first()['mr_buyer_b_id'] ?? null,
-                'unit_id' => collect($request->pi)->first()['unit_id'] ?? null,
+                'mr_buyer_b_id' => collect($request->pi)->where('check', true)->first()['mr_buyer_b_id'] ?? null,
+                'unit_id' => collect($request->pi)->where('check', true)->first()['unit_id'] ?? null,
                 'receive_date' => $request->receive_date,
                 'status' => 1,
                 'direct_status' => 1,
@@ -148,9 +147,9 @@ class DirectGateInController extends Controller
             $data['message'] = 'Direct Gate in Has Been stored Successfully';
 
             $data['value'] =  DB::table('mbm_store_inventory.direct_gate_in_master')->where('id', $master_id)->first();
-            $data['value']->buyer_name = collect($request->pi)->first()['buyer_name'] ?? null;
+            $data['value']->buyer_name = collect($request->pi)->where('check', true)->first()['buyer_name'] ?? null;
             $data['value']->sup_name = supplier_by_id()[$data['value']->mr_supplier_id]->sup_name ?? null;
-            $data['value']->unit_name = collect($request->pi)->first()['unit_name']  ?? null;
+            $data['value']->unit_name = collect($request->pi)->where('check', true)->first()['unit_name']  ?? null;
             $data['value']->item_name = $request->item == 1 ? "Fabric" : "Accessories";
             return $data;
         } catch (\Exception $e) {
@@ -169,7 +168,24 @@ class DirectGateInController extends Controller
      */
     public function show($id)
     {
-        //
+        $master = DB::table('mbm_store_inventory.direct_gate_in_master as a')
+            ->leftJoin('mr_buyer as b', 'b.b_id', 'a.mr_buyer_b_id')
+            ->leftJoin('mr_supplier as c', 'c.sup_id', 'a.mr_supplier_id')
+            ->leftJoin('hr_unit as d', 'd.hr_unit_id', 'a.unit_id')
+            ->leftJoin('users as e', 'e.id', 'a.created_by')
+            ->select('a.*', 'b.b_name', 'c.sup_name', 'd.hr_unit_short_name', 'e.name as creator_name')
+            ->where('a.id', $id)->first();
+        $master->child_data = DB::table('mbm_store_inventory.direct_gate_in_child as din')
+            ->join('cm_pi_master as a', 'a.id', 'din.pi_id')
+            // ->leftJoin('mr_supplier as b', 'a.mr_supplier_sup_id', 'b.sup_id')
+            ->leftJoin('mr_booking_masters as c', 'a.booking_master_id', 'c.id')
+            ->leftJoin('mbmcomm.setup_shipping_mode as d', 'a.ship_mode', 'd.id')
+            ->leftJoin('users as e', 'a.sent_by', 'e.id')
+            ->select(['a.*',  'c.mr_booking_id as booking_no', 'd.shipping_mode_name', 'e.name as sender'])
+            ->where('din.d_gate_in_master_id', $id)
+            ->orderBy('a.id', 'DESC')
+            ->get();
+        return response()->json($master);
     }
 
     /**
@@ -206,7 +222,7 @@ class DirectGateInController extends Controller
         //
     }
 
-    public function getSupplierWisePiData($sup_id)
+    public function getSupplierWisePiData(Request $request)
     {
         try {
             //sent merchandise to store
@@ -215,10 +231,10 @@ class DirectGateInController extends Controller
                 ->leftJoin('mr_booking_masters as c', 'a.booking_master_id', 'c.id')
                 ->leftJoin('mbmcomm.setup_shipping_mode as d', 'a.ship_mode', 'd.id')
                 ->leftJoin('users as e', 'a.sent_by', 'e.id')
-                ->select(['a.*', 'c.mr_booking_id as booking_no', 'd.shipping_mode_name', 'e.name as sender'])
+                ->select(['a.*', 'b.sup_id', 'b.sup_name', 'c.mr_booking_id as booking_no', 'd.shipping_mode_name', 'e.name as sender'])
                 ->whereIn('a.status', [3, 5])
                 ->where('a.c_n_b_approval', 1)
-                ->where('b.sup_id', $sup_id)
+                ->where('b.sup_name', "LIKE", "%{$request->supplier_name}%")
                 ->orderBy('a.id', 'DESC')
                 ->get()->toArraY();
             //local pi which consignment delivery date in not given 
@@ -229,13 +245,13 @@ class DirectGateInController extends Controller
                 ->leftJoin('mbmcomm.import_child as ic', 'a.id', 'ic.cm_pi_master_id')
                 ->leftJoin('mbmcomm.import_master as im', 'ic.import_id', 'im.id')
                 ->leftJoin('users as e', 'a.sent_by', 'e.id')
-                ->select(['a.*', 'c.mr_booking_id as booking_no', 'd.shipping_mode_name', 'e.name as sender'])
+                ->select(['a.*', 'b.sup_id', 'b.sup_name', 'c.mr_booking_id as booking_no', 'd.shipping_mode_name', 'e.name as sender'])
                 ->where('a.status', 1)
                 ->where('a.pi_category', 'Local')
                 ->whereNull('ic.id')
                 ->whereNull('im.delivery')
                 ->where('a.c_n_b_approval', 1)
-                ->where('b.sup_id', $sup_id)
+                ->where('b.sup_name', "LIKE", "%{$request->supplier_name}%")
                 ->orderBy('a.id', 'DESC')
                 ->get()->toArraY();
             //already exist on direct gate in local pi
@@ -246,12 +262,12 @@ class DirectGateInController extends Controller
                 ->leftJoin('mbmcomm.setup_shipping_mode as d', 'a.ship_mode', 'd.id')
                 ->leftJoin('mbmcomm.import_child as ic', 'a.id', 'ic.cm_pi_master_id')
                 ->leftJoin('users as e', 'a.sent_by', 'e.id')
-                ->select(['a.*', 'c.mr_booking_id as booking_no', 'd.shipping_mode_name', 'e.name as sender'])
+                ->select(['a.*', 'b.sup_id', 'b.sup_name', 'c.mr_booking_id as booking_no', 'd.shipping_mode_name', 'e.name as sender'])
                 ->where('a.status', 1)
                 ->where('a.pi_category', 'Local')
                 ->where('a.c_n_b_approval', 1)
                 ->whereNotIn('a.id', collect($pi2)->pluck('id'))
-                ->where('b.sup_id', $sup_id)
+                ->where('b.sup_name', "LIKE", "%{$request->supplier_name}%")
                 ->groupBy('a.id')
                 ->orderBy('a.id', 'DESC')
                 ->get()->toArraY();

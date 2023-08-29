@@ -1,5 +1,9 @@
 <?php
+
+use Illuminate\Support\Facades\Route;
+
 Route::get('store_inventory/pi/view/{pi_id}', 'Merch\ProformaInvoice\ProformaInvoiceController@pIReport');
+Route::get('store_inventory/checking-info', 'Merch\ProformaInvoice\ProformaInvoiceController@showList');
 Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], function () {
     Route::get('/', 'DashboardController@index');
     //Reports
@@ -23,7 +27,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     Route::group(['prefix' => 'direct_gate_in'], function () {
         Route::resource('/', DirectGateInController::class);
-        Route::get('/get_supplier_wise_pi/{sup_id}', 'DirectGateInController@getSupplierWisePiData');
+        Route::get('/show/{id}', 'DirectGateInController@show');
+        Route::get('/get_supplier_wise_pi', 'DirectGateInController@getSupplierWisePiData');
         Route::get('/get_item_wise_pi_data/{pi_id}', 'DirectGateInController@getItemWisePiData');
     });
 
@@ -157,6 +162,15 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/filter_data', 'RequisitionController@filterData');
         Route::get('/stock-item-list', 'RequisitionController@orderStockItemList');
         Route::get('requisition-list', 'RequisitionController@list');
+
+        // sub store requisition
+        Route::post('/sub-store/get-available-lines', 'SubStoreRequisitionController@getAvailableLines');
+        Route::post('/sub-store/get-requisitionables', 'SubStoreRequisitionController@getRequisitionables');
+        Route::apiResource('/sub-store', SubStoreRequisitionController::class, ['except' => ['show', 'update', 'destroy']]);
+
+        // sub store requisition history
+        Route::get('/sub-store-requisition-history', 'SubStoreRequisitionController@history');
+        Route::post('/sub-store-requisition-history', 'SubStoreRequisitionController@xhrHistory');
     });
 
     Route::get('requisition-approval-list', 'RequisitionController@approvalList');
@@ -170,9 +184,9 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     });
 
-      // Stock
-      Route::get('stock', 'StockController@index');
-      Route::get('stock_qty_list', 'StockController@stockQty');
+    // Stock
+    Route::get('stock', 'StockController@index');
+    Route::get('stock_qty_list', 'StockController@stockQty');
 
     //setup
     Route::group(['prefix' => 'setup'], function () {
@@ -232,6 +246,7 @@ Route::group(['prefix' => 'direct-inventory', 'namespace' => 'DirectInventory'],
     Route::post('get-items-by-category', 'DirectMachinaryInventoryController@getItemsByCategory');
     // Material Inventory
     Route::get('material-receives/get-all-with-pagination', 'DirectMaterialInventoryController@getAllWithPagination');
+    Route::post('material-receives/get-all-with-pagination', 'DirectMaterialInventoryController@getAllWithPagination');
     Route::apiResource('material-receives', 'DirectMaterialInventoryController');
     Route::get('material-stocks', 'DirectMaterialInventoryController@materialStocks');
     Route::post('material-stocks', 'DirectMaterialInventoryController@materialStockReports');

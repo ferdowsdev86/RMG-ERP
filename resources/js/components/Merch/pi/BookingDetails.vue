@@ -138,6 +138,14 @@
                                             <div class="row" v-for="detailSingle in details.orderDetails">
                                                 <div class='col-xs-12 col-sm-2 pr-0'>
                                                     <div class="form-group has-float-label">
+                                                        <input type="text" class="form-control" id="style-no"
+                                                               :value="detailSingle.orderBom.stl_no"
+                                                               placeholder="Style No" autocomplete="off" readonly>
+                                                        <label for="style-no">Style No</label>
+                                                    </div>
+                                                </div>
+                                                <div class='col-xs-12 col-sm-2 pr-0'>
+                                                    <div class="form-group has-float-label">
                                                         <input type="text" class="form-control" id="order-no"
                                                                :value="detailSingle.orderBom.order_code"
                                                                placeholder="Order No" autocomplete="off" readonly>
@@ -153,7 +161,7 @@
                                                     </div>
                                                 </div>
 
-                                                <div class='col-sm-4 pr-0'>
+                                                <div class='col-sm-2 pr-0'>
                                                     <div class="form-group has-float-label">
                                                         <input type="text" class="form-control" id="article"
                                                                :value="detailSingle.orderBom.article_name"

@@ -1,0 +1,72 @@
+@import url('https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400,600&display=swap');
+
+* {
+    font-family: 'Work Sans', sans-serif;
+}
+
+body {
+    margin: 86px 48px;
+}
+
+#PrintArea {
+    /* padding: 10px 20px; */
+    margin: 60px 48px;
+}
+
+.logo {
+    position: absolute !important;
+    top: 0 !important;
+}
+
+.size-4em {
+    font-size: 0.4em !important;
+}
+
+.size-5em {
+    font-size: 0.5em !important;
+}
+
+.size-6em {
+    font-size: 0.6em !important;
+}
+
+/* .size-6em, .size-6em th, .size-6em td, .size-6em td b {
+    font-size: 0.6em !important;
+} */
+
+.size-7em {
+    font-size: 0.7em !important;
+}
+
+.size-8em {
+    font-size: 0.8em !important;
+}
+
+.table-bordered th, .table-bordered td {
+    vertical-align: middle;
+    border: 1px solid #000;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+}
+
+.table.table-borderless {
+    margin-top: 16px;
+    margin-bottom: 0;
+}
+
+.text-left {
+    text-align: left;
+}
+
+.text-right {
+    text-align: right;
+}
+.text-center {
+    text-align: center;
+}
+
+.signature {
+    position: absolute;
+    bottom: 100px;
+    left: 0;
+}

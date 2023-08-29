@@ -47,8 +47,8 @@
                                                         placeholder="Y-m-d"
                                                         autocomplete="off"
                                                     />
-                                                    <a href="javascript:void(0)" class="btn btn-success btn-sm rounded-pill mr-1 text-white" style="height: 36px; width: 250px;" @click="searchByDates()"><i class="la la-search"></i> Search</a>
-                                                    <a href="javascript:void(0)" class="btn btn-info btn-sm rounded-pill mr-1 text-white" style="height: 36px; width: 250px;" @click="reset()"><i class="la la-refresh"></i> Refresh</a>
+                                                    <a href="javascript:void(0)" class="btn btn-success btn-sm rounded-pill mr-1 text-white" style="height: 36px; width: 250px; line-height: 25px;" @click="searchByDates()"><i class="la la-search"></i> Search</a>
+                                                    <a href="javascript:void(0)" class="btn btn-info btn-sm rounded-pill mr-1 text-white" style="height: 36px; width: 250px; line-height: 25px;" @click="reset()"><i class="la la-refresh"></i> Refresh</a>
                                                 </div>
                                             </v-card-title>
                                         </div>
@@ -217,7 +217,7 @@
                                                                 v-model="search.shade"
                                                                 @keyup.enter="searchByFilter"
                                                                 class="form-control"
-                                                                placeholder="Shade"
+                                                                placeholder="Shade" style="width:60px;"
                                                             />
                                                             <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;"
                                                             v-if="search.shade && search.shade.length > 0" @click="search.shade = null; searchByFilter()" class="las la-times-circle"></i>
@@ -306,11 +306,11 @@
             <!--Modal start-->
 
             <!-- add item modal -->
-            <div id="addNewDirectMaterialModal" data-keyboard="false" data-backdrop="static" tabindex="-1" aria-labelledby="right_modal_navbar" class="modal right fade" style="padding-right: 8px;" aria-modal="true" role="dialog">
+            <div id="addNewDirectMaterialModal" data-keyboard="false" data-backdrop="static" tabindex="-1" aria-labelledby="right_modal_navbar" class="modal right fade" aria-modal="true" role="dialog">
                 <form
                     @submit.prevent="saveRcvMaterial()">
                     <div role="document" class="modal-dialog modal-dialog-right-full" :style="!isEditMode ? 'min-width : 70%' : ''">
-                        <div class="modal-content"  style="padding-right: 160px;">
+                        <div class="modal-content">
                             <div class="modal-header">
                                 <a class="view prev_btn-job" @click="" data-toggle="tooltip" data-dismiss="modal"
                                    data-placement="top" title="" data-original-title="Back to BTB List">
@@ -338,7 +338,7 @@
                                     <div id="seven"></div>
                                 </div>
                                 <div v-else id="content-result" class="modal-content-result row px-2">
-                                    <div class="col-md-12 p-4">
+                                    <div class="col-md-12">
                                         <AddDirectMaterialInventory :data="passDataToForm" ref="AddDirectMaterialInventoryComponent"/>
                                         <!-- <AddDailyProduction :fields="fields" v-else/> -->
                                     </div>
@@ -346,13 +346,13 @@
                             </div>
                             <div class="modal-footer">
                                 <button class="btn btn-danger" type="reset" data-toggle="tooltip"
-                                        data-dismiss="modal">
+                                        data-dismiss="modal" @click="resetTheForm">
                                     <i class="fa fa-close"></i> Close
                                 </button>
                                 <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i>
                                     {{ isEditMode ? 'Update' : 'Save' }}
                                 </button>
-                                <a href="javascript:void(0);" class="btn btn-primary" @click="saveNCopy()"><i class="fa fa-save"></i>
+                                <a href="javascript:void(0);" class="btn btn-success" @click="saveNCopy()"><i class="fa fa-save"></i>
                                     Save & Copy
                                 </a>
                             </div>
@@ -860,30 +860,7 @@ export default {
 </script>
 
 <style scoped>
-.modal {
-    background: rgba(0, 0, 0, 0.5) !important;
-}
 
-.modal-dialog.modal-dialog-right-full {
-    min-width: 70%;
-}
-
-.modal-content {
-    left: 32% !important;
-    width: 80%;
-}
-
-.modal-dialog-right {
-    width: 20% !important;
-}
-
-.modal-dialog-right-full {
-    width: 70% !important;
-}
-
-.modal.right .modal-body {
-    padding: 15px 15px 0;
-}
 
 #content-result{
     height: 85vh;
@@ -902,4 +879,5 @@ td {
     width: 100%;
     overflow: auto;
 }
+
 </style>

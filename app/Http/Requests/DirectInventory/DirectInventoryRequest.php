@@ -12,7 +12,7 @@ class DirectInventoryRequest extends BaseRequest
             "category" => "required|in:fabrics,accessories",
             "receive_date" => "required|date",
             "challan_no" => "required",
-            "grn" => "required",
+            "grn" => "nullable",
             "hr_unit_id" => "required|exists:hr_unit,hr_unit_id",
             "mr_buyer_id" => "required|exists:mr_buyer,b_id",
             "mr_supplier_id" => "nullable",

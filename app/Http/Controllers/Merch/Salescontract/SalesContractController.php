@@ -5063,7 +5063,7 @@ class SalesContractController extends Controller
                     "sent_by" => Auth::user()->id
                 ]);
                 
-                if($amend['amend_no'] ==0){
+                if($amend['amend_no'] ==0 || $sales['buyer_status'] != 1){
                     $sales->update([
                         "buyer_status" => 1
                     ]);

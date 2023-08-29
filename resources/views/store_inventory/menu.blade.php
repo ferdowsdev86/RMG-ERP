@@ -33,7 +33,7 @@
         </li>
         @endif
 
-        @if(auth()->user()->canany(['Store Inventory Requisition']))
+        @if(auth()->user()->canany(['Store Inventory Requisition', 'Store Inventory Create Requisition', 'Store Inventory Requisition List', 'Sub Store Requisition']))
         <li class="menu-level @if($segment2 == 'requisition') active @endif">
             <a href="#store_requisition" class="iq-waves-effect collapsed" data-toggle="collapse"
                 aria-expanded="false"><i class="las la-share-square"></i><span>Requisition</span><i
@@ -46,6 +46,14 @@
                 @if($user->can('Store Inventory Requisition List') || $user->hasRole('Super Admin'))
                 <li class="@if($segment2 == 'requisition' && $segment3 == 'requisition-operation') active @endif"><a
                         href="{{ url('store_inventory/requisition/requisition-operation') }}"><i class="las la-folder-plus"></i> List</a></li>
+                @endif
+
+                @if($user->can('Sub Store Requisition') || $user->hasRole('Super Admin'))
+                <li class="@if($segment2 == 'requisition' && $segment3 == 'sub-store') active @endif"><a
+                        href="{{ url('store_inventory/requisition/sub-store') }}"><i class="las la-folder-plus"></i> Sub Store</a></li>
+
+                <li class="@if($segment2 == 'requisition' && $segment3 == 'sub-store-requisition-history') active @endif"><a
+                        href="{{ url('store_inventory/requisition/sub-store-requisition-history') }}"><i class="las la-folder-plus"></i> Requisition History</a></li>
                 @endif
             </ul>
         </li>

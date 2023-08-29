@@ -36,13 +36,15 @@ class HourlyProductionStatusController extends Controller
     {
         try {
             $data = [
-                'unit_id' => $request->unit_id??1,
                 'units' => collect(unit_by_id())->whereIn('hr_unit_id', auth()->user()->unit_permissions())->whereIn('hr_unit_id', [1,2,3,8])->sortByDesc('hr_unit_name')->values(),
                 'operation_types' => Operation::query()->select('opr_id', 'opr_name')->get(),
                 'status' => ['in'=>'In', 'out'=>'Out'],
                 'current_date' => now()->format('Y-m-d'),
                 'floors' => collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id')
             ];
+            if(isset($request->unit_id)){
+                $data['unit_id'] = $request->unit_id??1;
+            }
         
             return view('production.hourly-production-report.index', compact('data'));
         } catch (\Exception $exception) {

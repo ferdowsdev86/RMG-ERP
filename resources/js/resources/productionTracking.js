@@ -12,3 +12,5 @@ Vue.component('wash-production-report', require('../components/ProductionTrackin
 
 Vue.component('wash-send-receive-report', require('../components/ProductionTracking/WashSendReceiveReport.vue').default);
 
+Vue.component('finishing-production-report', require('../components/ProductionTracking/FinishingProductionReport.vue').default);
+

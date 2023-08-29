@@ -32,10 +32,11 @@ class HourlyProductionStatusController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
         try {
             $data = [
+                'unit_id' => $request->unit_id??1,
                 'units' => collect(unit_by_id())->whereIn('hr_unit_id', auth()->user()->unit_permissions())->whereIn('hr_unit_id', [1,2,3,8])->sortByDesc('hr_unit_name')->values(),
                 'operation_types' => Operation::query()->select('opr_id', 'opr_name')->get(),
                 'status' => ['in'=>'In', 'out'=>'Out'],

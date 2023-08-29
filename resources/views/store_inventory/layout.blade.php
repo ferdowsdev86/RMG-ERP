@@ -26,7 +26,7 @@
 </head>
 
 <body
-   class="@if(request()->segment(3) =='fabric-inspection' || request()->segment(2) =='reports' || request()->segment(2) =='direct-issue-list') sidebar-main-menu @endif">
+   class="@if(request()->segment(3) =='fabric-inspection' || request()->segment(2) =='reports' || request()->segment(2) =='direct-issue-list' || request()->segment(2) =='checking-info') sidebar-main-menu @endif">
    <!-- loader Start -->
    <div id="loading">
       <div id="loading-center">

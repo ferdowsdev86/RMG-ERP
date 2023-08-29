@@ -98,7 +98,7 @@
                                         :input-props="{id:'autosuggest__input', placeholder:'Type to search type ...'}"
                                         @input="itemInputOnInputChange"
                                         @selected="itemInputOnSelected"
-                                    >  
+                                        :get-suggestion-value="getItemValue">  
                                         <template slot-scope="{suggestion}">
                                             <span class="my-suggestion-item">{{suggestion.item.label}}</span>
                                         </template>
@@ -195,7 +195,11 @@ export default {
     },
     methods: {
         itemInputOnSelected(item) {
-            this.$parent.passDataToForm.fields.item_name = item.item.label;
+            console.log(item)
+            //this.$parent.passDataToForm.fields.item_name = item.item.label;
+        },
+        getItemValue(item){
+            return item.item.label;
         },
         itemInputOnInputChange(text) {
             if (text === '' || text === undefined) {

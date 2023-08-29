@@ -7759,8 +7759,9 @@ __webpack_require__.r(__webpack_exports__);
     this.fields.unit_id = parseInt(this.attributes.select_unit);
     this.fields.issue_date = this.currentDate();
     this.getFloors();
-    this.getEmployees();
+    // this.getEmployees();
   },
+
   methods: {
     displayOrderFieldCond: function displayOrderFieldCond() {
       this.displayOrderField = false;
@@ -7955,7 +7956,6 @@ __webpack_require__.r(__webpack_exports__);
     },
     previewSlip: function previewSlip(issueId) {
       $("#slipModal").modal('show');
-      console.log(issueId);
       $('.modal-body-content').html('<div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>');
       axios.get(this.url + "/store_inventory/direct-issue/" + issueId).then(function (response) {
         $('.modal-body-content').html(response.data);
@@ -7970,21 +7970,41 @@ __webpack_require__.r(__webpack_exports__);
       });
       print.render(document.getElementById("printId"));
     },
-    getEmployees: function getEmployees() {
+    onSearch: function onSearch(search, loading) {
       var _this4 = this;
+      if (this.fields.unit_id != '' && search.length) {
+        loading(true);
+        axios.get('/hr/unit-associate-search', {
+          params: {
+            keyword: search,
+            unit_id: this.fields.unit_id
+          }
+        }).then(function (response) {
+          _this4.employees = response.data;
+          // console.log(response.data)
+        })["catch"](function (error) {
+          console.log(error);
+          _this4.errors = true;
+        })["finally"](function () {
+          loading(false);
+        });
+      }
+    },
+    getEmployees: function getEmployees() {
+      var _this5 = this;
       var unit_id = this.fields.unit_id;
       this.employees = [];
       this.fields.employee_id = '';
       if (unit_id !== null) {
         axios.get('/store_inventory/direct-issue-employees?unit_id=' + unit_id).then(function (response) {
-          _this4.employees = response.data;
+          _this5.employees = response.data;
         })["catch"](function (err) {
           console.error(err);
         });
       }
     },
     getFloors: function getFloors() {
-      var _this5 = this;
+      var _this6 = this;
       var unit_id = this.fields.unit_id;
       this.floors = [];
       this.lines = [];
@@ -7992,18 +8012,18 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.line_id = '';
       if (unit_id !== null) {
         axios.get('/production-tracking/floors?unit_id=' + unit_id).then(function (response) {
-          _this5.floors = response.data;
+          _this6.floors = response.data;
         })["catch"](function (err) {
           console.error(err);
         });
       }
     },
     getFloorLines: function getFloorLines() {
-      var _this6 = this;
+      var _this7 = this;
       var floor_id = this.fields.floor_id;
       this.lines = [];
       axios.get('/production-tracking/floor-lines?floor_id=' + floor_id).then(function (response) {
-        _this6.lines = response.data;
+        _this7.lines = response.data;
       })["catch"](function (err) {
         console.error(err);
       });
@@ -8618,7 +8638,11 @@ __webpack_require__.r(__webpack_exports__);
   },
   methods: {
     itemInputOnSelected: function itemInputOnSelected(item) {
-      this.$parent.passDataToForm.fields.item_name = item.item.label;
+      console.log(item);
+      //this.$parent.passDataToForm.fields.item_name = item.item.label;
+    },
+    getItemValue: function getItemValue(item) {
+      return item.item.label;
     },
     itemInputOnInputChange: function itemInputOnInputChange(text) {
       if (text === '' || text === undefined) {
@@ -29225,7 +29249,6 @@ var render = function render() {
       input: function input($event) {
         _vm.onChangeType();
         _vm.getFloors();
-        _vm.getEmployees();
       }
     },
     model: {
@@ -29303,6 +29326,9 @@ var render = function render() {
       },
       id: "employee_id",
       placeholder: "Type to search employee ..."
+    },
+    on: {
+      search: _vm.onSearch
     },
     model: {
       value: _vm.fields.employee_id,
@@ -31351,7 +31377,8 @@ var render = function render() {
       "input-props": {
         id: "autosuggest__input",
         placeholder: "Type to search type ..."
-      }
+      },
+      "get-suggestion-value": _vm.getItemValue
     },
     on: {
       input: _vm.itemInputOnInputChange,
@@ -202721,7 +202748,7 @@ var app = new Vue({
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
 
 
 /***/ })

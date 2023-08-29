@@ -12941,6 +12941,7 @@ __webpack_require__.r(__webpack_exports__);
       attachments: "",
       total_qty: 0,
       total_value: 0,
+      req_value: 0,
       cal_summary: {
         qty: 0,
         value: 0,
@@ -13046,6 +13047,7 @@ __webpack_require__.r(__webpack_exports__);
       });
       this.cal_summary.qty = parseFloat(totalQty);
       this.cal_summary.value = parseFloat(totalVa).toFixed(2);
+      this.req_value = this.cal_summary.value;
       this.cal_summary.garment_qty = parseInt(garmentQty);
       this.contract_id = contract_id;
       this.select_block_pi();
@@ -13309,7 +13311,9 @@ __webpack_require__.r(__webpack_exports__);
       var bookingValue = 0;
       var totalPrice = 0;
       var itemCount = 0;
+      var subValue = 0;
       $.each(multiItems, function (i, mitem) {
+        subValue = 0;
         $.each(mitem.poSize, function (index, val) {
           if (val.booking_unit_price !== '') {
             itemCount += 1;
@@ -13319,8 +13323,10 @@ __webpack_require__.r(__webpack_exports__);
             total += parseFloat(parseFloat(val.booking_unit_price).toFixed(4));
             totalPrice += parseFloat(val.total_booking_price);
             bookingValue += parseFloat(val.booking_value);
+            subValue += parseFloat(val.booking_value);
           }
         });
+        mitem.po_booking_value = parseFloat(subValue).toFixed(2);
       });
       if (parseFloat(totalPrice) > 0) {
         itemSum.total_book_price = parseFloat(parseFloat(totalPrice) / itemCount).toFixed(4);
@@ -13453,6 +13459,13 @@ __webpack_require__.r(__webpack_exports__);
       }*/
       this.changeSummary(item);
     },
+    totalValueChange: function totalValueChange() {
+      var dif = Math.abs(this.req_value - this.cal_summary.value);
+      if (dif > 1) {
+        this.cal_summary.value = this.req_value;
+        $.notify("The PI value can't difference <> 1", 'error');
+      }
+    },
     globalChange: function globalChange(orderDeta, setValue, col) {
       var _this3 = this;
       var self = this;
@@ -13545,6 +13558,14 @@ __webpack_require__.r(__webpack_exports__);
         $.notify("The Sales Contract is Required!", 'error');
         flag = 1;
       }
+      if (parseFloat(this.cal_summary.qty) == 0) {
+        $.notify("The booking qty can't zero!", 'error');
+        flag = 1;
+      }
+      if (parseFloat(this.cal_summary.value) == 0) {
+        $.notify("The booking value can't zero!", 'error');
+        flag = 1;
+      }
       if (flag === 0) {
         $('.app-loader').show();
         var formData = new FormData();
@@ -13557,6 +13578,7 @@ __webpack_require__.r(__webpack_exports__);
         };
         this.fields.pi_details = this.singleBom;
         this.fields.data = this.getdata;
+        this.fields.cal_summary = this.cal_summary;
         this.fields.booking_master = this.booking_master;
         formData.append("fields", JSON.stringify(this.fields));
         axios.post(this.url + '/merch/manual-pi-common-store', formData, config).then(function (response) {
@@ -37039,11 +37061,31 @@ var render = function render() {
     }, [_c("div", {
       staticClass: "row"
     }, [_c("div", {
-      staticClass: "col-sm-8"
+      staticClass: "col-sm-9"
     }, _vm._l(details.orderDetails, function (detailSingle) {
       return _c("div", {
         staticClass: "row"
       }, [_c("div", {
+        staticClass: "col-xs-12 col-sm-2 pr-0"
+      }, [_c("div", {
+        staticClass: "form-group has-float-label"
+      }, [_c("input", {
+        staticClass: "form-control",
+        attrs: {
+          type: "text",
+          id: "style-no",
+          placeholder: "Style No",
+          autocomplete: "off",
+          readonly: ""
+        },
+        domProps: {
+          value: detailSingle.orderBom.stl_no
+        }
+      }), _vm._v(" "), _c("label", {
+        attrs: {
+          "for": "style-no"
+        }
+      }, [_vm._v("Style No")])])]), _vm._v(" "), _c("div", {
         staticClass: "col-xs-12 col-sm-2 pr-0"
       }, [_c("div", {
         staticClass: "form-group has-float-label"
@@ -37083,7 +37125,7 @@ var render = function render() {
           "for": "item-name"
         }
       }, [_vm._v("Item Name")])])]), _vm._v(" "), _c("div", {
-        staticClass: "col-sm-4 pr-0"
+        staticClass: "col-sm-2 pr-0"
       }, [_c("div", {
         staticClass: "form-group has-float-label"
       }, [_c("input", {
@@ -37143,7 +37185,7 @@ var render = function render() {
         }
       }, [_vm._v("Width")])]) : _vm._e()])]);
     }), 0), _vm._v(" "), _c("div", {
-      staticClass: "col-sm-4"
+      staticClass: "col-sm-3"
     }, [_c("div", {
       staticClass: "pr0"
     }, [_c("div", {
@@ -38342,6 +38384,26 @@ var render = function render() {
         staticClass: "form-control",
         attrs: {
           type: "text",
+          id: "style-no",
+          placeholder: "Style No",
+          autocomplete: "off",
+          readonly: ""
+        },
+        domProps: {
+          value: detailSingle.orderBom.stl_no
+        }
+      }), _vm._v(" "), _c("label", {
+        attrs: {
+          "for": "style-no"
+        }
+      }, [_vm._v("Style No")])])]), _vm._v(" "), _c("div", {
+        staticClass: "col-xs-12 col-sm-2 pr-0"
+      }, [_c("div", {
+        staticClass: "form-group has-float-label"
+      }, [_c("input", {
+        staticClass: "form-control",
+        attrs: {
+          type: "text",
           id: "order-no",
           placeholder: "Order No",
           autocomplete: "off",
@@ -38374,7 +38436,7 @@ var render = function render() {
           "for": "item-name"
         }
       }, [_vm._v("Item Name")])])]), _vm._v(" "), _c("div", {
-        staticClass: "col-sm-4 pr-0"
+        staticClass: "col-sm-2 pr-0"
       }, [_c("div", {
         staticClass: "form-group has-float-label"
       }, [_c("input", {
@@ -52988,6 +53050,26 @@ var render = function render() {
         staticClass: "form-control",
         attrs: {
           type: "text",
+          id: "style-no",
+          placeholder: "Style No",
+          autocomplete: "off",
+          readonly: ""
+        },
+        domProps: {
+          value: detailSingle.orderBom.stl_no
+        }
+      }), _vm._v(" "), _c("label", {
+        attrs: {
+          "for": "style-no"
+        }
+      }, [_vm._v("Style No")])])]), _vm._v(" "), _c("div", {
+        staticClass: "col-xs-12 col-sm-2 pr-0"
+      }, [_c("div", {
+        staticClass: "form-group has-float-label"
+      }, [_c("input", {
+        staticClass: "form-control",
+        attrs: {
+          type: "text",
           id: "order-no",
           placeholder: "Order No",
           autocomplete: "off",
@@ -53020,7 +53102,7 @@ var render = function render() {
           "for": "item-name"
         }
       }, [_vm._v("Item Name")])])]), _vm._v(" "), _c("div", {
-        staticClass: "col-sm-4 pr-0"
+        staticClass: "col-sm-2 pr-0"
       }, [_c("div", {
         staticClass: "form-group has-float-label"
       }, [_c("input", {
@@ -58371,17 +58453,18 @@ var render = function render() {
       step: "any",
       id: "total-value",
       placeholder: "Total Value",
-      required: "",
-      readonly: ""
+      required: ""
     },
     domProps: {
       value: _vm.cal_summary.value
     },
     on: {
-      input: function input($event) {
+      input: [function ($event) {
         if ($event.target.composing) return;
         _vm.$set(_vm.cal_summary, "value", $event.target.value);
-      }
+      }, function ($event) {
+        return _vm.totalValueChange();
+      }]
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
@@ -59369,9 +59452,9 @@ var render = function render() {
     staticClass: "page-content content-show table-section-content"
   }, [_c("div", {
     staticClass: "panel panel-info border-panel"
-  }, [_c("div", {
+  }, [_vm.singleBom.length && (_vm.singleBom[0].item_name === "Thread" || _vm.singleBom[0].item_name === "D-CORE") || _vm.singleBom.length && (_vm.singleBom[0].item_name === "Zipper" || _vm.singleBom[0].item_name === "Hidden Zipper" || _vm.singleBom[0].item_name === "Drawcord") ? _c("div", {
     staticClass: "panel-heading"
-  }, [_vm._v("PI Details")]), _vm._v(" "), _c("div", {
+  }, [_vm._v("PI Details")]) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "panel-body"
   }, [_vm.dataLoading ? _c("div", {
     staticClass: "row"

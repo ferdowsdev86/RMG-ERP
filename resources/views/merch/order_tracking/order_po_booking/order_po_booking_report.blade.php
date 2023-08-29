@@ -137,10 +137,12 @@
                 </li>
                 <li class="active"> Booking Report </li>
                 <li class="top-nav-btn">
+                    @if (auth()->user()->canany(['Create Booking', 'Manage Booking']))
                     <a type="button" class="btn btn-primary las la-plus"
                         href="{{ url('merch/order-booking/create') }}" data-toggle="tooltip"
                         data-placement="bottom" title="Create Booking" style="font-size:17px; "></a>
-
+                    @endif
+                    @if (auth()->user()->canany(['Create PI', 'Manage PI']))
                     <a type="button" class="btn las la-exchange-alt"
                         href="{{ url('merch/pi/create?booking_no='.$booking_id) }}" data-toggle="tooltip"
                         data-placement="bottom" title="Convert To PI" style="font-size:17px;background:#607d8b;color:white; "></a>
@@ -149,6 +151,7 @@
                         class="inline btn btn-success btn-sm" title="Booking List">
                         <i class="fa fa-list"></i>
                     </button>
+                    @endif
                     <button type="button" onclick="printReport()" class="inline btn btn-warning btn-sm"
                         title="Print">
                         <i class="fa fa-print"></i>

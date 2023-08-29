@@ -24,7 +24,7 @@ class CuttingProductionReportController extends Controller
                 'units' => collect(unit_by_id())->whereIn('hr_unit_id', auth()->user()->unit_permissions())->sortByDesc('hr_unit_name')->values(),
                 'operation_types' => Operation::query()->select('opr_id', 'opr_name')->get(),
                 'status' => ['in'=>'In', 'out'=>'Out'],
-                'current_date' => now()->format('Y-m-d'),
+                'current_date' => date('Y-m-d', strtotime('-1 day')),
                 'floors' => collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id'),
                    ];
 

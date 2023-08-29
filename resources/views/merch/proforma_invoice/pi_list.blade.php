@@ -1,9 +1,15 @@
-@extends('merch.layout')
+@php
+    if (request()->segment(2) == 'checking-info'){
+        $layout = 'store_inventory.layout';
+    }else{
+        $layout = 'merch.layout';
+    }
+@endphp
+@extends($layout)
 @section('title', 'PI List')
 @section('main-content')
 @push('css')
 <style type="text/css">
-    {{-- removing the links in print and adding each page header --}}
     a[href]:after { content: none !important; }
     thead {display: table-header-group;}
 
@@ -35,6 +41,9 @@
       display: none;
       content: "none";
     }
+    #example th:nth-child(2) input{
+      width: 60px !important;
+    }
     #example th:nth-child(5) select{
       width: 150px !important;
     }
@@ -53,9 +62,11 @@
 					<a href="#">Proforma Invoice</a>
 				</li>
 				<li class="active">Proforma Invoice List</li>
+                @if (request()->segment(2) != 'checking-info'){
                 <li class="top-nav-btn">
                     <a class="btn btn-sm btn-primary" href="{{ url('merch/pi/create') }}"><i class="las la-plus"></i> Create PI</a>
                 </li>
+                @endif
 			</ul><!-- /.breadcrumb -->
 		</div>
 
@@ -69,6 +80,7 @@
                         <thead>
                             <tr class="warning">
                                 <th width="4%">SL</th>
+                                <th width="15%">Buyer</th>
                                 <th width="15%">PI No</th>
                                 <th width="15%">Booking No</th>
                                 <th width="15%">Sales Contract No</th>
@@ -206,13 +218,13 @@
 <script type="text/javascript">
     var dt;
     $(document).ready(function() {
-        var searchable = [1,2,3,4];
-        var selectable = [14];
+        var searchable = [1,2,3,4,5];
+        var selectable = [15];
         var dropdownList = {
-			'14':['Block PI','Regular PI', 'RTGS PI', 'TT PI', 'TT FOC PI', 'Chemical PI', 'Machinery PI', 'Direct PI']
+			'15':['Block PI','Regular PI', 'RTGS PI', 'TT PI', 'TT FOC PI', 'Chemical PI', 'Machinery PI', 'Direct PI']
 		};
-        var exportCol = [0,1,2,3,4,5,6,7,8,9,10];
-        var exportColName = ['Sl','PI No','Booking No','Sales Contract No', 'Supplier', 'PI Qty','PI Value','Category', 'Ship Mode', 'PI Date', 'PI Sent Date'];
+        var exportCol = [0,1,2,3,4,5,6,7,8,9,10, 11];
+        var exportColName = ['Sl', 'Buyer','PI No','Booking No','Sales Contract No', 'Supplier', 'PI Qty','PI Value','Category', 'Ship Mode', 'PI Date', 'PI Sent Date'];
         dt = $('#example').DataTable({
             order: [], //reset auto order
             lengthMenu: [[15, 25, 50, 100, -1], [15, 25, 50, 100, "All"]],
@@ -310,6 +322,7 @@
             ],
             columns: [
                 { data: 'DT_RowIndex', name: 'DT_RowIndex' },
+                { data: 'buyer_name', name: 'buyer_name' },
                 { data: 'pi_no', name: 'pi_no' },
                 { data: 'booking_no', name: 'booking_no',orderable: false },
                 { data: 'sales_contract_no', name: 'sales_contract_no',orderable: false },

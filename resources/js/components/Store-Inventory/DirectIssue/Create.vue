@@ -8,7 +8,7 @@
                             <div class="col-md-2 pr-0">
                                 <div class="form-group has-float-label">
                                     <v-select v-model="fields.unit_id" :options="attributes.unitList" label="hr_unit_short_name"
-                                     :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="unit" @input="onChangeType();getFloors();getEmployees();"></v-select>
+                                     :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="unit" @input="onChangeType();getFloors();"></v-select>
                                     <label for="unit">Unit</label>
                                 </div>
                             </div>
@@ -44,8 +44,7 @@
                             </div>
                             <div class="col-md-2 pr-0">
                                 <div class="form-group m-0 has-float-label select-search-group">
-                                    <v-select v-model="fields.employee_id" :options="employees" label="name"
-                                                        :reduce="employee=>employee.id" id="employee_id" placeholder="Type to search employee ...">
+                                    <v-select v-model="fields.employee_id" :options="employees" label="name" :reduce="employee=>employee.id" id="employee_id" @search="onSearch" placeholder="Type to search employee ...">
                                         <template slot="no-options">
                                         Type to search employee ...
                                         </template>
@@ -326,7 +325,7 @@
             this.fields.unit_id = parseInt(this.attributes.select_unit);
             this.fields.issue_date = this.currentDate();
             this.getFloors();
-            this.getEmployees();
+            // this.getEmployees();
         },
 
 
@@ -538,7 +537,6 @@
             },
             previewSlip(issueId){
                 $("#slipModal").modal('show');
-                console.log(issueId)
                 $('.modal-body-content').html('<div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>');
                 axios.get(this.url + "/store_inventory/direct-issue/"+issueId)
                 .then((response) => {
@@ -555,6 +553,28 @@
                 });
 
                 print.render(document.getElementById("printId"));
+            },
+            onSearch(search, loading){
+                if(this.fields.unit_id != '' && search.length) {
+                    loading(true);
+                    axios.get('/hr/unit-associate-search', {
+                        params: {
+                          keyword: search,
+                          unit_id: this.fields.unit_id
+                        }
+                    })
+                    .then(response => {
+                        this.employees = response.data
+                        // console.log(response.data)
+                    })
+                    .catch(error => {
+                        console.log(error)
+                        this.errors = true
+                    })
+                    .finally(() => {
+                        loading(false);
+                    })
+                }
             },
             getEmployees() {
                 let unit_id =  this.fields.unit_id;

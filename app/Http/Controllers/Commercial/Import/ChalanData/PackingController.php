@@ -181,7 +181,7 @@ class PackingController extends Controller
             // dd($inputs->pi_data,$colors);
             foreach ($colors as $ckey => $color) {
                 $roll_id = [];
-    
+
                 foreach ($color->colors as $key => $clr) {
 
 
@@ -222,7 +222,7 @@ class PackingController extends Controller
                         }
                     }
 
-                    
+
 
                     $color_data[] = [
                         'inspection_id' => $inspection->id,
@@ -250,7 +250,7 @@ class PackingController extends Controller
                         $pi->inv_qty = 0;
                         $pi->roll_ids = [];
                         $pi_qty = $pi->qty;
-                        
+
                         foreach ($clr->clr_roll_ids as $roll) {
                             // dd($pi, $roll->inv_yds);
                             if ($pi_qty >= $roll->inv_yds) {

@@ -118,7 +118,7 @@
                             </div>
                         </div>
                         
-                        <div class="report-section-fixed" v-on:scroll="onScroll">
+                        <div class="report-section-fixed table-responsive" v-on:scroll="onScroll">
                             <table class="table table-bordered table-hover table-head" style="width:100%;border:0 !important;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">   
                                 <thead>
                                     <tr>
@@ -309,7 +309,10 @@
             ];
 
             this.availcolumn = this.availableColumn;
-            
+            if(typeof this.attributes.unit_id !== 'undefined' && this.attributes.unit_id !== ''){
+                this.fields.unit_id = parseInt(this.attributes.unit_id);
+                this.getFloors();
+            }
         },
         methods: {
             timerId () {
@@ -379,7 +382,7 @@
                     this.loading = true;
                     setTimeout(function(){
                         $('html, body').animate({
-                            scrollTop: $("#report-section-container").offset().top
+                            scrollTop: $("#report-section").offset().top
                         }, 2000);
                     }, 500);
                 }
@@ -740,6 +743,11 @@
                             if(this.floors.length == 0)
                             {
                                 $.notify("Floor Data Empty", "error");
+                            }else{
+                                if(typeof this.attributes.unit_id !== 'undefined' && this.attributes.unit_id !== ''){
+                                    this.fields.floor_id = "all";
+                                    this.filter();
+                                }
                             }
                         })
                         .catch((err) => {

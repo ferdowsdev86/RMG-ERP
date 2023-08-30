@@ -8021,6 +8021,10 @@ __webpack_require__.r(__webpack_exports__);
       'name': 'balance_prod'
     }];
     this.availcolumn = this.availableColumn;
+    if (typeof this.attributes.unit_id !== 'undefined' && this.attributes.unit_id !== '') {
+      this.fields.unit_id = parseInt(this.attributes.unit_id);
+      this.getFloors();
+    }
   },
   methods: {
     timerId: function timerId() {
@@ -8089,7 +8093,7 @@ __webpack_require__.r(__webpack_exports__);
         this.loading = true;
         setTimeout(function () {
           $('html, body').animate({
-            scrollTop: $("#report-section-container").offset().top
+            scrollTop: $("#report-section").offset().top
           }, 2000);
         }, 500);
       }
@@ -8465,6 +8469,11 @@ __webpack_require__.r(__webpack_exports__);
           });
           if (_this3.floors.length == 0) {
             $.notify("Floor Data Empty", "error");
+          } else {
+            if (typeof _this3.attributes.unit_id !== 'undefined' && _this3.attributes.unit_id !== '') {
+              _this3.fields.floor_id = "all";
+              _this3.filter();
+            }
           }
         })["catch"](function (err) {
           console.error(err);
@@ -26790,7 +26799,7 @@ var render = function render() {
       textContent: _vm._s(_vm.time)
     }
   })])])])]), _vm._v(" "), _c("div", {
-    staticClass: "report-section-fixed",
+    staticClass: "report-section-fixed table-responsive",
     on: {
       scroll: _vm.onScroll
     }

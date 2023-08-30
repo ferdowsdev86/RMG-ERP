@@ -69,7 +69,7 @@ class ProformaInvoiceController extends Controller
         $superAdmin = auth()->user()->hasRole("Super Admin");
         $data = DB::table("cm_pi_master as a")
             ->leftJoin("mbmcomm.setup_shipping_mode as sm", "a.ship_mode", "=", "sm.id")
-            ->select(["a.id", 'a.pi_type', 'a.booking_master_id', "a.pi_no", "a.mr_supplier_sup_id", "a.total_pi_qty", "a.total_pi_value", "a.pi_category", "a.pi_date", "a.status", 'a.sent_date', "a.btb_status", 'a.created_by', 'a.block_status', 'a.approval', 'a.block_remaining_value', 'a.contract_id', 'a.c_n_b_approval', 'a.c_n_b_comment',"sm.shipping_mode_name as ship_mode",
+            ->select(["a.id", 'a.pi_type', 'a.booking_master_id', "a.pi_no", "a.mr_supplier_sup_id", 'a.mr_buyer_b_id', "a.total_pi_qty", "a.total_pi_value", "a.pi_category", "a.pi_date", "a.status", 'a.sent_date', "a.btb_status", 'a.created_by', 'a.block_status', 'a.approval', 'a.block_remaining_value', 'a.contract_id', 'a.c_n_b_approval', 'a.c_n_b_comment',"sm.shipping_mode_name as ship_mode",
                 DB::raw("(SELECT mr_booking_masters.mr_booking_id FROM mr_booking_masters WHERE mr_booking_masters.id = a.booking_master_id LIMIT 1) AS booking_no"),"a.tt_foc_type","a.tt_approval_status","a.tt_payment_type"
                 /*DB::raw("(SELECT b.mr_booking_id FROM cm_pi_details AS pid LEFT JOIN mr_booking AS b ON pid.booking_id=b.id
                      WHERE pid.pi_id = a.id ORDER BY pid.id ASC LIMIT 1) AS booking_no"),*/
@@ -130,9 +130,13 @@ class ProformaInvoiceController extends Controller
         $import_child_info = DB::table("mbmcomm.import_child as i")
             ->select('cm_pi_master_id')->get()->keyBy('cm_pi_master_id');
         $supplier = supplier_by_id();
+        $buyer = buyer_by_id();
 
         return DataTables::of($data)
             ->addIndexColumn()
+            ->editColumn("buyer_name", function ($data) use($buyer) {
+                return $buyer[$data->mr_buyer_b_id]->b_shortname??'';
+            })
             ->editColumn("pi_no", function ($data) {
                 $piNo = Str::of($data->pi_no)->limit(20);
                 return "<a data-toggle='tooltip' data-placement='top' title='' data-original-title='".$data->pi_no."' href=" .url("merch/proforma_invoice/pi_report/" . $data->id) .">" .$piNo ."</a>";
@@ -470,7 +474,7 @@ class ProformaInvoiceController extends Controller
 
                 return $return;
             })
-            ->rawColumns(['pi_no', 'booking_no', 'action', 'supplier', 'btb_status', 'consignment_status', 'status', 'hidden_action', 'block_status'])
+            ->rawColumns(['buyer_name', 'pi_no', 'booking_no', 'action', 'supplier', 'btb_status', 'consignment_status', 'status', 'hidden_action', 'block_status'])
             ->make(true);
     }
 

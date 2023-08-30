@@ -20,8 +20,10 @@ use App\Models\Merch\PurchaseOrder;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 use Rap2hpoutre\FastExcel\FastExcel;
+use App\Models\Merch\MrSupplierShade;
 use App\Models\Inventory\MrOrderEntry;
 use Illuminate\Database\Eloquent\Builder;
+use App\Exceptions\UserDisplayableException;
 use App\Models\Inventory\MrMatarialCatagory;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Models\StoreInventory\StoreDirectMatetialStock;
@@ -49,6 +51,7 @@ class DirectMaterialInventoryController extends Controller
             'files' => CmFile::select('file_no as label')->get(),
             'articles' => MrArticle::select('art_name as label')->distinct()->get(),
             'styles' => Style::select('stl_no as label')->distinct()->get(),
+            'shades' => MrSupplierShade::select('supplier_id', 'shade_name as label')->distinct()->get(),
             'colors' => MaterialColor::select('clr_name as label')->distinct()->where('status', 1)->get(),
             'orders' => MrOrderEntry::select('order_id as value', 'order_code as label')->where('order_status', 'Active')->get(),
             'pos' => PurchaseOrder::select('po_id as value', 'po_no as label')->where('status', 1)->get(),
@@ -65,11 +68,13 @@ class DirectMaterialInventoryController extends Controller
     public function store(DirectInventoryRequest $request)
     {
         DB::beginTransaction();
+        // dd($request->all());
         try {
             if ($request->category == 'fabrics' || $request->category == 'accessories') {
 
                 // $mcat_id = MrCatItem::find($request->mr_item_id)->mcat_id;
                 $dataToBeStore = $request->validated();
+                
                 // unset($dataToBeStore['category']);
                 if ($request->category == 'fabrics') {
                     $dataToBeStore['category'] = 1;
@@ -82,9 +87,12 @@ class DirectMaterialInventoryController extends Controller
                 $dataToBeStore['challan_no'] = Str::upper($request->challan_no);
                 $dataToBeStore['item_name'] = Str::lower($dataToBeStore['item_name']);
                 $dataToBeStore['item_name'] = trim($dataToBeStore['item_name']);
+                $dataToBeStore['clr_name'] = !isset($dataToBeStore['clr_name']) || is_null($dataToBeStore['clr_name']) || $dataToBeStore == "" ? 'n/a' : $dataToBeStore['clr_name'];
+                $dataToBeStore['shade'] = !isset($dataToBeStore['shade']) || is_null($dataToBeStore['shade']) || $dataToBeStore == "" ? 'n/a' : $dataToBeStore['shade'];
                 $dataToBeStore['quantity'] = $qty;
                 $dataToBeStore['unit_price'] = $rate;
                 $dataToBeStore['value'] = $qty * $rate;
+                $dataToBeStore['size'] = !isset($dataToBeStore['size']) || is_null($dataToBeStore['size']) || $dataToBeStore == "" ? 'n/a' : $dataToBeStore['size'];
 
                 $receive = StoreDirectMatetialReceive::create($dataToBeStore);
 
@@ -103,6 +111,7 @@ class DirectMaterialInventoryController extends Controller
                                         ->where('mr_order_no', $receive->mr_order_no)
                                         ->where('mr_po_no', $receive->mr_po_no)
                                         ->where('size', $receive->size)
+                                        ->where('shade', $receive->shade)
                                         ->where('unit_price', $receive->unit_price)
                                         ->first();
 
@@ -121,6 +130,7 @@ class DirectMaterialInventoryController extends Controller
                         "mr_order_no" => $receive->mr_order_no,
                         "mr_po_no" => $receive->mr_po_no,
                         "size" => $receive->size,
+                        "shade" => $receive->shade,
                         "stock_qty" => intval($request->quantity),
                         "unit_price" => floatval($receive->unit_price),
                         "uom" => $receive->uom
@@ -141,18 +151,162 @@ class DirectMaterialInventoryController extends Controller
             Log::debug($e->getMessage());
 
             $data['type'] = 'error';
-            $data['message'] = "Something went wrong, Please try later.";
+            $data['message'] = $e->getMessage();
 
             return response()->json($data, 400);
         }
     }
 
-    function getAllWithPagination()
+    public function show($materialReceive)
+    {
+        $materialReceive = StoreDirectMatetialReceive::find($materialReceive);
+        // dd($materialReceive->toArray());
+        return new JsonResource($materialReceive);
+    }
+
+    public function update(DirectInventoryRequest $request, StoreDirectMatetialReceive $materialReceive)
+    {
+        DB::beginTransaction();
+        
+        try {
+            if (!$request->has('id')) {
+                throw new UserDisplayableException("Invalid edit request.");
+            }
+            if ($request->category == 'fabrics' || $request->category == 'accessories') {
+                $dataToBeStore = $request->validated();
+                
+                if ($request->category == 'fabrics') {
+                    $dataToBeStore['category'] = 1;
+                }
+                if ($request->category == 'accessories') {
+                    $dataToBeStore['category'] = 2;
+                }
+
+                $qty = floatval($dataToBeStore['quantity']);
+                $rate = floatval($dataToBeStore['unit_price']);
+                $dataToBeStore['challan_no'] = Str::upper($request->challan_no);
+                $dataToBeStore['item_name'] = Str::lower($dataToBeStore['item_name']);
+                $dataToBeStore['item_name'] = trim($dataToBeStore['item_name']);
+                $dataToBeStore['clr_name'] = !isset($dataToBeStore['clr_name']) || is_null($dataToBeStore['clr_name']) || $dataToBeStore == "" ? 'n/a' : $dataToBeStore['clr_name'];
+                $dataToBeStore['quantity'] = $qty;
+                $dataToBeStore['unit_price'] = $rate;
+                $dataToBeStore['value'] = $qty * $rate;
+                $dataToBeStore['size'] = !isset($dataToBeStore['size']) || is_null($dataToBeStore['size']) || $dataToBeStore == "" ? 'n/a' : $dataToBeStore['size'];
+                $dataToBeStore['shade'] = !isset($dataToBeStore['shade']) || is_null($dataToBeStore['shade']) || $dataToBeStore == "" ? 'n/a' : $dataToBeStore['shade'];
+
+                $receive = StoreDirectMatetialReceive::find($request->id);
+
+                $prevPrice = floatval($receive->unit_price);
+                $prevValue = floatval($receive->value);
+                $existingStock = StoreDirectMatetialStock::where('category', $receive->category)
+                                        ->where('hr_unit_id', $receive->hr_unit_id)
+                                        ->where('mr_buyer_id', $receive->mr_buyer_id)
+                                        ->where('item_name', $receive->item_name)
+                                        ->where('mr_style_no', $receive->mr_style_no)
+                                        ->where('clr_name', $receive->clr_name)
+                                        ->where('art_name', $receive->art_name)
+                                        ->where('mr_order_no', $receive->mr_order_no)
+                                        ->where('mr_po_no', $receive->mr_po_no)
+                                        ->where('size', $receive->size)
+                                        ->where('shade', $receive->shade)
+                                        ->where('unit_price', $receive->unit_price)
+                                        ->where('uom', $receive->uom)
+                                        ->where('stock_qty', '>', 0)
+                                        ->first();
+                $prevQuantity =  intval($receive->quantity);
+                // dd($prevQuantity);
+                // dd($existingStock);
+                // check model is dirty
+                $receive->fill($dataToBeStore);
+                $dirtyPrice = floatval($receive->unit_price);
+                $dirtyValue = floatval($receive->value);
+
+                if ($prevPrice != $dirtyPrice) {
+                    throw new UserDisplayableException("Price option can not be editable.");
+                }
+                // dd($prevPrice, $dirtyPrice, $prevValue, $dirtyValue);
+                if ($receive->isDirty()) {
+                    $stockColumns = ['category', 'hr_unit_id', 'mr_buyer_id', 'item_name', 'mr_style_no', 'clr_name', 'art_name', 'mr_order_no', 'mr_po_no', 'size', 'shade', 'uom'];
+                    $dirtyColumnsWithValue = $receive->getDirty();
+                    // dd($dirtyColumnsWithValue);
+                    $dirtyColumns = array_keys($dirtyColumnsWithValue); // these columns are dirty
+                    $stockColumnIsDirty = false;
+                    foreach($stockColumns as $column) {
+                        $stockColumnIsDirty = in_array($column, $dirtyColumns);
+                        if ($stockColumnIsDirty) {
+                            break;
+                        }
+                    }
+                    // dd($stockColumnIsDirty);
+                    // if any of the stock column is dirty
+                    if ($stockColumnIsDirty) {
+                        // if stock amount is less than previous quantity
+                        // dd(intval($existingStock->stock_qty), $prevQuantity);
+                        if (intval($existingStock->stock_qty) < $prevQuantity) throw new UserDisplayableException('The receive enrty you are trying to update has already been issued');
+                        
+                        $existingStock->stock_qty = intval($existingStock->stock_qty) - $prevQuantity;
+                        $existingStock->save();
+                        
+                        // if ($existingStock->stock_qty == 0) {
+                        //     $existingStock->delete();
+                        // }
+
+                        $receive->save();
+                        // dd($receive);
+                        StoreDirectMatetialStock::create([
+                            "category" => $receive->category,
+                            "hr_unit_id" => $receive->hr_unit_id,
+                            "mr_buyer_id" => $receive->mr_buyer_id,
+                            "item_name" => $receive->item_name,
+                            "mr_style_no" => $receive->mr_style_no,
+                            "clr_name" => $receive->clr_name,
+                            "art_name" => $receive->art_name,
+                            "mr_order_no" => $receive->mr_order_no,
+                            "mr_po_no" => $receive->mr_po_no,
+                            "size" => $receive->size,
+                            "shade" => $receive->shade,
+                            "stock_qty" => intval($request->quantity),
+                            "unit_price" => floatval($receive->unit_price),
+                            "uom" => $receive->uom
+                        ]);
+                    } else {
+                        // as the stock column is not dirty
+                        $receive->save();
+                        $existingStock->stock_qty = intval($existingStock->stock_qty) - $prevQuantity + intval($request->quantity);
+                        $existingStock->save();
+                    }
+                    // dd($dirtyColumns);
+                }
+            }
+            
+            DB::commit();
+
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully save';
+            $data['data'] = $receive;
+
+            return response()->json($data, 200);
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            Log::debug($e->getMessage());
+
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+
+            return response()->json($data, 400);
+        }
+        
+    }
+
+    function getAllWithPagination(Request $request)
     {
         $receives = StoreDirectMatetialReceive::query();
         $receives->select(
             'st_dir_material_rcv.id',
-            'st_dir_material_rcv.challan_no', 
+            'st_dir_material_rcv.receive_date', 
+            'st_dir_material_rcv.challan_no',
+            'st_dir_material_rcv.grn',
             'st_dir_material_rcv.mr_order_no',
             'st_dir_material_rcv.mr_po_no',
             'st_dir_material_rcv.mr_style_no',
@@ -163,13 +317,17 @@ class DirectMaterialInventoryController extends Controller
             'st_dir_material_rcv.value',
             'st_dir_material_rcv.item_name',
             'st_dir_material_rcv.mr_item_description',
+            'st_dir_material_rcv.shade',
+            'st_dir_material_rcv.uom',
             'st_dir_material_rcv.cm_file_id',
             'hr_unit.hr_unit_short_name',
             'mr_material_category.mcat_name as category',
             'st_dir_material_rcv.art_name',
             'mr_buyer.b_name',
             'st_dir_material_rcv.clr_name',
-            'mr_supplier.sup_name'
+            'mr_supplier.sup_name',
+            'st_dir_material_rcv.remarks',
+            'st_dir_material_rcv.additionals'
         );
         // $receives->join('mr_cat_item', 'mr_cat_item.id', 'st_dir_material_rcv.mr_item_id');
         $receives->leftJoin('hr_unit', 'hr_unit.hr_unit_id', 'st_dir_material_rcv.hr_unit_id');
@@ -177,6 +335,143 @@ class DirectMaterialInventoryController extends Controller
         $receives->leftJoin('mr_buyer', 'mr_buyer.b_id', 'st_dir_material_rcv.mr_buyer_id');
         $receives->leftJoin('mr_supplier', 'mr_supplier.sup_id', 'st_dir_material_rcv.mr_supplier_id');
         $receives->whereIn('st_dir_material_rcv.hr_unit_id', [1,2,3,8]);
+
+        if ($request->has('filter') && isset($request->filter['date_from']) && isset($request->filter['date_to'])) {
+            $receives->whereBetween('receive_date', [$request->filter['date_from'], $request->filter['date_to']]);
+        }
+
+        if ($request->has('search')) {
+            $searchParams = $request->search;
+            // unit search
+            if (array_key_exists('unit', $searchParams) && (!is_null($searchParams['unit']) || $searchParams['unit'] != '')) {
+                $receives->where('hr_unit.hr_unit_short_name', 'LIKE', "%".$searchParams['unit']."%");
+            }
+            // reveive date search
+            if (array_key_exists('receive_date', $searchParams) && (!is_null($searchParams['receive_date']) || $searchParams['receive_date'] != '')) {
+                $receives->where('st_dir_material_rcv.receive_date', $searchParams['receive_date']);
+            }
+            // challan no search
+            if (array_key_exists('challan_no', $searchParams) && (!is_null($searchParams['challan_no']) || $searchParams['challan_no'] != '')) {
+                $receives->where('st_dir_material_rcv.challan_no', 'LIKE', "%".$searchParams['challan_no']."%");
+            }
+            // grn search
+            if (array_key_exists('grn', $searchParams) && (!is_null($searchParams['grn']) || $searchParams['grn'] != '')) {
+                $receives->where('st_dir_material_rcv.grn', 'LIKE', "%".$searchParams['grn']."%");
+            }
+            // category search
+            if (array_key_exists('category', $searchParams) && (!is_null($searchParams['category']) || $searchParams['category'] != '')) {
+                $receives->where('mr_material_category.mcat_name', 'LIKE', "%".$searchParams['category']."%");
+            }
+            // supplier search
+            if (array_key_exists('supplier', $searchParams) && (!is_null($searchParams['supplier']) || $searchParams['supplier'] != '')) {
+                $receives->where('mr_supplier.sup_name', 'LIKE', "%".$searchParams['supplier']."%");
+            }
+            // file search
+            if (array_key_exists('file', $searchParams) && (!is_null($searchParams['file']) || $searchParams['file'] != '')) {
+                $receives->where('st_dir_material_rcv.cm_file_id', 'LIKE', "%".$searchParams['file']."%");
+            }
+            // buyer search
+            if (array_key_exists('buyer', $searchParams) && (!is_null($searchParams['buyer']) || $searchParams['buyer'] != '')) {
+                $receives->where('mr_buyer.b_name', 'LIKE', "%".$searchParams['buyer']."%");
+            }
+            // item search
+            if (array_key_exists('item', $searchParams) && (!is_null($searchParams['item']) || $searchParams['item'] != '')) {
+                $receives->where('st_dir_material_rcv.item_name', 'LIKE', "%".$searchParams['item']."%");
+            }
+            // style search
+            if (array_key_exists('style', $searchParams) && (!is_null($searchParams['style']) || $searchParams['style'] != '')) {
+                $receives->where('st_dir_material_rcv.mr_style_no', 'LIKE', "%".$searchParams['style']."%");
+            }
+            // shade search
+            if (array_key_exists('shade', $searchParams) && (!is_null($searchParams['shade']) || $searchParams['shade'] != '')) {
+                $receives->where('st_dir_material_rcv.shade', 'LIKE', "%".$searchParams['shade']."%");
+            }
+            // article search
+            if (array_key_exists('article', $searchParams) && (!is_null($searchParams['article']) || $searchParams['article'] != '')) {
+                $receives->where('st_dir_material_rcv.art_name', 'LIKE', "%".$searchParams['article']."%");
+            }
+            // color search
+            if (array_key_exists('color', $searchParams) && (!is_null($searchParams['color']) || $searchParams['color'] != '')) {
+                $receives->where('st_dir_material_rcv.clr_name', 'LIKE', "%".$searchParams['color']."%");
+            }
+            // order search
+            if (array_key_exists('order', $searchParams) && (!is_null($searchParams['order']) || $searchParams['order'] != '')) {
+                $receives->where('st_dir_material_rcv.mr_order_no', 'LIKE', "%".$searchParams['order']."%");
+            }
+            // po search
+            if (array_key_exists('po', $searchParams) && (!is_null($searchParams['po']) || $searchParams['po'] != '')) {
+                $receives->where('st_dir_material_rcv.mr_po_no', 'LIKE', "%".$searchParams['po']."%");
+            }
+        }
+
+        if ($request->has('action')) {
+            // excel
+            if ($request->action == 'excel') {
+                $exportedFilePath = (new FastExcel($receives->get()))->export('material-receive-report.xlsx', function($receive) {
+                    return [
+                        'Unit' => $receive->hr_unit_short_name,
+                        'Receive Date' => $receive->receive_date,
+                        'Challan No.' => $receive->challan_no,
+                        'GRN.' => $receive->grn,
+                        'Category' => $receive->category,
+                        'Buyer' => $receive->b_name,
+                        'Supplier' => $receive->sup_name,
+                        'Item Name' => $receive->item_name,
+                        'Description' => $receive->mr_item_description,
+                        'File' => $receive->cm_file_id,
+                        'Style' => $receive->mr_style_no,
+                        'Size' => $receive->size,
+                        'Shade' => $receive->shade,
+                        'Color' => $receive->clr_name,
+                        'Article' => $receive->art_name,
+                        'Order' => $receive->mr_order_no,
+                        'PO' => $receive->mr_po_no,
+                        'UOM' => $receive->uom,
+                        'Quantity' => $receive->quantity,
+                        'Unit Price' => $receive->unit_price,
+                        'Value' => $receive->value,
+                        'Remarks' => $receive->remarks,
+                    ];
+                });
+                $explodedPath = explode('/', $exportedFilePath);
+                $fileName = $explodedPath[count($explodedPath) - 1];
+
+                return response()->json(['download' => config('app.url').'/'.$fileName]);
+            }
+            // csv
+            if ($request->action == 'csv') {
+                $exportedFilePath = (new FastExcel($receives->get()))->export('material-receive-report.csv', function($receive) {
+                    return [
+                        'Unit' => $receive->hr_unit_short_name,
+                        'Receive Date' => $receive->receive_date,
+                        'Challan No.' => $receive->challan_no,
+                        'GRN.' => $receive->grn,
+                        'Category' => $receive->category,
+                        'Buyer' => $receive->b_name,
+                        'Supplier' => $receive->sup_name,
+                        'Item Name' => $receive->item_name,
+                        'File' => $receive->cm_file_id,
+                        'Style' => $receive->mr_style_no,
+                        'Size' => $receive->size,
+                        'Shade' => $receive->shade,
+                        'Color' => $receive->clr_name,
+                        'Article' => $receive->art_name,
+                        'Order' => $receive->mr_order_no,
+                        'PO' => $receive->mr_po_no,
+                        'UOM' => $receive->uom,
+                        'Quantity' => $receive->quantity,
+                        'Unit Price' => $receive->unit_price,
+                        'Value' => $receive->value,
+                        'Remarks' => $receive->remarks,
+                    ];
+                });
+                $explodedPath = explode('/', $exportedFilePath);
+                $fileName = $explodedPath[count($explodedPath) - 1];
+
+                return response()->json(['download' => config('app.url').'/'.$fileName]);
+            }
+        }
+
         $receives->orderBy('id', 'desc');
 
         $receives = $receives->paginate(10);
@@ -218,6 +513,7 @@ class DirectMaterialInventoryController extends Controller
             'st_dir_material_stocks.stock_qty',
             'st_dir_material_stocks.unit_price',
             'st_dir_material_stocks.uom',
+            'st_dir_material_stocks.shade',
             'hr_unit.hr_unit_short_name',
             'mr_buyer.b_name',
         );
@@ -261,12 +557,16 @@ class DirectMaterialInventoryController extends Controller
             if (array_key_exists('order', $searchParams) && (!is_null($searchParams['order']) || $searchParams['order'] != '')) {
                 $stocks->where('st_dir_material_stocks.mr_order_no', 'LIKE', "%".$searchParams['order']."%");
             }
+            // shade search
+            if (array_key_exists('shade', $searchParams) && (!is_null($searchParams['shade']) || $searchParams['shade'] != '')) {
+                $stocks->where('st_dir_material_stocks.shade', 'LIKE', "%".$searchParams['shade']."%");
+            }
             // po search
             if (array_key_exists('po', $searchParams) && (!is_null($searchParams['po']) || $searchParams['po'] != '')) {
                 $stocks->where('st_dir_material_stocks.mr_po_no', 'LIKE', "%".$searchParams['po']."%");
             }
         }
-
+        
         if ($request->has('action')) {
             // excel
             if ($request->action == 'excel') {
@@ -282,6 +582,7 @@ class DirectMaterialInventoryController extends Controller
                         'Article' => $stock->art_name,
                         'Order' => $stock->mr_order_no,
                         'PO' => $stock->mr_po_no,
+                        'Shade' => $stock->shade,
                         'UOM' => $stock->uom,
                         'Stock' => $stock->stock_qty,
                         'Unit Price' => $stock->unit_price,
@@ -306,6 +607,7 @@ class DirectMaterialInventoryController extends Controller
                         'Article' => $stock->art_name,
                         'Order' => $stock->mr_order_no,
                         'PO' => $stock->mr_po_no,
+                        'Shade' => $stock->shade,
                         'UOM' => $stock->uom,
                         'Stock' => $stock->stock_qty,
                         'Unit Price' => $stock->unit_price,

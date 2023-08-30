@@ -787,9 +787,9 @@ export default {
                         .get(`/commercial/cash-incentive/invoice-list/${this.fields.file_id}/${this.fields.incentive_type}`)
                         .then((response) => {
 
-                            if(response.data.invoices.length && response.data.type == 'success')
+                            if(Object.values(response.data.invoices).length > 0 && response.data.type == 'success')
                             {
-                                this.invoiceList = response.data.invoices;
+                                this.invoiceList = Object.values(response.data.invoices);
                                 this.tenor_days = response.data.tenor_days;
                                 this.fields.btb_information = response.data.btb_information;
                                 setTimeout(() => {

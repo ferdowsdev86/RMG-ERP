@@ -672,6 +672,7 @@ Route::post('id/generate', 'Hr\IDGenerator@generator');
 
 // Employee Search
 Route::get('hr/associate-search', 'Hr\Recruitment\EmployeeController@associtaeSearch');
+Route::get('hr/unit-associate-search', 'Hr\Recruitment\EmployeeController@unitAssocitaeSearch');
 Route::get('hr/single-associate-search', 'Hr\Recruitment\EmployeeController@singleAssociateSearch');
 
 Route::get('hr/associate-tags', 'Hr\Recruitment\EmployeeController@associateTags');

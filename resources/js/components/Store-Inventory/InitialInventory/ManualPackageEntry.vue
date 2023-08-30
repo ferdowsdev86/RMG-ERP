@@ -17,6 +17,19 @@
                     <div class="modal-content-result content-result" id="body_result_section">
                         <div class="panel">
                             <div class="panel-body p-0">
+                                <div class="col-md-12 py-0">
+                                    <div class="form-inline mb-0 px-4 pb-0 float-right">
+                                        <label><b>Send To</b></label>
+                                        <div class="custom-control custom-radio custom-control-inline ml-3">
+                                            <input type="radio" name="send_to" id="send_to_inspection" class="custom-control-input" v-model="fields.send_status" value="inspection"/>
+                                            <label class="custom-control-label cursor-pointer" for="send_to_inspection">Inspection</label>
+                                        </div>
+                                        <div class="custom-control custom-radio custom-control-inline">
+                                            <input type="radio" name="send_to" id="send_to_inventory" class="custom-control-input" v-model="fields.send_status" value="inventory" />
+                                            <label class="custom-control-label cursor-pointer" for="send_to_inventory">Inventory</label>
+                                        </div>
+                                    </div>
+                                </div>
                                 <div class="col-md-12">
                                     <table class="table table-sm table-bordered">
                                         <thead>
@@ -25,7 +38,7 @@
                                                 <th scope="col" class="text-center bg-primary">Color Group</th>
                                                 <th scope="col" class="text-center bg-primary" style="white-space:nowrap;">Total Roll</th>
                                                 <th scope="col" class="text-center bg-primary" style="white-space:nowrap;">Total Qty</th>
-                                                <th scope="col" class="text-center bg-primary" style="width:180px;">Color <i class="fa fa-refresh refresh-btn" @click="refresh_color_list"></i></th>
+                                                <th scope="col" class="text-center bg-primary" style="width:180px;">Color <i class="fa fa-refresh refresh-btn" @click="refresh_color_list" title="Refresh Color List" style="cursor: pointer;"></i></th>
                                                 <th scope="col" class="text-center bg-primary" style="width:180px;">Color Roll</th>
                                                 <th scope="col" class="text-center bg-primary" style="width:180px;">Color Qty</th>
                                                 <th scope="col" class="text-center bg-primary" style="width:200px;">Style</th>
@@ -159,6 +172,7 @@
                                             <th scope="col" class="text-center bg-primary">
                                                 <input type="text" class="form-control bg-white text-dark" v-model.trim="btb_filter.lot_no" placeholder="Lot No.">
                                             </th>
+                                            <th scope="col" class="text-center bg-primary">Barcode</th>
                                             <th scope="col" class="text-center bg-primary" style="padding-bottom: 0px;">
                                                 <input type="checkbox" id="check_all" v-model="isCheckAll" @click='checkAllManualRoll()' />
                                             </th>
@@ -168,12 +182,30 @@
                                         <tr v-for="(roll, i) in colorRollList" :key="i" :style="manual_color_checked_rolls.includes(roll.id) && !style_checked_rolls.includes(roll.id) ? 'background:#ffc3c3;' : ''">
                                             <td class="text-center">{{ i + 1 }}</td>
                                             <td class="text-center">{{ roll.roll_no ?? '' }}</td>
-                                            <td class="text-center">{{ roll.cutable_width }}</td>
-                                            <td class="text-center">{{ roll.inv_width }}</td>
-                                            <td class="text-center">{{ roll.act_width }}</td>
-                                            <td class="text-center">{{ roll.sup_roll_no }}</td>
-                                            <td class="text-center">{{ roll.inv_yds }}</td>
-                                            <td class="text-center">{{ roll.lot_no }}</td>
+                                            <td class="text-center">
+                                                <!-- <input type="text" v-model="roll.cutable_width" class="form-control text-center" :id="`cutable_width_${roll.id}`"> -->
+                                                {{ roll.cutable_width }}
+                                            </td>
+                                            <td class="text-center">
+                                                <input type="text" v-model="roll.inv_width" class="form-control text-center bg-white" :id="`inv_width_${roll.id}`">
+                                            </td>
+                                            <td class="text-center">
+                                                <input type="text" v-model="roll.act_width" class="form-control text-center bg-white" :id="`act_width_${roll.id}`">
+                                            </td>
+                                            <td class="text-center">
+                                                <input type="text" v-model="roll.sup_roll_no" class="form-control text-center bg-white" :id="`sup_roll_no_${roll.id}`">
+                                            </td>
+                                            <td class="text-center">
+                                                <input type="text" v-model="roll.inv_yds" @input="calculateCheckedRollQty" class="form-control text-center bg-white" :id="`inv_yds_${roll.id}`">
+                                            </td>
+                                            <td class="text-center">
+                                                <input type="text" v-model="roll.lot_no" class="form-control text-center bg-white" :id="`lot_no_${roll.id}`">
+                                            </td>
+                                            <td v-if="roll.roll_no" @click="printSlip(roll)" class="text-center">
+                                                <barcode :value="roll.roll_no" tag="svg"
+                                                    :options="{ height: 25, width: 0.8, displayValue: false, }">
+                                                </barcode>
+                                            </td>
                                             <td style="text-align: center;">
                                                 <input type="checkbox" :disabled="manual_color_checked_rolls.includes(roll.id) && !style_checked_rolls.includes(roll.id)" v-model="style_checked_rolls" :value="roll.id" @change="updateCheckAllManualRoll"
                                                     name="roll_no" :id="`roll_no_${roll.id}`" />
@@ -230,12 +262,17 @@
                 </v-card-actions>
             </v-card>
         </v-dialog>
+        <slip_print :data="slip_data" v-if="printDialog" class="slippart" style="display: none;"></slip_print>
     </div>
 </template>
 
 <script>
+import slip_print from "./SlipPrint.vue";
 export default {
     name: "ManualPackageEntry",
+    components: {
+        slip_print,
+    },
     props: ['fields','color_list'],
     data() {
         return {
@@ -259,7 +296,9 @@ export default {
                 sup_roll_no:null,
                 inv_yds:null,
                 lot_no:null,
-            }
+            },
+            slip_data:{},
+            printDialog: false,
         };
     },
     computed: {
@@ -403,18 +442,23 @@ export default {
             if(this.style_checked_rolls.length > 0)
             {
                 this.fields.manual_colors[this.manual_group_color_index].colors[this.manual_color_index].styles[this.manual_color_style_index].rolls = [];
-                Object.values(this.manual_color_rolls).forEach((roll) => {
-                    if((this.style_checked_rolls).includes(roll.id))
-                    {
-                        this.fields.manual_colors[this.manual_group_color_index].colors[this.manual_color_index].styles[this.manual_color_style_index].rolls.push(roll);
-                    }
-                });
+                this.updateColorStyleRolls();
                 this.manualAllCheckedRolls();
                 this.caclculateAllManualColorQty();
                 this.manual_color_roll_dialog = false;
             }else{
                 $.notify('Please check at least one roll','error');
             }
+        },
+        updateColorStyleRolls()
+        {
+            this.fields.manual_colors[this.manual_group_color_index].colors[this.manual_color_index].styles[this.manual_color_style_index].rolls = [];
+            Object.values(this.manual_color_rolls).forEach((roll) => {
+                if((this.style_checked_rolls).includes(roll.id))
+                {
+                    this.fields.manual_colors[this.manual_group_color_index].colors[this.manual_color_index].styles[this.manual_color_style_index].rolls.push(roll);
+                }
+            });
         },
         caclculateAllManualColorQty()
         {
@@ -433,9 +477,16 @@ export default {
             this.style_checked_rolls = [];
             if(this.isCheckAll)
             {
-                this.style_checked_rolls = this.manual_color_rolls.map(roll => roll.id);
+                Object.values(this.manual_color_rolls).forEach((roll) => {
+                    if(!(this.manual_color_checked_rolls).includes(roll.id))
+                    {
+                        this.style_checked_rolls.push(roll.id);
+                    }
+                });
             }
+            this.updateColorStyleRolls();
             this.calculateCheckedRollQty();
+            this.manualAllCheckedRolls();
         },
         updateCheckAllManualRoll()
         {
@@ -444,7 +495,9 @@ export default {
             }else{
                 this.isCheckAll = false;
             }
+            this.updateColorStyleRolls();
             this.calculateCheckedRollQty();
+            this.manualAllCheckedRolls();
         },
         calculateCheckedRollQty()
         {
@@ -481,6 +534,25 @@ export default {
                 .catch((err) => {
                     console.log(err);
                 });
+        },
+        printSlip(roll)
+        {
+            this.printDialog = false;
+            setTimeout(() => {
+                this.slip_data.roll = roll;
+                this.slip_data.roll_no = roll.roll_no;
+                this.slip_data.inv_yds = roll.inv_yds;
+                this.slip_data.sup_roll_no = roll.sup_roll_no;
+                this.slip_data.article = '';
+                this.slip_data.color = '';
+                this.slip_data.gate_in_data = {
+                    hr_unit_short_name:this.fields.hr_unit_short_name,
+                    sup_name:this.fields.sup_name,
+                    inv_no:this.fields.inv_no,
+                    package:this.fields.package,
+                };
+                this.printDialog = true;
+            }, 10);
         }
     },
 }
@@ -512,5 +584,11 @@ export default {
 }
 .refresh-btn:active{
     box-shadow: none;
+}
+.sticky-head{
+    position:sticky;
+    top:0;
+    background: #fff;
+    z-index: 9999999;
 }
 </style>

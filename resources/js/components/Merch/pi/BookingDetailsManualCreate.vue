@@ -505,7 +505,7 @@
                                 </div>
                                 <div class='col-sm-2 pr-0'>
                                     <div class="form-group has-float-label has-required mb-0">
-                                        <input type="number" step="any" class="form-control" id="total-value" placeholder="Total Value" v-model="cal_summary.value" required readonly>
+                                        <input type="number" step="any" class="form-control" id="total-value" placeholder="Total Value" v-model="cal_summary.value" required @input="totalValueChange()">
                                         <label for="total-value"> Total Value</label>
                                     </div>
                                 </div>
@@ -547,6 +547,7 @@
                 attachments:"",
                 total_qty: 0,
                 total_value: 0,
+                req_value: 0,
                 cal_summary: {
                     qty: 0,
                     value: 0,
@@ -629,6 +630,7 @@
                 });
                 this.cal_summary.qty = parseFloat(totalQty);
                 this.cal_summary.value = parseFloat(totalVa).toFixed(2);
+                this.req_value = this.cal_summary.value;
                 this.cal_summary.garment_qty = parseInt(garmentQty);
                 this.contract_id = contract_id;
                 this.select_block_pi();
@@ -903,7 +905,9 @@
                 let bookingValue = 0;
                 let totalPrice = 0;
                 let itemCount = 0;
+                let subValue = 0;
                 $.each(multiItems, function(i, mitem){
+                    subValue = 0;
                     $.each(mitem.poSize, function(index, val){
                         if(val.booking_unit_price !== ''){
                             itemCount += 1;
@@ -913,8 +917,10 @@
                             total += parseFloat(parseFloat(val.booking_unit_price).toFixed(4));
                             totalPrice += parseFloat(val.total_booking_price);
                             bookingValue += parseFloat(val.booking_value);
+                            subValue += parseFloat(val.booking_value);
                         }
                     });
+                    mitem.po_booking_value = parseFloat(subValue).toFixed(2);
                 });
                 if(parseFloat(totalPrice) > 0){
                     itemSum.total_book_price = parseFloat(parseFloat(totalPrice)/itemCount).toFixed(4);
@@ -1052,6 +1058,13 @@
                 }*/
                 this.changeSummary(item);
             },
+            totalValueChange(){
+                let dif = Math.abs(this.req_value - this.cal_summary.value);
+                if(dif > 1){
+                    this.cal_summary.value = this.req_value;
+                    $.notify("The PI value can't difference <> 1", 'error');
+                }
+            },
             globalChange(orderDeta, setValue, col){
                 let self = this;
                 if(setValue === '' || setValue === null){
@@ -1143,6 +1156,14 @@
                     $.notify("The Sales Contract is Required!", 'error');
                     flag = 1;
                 }
+                if(parseFloat(this.cal_summary.qty) == 0){
+                    $.notify("The booking qty can't zero!", 'error');
+                    flag = 1;
+                }
+                if(parseFloat(this.cal_summary.value) == 0){
+                    $.notify("The booking value can't zero!", 'error');
+                    flag = 1;
+                }
                 if(flag === 0){
                     $('.app-loader').show();
                     let formData = new FormData();
@@ -1151,6 +1172,7 @@
                     const config = { headers: { "Content-Type": "multipart/form-data" } };
                     this.fields.pi_details = this.singleBom;
                     this.fields.data = this.getdata;
+                    this.fields.cal_summary = this.cal_summary;
                     this.fields.booking_master  = this.booking_master;
                     formData.append("fields", JSON.stringify(this.fields));
 

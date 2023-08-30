@@ -23,7 +23,7 @@
         <div class="load-costing">
             <div class="page-content content-show table-section-content">
                 <div class="panel panel-info border-panel">
-                    <div class="panel-heading">PI Details</div>
+                    <div v-if="singleBom.length && (singleBom[0].item_name === 'Thread' || singleBom[0].item_name === 'D-CORE') || singleBom.length && (singleBom[0].item_name === 'Zipper' || singleBom[0].item_name === 'Hidden Zipper' || singleBom[0].item_name === 'Drawcord')" class="panel-heading">PI Details</div>
                     <div class="panel-body">
                         <div class="row" v-if="dataLoading">
                             <div class="col">

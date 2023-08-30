@@ -78,52 +78,52 @@
                                     <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick">
                                         <thead>
                                             <tr>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">Floor Name</th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">Line</th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">Style Status</th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">Buyer</th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">Style</th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">MBM NO</th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">Color Code</th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">Color Qty</th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;"  width="6%">Floor Name</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Line</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Style Status</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Buyer</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Style</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">MBM NO</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Color Code</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Color Qty</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">
                                                     Allocated <br />
                                                     Qty for <br />
                                                     Line
                                                 </th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">Day Plan <br/>Target</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Day Plan <br/>Target</th>
                                                 <!-- <th style="vertical-align: middle;" width="6%">Plan Target</th> -->
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">Day Input</th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">Floor Target</th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">Hrs</th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">Achieved</th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Day Input</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Floor Target</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Hrs</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Achieved</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">
                                                     Short / Excess<br />
                                                     from Plan Tgt
                                                 </th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">
                                                     Target <br>
                                                     Efficiency
                                                 </th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">
                                                     Achived <br />
                                                     Efficiency
                                                 </th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">
                                                     No. of days<br />
                                                     Running
                                                 </th>
                                                 <th style="vertical-align: middle; text-align: center;  background-color: white; border: none;" width="2%"></th>
-                                                <th style="vertical-align: middle; text-align: center;"  width="6%">
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;"  width="6%">
                                                     Total Plan <br />
                                                     Target till <br />
                                                     today
                                                 </th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">
                                                     Total Achv.<br />
                                                     till today
                                                 </th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">Variation</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Variation</th>
                                             </tr>
                                         </thead>
                                         <template v-for="(floorData, key1) in tableData">

@@ -41,7 +41,7 @@
                                     </div>
                                     <div class="container-fluid" v-else>
 
-                                        <div class="row" v-if="!package_color">
+                                        <div class="row">
                                             <div class="col-md-11 px-0 pb-0 sticky-top1">
                                                 <ul class="nav nav-pills mb-2 mt-2 px-0" id="pills-tab" role="tablist">
                                                     <li v-for="(color, k) in colors" :key="k" class="nav-item"
@@ -65,7 +65,7 @@
                                                 </ul>
                                             </div>
                                             <div class="col-md-1 text-right sticky-top1 px-0 pb-0">
-                                                <button type="button" class="btn btn-success btn-sm mt-3"
+                                                <button v-if="parseInt(data.gi_type) != 1" type="button" class="btn btn-success btn-sm mt-3"
                                                     @click="addMoreColor" title="Add More Amend"><i
                                                         class="fa fa-plus-circle"></i></button>
                                             </div>
@@ -84,7 +84,7 @@
                                                                                 @input="setColorName" :id="`clr_id_${k}`"
                                                                                 :options="data_colors" label="clr_name"
                                                                                 :reduce="color => color.clr_id"
-                                                                                placeholder="Select Color">
+                                                                                placeholder="Select Color" :disabled="parseInt(data.gi_type) != 1 ? false : true">
 
                                                                             </v-select>
                                                                             <label :for="`clr_id_${k}`">Color</label>
@@ -94,7 +94,7 @@
                                                                         <div
                                                                             class="form-group has-required has-float-label">
                                                                             <input v-model="color.total_roll"
-                                                                                :disabled="color.clr_id ? false : true"
+                                                                                :disabled="color.clr_id && parseInt(data.gi_type) != 1 ? false : true"
                                                                                 @input="addTotalRoll" :id="`clr_id_${k}`"
                                                                                 class="form-control"
                                                                                 placeholder="Enter Total Roll">
@@ -105,7 +105,7 @@
                                                                         <div
                                                                             class="form-group has-required has-float-label">
                                                                             <input v-model="color.width" @input="setWidth"
-                                                                                :id="`clr_id_${k}`" class="form-control"
+                                                                                :id="`clr_id_${k}`" class="form-control" :disabled="parseInt(data.gi_type) != 1 ? false : true"
                                                                                 placeholder="Enter Width">
                                                                             <label :for="`width_${k}`">Width</label>
                                                                         </div>
@@ -152,7 +152,7 @@
                                                                                     class="text-center bg-primary">
                                                                                     Barcode
                                                                                 </th> -->
-                                                                                <th scope="col"
+                                                                                <th scope="col" v-if="parseInt(data.gi_type) != 1"
                                                                                     class="text-center bg-primary">
                                                                                     <i class="ace-icon fa fa-trash"> </i>
                                                                                 </th>
@@ -169,7 +169,7 @@
                                                                                 </td> -->
                                                                                 <td
                                                                                     :class="roll.cutable_width ? 'table-warning' : 'table-danger'">
-                                                                                    <input type="text"
+                                                                                    <input type="text" :disabled="parseInt(data.gi_type) != 1 ? false : true"
                                                                                         :id="`cut-width_${k + 1}${i}`"
                                                                                         :name="`cutWidth${color.clr_id}_${k + 1}${i}`"
                                                                                         class="form-control text-center bg-white"
@@ -182,7 +182,7 @@
                                                                                 </td>
                                                                                 <td
                                                                                     :class="roll.inv_width ? 'table-warning' : 'table-danger'">
-                                                                                    <input type="text"
+                                                                                    <input type="text" :disabled="parseInt(data.gi_type) != 1 ? false : true"
                                                                                         :id="`inv-width_${k + 1}${i}`"
                                                                                         :name="`invWidth${color.clr_id}_${k + 1}${i}`"
                                                                                         class="form-control text-center bg-white"
@@ -196,7 +196,7 @@
 
                                                                                 <td
                                                                                     :class="roll.sup_roll_no ? 'table-warning' : 'table-danger'">
-                                                                                    <input type="text"
+                                                                                    <input type="text" :disabled="parseInt(data.gi_type) != 1 ? false : true"
                                                                                         :id="`sup-roll_${k + 1}${i}`"
                                                                                         :name="`supRoll${color.clr_id}_${k + 1}${i}`"
                                                                                         class="form-control text-center bg-white"
@@ -209,7 +209,7 @@
                                                                                 </td>
                                                                                 <td
                                                                                     :class="roll.inv_yds ? 'table-warning' : 'table-danger'">
-                                                                                    <input type="text"
+                                                                                    <input type="text" :disabled="parseInt(data.gi_type) != 1 ? false : true"
                                                                                         :id="`inv-yds_${k + 1}${i}`"
                                                                                         :name="`invYds${color.clr_id}_${k + 1}${i}`"
                                                                                         class="form-control text-center bg-white"
@@ -223,7 +223,7 @@
                                                                                 </td>
                                                                                 <td
                                                                                     :class="roll.lot_no ? 'table-warning' : 'table-danger'">
-                                                                                    <input type="text"
+                                                                                    <input type="text" :disabled="parseInt(data.gi_type) != 1 ? false : true"
                                                                                         :id="`lot-no_${k + 1}${i}`"
                                                                                         :name="`lotNo${color.clr_id}_${k + 1}${i}`"
                                                                                         class="form-control text-center bg-white"
@@ -243,7 +243,7 @@
                                                                                 </td>
                                                                                 <td v-else></td> -->
 
-                                                                                <td style="text-align: center;">
+                                                                                <td style="text-align: center;" v-if="parseInt(data.gi_type) != 1">
                                                                                     <a type="button"
                                                                                         class="btn btn-xs btn-outline-danger"
                                                                                         @click="removeRoll(i)">
@@ -262,7 +262,7 @@
                                             </div>
                                         </div>
 
-                                        <div class="row mt-2" v-else>
+                                        <!-- <div class="row mt-2" v-else>
                                             <template v-if="packageTabDisabled">
                                                 <table class="table table-sm table-bordered">
                                                     <thead>
@@ -362,7 +362,7 @@
                                                     </tbody>
                                                 </table>
                                             </template>
-                                        </div>
+                                        </div> -->
                                     </div>
                                 </div>
                             </div>
@@ -385,12 +385,9 @@
                             <i v-if="draftBtnLoader === true" class="fa fa-spinner fa-spin"></i> <i v-else
                                 class="fa fa-floppy-o" aria-hidden="true"></i> Save As Draft
                         </button>
-                        <button class="btb btn-sm btn-info" @click="package_color === false ? saveRollModal = true : savePkgModal = true">
-
-                            <i v-if="package_color === false" class="fa fa-arrow-circle-right" aria-hidden="true"></i>
-                            <i v-else class="fa fa-floppy-o" aria-hidden="true"></i>
-
-                            {{ package_color === false ? 'Next' : 'Save' }}
+                        <button class="btb btn-sm btn-info" @click="saveRollModal = true">
+                            <i class="fa fa-floppy-o" aria-hidden="true"></i>
+                            Save
                         </button>
                     </template>
 
@@ -401,7 +398,7 @@
         <v-dialog v-model="saveRollModal" max-width="500px">
             <v-card>
                 <v-card-title class="font-weight-bold text-center">
-                    <h6 class="delete_title">Are you sure to save roll information and go to next screen?</h6>
+                    <h6 class="delete_title">Are you sure to save roll information?</h6>
                 </v-card-title>
                 <v-card-actions>
                     <v-spacer></v-spacer>
@@ -416,7 +413,7 @@
                 </v-card-actions>
             </v-card>
         </v-dialog>
-        <v-dialog v-model="savePkgModal" max-width="500px">
+        <!-- <v-dialog v-model="savePkgModal" max-width="500px">
             <v-card>
                 <v-card-title class="font-weight-bold text-center">
                     <h6 class="delete_title">Are you sure to submit data?</h6>
@@ -433,7 +430,7 @@
                     <v-spacer></v-spacer>
                 </v-card-actions>
             </v-card>
-        </v-dialog>
+        </v-dialog> -->
     </div>
 </template>
 
@@ -493,6 +490,11 @@ export default {
     created() {
         this.data = this.row_data;
         this.get_packing_data();
+        if(parseInt(this.data.gi_type) == 1)
+        {
+            this.package_color = true;
+            this.packageTabDisabled = true;
+        }
 
     },
     computed: {
@@ -819,6 +821,7 @@ export default {
                             this.get_packing_data();
                             this.package_roll_list();
                             this.package_color = true;
+                            this.packageTabDisabled = true;
                         }
                     })
                     .catch((err) => {

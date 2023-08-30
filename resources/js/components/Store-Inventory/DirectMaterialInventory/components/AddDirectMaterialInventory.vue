@@ -464,7 +464,7 @@ export default {
                 .catch(error => console.log(error));
         },
         setValue() {
-            console.log(this.$parent.passDataToForm.fields.quantity);
+            // console.log(this.$parent.passDataToForm.fields.quantity);
             let quantity = parseInt(this.$parent.passDataToForm.fields.quantity);
             let unitPrice = parseFloat(this.$parent.passDataToForm.fields.unit_price);
             if (!isNaN(quantity) && !isNaN(unitPrice)) {
@@ -472,7 +472,7 @@ export default {
             }
         },
         setUnitPrice() {
-            console.log('de');
+            // console.log('de');
             let quantity = parseInt(this.$parent.passDataToForm.fields.quantity);
             let value = parseFloat(this.$parent.passDataToForm.fields.value);
             if (!isNaN(quantity) && !isNaN(value)) {

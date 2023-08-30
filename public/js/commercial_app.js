@@ -5814,8 +5814,8 @@ __webpack_require__.r(__webpack_exports__);
         }];
         try {
           axios.get("/commercial/cash-incentive/invoice-list/".concat(this.fields.file_id, "/").concat(this.fields.incentive_type)).then(function (response) {
-            if (response.data.invoices.length && response.data.type == 'success') {
-              _this4.invoiceList = response.data.invoices;
+            if (Object.values(response.data.invoices).length > 0 && response.data.type == 'success') {
+              _this4.invoiceList = Object.values(response.data.invoices);
               _this4.tenor_days = response.data.tenor_days;
               _this4.fields.btb_information = response.data.btb_information;
               setTimeout(function () {
@@ -29469,6 +29469,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   created: function created() {
     this.data = this.row_data;
     this.get_packing_data();
+    if (parseInt(this.data.gi_type) == 1) {
+      this.package_color = true;
+      this.packageTabDisabled = true;
+    }
   },
   computed: {
     colorsList: function colorsList() {
@@ -29806,6 +29810,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             _this5.get_packing_data();
             _this5.package_roll_list();
             _this5.package_color = true;
+            _this5.packageTabDisabled = true;
           }
         })["catch"](function (err) {
           console.log(err);
@@ -126401,7 +126406,7 @@ var render = function render() {
     staticClass: "row"
   }, [_vm._m(0)]) : _c("div", {
     staticClass: "container-fluid"
-  }, [!_vm.package_color ? _c("div", {
+  }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-md-11 px-0 pb-0 sticky-top1"
@@ -126467,7 +126472,7 @@ var render = function render() {
     })]) : _vm._e()]);
   }), 0)]), _vm._v(" "), _c("div", {
     staticClass: "col-md-1 text-right sticky-top1 px-0 pb-0"
-  }, [_c("button", {
+  }, [parseInt(_vm.data.gi_type) != 1 ? _c("button", {
     staticClass: "btn btn-success btn-sm mt-3",
     attrs: {
       type: "button",
@@ -126478,7 +126483,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-plus-circle"
-  })])]), _vm._v(" "), _c("div", {
+  })]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "col-md-12"
   }, [_c("div", {
     staticClass: "tabbable"
@@ -126511,7 +126516,8 @@ var render = function render() {
         reduce: function reduce(color) {
           return color.clr_id;
         },
-        placeholder: "Select Color"
+        placeholder: "Select Color",
+        disabled: parseInt(_vm.data.gi_type) != 1 ? false : true
       },
       on: {
         input: _vm.setColorName
@@ -126540,7 +126546,7 @@ var render = function render() {
       }],
       staticClass: "form-control",
       attrs: {
-        disabled: color.clr_id ? false : true,
+        disabled: color.clr_id && parseInt(_vm.data.gi_type) != 1 ? false : true,
         id: "clr_id_".concat(k),
         placeholder: "Enter Total Roll"
       },
@@ -126571,6 +126577,7 @@ var render = function render() {
       staticClass: "form-control",
       attrs: {
         id: "clr_id_".concat(k),
+        disabled: parseInt(_vm.data.gi_type) != 1 ? false : true,
         placeholder: "Enter Width"
       },
       domProps: {
@@ -126590,7 +126597,49 @@ var render = function render() {
       staticClass: "row"
     }, [_c("table", {
       staticClass: "table table-bordered table-sm table-hovered"
-    }, [_vm._m(1, true), _vm._v(" "), _c("tbody", _vm._l(color.rolls, function (roll, i) {
+    }, [_c("thead", [_c("tr", {
+      staticClass: "sticky-top3"
+    }, [_c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "20px"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("\n                                                                                Sl NO\n                                                                            ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("\n                                                                                Cutable Witdh\n                                                                            ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("\n                                                                                Supplier Width\n                                                                            ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("\n                                                                                Supplier Roll No.\n                                                                            ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("\n                                                                                Supplier Length (Yds./Mtr.)\n                                                                            ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("\n                                                                                Lot No.\n                                                                            ")]), _vm._v(" "), parseInt(_vm.data.gi_type) != 1 ? _c("th", {
+      staticClass: "text-center bg-primary",
+      attrs: {
+        scope: "col"
+      }
+    }, [_c("i", {
+      staticClass: "ace-icon fa fa-trash"
+    })]) : _vm._e()])]), _vm._v(" "), _c("tbody", _vm._l(color.rolls, function (roll, i) {
       return _c("tr", {
         key: color.clr_name + "_" + i
       }, [_c("td", {
@@ -126610,6 +126659,7 @@ var render = function render() {
         staticClass: "form-control text-center bg-white",
         attrs: {
           type: "text",
+          disabled: parseInt(_vm.data.gi_type) != 1 ? false : true,
           id: "cut-width_".concat(k + 1).concat(i),
           name: "cutWidth".concat(color.clr_id, "_").concat(k + 1).concat(i)
         },
@@ -126658,6 +126708,7 @@ var render = function render() {
         staticClass: "form-control text-center bg-white",
         attrs: {
           type: "text",
+          disabled: parseInt(_vm.data.gi_type) != 1 ? false : true,
           id: "inv-width_".concat(k + 1).concat(i),
           name: "invWidth".concat(color.clr_id, "_").concat(k + 1).concat(i)
         },
@@ -126706,6 +126757,7 @@ var render = function render() {
         staticClass: "form-control text-center bg-white",
         attrs: {
           type: "text",
+          disabled: parseInt(_vm.data.gi_type) != 1 ? false : true,
           id: "sup-roll_".concat(k + 1).concat(i),
           name: "supRoll".concat(color.clr_id, "_").concat(k + 1).concat(i)
         },
@@ -126754,6 +126806,7 @@ var render = function render() {
         staticClass: "form-control text-center bg-white",
         attrs: {
           type: "text",
+          disabled: parseInt(_vm.data.gi_type) != 1 ? false : true,
           id: "inv-yds_".concat(k + 1).concat(i),
           name: "invYds".concat(color.clr_id, "_").concat(k + 1).concat(i)
         },
@@ -126802,6 +126855,7 @@ var render = function render() {
         staticClass: "form-control text-center bg-white",
         attrs: {
           type: "text",
+          disabled: parseInt(_vm.data.gi_type) != 1 ? false : true,
           id: "lot-no_".concat(k + 1).concat(i),
           name: "lotNo".concat(color.clr_id, "_").concat(k + 1).concat(i)
         },
@@ -126835,7 +126889,7 @@ var render = function render() {
             return _vm.$forceUpdate();
           }
         }
-      })]), _vm._v(" "), _c("td", {
+      })]), _vm._v(" "), parseInt(_vm.data.gi_type) != 1 ? _c("td", {
         staticStyle: {
           "text-align": "center"
         }
@@ -126851,137 +126905,9 @@ var render = function render() {
         }
       }, [_c("i", {
         staticClass: "ace-icon fa fa-trash"
-      })])])]);
+      })])]) : _vm._e()]);
     }), 0)])])])]);
-  }), 0)])])]) : _c("div", {
-    staticClass: "row mt-2"
-  }, [_vm.packageTabDisabled ? [_c("table", {
-    staticClass: "table table-sm table-bordered"
-  }, [_vm._m(2), _vm._v(" "), _c("tbody", _vm._l(_vm.package_data, function (color, i) {
-    return _c("tr", {
-      key: i
-    }, [_c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(color.reference_clr_name))]), _vm._v(" "), _c("td", {
-      staticClass: "text-right"
-    }, [_vm._v(_vm._s(color.price))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(color.act_qty))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(color.roll_qty))])]);
-  }), 0)])] : [_c("table", {
-    staticClass: "table table-sm table-bordered"
-  }, [_vm._m(3), _vm._v(" "), _c("tbody", [_vm._l(_vm.colors, function (color, i) {
-    return _vm._l(color.colors, function (roll_color, j) {
-      return _c("tr", {
-        key: i + "_" + j
-      }, [j === 0 ? _c("td", {
-        attrs: {
-          rowspan: color.colors.length
-        }
-      }, [_vm._v(_vm._s(i + 1) + "\n                                                            ")]) : _vm._e(), _vm._v(" "), j === 0 ? _c("td", {
-        attrs: {
-          rowspan: color.colors.length
-        }
-      }, [_vm._v(_vm._s(color.clr_name))]) : _vm._e(), _vm._v(" "), j === 0 ? _c("td", {
-        attrs: {
-          rowspan: color.colors.length
-        }
-      }, [_vm._v(_vm._s(color.total_roll))]) : _vm._e(), _vm._v(" "), j === 0 ? _c("td", {
-        attrs: {
-          rowspan: color.colors.length
-        }
-      }, [_vm._v(_vm._s(color.total_roll_qty))]) : _vm._e(), _vm._v(" "), j === 0 ? _c("td", {
-        attrs: {
-          rowspan: color.colors.length
-        }
-      }, [_vm._v(_vm._s(color.total_inv_qty))]) : _vm._e(), _vm._v(" "), _c("td", {
-        staticStyle: {
-          position: "relative",
-          "padding-left": "25px"
-        }
-      }, [j === 0 ? _c("a", {
-        attrs: {
-          "data-toggle": "tooltip",
-          "data-placement": "top",
-          title: "",
-          "data-original-title": "Add More Color"
-        },
-        on: {
-          click: function click($event) {
-            return _vm.addMoreRollColor(color);
-          }
-        }
-      }, [_c("i", {
-        staticClass: "fa fa-plus-circle text-success add-more-icon"
-      })]) : _vm._e(), _vm._v(" "), j !== 0 ? _c("a", {
-        attrs: {
-          "data-toggle": "tooltip",
-          "data-placement": "top",
-          title: "",
-          "data-original-title": "Remove"
-        },
-        on: {
-          click: function click($event) {
-            return _vm.removeRollColor(color, j);
-          }
-        }
-      }, [_c("i", {
-        staticClass: "fa fa-minus-circle text-danger add-more-icon"
-      })]) : _vm._e(), _vm._v(" "), _c("v-select", {
-        staticStyle: {
-          width: "280px",
-          background: "white"
-        },
-        attrs: {
-          options: _vm.colorsList,
-          label: "item_color_price",
-          reduce: function reduce(clr) {
-            return clr.itcp;
-          },
-          placeholder: "Choose Color...",
-          id: "item-color-".concat(i, "-").concat(j)
-        },
-        on: {
-          input: function input($event) {
-            return _vm.setRollColorData(color, j);
-          }
-        },
-        model: {
-          value: roll_color.itcp,
-          callback: function callback($$v) {
-            _vm.$set(roll_color, "itcp", $$v);
-          },
-          expression: "roll_color.itcp"
-        }
-      })], 1), _vm._v(" "), _c("td", [_vm._v(_vm._s(roll_color.item_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(roll_color.article_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(roll_color.price))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(roll_color.qty))]), _vm._v(" "), _c("td", [_c("input", {
-        directives: [{
-          name: "model",
-          rawName: "v-model",
-          value: roll_color.cutable_width,
-          expression: "roll_color.cutable_width"
-        }],
-        staticClass: "form-control",
-        staticStyle: {
-          width: "70px"
-        },
-        attrs: {
-          type: "text",
-          name: "",
-          id: "cutable_width_".concat(i, "_").concat(j)
-        },
-        domProps: {
-          value: roll_color.cutable_width
-        },
-        on: {
-          input: function input($event) {
-            if ($event.target.composing) return;
-            _vm.$set(roll_color, "cutable_width", $event.target.value);
-          }
-        }
-      })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(roll_color.pi_uom))])]);
-    });
-  })], 2)])]], 2)])])])])])]), _vm._v(" "), _c("div", {
+  }), 0)])])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [!_vm.package_color ? _c("div", {
     staticClass: "col-md-1 col-sm-4 px-1 py-0 mr-5"
@@ -127048,20 +126974,15 @@ var render = function render() {
     staticClass: "btb btn-sm btn-info",
     on: {
       click: function click($event) {
-        _vm.package_color === false ? _vm.saveRollModal = true : _vm.savePkgModal = true;
+        _vm.saveRollModal = true;
       }
     }
-  }, [_vm.package_color === false ? _c("i", {
-    staticClass: "fa fa-arrow-circle-right",
-    attrs: {
-      "aria-hidden": "true"
-    }
-  }) : _c("i", {
+  }, [_c("i", {
     staticClass: "fa fa-floppy-o",
     attrs: {
       "aria-hidden": "true"
     }
-  }), _vm._v("\n\n                        " + _vm._s(_vm.package_color === false ? "Next" : "Save") + "\n                    ")])] : _vm._e()], 2)])]), _vm._v(" "), _c("v-dialog", {
+  }), _vm._v("\n                        Save\n                    ")])] : _vm._e()], 2)])]), _vm._v(" "), _c("v-dialog", {
     attrs: {
       "max-width": "500px"
     },
@@ -127076,7 +126997,7 @@ var render = function render() {
     staticClass: "font-weight-bold text-center"
   }, [_c("h6", {
     staticClass: "delete_title"
-  }, [_vm._v("Are you sure to save roll information and go to next screen?")])]), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("button", {
+  }, [_vm._v("Are you sure to save roll information?")])]), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("button", {
     staticClass: "btn btn-success btn-sm text-white mr-5",
     attrs: {
       text: ""
@@ -127098,47 +127019,6 @@ var render = function render() {
     on: {
       click: function click($event) {
         _vm.saveRollModal = false;
-      }
-    }
-  }, [_c("i", {
-    staticClass: "fa fa-times-circle"
-  }), _vm._v(" Close\n                ")]), _vm._v(" "), _c("v-spacer")], 1)], 1)], 1), _vm._v(" "), _c("v-dialog", {
-    attrs: {
-      "max-width": "500px"
-    },
-    model: {
-      value: _vm.savePkgModal,
-      callback: function callback($$v) {
-        _vm.savePkgModal = $$v;
-      },
-      expression: "savePkgModal"
-    }
-  }, [_c("v-card", [_c("v-card-title", {
-    staticClass: "font-weight-bold text-center"
-  }, [_c("h6", {
-    staticClass: "delete_title"
-  }, [_vm._v("Are you sure to submit data?")])]), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("button", {
-    staticClass: "btn btn-success btn-sm text-white mr-5",
-    attrs: {
-      text: ""
-    },
-    on: {
-      click: function click($event) {
-        return _vm.savePkgBtn();
-      }
-    }
-  }, [_vm.btnLoader === true ? _c("i", {
-    staticClass: "fa fa-spinner fa-spin"
-  }) : _c("i", {
-    staticClass: "fa fa-check-circle"
-  }), _vm._v(" Yes, Submit\n                ")]), _vm._v(" "), _c("button", {
-    staticClass: "btn btn-danger btn-sm text-white mr-5",
-    attrs: {
-      text: ""
-    },
-    on: {
-      click: function click($event) {
-        _vm.savePkgModal = false;
       }
     }
   }, [_c("i", {
@@ -127187,149 +127067,6 @@ var staticRenderFns = [function () {
       id: "six"
     }
   })])])])])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("thead", [_c("tr", {
-    staticClass: "sticky-top3"
-  }, [_c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "20px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                                                                Sl NO\n                                                                            ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                                                                Cutable Witdh\n                                                                            ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                                                                Supplier Width\n                                                                            ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                                                                Supplier Roll No.\n                                                                            ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                                                                Supplier Length (Yds./Mtr.)\n                                                                            ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                                                                Lot No.\n                                                                            ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }, [_c("i", {
-    staticClass: "ace-icon fa fa-trash"
-  })])])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("thead", [_c("tr", {
-    staticClass: "sticky-top"
-  }, [_c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("SL")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Color")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Price")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Qty")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Roll")])])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("thead", [_c("tr", {
-    staticClass: "sticky-top"
-  }, [_c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("SL")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Color Group")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Total Roll")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Supplier Length\n                                                            "), _c("br"), _vm._v("\n                                                            (Yds./Mtr.)\n                                                        ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Total Color Qty\n                                                        ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Color")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Article")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Price")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Challan Qty")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Width")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("UOM")])])]);
 }];
 render._withStripped = true;
 

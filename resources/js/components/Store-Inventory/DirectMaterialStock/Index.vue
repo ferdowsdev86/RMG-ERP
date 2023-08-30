@@ -27,8 +27,10 @@
                                                 <v-spacer></v-spacer>
 
                                                 <div class="pull-right">
-                                                    <a href="javascript:void(0)" class="btn btn-outline-success btn-sm rounded-pill mr-1 text-success" @click="exportWithCSV()">CSV</a>
-                                                    <a href="javascript:void(0)" class="btn btn-outline-warning btn-sm rounded-pill mr-1 text-warning" @click="exportWithExcel()">EXCEL</a>
+                                                    <button type="button" class="btn btn-outline-success mr-1" @click="exportWithCSV()">CSV</button>
+                                                    <button type="button" class="btn btn-outline-warning" @click="exportWithExcel()">EXCEL</button>
+                                                    <!-- <a href="javascript:void(0)" class="btn btn-outline-success btn-sm rounded-pill mr-1 text-success" @click="exportWithCSV()">CSV</a>
+                                                    <a href="javascript:void(0)" class="btn btn-outline-warning btn-sm rounded-pill mr-1 text-warning" @click="exportWithExcel()">EXCEL</a> -->
                                                     <a href="javascript:void(0)" class="btn btn-primary btn-sm rounded-pill mr-1 text-white" @click="getDataLoad()"><i class="la la-refresh"></i> Refresh</a>
                                                 </div>
                                             </v-card-title>
@@ -49,7 +51,7 @@
                                                             <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;"
                                                             v-if="search.unit && search.unit.length > 0" @click="search.unit = null; searchByFilter()" class="las la-times-circle"></i>
                                                         </th>
-                                                        <th class="text-center" style="position: relative;">
+                                                        <th class="text-center" style="position: relative; min-width: 100px;">
                                                             <input
                                                                 type="text"
                                                                 v-model="search.category"
@@ -137,6 +139,17 @@
                                                             <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;"
                                                             v-if="search.po && search.po.length > 0" @click="search.po = null; searchByFilter()" class="las la-times-circle"></i>
                                                         </th>
+                                                        <th class="text-center" style="position: relative; min-width: 80px;">
+                                                            <input
+                                                                type="text"
+                                                                v-model="search.shade"
+                                                                @keyup.enter="searchByFilter"
+                                                                class="form-control"
+                                                                placeholder="Shade"
+                                                            />
+                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;"
+                                                            v-if="search.shade && search.shade.length > 0" @click="search.shade = null; searchByFilter()" class="las la-times-circle"></i>
+                                                        </th>
                                                         <th class="text-center">Size</th>
                                                         <th class="text-center">Stock</th>
                                                         <th class="text-center">Unit Price</th>
@@ -165,10 +178,11 @@
                                                                 <td class="text-center text-wrap" v-html="row.b_name"></td>
                                                                 <td class="text-center text-wrap" v-html="row.item_name"></td>
                                                                 <td class="text-center text-wrap" v-html="row.mr_style_no"></td>
-                                                                <td class="text-center text-wrap" v-html="row.art_name"></td>
+                                                                <td class="text-center text-wrap">{{ row.art_name ? row.art_name : '-' }}</td>
                                                                 <td class="text-center text-wrap">{{ row.clr_name ? row.clr_name : '-' }}</td>
                                                                 <td class="text-center text-wrap">{{ row.mr_order_no ? row.mr_order_no : '-' }}</td>
                                                                 <td class="text-center text-wrap">{{ row.mr_po_no ? row.mr_po_no : '-' }}</td>
+                                                                <td class="text-center text-wrap">{{ row.shade ? row.shade : '-' }}</td>
                                                                 <td class="text-center">{{ row.size ? row.size : '-' }}</td>
                                                                 <td class="text-center" v-html="row.stock_qty"></td>
                                                                 <td class="text-center" v-html="row.unit_price"></td>
@@ -220,7 +234,8 @@ export default {
                 article: null,
                 color: null,
                 order: null,
-                po: null
+                po: null,
+                shade: null,
             },
             loading: true,
             tableData: [],

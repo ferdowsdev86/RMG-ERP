@@ -348,7 +348,7 @@
                                 </div>
                             </div>
                             <div class="modal-footer">
-                                <button class="btn btn-warning" type="reset" @click="resetTheForm">
+                                <button class="btn btn-warning" type="reset" @click="resetTheForm" v-if="!isEdit">
                                     <i class="las la-undo-alt"></i> Reset
                                 </button>
                                 <button class="btn btn-danger" type="reset" data-toggle="tooltip"

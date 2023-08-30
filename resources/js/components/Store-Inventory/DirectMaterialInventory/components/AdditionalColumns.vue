@@ -58,7 +58,7 @@ export default {
     props: [ 'additionals' ],
     // components: { Row },
     mounted() {
-        console.log(this.additionals)
+        // console.log(this.additionals)
     },
     methods: {
         addOrRemoveRow(index) {

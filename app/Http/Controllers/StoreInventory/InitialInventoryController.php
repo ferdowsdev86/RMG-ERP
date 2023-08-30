@@ -3001,11 +3001,15 @@ class InitialInventoryController extends Controller
             })->sum('received_rolls');
             $receive_status = $total_rolls == $total_received_rolls ? 1 : 2;//1=Full,2=Partial
             $color_list = material_color_by_id();//Color Library Data
-            $pi_data = collect($request->pi_data)->groupBy('cm_pi_master_id')->map(function($q){
+            $pi_data = collect($request->pi_data)->map(function($p){
+                $p['pi_details_group'] = $p['cm_pi_master_id'].'_'.$p['cm_pi_details_id'];
+                return $p;
+            })->groupBy('pi_details_group')->map(function($q){
                 $pi =  collect($q)->first();
                 $pi['import_child_pi_qty'] = $pi['pi_qty'];
                 return $pi;
             })->all();
+
             $cm_pi_details_info = DB::table('cm_pi_details')->whereIn('id', collect($pi_data)->pluck('cm_pi_details_id'))->get()->keyBy('id');
             $gi_data = DB::table('mbm_store_inventory.gate_in')->where('id',$request->gi_id)->first();
 
@@ -3034,7 +3038,7 @@ class InitialInventoryController extends Controller
                         'roll_qty' => $clr['total_roll'] ?? null,
                         'reference_clr_id' => $clr['clr_id'],
                         'reference_clr_name' => isset($color_list[$clr['clr_id']]) ? $color_list[$clr['clr_id']]->clr_name : '',
-                        'reference_clr_code' => $color['code'],
+                        'reference_clr_code' => $key+1,
                         'price' => collect($style_pi_list)->count() > 0 ? collect($style_pi_list)->first()['unit_price'] : 0,
                         'clr_group_id' => $color['clr_id'],
                         'clr_group_name' => $color['clr_name'],
@@ -3047,11 +3051,14 @@ class InitialInventoryController extends Controller
                     $pi_roll_id = [];
                     foreach ($clr['styles'] as $style) {
                         $stl_pi = collect($pi_data)->where('stl_id',$style['stl_id'])->all();
+
                         foreach ($stl_pi as $pkey => $pi) {
                             $pi_qty = $pi['pi_qty'];
 
                             foreach ($style['rolls'] as $roll) {
-                                if (($pkey + 1) != count($stl_pi)) {
+
+                                if (array_key_last($stl_pi) != $pkey) {
+
                                     if(($pi_qty >= ($roll['inv_yds'] * 0.4)) && !in_array($roll['id'], $pi_roll_id))
                                     {
                                         $roll['stl_id'] = $style['stl_id'];
@@ -3059,15 +3066,17 @@ class InitialInventoryController extends Controller
                                         $roll['clr_id'] = $clr['clr_id'];
                                         $roll['reference_clr_id'] = $clr['clr_id'];
                                         $roll['clr_name'] =isset($color_list[$clr['clr_id']]) ? $color_list[$clr['clr_id']]->clr_name : '';
-                                        $roll['reference_clr_code'] =$color['code'];
+                                        $roll['reference_clr_code'] =$key+1;
                                         // $roll['clr_group_id'] =$color['clr_id'];
                                         // $roll['clr_group_name'] =$color['clr_name'];
                                         // $roll['clr_group_code'] =$color['code'];
+
                                         $pi_qty -= $roll['inv_yds'];
                                         $pi_roll_id[] = $roll['id'];
-                                        $pi_data[$pi['cm_pi_master_id']]['rolls'][] = $roll;
-                                        $pi_data[$pi['cm_pi_master_id']]['receive_qty'] += $roll['inv_yds'] ?? 0;
-                                        $pi_data[$pi['cm_pi_master_id']]['act_qty'] += $roll['inv_yds'] ?? 0;
+                                        $pi_data[$pkey]['rolls'][] = $roll;
+                                        $pi_data[$pkey]['receive_qty'] += $roll['inv_yds'] ?? 0;
+                                        $pi_data[$pkey]['act_qty'] += $roll['inv_yds'] ?? 0;
+
                                     }
                                 }else{
                                     if(!in_array($roll['id'], $pi_roll_id))
@@ -3077,23 +3086,25 @@ class InitialInventoryController extends Controller
                                         $roll['clr_id'] = $clr['clr_id'];
                                         $roll['reference_clr_id'] = $clr['clr_id'];
                                         $roll['clr_name'] =isset($color_list[$clr['clr_id']]) ? $color_list[$clr['clr_id']]->clr_name : '';
-                                        $roll['reference_clr_code'] =$color['code'];
+                                        $roll['reference_clr_code'] =$key+1;
                                         // $roll['clr_group_id'] =$color['clr_id'];
                                         // $roll['clr_group_name'] =$color['clr_name'];
                                         // $roll['clr_group_code'] =$color['code'];
                                         $pi_qty -= $roll['inv_yds'];
                                         $pi_roll_id[] = $roll['id'];
-                                        $pi_data[$pi['cm_pi_master_id']]['rolls'][] = $roll;
-                                        $pi_data[$pi['cm_pi_master_id']]['receive_qty'] += $roll['inv_yds'] ?? 0;
-                                        $pi_data[$pi['cm_pi_master_id']]['act_qty'] += $roll['inv_yds'] ?? 0;
+                                        $pi_data[$pkey]['rolls'][] = $roll;
+                                        $pi_data[$pkey]['receive_qty'] += $roll['inv_yds'] ?? 0;
+                                        $pi_data[$pkey]['act_qty'] += $roll['inv_yds'] ?? 0;
                                     }
                                 }
                             }
-                            $pi_data[$pi['cm_pi_master_id']]['pi_qty'] = $pi_qty > 0 ? $pi_qty : 0;
+
+                            $pi_data[$pkey]['pi_qty'] = $pi_qty > 0 ? $pi_qty : 0;
                         }
                     }
                 }
             }
+
             $fabric_summary = DB::table('mbm_store_inventory.gate_in_details_fabric_summary')->insert($color_data);
 
             $pi_data = collect($pi_data)->map(function($q){
@@ -3220,7 +3231,10 @@ class InitialInventoryController extends Controller
             })->sum('received_rolls');
             $receive_status = $total_rolls == $total_received_rolls ? 1 : 2;//1=Full,2=Partial
             $color_list = material_color_by_id();//Color Library Data
-            $pi_data = collect($request->pi_data)->groupBy('cm_pi_master_id')->map(function($q){
+            $pi_data = collect($request->pi_data)->map(function($p){
+                $p['pi_details_group'] = $p['cm_pi_master_id'].'_'.$p['cm_pi_details_id'];
+                return $p;
+            })->groupBy('pi_details_group')->map(function($q){
                 $pi =  collect($q)->first();
                 $pi['import_child_pi_qty'] = $pi['pi_qty'];
                 return $pi;
@@ -3234,7 +3248,7 @@ class InitialInventoryController extends Controller
             })->filter()->values()->all();
 
             foreach ($manual_colors as $color) {
-                // dd($color);
+
                 foreach ($color['colors'] as $key => $clr) {
                     $style_ids = collect($clr['styles'])->pluck('stl_id')->all();
                     $style_pi_list = collect($pi_data)->whereIn('stl_id',$style_ids)->all();
@@ -3253,7 +3267,7 @@ class InitialInventoryController extends Controller
                         'roll_qty' => $clr['total_roll'] ?? null,
                         'reference_clr_id' => $clr['clr_id'],
                         'reference_clr_name' => isset($color_list[$clr['clr_id']]) ? $color_list[$clr['clr_id']]->clr_name : '',
-                        'reference_clr_code' => $color['code'],
+                        'reference_clr_code' => $key+1,
                         'price' => collect($style_pi_list)->count() > 0 ? collect($style_pi_list)->first()['unit_price'] : 0,
                         'clr_group_id' => $color['clr_id'],
                         'clr_group_name' => $color['clr_name'],
@@ -3270,7 +3284,7 @@ class InitialInventoryController extends Controller
                             $pi_qty = $pi['pi_qty'];
 
                             foreach ($style['rolls'] as $roll) {
-                                if (($pkey + 1) != count($stl_pi)) {
+                               if (array_key_last($stl_pi) != $pkey) {
                                     if(($pi_qty >= ($roll['inv_yds'] * 0.4)) && !in_array($roll['id'], $pi_roll_id))
                                     {
                                         $roll['stl_id'] = $style['stl_id'];
@@ -3278,15 +3292,15 @@ class InitialInventoryController extends Controller
                                         $roll['clr_id'] = $clr['clr_id'];
                                         $roll['reference_clr_id'] = $clr['clr_id'];
                                         $roll['clr_name'] =isset($color_list[$clr['clr_id']]) ? $color_list[$clr['clr_id']]->clr_name : '';
-                                        $roll['reference_clr_code'] =$color['code'];
+                                        $roll['reference_clr_code'] =$key+1;
                                         // $roll['clr_group_id'] =$color['clr_id'];
                                         // $roll['clr_group_name'] =$color['clr_name'];
                                         // $roll['clr_group_code'] =$color['code'];
                                         $pi_qty -= $roll['inv_yds'];
                                         $pi_roll_id[] = $roll['id'];
-                                        $pi_data[$pi['cm_pi_master_id']]['rolls'][] = $roll;
-                                        $pi_data[$pi['cm_pi_master_id']]['receive_qty'] += $roll['inv_yds'] ?? 0;
-                                        $pi_data[$pi['cm_pi_master_id']]['act_qty'] += $roll['inv_yds'] ?? 0;
+                                        $pi_data[$pkey]['rolls'][] = $roll;
+                                        $pi_data[$pkey]['receive_qty'] += $roll['inv_yds'] ?? 0;
+                                        $pi_data[$pkey]['act_qty'] += $roll['inv_yds'] ?? 0;
                                     }
                                 }else{
                                     if(!in_array($roll['id'], $pi_roll_id))
@@ -3296,23 +3310,24 @@ class InitialInventoryController extends Controller
                                         $roll['clr_id'] = $clr['clr_id'];
                                         $roll['reference_clr_id'] = $clr['clr_id'];
                                         $roll['clr_name'] =isset($color_list[$clr['clr_id']]) ? $color_list[$clr['clr_id']]->clr_name : '';
-                                        $roll['reference_clr_code'] =$color['code'];
+                                        $roll['reference_clr_code'] =$key+1;
                                         // $roll['clr_group_id'] =$color['clr_id'];
                                         // $roll['clr_group_name'] =$color['clr_name'];
                                         // $roll['clr_group_code'] =$color['code'];
                                         $pi_qty -= $roll['inv_yds'];
                                         $pi_roll_id[] = $roll['id'];
-                                        $pi_data[$pi['cm_pi_master_id']]['rolls'][] = $roll;
-                                        $pi_data[$pi['cm_pi_master_id']]['receive_qty'] += $roll['inv_yds'] ?? 0;
-                                        $pi_data[$pi['cm_pi_master_id']]['act_qty'] += $roll['inv_yds'] ?? 0;
+                                        $pi_data[$pkey]['rolls'][] = $roll;
+                                        $pi_data[$pkey]['receive_qty'] += $roll['inv_yds'] ?? 0;
+                                        $pi_data[$pkey]['act_qty'] += $roll['inv_yds'] ?? 0;
                                     }
                                 }
                             }
-                            $pi_data[$pi['cm_pi_master_id']]['pi_qty'] = $pi_qty > 0 ? $pi_qty : 0;
+                            $pi_data[$pkey]['pi_qty'] = $pi_qty > 0 ? $pi_qty : 0;
                         }
                     }
                 }
             }
+ 
             DB::table('mbm_store_inventory.gate_in_details_fabric_summary')->where([['gate_in_id', $request->gi_id],
             ['import_master_id', $gi_data->import_master_id]])->delete();
             $fabric_summary = DB::table('mbm_store_inventory.gate_in_details_fabric_summary')->insert($color_data);
@@ -3428,7 +3443,7 @@ class InitialInventoryController extends Controller
                     ],$value);
                 }
             }
- 
+
             if($gi_update)
             {
                 $data['type'] = 'success';

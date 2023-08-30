@@ -703,7 +703,7 @@ export default {
                 this.slip_data.roll_no = roll_no;
                 this.slip_data.inv_yds = roll.inv_yds;
                 this.slip_data.sup_roll_no = roll.sup_roll_no;
-                this.slip_data.article = article;
+                this.slip_data.article = '';
                 this.slip_data.color = color;
                 this.slip_data.gate_in_data = this.gate_in_data;
                 this.printDialog = true;

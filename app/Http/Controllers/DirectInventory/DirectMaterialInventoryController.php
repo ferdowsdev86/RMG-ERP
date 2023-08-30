@@ -168,7 +168,7 @@ class DirectMaterialInventoryController extends Controller
     {
         DB::beginTransaction();
         
-        // try {
+        try {
             if (!$request->has('id')) {
                 throw new UserDisplayableException("Invalid edit request.");
             }
@@ -192,9 +192,12 @@ class DirectMaterialInventoryController extends Controller
                 $dataToBeStore['unit_price'] = $rate;
                 $dataToBeStore['value'] = $qty * $rate;
                 $dataToBeStore['size'] = !isset($dataToBeStore['size']) || is_null($dataToBeStore['size']) || $dataToBeStore == "" ? 'n/a' : $dataToBeStore['size'];
+                $dataToBeStore['shade'] = !isset($dataToBeStore['shade']) || is_null($dataToBeStore['shade']) || $dataToBeStore == "" ? 'n/a' : $dataToBeStore['shade'];
 
                 $receive = StoreDirectMatetialReceive::find($request->id);
 
+                $prevPrice = floatval($receive->unit_price);
+                $prevValue = floatval($receive->value);
                 $existingStock = StoreDirectMatetialStock::where('category', $receive->category)
                                         ->where('hr_unit_id', $receive->hr_unit_id)
                                         ->where('mr_buyer_id', $receive->mr_buyer_id)
@@ -205,44 +208,75 @@ class DirectMaterialInventoryController extends Controller
                                         ->where('mr_order_no', $receive->mr_order_no)
                                         ->where('mr_po_no', $receive->mr_po_no)
                                         ->where('size', $receive->size)
+                                        ->where('shade', $receive->shade)
                                         ->where('unit_price', $receive->unit_price)
+                                        ->where('uom', $receive->uom)
+                                        ->where('stock_qty', '>', 0)
                                         ->first();
-
-                $prevQuantity =  intval($existingStock->stock_qty);
-
-                // check model is mutated
-                // if mutated, decrement the existing stock
-                // save
-
-                // create new stock
-
-                // if not mutated
-                // update the stock
-
-                // $prevQuantity = intval($receive->quantity);
-
+                $prevQuantity =  intval($receive->quantity);
+                // dd($prevQuantity);
+                // dd($existingStock);
+                // check model is dirty
                 $receive->fill($dataToBeStore);
-                $x = $receive->isDirty();
-                // dd($x);
-                // $receive->save();
+                $dirtyPrice = floatval($receive->unit_price);
+                $dirtyValue = floatval($receive->value);
 
-                // $stock = StoreDirectMatetialStock::where('category', $receive->category)
-                //                         ->where('hr_unit_id', $receive->hr_unit_id)
-                //                         ->where('mr_buyer_id', $receive->mr_buyer_id)
-                //                         ->where('item_name', $receive->item_name)
-                //                         ->where('mr_style_no', $receive->mr_style_no)
-                //                         ->where('clr_name', $receive->clr_name)
-                //                         ->where('art_name', $receive->art_name)
-                //                         ->where('mr_order_no', $receive->mr_order_no)
-                //                         ->where('mr_po_no', $receive->mr_po_no)
-                //                         ->where('size', $receive->size)
-                //                         ->where('unit_price', $receive->unit_price)
-                //                         ->first();
-                
-                // $stock->stock_qty = intval($stock->stock_qty) - $prevQuantity + intval($receive->quantity);
-                // $stock->save();
+                if ($prevPrice != $dirtyPrice) {
+                    throw new UserDisplayableException("Price option can not be editable.");
+                }
+                // dd($prevPrice, $dirtyPrice, $prevValue, $dirtyValue);
+                if ($receive->isDirty()) {
+                    $stockColumns = ['category', 'hr_unit_id', 'mr_buyer_id', 'item_name', 'mr_style_no', 'clr_name', 'art_name', 'mr_order_no', 'mr_po_no', 'size', 'shade', 'uom'];
+                    $dirtyColumnsWithValue = $receive->getDirty();
+                    // dd($dirtyColumnsWithValue);
+                    $dirtyColumns = array_keys($dirtyColumnsWithValue); // these columns are dirty
+                    $stockColumnIsDirty = false;
+                    foreach($stockColumns as $column) {
+                        $stockColumnIsDirty = in_array($column, $dirtyColumns);
+                        if ($stockColumnIsDirty) {
+                            break;
+                        }
+                    }
+                    // dd($stockColumnIsDirty);
+                    // if any of the stock column is dirty
+                    if ($stockColumnIsDirty) {
+                        // if stock amount is less than previous quantity
+                        // dd(intval($existingStock->stock_qty), $prevQuantity);
+                        if (intval($existingStock->stock_qty) < $prevQuantity) throw new UserDisplayableException('The receive enrty you are trying to update has already been issued');
+                        
+                        $existingStock->stock_qty = intval($existingStock->stock_qty) - $prevQuantity;
+                        $existingStock->save();
+                        
+                        // if ($existingStock->stock_qty == 0) {
+                        //     $existingStock->delete();
+                        // }
 
-                DB::rollback();
+                        $receive->save();
+                        // dd($receive);
+                        StoreDirectMatetialStock::create([
+                            "category" => $receive->category,
+                            "hr_unit_id" => $receive->hr_unit_id,
+                            "mr_buyer_id" => $receive->mr_buyer_id,
+                            "item_name" => $receive->item_name,
+                            "mr_style_no" => $receive->mr_style_no,
+                            "clr_name" => $receive->clr_name,
+                            "art_name" => $receive->art_name,
+                            "mr_order_no" => $receive->mr_order_no,
+                            "mr_po_no" => $receive->mr_po_no,
+                            "size" => $receive->size,
+                            "shade" => $receive->shade,
+                            "stock_qty" => intval($request->quantity),
+                            "unit_price" => floatval($receive->unit_price),
+                            "uom" => $receive->uom
+                        ]);
+                    } else {
+                        // as the stock column is not dirty
+                        $receive->save();
+                        $existingStock->stock_qty = intval($existingStock->stock_qty) - $prevQuantity + intval($request->quantity);
+                        $existingStock->save();
+                    }
+                    // dd($dirtyColumns);
+                }
             }
             
             DB::commit();
@@ -252,16 +286,16 @@ class DirectMaterialInventoryController extends Controller
             $data['data'] = $receive;
 
             return response()->json($data, 200);
-        // } catch (\Exception $e) {
-        //     DB::rollback();
+        } catch (\Exception $e) {
+            DB::rollback();
 
-        //     Log::debug($e->getMessage());
+            Log::debug($e->getMessage());
 
-        //     $data['type'] = 'error';
-        //     $data['message'] = $e->getMessage();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
 
-        //     return response()->json($data, 400);
-        // }
+            return response()->json($data, 400);
+        }
         
     }
 
@@ -479,6 +513,7 @@ class DirectMaterialInventoryController extends Controller
             'st_dir_material_stocks.stock_qty',
             'st_dir_material_stocks.unit_price',
             'st_dir_material_stocks.uom',
+            'st_dir_material_stocks.shade',
             'hr_unit.hr_unit_short_name',
             'mr_buyer.b_name',
         );
@@ -522,16 +557,16 @@ class DirectMaterialInventoryController extends Controller
             if (array_key_exists('order', $searchParams) && (!is_null($searchParams['order']) || $searchParams['order'] != '')) {
                 $stocks->where('st_dir_material_stocks.mr_order_no', 'LIKE', "%".$searchParams['order']."%");
             }
+            // shade search
+            if (array_key_exists('shade', $searchParams) && (!is_null($searchParams['shade']) || $searchParams['shade'] != '')) {
+                $stocks->where('st_dir_material_stocks.shade', 'LIKE', "%".$searchParams['shade']."%");
+            }
             // po search
             if (array_key_exists('po', $searchParams) && (!is_null($searchParams['po']) || $searchParams['po'] != '')) {
                 $stocks->where('st_dir_material_stocks.mr_po_no', 'LIKE', "%".$searchParams['po']."%");
             }
         }
-
-        if ($request->has('filter')) {
-            dd($request->all());
-        }
-
+        
         if ($request->has('action')) {
             // excel
             if ($request->action == 'excel') {
@@ -547,6 +582,7 @@ class DirectMaterialInventoryController extends Controller
                         'Article' => $stock->art_name,
                         'Order' => $stock->mr_order_no,
                         'PO' => $stock->mr_po_no,
+                        'Shade' => $stock->shade,
                         'UOM' => $stock->uom,
                         'Stock' => $stock->stock_qty,
                         'Unit Price' => $stock->unit_price,
@@ -571,6 +607,7 @@ class DirectMaterialInventoryController extends Controller
                         'Article' => $stock->art_name,
                         'Order' => $stock->mr_order_no,
                         'PO' => $stock->mr_po_no,
+                        'Shade' => $stock->shade,
                         'UOM' => $stock->uom,
                         'Stock' => $stock->stock_qty,
                         'Unit Price' => $stock->unit_price,

@@ -61,11 +61,13 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/get_acc_info/{gate_id}', 'InitialInventoryController@get_acc_info');
         Route::post('/package_store', 'InitialInventoryController@package_store');
         Route::post('/manual_package_store', 'InitialInventoryController@manual_package_store');
+        Route::post('/manual_package_update', 'InitialInventoryController@manual_package_update');
         Route::post('/roll_store', 'InitialInventoryController@roll_store');
         Route::post('/package_roll_draft', 'InitialInventoryController@package_roll_draft');
         Route::post('/package_roll_store', 'InitialInventoryController@package_roll_store');
         Route::post('/update_barcode_status', 'InitialInventoryController@update_barcode_status');
         Route::get('/package_roll_list/{gi_id}', 'InitialInventoryController@package_roll_list');
+        Route::get('/manual_package_data/{gi_id}', 'InitialInventoryController@manual_package_data');
         Route::post('/acc_store', 'InitialInventoryController@acc_store');
         Route::delete('/roll_delete/{id}', 'InitialInventoryController@roll_delete');
         Route::get('/store_grn_data/{gi_id}', 'InitialInventoryController@store_grn_data');

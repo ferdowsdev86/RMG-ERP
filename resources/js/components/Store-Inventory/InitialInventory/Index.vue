@@ -190,10 +190,156 @@
                     </v-dialog>
                     <!-- end pi modal -->
 
-                    <!-- start item, color and article modal -->
+                    <div id="splTrack-modal" v-if="saveRollModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+                        class="modal fade show" style="
+                            display: block;
+                            padding-left: 0px;
+                            background: rgba(0, 0, 0, 0.5);
+                            overflow: scroll;z-index: 99999 !important;
+                        " aria-modal="true">
+                        <div role="document" class="modal-dialog modal-lg">
+                            <div class="modal-content text-center" style="width: 500px;margin: 150px auto;">
+                                <h5 class="delete_title font-weight-bold" style="margin:10px auto;font-size: 16px;">Are you sure to save roll information and go to next screen?</h5>
+                                <div style="padding: 5px 30px;text-align: center; ">
+                                    <button text @click="saveRoll(1)" class="btn btn-success btn-sm text-white mr-5">
+                                        <i v-if="nextBtnLoader === true" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-check-circle"></i> Yes, Proceed
+                                    </button>
+                                    <button text @click="saveRollModal = false" class="btn btn-danger btn-sm text-white mr-5">
+                                        <i class="fa fa-times-circle"></i> Close
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="splTrack-modal" v-if="savePkgModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+                        class="modal fade show" style="
+                            display: block;
+                            padding-left: 0px;
+                            background: rgba(0, 0, 0, 0.5);
+                            overflow: scroll;z-index: 99999 !important;
+                        " aria-modal="true">
+                        <div role="document" class="modal-dialog modal-lg">
+                            <div class="modal-content text-center" style="width: 500px;margin: 150px auto;">
+                                <h5 class="delete_title font-weight-bold" style="margin:10px auto;font-size: 16px;">Are you sure to submit data?</h5>
+                                <div style="padding: 5px 30px;text-align: center; ">
+                                    <button text @click="savePkgBtn()" class="btn btn-success btn-sm text-white mr-5">
+                                        <i v-if="btnLoader === true" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-check-circle"></i> Yes, Submit
+                                    </button>
+                                    <button text @click="savePkgModal = false" class="btn btn-danger btn-sm text-white mr-5">
+                                        <i class="fa fa-times-circle"></i> Close
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
+                    <div id="splTrack-modal" v-if="color_roll_dialog" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+                        class="modal fade show" style="
+                            display: block;
+                            padding-left: 0px;
+                            background: rgba(0, 0, 0, 0.5);
+                            overflow: scroll;z-index: 99999 !important;
+                        " aria-modal="true">
+                        <div role="document" class="modal-dialog modal-xl" style="width: 1050px !important;margin: 50px auto;left: 0;">
+                            <div class="modal-content" style="height: auto !important;">
+                                <div class="modal-header row m-0 bg-primary">
+                                        <h4 class="modal-title text-white">Roll List</h4>
+                                </div>
+                                <form id="sampleModal">
+                                    <div class="modal-body" style="
+                                            padding: 0px;
+                                        height: 50vh;overflow: scroll;
+                                        ">
+                                        <div class="container p-o">
+                                            <table class="table table-bordered table-sm table-hovered">
+                                                <thead>
+                                                    <tr class="sticky-head">
+                                                        <th scope="col" class="text-center bg-primary" style="width:50px !important;">SL NO </th>
+                                                        <th scope="col" class="text-center bg-primary">
+                                                            <input type="text" class="form-control bg-white text-dark" v-model.trim="btb_filter.roll_no" placeholder="Factory Roll No.">
+                                                        </th>
+                                                        <th scope="col" class="text-center bg-primary">
+                                                            <input type="text" class="form-control bg-white text-dark" v-model.trim="btb_filter.cutable_width" placeholder="Cutable Witdh">
+                                                        </th>
+                                                        <th scope="col" class="text-center bg-primary">
+                                                            <input type="text" class="form-control bg-white text-dark" v-model.trim="btb_filter.inv_width" placeholder="Supplier Width">
+                                                        </th>
+                                                        <th scope="col" class="text-center bg-primary">
+                                                            <input type="text" class="form-control bg-white text-dark" v-model.trim="btb_filter.act_width" placeholder="Actual Width">
+                                                        </th>
+                                                        <th scope="col" class="text-center bg-primary">
+                                                            <input type="text" class="form-control bg-white text-dark" v-model.trim="btb_filter.sup_roll_no" placeholder="Supplier Roll No.">
+                                                        </th>
+                                                        <th scope="col" class="text-center bg-primary">
+                                                            <input type="text" class="form-control bg-white text-dark" v-model.trim="btb_filter.inv_yds" placeholder="Supplier Length (Yds./Mtr.)">
+                                                        </th>
+                                                        <th scope="col" class="text-center bg-primary">
+                                                            <input type="text" class="form-control bg-white text-dark" v-model.trim="btb_filter.lot_no" placeholder="Lot No.">
+                                                        </th>
+                                                        <th scope="col" class="text-center bg-primary">Barcode</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr v-for="(roll, i) in colorRollList" :key="i">
+                                                        <td class="text-center">{{ i + 1 }}</td>
+                                                        <td class="text-center">{{ roll.roll_no ?? '' }}</td>
+                                                        <td class="text-center">
+                                                            <input type="text" v-model="roll.cutable_width" class="form-control text-center" :id="`cutable_width_${roll.id}`">
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <input type="text" v-model="roll.inv_width" class="form-control text-center" :id="`inv_width_${roll.id}`">
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <input type="text" v-model="roll.act_width" class="form-control text-center" :id="`act_width_${roll.id}`">
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <input type="text" v-model="roll.sup_roll_no" class="form-control text-center" :id="`sup_roll_no_${roll.id}`">
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <input type="text" v-model="roll.inv_yds" class="form-control text-center" :id="`inv_yds_${roll.id}`">
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <input type="text" v-model="roll.lot_no" class="form-control text-center" :id="`lot_no_${roll.id}`">
+                                                        </td>
+                                                        <td v-if="roll.roll_no" @click="printSlip(roll)" class="text-center">
+                                                            <barcode :value="roll.roll_no" tag="svg"
+                                                                :options="{ height: 25, width: 0.8, displayValue: false, }">
+                                                            </barcode>
+                                                        </td>
+                                                        <td v-else></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    <div style="border-top: 1px solid #d7dbda;padding: 10px;text-align: right;">
+                                        <table class="table table-borderless m-0 c-table table-sm">
+                                            <tbody>
+                                                <tr>
+                                                    <td width="70%"></td>
+                                                    <td width="30%">
+                                                       <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                                            @click="color_roll_dialog = false">
+                                                            Close
+                                                        </button>
+                                                        <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                                                            @click="updateColorRollData()">
+                                                            Update
+                                                        </button>
+
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- start item, color and article modal -->
                     <div id="right_modal_item" v-if="fab_dialog" role="dialog" aria-labelledby="right_modal_item"
-                        class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+                                class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5);">
                         <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 95% !important;">
                             <div class="modal-content">
                                 <div class="modal-header">
@@ -210,7 +356,27 @@
                                     <div class="modal-body">
                                         <div class="modal-content-result content-result" id="body_result_section">
                                             <div class="panel">
-                                                <div class="panel-body p-0">
+                                                <div class="row" v-if="loader">
+                                                    <div class="col">
+                                                        <div class="panel">
+                                                            <div class="panel-body pt-5">
+                                                                <div class="pageload report-section-fixed">
+                                                                    <div class="animationLoading">
+                                                                        <div id="container-loader">
+                                                                            <div id="one"></div>
+                                                                            <div id="two"></div>
+                                                                            <div id="three"></div>
+                                                                        </div>
+                                                                        <div id="four"></div>
+                                                                        <div id="five"></div>
+                                                                        <div id="six"></div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="panel-body p-0" v-else>
                                                     <div class="row">
                                                         <div class="col-12">
                                                             <table class="table table-sm table-bordered table-hover"
@@ -279,7 +445,7 @@
                                                                 </tbody>
                                                             </table>
                                                         </div>
-                                                        <div class="col-12">
+                                                        <div class="col-9">
                                                             <ul class="nav nav-pills mb-3 pl-0" id="pills-tab" role="tablist">
                                                                 <li class="nav-item" role="presentation">
                                                                     <button class="nav-link" :class="fields.pi_or_color_wise === 'color_wise' ? 'active' : ''" id="pills-color-wise-tab"
@@ -300,6 +466,22 @@
                                                                         @click="fields.pi_or_color_wise = 'package'">Package</button>
                                                                 </li>
                                                             </ul>
+                                                        </div>
+                                                        <div class="col-3 pt-5 pb-0">
+                                                            <div class="form-inline mb-0 px-4 pb-0 float-right" v-if="fields.pi_or_color_wise === 'package' && package_color && !packageTabDisabled">
+                                                                <label><b>Package Type</b></label>
+                                                                <div class="custom-control custom-radio custom-control-inline ml-3">
+                                                                    <input :checked="fields.package_type === 'auto' ? true : false" type="radio" name="package_type" id="auto_package_type" class="custom-control-input" @click="setPackageType('auto')" value="auto"/>
+                                                                    <label class="custom-control-label cursor-pointer" for="auto_package_type">Auto</label>
+                                                                </div>
+                                                                <div class="custom-control custom-radio custom-control-inline">
+                                                                    <input :checked="fields.package_type === 'manual' ? true : false" type="radio" name="package_type" id="manual_package_type" class="custom-control-input" @click="setPackageType('manual')" value="manual" />
+                                                                    <label class="custom-control-label cursor-pointer" for="manual_package_type">Manual</label>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-12" style="border-top: 1px solid #eee;"></div>
+                                                        <div class="col-12 pt-0">
                                                             <div class="tab-content" id="pills-tabContent">
                                                                 <div class="tab-pane fade" :class="fields.pi_or_color_wise === 'color_wise' ? 'show active' : ''" id="pills-color-wise" role="tabpanel"
                                                                     aria-labelledby="pills-color-wise-tab">
@@ -463,10 +645,10 @@
                                                                 <div class="tab-pane fade" :class="fields.pi_or_color_wise === 'package' ? 'show active' : ''" id="pills-package" role="tabpanel"
                                                                     aria-labelledby="pills-package-tab">
 
-                                                                    <div class="row mt-2 mx-5" v-if="!package_color">
-                                                                        <div class="col-md-11 px-0 sticky-top1">
+                                                                    <div class="row mt-0 mx-5" v-if="!package_color">
+                                                                        <div class="col-md-11 pt-0 px-0 sticky-top1">
                                                                             <ul class="nav nav-pills mb-2 mt-2 px-0" id="pills-tab" role="tablist">
-                                                                                <li v-for="(color, k) in colors" :key="k" class="nav-item" style="position:relative;margin-right: 20px;margin-bottom:10px;">
+                                                                                <li v-for="(color, k) in colors" :key="k" class="nav-item m-0" style="position:relative;margin-right: 20px;margin-bottom:10px;">
                                                                                     <a @click="color_index = k;calculateTotalYds()" data-toggle="tab" class="color-active-tav nav-link" role="tab" aria-controls="home" aria-selected="true"
                                                                                         :href="'#tab_' + k" :class="k === color_index ? 'active' : ''">
                                                                                         <i class="green ace-icon fa fa-list bigger-120"></i>
@@ -477,10 +659,10 @@
                                                                                 </li>
                                                                             </ul>
                                                                         </div>
-                                                                        <div class="col-md-1 text-right sticky-top1">
-                                                                            <button type="button" class="btn btn-success btn-sm mt-3" @click="addMoreColor" title="Add More Amend"><i class="fa fa-plus-circle"></i></button>
+                                                                        <div class="col-md-1 pt-0 mt-0 text-right sticky-top1">
+                                                                            <button type="button" class="btn btn-success btn-sm mt-0" @click="addMoreColor" title="Add More Amend"><i class="fa fa-plus-circle"></i></button>
                                                                         </div>
-                                                                        <hr />
+                                                                        <hr/>
                                                                         <div class="col-md-12 pt-5">
                                                                             <div class="tabbable">
                                                                                 <div class="tab-content no-border">
@@ -636,7 +818,7 @@
                                                                                                                     @keydown.right="focusRight($event, roll, 6)"
                                                                                                                     @keydown.left="focusLeft($event, roll, 6)">
                                                                                                             </td>
-                                                                                                            <td v-if="roll.roll_no" @click="printSlip(roll.roll_no)"
+                                                                                                            <td v-if="roll.roll_no" @click="printSlip(roll)"
                                                                                                                 class="text-center">
                                                                                                                 <barcode :value="roll.roll_no" tag="svg"
                                                                                                                     :options="{ height: 25, width: 0.8, displayValue: false, }">
@@ -661,10 +843,16 @@
                                                                         </div>
                                                                     </div>
 
-                                                                    <div class="row mt-2" v-else>
+                                                                    <div class="row mt-0" v-else>
                                                                         <template v-if="packageTabDisabled">
+                                                                            <div class="col-md-6" style="text-transform: capitalize;">
+                                                                                <b>Package Type: </b>{{ fields.package_type }}
+                                                                            </div>
+                                                                            <div class="col-md-6 text-right" style="text-transform: capitalize;">
+                                                                                <b>Send To: </b>{{ fields.send_status }}
+                                                                            </div>
                                                                             <template v-if="parseInt(fields.package_status) == 1">
-                                                                                <div class="col-md-12">
+                                                                                <div class="col-md-12 pt-0">
                                                                                     <table class="table table-sm table-bordered">
                                                                                         <thead>
                                                                                             <tr class="sticky-top">
@@ -679,7 +867,7 @@
                                                                                         <tbody>
                                                                                             <tr v-for="(color,i) in package_data" :key="i">
                                                                                                 <td class="text-center">{{ i+1 }}</td>
-                                                                                                <td>{{ color.reference_clr_name }}</td>
+                                                                                                <td class="text-center">{{ color.reference_clr_name }}</td>
                                                                                                 <td class="text-right">{{ color.price }}</td>
                                                                                                 <td class="text-center">{{ color.act_qty }}</td>
                                                                                                 <td class="text-center">{{ color.roll_qty }}</td>
@@ -723,15 +911,16 @@
 
                                                                         </template>
                                                                         <template v-else>
-                                                                            <div class="col-md-12 pb-0">
-                                                                                <div class="form-inline mb-0 px-4 pb-0">
-                                                                                    <div class="custom-control custom-radio custom-control-inline">
-                                                                                        <input :checked="fields.package_type === 'auto' ? true : false" type="radio" name="package_type" id="auto_package_type" class="custom-control-input" @click="setPackageType('auto')" value="auto"/>
-                                                                                        <label class="custom-control-label cursor-pointer" for="auto_package_type">Auto</label>
+                                                                            <div class="col-md-12 py-0">
+                                                                                <div class="form-inline mb-0 px-4 pb-0 float-right">
+                                                                                    <label><b>Send To</b></label>
+                                                                                    <div class="custom-control custom-radio custom-control-inline ml-3">
+                                                                                        <input type="radio" name="send_to" id="send_to_inspection" class="custom-control-input" v-model="fields.send_status" value="inspection"/>
+                                                                                        <label class="custom-control-label cursor-pointer" for="send_to_inspection">Inspection</label>
                                                                                     </div>
                                                                                     <div class="custom-control custom-radio custom-control-inline">
-                                                                                        <input :checked="fields.package_type === 'manual' ? true : false" type="radio" name="package_type" id="manual_package_type" class="custom-control-input" @click="setPackageType('manual')" value="manual" />
-                                                                                        <label class="custom-control-label cursor-pointer" for="manual_package_type">Manual</label>
+                                                                                        <input type="radio" name="send_to" id="send_to_inventory" class="custom-control-input" v-model="fields.send_status" value="inventory" />
+                                                                                        <label class="custom-control-label cursor-pointer" for="send_to_inventory">Inventory</label>
                                                                                     </div>
                                                                                 </div>
                                                                             </div>
@@ -758,11 +947,13 @@
                                                                                         <tbody>
                                                                                         <template v-for="(color,i) in colors">
                                                                                             <tr v-for="(roll_color,j) in color.colors" :key="i+'_'+j">
-                                                                                                <td v-if="j === 0" :rowspan="color.colors.length">{{ i+1 }}</td>
-                                                                                                <td v-if="j === 0" :rowspan="color.colors.length">{{ color.clr_name }}</td>
-                                                                                                <td v-if="j === 0" :rowspan="color.colors.length">{{ color.total_roll }}</td>
-                                                                                                <td v-if="j === 0" :rowspan="color.colors.length">{{ color.total_roll_qty }}</td>
-                                                                                                <td v-if="j === 0" :rowspan="color.colors.length">{{ color.total_inv_qty }}</td>
+                                                                                                <td class="text-center" v-if="j === 0" :rowspan="color.colors.length">{{ i+1 }}</td>
+                                                                                                <td class="text-center" v-if="j === 0" :rowspan="color.colors.length">{{ color.clr_name }}</td>
+                                                                                                <td class="text-center" v-if="j === 0" :rowspan="color.colors.length">
+                                                                                                <a href="javascript::void();" @click="showColorRollModal(color,i)">{{ color.total_roll }}</a>
+                                                                                                </td>
+                                                                                                <td class="text-center" v-if="j === 0" :rowspan="color.colors.length">{{ color.total_roll_qty }}</td>
+                                                                                                <td class="text-center" v-if="j === 0" :rowspan="color.colors.length">{{ color.total_inv_qty }}</td>
                                                                                                 <td style="position:relative;padding-left:25px;">
                                                                                                     <a v-if="j === 0" data-toggle="tooltip" data-placement="top"
                                                                                                     title="" data-original-title="Add More Color"
@@ -780,16 +971,16 @@
                                                                                                             style="width:280px;background:white;">
                                                                                                     </v-select>
                                                                                                 </td>
-                                                                                                <td>{{ roll_color.item_name }}</td>
-                                                                                                <td>{{ roll_color.article_name }}</td>
-                                                                                                <td>{{ roll_color.price }}</td>
+                                                                                                <td class="text-center">{{ roll_color.item_name }}</td>
+                                                                                                <td class="text-center">{{ roll_color.article_name }}</td>
+                                                                                                <td class="text-right">{{ roll_color.price }}</td>
                                                                                                 <td>
                                                                                                     <input type="text" id="challan_qty" name="challan_qty" class="form-control text-center bg-white" v-model="roll_color.qty" :readonly="options.responseData[inputField.selected_index].direct_status == '1' ? false : true" @input="qty_insert(color)">
                                                                                                 </td>
                                                                                                 <td>
                                                                                                     <input type="text" style="width:70px;" class="form-control" v-model="roll_color.cutable_width" name="" :id="`cutable_width_${i}_${j}`">
                                                                                                 </td>
-                                                                                                <td>{{ roll_color.pi_uom }}</td>
+                                                                                                <td class="text-center">{{ roll_color.pi_uom }}</td>
                                                                                             </tr>
                                                                                         </template>
                                                                                         </tbody>
@@ -935,48 +1126,15 @@
                         </div>
                     </div>
                     <!-- end item, color and article modal -->
-
-
-                    <v-dialog v-model="saveRollModal" max-width="500px">
-                        <v-card>
-                            <v-card-title class="font-weight-bold text-center">
-                                <h6 class="delete_title">Are you sure to save roll information and go to next screen?</h6>
-                            </v-card-title>
-                            <v-card-actions>
-                                <v-spacer></v-spacer>
-                                <button text @click="saveRoll(1)" class="btn btn-success btn-sm text-white mr-5">
-                                    <i v-if="nextBtnLoader === true" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-check-circle"></i> Yes, Proceed
-                                </button>
-                                <button text @click="saveRollModal = false" class="btn btn-danger btn-sm text-white mr-5">
-                                    <i class="fa fa-times-circle"></i> Close
-                                </button>
-                                <v-spacer></v-spacer>
-                            </v-card-actions>
-                        </v-card>
-                    </v-dialog>
-                    <v-dialog v-model="savePkgModal" max-width="500px">
-                        <v-card>
-                            <v-card-title class="font-weight-bold text-center">
-                                <h6 class="delete_title">Are you sure to submit data?</h6>
-                            </v-card-title>
-                            <v-card-actions>
-                                <v-spacer></v-spacer>
-                                <button text @click="savePkgBtn()" class="btn btn-success btn-sm text-white mr-5">
-                                    <i v-if="btnLoader === true" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-check-circle"></i> Yes, Submit
-                                </button>
-                                <button text @click="savePkgModal = false" class="btn btn-danger btn-sm text-white mr-5">
-                                    <i class="fa fa-times-circle"></i> Close
-                                </button>
-                                <v-spacer></v-spacer>
-                            </v-card-actions>
-                        </v-card>
-                    </v-dialog>
                 </v-app>
             </div>
+
         </div>
         <ManualPackageEntry v-if="manualPackageEntry" :fields="fields" :color_list="data.colors"  @hideModal="manualPackageEntry = false" @rollModel="roll_entry_modal" />
+        <ManualPackageEdit v-if="manualPackageEdit" :fields="fields" :color_list="data.colors"  @hideModal="manualPackageEdit = false" @rollModel="roll_entry_modal" />
         <RollEntryModal v-if="rollEntryModal" :data="rollEntryData" :fields="fields" :inspection="inspection_data" :gate_data="gate_in_data" @hideModal="rollEntryModal = false" />
         <AccEntryModal v-if="accEntryModal" :data="accEntryData" @hideModal="accEntryModal = false" />
+        <slip_print :data="slip_data" v-if="printDialog" class="slippart" style="display: none;"></slip_print>
         <!-- <AccEntryModal v-if="accEntryModal" :data="accEntryData" :item="accEntrySelectedItem" @hideModal="accEntryModal = false" /> -->
     </div>
 </template>
@@ -986,19 +1144,22 @@ import RollEntryModal from "./RollEntryModal";
 import AccEntryModal from "./AccEntryModal";
 import slip_print from "./SlipPrint.vue";
 import ManualPackageEntry from "./ManualPackageEntry.vue";
+import ManualPackageEdit from "./ManualPackageEdit.vue";
 export default {
     name: "Initial_inventory_List",
     components: {
         RollEntryModal,
         AccEntryModal,
         slip_print,
-        ManualPackageEntry
+        ManualPackageEntry,
+        ManualPackageEdit,
     },
     data() {
         return {
             url: window.location.origin,
             grn_btn_loader: false,
-            loading: true,
+            color_roll_dialog: false,
+            loader: false,
             totalDesserts: 0,
             dialog: false,
             fab_dialog: false,
@@ -1016,6 +1177,7 @@ export default {
             savePkgModal:false,
             packageTabDisabled:false,
             manualPackageEntry:false,
+            manualPackageEdit:false,
             tableData: [],
             inspection_data:{},
             gate_in_data:{},
@@ -1182,7 +1344,18 @@ export default {
                 },
             ],
             uoms: [],
-
+            color_rolls:[],
+            btb_filter:{
+                roll_no:null,
+                cutable_width:null,
+                inv_width:null,
+                act_width:null,
+                sup_roll_no:null,
+                inv_yds:null,
+                lot_no:null,
+            },
+            slip_data:{},
+            printDialog: false,
         };
     },
     props: ['data'],
@@ -1222,7 +1395,75 @@ export default {
             });
 
             return item_colors!=null && Object.values(item_colors).length > 0 ? item_colors.filter(item => !select_colors.includes(item.itcp)) : [];
-        }
+        },
+        colorRollList() {
+            let resultArray = this.color_rolls;
+            if (this.btb_filter.sup_roll_no && this.btb_filter.sup_roll_no.trim().length != 0) {
+                resultArray = resultArray.filter((item) => {
+                    return (
+                        item.sup_roll_no
+                            ?.toLowerCase()
+                            .includes(this.btb_filter.sup_roll_no.toLowerCase().trim())
+                    );
+                });
+            }
+            if (this.btb_filter.roll_no && this.btb_filter.roll_no.trim().length != 0) {
+                resultArray = resultArray.filter((item) => {
+                    return (
+                        item.roll_no
+                            ?.toLowerCase()
+                            .includes(this.btb_filter.roll_no.toLowerCase().trim())
+                    );
+                });
+            }
+            if (this.btb_filter.cutable_width && this.btb_filter.cutable_width.trim().length != 0) {
+                resultArray = resultArray.filter((item) => {
+                    return (
+                        item.cutable_width
+                            ?.toLowerCase()
+                            .includes(this.btb_filter.cutable_width.toLowerCase().trim())
+                    );
+                });
+            }
+            if (this.btb_filter.inv_width && this.btb_filter.inv_width.trim().length != 0) {
+                resultArray = resultArray.filter((item) => {
+                    return (
+                        item.inv_width
+                            ?.toLowerCase()
+                            .includes(this.btb_filter.inv_width.toLowerCase().trim())
+                    );
+                });
+            }
+            if (this.btb_filter.act_width && this.btb_filter.act_width.trim().length != 0) {
+                resultArray = resultArray.filter((item) => {
+                    return (
+                        item.act_width
+                            ?.toLowerCase()
+                            .includes(this.btb_filter.act_width.toLowerCase().trim())
+                    );
+                });
+            }
+            if (this.btb_filter.inv_yds && this.btb_filter.inv_yds.trim().length != 0) {
+                resultArray = resultArray.filter((item) => {
+                    return (
+                        item.inv_yds
+                            ?.toLowerCase()
+                            .includes(this.btb_filter.inv_yds.toLowerCase().trim())
+                    );
+                });
+            }
+            if (this.btb_filter.lot_no && this.btb_filter.lot_no.trim().length != 0) {
+                resultArray = resultArray.filter((item) => {
+                    return (
+                        item.lot_no
+                            ?.toLowerCase()
+                            .includes(this.btb_filter.lot_no.toLowerCase().trim())
+                    );
+                });
+            }
+
+            return resultArray;
+        },
     },
     methods: {
         setOrderable(orderBy, orderDir) {
@@ -1246,37 +1487,6 @@ export default {
                     console.log(err)
                 })
         },
-        /*getDataLoad() {
-            this.loading = true;
-            let self = this;
-            const { sortBy, sortDesc, page, itemsPerPage } = this.options;
-            axios
-                .get(this.url + "/store_inventory/initial_inventory/list", {
-                    params: {
-                        search: self.search,
-                        columns: self.headers,
-                        sortBy: sortBy[0],
-                        sortDesc: sortDesc[0],
-                        page: page,
-                        itemsPerPage: itemsPerPage,
-                    },
-                })
-                .then((response) => {
-                    // console.log(response.data);
-                    self.tableData = response.data.data;
-                    self.totalDesserts = response.data.total;
-                    self.loading = false;
-                    if(self.search.trim().length === 9 && self.tableData.length === 1){
-                        let item = self.tableData[0];
-                        this.color_wise_insertion(item);
-                    }
-                })
-                .catch((error) => {
-                    $(".app-loader").hide();
-                    $.notify("Something wrong, please try again!", "error");
-                    console.log(error);
-                });
-        },*/
         addMoreColor(){
             this.color_index = this.colors.length;
             this.colors.push({clr_id:'',clr_name:'',width:'',total_roll:0,rolls:[]});
@@ -1497,9 +1707,12 @@ export default {
             }
         },
         color_wise_insertion(item) {
+
             this.btnLoader = false;
             this.fields = {};
+            this.package_color = false;
             this.packageTabDisabled = false;
+
             axios
                 .get(
                     this.url +
@@ -1510,39 +1723,52 @@ export default {
                 )
                 .then((response) => {
                     if (response.data.type == "success") {
+
                         this.uoms = response.data.uoms;
                         this.fields = response.data.item_data;
-
-                        if(response.data.gate_in_detail_found)
-                        {
-                            this.packageTabDisabled = true;
-                            this.package_data = response.data.package_data;
-                        }
                         this.inputField.selected_index = this.options.responseData.indexOf(item);
                         this.fields.pkg_uom_id = item.pkg_uom_id;
-                        if (item.mr_cat_id.split(',').includes('1')) {
 
-                            if(parseInt(this.fields.gi_type) !== 2 || this.packageTabDisabled === true)
+                        if(this.fields.package_type === 'manual' && parseInt(this.fields.receive_status) === 2)
+                        {
+                            this.manual_package_data(this.fields.id);
+                        }else{
+                            if(response.data.gate_in_detail_found)
                             {
-                                this.fields.pi_or_color_wise = 'color_wise';
-                            }else if(parseInt(this.fields.gi_type) === 2 || this.packageTabDisabled === false)
-                            {
-                                this.fields.pi_or_color_wise = 'package';
-                                this.package_color = false;
+                                this.packageTabDisabled = true;
+                                this.package_data = response.data.package_data;
                             }else{
-                                this.fields.pi_or_color_wise = 'pi_wise';
+                                this.packageTabDisabled = false;
                             }
 
-                            this.fab_dialog = true;
-                        } else {
-                            this.fields.pi_or_color_wise = null;
-                            this.dialog = true;
+                            if (item.mr_cat_id.split(',').includes('1')) {
+                                this.loader = true;
+                                this.package_rolls(this.fields.id);
+                                if(parseInt(this.fields.gi_type) !== 2 || this.packageTabDisabled === true)
+                                {
+                                    this.fields.pi_or_color_wise = 'color_wise';
+                                }else if(parseInt(this.fields.gi_type) === 2 || this.packageTabDisabled === false)
+                                {
+                                    this.fields.pi_or_color_wise = 'package';
+                                }else{
+                                    this.fields.pi_or_color_wise = 'pi_wise';
+                                }
+                                this.fab_dialog = true;
+                                setTimeout(() => {
+                                    this.loader = false;
+                                }, 1000);
+
+                            } else {
+                                this.fields.pi_or_color_wise = '';
+                                this.dialog = true;
+                            }
                         }
-                        this.package_rolls(this.fields.id);
+
                     }
                 });
         },
         save() {
+
             if(this.fields.pi_or_color_wise !== 'package')
             {
                 let selected_uom = Object.values(this.uoms).filter(uom => uom.id == this.fields.pkg_uom_id);
@@ -1635,6 +1861,7 @@ export default {
 
                         this.saveRollModal = false;
                         this.fields.inspection_id = response.data.inspection_id;
+                        this.fields.gi_type = 2;
                         this.package_rolls(this.fields.id);
                         this.package_color = true;
                     }
@@ -1690,12 +1917,37 @@ export default {
                         this.colors = [];
                         this.colors = response.data;
                         this.color_index = 0;
-                        if(parseInt(this.fields.gi_type) === 2){
-                            this.package_color = true;
-                        }
+                        this.package_color = parseInt(this.fields.gi_type) === 2 ? true : false;
                         this.calculateTotalYds();
                     }else{
                         this.colors = [{clr_id:'',clr_name:'',width:'',total_roll:0,rolls:[]}];
+                    }
+                });
+        },
+
+        manual_package_data(gi_id)
+        {
+            axios
+                .get(this.url + "/store_inventory/initial_inventory/manual_package_data/" + gi_id)
+                .then((response) => {
+                    if(response.data.length > 0)
+                    {
+                        let inputField = {
+                            gi_id:this.fields.id,
+                            package_type: this.fields.package_type,
+                            inv_no: this.fields.inv_no,
+                            hr_unit_short_name: this.fields.hr_unit_short_name,
+                            sup_name: this.fields.sup_name,
+                            send_status: this.fields.send_status,
+                            pi_data: this.fields.pi_data,
+                            package: this.fields.package,
+                            pkg_uom_id: this.fields.pkg_uom_id,
+                            style_list: this.fields.style_list,
+                            manual_colors: response.data
+                        };
+                        this.fab_dialog = false;
+                        this.fields = inputField;
+                        this.manualPackageEdit = true;
                     }
                 });
         },
@@ -1788,8 +2040,12 @@ export default {
                 let inputField = {
                     gi_id:this.fields.id,
                     package_type: this.fields.package_type,
+                    send_status: this.fields.send_status,
                     pi_data: this.fields.pi_data,
                     package: this.fields.package,
+                    inv_no: this.fields.inv_no,
+                    hr_unit_short_name: this.fields.hr_unit_short_name,
+                    sup_name: this.fields.sup_name,
                     pkg_uom_id: this.fields.pkg_uom_id,
                     style_list: this.fields.style_list,
                     manual_colors: this.manual_colors
@@ -1802,7 +2058,43 @@ export default {
                 this.fields.package_type = type;
             }
         },
-
+        showColorRollModal(color,index){
+            this.color_rolls = [];
+            this.color_index = index;
+            this.color_rolls = color.rolls;
+            this.color_roll_dialog = true;
+        },
+        updateColorRollData()
+        {
+            let total_qty = 0;
+            Object.values(this.color_rolls).forEach((roll) => {
+                total_qty += parseFloat(roll.inv_yds) > 0 ? parseFloat(roll.inv_yds) : 0;
+            })
+            this.colors[this.color_index].rolls = [];
+            this.colors[this.color_index].rolls = this.color_rolls;
+            this.colors[this.color_index].total_roll_qty = total_qty;
+            this.color_roll_dialog = false;
+            this.color_rolls = [];
+        },
+        printSlip(roll)
+        {
+            this.printDialog = false;
+            setTimeout(() => {
+                this.slip_data.roll = roll;
+                this.slip_data.roll_no = roll.roll_no;
+                this.slip_data.inv_yds = roll.inv_yds;
+                this.slip_data.sup_roll_no = roll.sup_roll_no;
+                this.slip_data.article = '';
+                this.slip_data.color = '';
+                this.slip_data.gate_in_data = {
+                    hr_unit_short_name:this.fields.hr_unit_short_name,
+                    sup_name:this.fields.sup_name,
+                    inv_no:this.fields.inv_no,
+                    package:this.fields.package,
+                };
+                this.printDialog = true;
+            }, 10);
+        }
 
     },
 };

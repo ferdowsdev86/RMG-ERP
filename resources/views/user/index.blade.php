@@ -943,6 +943,124 @@
                       </div>
                       @endif
                     @endif
+                    @if($user->canany(['Sewing WIP Report','Cutting Production Report', 'Daily Production List', 'Wash Production Report', 'Finishing Production Report']))
+                      <div class="col-lg-12">
+                       <div class="iq-card m-0">
+                          <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
+                             <div class="iq-header-title">
+                                <h4 class="card-title text-primary border-left-heading">Production Shortcut Link </h4>
+                             </div>
+                          </div>
+                          <div class="iq-card-body p-0">
+                            <div class="hr-section">
+                              <section id="features">
+                                <div class="container-fluid p-0 text-center">
+                                    <div class="row">
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                        @php
+                                            $unit = auth()->user()->employee->as_unit_id??1;
+                                        @endphp
+                                          <a href="{{ url('production-tracking/hourly-production-status?unit_id='.$unit) }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-success d-block mauto">
+                                                <i class="las la-industry"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Production Dashboard</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        @if($user->can('Cutting Production Report'))
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('production-tracking/cutting_production_report') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-primary d-block mauto">
+                                                <i class="las la-cut"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Cutting Report</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('production-tracking/daily-production-status') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-success d-block mauto">
+                                                <i class="lab la-product-hunt"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Daily Production</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        @endif
+                                        @if($user->can('Sewing WIP Report'))
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('/production-tracking/sewing_wip_report') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-info d-block mauto">
+                                                <i class="las la-infinity"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Sewing WIP Report</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        @endif
+                                        @if($user->can('Daily Production List'))
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('/production-tracking/daily-production-list') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-warning d-block mauto">
+                                                <i class="las la-file-alt"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Daily Production List</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        @endif
+                                        @if($user->can('Wash Production Report'))
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('/production-tracking/wash_send_receive_status') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-secondary d-block mauto">
+                                                <i class="las la-dumpster"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Wash Send & Receive</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        @endif
+                                        @if($user->can('Finishing Production Report'))
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('/production-tracking/daily_finishing_report') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-danger d-block mauto">
+                                                <i class="las la-clipboard-list"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Finishing Report</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        @endif
+                                    </div>
+                                  </div>
+                              </section>
+                            </div>
+                          </div>
+                       </div>
+                      </div>
+                    @endif
                </div>
             </div>
          </div>

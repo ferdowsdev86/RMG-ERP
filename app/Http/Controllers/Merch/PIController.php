@@ -377,7 +377,9 @@ class PIController extends Controller
                         $piCount = collect($q->po_size_details)->count()??1;
                         $piUnitPrice = collect($q->po_size_details)->sum('pi_price')??0;
                         $piValue = collect($q->po_size_details)->sum('pi_value')??0;
-                        $q->pi_unit_price = number_format((float)$piUnitPrice/$piCount, '2', '.', '');
+                        if($piUnitPrice > 0 && $piCount > 0){
+                            $q->pi_unit_price = number_format((float)$piUnitPrice/$piCount, '2', '.', '');
+                        }
                         $q->pi_value = number_format((float)$piValue, '2', '.', '');
                     }
                 }

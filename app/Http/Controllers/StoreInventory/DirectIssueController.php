@@ -442,7 +442,7 @@ class DirectIssueController extends Controller
         $style_id = $request->style_id ?? "";
         $unit_id = $request->unit_id ?? "";
         $query = DB::table('st_dir_material_stocks')
-            ->select('id', 'category', 'hr_unit_id', 'uom', 'mr_buyer_id', 'item_name', 'mr_style_no', 'clr_name', 'size', 'art_name', 'stock_qty', 'mr_order_no', 'mr_po_no', 'unit_price')
+            ->select('id', 'category', 'hr_unit_id', 'uom', 'mr_buyer_id', 'item_name', 'mr_style_no', 'clr_name', 'size', 'shade', 'art_name', 'stock_qty', 'mr_order_no', 'mr_po_no', 'unit_price')
             ->where('mr_buyer_id', $buyer_id)
             ->where('hr_unit_id', $unit_id)
             ->where('stock_qty', '>', 0);
@@ -458,20 +458,21 @@ class DirectIssueController extends Controller
             $getItem = item_by_id();
             $data = collect($data)->where('mr_style_no', $request->style_no)
                 ->filter(function ($item) use ($request, $getItem) {
-                    $color = $item->clr_name != null?', Color: '.$item->clr_name:'';
-                    $size = $item->size != null?', '.$item->size:'';
+                    $color = $item->clr_name != null && $item->clr_name != 'n/a'?', Color: '.$item->clr_name:'';
+                    $shade = $item->shade != null && $item->shade != 'n/a'?', Shade: '.$item->shade:'';
+                    $size = $item->size != null && $item->size != 'n/a'?', '.$item->size:'';
                     $art_name = $item->art_name != null?', Article/Code: '.$item->art_name:'';
                     $order_no = $item->mr_order_no != null?', Order No: '.$item->mr_order_no:'';
                     $po_no = $item->mr_po_no != null?', PO No: '.$item->mr_po_no:'';
-                    $item->item_description = $item->item_name.$color.$size.$art_name.$order_no.$po_no;
+                    $item->item_description = $item->item_name.$color.$shade.$size.$art_name.$order_no.$po_no;
                     $item->issue_qty = 0;
-                    unset($item->clr_name, $item->category, $item->hr_unit_id, $item->mr_buyer_id, $item->mr_style_no, $item->mr_material_color_id, $item->size, $item->art_name);
+                    unset($item->clr_name, $item->category, $item->hr_unit_id, $item->mr_buyer_id, $item->mr_style_no, $item->mr_material_color_id, $item->size, $item->art_name, $item->shade);
                     if($request->search_item == ''){
                         return $item;
                     }
                     return false !== stristr(strtolower($item->item_name), strtolower($request->search_item));
                 });
-            $data = collect($data)->take(20);
+            $data = collect($data)->take(50);
         }
         return $data;
     }
@@ -481,8 +482,8 @@ class DirectIssueController extends Controller
         return DB::table('st_dir_stationary_stock')
             ->select('id', 'category', 'hr_unit_id', 'unit_price', 'uom', 'item_name', 'stock_qty', DB::raw("CONCAT_WS(' - ', category, item_name) as item_description"), DB::raw("0 as issue_qty"))
             ->where('hr_unit_id', $unit_id)
-            ->where('item_name', 'LIKE', '%'.$request->search_item.'%')
-            ->limit(20)
+            ->where('item_name', 'LIKE', $request->search_item.'%')
+            ->limit(50)
             ->get();
 
     }
@@ -493,8 +494,8 @@ class DirectIssueController extends Controller
             ->select('id', 'category', 'hr_unit_id', 'unit_price', 'uom', 'item_name', 'stock_qty', DB::raw("CONCAT_WS(' - ', category, item_name) as item_description"), DB::raw("0 as issue_qty"))
             ->where('category', $request->category)
             ->where('hr_unit_id', $unit_id)
-            ->where('item_name', 'LIKE', '%'.$request->search_item.'%')
-            ->limit(20)
+            ->where('item_name', 'LIKE', $request->search_item.'%')
+            ->limit(50)
             ->get();
 
     }

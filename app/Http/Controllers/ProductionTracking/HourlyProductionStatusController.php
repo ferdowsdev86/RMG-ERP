@@ -32,7 +32,7 @@ class HourlyProductionStatusController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
         try {
             $data = [
@@ -42,6 +42,9 @@ class HourlyProductionStatusController extends Controller
                 'current_date' => now()->format('Y-m-d'),
                 'floors' => collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id')
             ];
+            if(isset($request->unit_id)){
+                $data['unit_id'] = $request->unit_id??1;
+            }
         
             return view('production.hourly-production-report.index', compact('data'));
         } catch (\Exception $exception) {

@@ -1700,6 +1700,25 @@ class EmployeeController extends Controller
 
         return response()->json($data);
     }
+    # Search unit Associate ID returns NAME & ID
+    public function unitAssocitaeSearch(Request $request)
+    {
+        $data = [];
+        if($request->has('keyword') && $request->has('unit_id'))
+        {
+            $search = $request->keyword;
+            $data = DB::table('hr_as_basic_info')->select("associate_id as id","as_pic","as_oracle_code",DB::raw('CONCAT_WS(" - ", associate_id, as_name) AS name'))
+                ->where('as_unit_id', $request->unit_id)
+                ->where(function($q) use($search) {
+                    $q->where("associate_id", "LIKE" , "%{$search}%");
+                    $q->orWhere("as_name", "LIKE" , "%{$search}%");
+                })
+                ->whereNotIn('as_id', auth()->user()->management_permissions())
+                ->take(20)
+                ->get();
+        }
+        return response()->json($data);
+    }
 
     public function singleAssociateSearch(Request $request)
     {

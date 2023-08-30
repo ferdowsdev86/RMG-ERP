@@ -82,6 +82,8 @@ Route::group(['middleware' => 'auth'], function(){
 
 	// notification
 	Route::get('notification-readable', 'UserDashboardController@notifyRead');
+
+	Route::post('xhr-get-users', 'XHRController@getUsers');
 });
 
 

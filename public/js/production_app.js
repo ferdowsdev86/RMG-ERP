@@ -8091,12 +8091,13 @@ __webpack_require__.r(__webpack_exports__);
       this.displayBackFlag = false;
       if (!this.backgroundFetch) {
         this.loading = true;
-        setTimeout(function () {
-          $('html, body').animate({
-            scrollTop: $("#report-section").offset().top
-          }, 2000);
-        }, 500);
+        /*setTimeout(function(){
+            $('html, body').animate({
+                scrollTop: $("#report-section").offset().top
+            }, 2000);
+        }, 500);*/
       }
+
       var query = $.param(this.fields);
       if (this.fields.unit_id === null || this.fields.floor_id === null) {
         $.notify("Please Select Unit", "error");

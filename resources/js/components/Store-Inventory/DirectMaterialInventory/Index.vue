@@ -353,8 +353,7 @@
                                 <button class="btn btn-warning" type="reset" @click="resetTheForm" v-if="!isEdit">
                                     <i class="las la-undo-alt"></i> Reset
                                 </button>
-                                <button class="btn btn-danger" type="reset" data-toggle="tooltip"
-                                        data-dismiss="modal">
+                                <button class="btn btn-danger" type="reset" data-toggle="tooltip" @click="closeModal()">
                                     <i class="fa fa-close"></i> Close
                                 </button>
                                 <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i>
@@ -488,8 +487,12 @@ export default {
         // },
 
         closeModal() {
-            this.isEdit = false;
+            $("#addNewDirectMaterialModal").modal('hide');
+
             this.resetTheForm();
+            setTimeout(() => {
+                this.isEdit = false;
+            }, 1000);
         },
 
         saveNCopy() {

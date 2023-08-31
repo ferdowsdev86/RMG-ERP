@@ -196,6 +196,10 @@ class DirectMaterialInventoryController extends Controller
 
                 $receive = StoreDirectMatetialReceive::find($request->id);
 
+                if (!$receive) {
+                    DB::rollBack();
+                }
+
                 $prevPrice = floatval($receive->unit_price);
                 $prevValue = floatval($receive->value);
                 $existingStock = StoreDirectMatetialStock::where('category', $receive->category)
@@ -307,6 +311,7 @@ class DirectMaterialInventoryController extends Controller
             'st_dir_material_rcv.receive_date', 
             'st_dir_material_rcv.challan_no',
             'st_dir_material_rcv.grn',
+            // 'st_dir_material_rcv.mrr',
             'st_dir_material_rcv.mr_order_no',
             'st_dir_material_rcv.mr_po_no',
             'st_dir_material_rcv.mr_style_no',
@@ -428,6 +433,7 @@ class DirectMaterialInventoryController extends Controller
                         'PO' => $receive->mr_po_no,
                         'UOM' => $receive->uom,
                         'Quantity' => $receive->quantity,
+                        // 'MRR' => $receive->mrr,
                         'Unit Price' => $receive->unit_price,
                         'Value' => $receive->value,
                         'Remarks' => $receive->remarks,
@@ -460,6 +466,7 @@ class DirectMaterialInventoryController extends Controller
                         'PO' => $receive->mr_po_no,
                         'UOM' => $receive->uom,
                         'Quantity' => $receive->quantity,
+                        // 'MRR' => $receive->mrr,
                         'Unit Price' => $receive->unit_price,
                         'Value' => $receive->value,
                         'Remarks' => $receive->remarks,

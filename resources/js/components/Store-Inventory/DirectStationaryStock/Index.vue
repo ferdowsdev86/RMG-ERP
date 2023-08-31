@@ -207,6 +207,7 @@ export default {
 
             await axios
                 .post("/direct-inventory/stationary-stocks", {
+                    'search': this.search,
                     params: {
                         page: this.page
                     },

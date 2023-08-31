@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\DirectInventory;
 
+use App\Exceptions\UserDisplayableException;
 use App\Models\Hr\Unit;
 use App\Models\Merch\Buyer;
 use App\Models\Merch\Style;
@@ -27,7 +28,7 @@ class DirectStationaryInventoryController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Response|\Illuminate\View\View|\Illuminate\Contracts\View\Factory
      */
     public function index()
     {
@@ -92,19 +93,112 @@ class DirectStationaryInventoryController extends Controller
             Log::debug($e->getMessage());
             
             $data['type'] = 'error';
-            $data['message'] = "Something went wrong, Please try later.";
+            $data['message'] = $e->getMessage();
             
             return $data;
         }
     }
 
-    function getAllWithPagination()
+    public function show($statinaryReceive)
+    {
+        $statinaryReceive = StoreDirectStationaryReceive::find($statinaryReceive);
+        // dd($materialReceive->toArray());
+        return new JsonResource($statinaryReceive);
+    }
+
+    public function update(DirectStationaryInventoryRequest $request, $stationaryReveive)
+    {
+        DB::beginTransaction(); 
+
+        try {
+            if (!$request->has('id')) {
+                throw new UserDisplayableException("Invalid edit request!");
+            }
+            $dataToBeStore = $request->validated();
+
+            $dataToBeStore['value'] = intval($dataToBeStore['value']) == 0 ? 0 : intval($dataToBeStore['value']);
+            
+            $receive = StoreDirectStationaryReceive::find($stationaryReveive);
+
+            if (!$receive) {
+                DB::rollback();
+            }
+
+            $existingStock = StoreDirectStationaryStock::where('category', $receive->category)
+                                    ->where('hr_unit_id', $receive->hr_unit_id)
+                                    ->where('item_name', $receive->item_name)
+                                    ->where('uom', $receive->uom)
+                                    ->first();
+
+            $prevQuantity =  intval($receive->quantity);
+            $receive->fill($dataToBeStore);
+            if ($receive->isDirty()) {
+                $stockColumns = ['category', 'hr_unit_id', 'item_name', 'uom', 'stock_qty'];
+
+                $dirtyColumnsWithValue = $receive->getDirty();
+                $dirtyColumns = array_keys($dirtyColumnsWithValue);
+
+                $stockColumnIsDirty = false;
+
+                foreach($stockColumns as $column) {
+                    $stockColumnIsDirty = in_array($column, $dirtyColumns);
+                    if ($stockColumnIsDirty) {
+                        break;
+                    }
+                }
+
+                if ($stockColumnIsDirty) {
+                    if (intval($existingStock->stock_qty) < $prevQuantity) throw new UserDisplayableException('The receive enrty you are trying to update has already been issued');
+
+                    $existingStock->stock_qty = intval($existingStock->stock_qty) - $prevQuantity;
+                    $existingStock->save();
+
+                    $receive->save();
+
+                    StoreDirectStationaryStock::create([
+                        "category" => $receive->category,
+                        "hr_unit_id" => $receive->hr_unit_id,
+                        "item_name" => $receive->item_name,
+                        "uom" => $receive->uom,
+                        "stock_qty" => intval($request->quantity)
+                    ]);
+                } else {
+                    $receive->save();
+
+                    $existingStock->stock_qty = intval($existingStock->stock_qty) - $prevQuantity + intval($request->quantity);
+                    $existingStock->save();
+                }
+            }
+
+            DB::commit();
+
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully save';
+            $data['data'] = $receive;
+
+            return response()->json($data, 200);
+        
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            Log::debug($e->getMessage());
+            
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            
+            return response()->json($data, 400);
+        }
+    }
+
+    function getAllWithPagination(Request $request)
     {
         $receives = StoreDirectStationaryReceive::query();
         $receives->select(
             'st_dir_stationary_rcv.id',
-            'st_dir_stationary_rcv.challan_no', 
             'st_dir_stationary_rcv.category', 
+            'st_dir_stationary_rcv.challan_no', 
+            'st_dir_stationary_rcv.receive_date', 
+            'st_dir_stationary_rcv.grn', 
             'hr_unit.hr_unit_short_name',
             'st_dir_stationary_rcv.item_name', 
             'st_dir_stationary_rcv.uom', 
@@ -114,6 +208,82 @@ class DirectStationaryInventoryController extends Controller
         
         $receives->join('hr_unit', 'hr_unit.hr_unit_id', 'st_dir_stationary_rcv.hr_unit_id');
         $receives->whereIn('hr_unit.hr_unit_id', [1,2,3,8]);
+
+        if ($request->has('search')) {
+            $searchParams = $request->search;
+            // unit search
+            if (array_key_exists('unit', $searchParams) && (!is_null($searchParams['unit']) || $searchParams['unit'] != '')) {
+                $receives->where('hr_unit.hr_unit_short_name', 'LIKE', "%".$searchParams['unit']."%");
+            }
+            // category search
+            if (array_key_exists('category', $searchParams) && (!is_null($searchParams['category']) || $searchParams['category'] != '')) {
+                $receives->where('st_dir_stationary_rcv.category', 'LIKE', "%".$searchParams['category']."%");
+            }
+            // challan no search
+            if (array_key_exists('challan_no', $searchParams) && (!is_null($searchParams['challan_no']) || $searchParams['challan_no'] != '')) {
+                $receives->where('st_dir_stationary_rcv.challan_no', 'LIKE', "%".$searchParams['challan_no']."%");
+            }
+            // receive date search
+            if (array_key_exists('receive_date', $searchParams) && (!is_null($searchParams['receive_date']) || $searchParams['receive_date'] != '')) {
+                $receives->where('st_dir_stationary_rcv.receive_date', 'LIKE', "%".$searchParams['receive_date']."%");
+            }
+            // grn search
+            if (array_key_exists('grn', $searchParams) && (!is_null($searchParams['grn']) || $searchParams['grn'] != '')) {
+                $receives->where('st_dir_stationary_rcv.grn', 'LIKE', "%".$searchParams['grn']."%");
+            }
+            // item name search
+            if (array_key_exists('item', $searchParams) && (!is_null($searchParams['item']) || $searchParams['item'] != '')) {
+                $receives->where('st_dir_stationary_rcv.item_name', 'LIKE', "%".$searchParams['item']."%");
+            }
+            // uom search
+            if (array_key_exists('uom', $searchParams) && (!is_null($searchParams['uom']) || $searchParams['uom'] != '')) {
+                $receives->where('st_dir_stationary_rcv.uom', 'LIKE', "%".$searchParams['uom']."%");
+            }
+        }
+
+        if ($request->has('action')) {
+            // excel
+            if ($request->action == 'excel') {
+                $exportedFilePath = (new FastExcel($receives->get()))->export('stationary-receive-report.xlsx', function($receive) {
+                    return [
+                        'Unit' => $receive->hr_unit_short_name,
+                        'Receive Date' => $receive->receive_date,
+                        'Challan No.' => $receive->challan_no,
+                        'GRN.' => $receive->grn,
+                        'Category' => $receive->category,
+                        'Item' => $receive->item_name,
+                        'UOM' => $receive->uom,
+                        'Quantity' => $receive->quantity,
+                        'Value' => $receive->value,
+                    ];
+                });
+                $explodedPath = explode('/', $exportedFilePath);
+                $fileName = $explodedPath[count($explodedPath) - 1];
+
+                return response()->json(['download' => config('app.url').'/'.$fileName]);
+            }
+            // csv
+            if ($request->action == 'csv') {
+                $exportedFilePath = (new FastExcel($receives->get()))->export('stationary-receive-report.csv', function($receive) {
+                    return [
+                        'Unit' => $receive->hr_unit_short_name,
+                        'Receive Date' => $receive->receive_date,
+                        'Challan No.' => $receive->challan_no,
+                        'GRN.' => $receive->grn,
+                        'Category' => $receive->category,
+                        'Item' => $receive->item_name,
+                        'UOM' => $receive->uom,
+                        'Quantity' => $receive->quantity,
+                        'Value' => $receive->value,
+                    ];
+                });
+                $explodedPath = explode('/', $exportedFilePath);
+                $fileName = $explodedPath[count($explodedPath) - 1];
+
+                return response()->json(['download' => config('app.url').'/'.$fileName]);
+            }
+        }
+
         $receives->orderBy('id', 'desc');
 
         $receives = $receives->paginate(10);

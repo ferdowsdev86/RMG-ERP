@@ -1,5 +1,4 @@
 <template>
-   
    <div class="">
         <div class="row border-bottom">
             <div class="col-sm-12">
@@ -12,9 +11,9 @@
                                               :options="$parent.passDataToForm.data.hr_units"
                                               label="label"
                                               :reduce="hr_units=>hr_units.value"
-                                              id="hr_unit"
+                                              id="hr_unit" class="v-select-input"
                                               placeholder="Type to search type ..."
-                                              required class="v-select-input">
+                                              required>
                                         <template slot="no-options">
                                             Type to search type ...
                                         </template>
@@ -126,11 +125,10 @@
                                         :input-props="{id:'autosuggest__input', placeholder:'Type to search type ...'}"
                                         @input="styleInputOnInputChange"
                                         @selected="styleInputOnSelected"
-                                        :get-suggestion-value="getStyleValue"
-                                    >  
-                                    <template slot-scope="{suggestion}">
-                                        <span class="my-suggestion-item">{{suggestion.item.label}}</span>
-                                    </template>
+                                        :get-suggestion-value="getStyleValue">  
+                                        <template slot-scope="{suggestion}">
+                                            <span class="my-suggestion-item">{{suggestion.item.label}}</span>
+                                        </template>
                                     </vue-autosuggest>
                                     <label for="mr_operation_type_id">Style <span
                                         class="text-danger">*</span></label>

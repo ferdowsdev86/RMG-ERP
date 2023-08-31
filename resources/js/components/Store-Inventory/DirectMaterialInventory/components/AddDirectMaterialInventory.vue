@@ -157,6 +157,25 @@
                             </div>
                             <div class="col-6 pr-0 pl-0">
                                 <div class="form-group m-0 has-float-label select-search-group">
+                                    <vue-autosuggest
+                                        v-model="$parent.passDataToForm.fields.item_name"
+                                        :suggestions="items"
+                                        :input-props="{id:'autosuggest__input', placeholder:'Type to search type ...'}"
+                                        @input="itemInputOnInputChange"
+                                        @selected="itemInputOnSelected"
+                                        :get-suggestion-value="getItemValue"
+                                    >  
+                                    <template slot-scope="{suggestion}">
+                                        <span class="my-suggestion-item">{{ suggestion.item.label }}</span>
+                                    </template>
+                                    </vue-autosuggest>
+                                    <label for="item_name">Item <span
+                                        class="text-danger">*</span></label>
+                                    <small v-if="$parent.errors.item_name" class="text-danger">{{ $parent.errors.item_name[0] }}</small>
+                                </div>
+                            </div>
+                            <!-- <div class="col-6 pr-0 pl-0">
+                                <div class="form-group m-0 has-float-label select-search-group">
                                     <v-select v-model="$parent.passDataToForm.fields.item_name"
                                               :options="$parent.passDataToForm.data.items"
                                               label="label"
@@ -172,7 +191,7 @@
                                         class="text-danger">*</span></label>
                                     <small v-if="$parent.errors.item_name" class="text-danger">{{ $parent.errors.item_name[0] }}</small>
                                 </div>
-                            </div>
+                            </div> -->
                             <div class="col-6 pr-0">
                                 <div class="form-group m-0 has-float-label select-search-group">
                                     <input
@@ -356,6 +375,18 @@
                                     <small v-if="$parent.errors.cm_file_id" class="text-danger">{{ $parent.errors.cm_file_id[0] }}</small>
                                 </div>
                             </div>
+                            <!-- <div class="col-3 pr-0">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <input
+                                        type="text"
+                                        v-model="$parent.passDataToForm.fields.mrr"
+                                        class="form-control"
+                                        id="mrr"
+                                    />
+                                    <label for="mrr">MRR</label>
+                                    <small v-if="$parent.errors.mrr" class="text-danger">{{ $parent.errors.mrr[0] }}</small>
+                                </div>
+                            </div> -->
                             <!-- <div class="col-2 pr-0">
                                 <div class="form-group m-0 has-float-label select-search-group">
                                     <input
@@ -397,6 +428,7 @@ export default {
             orders: [{data:this.$parent.passDataToForm.data.orders}],
             pos: [{data:this.$parent.passDataToForm.data.pos}],
             files: [{data:this.$parent.passDataToForm.data.files}],
+            items: [{data:this.$parent.passDataToForm.data.items}],
             limit: 10
         }
     },
@@ -543,6 +575,28 @@ export default {
             this.orders = [{data: filteredData}];
         },
         getOrderValue(item){
+            return item.item.label;
+        },
+        itemInputOnSelected(item) {
+            if (item) {
+                this.$parent.passDataToForm.fields.item_name = item.item.label;
+            }
+        },
+        itemInputOnInputChange(text) {
+            if (text === '' || text === undefined) {
+                return;
+            }
+
+            let filteredData = this.$parent.passDataToForm.data.items.filter(item => {;
+                if (item.label.length > 0) {
+                    return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+                }
+                return false;
+            });
+            
+            this.items = [{data: filteredData}];
+        },
+        getItemValue(item){
             return item.item.label;
         },
         fileInputOnSelected(item) {

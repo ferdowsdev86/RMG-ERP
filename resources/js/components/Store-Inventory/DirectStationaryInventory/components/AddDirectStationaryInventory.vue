@@ -95,22 +95,11 @@
                                         :input-props="{id:'autosuggest__input', placeholder:'Type to search type ...'}"
                                         @input="itemInputOnInputChange"
                                         @selected="itemInputOnSelected"
-                                    >  
+                                        :get-suggestion-value="getItemValue">  
                                         <template slot-scope="{suggestion}">
                                             <span class="my-suggestion-item">{{suggestion.item.label}}</span>
                                         </template>
                                     </vue-autosuggest>
-                                    <!-- <v-select v-model="$parent.passDataToForm.fields.item_name"
-                                              :options="$parent.passDataToForm.data.items"
-                                              label="label"
-                                              :reduce="item=>item.label"
-                                              id="mr_operation_type_id"
-                                              placeholder="Type to search type ..."
-                                    >
-                                        <template slot="no-options">
-                                            Type to search type ...
-                                        </template>
-                                    </v-select> -->
                                     <label for="mr_operation_type_id">Item <span class="text-danger">*</span></label>
                                     <small v-if="$parent.errors.item_name" class="text-danger">{{ $parent.errors.item_name[0] }}</small>
                                 </div>
@@ -192,8 +181,14 @@ export default {
         }
     },
     methods: {
+        getItemValue(item){
+            return item.item.label;
+        },
+
         itemInputOnSelected(item) {
-            this.$parent.passDataToForm.fields.item_name = item.item.label;
+            if (item) {
+                this.$parent.passDataToForm.fields.item_name = item.item.label;
+            }
         },
         itemInputOnInputChange(text) {
             if (text === '' || text === undefined) {

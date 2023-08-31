@@ -267,6 +267,8 @@
                 $("#tape_color").val($(this).data('tape')).trigger('change');
                 $("#article").val($(this).data('article')).trigger('change');
                 $('#exampleModalLong').modal('show');
+                $('#tape_color').select2({dropdownParent: $('#exampleModalLong')});
+                $('#article').select2({dropdownParent: $('#exampleModalLong')});
 
             });
             $(document).on("click", ".popover-close, .sample-close-btn", function (e) {

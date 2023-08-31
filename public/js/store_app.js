@@ -5809,10 +5809,10 @@ module.exports = {
 /*!*****************************************!*\
   !*** ./node_modules/axios/package.json ***!
   \*****************************************/
-/*! exports provided: name, version, description, main, scripts, repository, keywords, author, license, bugs, homepage, devDependencies, browser, jsdelivr, unpkg, typings, dependencies, bundlesize, default */
+/*! exports provided: _args, _development, _from, _id, _inBundle, _integrity, _location, _phantomChildren, _requested, _requiredBy, _resolved, _spec, _where, author, browser, bugs, bundlesize, dependencies, description, devDependencies, homepage, jsdelivr, keywords, license, main, name, repository, scripts, typings, unpkg, version, default */
 /***/ (function(module) {
 
-module.exports = JSON.parse("{\"name\":\"axios\",\"version\":\"0.21.4\",\"description\":\"Promise based HTTP client for the browser and node.js\",\"main\":\"index.js\",\"scripts\":{\"test\":\"grunt test\",\"start\":\"node ./sandbox/server.js\",\"build\":\"NODE_ENV=production grunt build\",\"preversion\":\"npm test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\",\"postversion\":\"git push && git push --tags\",\"examples\":\"node ./examples/server.js\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"fix\":\"eslint --fix lib/**/*.js\"},\"repository\":{\"type\":\"git\",\"url\":\"https://github.com/axios/axios.git\"},\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"author\":\"Matt Zabriskie\",\"license\":\"MIT\",\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"homepage\":\"https://axios-http.com\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"jsdelivr\":\"dist/axios.min.js\",\"unpkg\":\"dist/axios.min.js\",\"typings\":\"./index.d.ts\",\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}]}");
+module.exports = JSON.parse("{\"_args\":[[\"axios@0.21.4\",\"D:\\\\fuad.fahim\\\\erpdev\"]],\"_development\":true,\"_from\":\"axios@0.21.4\",\"_id\":\"axios@0.21.4\",\"_inBundle\":false,\"_integrity\":\"sha512-ut5vewkiu8jjGBdqpM44XxjuCjq9LAKeHVmoVfHVzy8eHgxxq8SbAVQNovDA8mVi05kP0Ea/n/UzcSHcTJQfNg==\",\"_location\":\"/axios\",\"_phantomChildren\":{},\"_requested\":{\"type\":\"version\",\"registry\":true,\"raw\":\"axios@0.21.4\",\"name\":\"axios\",\"escapedName\":\"axios\",\"rawSpec\":\"0.21.4\",\"saveSpec\":null,\"fetchSpec\":\"0.21.4\"},\"_requiredBy\":[\"#DEV:/\"],\"_resolved\":\"https://registry.npmjs.org/axios/-/axios-0.21.4.tgz\",\"_spec\":\"0.21.4\",\"_where\":\"D:\\\\fuad.fahim\\\\erpdev\",\"author\":{\"name\":\"Matt Zabriskie\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}],\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"description\":\"Promise based HTTP client for the browser and node.js\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"homepage\":\"https://axios-http.com\",\"jsdelivr\":\"dist/axios.min.js\",\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"license\":\"MIT\",\"main\":\"index.js\",\"name\":\"axios\",\"repository\":{\"type\":\"git\",\"url\":\"git+https://github.com/axios/axios.git\"},\"scripts\":{\"build\":\"NODE_ENV=production grunt build\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"examples\":\"node ./examples/server.js\",\"fix\":\"eslint --fix lib/**/*.js\",\"postversion\":\"git push && git push --tags\",\"preversion\":\"npm test\",\"start\":\"node ./sandbox/server.js\",\"test\":\"grunt test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\"},\"typings\":\"./index.d.ts\",\"unpkg\":\"dist/axios.min.js\",\"version\":\"0.21.4\"}");
 
 /***/ }),
 
@@ -9111,7 +9111,6 @@ function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try
 function _asyncToGenerator(fn) { return function () { var self = this, args = arguments; return new Promise(function (resolve, reject) { var gen = fn.apply(self, args); function _next(value) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value); } function _throw(err) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err); } _next(undefined); }); }; }
 function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
 
-// import AddDailyProduction from "./components/AddDailyProduction.vue";
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "DirectMaterialInventory",
@@ -9169,6 +9168,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         receive_date: moment().format('YYYY-MM-D'),
         challan_no: null,
         grn: null,
+        // mrr: null,
         hr_unit_id: null,
         mr_buyer_id: null,
         mr_supplier_id: null,
@@ -9209,16 +9209,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
   created: function created() {
     this.getDataLoad();
     this.passDataToForm.fields.receive_date = moment().format('YYYY-MM-D');
-    // console.log(this.passDataToForm.fields.receive_date);
-  },
-
-  // mounted() {
-  // },
-  watch: {
-    //
-  },
-  computed: {
-    //
   },
   methods: {
     // filterShade() {
@@ -9348,6 +9338,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           challan_no: null,
           receive_date: moment().format('YYYY-MM-D'),
           grn: null,
+          mrr: null,
           hr_unit_id: null,
           mr_buyer_id: null,
           mr_supplier_id: null,
@@ -9478,7 +9469,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                   filter.date_from = _this5.passDataToForm.date_from;
                   filter.date_to = _this5.passDataToForm.date_to;
                 }
-                // console.log(filter)
                 _context5.next = 7;
                 return axios.post("/direct-inventory/material-receives/get-all-with-pagination", {
                   'search': _this5.search,
@@ -9585,41 +9575,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.isCopy = false;
       this.isEdit = true;
       this.resetTheForm();
-      // this.passDataToForm.fields = {
-      //     category: 'fabrics',
-      //     receive_date: moment().format('YYYY-MM-D'),
-      //     challan_no: null,
-      //     grn: null,
-      //     hr_unit_id: null,
-      //     mr_buyer_id: null,
-      //     mr_supplier_id: null,
-      //     cm_file_id: null,
-      //     item_name: null,
-      //     mr_item_description: null,
-      //     art_name: null,
-      //     mr_style_no: null,
-      //     shade: null,
-      //     clr_name: null,
-      //     mr_order_no: null,
-      //     mr_po_no: null,
-      //     width: null,
-      //     size: null,
-      //     uom: null,
-      //     quantity: 1,
-      //     unit_price: 0,
-      //     value: 0,
-      //     remarks: null,
-      //     additionals: [
-      //         {
-      //             column: null,
-      //             value: null
-      //         }
-      //     ]
-      // }
-
       axios.get("/direct-inventory/material-receives/".concat(row.id)).then(function (response) {
         var editData = response.data.data;
-        // console.log(editData)
         if (editData.category == '1') {
           _this8.passDataToForm.fields.category = 'fabrics';
         } else {
@@ -9628,6 +9585,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         _this8.passDataToForm.fields.challan_no = editData.challan_no;
         _this8.passDataToForm.fields.receive_date = editData.receive_date;
         _this8.passDataToForm.fields.grn = editData.grn;
+        // this.passDataToForm.fields.mrr = editData.mrr;
         _this8.passDataToForm.fields.hr_unit_id = editData.hr_unit_id;
         _this8.passDataToForm.fields.mr_buyer_id = editData.mr_buyer_id;
         _this8.passDataToForm.fields.mr_supplier_id = editData.mr_supplier_id;
@@ -9653,40 +9611,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       })["catch"](function (error) {
         if (error && error.response && error.response.data && error.response.data.message) {
           $.notify(error.response.data.message, 'error');
-          // $("#addNewDirectMaterialModal").modal('hide');
         }
       });
-      // if (row.category == 'Fabric') {
-      //     this.passDataToForm.fields.category = row.category;
-      // } else {
-      //     this.passDataToForm.fields.category = 'Accessories';
-      // }
-
-      // this.passDataToForm.fields.challan_no = row.challan_no;
-      // this.passDataToForm.fields.receive_date = row.receive_date;
-      // this.passDataToForm.fields.grn = row.grn;
-      // this.passDataToForm.fields.hr_unit_id = row.hr_unit_short_name;
-      // this.passDataToForm.fields.mr_buyer_id = row.b_name;
-      // this.passDataToForm.fields.mr_supplier_id = row.sup_name;
-      // this.passDataToForm.fields.cm_file_id = row.cm_file_id;
-      // this.passDataToForm.fields.item_name = row.item_name;
-      // this.passDataToForm.fields.mr_item_description = row.mr_item_description;
-      // this.passDataToForm.fields.art_name = row.art_name;
-      // this.passDataToForm.fields.mr_style_no = row.mr_style_no;
-      // this.passDataToForm.fields.clr_name = row.clr_name;
-      // this.passDataToForm.fields.mr_order_no = row.mr_order_no;
-      // this.passDataToForm.fields.mr_po_no = row.mr_po_no;
-      // this.passDataToForm.fields.width = row.width;
-      // this.passDataToForm.fields.size = row.size;
-      // this.passDataToForm.fields.uom = row.uom;
-      // this.passDataToForm.fields.quantity = row.quantity;
-      // this.passDataToForm.fields.unit_price = row.unit_price;
-      // this.passDataToForm.fields.value = row.value;
-      // this.passDataToForm.fields.remarks = row.remarks;
-      // this.passDataToForm.fields.additionals = row.additionals;
-      // this.passDataToForm.fields.id = row.id;
-
-      // $("#addNewDirectMaterialModal").modal('show');
     }
   }
 });
@@ -9731,6 +9657,9 @@ __webpack_require__.r(__webpack_exports__);
       }],
       files: [{
         data: this.$parent.passDataToForm.data.files
+      }],
+      items: [{
+        data: this.$parent.passDataToForm.data.items
       }],
       limit: 10
     };
@@ -9883,6 +9812,29 @@ __webpack_require__.r(__webpack_exports__);
       }];
     },
     getOrderValue: function getOrderValue(item) {
+      return item.item.label;
+    },
+    itemInputOnSelected: function itemInputOnSelected(item) {
+      if (item) {
+        this.$parent.passDataToForm.fields.item_name = item.item.label;
+      }
+    },
+    itemInputOnInputChange: function itemInputOnInputChange(text) {
+      if (text === '' || text === undefined) {
+        return;
+      }
+      var filteredData = this.$parent.passDataToForm.data.items.filter(function (item) {
+        ;
+        if (item.label.length > 0) {
+          return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+        }
+        return false;
+      });
+      this.items = [{
+        data: filteredData
+      }];
+    },
+    getItemValue: function getItemValue(item) {
       return item.item.label;
     },
     fileInputOnSelected: function fileInputOnSelected(item) {
@@ -35619,16 +35571,28 @@ var render = function render() {
     staticClass: "col-6 pr-0 pl-0"
   }, [_c("div", {
     staticClass: "form-group m-0 has-float-label select-search-group"
-  }, [_c("v-select", {
+  }, [_c("vue-autosuggest", {
     attrs: {
-      options: _vm.$parent.passDataToForm.data.items,
-      label: "label",
-      reduce: function reduce(item) {
-        return item.label;
+      suggestions: _vm.items,
+      "input-props": {
+        id: "autosuggest__input",
+        placeholder: "Type to search type ..."
       },
-      id: "item_name",
-      placeholder: "Type to search type ..."
+      "get-suggestion-value": _vm.getItemValue
     },
+    on: {
+      input: _vm.itemInputOnInputChange,
+      selected: _vm.itemInputOnSelected
+    },
+    scopedSlots: _vm._u([{
+      key: "default",
+      fn: function fn(_ref3) {
+        var suggestion = _ref3.suggestion;
+        return [_c("span", {
+          staticClass: "my-suggestion-item"
+        }, [_vm._v(_vm._s(suggestion.item.label))])];
+      }
+    }]),
     model: {
       value: _vm.$parent.passDataToForm.fields.item_name,
       callback: function callback($$v) {
@@ -35636,9 +35600,7 @@ var render = function render() {
       },
       expression: "$parent.passDataToForm.fields.item_name"
     }
-  }, [_c("template", {
-    slot: "no-options"
-  }, [_vm._v("\n                                         Type to search type ...\n                                     ")])], 2), _vm._v(" "), _vm._m(6), _vm._v(" "), _vm.$parent.errors.item_name ? _c("small", {
+  }), _vm._v(" "), _vm._m(6), _vm._v(" "), _vm.$parent.errors.item_name ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.$parent.errors.item_name[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-6 pr-0"
@@ -35779,8 +35741,8 @@ var render = function render() {
     },
     scopedSlots: _vm._u([{
       key: "default",
-      fn: function fn(_ref3) {
-        var suggestion = _ref3.suggestion;
+      fn: function fn(_ref4) {
+        var suggestion = _ref4.suggestion;
         return [_c("span", {
           staticClass: "my-suggestion-item"
         }, [_vm._v(_vm._s(suggestion.item.label))])];
@@ -35969,8 +35931,8 @@ var render = function render() {
     },
     scopedSlots: _vm._u([{
       key: "default",
-      fn: function fn(_ref4) {
-        var suggestion = _ref4.suggestion;
+      fn: function fn(_ref5) {
+        var suggestion = _ref5.suggestion;
         return [_c("span", {
           staticClass: "my-suggestion-item"
         }, [_vm._v(_vm._s(suggestion.item.label))])];
@@ -36008,8 +35970,8 @@ var render = function render() {
     },
     scopedSlots: _vm._u([{
       key: "default",
-      fn: function fn(_ref5) {
-        var suggestion = _ref5.suggestion;
+      fn: function fn(_ref6) {
+        var suggestion = _ref6.suggestion;
         return [_c("span", {
           staticClass: "my-suggestion-item"
         }, [_vm._v(_vm._s(suggestion.item.label))])];
@@ -56585,8 +56547,8 @@ var render = function render() {
       target: "_blank",
       id: "excel",
       "data-toggle": "tooltip",
-      "data-placement": "top",
-      title: "",
+      "data-placement": "bottom",
+      title: "Shrinkage Report",
       "data-original-title": "Excel Download"
     }
   }, [_c("i", {
@@ -56600,8 +56562,8 @@ var render = function render() {
       target: "_blank",
       id: "excel",
       "data-toggle": "tooltip",
-      "data-placement": "top",
-      title: "",
+      "data-placement": "bottom",
+      title: "MBM Shrinkage Report",
       "data-original-title": "Excel Download"
     }
   }, [_c("i", {
@@ -208909,7 +208871,7 @@ var app = new Vue({
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
+module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
 
 
 /***/ })

@@ -1100,6 +1100,7 @@ class BookingPiService
                 'remarks' => $input['remarks'],
                 'updated_by' => auth()->user()->id
             ]);
+            MrCommonApproval::where('subject_id', $pi_master_id)->where('approval_name', 'pi_tt_payment')->delete();
             if($input['tt_foc_type'] > 0){
                 $this->ttApprovalProcess($pi_master_id, $pi);
             }

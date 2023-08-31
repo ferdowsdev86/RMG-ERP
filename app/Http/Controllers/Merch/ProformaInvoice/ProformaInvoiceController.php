@@ -399,10 +399,10 @@ class ProformaInvoiceController extends Controller
                             $piEditFlag = 1;
                         }
                     }
-                    if($data->tt_foc_type == 1 && $data->tt_approval_status != 2)
+                    /*if($data->tt_foc_type == 1 && $data->tt_approval_status != 2)
                     {
                         $piEditFlag = 1;
-                    }
+                    }*/
                     if($piEditFlag == 0){
                         $piEClass = "";
                         $piEDisble = "";

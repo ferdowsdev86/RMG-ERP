@@ -56585,8 +56585,8 @@ var render = function render() {
       target: "_blank",
       id: "excel",
       "data-toggle": "tooltip",
-      "data-placement": "top",
-      title: "",
+      "data-placement": "bottom",
+      title: "Shrinkage Report",
       "data-original-title": "Excel Download"
     }
   }, [_c("i", {
@@ -56600,8 +56600,8 @@ var render = function render() {
       target: "_blank",
       id: "excel",
       "data-toggle": "tooltip",
-      "data-placement": "top",
-      title: "",
+      "data-placement": "bottom",
+      title: "MBM Shrinkage Report",
       "data-original-title": "Excel Download"
     }
   }, [_c("i", {

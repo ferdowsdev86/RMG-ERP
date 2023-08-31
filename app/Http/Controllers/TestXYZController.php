@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->incrementEntryManual();
+        // return $this->leaveEntry();
         return "";
     }
 
@@ -6115,6 +6115,69 @@ class TestXYZController extends Controller
                 ->bulkup($update);
             }
         }
+    }
+
+    public function leaveEntry()
+    {
+        $data = '';
+        $checkEarnLeave = DB::table('hr_earned_leave')->select('id', 'associate_id', 'carried', 'earned', 'enjoyed', 'paid')->where('leave_year', 2023)->whereIn('associate_id', $data)->get()->keyBy('associate_id');
+        $notFound = [];
+        $found = [];
+        $leaveEntry = [];
+        $dates = ['2023-08-16', '2023-08-17'];
+        foreach ($data as $key => $value) {
+            $earn = $checkEarnLeave[$value]??'';
+            if($earn == ''){
+                $notFound[] = $value;
+                foreach ($dates as $key => $dt) {
+                    $leaveEntry[] = [
+                        'leave_ass_id' => $value,
+                        'leave_type'   => 'Casual',
+                        'leave_from'   => $dt,
+                        'leave_to'     => $dt,
+                        'leave_status' => 1,
+                        'leave_applied_date' => date('Y-m-d'),
+                        'leave_comment'=> '',
+                        'created_by' => auth()->user()->id
+                    ];
+                }
+            }else{
+                $checkLeave = ($earn->carried + $earn->earned)-($earn->enjoyed+$earn->paid);
+                if($checkLeave >= 2){
+                    $found[] = $earn;
+                    foreach ($dates as $key => $dt) {
+                        $leaveEntry[] = [
+                            'leave_ass_id' => $value,
+                            'leave_type'   => 'Earned',
+                            'leave_from'   => $dt,
+                            'leave_to'     => $dt,
+                            'leave_status' => 1,
+                            'leave_applied_date' => date('Y-m-d'),
+                            'leave_comment'=> '',
+                            'created_by' => auth()->user()->id
+                        ];
+                    }
+                    
+                }else{
+                    $notFound[] = $value;
+                    foreach ($dates as $key => $dt) {
+                        $leaveEntry[] = [
+                            'leave_ass_id' => $value,
+                            'leave_type'   => 'Casual',
+                            'leave_from'   => $dt,
+                            'leave_to'     => $dt,
+                            'leave_status' => 1,
+                            'leave_applied_date' => date('Y-m-d'),
+                            'leave_comment'=> '',
+                            'created_by' => auth()->user()->id
+                        ];
+                    }
+                }
+            }
+        }
+
+        DB::table('hr_leave')->insert($leaveEntry);
+        dd(count($leaveEntry));
     }
 } 
 

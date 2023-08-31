@@ -1,0 +1,329 @@
+<?php
+
+namespace App\Http\Controllers\ProductionTracking;
+
+use App\Http\Controllers\Controller;
+use App\Imports\Merch\PoFileImport;
+use App\Models\ProductionTracking\LineLoadingPlan;
+use Illuminate\Http\Request;
+use Validator, Excel, DB;
+
+class LineLoadingPlanController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        $unitList = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [1,2,3])->pluck('hr_unit_name', 'hr_unit_id');
+        return view('production.line-loading.index', compact('unitList'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        //
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        //
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show($id)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function edit($id)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $id)
+    {
+        //
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        //
+    }
+
+    public function upload(Request $request)
+    {
+        $result['type'] = 'error';
+        $validator = Validator::make($request->all(), [
+            'file' => 'required|mimes:xlsx,xls',
+            'unit' => 'required',
+        ]);
+        if (isset($validator) && $validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
+                $result['message'] = $message;
+            }
+            return $result;
+        }
+        try {
+            $getLine = collect(line_by_id())->where('hr_line_unit_id', $request->unit)->pluck('hr_line_id','hr_line_name');
+            $values = [];
+            $importSheets = Excel::toArray(new PoFileImport, request()->file('file'));
+            foreach ($importSheets as $pkey => $pages) {
+                $rowKey = 0;
+                $itemFlag = 0;
+                $sheetFlag = 0;
+                $dates = [];
+                foreach ($pages as $key => $row) {
+                    if($itemFlag == 0){
+                        $row = array_map('trim', $row);
+                    }
+                    if (!empty(array_intersect(['Line', 'Buyer', 'MBM No.', 'Style', 'Item', 'PO'], $row))) {
+                        $rowKey = $key;
+                        foreach ($row as $k => $col) {
+                            if($col == ''){
+                                $pages[$key][$k] = 'Type';
+                            }
+                            if(is_numeric($col)){
+                                $UNIX_DATE = (($col - 25569) * 86400);
+                                $date = date("Y-m-d", $UNIX_DATE);
+                                $pages[$key][$k] = $date;
+                                $dates[$k] = $date;
+                            }else if(strtotime($col) !== false){
+                                $date = date("Y-m-d", $col);
+                                $dates[$k] = $date;
+                                $pages[$key][$k] = $date;
+                            }
+                        }
+                        $itemFlag = 1;
+                        continue;
+                    }
+                    if($itemFlag == 1){
+                        $sheetHead = $pages[$rowKey];
+                        $headFlag = 0;
+                        $poKey = array_search('PO', $sheetHead);
+                        $lineKey = array_search('Line', $sheetHead);
+                        $byrKey = array_search('Buyer', $sheetHead);
+                        $ordKey = array_search('MBM No.', $sheetHead);
+                        $stlKey = array_search('Style', $sheetHead);
+                        $clrKey = array_search('Color', $sheetHead);
+                        $statusKey = array_search('Status', $sheetHead);
+                        $pQtyKey = array_search('Plan Qty', $sheetHead);
+                        $aQtyKey = array_search('Allocated Qty', $sheetHead);
+                        $dateKey = array_search('Input Date', $sheetHead);
+                        $sewStartKey = array_search('Sew Start', $sheetHead);
+                        $sewEndKey = array_search('Sew End', $sheetHead);
+                        $manKey = array_search('Manpower', $sheetHead);
+                        $planEffKey = array_search('Plan Eff %', $sheetHead);
+
+                        if ($poKey == false) {
+                            $msg = 'PO';
+                            $headFlag = 1;
+                        }
+                        if ($lineKey == false) {
+                            $msg = 'Line';
+                            $headFlag = 1;
+                        }
+                        if ($byrKey == false) {
+                            $msg = 'Buyer';
+                            $headFlag = 1;
+                        }
+                        if ($ordKey == false) {
+                            $msg = 'Order';
+                            $headFlag = 1;
+                        }
+                        if ($stlKey == false) {
+                            $msg = 'Style';
+                            $headFlag = 1;
+                        }
+                        if ($clrKey == false) {
+                            $msg = 'Color';
+                            $headFlag = 1;
+                        }
+                        if ($pQtyKey == false) {
+                            $msg = 'Plan Qty';
+                            $headFlag = 1;
+                        }
+                        if ($aQtyKey == false) {
+                            $msg = 'Allocated Qty';
+                            $headFlag = 1;
+                        }
+                        if ($dateKey == false) {
+                            $msg = 'Input Date';
+                            $headFlag = 1;
+                        }
+                        if ($statusKey == false) {
+                            $msg = 'Status Date';
+                            $headFlag = 1;
+                        }
+                        if ($sewStartKey == false) {
+                            $msg = 'Sew Start';
+                            $headFlag = 1;
+                        }
+                        if ($sewEndKey == false) {
+                            $msg = 'Sew End';
+                            $headFlag = 1;
+                        }
+                        if ($manKey == false) {
+                            $msg = 'Manpower';
+                            $headFlag = 1;
+                        }
+                        if ($planEffKey == false) {
+                            $msg = 'Plan Eff';
+                            $headFlag = 1;
+                        }
+                        if ($headFlag == 1) {
+                            $sheetFlag = 1;
+                            $sheetErMes = $msg . ' Headline not found!';
+                        }
+                        if ($headFlag == 0) {
+                            if($row[$stlKey] != '' && $row[$ordKey] != '' && $row[$dateKey] != ''){
+                                $details = [];
+                                foreach ($dates as $pkey => $dData) {
+                                    $target = (int)$row[$pkey]??0;
+                                    if(is_numeric($target) && $target > 0){
+                                        $details[] = [
+                                            'plan_date' => $dData,
+                                            'plan_target' => $target,
+                                        ];
+                                    }
+                                }
+                                // input date
+                                $input_date = $row[$dateKey];
+                                if(is_numeric($input_date)){
+                                    $UNIX_DATE = (($input_date - 25569) * 86400);
+                                    $inputDate = date("Y-m-d", $UNIX_DATE);
+                                }else{
+                                    $inputDate = date("Y-m-d", strtotime($input_date));
+                                }
+                                // sewing start date
+                                $sew_in = $row[$sewStartKey]??'';
+                                if(is_numeric($sew_in)){
+                                    $UNIX_DATE = (($sew_in - 25569) * 86400);
+                                    $sewStDate = date("Y-m-d", $UNIX_DATE);
+                                }else{
+                                    $sewStDate = $sew_in != ''?date("Y-m-d", strtotime($sew_in)):'';
+                                }
+                                // sewing end date
+                                $sew_end = $row[$sewEndKey]??'';
+                                if(is_numeric($sew_end)){
+                                    $UNIX_DATE = (($sew_end - 25569) * 86400);
+                                    $sewEnDate = date("Y-m-d", $UNIX_DATE);
+                                }else{
+                                    $sewEnDate = $sew_end != ''?date("Y-m-d", strtotime($sew_end)):'';
+                                }
+                                // get Line Id 
+                                $lineName = trim(str_replace('Line ', '', $row[$lineKey]));
+                                $lineId = $getLine[$lineName]??'';
+                                if($lineId == ''){
+                                    $result['message'] = 'This Line('.$lineName.') Not Found In ERP';
+                                    return $result;
+                                }
+                                $values[] = [
+                                    'unit_id' => $request->unit,
+                                    'line' => $row[$lineKey]??'',
+                                    'line_id' => $lineId,
+                                    'order_no' => $row[$ordKey]??'',
+                                    'style_no' => $row[$stlKey]??'',
+                                    'po_no' => $row[$poKey]??'',
+                                    'po_id' => 1,
+                                    'color_name' => $row[$clrKey]??'',
+                                    'status' => $row[$statusKey]??'',
+                                    'allocated_qty' => $row[$aQtyKey]??'',
+                                    'input_date' => $inputDate,
+                                    'manpower' => $row[$manKey]??'',
+                                    'plan_eff' => $row[$planEffKey]??'',
+                                    'sew_start' => $sewStDate,
+                                    'sew_end' => $sewEnDate,
+                                    'details' => $details
+                                ];
+                            }
+                        }
+                    }
+                }
+            }
+            if ($sheetFlag == 1) {
+                $result['message'] = $sheetErMes;
+                return $result;
+            }
+
+            // check size qty
+            if (count($values) == 0) {
+                $result['message'] = 'Data not found!';
+                return $result;
+            }
+            // 
+            DB::beginTransaction();
+            $getDate = array_unique(array_column($values, 'input_date'));
+            $getPrePlan = DB::table('line_loading_plan')->select('id', 'unit_id', 'line_id', 'po_id', 'input_date')->where('unit_id', $request->unit)->whereIn('input_date', $getDate)->get();
+            $getPrePlanIds = array_column($getPrePlan->toArray(), 'id');
+            // delete child info 
+            DB::table('line_loading_target')->whereIn('line_loading_id', $getPrePlanIds)->delete();
+
+            foreach ($values as $key => $value) {
+                $details = $value['details'];
+                unset($value['details']);
+                $planData = collect($value)->except(['unit_id', 'line_id', 'po_id', 'input_date'])->toArray();
+                $plan = LineLoadingPlan::updateOrCreate(
+                    [
+                        'unit_id' => $value['unit_id'],
+                        'line_id' => $value['line_id'],
+                        'po_id' => $value['po_id'],
+                        'input_date' => $value['input_date'],
+                    ],
+                    $planData
+                );
+                $id = $plan->id;
+                $details_plan = [];
+                foreach ($details as $key => $d) {
+                    $d['line_loading_id'] = $id;
+                    $details_plan[] = $d;
+                }
+                DB::table('line_loading_target')->insert($details_plan);
+            }
+            DB::commit();
+            $result['type'] = 'success';
+            $result['message'] = 'Successfully upload';
+            return $result;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $result['message'] = $e->getMessage();
+            return $result;
+        }
+    }
+}

@@ -78,6 +78,10 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->resource('daily_finishing_report','FinishingProductionStatusController');
     $router->get('daily_finishing_excel_report','FinishingProductionStatusController@excelReport');
 
+    // line loading plan
+    $router->resource('line-loading-plan', 'LineLoadingPlanController');
+    $router->post('line-loading-plan-import', 'LineLoadingPlanController@upload');
+
 
 });
 

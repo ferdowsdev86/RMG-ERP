@@ -27,8 +27,11 @@
                                         <!-- <v-card> -->
                                         <div class="panel-heading">
                                             <v-card-title class="custom-header">
-                                                <a href="javascript:void(0)" class="btn btn-outline-success btn-sm rounded-pill mr-1 text-success" @click="exportWithCSV()">CSV</a>
-                                                <a href="javascript:void(0)" class="btn btn-outline-warning btn-sm rounded-pill mr-1 text-warning" @click="exportWithExcel()">EXCEL</a>
+
+                                                <button type="button" class="btn btn-outline-success mr-1" @click="exportWithCSV()">CSV</button>
+                                                <button type="button" class="btn btn-outline-warning" @click="exportWithExcel()">EXCEL</button>
+                                                <!-- <a href="javascript:void(0)" class="btn btn-outline-success btn-sm rounded-pill mr-1 text-success">CSV</a>
+                                                <a href="javascript:void(0)" class="btn btn-outline-warning btn-sm rounded-pill mr-1 text-warning">EXCEL</a> -->
                                               
                                                 <v-spacer></v-spacer>
 
@@ -57,7 +60,7 @@
                                             <table class="table table-bordered">
                                                 <thead>
                                                     <tr>
-                                                        <th class="text-center" style="position: relative;">
+                                                        <th class="text-center" style="position: relative; min-width: 80px;">
                                                             <input
                                                                 type="text"
                                                                 v-model="search.unit"
@@ -70,7 +73,7 @@
                                                         </th>
                                                         <th class="text-center" style="position: relative;">
                                                             <input
-                                                                type="text"
+                                                                type="date"
                                                                 v-model="search.receive_date"
                                                                 @keyup.enter="searchByFilter"
                                                                 class="report_date datepicker form-control"
@@ -79,7 +82,7 @@
                                                             <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;"
                                                             v-if="search.receive_date && search.receive_date.length > 0" @click="search.receive_date = null; searchByFilter()" class="las la-times-circle"></i>
                                                         </th>
-                                                        <th class="text-center" style="position: relative;">
+                                                        <th class="text-center" style="position: relative; min-width: 80px;">
                                                             <input
                                                                 type="text"
                                                                 v-model="search.challan_no"
@@ -90,7 +93,7 @@
                                                             <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;"
                                                             v-if="search.challan_no && search.challan_no.length > 0" @click="search.challan_no = null; searchByFilter()" class="las la-times-circle"></i>
                                                         </th>
-                                                        <th class="text-center" style="position: relative;">
+                                                        <th class="text-center" style="position: relative; min-width: 80px;">
                                                             <input
                                                                 type="text"
                                                                 v-model="search.grn"
@@ -101,7 +104,7 @@
                                                             <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;"
                                                             v-if="search.grn && search.grn.length > 0" @click="search.grn = null; searchByFilter()" class="las la-times-circle"></i>
                                                         </th>
-                                                        <th class="text-center" style="position: relative;">
+                                                        <th class="text-center" style="position: relative; min-width: 100px;">
                                                             <input
                                                                 type="text"
                                                                 v-model="search.category"
@@ -112,7 +115,7 @@
                                                             <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;"
                                                             v-if="search.category && search.category.length > 0" @click="search.category = null; searchByFilter()" class="las la-times-circle"></i>
                                                         </th>
-                                                        <th class="text-center" style="position: relative;">
+                                                        <th class="text-center" style="position: relative; min-width: 80px;">
                                                             <input
                                                                 type="text"
                                                                 v-model="search.buyer"
@@ -123,7 +126,7 @@
                                                             <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;"
                                                             v-if="search.buyer && search.buyer.length > 0" @click="search.buyer = null; searchByFilter()" class="las la-times-circle"></i>
                                                         </th>
-                                                        <th class="text-center" style="position: relative;">
+                                                        <th class="text-center" style="position: relative; min-width: 100px;">
                                                             <input
                                                                 type="text"
                                                                 v-model="search.supplier"
@@ -134,7 +137,7 @@
                                                             <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;"
                                                             v-if="search.supplier && search.supplier.length > 0" @click="search.supplier = null; searchByFilter()" class="las la-times-circle"></i>
                                                         </th>
-                                                        <th class="text-center" style="position: relative;">
+                                                        <th class="text-center" style="position: relative; min-width: 80px;">
                                                             <input
                                                                 type="text"
                                                                 v-model="search.item"
@@ -145,7 +148,7 @@
                                                             <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;"
                                                             v-if="search.item && search.item.length > 0" @click="search.item = null; searchByFilter()" class="las la-times-circle"></i>
                                                         </th>
-                                                        <th class="text-center" style="position: relative;">
+                                                        <th class="text-center" style="position: relative; min-width: 80px;">
                                                             <input
                                                                 type="text"
                                                                 v-model="search.file"
@@ -156,7 +159,7 @@
                                                             <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;"
                                                             v-if="search.file && search.file.length > 0" @click="search.file = null; searchByFilter()" class="las la-times-circle"></i>
                                                         </th>
-                                                        <th class="text-center" style="position: relative;">
+                                                        <th class="text-center" style="position: relative; min-width: 80px;">
                                                             <input
                                                                 type="text"
                                                                 v-model="search.style"
@@ -167,7 +170,7 @@
                                                             <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;"
                                                             v-if="search.style && search.style.length > 0" @click="search.style = null; searchByFilter()" class="las la-times-circle"></i>
                                                         </th>
-                                                        <th class="text-center" style="position: relative;">
+                                                        <th class="text-center" style="position: relative; min-width: 80px;">
                                                             <input
                                                                 type="text"
                                                                 v-model="search.article"
@@ -178,7 +181,7 @@
                                                             <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;"
                                                             v-if="search.article && search.article.length > 0" @click="search.article = null; searchByFilter()" class="las la-times-circle"></i>
                                                         </th>
-                                                        <th class="text-center" style="position: relative;">
+                                                        <th class="text-center" style="position: relative; min-width: 80px;">
                                                             <input
                                                                 type="text"
                                                                 v-model="search.order"
@@ -189,7 +192,7 @@
                                                             <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;"
                                                             v-if="search.order && search.order.length > 0" @click="search.order = null; searchByFilter()" class="las la-times-circle"></i>
                                                         </th>
-                                                        <th class="text-center" style="position: relative;">
+                                                        <th class="text-center" style="position: relative; min-width: 80px;">
                                                             <input
                                                                 type="text"
                                                                 v-model="search.color"
@@ -200,7 +203,7 @@
                                                             <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;"
                                                             v-if="search.color && search.color.length > 0" @click="search.color = null; searchByFilter()" class="las la-times-circle"></i>
                                                         </th>
-                                                        <th class="text-center" style="position: relative;">
+                                                        <th class="text-center" style="position: relative; min-width: 80px;">
                                                             <input
                                                                 type="text"
                                                                 v-model="search.po"
@@ -211,7 +214,7 @@
                                                             <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;"
                                                             v-if="search.po && search.po.length > 0" @click="search.po = null; searchByFilter()" class="las la-times-circle"></i>
                                                         </th>
-                                                        <th class="text-center">
+                                                        <th class="text-center" style="position: relative;  min-width: 80px;">
                                                             <input
                                                                 type="text"
                                                                 v-model="search.shade"
@@ -253,32 +256,32 @@
                                                                     <td class="text-center" v-html="row.hr_unit_short_name"></td>
                                                                     <td class="text-center" v-html="row.receive_date"></td>
                                                                     <td class="text-center" v-html="row.challan_no"></td>
-                                                                    <td class="text-center" v-html="row.grn"></td>
-                                                                    <td class="text-center text-wrap" v-html="row.category"></td>
-                                                                    <td class="text-center text-wrap" v-html="row.b_name"></td>
-                                                                    <td class="text-center text-wrap" v-html="row.sup_name"></td>
+                                                                    <td class="text-center">{{ !row.grn || row.grn == 'n/a' ?  '-' : row.grn  }}</td>
+                                                                    <td class="text-center text-wrap">{{ !row.category || row.category == 'n/a' ?  '-' : row.category  }}</td>
+                                                                    <td class="text-center text-wrap">{{ !row.b_name || row.b_name == 'n/a' ?  '-' : row.b_name  }}</td>
+                                                                    <td class="text-center text-wrap">{{ !row.sup_name || row.sup_name == 'n/a' ?  '-' : row.sup_name  }}</td>
                                                                     <td class="text-center text-wrap">
                                                                         <span>{{ row.item_name }}</span><br />
                                                                         <small>{{ row.mr_item_description }}</small>
                                                                     </td>
-                                                                    <td class="text-center text-wrap" v-html="row.cm_file_id"></td>
+                                                                    <td class="text-center text-wrap">{{ !row.cm_file_id || row.cm_file_id == 'n/a' ?  '-' : row.cm_file_id  }}</td>
                                                                     <td class="text-center text-wrap" v-html="row.mr_style_no"></td>
-                                                                    <td class="text-center text-wrap" v-html="row.art_name"></td>
-                                                                    <td class="text-center text-wrap" v-html="row.mr_order_no"></td>
-                                                                    <td class="text-center text-wrap" v-html="row.clr_name"></td>
-                                                                    <td class="text-center text-wrap" v-html="row.mr_po_no"></td>
-                                                                    <td class="text-center text-wrap" v-html="row.shade"></td>
-                                                                    <td class="text-center text-wrap" v-text="row.size"></td>
-                                                                    <td class="text-center text-wrap" v-text="row.width"></td>
+                                                                    <td class="text-center text-wrap">{{ !row.art_name || row.art_name == 'n/a' ?  '-' : row.art_name  }}</td>
+                                                                    <td class="text-center text-wrap">{{ !row.mr_order_no || row.mr_order_no == 'n/a' ?  '-' : row.mr_order_no  }}</td>
+                                                                    <td class="text-center text-wrap">{{ !row.clr_name || row.clr_name == 'n/a' ?  '-' : row.clr_name  }}</td>
+                                                                    <td class="text-center text-wrap">{{ !row.mr_po_no || row.mr_po_no == 'n/a' ?  '-' : row.mr_po_no  }}</td>
+                                                                    <td class="text-center text-wrap">{{ !row.shade || row.shade == 'n/a' ?  '-' : row.shade  }}</td>
+                                                                    <td class="text-center text-wrap">{{ !row.size || row.size == 'n/a' ?  '-' : row.size  }}</td>
+                                                                    <td class="text-center text-wrap">{{ !row.width || row.width == 'n/a' ?  '-' : row.width  }}</td>
                                                                     <!-- <td class="text-center text-wrap" v-html="`${row.quantity} * ${row.unit_price} = ${row.value}`"></td> -->
-                                                                    <td class="text-center text-wrap" v-html="row.uom"></td>
+                                                                    <td class="text-center text-wrap">{{ !row.uom || row.uom == 'n/a' ?  '-' : row.uom  }}</td>
                                                                     <td class="text-center text-wrap" v-html="row.quantity"></td>
                                                                     <td class="text-center text-wrap" v-html="row.unit_price"></td>
                                                                     <td class="text-center text-wrap" v-html="row.value"></td>
-                                                                    <!-- <td class="text-center"> -->
-                                                                        <!-- <button class="btn btn-info btn-sm" @click="edit(row)"><i class="las la-edit"></i></button> -->
+                                                                    <td class="text-center">
+                                                                        <button class="btn btn-info btn-sm" @click="edit(row)"><i class="las la-edit"></i></button>
                                                                         <!-- <button class="btn btn-danger btn-sm"><i class="las la-trash-alt"></i></button> -->
-                                                                    <!-- </td> -->
+                                                                    </td>
                                                                 </tr>
                                                             </template>
                                                             <template v-else>
@@ -345,14 +348,18 @@
                                 </div>
                             </div>
                             <div class="modal-footer">
+                                <button class="btn btn-warning" type="reset" @click="resetTheForm" v-if="!isEdit">
+                                    <i class="las la-undo-alt"></i> Reset
+                                </button>
                                 <button class="btn btn-danger" type="reset" data-toggle="tooltip"
-                                        data-dismiss="modal" @click="resetTheForm">
+                                        data-dismiss="modal">
                                     <i class="fa fa-close"></i> Close
                                 </button>
                                 <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i>
                                     {{ isEditMode ? 'Update' : 'Save' }}
                                 </button>
-                                <a href="javascript:void(0);" class="btn btn-success" @click="saveNCopy()"><i class="fa fa-save"></i>
+                                <a href="javascript:void(0);" v-if="isEdit == false" class="btn btn-success" @click="saveNCopy()">
+                                    <i class="fa fa-save"></i>
                                     Save & Copy
                                 </a>
                             </div>
@@ -465,13 +472,14 @@ export default {
                 styleSuggestions: [],
             },
             isCopy: false,
+            isEdit: false,
         }
     },
     created() {
 
         this.getDataLoad();
         this.passDataToForm.fields.receive_date = moment().format('YYYY-MM-D');
-        console.log(this.passDataToForm.fields.receive_date);
+        // console.log(this.passDataToForm.fields.receive_date);
     },
     // mounted() {
     // },
@@ -485,6 +493,11 @@ export default {
         // filterShade() {
 
         // },
+
+        closeModal() {
+            this.isEdit = false;
+            this.resetTheForm();
+        },
 
         saveNCopy() {
             this.isCopy = true;
@@ -683,7 +696,7 @@ export default {
                 filter.date_from = this.passDataToForm.date_from;
                 filter.date_to = this.passDataToForm.date_to;
             }
-            console.log(filter)
+            // console.log(filter)
             await axios.post("/direct-inventory/material-receives/get-all-with-pagination", {'search': this.search, filter: filter, params: { page: this.page }})
                 .then((response) => {
                     this.tableData = response.data.data;
@@ -749,42 +762,45 @@ export default {
             await this.getDataLoad()
         },
         edit(row) {
-            this.passDataToForm.fields = {
-                category: 'fabrics',
-                receive_date: moment().format('YYYY-MM-D'),
-                challan_no: null,
-                grn: null,
-                hr_unit_id: null,
-                mr_buyer_id: null,
-                mr_supplier_id: null,
-                cm_file_id: null,
-                item_name: null,
-                mr_item_description: null,
-                art_name: null,
-                mr_style_no: null,
-                shade: null,
-                clr_name: null,
-                mr_order_no: null,
-                mr_po_no: null,
-                width: null,
-                size: null,
-                uom: null,
-                quantity: 1,
-                unit_price: 0,
-                value: 0,
-                remarks: null,
-                additionals: [
-                    {
-                        column: null,
-                        value: null
-                    }
-                ]
-            }
+            this.isCopy = false;
+            this.isEdit = true;
+            this.resetTheForm();
+            // this.passDataToForm.fields = {
+            //     category: 'fabrics',
+            //     receive_date: moment().format('YYYY-MM-D'),
+            //     challan_no: null,
+            //     grn: null,
+            //     hr_unit_id: null,
+            //     mr_buyer_id: null,
+            //     mr_supplier_id: null,
+            //     cm_file_id: null,
+            //     item_name: null,
+            //     mr_item_description: null,
+            //     art_name: null,
+            //     mr_style_no: null,
+            //     shade: null,
+            //     clr_name: null,
+            //     mr_order_no: null,
+            //     mr_po_no: null,
+            //     width: null,
+            //     size: null,
+            //     uom: null,
+            //     quantity: 1,
+            //     unit_price: 0,
+            //     value: 0,
+            //     remarks: null,
+            //     additionals: [
+            //         {
+            //             column: null,
+            //             value: null
+            //         }
+            //     ]
+            // }
 
             axios.get(`/direct-inventory/material-receives/${row.id}`)
                 .then(response => {
                     let editData = response.data.data;
-                    console.log(editData)
+                    // console.log(editData)
                     if (editData.category == '1') {
                         this.passDataToForm.fields.category = 'fabrics';
                     } else {

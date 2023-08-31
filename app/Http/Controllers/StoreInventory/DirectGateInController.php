@@ -5,6 +5,7 @@ namespace App\Http\Controllers\StoreInventory;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\StoreInventory\GateIn;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use DB;
 use Image;
 use Validator;
@@ -19,22 +20,86 @@ class DirectGateInController extends Controller
     public function index()
     {
         try {
-            $data = DB::table('mbm_store_inventory.direct_gate_in_master')->orderBy('id', 'DESC')->get();
-            $buyer = buyer_by_id();
-            $supplier = supplier_by_id();
-            $unit = unit_by_id();
-            collect($data)->map(function ($q) use ($buyer, $supplier, $unit) {
-                $q->buyer_name = $buyer[$q->mr_buyer_b_id]->b_shortname ?? null;
-                $q->sup_name = $supplier[$q->mr_supplier_id]->sup_name ?? null;
-                $q->unit_name = $unit[$q->unit_id]['hr_unit_short_name'] ?? null;
-                $q->item_name = $q->item == "1" ? "Fabric" : "Accessories";
-                return $q;
-            });
+            $data = [];
             return view('store_inventory.directGateIn.index', compact('data'));
         } catch (\Exception $e) {
             toastr()->error($e->getMessage());
             return back();
         }
+    }
+
+    public function list(Request $request)
+    {
+        $data = DB::table('mbm_store_inventory.direct_gate_in_master AS a')
+            ->leftJoin('mr_buyer as b', 'b.b_id', 'a.mr_buyer_b_id')
+            ->leftJoin('mr_supplier as c', 'c.sup_id', 'a.mr_supplier_id')
+            ->leftJoin('hr_unit as d', 'd.hr_unit_id', 'a.unit_id')
+            ->select(
+                'a.*',
+                'b.b_shortname as buyer_name',
+                'c.sup_name',
+                'd.hr_unit_short_name as unit_name',
+                DB::raw("CASE WHEN a.item = '1' THEN 'Fabric' ELSE 'Accessories' END AS item_name")
+            )
+            ->when($request->filled('challan_no'), function ($q) use ($request) {
+                $q->where('a.challan_no', 'like', "%{$request->challan_no}%");
+            })
+            ->when($request->filled('gate_in_code'), function ($q) use ($request) {
+                $q->where('a.gate_in_code', 'like', "%{$request->gate_in_code}%");
+            })
+            ->when($request->filled('unit_name'), function ($q) use ($request) {
+                $q->where('d.hr_unit_short_name', 'like', "%{$request->unit_name}%");
+            })
+            ->when($request->filled('buyer_name'), function ($q) use ($request) {
+                $q->where('b.b_shortname', 'like', "%{$request->buyer_name}%");
+            })
+            ->when($request->filled('item_name'), function ($q) use ($request) {
+                if ((false !== stripos("Fabric", $request->item_name)) && (false !== stripos("Accessories", $request->item_name))) {
+                    $q->whereIn('a.item', [1, 2]);
+                } elseif (false !== stripos("Fabric", $request->item_name)) {
+                    $q->where('a.item', 1);
+                } elseif (false !== stripos("Accessories", $request->item_name)) {
+                    $q->where('a.item', 2);
+                }
+            })
+            ->when($request->filled('receive_date'), function ($q) use ($request) {
+                $q->where('a.receive_date', 'like', "%{$request->receive_date}%");
+            })
+            ->when($request->filled('sup_name'), function ($q) use ($request) {
+                $q->where('c.sup_name', 'like', "%{$request->sup_name}%");
+            })
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $q->where('a.challan_no', 'like', "%{$request->search}%")
+                    ->orWhere('a.gate_in_code', 'like', "%{$request->search}%")
+                    ->orWhere('d.hr_unit_short_name', 'like', "%{$request->search}%")
+                    ->orWhere('b.b_shortname', 'like', "%{$request->search}%")
+                    ->orWhere('a.receive_date', 'like', "%{$request->search}%")
+                    ->orWhere('c.sup_name', 'like', "%{$request->search}%");
+                if ((false !== stripos("Fabric", $request->search)) && (false !== stripos("Accessories", $request->search))) {
+                    $q->orWhereIn('a.item', [1, 2]);
+                } elseif (false !== stripos("Fabric", $request->search)) {
+                    $q->orWhere('a.item', 1);
+                } elseif (false !== stripos("Accessories", $request->search)) {
+                    $q->orWhere('a.item', 2);
+                }
+            })
+            ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+                $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+            })
+            ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+                $q->orderByDesc('a.id');
+            });
+
+        if ($request->per_page == 'All' && $data->count() > 0) {
+            $per_page = $data->count();
+        } else if ($request->per_page == 'All' && $data->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $request->per_page;
+        }
+
+        $data = $data->paginate($per_page);
+        return new QueryBuilderBaseDataTableCollection($data);
     }
 
     /**

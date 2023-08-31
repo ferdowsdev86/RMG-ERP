@@ -380,11 +380,11 @@
                 this.displayBackFlag = false;
                 if(!this.backgroundFetch){
                     this.loading = true;
-                    setTimeout(function(){
+                    /*setTimeout(function(){
                         $('html, body').animate({
                             scrollTop: $("#report-section").offset().top
                         }, 2000);
-                    }, 500);
+                    }, 500);*/
                 }
                 const query = $.param(this.fields);
                 if (this.fields.unit_id === null || this.fields.floor_id === null) {

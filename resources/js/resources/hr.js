@@ -12,3 +12,4 @@ Vue.component('incentive-bonus', require('./../components/Hr/payroll/Incentive.v
 Vue.component('salary-disburse', require('./../components/Hr/operation/SalaryDisbursed.vue').default);
 Vue.component('shift-edit', require('./../components/Hr/shift/ShiftEdit.vue').default);
 Vue.component('add-permission', require('./../components/Hr/Adminstrator/PermissionList.vue').default);
+Vue.component('bill-initial', require('./../components/Hr/bill/Initial.vue').default);

@@ -1803,4 +1803,8 @@ color:#2fa360 ;
   .autosuggest__results-item.autosuggest__results-item--highlighted {
   background-color: #F6F6F6;
 }
+.iq-user-height{
+    position: absolute;
+    width: 92%;
+}
 

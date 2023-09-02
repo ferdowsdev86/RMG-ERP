@@ -61,6 +61,7 @@
 
                     </div>
                     <div class="modal-body">
+                        <!-- Start :: G-Star Buyer -->
                         <div style="width:100%" id="printArea" v-if="parseInt(item.mr_buyer_b_id) === 49">
                             <table class="table table-bordered custom-table" width="100%">
                                 <tbody>
@@ -273,14 +274,15 @@
                                             <div style="margin:0;" v-html="item.documents_address"></div>
                                         </td>
                                         <td style="text-transform:uppercase;padding: 5px;vertical-align: top;" width="20%">
-                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Advising Bank:</b></p>
-                                            <p style="margin:0;">
-                                                {{ item.negotiating_bank }}
-                                            </p>
-                                            <div style="margin:0;" v-html="item.lc_bank_branch_address"></div>
-                                            <p style="margin:0;">ACCOUNT NO: {{ item.lean_bank_acc_no }}</p>
-                                            <p style="margin:0;">SWIFT NO: {{ item.lean_bank_swift_code }}</p>
-
+                                            <template v-if="parseInt(item.lc_type) !== 4">
+                                                <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Advising Bank:</b></p>
+                                                <p style="margin:0;">
+                                                    {{ item.negotiating_bank }}
+                                                </p>
+                                                <div style="margin:0;" v-html="item.lc_bank_branch_address"></div>
+                                                <p style="margin:0;">ACCOUNT NO: {{ item.lean_bank_acc_no }}</p>
+                                                <p style="margin:0;">SWIFT NO: {{ item.lean_bank_swift_code }}</p>
+                                            </template>
                                         </td>
                                     </tr>
                                 </tbody>
@@ -315,6 +317,8 @@
                                 </table>
                             </div>
                         </div>
+                        <!-- End :: G-Star Buyer -->
+
                         <!--  Start :: Winner Buyer -->
                         <div style="width:100%" id="printArea" v-else-if="parseInt(item.mr_buyer_b_id) === 102">
                             <table class="table table-bordered custom-table" width="100%">
@@ -627,10 +631,8 @@
                                         </td>
                                         <td style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="25%">
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">LC Issuing Bank:</b></p>
-                                            <p style="margin:0;">
-                                                {{ item.lc_issue_bank }}<br>
-                                                {{ item.buyer_bank_branch_address }}
-                                            </p>
+                                            <p style="margin:0;">{{ item.lc_issue_bank }}</p>
+                                            <p style="margin:0;" v-html="item.buyer_bank_branch_address"></p>
                                         </td>
                                         <td rowspan="5" width="25%" style="text-transform:uppercase;vertical-align:top !important;padding: 5px;">
                                             <p style="text-decoration:underline;text-decoration-thickness: 1.2px;"><b>SHIPPING MARKS</b></p>
@@ -652,10 +654,8 @@
 
                                         <td rowspan="4" style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="25%">
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Beneficiary Bank:</b></p>
-                                            <p style="margin:0;">
-                                                {{ item.negotiating_bank }}<br>
-                                                {{ item.lc_bank_branch_address }}
-                                            </p>
+                                            <p style="margin:0;">{{ item.negotiating_bank }}</p>
+                                            <p style="margin:0;" v-html="item.lc_bank_branch_address"></p>
                                         </td>
                                    </tr>
                                    <tr>

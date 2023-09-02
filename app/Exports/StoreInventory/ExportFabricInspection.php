@@ -56,9 +56,9 @@ class ExportFabricInspection extends DefaultValueBinder implements FromView, Wit
         // $export['export']->total_weight = $total_weight;
         // $export['export']->total_cbm = $total_cbm;
         // $export['export']->exp_no = strval($export['export']->exp_no);
-        if ($export['type'] == '2') {
-            return view('store_inventory.inspection.fabric.fabric_inspection_export_type_two', compact('export'));
-        }
+        // if ($export['exp_type'] == '2') {
+        //     return view('store_inventory.inspection.fabric.fabric_inspection_export_type_two', compact('export'));
+        // }
 
         return view('store_inventory.inspection.fabric.fabric_inspection_export', compact('export'));
     }

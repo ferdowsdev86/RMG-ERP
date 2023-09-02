@@ -230,6 +230,7 @@
                                                         <th class="text-center">UOM</th>
                                                         <!-- <th class="text-center">Qty * Rate = Value</th> -->
                                                         <th class="text-center">Qty</th>
+                                                        <!-- <th class="text-center">MRR</th> -->
                                                         <th class="text-center">Rate</th>
                                                         <th class="text-center">Value</th>
                                                         <!-- <th class="text-center">Action</th> -->
@@ -276,6 +277,7 @@
                                                                     <!-- <td class="text-center text-wrap" v-html="`${row.quantity} * ${row.unit_price} = ${row.value}`"></td> -->
                                                                     <td class="text-center text-wrap">{{ !row.uom || row.uom == 'n/a' ?  '-' : row.uom  }}</td>
                                                                     <td class="text-center text-wrap" v-html="row.quantity"></td>
+                                                                    <!-- <td class="text-center text-wrap">{{ !row.mrr || row.mrr == 'n/a' ?  '-' : row.mrr  }}</td> -->
                                                                     <td class="text-center text-wrap" v-html="row.unit_price"></td>
                                                                     <td class="text-center text-wrap" v-html="row.value"></td>
                                                                     <td class="text-center">
@@ -351,8 +353,7 @@
                                 <button class="btn btn-warning" type="reset" @click="resetTheForm" v-if="!isEdit">
                                     <i class="las la-undo-alt"></i> Reset
                                 </button>
-                                <button class="btn btn-danger" type="reset" data-toggle="tooltip"
-                                        data-dismiss="modal">
+                                <button class="btn btn-danger" type="reset" data-toggle="tooltip" @click="closeModal()">
                                     <i class="fa fa-close"></i> Close
                                 </button>
                                 <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i>
@@ -374,7 +375,6 @@
 <script>
 
 import AddDirectMaterialInventory from "./components/AddDirectMaterialInventory.vue";
-// import AddDailyProduction from "./components/AddDailyProduction.vue";
 import Pagination from 'vue-pagination-2';
 
 export default {
@@ -433,6 +433,7 @@ export default {
                     receive_date: moment().format('YYYY-MM-D'),
                     challan_no: null,
                     grn: null,
+                    // mrr: null,
                     hr_unit_id: null,
                     mr_buyer_id: null,
                     mr_supplier_id: null,
@@ -479,15 +480,6 @@ export default {
 
         this.getDataLoad();
         this.passDataToForm.fields.receive_date = moment().format('YYYY-MM-D');
-        // console.log(this.passDataToForm.fields.receive_date);
-    },
-    // mounted() {
-    // },
-    watch: {
-        //
-    },
-    computed: {
-        //
     },
     methods: {
         // filterShade() {
@@ -495,8 +487,12 @@ export default {
         // },
 
         closeModal() {
-            this.isEdit = false;
+            $("#addNewDirectMaterialModal").modal('hide');
+
             this.resetTheForm();
+            setTimeout(() => {
+                this.isEdit = false;
+            }, 1000);
         },
 
         saveNCopy() {
@@ -529,6 +525,7 @@ export default {
                             }
                         });
             } else {
+                // console.log(this.passDataToForm.fields);
                 await axios
                     .post('/direct-inventory/material-receives', this.passDataToForm.fields)
                     .then(response => {
@@ -597,6 +594,7 @@ export default {
                     challan_no: null,
                     receive_date: moment().format('YYYY-MM-D'),
                     grn: null,
+                    mrr: null,
                     hr_unit_id: null,
                     mr_buyer_id: null,
                     mr_supplier_id: null,
@@ -696,7 +694,7 @@ export default {
                 filter.date_from = this.passDataToForm.date_from;
                 filter.date_to = this.passDataToForm.date_to;
             }
-            // console.log(filter)
+            
             await axios.post("/direct-inventory/material-receives/get-all-with-pagination", {'search': this.search, filter: filter, params: { page: this.page }})
                 .then((response) => {
                     this.tableData = response.data.data;
@@ -765,42 +763,10 @@ export default {
             this.isCopy = false;
             this.isEdit = true;
             this.resetTheForm();
-            // this.passDataToForm.fields = {
-            //     category: 'fabrics',
-            //     receive_date: moment().format('YYYY-MM-D'),
-            //     challan_no: null,
-            //     grn: null,
-            //     hr_unit_id: null,
-            //     mr_buyer_id: null,
-            //     mr_supplier_id: null,
-            //     cm_file_id: null,
-            //     item_name: null,
-            //     mr_item_description: null,
-            //     art_name: null,
-            //     mr_style_no: null,
-            //     shade: null,
-            //     clr_name: null,
-            //     mr_order_no: null,
-            //     mr_po_no: null,
-            //     width: null,
-            //     size: null,
-            //     uom: null,
-            //     quantity: 1,
-            //     unit_price: 0,
-            //     value: 0,
-            //     remarks: null,
-            //     additionals: [
-            //         {
-            //             column: null,
-            //             value: null
-            //         }
-            //     ]
-            // }
 
             axios.get(`/direct-inventory/material-receives/${row.id}`)
                 .then(response => {
                     let editData = response.data.data;
-                    // console.log(editData)
                     if (editData.category == '1') {
                         this.passDataToForm.fields.category = 'fabrics';
                     } else {
@@ -809,6 +775,7 @@ export default {
                     this.passDataToForm.fields.challan_no = editData.challan_no;
                     this.passDataToForm.fields.receive_date = editData.receive_date;
                     this.passDataToForm.fields.grn = editData.grn;
+                    // this.passDataToForm.fields.mrr = editData.mrr;
                     this.passDataToForm.fields.hr_unit_id = editData.hr_unit_id;
                     this.passDataToForm.fields.mr_buyer_id = editData.mr_buyer_id;
                     this.passDataToForm.fields.mr_supplier_id = editData.mr_supplier_id;
@@ -836,40 +803,8 @@ export default {
                 .catch(error => {
                     if (error && error.response && error.response.data && error.response.data.message) {
                         $.notify(error.response.data.message, 'error');
-                        // $("#addNewDirectMaterialModal").modal('hide');
                     }
                 })
-            // if (row.category == 'Fabric') {
-            //     this.passDataToForm.fields.category = row.category;
-            // } else {
-            //     this.passDataToForm.fields.category = 'Accessories';
-            // }
-            
-            // this.passDataToForm.fields.challan_no = row.challan_no;
-            // this.passDataToForm.fields.receive_date = row.receive_date;
-            // this.passDataToForm.fields.grn = row.grn;
-            // this.passDataToForm.fields.hr_unit_id = row.hr_unit_short_name;
-            // this.passDataToForm.fields.mr_buyer_id = row.b_name;
-            // this.passDataToForm.fields.mr_supplier_id = row.sup_name;
-            // this.passDataToForm.fields.cm_file_id = row.cm_file_id;
-            // this.passDataToForm.fields.item_name = row.item_name;
-            // this.passDataToForm.fields.mr_item_description = row.mr_item_description;
-            // this.passDataToForm.fields.art_name = row.art_name;
-            // this.passDataToForm.fields.mr_style_no = row.mr_style_no;
-            // this.passDataToForm.fields.clr_name = row.clr_name;
-            // this.passDataToForm.fields.mr_order_no = row.mr_order_no;
-            // this.passDataToForm.fields.mr_po_no = row.mr_po_no;
-            // this.passDataToForm.fields.width = row.width;
-            // this.passDataToForm.fields.size = row.size;
-            // this.passDataToForm.fields.uom = row.uom;
-            // this.passDataToForm.fields.quantity = row.quantity;
-            // this.passDataToForm.fields.unit_price = row.unit_price;
-            // this.passDataToForm.fields.value = row.value;
-            // this.passDataToForm.fields.remarks = row.remarks;
-            // this.passDataToForm.fields.additionals = row.additionals;
-            // this.passDataToForm.fields.id = row.id;
-
-            // $("#addNewDirectMaterialModal").modal('show');
         }
     }
 }

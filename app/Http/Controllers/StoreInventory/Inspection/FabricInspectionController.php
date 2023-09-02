@@ -15,6 +15,7 @@ use App\Models\StoreInventory\InspectionFabric;
 use App\Models\StoreInventory\InspectionFabricChild;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\StoreInventory\ExportFabricInspection;
+use App\Exports\StoreInventory\ExportFabricInspectionMulti;
 
 class FabricInspectionController extends Controller
 {
@@ -889,9 +890,12 @@ class FabricInspectionController extends Controller
             $data['gate']->composition = $data['inspection_data']->first()->composition ?? null;
             $data['gate']->art_name = $data['inspection_data']->first()->art_name ?? null;
             $data['gate']->color = $request->ref_clr_name ?? null;
-            $data['type'] = $request->type;
-            $filename = 'fabric_inspection_report';
+            $data['exp_type'] = $request->type;
+            $filename = 'Ins_PKG_'.$data['gate']->package.'_'.$data['gate']->color;
             $filename .= '.xlsx';
+            if($request->type=='2'){
+                return Excel::download(new ExportFabricInspectionMulti($data), $filename);
+            }
             return Excel::download(new ExportFabricInspection($data), $filename);
             $data['type'] = 'success';
             return $data;

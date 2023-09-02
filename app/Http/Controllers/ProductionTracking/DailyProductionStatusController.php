@@ -88,10 +88,10 @@ class DailyProductionStatusController extends Controller
             $data['heading'] = ['unit_name'=>$unitName->hr_unit_name, 'production_date'=>date("d-m-Y", strtotime($request->production_date))];      
            
 
-            $getDailyProductionAllData = DB::table('daily_productions as dp')
-            ->leftJoin('pt_sewing_daily_line_targets as lt','dp.pt_daily_line_target_id', 'lt.id')
-            ->select('dp.*','lt.hr_line_id')
-            ->get();
+            // $getDailyProductionAllData = DB::table('daily_productions as dp')
+            // ->leftJoin('pt_sewing_daily_line_targets as lt','dp.pt_daily_line_target_id', 'lt.id')
+            // ->select('dp.*','lt.hr_line_id')
+            // ->get();
            
                
             $getTarget = DB::table('pt_sewing_daily_line_targets')
@@ -122,6 +122,14 @@ class DailyProductionStatusController extends Controller
             $getProduction = $prodQuery->get();
        
             $getProductionId = collect($getProduction)->unique('pt_daily_line_target_id')->pluck('pt_daily_line_target_id')->all();
+
+            $dailyProductionId = collect($getProduction)->unique('po_id')->pluck('po_id')->all();
+            $getDailyProductionAllData = DB::table('daily_productions as dp')
+            ->leftJoin('pt_sewing_daily_line_targets as lt','dp.pt_daily_line_target_id', 'lt.id')
+            ->select('dp.*','lt.hr_line_id')
+            ->whereIn('dp.po_id',$dailyProductionId)
+            ->get();
+
             $styleNullId = array_diff($targetId->all(), $getProductionId);
             if(count($styleNullId)>0)
             {
@@ -283,10 +291,10 @@ class DailyProductionStatusController extends Controller
             $heading = ['unit_name'=>$unitName->hr_unit_name, 'production_date'=>date("d-m-Y", strtotime($request->production_date))];      
           
 
-            $getDailyProductionAllData = DB::table('daily_productions as dp')
-            ->leftJoin('pt_sewing_daily_line_targets as lt','dp.pt_daily_line_target_id', 'lt.id')
-            ->select('dp.*','lt.hr_line_id')
-            ->get();
+            // $getDailyProductionAllData = DB::table('daily_productions as dp')
+            // ->leftJoin('pt_sewing_daily_line_targets as lt','dp.pt_daily_line_target_id', 'lt.id')
+            // ->select('dp.*','lt.hr_line_id')
+            // ->get();
 
               //  $getDailyProductionAllData = DB::table('daily_productions')->get();
 
@@ -325,6 +333,17 @@ class DailyProductionStatusController extends Controller
             $getProduction = $prodQuery->get();
 
             $getProductionId = collect($getProduction)->unique('pt_daily_line_target_id')->pluck('pt_daily_line_target_id')->all();
+
+            $dailyProductionId = collect($getProduction)->unique('po_id')->pluck('po_id')->all();
+            $getDailyProductionAllData = DB::table('daily_productions as dp')
+            ->leftJoin('pt_sewing_daily_line_targets as lt','dp.pt_daily_line_target_id', 'lt.id')
+            ->select('dp.*','lt.hr_line_id')
+            ->whereIn('dp.po_id',$dailyProductionId)
+            ->get();
+
+
+
+
             $styleNullId = array_diff($targetId->all(), $getProductionId);
             if(count($styleNullId)>0)
             {

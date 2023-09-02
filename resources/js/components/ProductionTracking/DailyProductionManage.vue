@@ -98,6 +98,7 @@
                                                 <th v-if="fields.status == 'Out' && fields.opr_id == 1" style="vertical-align: middle;" width="15%">Total Output Qty</th>
                                                 <th v-else style="vertical-align: middle;" width="15%">IN Qty</th>
                                                 <th style="vertical-align: middle;" width="15%">OUT Qty</th>
+                                                <th style="vertical-align: middle; text-align: center;" width="2%" v-if="fields.status == 'Out'"></th>
                                                 <th style="vertical-align: middle;" width="8%" v-if="fields.status == 'In' && fields.opr_id != 1">Total In Qty</th>
                                                 <th style="vertical-align: middle;" width="8%" v-if="fields.status == 'Out' && fields.opr_id != 1">Total Out Qty</th>
                                                 <th v-if="fields.opr_id == 1" style="vertical-align: middle;" width="8%">Balance</th>
@@ -457,6 +458,10 @@
                                                         <td v-else>
                                                             <input type="number" v-model="pro.out_qty" class="form-control"
                                                                 step="any" disabled>
+                                                        </td>
+                                                        <td v-if="fields.status == 'Out'">
+                                                            <button type="button" class="btn btn-success"  v-if="pro.out_status==1" @click="outStatus(2,pro)">Yes</button>
+                                                            <button type="button" class="btn btn-danger"   v-else @click="outStatus(1,pro)">No</button>
                                                         </td>
                                                         <td v-if="fields.status == 'In' && fields.opr_id != 1">
                                                             {{ pro.totalQty }}</td>
@@ -1208,6 +1213,24 @@ export default {
             this.productionData['in_qty'] = Object.values(this.productionData.value).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.in_qty) && value.in_qty != null && value.in_qty != "" ? value.in_qty : 0), 0);
             this.productionData['out_qty'] = Object.values(this.productionData.value).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.out_qty) && value.out_qty != null && value.out_qty != "" ? value.out_qty : 0), 0);
 
+        },
+        outStatus(status,data) {
+
+         console.log(data);
+       
+          axios.post(this.url + '/production-tracking/out-status-change', { status:fields.status, opr_id:fields.opr_id, po_id:data.po_id, clr_id:data.clr_id, clr_qty:data.clr_qty, stl_id:data.stl_id, order_id:data.order_id, hr_unit_id:data.hr_unit_id, status: status})
+                .then(response => {
+                    data.out_status = parseInt(status);
+                })
+                .catch(error => {
+                    if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
+                        $.notify("Your session has expired. Redirect to login in 3 second.", "error");
+
+                        setTimeout(() => {
+                            window.location.replace(`${window.location.origin}/login`);
+                        }, 3000);
+                    }
+                });
         },
         floorWiseTotalIn(tar_data) {
             return Object.values(tar_data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.in_qty) && value.in_qty != null && value.in_qty != "" ? value.in_qty : 0), 0);

@@ -179,6 +179,7 @@ class PackingController extends Controller
                         'total_weight' => $size_info['total_weight'] ?? null,
                         'total_net_weight' => $size_info['total_net_weight'] ?? null,
                         'gender' => $size_info['gender'] ?? null,
+                         'kits' => $size_info['kits'] ?? null,
                         'packing_date' => date("Y-m-d"),
                         'packing_no' => $packing_no,
                         'created_by' => auth()->user()->id,
@@ -449,6 +450,7 @@ class PackingController extends Controller
                                 'total_weight' => $packing['total_weight'] ?? null,
                                 'total_net_weight' => $packing['total_net_weight'] ?? null,
                                 'gender' => $packing['gender'] ?? null,
+                                'kits' => $packing['kits'] ?? null,
                                 'updated_by' => auth()->user()->id,
                                 // 'export_child_po_info_id' => $export_child_po_info_id,
                                 // 'lock_status' => $lock_status,
@@ -753,6 +755,7 @@ class PackingController extends Controller
                 $q->carton = $packing_info->sum('carton') ?? 0;
                 $q->packing_qty = $packing_info->sum('packing_qty') ?? 0;
                 $q->gender = $packing_info->first()->gender ?? '';
+                $q->kits = $packing_info->first()->kits ?? '';
                 $q->balance = $packing_info->sum('balance') ?? 0;
                 $q->gross_weight = $packing_info->sum('gross_weight') ?? 0;
                 $q->net_weight = $packing_info->sum('net_weight') ?? 0;

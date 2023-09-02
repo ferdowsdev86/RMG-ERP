@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Imports\Merch\PoFileImport;
 use App\Jobs\ProcessUnitWiseSalary;
 use App\Models\Employee;
+use App\Models\Hr\BillType;
 use App\Repository\Hr\PartialSalaryRepository;
 use App\Services\Hr\AttModifyService;
 use Carbon\Carbon;
@@ -35,6 +36,11 @@ class SupportController extends Controller
         if($type == 'tiffin-dinner'){
             $data['units'] = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [1,2,3])->sortBy('hr_unit_id')->pluck('hr_unit_name', 'hr_unit_id');
             $data['bill_type'] = collect(bill_type_by_id());
+            /*$data['units'] = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [1,2,3])->sortBy('hr_unit_id')->values();
+            $data['from_date'] = date('Y-m-d');
+            $data['to_date'] = date('Y-m-d');
+            $data['bill_type'] = BillType::get();
+            return view('hr.operation.support.tiffin-process', compact('data'));*/
         }elseif($type == 'holiday-roster'){
             $data['units'] = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [2,3])->sortBy('hr_unit_id')->pluck('hr_unit_name', 'hr_unit_id');
         }else{
@@ -406,23 +412,29 @@ class SupportController extends Controller
 
     public function getTiffinDinnerProcess($params)
     {
-        
+        $data['type'] = 'error';
         if($params['unit'] == null){
-            return 'Unit fields required!';
+            $data['message'] = 'Unit fields required!';
+            return $data;
         }elseif($params['unit'] != '1'){
-            return 'This unit process not completed!';
+            $data['message'] = 'This unit process not completed!';
+            return $data;
         }
         if($params['from_date'] == null || $params['to_date'] == null){
-            return 'Date Mismatch!';
+            $data['message'] = 'Date Mismatch!';
+            return $data;
         }elseif($params['from_date'] > $params['to_date']){
-            return 'Date selection wrong!';
+            $data['message'] = 'Date selection wrong!';
+            return $data;
         }
         if($params['from_date'] < '2023-04-01'){
-            return 'Bill process May 2023 will be selected from next month';
+            $data['message'] = 'Bill process May 2023 will be selected from next month';
+            return $data;
         }
         // check bill
         if(!in_array($params['bill_type'], [1,2])){
-            return 'Only Tiffin/Dinner allow';
+            $data['message'] = 'Only Tiffin/Dinner allow';
+            return $data;
         }
         $fromDate = $params['from_date'];
         $toDate = $params['to_date'];
@@ -435,16 +447,74 @@ class SupportController extends Controller
         $lock['unit_id'] = $params['unit'];
         $lockActivity = monthly_activity_close($lock);
         if($lockActivity == 1){
-            return 'Month of '.$date.' activity close!';
+            $data['message'] = 'Month of '.$date.' activity close!';
+            return $data;
         }
         if($params['bill_type'] == 1){
             return $this->setTiffinBillMBM($startDate, $endDate, $date);
         }elseif($params['bill_type'] == 2){
             return $this->setDinnerBillMBM($startDate, $endDate, $date);
         }else{
-            return 'This type of billing process is not yet developed in ERP';
+            $data['message'] = 'This type of billing process is not yet developed in ERP';
+            return $data;
         }
         
+    }
+
+    public function processBill(Request $request)
+    {
+        $params = $request->all();
+        $data['type'] = 'error';
+        dd($params);
+        if($params['unit'] == null){
+            $data['message'] = 'Unit fields required!';
+            return $data;
+        }
+        if($params['from_date'] == null || $params['to_date'] == null){
+            $data['message'] = 'Date Mismatch!';
+            return $data;
+        }elseif($params['from_date'] > $params['to_date']){
+            $data['message'] = 'Date selection wrong!';
+            return $data;
+        }
+        if($params['from_date'] < '2023-04-01'){
+            $data['message'] = 'Bill process May 2023 will be selected from next month';
+            return $data;
+        }
+        // check bill
+        if(!in_array($params['bill_type'], [1,2])){
+            $data['message'] = 'Only Tiffin/Dinner allow';
+            return $data;
+        }
+        $fromDate = $params['from_date'];
+        $toDate = $params['to_date'];
+        $startDate = date('Y-m-d', strtotime($fromDate));
+        $endDate = date('Y-m-d', strtotime($toDate));
+        $date = date('Y-m-', strtotime($startDate));
+        // check salary month close/not
+        $lock['month'] = date('m', strtotime($startDate));
+        $lock['year'] = date('Y', strtotime($startDate));
+        $lock['unit_id'] = $params['unit'];
+        $lockActivity = monthly_activity_close($lock);
+        if($lockActivity == 1){
+            $data['message'] = 'Month of '.$date.' activity close!';
+            return $data;
+        }
+        if(!in_array($params['bill_type'], [1,2])){
+            $data['message'] = 'This type of billing process is not yet developed in ERP';
+            return $data;
+        }
+        $getBill = DB::table("hr_bill AS t")
+        ->select('t.*', 'b.as_designation_id', 'b.as_location', 'b.as_subsection_id', 'b.as_department_id', 'b.as_unit_id', 'b.associate_id')
+        ->leftJoin('hr_as_basic_info AS b', function($q){
+            $q->on('b.as_id', 't.as_id');
+        })
+        ->where('t.bill_type', $params['bill_type'])
+        ->where('b.as_unit_id', 2)
+        ->where('t.bill_date', '>=', $startDate)
+        ->where('t.bill_date', '<=', $endDate)
+        ->delete();
+
     }
 
     public function setTiffinBillMBM($startDate, $endDate, $date)
@@ -481,9 +551,9 @@ class SupportController extends Controller
             ->whereNotIn('b.as_location', [12,13])
             ->where('b.as_emp_type_id', 3)
             ->where('m.remarks', '!=', 'DSI')
-            ->whereNotIn('b.as_subsection_id', [185,108])
+            //->whereNotIn('b.as_subsection_id', [185,108])
             ->whereNotIn('b.as_designation_id', [408,397,218,229,204,211,356,470,407,221,293,375,449,196,454,402,463])
-            ->whereNotIn('b.as_department_id', [53,56])
+            //->whereNotIn('b.as_department_id', [53,56])
             ->get()
             ->keyBy('asdate')
             ->toArray();
@@ -545,7 +615,9 @@ class SupportController extends Controller
                 DB::table('hr_bill')->insertOrIgnore(collect($n)->toArray());
             }
         }
-        return 'Successfully tiffin bill process for '.$startDate.' To '.$endDate;
+        $result['type'] = 'success';
+        $result['message'] = 'Successfully tiffin bill process for '.$startDate.' To '.$endDate;
+        return $result;
     }
 
     public function setDinnerBillMBM($startDate, $endDate, $date)
@@ -599,7 +671,75 @@ class SupportController extends Controller
                 DB::table('hr_bill')->insertOrIgnore(collect($n)->toArray());
             }
         }
-        return 'Successfully Dinner bill process for '.$startDate.' To '.$endDate;
+        $result['type'] = 'success';
+        $result['message'] = 'Successfully Dinner bill process for '.$startDate.' To '.$endDate;
+        return $result;
+    }
+
+    public function setTiffinBillCEIL($startDate, $endDate, $date)
+    {
+        $data = [];
+        $insert = [];
+        
+        $start = date('d', strtotime($startDate));
+        $end = date('d', strtotime($endDate));
+
+        $getBill = DB::table("hr_bill AS t")
+        ->select('t.*', 'b.as_designation_id', 'b.as_location', 'b.as_subsection_id', 'b.as_department_id', 'b.as_unit_id', 'b.associate_id')
+        ->leftJoin('hr_as_basic_info AS b', function($q){
+            $q->on('b.as_id', 't.as_id');
+        })
+        ->whereIn('t.bill_type', [1])
+        ->where('b.as_unit_id', 2)
+        ->where('t.bill_date', '>=', $startDate)
+        ->where('t.bill_date', '<=', $endDate)
+        ->delete();
+        for ($i=$start; $i <= $end; $i++) { 
+            $day = date('Y-m-d', strtotime($date.$i));
+            $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
+            $getatt = DB::table('hr_attendance_ceil AS m')
+            ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location', 'b.associate_id', 'b.as_emp_type_id')
+            ->join('hr_as_basic_info AS b', function($q){
+                $q->on('b.as_id', 'm.as_id');
+            })
+            ->where('m.in_date', $day)
+            ->where('m.out_time', '>', $day.' 20:59:59')
+            ->where('m.in_time', '<', $day.' 11:00:00')
+            ->whereNoTNull('m.shift_end')
+            ->whereDate('m.shift_end', $day)
+            ->whereNotIn('b.as_location', [12,13])
+            ->where('b.as_emp_type_id', 3)
+            ->where('m.remarks', '!=', 'DSI')
+            //->whereNotIn('b.as_subsection_id', [185,108])
+            ->whereNotIn('b.as_designation_id', [408,397,218,229,204,211,356,470,407,221,293,375,449,196,454,402,463])
+            //->whereNotIn('b.as_department_id', [53,56])
+            ->get()
+            ->keyBy('asdate')
+            ->toArray();
+            //return $getatt;
+            foreach ($getatt as $att) {
+                $data[] = $att;
+                $insert[] = [
+                    'as_id' => $att->as_id,
+                    'bill_date' => $att->in_date,
+                    'bill_type' => 1,
+                    'amount' => 25,
+                    'pay_status' => 0
+                ];
+            }
+
+        }
+        
+        // dd($insert);
+        if(count($insert) > 0){
+            $chunk = collect($insert)->chunk(200);
+            foreach ($chunk as $key => $n) {        
+                DB::table('hr_bill')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
+        $result['type'] = 'success';
+        $result['message'] = 'Successfully tiffin bill process for '.$startDate.' To '.$endDate;
+        return $result;
     }
 
     public function getRocketProcess($request)

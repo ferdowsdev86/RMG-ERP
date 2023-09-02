@@ -33,7 +33,7 @@ class SupportController extends Controller
     {
         $data['type'] = $type;
         if($type == 'tiffin-dinner'){
-            $data['units'] = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [1])->sortBy('hr_unit_id')->pluck('hr_unit_name', 'hr_unit_id');
+            $data['units'] = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [1,2,3])->sortBy('hr_unit_id')->pluck('hr_unit_name', 'hr_unit_id');
             $data['bill_type'] = collect(bill_type_by_id());
         }elseif($type == 'holiday-roster'){
             $data['units'] = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [2,3])->sortBy('hr_unit_id')->pluck('hr_unit_name', 'hr_unit_id');

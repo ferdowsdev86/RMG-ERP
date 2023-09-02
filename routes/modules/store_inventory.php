@@ -27,6 +27,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     Route::group(['prefix' => 'direct_gate_in'], function () {
         Route::resource('/', DirectGateInController::class);
+        Route::get('/list', 'DirectGateInController@list');
         Route::get('/show/{id}', 'DirectGateInController@show');
         Route::get('/get_supplier_wise_pi', 'DirectGateInController@getSupplierWisePiData');
         Route::get('/get_item_wise_pi_data/{pi_id}', 'DirectGateInController@getItemWisePiData');
@@ -246,19 +247,24 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
 Route::group(['prefix' => 'direct-inventory', 'namespace' => 'DirectInventory'], function() {
     Route::post('get-items-by-category', 'DirectMachinaryInventoryController@getItemsByCategory');
+    
     // Material Inventory
     Route::get('material-receives/get-all-with-pagination', 'DirectMaterialInventoryController@getAllWithPagination');
     Route::post('material-receives/get-all-with-pagination', 'DirectMaterialInventoryController@getAllWithPagination');
     Route::apiResource('material-receives', 'DirectMaterialInventoryController');
     Route::get('material-stocks', 'DirectMaterialInventoryController@materialStocks');
     Route::post('material-stocks', 'DirectMaterialInventoryController@materialStockReports');
+    
     // Machinary Inventory
     Route::get('machinary-receives/get-all-with-pagination', 'DirectMachinaryInventoryController@getAllWithPagination');
+    Route::post('machinary-receives/get-all-with-pagination', 'DirectMachinaryInventoryController@getAllWithPagination');
     Route::apiResource('machinary-receives', 'DirectMachinaryInventoryController');
     Route::get('machinary-stocks', 'DirectMachinaryInventoryController@stocks');
     Route::post('machinary-stocks', 'DirectMachinaryInventoryController@stockReports');
+    
     // Stationary Inventory
     Route::get('stationary-receives/get-all-with-pagination', 'DirectStationaryInventoryController@getAllWithPagination');
+    Route::post('stationary-receives/get-all-with-pagination', 'DirectStationaryInventoryController@getAllWithPagination');
     Route::apiResource('stationary-receives', 'DirectStationaryInventoryController');
     Route::get('stationary-stocks', 'DirectStationaryInventoryController@stocks');
     Route::post('stationary-stocks', 'DirectStationaryInventoryController@stockReports');

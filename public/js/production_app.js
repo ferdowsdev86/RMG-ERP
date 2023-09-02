@@ -2171,10 +2171,10 @@ module.exports = {
 /*!*****************************************!*\
   !*** ./node_modules/axios/package.json ***!
   \*****************************************/
-/*! exports provided: name, version, description, main, scripts, repository, keywords, author, license, bugs, homepage, devDependencies, browser, jsdelivr, unpkg, typings, dependencies, bundlesize, default */
+/*! exports provided: _args, _development, _from, _id, _inBundle, _integrity, _location, _phantomChildren, _requested, _requiredBy, _resolved, _spec, _where, author, browser, bugs, bundlesize, dependencies, description, devDependencies, homepage, jsdelivr, keywords, license, main, name, repository, scripts, typings, unpkg, version, default */
 /***/ (function(module) {
 
-module.exports = JSON.parse("{\"name\":\"axios\",\"version\":\"0.21.4\",\"description\":\"Promise based HTTP client for the browser and node.js\",\"main\":\"index.js\",\"scripts\":{\"test\":\"grunt test\",\"start\":\"node ./sandbox/server.js\",\"build\":\"NODE_ENV=production grunt build\",\"preversion\":\"npm test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\",\"postversion\":\"git push && git push --tags\",\"examples\":\"node ./examples/server.js\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"fix\":\"eslint --fix lib/**/*.js\"},\"repository\":{\"type\":\"git\",\"url\":\"https://github.com/axios/axios.git\"},\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"author\":\"Matt Zabriskie\",\"license\":\"MIT\",\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"homepage\":\"https://axios-http.com\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"jsdelivr\":\"dist/axios.min.js\",\"unpkg\":\"dist/axios.min.js\",\"typings\":\"./index.d.ts\",\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}]}");
+module.exports = JSON.parse("{\"_args\":[[\"axios@0.21.4\",\"D:\\\\fuad.fahim\\\\erpdev\"]],\"_development\":true,\"_from\":\"axios@0.21.4\",\"_id\":\"axios@0.21.4\",\"_inBundle\":false,\"_integrity\":\"sha512-ut5vewkiu8jjGBdqpM44XxjuCjq9LAKeHVmoVfHVzy8eHgxxq8SbAVQNovDA8mVi05kP0Ea/n/UzcSHcTJQfNg==\",\"_location\":\"/axios\",\"_phantomChildren\":{},\"_requested\":{\"type\":\"version\",\"registry\":true,\"raw\":\"axios@0.21.4\",\"name\":\"axios\",\"escapedName\":\"axios\",\"rawSpec\":\"0.21.4\",\"saveSpec\":null,\"fetchSpec\":\"0.21.4\"},\"_requiredBy\":[\"#DEV:/\"],\"_resolved\":\"https://registry.npmjs.org/axios/-/axios-0.21.4.tgz\",\"_spec\":\"0.21.4\",\"_where\":\"D:\\\\fuad.fahim\\\\erpdev\",\"author\":{\"name\":\"Matt Zabriskie\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}],\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"description\":\"Promise based HTTP client for the browser and node.js\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"homepage\":\"https://axios-http.com\",\"jsdelivr\":\"dist/axios.min.js\",\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"license\":\"MIT\",\"main\":\"index.js\",\"name\":\"axios\",\"repository\":{\"type\":\"git\",\"url\":\"git+https://github.com/axios/axios.git\"},\"scripts\":{\"build\":\"NODE_ENV=production grunt build\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"examples\":\"node ./examples/server.js\",\"fix\":\"eslint --fix lib/**/*.js\",\"postversion\":\"git push && git push --tags\",\"preversion\":\"npm test\",\"start\":\"node ./sandbox/server.js\",\"test\":\"grunt test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\"},\"typings\":\"./index.d.ts\",\"unpkg\":\"dist/axios.min.js\",\"version\":\"0.21.4\"}");
 
 /***/ }),
 
@@ -8091,12 +8091,13 @@ __webpack_require__.r(__webpack_exports__);
       this.displayBackFlag = false;
       if (!this.backgroundFetch) {
         this.loading = true;
-        setTimeout(function () {
-          $('html, body').animate({
-            scrollTop: $("#report-section").offset().top
-          }, 2000);
-        }, 500);
+        /*setTimeout(function(){
+            $('html, body').animate({
+                scrollTop: $("#report-section").offset().top
+            }, 2000);
+        }, 500);*/
       }
+
       var query = $.param(this.fields);
       if (this.fields.unit_id === null || this.fields.floor_id === null) {
         $.notify("Please Select Unit", "error");
@@ -25575,7 +25576,9 @@ var staticRenderFns = [function () {
   return _c("thead", [_c("tr", [_c("th", {
     staticStyle: {
       "vertical-align": "middle",
-      "text-align": "center"
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
@@ -25583,7 +25586,9 @@ var staticRenderFns = [function () {
   }, [_vm._v("Floor Name")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
-      "text-align": "center"
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
@@ -25591,7 +25596,9 @@ var staticRenderFns = [function () {
   }, [_vm._v("Line")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
-      "text-align": "center"
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
@@ -25599,7 +25606,9 @@ var staticRenderFns = [function () {
   }, [_vm._v("Style Status")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
-      "text-align": "center"
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
@@ -25607,7 +25616,9 @@ var staticRenderFns = [function () {
   }, [_vm._v("Buyer")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
-      "text-align": "center"
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
@@ -25615,7 +25626,9 @@ var staticRenderFns = [function () {
   }, [_vm._v("Style")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
-      "text-align": "center"
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
@@ -25623,7 +25636,9 @@ var staticRenderFns = [function () {
   }, [_vm._v("MBM NO")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
-      "text-align": "center"
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
@@ -25631,7 +25646,9 @@ var staticRenderFns = [function () {
   }, [_vm._v("Color Code")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
-      "text-align": "center"
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
@@ -25639,7 +25656,9 @@ var staticRenderFns = [function () {
   }, [_vm._v("Color Qty")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
-      "text-align": "center"
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
@@ -25647,7 +25666,9 @@ var staticRenderFns = [function () {
   }, [_vm._v("\n                                                Allocated "), _c("br"), _vm._v("\n                                                Qty for "), _c("br"), _vm._v("\n                                                Line\n                                            ")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
-      "text-align": "center"
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
@@ -25655,7 +25676,9 @@ var staticRenderFns = [function () {
   }, [_vm._v("Day Plan "), _c("br"), _vm._v("Target")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
-      "text-align": "center"
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
@@ -25663,7 +25686,9 @@ var staticRenderFns = [function () {
   }, [_vm._v("Day Input")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
-      "text-align": "center"
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
@@ -25671,7 +25696,9 @@ var staticRenderFns = [function () {
   }, [_vm._v("Floor Target")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
-      "text-align": "center"
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
@@ -25679,7 +25706,9 @@ var staticRenderFns = [function () {
   }, [_vm._v("Hrs")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
-      "text-align": "center"
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
@@ -25687,7 +25716,9 @@ var staticRenderFns = [function () {
   }, [_vm._v("Achieved")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
-      "text-align": "center"
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
@@ -25695,7 +25726,9 @@ var staticRenderFns = [function () {
   }, [_vm._v("\n                                                Short / Excess"), _c("br"), _vm._v("\n                                                from Plan Tgt\n                                            ")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
-      "text-align": "center"
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
@@ -25703,7 +25736,9 @@ var staticRenderFns = [function () {
   }, [_vm._v("\n                                                Target "), _c("br"), _vm._v("\n                                                Efficiency\n                                            ")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
-      "text-align": "center"
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
@@ -25711,7 +25746,9 @@ var staticRenderFns = [function () {
   }, [_vm._v("\n                                                Achived "), _c("br"), _vm._v("\n                                                Efficiency\n                                            ")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
-      "text-align": "center"
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
@@ -25729,7 +25766,9 @@ var staticRenderFns = [function () {
   }), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
-      "text-align": "center"
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
@@ -25737,7 +25776,9 @@ var staticRenderFns = [function () {
   }, [_vm._v("\n                                                Total Plan "), _c("br"), _vm._v("\n                                                Target till "), _c("br"), _vm._v("\n                                                today\n                                            ")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
-      "text-align": "center"
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
@@ -25745,7 +25786,9 @@ var staticRenderFns = [function () {
   }, [_vm._v("\n                                                Total Achv."), _c("br"), _vm._v("\n                                                till today\n                                            ")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
-      "text-align": "center"
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
@@ -27158,55 +27201,67 @@ var render = function render() {
       return [_vm._l(lineData.value, function (styleData, key3) {
         return [_c("tr", [key3 == 0 ? _c("td", {
           staticStyle: {
-            "vertical-align": "middle"
+            "vertical-align": "middle",
+            "text-align": "center"
           },
           attrs: {
             rowspan: parseInt(lineData.row_count)
           }
         }, [_vm._v(_vm._s(lineData.line_name))]) : _vm._e(), _vm._v(" "), _c("td", {
           staticStyle: {
-            "vertical-align": "middle"
+            "vertical-align": "middle",
+            "text-align": "center"
           }
         }, [_vm._v(_vm._s(styleData.b_shortname))]), _vm._v(" "), _c("td", {
           staticStyle: {
-            "vertical-align": "middle"
+            "vertical-align": "middle",
+            "text-align": "center"
           }
         }, [_vm._v(_vm._s(styleData.stl_no))]), _vm._v(" "), _c("td", {
           staticStyle: {
-            "vertical-align": "middle"
+            "vertical-align": "middle",
+            "text-align": "center"
           }
         }, [_vm._v(_vm._s(styleData.po_no))]), _vm._v(" "), _c("td", {
           staticStyle: {
-            "vertical-align": "middle"
+            "vertical-align": "middle",
+            "text-align": "center"
           }
         }, [_vm._v(_vm._s(styleData.clr_name))]), _vm._v(" "), _c("td", {
           staticStyle: {
-            "vertical-align": "middle"
+            "vertical-align": "middle",
+            "text-align": "center"
           }
         }, [_vm._v(_vm._s(styleData.clr_qty))]), _vm._v(" "), _c("td", {
           staticStyle: {
-            "vertical-align": "middle"
+            "vertical-align": "middle",
+            "text-align": "center"
           }
         }, [_vm._v(_vm._s(styleData.in_qty))]), _vm._v(" "), _c("td", {
           staticStyle: {
-            "vertical-align": "middle"
+            "vertical-align": "middle",
+            "text-align": "center"
           }
         }, [_vm._v(_vm._s(styleData.totalInQty))]), _vm._v(" "), _c("td", {
           staticStyle: {
-            "vertical-align": "middle"
+            "vertical-align": "middle",
+            "text-align": "center"
           }
         }, [_vm._v(_vm._s(styleData.out_qty))]), _vm._v(" "), _c("td", {
           staticStyle: {
-            "vertical-align": "middle"
+            "vertical-align": "middle",
+            "text-align": "center"
           }
         }, [_vm._v(_vm._s(styleData.totalOutQty))]), _vm._v(" "), styleData.variation >= 0 ? _c("td", {
           staticStyle: {
             "vertical-align": "middle",
+            "text-align": "center",
             color: "green"
           }
         }, [_vm._v(_vm._s(styleData.variation))]) : _c("td", {
           staticStyle: {
             "vertical-align": "middle",
+            "text-align": "center",
             color: "red"
           }
         }, [_vm._v(_vm._s(styleData.variation))])])];
@@ -27221,27 +27276,32 @@ var render = function render() {
       }, [_c("b", [_vm._v("Total")])]), _vm._v(" "), _c("td", {
         staticStyle: {
           "vertical-align": "middle",
-          "background-color": "#f7f7f7"
+          "background-color": "#f7f7f7",
+          "text-align": "center"
         }
       }, [_c("b", [_vm._v(_vm._s(lineData.in_qty))])]), _vm._v(" "), _c("td", {
         staticStyle: {
           "vertical-align": "middle",
-          "background-color": "#f7f7f7"
+          "background-color": "#f7f7f7",
+          "text-align": "center"
         }
       }, [_c("b", [_vm._v(_vm._s(lineData.total_in_qty))])]), _vm._v(" "), _c("td", {
         staticStyle: {
           "vertical-align": "middle",
-          "background-color": "#f7f7f7"
+          "background-color": "#f7f7f7",
+          "text-align": "center"
         }
       }, [_c("b", [_vm._v(_vm._s(lineData.out_qty))])]), _vm._v(" "), _c("td", {
         staticStyle: {
           "vertical-align": "middle",
-          "background-color": "#f7f7f7"
+          "background-color": "#f7f7f7",
+          "text-align": "center"
         }
       }, [_c("b", [_vm._v(_vm._s(lineData.total_out_qty))])]), _vm._v(" "), _c("td", {
         staticStyle: {
           "vertical-align": "middle",
-          "background-color": "#f7f7f7"
+          "background-color": "#f7f7f7",
+          "text-align": "center"
         }
       }, [_c("b", [_vm._v(_vm._s(lineData.variation))])])])];
     }), _vm._v(" "), _c("tr", [_c("td", {
@@ -27261,30 +27321,35 @@ var render = function render() {
       attrs: {
         colspan: 6
       }
-    }, [_c("b", [_vm._v(_vm._s(_vm.headerData.floor_name) + " GRAND TOTAL")])]), _vm._v(" "), _c("td", {
+    }, [_c("b", [_vm._v("GRAND TOTAL (" + _vm._s(_vm.headerData.floor_name) + ") ")])]), _vm._v(" "), _c("td", {
       staticStyle: {
         "vertical-align": "middle",
-        "background-color": "#f7f7f7"
+        "background-color": "#f7f7f7",
+        "text-align": "center"
       }
     }, [_c("b", [_vm._v(_vm._s(_vm.totalInSummary))])]), _vm._v(" "), _c("td", {
       staticStyle: {
         "vertical-align": "middle",
-        "background-color": "#f7f7f7"
+        "background-color": "#f7f7f7",
+        "text-align": "center"
       }
     }, [_c("b", [_vm._v(_vm._s(_vm.totalTillTodayInSummary))])]), _vm._v(" "), _c("td", {
       staticStyle: {
         "vertical-align": "middle",
-        "background-color": "#f7f7f7"
+        "background-color": "#f7f7f7",
+        "text-align": "center"
       }
     }, [_c("b", [_vm._v(_vm._s(_vm.totalOutSummary))])]), _vm._v(" "), _c("td", {
       staticStyle: {
         "vertical-align": "middle",
-        "background-color": "#f7f7f7"
+        "background-color": "#f7f7f7",
+        "text-align": "center"
       }
     }, [_c("b", [_vm._v(_vm._s(_vm.totalTillTodayOutSummary))])]), _vm._v(" "), _c("td", {
       staticStyle: {
         "vertical-align": "middle",
-        "background-color": "#f7f7f7"
+        "background-color": "#f7f7f7",
+        "text-align": "center"
       }
     }, [_c("b", [_vm._v(_vm._s(_vm.totalVariationSummary))])])])], 2)];
   })], 2)]), _vm._v(" "), _c("hr")])])])])])])]);
@@ -27332,77 +27397,110 @@ var staticRenderFns = [function () {
     _c = _vm._self._c;
   return _c("thead", [_c("tr", [_c("th", {
     staticStyle: {
-      "vertical-align": "middle"
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
     }
   }, [_vm._v("Line")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      "vertical-align": "middle"
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
     }
   }, [_vm._v("Buyer")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      "vertical-align": "middle"
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
     }
   }, [_vm._v("Style")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      "vertical-align": "middle"
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
     }
   }, [_vm._v("PO NO")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      "vertical-align": "middle"
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
     }
   }, [_vm._v("Color")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      "vertical-align": "middle"
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
     }
   }, [_vm._v("OR/Qty")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      "vertical-align": "middle"
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
     }
   }, [_vm._v("D/INPUT")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      "vertical-align": "middle"
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
     }
   }, [_vm._v("T/INPUT")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      "vertical-align": "middle"
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
     }
   }, [_vm._v("D/OUTPUT")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      "vertical-align": "middle"
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
     }
   }, [_vm._v("T/OUTPUT")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      "vertical-align": "middle"
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
     },
     attrs: {
       width: "6%"
@@ -155595,7 +155693,7 @@ Vue.component('finishing-production-report', __webpack_require__(/*! ../componen
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

@@ -3,6 +3,7 @@
 use App\Models\Merch\OrderEntry;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 if(!function_exists('item_category_by_id')){
     function item_category_by_id()
@@ -582,6 +583,23 @@ if(!function_exists('ovs_heading')){
             'ovs-ez'=>'zalando',
             'ovs-upim'=>'upim',
             'ovs-usa'=>'usa'
+        ];
+        return $set[$head]??$head;
+    }
+}
+if(!function_exists('ovs_country_heading')){
+    function ovs_country_heading($head)
+    {
+        $head = Str::lower($head);
+        $set = [
+            'italy'=>'OVS-IT',
+            'warm'=>'OVS-W',
+            'cold'=>'OVS-C',
+            'middle east'=>'OVS-ME',
+            'south east asia'=>'OVS-SA',
+            'zalando'=>'OVS-EZ',
+            'upim'=>'UPIM',
+            'usa'=>'OVS-USA'
         ];
         return $set[$head]??$head;
     }

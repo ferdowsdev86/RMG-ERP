@@ -70,6 +70,7 @@
 	.animation-card .an-img { margin-top: 0; }
 }
 @media(max-width:991px) {
+	.iq-user-height{position:unset; width:unset}
 	.iq-sidebar-menu .iq-menu .iq-menu-title i { display: none;}
 	body.sidebar-main .iq-menu-bt{opacity: 1 !important; display: inline-block;}
 	body.sidebar-main .iq-sidebar-logo{width: 100%;}

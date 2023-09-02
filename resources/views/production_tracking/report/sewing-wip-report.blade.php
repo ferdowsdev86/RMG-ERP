@@ -87,7 +87,7 @@
                  <td style="vertical-align: middle; text-align: center; border: 1px solid black; text-align: center;">{{$styleData->out_qty != 0 ? $styleData->out_qty??'':''}}</td>
                  <td style="vertical-align: middle; text-align: center; border: 1px solid black; text-align: center;">{{$styleData->totalOutQty??''}}</td>
                  @if($styleData->variation>=0)
-                 <td style="vertical-align: middle; text-align: center; border: 1px solid black; text-align: center; color:green;">{{$styleData->variation??''}}</td>
+                 <td style="vertical-align: middle; text-align: center; border: 1px solid black; text-align: center; color:black;">{{$styleData->variation??''}}</td>
                  @else
                  <td style="vertical-align: middle; text-align: center; border: 1px solid black; text-align: center; color:red;">{{$styleData->variation??''}}</td>
                  @endif 

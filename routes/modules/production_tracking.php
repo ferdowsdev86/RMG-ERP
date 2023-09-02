@@ -35,6 +35,8 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->post('daily-production-po', 'DailyProductionController@getPo');
     $router->post('daily-production-size-qty', 'DailyProductionListController@getDailyProductionSizeQty');
 
+    $router->post('out-status-change', 'DailyProductionController@outStatusChange');
+
     // hourly production
     $router->post('hourly-production-outputs/increment', 'HourlyProductionController@increment');
     $router->post('hourly-production-outputs/decrement', 'HourlyProductionController@decrement');

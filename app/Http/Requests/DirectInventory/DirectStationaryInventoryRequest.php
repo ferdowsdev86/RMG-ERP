@@ -11,6 +11,8 @@ class DirectStationaryInventoryRequest extends BaseRequest
         return [
             "category" => "required",
             "challan_no" => "required",
+            "receive_date" => "required",
+            "grn" => "nullable",
             "hr_unit_id" => "required|exists:hr_unit,hr_unit_id",
             "item_name" => "required",
             "uom" => "required",
@@ -30,6 +32,7 @@ class DirectStationaryInventoryRequest extends BaseRequest
         return [
             "category.required" => "Please select a category.",
             "challan_no.required" => "Please enter a challan no.",
+            "receive_date.required" => "Please enter a challan no.",
             "hr_unit_id.required" => "Please select an unit",
             "item_name.required" => "Please select an item",
             "uom.required" => "Please select an unit of measurement",

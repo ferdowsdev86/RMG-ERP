@@ -659,5 +659,31 @@ class DailyProductionController extends Controller
         }
         
     }
+
+    public function outStatusChange(Request $request)
+    {
+        try {
+
+            DB::table('daily_productions')
+            ->where('po_id',$request->po_id)
+            ->where('clr_id',$request->clr_id)
+            ->where('clr_qty',$request->clr_qty)
+            ->where('stl_id',$request->stl_id)
+            ->where('order_id',$request->order_id)
+            ->where('hr_unit_id',$request->hr_unit_id)
+            ->where('status',$request->status)
+            ->where('mr_operation_type_id',$request->opr_id)
+            ->update(['out_status' => $request->status]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Out Status Successful Update.'
+            ]);
+        } catch (\Exception $exception) {
+            return response($exception->getMessage());
+        }
+    }
+
+
    
 }

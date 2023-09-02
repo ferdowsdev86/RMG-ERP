@@ -234,6 +234,7 @@ class DailyProductionListService extends BaseService
                             'washing_status' => $value['washing_status'],
                             'prod_date' => $lineWise['production_date'],
                             'prod_unit_id' => $lineWise['hr_unit_id'],
+                            'out_status' => $value['out_status'],
                             'id' => $value['id'],
                             'po_size' => isset($value['po_size']) && !$turnOfSize ? $value['po_size']:null,
                         ];
@@ -310,6 +311,7 @@ class DailyProductionListService extends BaseService
                             'prod_date' => $value['prod_date'],
                             'prod_unit_id' => $value['prod_unit_id'],
                             'po_status' => (int) $value['po_status'],
+                            'out_status' => $value['out_status'],
                             'washing_status' => $value['washing_status'],
                             'created_by' => auth()->user()->id
                         ]);

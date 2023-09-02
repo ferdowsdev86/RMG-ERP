@@ -23,6 +23,9 @@
                 <th scope="col">Size</th>
                 <th scope="col">Po Qty</th>
                 <th scope="col">Packing Qty</th>
+                @if (isset($po->first()->mr_buyer_b_id) && $po->first()->mr_buyer_b_id=="51")
+                    <th scope="col">Gender</th>
+                @endif
             </tr>
         </thead>
         <tbody>
@@ -57,13 +60,18 @@
                                     <td>{{$po_size_qty->mr_product_pallete_name}}</td>
                                     <td>{{$po_size_qty->qty}}</td>
                                     <td>{{$po_size_qty->packing_qty}}</td>
-
+                                    @if (isset($po->first()->mr_buyer_b_id) && $po->first()->mr_buyer_b_id=="51")
+                                        <td>{{$po_size_qty->gender}}</td>
+                                    @endif
                                 </tr>
                             @else
                                 <tr>
                                     <td>{{$po_size_qty->mr_product_pallete_name}}</td>
                                     <td>{{$po_size_qty->qty}}</td>
                                     <td>{{$po_size_qty->packing_qty}}</td>
+                                    @if (isset($po->first()->mr_buyer_b_id) && $po->first()->mr_buyer_b_id=="51")
+                                        <td>{{$po_size_qty->gender}}</td>
+                                    @endif
                                 </tr>
                             @endif
                         @endforeach

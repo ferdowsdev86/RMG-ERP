@@ -427,7 +427,7 @@
             </v-dialog>
             <!-- Po Size Qty modal for Levies -->
             <!-- Po Size Qty  modal for all -->
-            <v-dialog v-model="all_dialog" persistent max-width="500px">
+            <v-dialog v-model="all_dialog" persistent max-width="600px">
                 <v-card>
                     <v-card-title class="modal-card-title">
                         <h6 class="font-weight-bold modal-h4 text-center">
@@ -460,6 +460,10 @@
                                                     .net_weight
                                             " class="form-control w-100" autocomplete="off" />
                                             <label for="net_weight">Net Weight</label>
+                                        </div>
+                                        <div class="form-group has-float-label" v-if="buyer_id=='51'">
+                                            <input type="number" v-model="po_data[selected_po_index].lot_no" class="form-control" autocomplete="off" />
+                                            <label for="lot_no">Lot No</label>
                                         </div>
                                     </div>
                                     <div class="col-6">
@@ -498,6 +502,9 @@
                                                 <th scope="col" style="width: 100px">
                                                     Packing Qty
                                                 </th>
+                                                <th v-if="buyer_id=='51'" scope="col" style="width: 200px">
+                                                    Gender
+                                                </th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -528,6 +535,10 @@
                                                             text-align: center;
                                                         " />
                                                 </td>
+                                                <td v-if="buyer_id=='51'">
+                                                    <v-select class="select-data" id="gender" :filterable="false" v-model="item.gender" :options="Object.values(data.gender)" label="name" :reduce="(gn) => gn.name" placeholder="Choose Gender...">
+                                                    </v-select>
+                                                </td>
                                             </tr>
                                         </tbody>
                                         <tfoot>
@@ -538,6 +549,8 @@
                                                 <th scope="col" style="width: 100px">
                                                     {{ Po_Packing_Qty }}
                                                 </th>
+                                                <td scope="col" v-if="buyer_id=='51'">
+                                                </td>
                                             </tr>
                                         </tfoot>
                                     </table>

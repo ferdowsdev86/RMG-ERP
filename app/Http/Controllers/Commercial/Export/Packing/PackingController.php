@@ -20,6 +20,7 @@ class PackingController extends Controller
     {
         $data['unit'] = unit_by_id();
         $data['buyer'] = buyer_by_id();
+        $data['gender'] = DB::table('gender')->get();
         return view('commercial.export.packing.index', compact('data'));
     }
 
@@ -151,6 +152,7 @@ class PackingController extends Controller
                         'net_net_weight' => $value['carton_information']['net_net_weight'],
                         'carton_weight' => $value['carton_information']['carton_weight'] ?? null,
                         'other_weight' => $value['carton_information']['other_weight'] ?? null,
+                        'lot_no' => $value['carton_information']['lot_no'] ?? null,
                         'packing_status' => $packing_status,
                         // 'export_status' => $export_status,
                         // 'export_qty' => $export_qty,
@@ -176,6 +178,8 @@ class PackingController extends Controller
                         'net_net_weight' => $size_info['net_net_weight'] ?? null,
                         'total_weight' => $size_info['total_weight'] ?? null,
                         'total_net_weight' => $size_info['total_net_weight'] ?? null,
+                        'gender' => $size_info['gender'] ?? null,
+                         'kits' => $size_info['kits'] ?? null,
                         'packing_date' => date("Y-m-d"),
                         'packing_no' => $packing_no,
                         'created_by' => auth()->user()->id,
@@ -421,6 +425,7 @@ class PackingController extends Controller
                         'net_net_weight' => $packing_info['net_net_weight'],
                         'carton_weight' => $packing_info['carton_weight'] ?? null,
                         'other_weight' => $packing_info['other_weight'] ?? null,
+                        'lot_no' => $packing_info['lot_no'] ?? null,
                         'packing_status' => $packing_status,
                         // 'export_status' => $export_status,
                         // 'export_qty' => $export_qty,
@@ -444,6 +449,8 @@ class PackingController extends Controller
                                 'net_net_weight' => $packing['net_net_weight'] ?? null,
                                 'total_weight' => $packing['total_weight'] ?? null,
                                 'total_net_weight' => $packing['total_net_weight'] ?? null,
+                                'gender' => $packing['gender'] ?? null,
+                                'kits' => $packing['kits'] ?? null,
                                 'updated_by' => auth()->user()->id,
                                 // 'export_child_po_info_id' => $export_child_po_info_id,
                                 // 'lock_status' => $lock_status,
@@ -747,6 +754,8 @@ class PackingController extends Controller
                 $q->pcs_per_ctn = $packing_info->sum('pcs_per_ctn') ?? 0;
                 $q->carton = $packing_info->sum('carton') ?? 0;
                 $q->packing_qty = $packing_info->sum('packing_qty') ?? 0;
+                $q->gender = $packing_info->first()->gender ?? '';
+                $q->kits = $packing_info->first()->kits ?? '';
                 $q->balance = $packing_info->sum('balance') ?? 0;
                 $q->gross_weight = $packing_info->sum('gross_weight') ?? 0;
                 $q->net_weight = $packing_info->sum('net_weight') ?? 0;
@@ -768,6 +777,7 @@ class PackingController extends Controller
                 $q->lock_status = $packing_no_wise_packing->where('po_id', $q->po_id)->first()->lock_status ?? 0;
                 return $q;
             });
+            $data['gender'] = DB::table('gender')->get();
             $data['value'] = $po;
             $data['packing_no'] = $id;
             $data['buyer_id'] = $po->first()->mr_buyer_b_id ?? null;
@@ -855,6 +865,7 @@ class PackingController extends Controller
                 ->select([
                     'a.*',
                     'b.order_code',
+                    'b.mr_buyer_b_id',
                     'c.stl_no',
                 ])->whereIn('a.po_id', $po_id)->get();
 
@@ -945,6 +956,7 @@ class PackingController extends Controller
                             'carton_qty' => $po_data->carton_qty ?? null,
                             'size' => $po_data->carton_size ?? null,
                             'po_qty' => $po_data->po_qty ?? null,
+                            'lot_no' => $po_data->lot_no ?? null,
                             'clr_code' => $po_data->po_type == 'ppk' ? $po_data->remarks : $getColor[$po_data->clr_id],
                             'lock_status' => 1,
                         ];
@@ -967,6 +979,7 @@ class PackingController extends Controller
                         'mr_purchase_order_id' => $po_id,
                         'mr_order_entry_order_id' => $po_data->mr_order_entry_order_id ?? null,
                         'po_qty' => $po_data->po_qty ?? null,
+                        'lot_no' => $po_data->lot_no ?? null,
                         'clr_code' => $po_data->po_type == 'ppk' ? $po_data->remarks : $getColor[$po_data->clr_id],
                         'lock_status' => 1,
                     ]);

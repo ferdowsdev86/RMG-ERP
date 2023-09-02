@@ -142,21 +142,26 @@ class DailyProductionListService extends BaseService
     {
         $dailyProductionReport = $this->parentQuery();
         $operation = Operation::pluck('opr_name','opr_id');
-        $dailyProductionAllData = DB::table('daily_productions')->get();
-
-       
+        // dd($dailyProductionReport->pluck('po_id'));
+        $dailyProductionAllData = DB::table('daily_productions')
+        ->whereIn('po_id', $dailyProductionReport->pluck('po_id'))
+        // ->where('prod_unit_id', $dailyProductionReport->first()->hr_unit_id)
+        ->get();
+        $dailyProductionAllData = $dailyProductionAllData->groupBy(['hr_unit_id','stl_id','order_id','po_id','clr_id','mr_operation_type_id','status','washing_status']);
 
             return $dailyProductionReport->get()->map(function ($dailyProduction) use ($operation, $dailyProductionAllData) {
             $operation = $operation[$dailyProduction->mr_operation_type_id];
-            $dailyProductionQty = collect($dailyProductionAllData)
-            ->where('hr_unit_id',$dailyProduction->hr_unit_id)
-            ->where('stl_id',$dailyProduction->stl_id)
-            ->where('order_id',$dailyProduction->order_id)
-            ->where('po_id',$dailyProduction->po_id)
-            ->where('clr_id',$dailyProduction->clr_id)
-            ->where('mr_operation_type_id',$dailyProduction->mr_operation_type_id)
-            ->where('status',$dailyProduction->status)
-            ->where('washing_status',$operation == 'Wash' ? $dailyProduction->washing_status : null);
+            // $dailyProductionQty = collect($dailyProductionAllData)
+            // ->where('hr_unit_id',$dailyProduction->hr_unit_id)
+            // ->where('stl_id',$dailyProduction->stl_id)
+            // ->where('order_id',$dailyProduction->order_id)
+            // ->where('po_id',$dailyProduction->po_id)
+            // ->where('clr_id',$dailyProduction->clr_id)
+            // ->where('mr_operation_type_id',$dailyProduction->mr_operation_type_id)
+            // ->where('status',$dailyProduction->status)
+            // ->where('washing_status',$operation == 'Wash' ? $dailyProduction->washing_status : null);
+            $dailyProductionQty = $dailyProductionAllData[$dailyProduction->hr_unit_id][$dailyProduction->stl_id][$dailyProduction->order_id][$dailyProduction->po_id][$dailyProduction->clr_id][$dailyProduction->mr_operation_type_id][$dailyProduction->status][$operation == 'Wash' ? $dailyProduction->washing_status : null];
+           
 
             $created_at = Carbon::parse($dailyProduction->created_at)->format('Y-m-d');
             $dailyProduction->totalDayProdQty = $dailyProductionQty->whereBetween('created_at', [$created_at . " 00:00:00", $created_at . " 23:59:59"])->sum('prod_qty') ?? 0;
@@ -234,6 +239,7 @@ class DailyProductionListService extends BaseService
                             'washing_status' => $value['washing_status'],
                             'prod_date' => $lineWise['production_date'],
                             'prod_unit_id' => $lineWise['hr_unit_id'],
+                            'out_status' => $value['out_status'],
                             'id' => $value['id'],
                             'po_size' => isset($value['po_size']) && !$turnOfSize ? $value['po_size']:null,
                         ];
@@ -310,6 +316,7 @@ class DailyProductionListService extends BaseService
                             'prod_date' => $value['prod_date'],
                             'prod_unit_id' => $value['prod_unit_id'],
                             'po_status' => (int) $value['po_status'],
+                            'out_status' => $value['out_status'],
                             'washing_status' => $value['washing_status'],
                             'created_by' => auth()->user()->id
                         ]);

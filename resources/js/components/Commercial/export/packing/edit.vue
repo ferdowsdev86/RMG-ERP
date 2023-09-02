@@ -502,8 +502,11 @@
                                                 <th scope="col" style="width: 100px">
                                                     Packing Qty
                                                 </th>
-                                                <th v-if="buyer_id=='51'" scope="col" style="width: 200px">
-                                                    Gender
+                                                <th v-if="buyer_id=='51'" scope="col" style="width: 100px">
+                                                    Gender 
+                                                </th>
+                                                <th v-if="buyer_id=='51'" scope="col" style="width: 100px">
+                                                    Kits
                                                 </th>
                                             </tr>
                                         </thead>
@@ -539,6 +542,9 @@
                                                     <v-select class="select-data" id="gender" :filterable="false" v-model="item.gender" :options="Object.values(data.gender)" label="name" :reduce="(gn) => gn.name" placeholder="Choose Gender...">
                                                     </v-select>
                                                 </td>
+                                                <td v-if="buyer_id=='51'">
+                                                    <input type="number" v-model="item.kits" style="width: 100%;border: 1px solid cadetblue; border-radius: 5px; text-align: center;" />
+                                                </td>
                                             </tr>
                                         </tbody>
                                         <tfoot>
@@ -549,6 +555,8 @@
                                                 <th scope="col" style="width: 100px">
                                                     {{ Po_Packing_Qty }}
                                                 </th>
+                                                <td scope="col" v-if="buyer_id=='51'">
+                                                </td>
                                                 <td scope="col" v-if="buyer_id=='51'">
                                                 </td>
                                             </tr>

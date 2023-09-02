@@ -1,41 +1,11 @@
 <template>
-   
    <div class="">
         <div class="row mt-3 border-bottom">
             <div class="col-sm-12">
                 <div class="row">
-                    <div class="col-12">
-                        <div class="row my-auto border-bottom">
-                            <div class="col-sm-12 col-md-6 px-1">
-                                <div
-                                    class="form-group m-0 has-float-label select-search-group">
-                                    <input
-                                        type="text"
-                                        v-model="$parent.passDataToForm.fields.challan_no"
-                                        class="form-control"
-                                        id="challan_no"
-                                    />
-                                    <label for="challan_no">Challan No. <span class="text-danger">*</span></label>
-                                    <small v-if="$parent.errors.challan_no" class="text-danger">{{ $parent.errors.challan_no[0] }}</small>
-                                </div>
-                            </div>
-                            <div class="col-sm-12 col-md-6 px-1">
-                                <div
-                                    class="form-group m-0 has-float-label select-search-group">
-                                    <input
-                                        type="text"
-                                        v-model="$parent.passDataToForm.fields.category"
-                                        class="form-control"
-                                        id="category"
-                                        @keyup="getItemByCategory"
-                                    />
-                                    <label for="category">Category <span
-                                        class="text-danger">*</span></label>
-                                    <small v-if="$parent.errors.category" class="text-danger">{{ $parent.errors.category[0] }}</small>
-                                </div>
-                            </div>
-
-                            <div class="col-sm-12 col-md-6 px-1">
+                    <div class="col-12 pl-5 pr-5">
+                        <div class="row">
+                            <div class="col pr-0 pl-0">
                                 <div
                                     class="form-group m-0 has-float-label select-search-group">
                                     <v-select v-model="$parent.passDataToForm.fields.hr_unit_id"
@@ -55,8 +25,68 @@
                                     <small v-if="$parent.errors.hr_unit_id" class="text-danger">{{ $parent.errors.hr_unit_id[0] }}</small>
                                 </div>
                             </div>
+                            <div class="col pr-0">
+                                <div
+                                    class="form-group m-0 has-float-label select-search-group">
+                                    <input
+                                        type="text"
+                                        v-model="$parent.passDataToForm.fields.challan_no"
+                                        class="form-control"
+                                        id="challan_no"
+                                    />
+                                    <label for="challan_no">Challan No. <span class="text-danger">*</span></label>
+                                    <small v-if="$parent.errors.challan_no" class="text-danger">{{ $parent.errors.challan_no[0] }}</small>
+                                </div>
+                            </div>
 
-                            <div class="col-sm-12 col-md-6 px-1">
+                            <div class="col pr-0">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <input
+                                        type="text"
+                                        v-model="$parent.passDataToForm.fields.grn"
+                                        class="form-control"
+                                        id="challan_no"
+                                    />
+                                    <label for="challan_no">GRN </label>
+                                    <small v-if="$parent.errors.grn" class="text-danger">{{ $parent.errors.grn[0] }}</small>
+                                </div>
+                            </div>
+
+                            <div class="col pr-0">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <input
+                                        type="text"
+                                        v-model="$parent.passDataToForm.fields.receive_date"
+                                        class="report_date datepicker form-control"
+                                        placeholder="Receive Date"
+                                        autocomplete="off"
+                                        onfocus="(this.type='date')"
+                                        onblur="(this.type='text')"
+                                        id="receive_date"
+                                    />
+                                    <label for="receive_date">Receive Date <span class="text-danger">*</span></label>
+                                    <small v-if="$parent.errors.mr_supplier_id" class="text-danger">{{ $parent.errors.mr_supplier_id[0] }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col pr-0 pl-0">
+                                <div
+                                    class="form-group m-0 has-float-label select-search-group">
+                                    <input
+                                        type="text"
+                                        v-model="$parent.passDataToForm.fields.category"
+                                        class="form-control"
+                                        id="category"
+                                        @keyup="getItemByCategory"
+                                    />
+                                    <label for="category">Category <span
+                                        class="text-danger">*</span></label>
+                                    <small v-if="$parent.errors.category" class="text-danger">{{ $parent.errors.category[0] }}</small>
+                                </div>
+                            </div>
+
+                            <div class="col pr-0">
                                 <div
                                     class="form-group m-0 has-float-label select-search-group">
                                     <vue-autosuggest
@@ -65,28 +95,17 @@
                                         :input-props="{id:'autosuggest__input', placeholder:'Type to search type ...'}"
                                         @input="itemInputOnInputChange"
                                         @selected="itemInputOnSelected"
-                                    >  
+                                        :get-suggestion-value="getItemValue">  
                                         <template slot-scope="{suggestion}">
                                             <span class="my-suggestion-item">{{suggestion.item.label}}</span>
                                         </template>
                                     </vue-autosuggest>
-                                    <!-- <v-select v-model="$parent.passDataToForm.fields.item_name"
-                                              :options="$parent.passDataToForm.data.items"
-                                              label="label"
-                                              :reduce="item=>item.label"
-                                              id="mr_operation_type_id"
-                                              placeholder="Type to search type ..."
-                                    >
-                                        <template slot="no-options">
-                                            Type to search type ...
-                                        </template>
-                                    </v-select> -->
                                     <label for="mr_operation_type_id">Item <span class="text-danger">*</span></label>
                                     <small v-if="$parent.errors.item_name" class="text-danger">{{ $parent.errors.item_name[0] }}</small>
                                 </div>
                             </div>
 
-                            <div class="col-sm-12 col-md-6 px-1">
+                            <div class="col pr-0">
                                 <div
                                     class="form-group m-0 has-float-label select-search-group">
                                     <v-select v-model="$parent.passDataToForm.fields.uom"
@@ -104,6 +123,9 @@
                                     <small v-if="$parent.errors.uom" class="text-danger">{{ $parent.errors.uom[0] }}</small>
                                 </div>
                             </div>
+                        </div>
+
+                        <div class="row my-auto border-bottom">
 
                             <div class="col-sm-12 col-md-6 px-1">
                                 <div
@@ -159,8 +181,14 @@ export default {
         }
     },
     methods: {
+        getItemValue(item){
+            return item.item.label;
+        },
+
         itemInputOnSelected(item) {
-            this.$parent.passDataToForm.fields.item_name = item.item.label;
+            if (item) {
+                this.$parent.passDataToForm.fields.item_name = item.item.label;
+            }
         },
         itemInputOnInputChange(text) {
             if (text === '' || text === undefined) {

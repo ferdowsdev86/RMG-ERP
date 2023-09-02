@@ -210,6 +210,7 @@ export default {
                 });
         },
         async getDataLoad() {
+            // console.log('lorem')
             this.loading = true;
             let self = this;
 
@@ -224,6 +225,7 @@ export default {
 
             await axios
                 .post("/direct-inventory/machinary-stocks", {
+                    'search': this.search,
                     params: {
                         page: this.page
                     },

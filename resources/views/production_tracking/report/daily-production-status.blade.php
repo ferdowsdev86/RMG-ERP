@@ -11,13 +11,13 @@
         <table class="table table-bordered" style="width: 100% !important;">
             <thead>
                 <tr class="text-center">
-                    <td colspan="22" style="text-align: center; font-weight: bold;"><h1>{{$heading['unit_name']}}</h1></td>
+                    <td colspan="23" style="text-align: center; font-weight: bold;"><h1>{{$heading['unit_name']}}</h1></td>
                 </tr>
                 <tr class="text-center">
-                    <td colspan="22" style="text-align: center; font-weight: bold;"><h3>Daily Production Status</h3></td>
+                    <td colspan="23" style="text-align: center; font-weight: bold;"><h3>Daily Production Status</h3></td>
                 </tr>
                 <tr class="text-center">
-                    <td colspan="22" style="text-align: center; font-weight: bold;"><h3>Date : {{$heading['production_date']}}</h3></td>
+                    <td colspan="23" style="text-align: center; font-weight: bold;"><h3>Date : {{$heading['production_date']}}</h3></td>
                 </tr>
             </thead>
             <thead>
@@ -28,6 +28,7 @@
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Buyer</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Style</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">MBM NO</th>
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">PO NO</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Color Code</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Color Qty</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
@@ -125,6 +126,7 @@
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->b_shortname??''}}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->stl_no??''}}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->order_code??''}}</td>
+                    <td style="border: 1px solid black; text-align: center;">{{$styleData->po_no??''}}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->clr_name??''}}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->clr_qty??''}}</td>
                     
@@ -178,10 +180,12 @@
                     <td style="border: 1px solid black;"></td>
                     <td style="border: 1px solid black;"></td>
                     <td style="border: 1px solid black;"></td>
+                    <td style="border: 1px solid black;"></td>
                    
                 </tr>
                 @endforeach
                 <tr>
+                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
@@ -206,12 +210,13 @@
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$variation}}</td>
                 </tr>
                 <tr>
-                    <td colspan="22" style="vertical-align: middle; background-color: white; border: 1px solid black;"></td>
+                    <td colspan="23" style="vertical-align: middle; background-color: white; border: 1px solid black;"></td>
                 </tr>
             </tbody>
             @endforeach
             <tbody>
                 <tr>
+                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>

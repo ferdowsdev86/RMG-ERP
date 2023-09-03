@@ -25570,6 +25570,11 @@ var render = function render() {
             "vertical-align": "middle",
             "text-align": "center"
           }
+        }, [_vm._v(_vm._s(styleData.po_no))]), _vm._v(" "), _c("td", {
+          staticStyle: {
+            "vertical-align": "middle",
+            "text-align": "center"
+          }
         }, [_vm._v(_vm._s(styleData.clr_name))]), _vm._v(" "), _c("td", {
           staticStyle: {
             "vertical-align": "middle",
@@ -25657,8 +25662,13 @@ var render = function render() {
           "vertical-align": "middle",
           "text-align": "center"
         }
-      }, [_vm._v("New")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td")])];
+      }, [_vm._v("New")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td")])];
     }), _vm._v(" "), _c("tr", [_c("td", {
+      staticStyle: {
+        "vertical-align": "middle",
+        "background-color": "#ceebee"
+      }
+    }), _vm._v(" "), _c("td", {
       staticStyle: {
         "vertical-align": "middle",
         "background-color": "#ceebee"
@@ -25869,6 +25879,16 @@ var staticRenderFns = [function () {
       width: "6%"
     }
   }, [_vm._v("MBM NO")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("PO NO")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
       "text-align": "center",

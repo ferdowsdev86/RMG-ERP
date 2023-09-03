@@ -84,6 +84,7 @@
                                                 <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Buyer</th>
                                                 <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Style</th>
                                                 <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">MBM NO</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">PO NO</th>
                                                 <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Color Code</th>
                                                 <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Color Qty</th>
                                                 <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">
@@ -137,6 +138,7 @@
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.b_shortname }}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.stl_no}}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.order_code}}</td>
+                                                            <td style="vertical-align: middle; text-align: center;">{{styleData.po_no}}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.clr_name}}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.clr_qty}}</td>
                                                             <td style="vertical-align: middle; text-align: center;"> 
@@ -179,9 +181,11 @@
                                                         <td></td>
                                                         <td></td>
                                                         <td></td>
+                                                        <td></td>
                                                     </tr>
                                                 </template>
                                                 <tr>
+                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
                                                     <td style="vertical-align: middle; background-color: #ceebee;"></td>
                                                     <td style="vertical-align: middle; background-color: #ceebee;"></td>
                                                     <td style="vertical-align: middle; background-color: #ceebee;"></td>

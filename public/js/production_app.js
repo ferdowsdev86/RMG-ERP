@@ -7104,16 +7104,19 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     },
     outStatus: function outStatus(status, data) {
       console.log(data);
-      axios.post(this.url + '/production-tracking/out-status-change', _defineProperty({
-        status: fields.status,
-        opr_id: fields.opr_id,
+      var statusMode = this.fields.status;
+      var opr_id = this.fields.opr_id;
+      axios.post(this.url + '/production-tracking/out-status-change', {
+        statusMode: statusMode,
+        opr_id: opr_id,
         po_id: data.po_id,
         clr_id: data.clr_id,
         clr_qty: data.clr_qty,
         stl_id: data.stl_id,
         order_id: data.order_id,
-        hr_unit_id: data.hr_unit_id
-      }, "status", status)).then(function (response) {
+        hr_unit_id: data.hr_unit_id,
+        status: status
+      }).then(function (response) {
         data.out_status = parseInt(status);
       })["catch"](function (error) {
         if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
@@ -155931,7 +155934,7 @@ Vue.component('finishing-production-report', __webpack_require__(/*! ../componen
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

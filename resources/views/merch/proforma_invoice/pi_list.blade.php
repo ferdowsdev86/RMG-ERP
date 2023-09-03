@@ -62,7 +62,7 @@
 					<a href="#">Proforma Invoice</a>
 				</li>
 				<li class="active">Proforma Invoice List</li>
-                @if (request()->segment(2) != 'checking-info'){
+                @if (request()->segment(2) != 'checking-info')
                 <li class="top-nav-btn">
                     <a class="btn btn-sm btn-primary" href="{{ url('merch/pi/create') }}"><i class="las la-plus"></i> Create PI</a>
                 </li>

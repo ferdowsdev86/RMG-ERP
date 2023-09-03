@@ -35,6 +35,8 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->post('daily-production-po', 'DailyProductionController@getPo');
     $router->post('daily-production-size-qty', 'DailyProductionListController@getDailyProductionSizeQty');
 
+    $router->post('out-status-change', 'DailyProductionController@outStatusChange');
+
     // hourly production
     $router->post('hourly-production-outputs/increment', 'HourlyProductionController@increment');
     $router->post('hourly-production-outputs/decrement', 'HourlyProductionController@decrement');
@@ -77,6 +79,10 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     //daily finishing report 
     $router->resource('daily_finishing_report','FinishingProductionStatusController');
     $router->get('daily_finishing_excel_report','FinishingProductionStatusController@excelReport');
+
+    // line loading plan
+    $router->resource('line-loading-plan', 'LineLoadingPlanController');
+    $router->post('line-loading-plan-import', 'LineLoadingPlanController@upload');
 
 
 });

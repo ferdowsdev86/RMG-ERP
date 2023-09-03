@@ -204,21 +204,6 @@
                     </div>
                 </template>
 
-                <!-- <template v-for="(row, row_index) in options.responseData">
-                    <div
-                        class="dropdown-menu dropdown-menu-right"
-                        :id="'open-dropdown-'+row_index"
-                        style="position: absolute; transform: translate3d(-24px, 25px, 0px); top: 0px; left: 0px; will-change: transform;"
-                        x-placement="bottom-start"
-                    >
-                        <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" data-toggle="tooltip" data-placement="top" title="Edit" @click="editItem(row, options.responseData.indexOf(row))">
-                            <i class="ace-icon fa fa-pencil bigger-120"></i> Edit
-                        </a>
-                        <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" data-toggle="tooltip" data-placement="top" title="View" @click="viewItem(row)">
-                            <i class="ace-icon fa fa-file-text bigger-120"></i> View
-                        </a>
-                    </div>
-                </template> -->
             </div>
         </div>
 
@@ -270,9 +255,9 @@
                                                     </h5>
                                                     <div class="row py-3">
                                                         <div class="col-md-3 col-sm-4 px-1 pt-0 pb-3">
-                                                            <div class="form-group m-0 has-float-label select-search-group">
+                                                            <div class="form-group has-required m-0 has-float-label select-search-group">
                                                                 <v-select v-model="fields.file_id" :filterable="false" :options="files" label="file_no"
-                                                                :reduce="(file) => file.id" @search="onSearchFile" @input="getContractList" id="file_no" placeholder="Search File No. ... ...">
+                                                                :reduce="(file) => file.id" @search="onSearchFile" id="file_no" placeholder="Search File No. ... ...">
                                                                     <template slot="no-options">
                                                                         Type to
                                                                         search
@@ -284,7 +269,7 @@
                                                             </div>
                                                         </div>
                                                         <div class="col-md-3 col-sm-4 px-1 pt-0 pb-3">
-                                                            <div class="form-group m-0 has-float-label select-search-group">
+                                                            <div class="form-group has-required m-0 has-float-label select-search-group">
                                                                 <v-select v-model="fields.buyer_id" id="buyer_id" :options="attributes.buyers" label="b_shortname" :reduce="(buyer) => buyer.b_id" placeholder="Choose Buyer ..."></v-select>
                                                                 <label for="buyer_id">Buyer</label>
                                                             </div>
@@ -319,7 +304,7 @@
                                                             </div>
                                                         </div>
                                                         <div class="col-md-3 col-sm-4 px-1 pt-0 pb-3">
-                                                            <div class="form-group has-float-label">
+                                                            <div class="form-group has-required has-float-label">
                                                                 <v-select
                                                                     class="select-data"
                                                                     id="buyer_bank_branch_id"
@@ -348,7 +333,7 @@
                                                             </div>
                                                         </div>
                                                         <div class="col-md-3 col-sm-4 px-1 pt-0 pb-3">
-                                                            <div class="form-group has-float-label">
+                                                            <div class="form-group has-required has-float-label">
                                                                 <v-select
                                                                     class="select-data"
                                                                     id="lean_bank_branch_id"
@@ -387,51 +372,64 @@
                                                         <div class="col-md-1 text-right" style="display: flex;justify-content: end;align-items: center;">
                                                             <button v-if="modalType === 'Edit'" type="button" class="btn btn-success btn-sm" @click="addMoreAmend" title="Add More Amend"><i class="fa fa-plus-circle"></i></button>
                                                         </div>
-                                                        <div class="col-md-12">
+                                                        <div class="col-md-12 m-0" style="border-top:1px solid #eee;"></div>
+                                                        <div class="col-md-12 pt-0">
                                                             <div class="tabbable">
                                                                 <div class="tab-content no-border">
                                                                     <div v-for="(amend, k) in fields.amends" :key="k" :id="'tab_' + amend.amend_no" class="tab-pane" :class="k === amend_index ? ' in active' : ''">
                                                                         <div class="panel">
                                                                             <div class="panel-body p-0">
                                                                                 <div class="row">
+                                                                                    <div class="col-md-3 offset-md-9">
+                                                                                        <div class="form-group has-required has-float-label">
+                                                                                            <label for="elc_value">Amend Value</label>
+                                                                                            <input type="text" id="elc_value" class="form-control text-right" v-model="amend.total_value">
+                                                                                        </div>
+                                                                                    </div>
                                                                                     <div class="col-md-12 table-responsive">
                                                                                         <table class="table table-bordered table-striped c-table table-sm" cellpadding="0"
                                                                                                 cellspacing="0" border="0">
                                                                                                 <thead>
-                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary"></th>
-                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Sl No.</th>
-                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Tracking Code</th>
-                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">SC No.</th>
-                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Qty</th>
-                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Value</th>
+                                                                                                    <th style="vertical-align: middle" class="text-center bg-primary"></th>
+                                                                                                    <th style="vertical-align: middle" class="text-center bg-primary">Sl No.</th>
+                                                                                                    <th style="vertical-align: middle" class="text-center bg-primary">SC No.</th>
+                                                                                                    <th style="vertical-align: middle" class="text-center bg-primary">SC Issue Date</th>
+                                                                                                    <th style="vertical-align: middle" class="text-center bg-primary">SC Expire Date</th>
+                                                                                                    <th style="vertical-align: middle" class="text-center bg-primary">SC Value</th>
+                                                                                                    <th style="vertical-align: middle" class="text-center bg-primary">Total PO</th>
+                                                                                                    <th style="vertical-align: middle" class="text-center bg-primary">Total PO Qty</th>
+                                                                                                    <th style="vertical-align: middle" class="text-center bg-primary">Total PO Value</th>
                                                                                                 </thead>
                                                                                                 <tbody>
                                                                                                     <template v-if="Object.values(amend.items).length > 0">
-                                                                                                        <tr v-for="(item, k) in amend.items" :key="k">
-                                                                                                            <td class="text-center"><button type="button" @click="parseInt(item.lock_status) === 1 ? lockUnlockContractPI(amend,k,item) : null" class="btn btn-sm" :class="parseInt(item.lock_status) === 1 ? 'btn-danger' : 'btn-warning'"><i :class="parseInt(item.lock_status) === 1 ? 'fa fa-lock' : 'fa fa-unlock'"></i></button></td>
+                                                                                                        <tr v-for="(sc, k) in amend.items" :key="k">
+                                                                                                            <td class="text-center"><button type="button" @click="contractPOList(sc,k)" class="btn btn-sm btn-warning"><i class="fa fa-list-ol"></i></button></td>
                                                                                                             <td class="text-center">{{ k+1 }}</td>
-                                                                                                            <td class="text-center">{{ item.code }}</td>
-                                                                                                            <td class="text-center">{{ item.sc_no }}</td>
-                                                                                                            <td class="text-center">{{item.qty}}</td>
-                                                                                                            <td class="text-right">{{item.value}}</td>
+                                                                                                            <td class="text-center">{{ sc.sc_no }}</td>
+                                                                                                            <td class="text-center">{{sc.sc_date}}</td>
+                                                                                                            <td class="text-center">{{sc.close_date}}</td>
+                                                                                                            <td class="text-right">{{sc.sc_value}}</td>
+                                                                                                            <td class="text-center">{{sc.sc_po.length}}</td>
+                                                                                                            <td class="text-center">{{sc.total_po_qty}}</td>
+                                                                                                            <td class="text-right">{{sc.total_po_value}}</td>
                                                                                                         </tr>
                                                                                                     </template>
                                                                                                     <template v-else>
-                                                                                                        <tr><td colspan="6" class="text-center text-danger">No Data Found</td></tr>
+                                                                                                        <tr><td colspan="9" class="text-center text-danger">No Data Found</td></tr>
                                                                                                     </template>
                                                                                                     <tr>
                                                                                                         <td class="text-center">
-                                                                                                            <button v-show="contractList.length > 0 || modalType === 'Edit'" type="button"
+                                                                                                            <button type="button"
                                                                                                                 class="btn btn-sm btn-success"
-                                                                                                                title="Show PO List" @click="
-                                                                                                                    showContractList()
-                                                                                                                ">
+                                                                                                                title="Show Sales Contract List" @click="getContractList()">
                                                                                                                 <i class="fa fa-list"></i>
                                                                                                             </button>
                                                                                                         </td>
-                                                                                                        <td colspan="3"><b>Total</b></td>
+                                                                                                        <td colspan="4"><b>Total</b></td>
+                                                                                                        <td  class="text-right"><b>{{amend.total_sc_value}}</b></td>
+                                                                                                        <td class="text-center"><b>{{amend.total_po}}</b></td>
                                                                                                         <td class="text-center"><b>{{amend.total_qty}}</b></td>
-                                                                                                        <td  class="text-right"><b>{{amend.total_value}}</b></td>
+                                                                                                        <td class="text-right"><b>{{amend.total_po_value}}</b></td>
                                                                                                     </tr>
                                                                                                 </tbody>
                                                                                         </table>
@@ -453,14 +451,30 @@
                                 </div>
                             </div>
                             <div class="modal-footer">
-                                <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialog = false"><i class="las la-times"></i> Close</button>
-                                <button
-                                    type="button"
-                                    id="splTrackDone"
-                                    class="btn btn-primary btn-sm text-white"
-                                    @click="modalType === 'Add' ? save() : update()">
-                                    <i v-if="btnloader" class="fa fa-spinner fa-spin"></i> <i v-else class="las la-check"></i> {{modalType === 'Add' ? 'Save' : 'Update'}}
-                                </button>
+                                <div class="row">
+                                    <div class="col-md-6"></div>
+                                    <div class="col-md-6">
+                                        <div class="row">
+                                            <div class="col-md-4 offset-md-3">
+                                                <div class="form-group has-required has-float-label">
+                                                    <label for="elc_value">Total ELC Value</label>
+                                                    <input type="text" id="elc_value" class="form-control text-right" disabled :value="totalELCValue">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-5 text-right">
+                                                <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialog = false"><i class="las la-times"></i> Close</button>
+                                                <button
+                                                    type="button"
+                                                    id="splTrackDone"
+                                                    class="btn btn-primary btn-sm text-white"
+                                                    @click="modalType === 'Add' ? save() : update()">
+                                                    <i v-if="btnloader" class="fa fa-spinner fa-spin"></i> <i v-else class="las la-check"></i> {{modalType === 'Add' ? 'Save' : 'Update'}}
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
                             </div>
                         </form>
                     </div>
@@ -469,28 +483,50 @@
         </div>
         <!-- End :: ELC Amend -->
 
-        <!-- Start :: PI Select Modal -->
-        <div v-if="contract_pi_dialog" id="right_modal_item" role="dialog" aria-labelledby="right_modal_item"
+        <!-- Start :: Sales Contract Modal -->
+        <div v-if="contract_modal" id="right_modal_item" role="dialog" aria-labelledby="right_modal_item"
             class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
             <div class="modal-dialog modal-lg right-modal-width" role="document">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <a class="view prev_btn-job" @click="contract_pi_dialog = false" data-toggle="tooltip"
+                        <a class="view prev_btn-job" @click="contract_modal = false" data-toggle="tooltip"
                             data-dismiss="modal" data-placement="top" title="" data-original-title="Payment Planning">
                             <i class="las la-chevron-left"></i>
                         </a>
-                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">PI List</h5>
-                        <button type="button" class="close" @click="contract_pi_dialog = false" data-dismiss="modal"
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">SC List</h5>
+                        <button type="button" class="close" @click="contract_modal = false" data-dismiss="modal"
                             aria-label="Close">
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
                     <div class="modal-body py-2" style="padding-top: 20px">
-                        <div class="row mt-2">
-                            <div class="icon-input col-md-11 p-0 m-0 offset-md-8">
-                                <input class="form-control float-right bg-white" style="width: 250px" type="text"
-                                    v-model="searchValue" placeholder="Search..." />
-                                <i class="fa fa-search"></i>
+                        <div class="row" v-if="sc_loader">
+                            <div class="col">
+                                <div class="panel">
+                                    <div class="panel-body pt-5">
+                                        <div class="pageload report-section-fixed">
+                                            <div class="animationLoading">
+                                                <div id="container-loader">
+                                                    <div id="one"></div>
+                                                    <div id="two"></div>
+                                                    <div id="three"></div>
+                                                </div>
+                                                <div id="four"></div>
+                                                <div id="five"></div>
+                                                <div id="six"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-2" v-else>
+                            <div class="col-md-12 py-0">
+                                <div class="icon-input">
+                                    <input class="form-control float-right bg-white" style="width: 250px;margin-bottom:0 !important;" type="text"
+                                        v-model="searchValue" placeholder="Search..." />
+                                    <i class="fa fa-search"></i>
+                                </div>
                             </div>
                             <div class="col-md-12 table-responsive" style="margin-bottom:100px;">
                                 <table class="table table-bordered table-striped c-table table-sm">
@@ -498,30 +534,30 @@
                                             <th style="vertical-align: middle;width:50px;" class="sticky-head text-center bg-primary">
                                                 <div class="custom-control custom-checkbox custom-control-inline move-checkbox" style="margin-left: 10px;">
                                                     <input type="checkbox" class="custom-control-input" :id="'item-check-pi'"
-                                                        v-model="isCheckAll" @click="checkPIAll()" />
+                                                        v-model="isCheckAll" @click="selectAllSC()" />
                                                     <label class="custom-control-label" :for="'item-check-pi'"></label>
                                                 </div>
                                             </th>
                                             <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Sl No.</th>
-                                            <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Tracking Code</th>
                                             <th style="vertical-align: middle" class="sticky-head text-center bg-primary">SC No.</th>
-                                            <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Qty</th>
-                                            <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Value</th>
+                                            <th style="vertical-align: middle" class="sticky-head text-center bg-primary">SC Issue Date</th>
+                                            <th style="vertical-align: middle" class="sticky-head text-center bg-primary">SC Expire Date</th>
+                                            <th style="vertical-align: middle" class="sticky-head text-center bg-primary">SC Value</th>
                                     </thead>
                                     <tbody>
                                         <template v-if="Object.values(contractList).length > 0">
                                                 <tr v-for="(item, k) in contractList" :key="k">
                                                     <td class="text-center">
                                                         <div class="custom-control custom-checkbox custom-control-inline move-checkbox" style="margin-left: 10px;">
-                                                            <input type="checkbox" class="custom-control-input" :id="'item-check-' + (k+1)" v-model="item.checked" @change="selectedPIItem()" />
+                                                            <input type="checkbox" class="custom-control-input" :id="'item-check-' + (k+1)" v-model="amend_sc_list" :value="item.sc_id" @change="selectSC()" />
                                                             <label class="custom-control-label" :for="'item-check-' + (k+1)"></label>
                                                         </div>
                                                     </td>
                                                     <td class="text-center">{{ k+1 }}</td>
-                                                    <td class="text-center">{{ item.code }}</td>
                                                     <td class="text-center">{{ item.sc_no }}</td>
-                                                    <td class="text-center">{{item.qty}}</td>
-                                                    <td class="text-right">{{item.value}}</td>
+                                                    <td class="text-center">{{ item.sc_date }}</td>
+                                                    <td class="text-center">{{item.close_date}}</td>
+                                                    <td class="text-right">{{item.sc_value}}</td>
                                                 </tr>
                                         </template>
                                         <template v-else>
@@ -534,19 +570,152 @@
 
                         <div class="modal-footer">
                             <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
-                                @click="contract_pi_dialog = false">
+                                @click="contract_modal = false">
                                 <i class="las la-times"></i> Close
                             </button>
                             <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
-                                @click="selectItem()">
-                                <i class="las la-check"></i> Done
+                                @click="confirmSelectedSC()">
+                                <i class="las la-check"></i> Confirm
                             </button>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        <!-- End :: PI Select Modal -->
+        <!-- End :: Sales Contract Modal -->
+
+        <!-- Start :: PO List Modal -->
+        <div v-if="po_modal" id="right_modal_item" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+            <div class="modal-dialog modal-lg right-modal-width" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <a class="view prev_btn-job" @click="po_modal = false" data-toggle="tooltip"
+                            data-dismiss="modal" data-placement="top" title="" data-original-title="Payment Planning">
+                            <i class="las la-chevron-left"></i>
+                        </a>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
+                            Amend {{ fields.amends[amend_index].amend_no }} - SC {{ fields.amends[amend_index].items[amend_sc_index].sc_no }} PO List
+                        </h5>
+                        <button type="button" class="close" @click="po_modal = false" data-dismiss="modal"
+                            aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body py-2" style="padding-top: 20px">
+                        <div class="row" v-if="po_loader">
+                            <div class="col">
+                                <div class="panel">
+                                    <div class="panel-body pt-5">
+                                        <div class="pageload report-section-fixed">
+                                            <div class="animationLoading">
+                                                <div id="container-loader">
+                                                    <div id="one"></div>
+                                                    <div id="two"></div>
+                                                    <div id="three"></div>
+                                                </div>
+                                                <div id="four"></div>
+                                                <div id="five"></div>
+                                                <div id="six"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-2" v-else>
+                            <div class="col-md-12 py-0">
+                                <div class="icon-input">
+                                    <input class="form-control float-right bg-white" style="width: 250px;margin-bottom:0 !important;" type="text"
+                                        v-model="poSearchValue" placeholder="Search..." />
+                                    <i class="fa fa-search"></i>
+                                </div>
+                            </div>
+                            <div class="col-md-12 table-responsive" style="margin-bottom:100px;">
+                                <table class="table table-bordered m-0 c-table table-sm">
+                                    <thead>
+                                        <tr class="sticky-head">
+                                            <th class="bg-primary text-center" width="25px">SL</th>
+                                            <th class="bg-primary text-center">PO No.</th>
+                                            <th class="bg-primary text-center">Order No.</th>
+                                            <th class="bg-primary text-center">Style No.</th>
+                                            <th class="bg-primary text-center">Country</th>
+                                            <th class="bg-primary text-center">Color</th>
+                                            <th class="bg-primary text-center">Delivery Date</th>
+                                            <th class="bg-primary text-center">PO Qty</th>
+                                            <th class="bg-primary text-center">Price</th>
+                                            <th class="bg-primary text-center">
+                                                <div class="custom-control custom-checkbox custom-control-inline move-checkbox" style="margin-left: 10px;">
+                                                    <input type="checkbox" class="custom-control-input" :id="'item-check-po'"
+                                                        v-model="isPOCheckAll" @click="selectAllPO()" />
+                                                    <label class="custom-control-label" :for="'item-check-po'"></label>
+                                                </div>
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-show="!poList.length">
+                                            <td colspan="10" class="text-center text-danger">
+                                                No Records Found
+                                            </td>
+                                        </tr>
+                                        <tr v-show="poList.length" v-for="(po, i) in poList" :key="po.po_id">
+                                            <td class="text-center">
+                                                {{ i + 1 }}
+                                            </td>
+                                            <td class="text-left">
+                                                {{ po.po_no }}
+                                            </td>
+                                            <td class="text-left">
+                                                {{ po.order_code }}
+                                            </td>
+                                            <td class="text-left">
+                                                {{ po.stl_no }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ po.cnt_name }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ po.clr_name }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ po.fob_date }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ po.po_qty }}
+                                            </td>
+                                            <td class="text-right">
+                                                {{ po.upx }}
+                                            </td>
+                                            <td class="text-center">
+                                                <div class="custom-control custom-checkbox custom-control-inline move-checkbox" style="margin-left: 10px;">
+                                                    <input type="checkbox" class="custom-control-input" :id="`po_no_${po.po_id}`" v-model="amend_sc_po_list"
+                                                     :value="po.po_id" @change="selectPO()" />
+                                                    <label class="custom-control-label" :for="`po_no_${po.po_id}`"></label>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                @click="po_modal = false">
+                                <i class="las la-times"></i> Close
+                            </button>
+                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                                @click="confirmSelectedPo()">
+                                <i class="las la-check"></i> Confirm
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- End :: PO List Modal -->
 
         <!-- Start :: ELC View -->
         <div id="right_modal_item" v-if="view_dialog" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5);">
@@ -718,17 +887,19 @@ export default {
     },
     data() {
         return {
-            loader: true,
-            btnloader: true,
-            filterLCNumberInput: "",
+            loader: false,
+            sc_loader: false,
+            po_loader: false,
+            btnloader: false,
             modalType: "Add",
             modalTitle: "",
             dialog: false,
             view_dialog: false,
-            contract_pi_dialog: false,
-            viewDialog: false,
-            orderListDataModal:false,
+            contract_modal: false,
+            po_modal: false,
+
             searchValue: "",
+            poSearchValue: "",
             files:[],
             sc_list:[],
             buyer_bank_branches:[],
@@ -737,9 +908,14 @@ export default {
             editIndex:"",
             amend_index:0,
             errors:{},
-            checkedItems:[],
+            amend_sc_list:[],
             isCheckAll:false,
+            isPOCheckAll:false,
             viewData:{},
+            amend_sc_index:'',
+            amend_sc_po_list:[],
+            sc_po_list:[],
+            elc_invoice_po_list:[],
             top: "0px",
             left: "0px",
             defaultOrder: "",
@@ -908,6 +1084,38 @@ export default {
             }
             return resultArray;
         },
+        poList() {
+            let resultArray = this.sc_po_list;
+            if (this.poSearchValue != "" && this.poSearchValue) {
+                resultArray = resultArray.filter((item) => {
+                    return (
+                        item.po_no
+                            ?.toLowerCase()
+                            .includes(this.poSearchValue.toLowerCase().trim()) ||
+                        item.order_code
+                            ?.toLowerCase()
+                            .includes(this.poSearchValue.toLowerCase().trim()) ||
+                        item.cnt_name
+                            ?.toLowerCase()
+                            .includes(this.poSearchValue.toLowerCase().trim()) ||
+                        item.stl_no
+                            ?.toLowerCase()
+                            .includes(this.poSearchValue.toLowerCase().trim()) ||
+                        item.clr_name
+                            ?.toLowerCase()
+                            .includes(this.poSearchValue.toLowerCase().trim()) ||
+                        item.fob_date
+                            ?.toLowerCase()
+                            .includes(this.poSearchValue.toLowerCase().trim())
+                    );
+                });
+            }
+            return resultArray;
+        },
+        totalELCValue() {
+            this.fields.total_value = parseFloat(this.fields.amends.reduce((total, {total_value}) => parseFloat(total) + parseFloat(total_value), 0)).toFixed(2);
+            return this.fields.total_value;
+        },
     },
 
     methods: {
@@ -1018,114 +1226,145 @@ export default {
         },
         getContractList()
         {
-            this.sc_list = [];
-            if(this.fields.id)
+            if(this.fields.file_id)
             {
-                axios.get(`/commercial/export/elc-contract-list/${this.fields.file_id}?elc_id=${this.fields.id}&&amend_id=${this.fields.amends[this.amend_index].id}`)
-                    .then((response) => {
-                        this.sc_list = response.data.items;
-                        let total_checked = 0;
-                        Object.values(this.sc_list).forEach((item) => {
-                            console.log((this.fields.amends[this.amend_index].items).map(value => value.id));
-                            if((this.fields.amends[this.amend_index].items).map(value => value.id).includes(item.id))
-                            {
-                                item.checked = true;
-                                total_checked++;
-                            }else{
-                                item.checked = false;
-                            }
-                        });
-                        if (this.sc_list.length > 0 && (this.sc_list.length === total_checked)) {
-                            this.isCheckAll = true;
-                        }else {
-                            this.isCheckAll = false;
-                        }
-                        this.contract_pi_dialog = true;
-                    })
-                    .catch((error) => {
-                        console.log(error);
-                        this.errors = true;
-                    });
-            }else{
+                this.sc_loader = true;
+                this.sc_list = [];
+                this.amend_sc_list = [];
+                this.isCheckAll = false;
+                this.contract_modal = true;
+                this.searchValue= "";
+
                 axios.get(`/commercial/export/elc-contract-list/${this.fields.file_id}`)
                     .then((response) => {
-                        this.sc_list = response.data.items;
-                        Object.values(this.sc_list).forEach((item) => {
-                            item.checked = false;
-                        });
-                        this.fields.buyer_id = response.data.buyer_id;
-                        this.isCheckAll = false;
-                        this.contract_pi_dialog = true;
+
+                        this.sc_list = Object.values(response.data);
+                        this.amend_sc_list = Object.values(this.fields.amends[this.amend_index].items).length > 0 ? (this.fields.amends[this.amend_index].items).map(value => value.sc_id) : [];
+                        if (this.sc_list.length === this.amend_sc_list.length) {
+                            this.isCheckAll = true;
+                        }
+                        this.sc_loader = false;
                     })
                     .catch((error) => {
                         console.log(error);
                         this.errors = true;
                     });
+            }else{
+                $.notify('Please select file first','error');
             }
 
         },
-        showContractList()
+        contractPOList(sc,index)
         {
-            if(this.fields.id)
-            {
-                
-                this.getContractList();
-            }else{
-                this.isCheckAll = false;
-                this.contract_pi_dialog = true;
-            }
+            this.poSearchValue= "";
+            this.po_loader = true;
+            this.sc_po_list = [];
+            this.amend_sc_po_list = [];
+            this.isPOCheckAll = false;
+            this.po_modal = true;
+            this.amend_sc_index = index;
+            axios.get(`/commercial/export/elc-contract-po-list?sc_id=${sc.sc_id}&&elc_id=${this.fields.id}&&elc_amend_id=${this.fields.amends[this.amend_index].id}`)
+                .then((response) => {
+
+                    this.sc_po_list = Object.values(response.data);
+                    this.amend_sc_po_list = sc.sc_po;
+                    if(sc.sc_po.length === 0)
+                    {
+                        this.amend_sc_po_list = this.sc_po_list.filter(po => po.elc_id).map(po => po.po_id);
+                    }
+                    if (this.sc_po_list.length === this.amend_sc_po_list.length) {
+                        this.isPOCheckAll = true;
+                    }
+                    this.po_loader = false;
+                })
+                .catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                });
+
 
         },
-        selectItem() {
-            let total_checked = 0;
-            let total_qty = 0;
-            let total_value = 0;
-            let pi_data = [];
-            Object.values(this.contractList).forEach((item) => {
-                if(item.checked === true)
-                {
-                    total_checked++;
-                    pi_data.push(item);
-                    total_qty += parseInt(item.qty);
-                    total_value += parseFloat(item.value);
-                }
-            });
-            if (total_checked > 0) {
-                this.fields.amends[this.amend_index].items = [];
-                this.fields.amends[this.amend_index].items = pi_data;
-                this.fields.amends[this.amend_index].total_qty = parseInt(total_qty);
-                this.fields.amends[this.amend_index].total_value = parseFloat(total_value).toFixed(2);
-                this.contract_pi_dialog = false;
-            }else{
-                $.notify('Please checked at least one data','error');
-            }
-        },
-        checkPIAll() {
+        selectAllSC() {
             this.isCheckAll = !this.isCheckAll;
+            this.amend_sc_list = [];
             if (this.contractList.length > 0 && this.isCheckAll === true) {
                 Object.values(this.contractList).forEach((item) => {
-                    item.checked = true;
-                });
-            } else {
-                Object.values(this.contractList).forEach((item) => {
-                    item.checked = false;
+                    this.amend_sc_list.push(item.sc_id);
                 });
             }
         },
-        selectedPIItem() {
-            let total_checked = 0;
-            Object.values(this.contractList).forEach((item) => {
-                if(item.checked === true)
-                {
-                    total_checked++;
-                }
-            });
-            if (this.contractList.length === total_checked) {
+        selectSC() {
+            if (this.contractList.length === this.amend_sc_list.length) {
                 this.isCheckAll = true;
             }else {
                 this.isCheckAll = false;
             }
         },
+        selectAllPO() {
+            this.isPOCheckAll = !this.isPOCheckAll;
+            this.amend_sc_po_list = [];
+            if (this.poList.length > 0 && this.isPOCheckAll === true) {
+                Object.values(this.poList).forEach((po) => {
+                    this.amend_sc_po_list.push(po.po_id);
+                });
+            }
+        },
+        selectPO() {
+            if (this.poList.length === this.amend_sc_po_list.length) {
+                this.isCheckAll = true;
+            }else {
+                this.isCheckAll = false;
+            }
+        },
+        confirmSelectedSC() {
+            let total_qty = 0;
+            let total_value = 0;
+            if (this.amend_sc_list.length > 0) {
+                let amend_sc_list = this.fields.amends[this.amend_index].items.length > 0 ? (this.fields.amends[this.amend_index].items).map(value => value.sc_id) : [];
+                Object.values(this.contractList).forEach((item) => {
+                    if(this.amend_sc_list.includes(item.sc_id) && !amend_sc_list.includes(item.sc_id))
+                    {
+                        this.fields.amends[this.amend_index].items.push(Object.assign(item,{sc_po:[],total_po_qty:0,total_po_value:0}));
+                    }
+                });
+                this.contract_modal = false;
+                this.calculate_amend_data();
+            }else{
+                $.notify('Please checked at least one data','error');
+            }
+        },
+
+        calculate_amend_data()
+        {
+            this.fields.amends[this.amend_index].total_sc_value = parseFloat(this.fields.amends[this.amend_index].items.reduce((total, {sc_value}) => parseFloat(total) + parseFloat(sc_value), 0)).toFixed(2);
+            this.fields.amends[this.amend_index].total_qty = parseFloat(this.fields.amends[this.amend_index].items.reduce((total, {total_po_qty}) => parseInt(total) + parseInt(total_po_qty), 0)).toFixed(2);
+            this.fields.amends[this.amend_index].total_po_value = parseFloat(this.fields.amends[this.amend_index].items.reduce((total, {total_po_value}) => parseFloat(total) + parseFloat(total_po_value), 0)).toFixed(2);
+            this.fields.amends[this.amend_index].total_po = parseInt(this.fields.amends[this.amend_index].items.reduce((total, sc) => parseInt(total) + parseInt(sc.sc_po.length), 0));
+        },
+
+        confirmSelectedPo()
+        {
+            let total_qty = 0;
+            let total_value = 0;
+            if (this.amend_sc_po_list.length > 0) {
+                this.fields.amends[this.amend_index].items[this.amend_sc_index].sc_po = [];
+                Object.values(this.poList).forEach((item) => {
+                    if(this.amend_sc_po_list.includes(item.po_id))
+                    {
+                        this.fields.amends[this.amend_index].items[this.amend_sc_index].sc_po.push(item.po_id);
+                        total_qty += parseInt(item.po_qty);
+                        total_value += parseFloat(parseInt(item.po_qty) * parseFloat(item.upx));
+                    }
+                });
+                this.fields.amends[this.amend_index].items[this.amend_sc_index].total_po_qty = parseInt(total_qty);
+                this.fields.amends[this.amend_index].items[this.amend_sc_index].total_po_value = parseFloat(total_value).toFixed(2);
+                this.po_modal = false;
+                this.calculate_amend_data();
+            }else{
+                $.notify('Please checked at least one data','error');
+            }
+        },
+
         bankToBranch(data,condition){
             axios.get('/commercial/export/sales_contract/branch/'+data)
                 .then((response) => {
@@ -1152,23 +1391,27 @@ export default {
             this.amend_index = this.fields.amends.length;
             this.fields.amends.push({
                 id:"",
-                amend_no:amend,
+                amend_no: amend,
                 items:[],
+                total_po:0,
                 total_qty:0,
+                total_po_value:0,
                 total_value:0,
+                total_sc_value:0,
             });
         },
         removeAmend(index){
             this.fields.amends.splice(index, 1);
             this.amend_index = 0;
-            this.amend_pi_foc();
         },
         addItem()
         {
+            this.searchValue= "";
+            this.poSearchValue= "";
             this.btnloader = false;
             this.sc_list = [];
             this.files = [];
-            this.checkedItems=[];
+            this.amend_sc_list=[];
             this.isCheckAll=false;
             this.fields = {
                 id:"",
@@ -1182,12 +1425,16 @@ export default {
                 lean_bank_branch_id: '',
                 elc_no:'',
                 elc_date:'',
+                total_value:0,
                 amends:[{
                     id:"",
                     amend_no:0,
                     items:[],
+                    total_po:0,
                     total_qty:0,
+                    total_po_value:0,
                     total_value:0,
+                    total_sc_value:0,
                 }],
             };
             this.dialog = true;
@@ -1198,6 +1445,8 @@ export default {
         },
 
         editItem(data, k) {
+            this.searchValue= "";
+            this.poSearchValue= "";
             this.btnloader = false;
             this.loader = true;
             this.dialog = true;
@@ -1207,10 +1456,16 @@ export default {
             this.editIndex = k;
             this.sc_list = [];
             this.files = [{id:data.file_id,file_no:data.file_no}];
-            this.checkedItems=[];
+            this.amend_sc_list=[];
             this.isCheckAll=false;
+            this.isPOCheckAll=false;
             this.buyer_bank_branches=[];
             this.lean_bank_branches=[];
+            this.amend_index=0;
+            this.amend_sc_index='';
+            this.amend_sc_po_list=[];
+            this.sc_po_list=[];
+            this.elc_invoice_po_list=[];
             this.bankToBranch(data.buyer_bank_id,1);
             this.bankToBranch(data.lean_bank_id,2);
             this.fields = {
@@ -1220,24 +1475,25 @@ export default {
                 buyer_id: data.buyer_id,
                 buyer: data.b_shortname,
                 buyer_bank_id: data.buyer_bank_id,
-                buyer_bank_branch_id: '',
+                buyer_bank_branch_id: parseInt(data.buyer_bank_branch_id),
                 lean_bank_id: data.lean_bank_id,
-                lean_bank_branch_id: '',
+                lean_bank_branch_id: parseInt(data.lean_bank_branch_id),
                 elc_no:data.elc_no,
                 elc_date:data.elc_date,
+                total_value:data.total_value,
                 amends:[],
             };
             try {
                 axios.get("/commercial/export/elc/" + data.id).then((response) => {
-
-                    this.fields.amends = response.data.amends;
-                    setTimeout(() => {
-                        this.fields.buyer_bank_branch_id = parseInt(response.data.buyer_bank_branch_id);
-                        this.fields.lean_bank_branch_id = parseInt(response.data.lean_bank_branch_id);
-                        this.loader = false;
-                    }, 500);
-
+                    this.loader = false;
+                    if(response.data.type === 'success')
+                    {
+                        this.fields.amends = response.data.master.amends;
+                    }else{
+                        $.notify(response.data.message,response.data.type);
+                    }
                 });
+
             } catch (e) {
                 console.log(e);
             }
@@ -1283,22 +1539,36 @@ export default {
             }else if(!this.fields.lean_bank_branch_id)
             {
                 $.notify('Lean bank branch is requried!','error');
+            }else if(!this.fields.total_value)
+            {
+                $.notify('ELC total value is requried!','error');
             }else{
-                try {
-                    this.btnloader = true;
-                    axios
-                    .post("/commercial/export/elc", this.fields)
-                    .then((response) => {
-                        $.notify(response.data.message, response.data.type);
-                        this.btnloader = false;
-                        if (response.data.type === "success") {
-                            this.getListData();
-                            this.dialog = false;
-                        }
-                    });
-                } catch (e) {
-                    console.log(e);
+                let counter = 0;
+                this.fields.amends.forEach((amend)=> {
+                    if(!amend.total_value || parseFloat(amend.total_value) <= 0)
+                    {
+                        counter++;
+                        $.notify(`Amend ${amend.amend_no} value is required and greater than zero`,'error');
+                    }
+                })
+                if(counter === 0){
+                    try {
+                        this.btnloader = true;
+                        axios
+                        .post("/commercial/export/elc", this.fields)
+                        .then((response) => {
+                            $.notify(response.data.message, response.data.type);
+                            this.btnloader = false;
+                            if (response.data.type === "success") {
+                                this.getListData();
+                                this.dialog = false;
+                            }
+                        });
+                    } catch (e) {
+                        console.log(e);
+                    }
                 }
+
             }
         },
         update() {
@@ -1326,22 +1596,35 @@ export default {
             }else if(!this.fields.lean_bank_branch_id)
             {
                 $.notify('Lean bank branch is requried!','error');
+            }else if(!this.fields.total_value)
+            {
+                $.notify('ELC total value is requried!','error');
             }else{
-                try {
-                    this.btnloader = true;
-                    axios
-                    .put("/commercial/export/elc/"+this.fields.id, this.fields)
-                    .then((response) => {
-                        $.notify(response.data.message, response.data.type);
-                        this.btnloader = false;
-                        if (response.data.type === "success") {
-                            this.getListData();
-                            this.editIndex = '';
-                            this.dialog = false;
-                        }
-                    });
-                } catch (e) {
-                    console.log(e);
+                let counter = 0;
+                this.fields.amends.forEach((amend)=> {
+                    if(!amend.total_value || parseFloat(amend.total_value) <= 0)
+                    {
+                        counter++;
+                        $.notify(`Amend ${amend.amend_no} value is required and greater than zero`,'error');
+                    }
+                })
+                if(counter === 0){
+                    try {
+                        this.btnloader = true;
+                        axios
+                        .put("/commercial/export/elc/"+this.fields.id, this.fields)
+                        .then((response) => {
+                            $.notify(response.data.message, response.data.type);
+                            this.btnloader = false;
+                            if (response.data.type === "success") {
+                                this.getListData();
+                                this.editIndex = '';
+                                this.dialog = false;
+                            }
+                        });
+                    } catch (e) {
+                        console.log(e);
+                    }
                 }
             }
         },
@@ -1369,6 +1652,11 @@ export default {
 </script>
 
 <style scoped>
+.sticky-head{
+    position: sticky;
+    top: 0 !important;
+    z-index: 999 !important;
+}
     .report-header {
         display: none;
     }
@@ -1591,11 +1879,7 @@ export default {
     .custom-bg {
         background: #e9ecef;
     }
-    .sticky-head {
-        position: sticky;
-        top: 0;
-        background: #fff;
-    }
+
     .c-table td {
         white-space: nowrap;
     }

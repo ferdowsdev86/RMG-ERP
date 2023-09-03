@@ -61,6 +61,7 @@
 
                     </div>
                     <div class="modal-body">
+                        <!-- Start :: G-Star Buyer -->
                         <div style="width:100%" id="printArea" v-if="parseInt(item.mr_buyer_b_id) === 49">
                             <table class="table table-bordered custom-table" width="100%">
                                 <tbody>
@@ -273,14 +274,15 @@
                                             <div style="margin:0;" v-html="item.documents_address"></div>
                                         </td>
                                         <td style="text-transform:uppercase;padding: 5px;vertical-align: top;" width="20%">
-                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Advising Bank:</b></p>
-                                            <p style="margin:0;">
-                                                {{ item.negotiating_bank }}
-                                            </p>
-                                            <div style="margin:0;" v-html="item.lc_bank_branch_address"></div>
-                                            <p style="margin:0;">ACCOUNT NO: {{ item.lean_bank_acc_no }}</p>
-                                            <p style="margin:0;">SWIFT NO: {{ item.lean_bank_swift_code }}</p>
-
+                                            <template v-if="parseInt(item.lc_type) !== 4">
+                                                <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Advising Bank:</b></p>
+                                                <p style="margin:0;">
+                                                    {{ item.negotiating_bank }}
+                                                </p>
+                                                <div style="margin:0;" v-html="item.lc_bank_branch_address"></div>
+                                                <p style="margin:0;">ACCOUNT NO: {{ item.lean_bank_acc_no }}</p>
+                                                <p style="margin:0;">SWIFT NO: {{ item.lean_bank_swift_code }}</p>
+                                            </template>
                                         </td>
                                     </tr>
                                 </tbody>
@@ -315,6 +317,8 @@
                                 </table>
                             </div>
                         </div>
+                        <!-- End :: G-Star Buyer -->
+
                         <!--  Start :: Winner Buyer -->
                         <div style="width:100%" id="printArea" v-else-if="parseInt(item.mr_buyer_b_id) === 102">
                             <table class="table table-bordered custom-table" width="100%">
@@ -627,10 +631,8 @@
                                         </td>
                                         <td style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="25%">
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">LC Issuing Bank:</b></p>
-                                            <p style="margin:0;">
-                                                {{ item.lc_issue_bank }}<br>
-                                                {{ item.buyer_bank_branch_address }}
-                                            </p>
+                                            <p style="margin:0;">{{ item.lc_issue_bank }}</p>
+                                            <p style="margin:0;" v-html="item.buyer_bank_branch_address"></p>
                                         </td>
                                         <td rowspan="5" width="25%" style="text-transform:uppercase;vertical-align:top !important;padding: 5px;">
                                             <p style="text-decoration:underline;text-decoration-thickness: 1.2px;"><b>SHIPPING MARKS</b></p>
@@ -652,10 +654,8 @@
 
                                         <td rowspan="4" style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="25%">
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Beneficiary Bank:</b></p>
-                                            <p style="margin:0;">
-                                                {{ item.negotiating_bank }}<br>
-                                                {{ item.lc_bank_branch_address }}
-                                            </p>
+                                            <p style="margin:0;">{{ item.negotiating_bank }}</p>
+                                            <p style="margin:0;" v-html="item.lc_bank_branch_address"></p>
                                         </td>
                                    </tr>
                                    <tr>
@@ -708,7 +708,7 @@
                                             <td></td>
                                             <td style="text-align:left;">
                                             Cat No: {{item.cat_no}}<br>
-                                            H.S Code: {{item.packing_hs_code}}
+                                            H.S Code: {{item.hs_code}}
                                             </td>
                                             <td></td>
                                             <td></td>
@@ -734,7 +734,6 @@
                                             <td style="text-align:right;"><b>{{ item.currency_symbol }}{{number_format(item.total_invoice_value)}}</b></td>
                                         </tr>
                                         <tr><td colspan="6" style="text-transform:uppercase;text-align: center;"><b>Total U.S. Dollars {{item.total_packing_value_in_words}}</b></td></tr>
-
                                     </template>
 
                                     <template v-else>
@@ -791,58 +790,55 @@
                                     </tr>
                                 </tbody>
                             </table>
-                            <table class="table table-borderless custom-table" width="100%" style="margin-top:10px !important;">
-                                <tbody>
-                                    <tr>
-                                        <td width="20%"><b>Total Qty</b></td>
-                                        <td width="2%"><b>:</b></td>
-                                        <td width="20%" style="text-align:right;"><b>{{item.packing_qty}} Pcs</b></td>
-                                        <td width="78%"></td>
-                                    </tr>
-                                    <tr>
-                                        <td width="20%"><b>Total Ctn</b></td>
-                                        <td width="2%"><b>:</b></td>
-                                        <td width="20%" style="text-align:right;"><b>{{item.packing_carton}} CTN</b></td>
-                                        <td width="78%"></td>
-                                    </tr>
-                                    <tr>
-                                        <td width="20%"><b>Total Net Wt.</b></td>
-                                        <td width="2%"><b>:</b></td>
-                                        <td width="20%" style="text-align:right;"><b>{{parseFloat(item.packing_net_weight).toFixed(2)}} KGS</b></td>
-                                        <td width="78%"></td>
-                                    </tr>
-                                    <tr>
-                                        <td width="20%"><b>Total Gross Wt.</b></td>
-                                        <td width="2%"><b>:</b></td>
-                                        <td width="20%" style="text-align:right;"><b>{{parseFloat(item.packing_gross_weight).toFixed(2)}} KGS</b></td>
-                                        <td width="78%"></td>
-                                    </tr>
-                                    <tr>
-                                        <td width="20%"><b>Total CBM</b></td>
-                                        <td width="2%"><b>:</b></td>
-                                        <td width="20%" style="text-align:right;"><b>{{parseFloat(item.packing_cbm).toFixed(2)}} CBM</b></td>
-                                        <td width="78%"></td>
-                                    </tr>
-                                </tbody>
-                            </table>
                             <table class="table table-bordered custom-table" width="100%" style="margin-top:10px !important;">
                                 <tbody>
+                                    <tr>
+                                        <td width="20%" style="border-right:1px solid white;border-bottom: 1px solid white;"><b>Total Qty</b></td>
+                                        <td width="2%" style="border-right:1px solid white;border-bottom: 1px solid white;"><b>:</b></td>
+                                        <td width="20%" style="text-align:right;border-right:1px solid white;border-bottom: 1px solid white;"><b>{{item.packing_qty}} Pcs</b></td>
+                                        <td width="78%" style="border-bottom: 1px solid white;"></td>
+                                    </tr>
+                                    <tr>
+                                        <td width="20%" style="border-right:1px solid white;border-bottom: 1px solid white;"><b>Total Ctn</b></td>
+                                        <td width="2%" style="border-right:1px solid white;border-bottom: 1px solid white;"><b>:</b></td>
+                                        <td width="20%" style="text-align:right;border-right:1px solid white;border-bottom: 1px solid white;"><b>{{item.packing_carton}} CTN</b></td>
+                                        <td width="78%" style="border-bottom: 1px solid white;"></td>
+                                    </tr>
+                                    <tr>
+                                        <td width="20%" style="border-right:1px solid white;border-bottom: 1px solid white;"><b>Total Net Wt.</b></td>
+                                        <td width="2%" style="border-right:1px solid white;border-bottom: 1px solid white;"><b>:</b></td>
+                                        <td width="20%" style="text-align:right;border-right:1px solid white;border-bottom: 1px solid white;"><b>{{parseFloat(item.packing_net_weight).toFixed(2)}} KGS</b></td>
+                                        <td width="78%" style="border-bottom: 1px solid white;"></td>
+                                    </tr>
+                                    <tr>
+                                        <td width="20%" style="border-right:1px solid white;border-bottom: 1px solid white;"><b>Total Gross Wt.</b></td>
+                                        <td width="2%" style="border-right:1px solid white;border-bottom: 1px solid white;"><b>:</b></td>
+                                        <td width="20%" style="text-align:right;border-right:1px solid white;border-bottom: 1px solid white;"><b>{{parseFloat(item.packing_gross_weight).toFixed(2)}} KGS</b></td>
+                                        <td width="78%" style="border-bottom: 1px solid white;"></td>
+                                    </tr>
+                                    <tr>
+                                        <td width="20%" style="border-right:1px solid white;"><b>Total CBM</b></td>
+                                        <td width="2%" style="border-right:1px solid white;"><b>:</b></td>
+                                        <td width="20%" style="text-align:right;border-right:1px solid white;"><b>{{parseFloat(item.packing_cbm).toFixed(2)}} CBM</b></td>
+                                        <td width="78%"></td>
+                                    </tr>
+
                                     <tr v-if="item.decleration">
-                                        <td colspan="6" style="border:1px solid white;text-align:justify;padding:5px 5px 15px 5px;text-transform:uppercase; ">
+                                        <td colspan="6" style="text-align:justify;padding:5px 5px 15px 5px;text-transform:uppercase; ">
                                             <p v-if="parseInt(item.hr_unit_id) === 2">
                                                 <b>REX DECLARATION :<br>The Exporter "Cutting Edge Industries Ltd." having the REX number "{{ item.decleration_data.rex_no }}" dt. {{ item.decleration_data.rex_date }} of the products covered by
                                                 this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according
-                                                to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" {{ item.packing_hs_code ? item.packing_hs_code : item.declaration_hscode }}</b>
+                                                to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" {{ item.declaration_hscode }}</b>
                                             </p>
                                             <p v-if="parseInt(item.hr_unit_id) === 1">
                                                 <b>REX DECLARATION :<br>The Exporter "MBM GARMENTS LTD." having the REX number "{{ item.decleration_data.rex_no }}" of the products covered by this documents declares that, except where otherwise clearly
                                                 indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union
-                                                and that the origin criterion in "W" {{ item.packing_hs_code ? item.packing_hs_code : item.declaration_hscode }}</b>
+                                                and that the origin criterion in "W" {{ item.declaration_hscode }}</b>
                                             </p>
                                             <p v-if="parseInt(item.hr_unit_id) === 3">
                                                 <b>REX DECLARATION :<br>The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "{{ item.decleration_data.rex_no }}" of the products covered by this documents declares that, except where otherwise clearly
                                                 indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that
-                                                the origin criterion in "W" {{ item.packing_hs_code ? item.packing_hs_code : item.declaration_hscode }}</b>
+                                                the origin criterion in "W" {{ item.declaration_hscode }}</b>
                                             </p>
                                         </td>
                                     </tr>

@@ -6,10 +6,7 @@
                     <div class="col-3">
                         <div class="form-group has-required has-float-label">
                             <v-select id="unit" class="select-data" v-model="inputField.unit"
-                                :options="Object.values(resultData.unit)" label="hr_unit_short_name" :reduce="
-                                    (hr_unit_short_name) =>
-                                        hr_unit_short_name.hr_unit_id
-                                " placeholder="Select Unit..."></v-select>
+                                :options="Object.values(resultData.unit)" label="hr_unit_short_name" :reduce="(hr_unit_short_name) => hr_unit_short_name.hr_unit_id" @input="po_data=[]" placeholder="Select Unit..."></v-select>
                             <label for="unit">Unit</label>
                         </div>
                         <div class="form-group has-float-label">
@@ -27,7 +24,7 @@
                         <div class="form-group has-required has-float-label">
                             <v-select id="buyer" class="select-data" v-model="inputField.buyer"
                                 :options="Object.values(resultData.buyer)" label="b_name"
-                                :reduce="(b_name) => b_name.b_id" placeholder="Select Buyer..."></v-select>
+                                :reduce="(b_name) => b_name.b_id" @input="po_data=[]" placeholder="Select Buyer..."></v-select>
                             <label for="buyer">Buyer</label>
                         </div>
                     </div>
@@ -217,7 +214,7 @@
         </div>
         <v-app>
             <!-- size qty modal for all -->
-            <v-dialog v-model="all_dialog" persistent max-width="500px">
+            <v-dialog v-model="all_dialog" persistent max-width="600px">
                 <v-card>
                     <v-card-title class="modal-card-title">
                         <h6 class="font-weight-bold modal-h4 text-center">
@@ -255,6 +252,10 @@
                                             ].net_weight
                                         " class="form-control" autocomplete="off" />
                                         <label for="net_weight">Net Weight</label>
+                                    </div>
+                                    <div class="form-group has-float-label" v-if="inputField.buyer=='51'">
+                                        <input type="number" v-model="inputField.po_carton_info[selected_po_id].lot_no" class="form-control" autocomplete="off" />
+                                        <label for="lot_no">Lot No</label>
                                     </div>
                                 </div>
                                 <div class="col-6">
@@ -298,6 +299,12 @@
                                             <th scope="col" style="width: 100px">
                                                 Packing Qty
                                             </th>
+                                            <th v-if="inputField.buyer=='51'" scope="col" style="width: 100px">
+                                                Gender
+                                            </th>
+                                            <th v-if="inputField.buyer=='51'" scope="col" style="width: 100px">
+                                                    Kits
+                                            </th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -320,6 +327,14 @@
                                                     @input="calculatePoPackingQty(inputField.po_size_qty[selected_po_id])"
                                                     style="width: 100%;border: 1px solid cadetblue; border-radius: 5px; text-align: center;" />
                                             </td>
+                                            <td v-if="inputField.buyer=='51'">
+                                                <v-select class="select-data" id="gender" :filterable="false" v-model="item.gender" :options="Object.values(resultData.gender)" label="name" :reduce="(gn) => gn.name" placeholder="Choose Gender...">
+                                                </v-select>
+                                            </td>
+                                            <td v-if="inputField.buyer=='51'">
+                                                <input type="number" v-model="item.kits" style="width: 100%;border: 1px solid cadetblue; border-radius: 5px; text-align: center;" />
+                                                   
+                                                </td>
                                         </tr>
                                     </tbody>
                                     <tfoot>
@@ -331,6 +346,8 @@
                                             <th scope="col" style="width: 100px">
                                                 {{ Po_Packing_Qty }}
                                             </th>
+                                            <th v-if="inputField.buyer=='51'"></th>
+                                            <th v-if="inputField.buyer=='51'"></th>
                                         </tr>
                                     </tfoot>
                                 </table>

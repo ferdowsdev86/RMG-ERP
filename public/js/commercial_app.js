@@ -14770,17 +14770,18 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   components: {},
   data: function data() {
     return {
-      loader: true,
-      btnloader: true,
-      filterLCNumberInput: "",
+      loader: false,
+      sc_loader: false,
+      po_loader: false,
+      btnloader: false,
       modalType: "Add",
       modalTitle: "",
       dialog: false,
       view_dialog: false,
-      contract_pi_dialog: false,
-      viewDialog: false,
-      orderListDataModal: false,
+      contract_modal: false,
+      po_modal: false,
       searchValue: "",
+      poSearchValue: "",
       files: [],
       sc_list: [],
       buyer_bank_branches: [],
@@ -14789,9 +14790,14 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       editIndex: "",
       amend_index: 0,
       errors: {},
-      checkedItems: [],
+      amend_sc_list: [],
       isCheckAll: false,
+      isPOCheckAll: false,
       viewData: {},
+      amend_sc_index: '',
+      amend_sc_po_list: [],
+      sc_po_list: [],
+      elc_invoice_po_list: [],
       top: "0px",
       left: "0px",
       defaultOrder: "",
@@ -14937,29 +14943,47 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         });
       }
       return resultArray;
+    },
+    poList: function poList() {
+      var _this2 = this;
+      var resultArray = this.sc_po_list;
+      if (this.poSearchValue != "" && this.poSearchValue) {
+        resultArray = resultArray.filter(function (item) {
+          var _item$po_no, _item$order_code, _item$cnt_name, _item$stl_no, _item$clr_name, _item$fob_date;
+          return ((_item$po_no = item.po_no) === null || _item$po_no === void 0 ? void 0 : _item$po_no.toLowerCase().includes(_this2.poSearchValue.toLowerCase().trim())) || ((_item$order_code = item.order_code) === null || _item$order_code === void 0 ? void 0 : _item$order_code.toLowerCase().includes(_this2.poSearchValue.toLowerCase().trim())) || ((_item$cnt_name = item.cnt_name) === null || _item$cnt_name === void 0 ? void 0 : _item$cnt_name.toLowerCase().includes(_this2.poSearchValue.toLowerCase().trim())) || ((_item$stl_no = item.stl_no) === null || _item$stl_no === void 0 ? void 0 : _item$stl_no.toLowerCase().includes(_this2.poSearchValue.toLowerCase().trim())) || ((_item$clr_name = item.clr_name) === null || _item$clr_name === void 0 ? void 0 : _item$clr_name.toLowerCase().includes(_this2.poSearchValue.toLowerCase().trim())) || ((_item$fob_date = item.fob_date) === null || _item$fob_date === void 0 ? void 0 : _item$fob_date.toLowerCase().includes(_this2.poSearchValue.toLowerCase().trim()));
+        });
+      }
+      return resultArray;
+    },
+    totalELCValue: function totalELCValue() {
+      this.fields.total_value = parseFloat(this.fields.amends.reduce(function (total, _ref) {
+        var total_value = _ref.total_value;
+        return parseFloat(total) + parseFloat(total_value);
+      }, 0)).toFixed(2);
+      return this.fields.total_value;
     }
   },
   methods: {
     //Start::DataTable
     getListData: function getListData(url) {
-      var _this2 = this;
+      var _this3 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) {
             switch (_context.prev = _context.next) {
               case 0:
-                _this2.options.loader = true;
-                _this2.options.responseData = [];
-                _this2.options.meta = {};
-                _this2.options.links = {};
+                _this3.options.loader = true;
+                _this3.options.responseData = [];
+                _this3.options.meta = {};
+                _this3.options.links = {};
                 _context.next = 6;
-                return axios.get(url !== null && url !== void 0 ? url : _this2.dataUrl, {
-                  params: Object.assign(_this2.options.request, _this2.options.filter)
+                return axios.get(url !== null && url !== void 0 ? url : _this3.dataUrl, {
+                  params: Object.assign(_this3.options.request, _this3.options.filter)
                 }).then(function (res) {
-                  _this2.options.responseData = res.data.data;
-                  _this2.options.links = res.data.links;
-                  _this2.options.meta = res.data.meta;
-                  _this2.options.loader = false;
+                  _this3.options.responseData = res.data.data;
+                  _this3.options.links = res.data.links;
+                  _this3.options.meta = res.data.meta;
+                  _this3.options.loader = false;
                 })["catch"](function (err) {
                   console.log(err);
                 });
@@ -14986,7 +15010,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       });
     },
     exportData: function exportData(url, type) {
-      var _this3 = this;
+      var _this4 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
         var params;
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
@@ -14994,11 +15018,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             switch (_context2.prev = _context2.next) {
               case 0:
                 params = {
-                  columns: _this3.options.columns,
-                  filter: Object.assign(_this3.options.filter, _this3.options.request)
+                  columns: _this4.options.columns,
+                  filter: Object.assign(_this4.options.filter, _this4.options.request)
                 };
                 if (type === "print") {
-                  _this3.printFunction(url + "&q=" + JSON.stringify(params));
+                  _this4.printFunction(url + "&q=" + JSON.stringify(params));
                 } else {
                   window.open(url + "&q=" + JSON.stringify(params), "_blank");
                 }
@@ -15057,128 +15081,176 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     //End::DataTable
     onSearchFile: function onSearchFile(search, loading) {
-      var _this4 = this;
+      var _this5 = this;
       if (search.length) {
         loading(true);
         axios.get("/commercial/export/elc-file-list/".concat(search)).then(function (response) {
-          _this4.files = response.data;
+          _this5.files = response.data;
         })["catch"](function (error) {
           console.log(error);
-          _this4.errors = true;
+          _this5.errors = true;
         })["finally"](function () {
           loading(false);
         });
       }
     },
     getContractList: function getContractList() {
-      var _this5 = this;
-      this.sc_list = [];
-      if (this.fields.id) {
-        axios.get("/commercial/export/elc-contract-list/".concat(this.fields.file_id, "?elc_id=").concat(this.fields.id, "&&amend_id=").concat(this.fields.amends[this.amend_index].id)).then(function (response) {
-          _this5.sc_list = response.data.items;
-          var total_checked = 0;
-          Object.values(_this5.sc_list).forEach(function (item) {
-            console.log(_this5.fields.amends[_this5.amend_index].items.map(function (value) {
-              return value.id;
-            }));
-            if (_this5.fields.amends[_this5.amend_index].items.map(function (value) {
-              return value.id;
-            }).includes(item.id)) {
-              item.checked = true;
-              total_checked++;
-            } else {
-              item.checked = false;
-            }
-          });
-          if (_this5.sc_list.length > 0 && _this5.sc_list.length === total_checked) {
-            _this5.isCheckAll = true;
-          } else {
-            _this5.isCheckAll = false;
-          }
-          _this5.contract_pi_dialog = true;
-        })["catch"](function (error) {
-          console.log(error);
-          _this5.errors = true;
-        });
-      } else {
-        axios.get("/commercial/export/elc-contract-list/".concat(this.fields.file_id)).then(function (response) {
-          _this5.sc_list = response.data.items;
-          Object.values(_this5.sc_list).forEach(function (item) {
-            item.checked = false;
-          });
-          _this5.fields.buyer_id = response.data.buyer_id;
-          _this5.isCheckAll = false;
-          _this5.contract_pi_dialog = true;
-        })["catch"](function (error) {
-          console.log(error);
-          _this5.errors = true;
-        });
-      }
-    },
-    showContractList: function showContractList() {
-      if (this.fields.id) {
-        this.getContractList();
-      } else {
+      var _this6 = this;
+      if (this.fields.file_id) {
+        this.sc_loader = true;
+        this.sc_list = [];
+        this.amend_sc_list = [];
         this.isCheckAll = false;
-        this.contract_pi_dialog = true;
-      }
-    },
-    selectItem: function selectItem() {
-      var total_checked = 0;
-      var total_qty = 0;
-      var total_value = 0;
-      var pi_data = [];
-      Object.values(this.contractList).forEach(function (item) {
-        if (item.checked === true) {
-          total_checked++;
-          pi_data.push(item);
-          total_qty += parseInt(item.qty);
-          total_value += parseFloat(item.value);
-        }
-      });
-      if (total_checked > 0) {
-        this.fields.amends[this.amend_index].items = [];
-        this.fields.amends[this.amend_index].items = pi_data;
-        this.fields.amends[this.amend_index].total_qty = parseInt(total_qty);
-        this.fields.amends[this.amend_index].total_value = parseFloat(total_value).toFixed(2);
-        this.contract_pi_dialog = false;
+        this.contract_modal = true;
+        this.searchValue = "";
+        axios.get("/commercial/export/elc-contract-list/".concat(this.fields.file_id)).then(function (response) {
+          _this6.sc_list = Object.values(response.data);
+          _this6.amend_sc_list = Object.values(_this6.fields.amends[_this6.amend_index].items).length > 0 ? _this6.fields.amends[_this6.amend_index].items.map(function (value) {
+            return value.sc_id;
+          }) : [];
+          if (_this6.sc_list.length === _this6.amend_sc_list.length) {
+            _this6.isCheckAll = true;
+          }
+          _this6.sc_loader = false;
+        })["catch"](function (error) {
+          console.log(error);
+          _this6.errors = true;
+        });
       } else {
-        $.notify('Please checked at least one data', 'error');
+        $.notify('Please select file first', 'error');
       }
     },
-    checkPIAll: function checkPIAll() {
+    contractPOList: function contractPOList(sc, index) {
+      var _this7 = this;
+      this.poSearchValue = "";
+      this.po_loader = true;
+      this.sc_po_list = [];
+      this.amend_sc_po_list = [];
+      this.isPOCheckAll = false;
+      this.po_modal = true;
+      this.amend_sc_index = index;
+      axios.get("/commercial/export/elc-contract-po-list?sc_id=".concat(sc.sc_id, "&&elc_id=").concat(this.fields.id, "&&elc_amend_id=").concat(this.fields.amends[this.amend_index].id)).then(function (response) {
+        _this7.sc_po_list = Object.values(response.data);
+        _this7.amend_sc_po_list = sc.sc_po;
+        if (sc.sc_po.length === 0) {
+          _this7.amend_sc_po_list = _this7.sc_po_list.filter(function (po) {
+            return po.elc_id;
+          }).map(function (po) {
+            return po.po_id;
+          });
+        }
+        if (_this7.sc_po_list.length === _this7.amend_sc_po_list.length) {
+          _this7.isPOCheckAll = true;
+        }
+        _this7.po_loader = false;
+      })["catch"](function (error) {
+        console.log(error);
+        _this7.errors = true;
+      });
+    },
+    selectAllSC: function selectAllSC() {
+      var _this8 = this;
       this.isCheckAll = !this.isCheckAll;
+      this.amend_sc_list = [];
       if (this.contractList.length > 0 && this.isCheckAll === true) {
         Object.values(this.contractList).forEach(function (item) {
-          item.checked = true;
-        });
-      } else {
-        Object.values(this.contractList).forEach(function (item) {
-          item.checked = false;
+          _this8.amend_sc_list.push(item.sc_id);
         });
       }
     },
-    selectedPIItem: function selectedPIItem() {
-      var total_checked = 0;
-      Object.values(this.contractList).forEach(function (item) {
-        if (item.checked === true) {
-          total_checked++;
-        }
-      });
-      if (this.contractList.length === total_checked) {
+    selectSC: function selectSC() {
+      if (this.contractList.length === this.amend_sc_list.length) {
         this.isCheckAll = true;
       } else {
         this.isCheckAll = false;
       }
     },
+    selectAllPO: function selectAllPO() {
+      var _this9 = this;
+      this.isPOCheckAll = !this.isPOCheckAll;
+      this.amend_sc_po_list = [];
+      if (this.poList.length > 0 && this.isPOCheckAll === true) {
+        Object.values(this.poList).forEach(function (po) {
+          _this9.amend_sc_po_list.push(po.po_id);
+        });
+      }
+    },
+    selectPO: function selectPO() {
+      if (this.poList.length === this.amend_sc_po_list.length) {
+        this.isCheckAll = true;
+      } else {
+        this.isCheckAll = false;
+      }
+    },
+    confirmSelectedSC: function confirmSelectedSC() {
+      var _this10 = this;
+      var total_qty = 0;
+      var total_value = 0;
+      if (this.amend_sc_list.length > 0) {
+        var amend_sc_list = this.fields.amends[this.amend_index].items.length > 0 ? this.fields.amends[this.amend_index].items.map(function (value) {
+          return value.sc_id;
+        }) : [];
+        Object.values(this.contractList).forEach(function (item) {
+          if (_this10.amend_sc_list.includes(item.sc_id) && !amend_sc_list.includes(item.sc_id)) {
+            _this10.fields.amends[_this10.amend_index].items.push(Object.assign(item, {
+              sc_po: [],
+              total_po_qty: 0,
+              total_po_value: 0
+            }));
+          }
+        });
+        this.contract_modal = false;
+        this.calculate_amend_data();
+      } else {
+        $.notify('Please checked at least one data', 'error');
+      }
+    },
+    calculate_amend_data: function calculate_amend_data() {
+      this.fields.amends[this.amend_index].total_sc_value = parseFloat(this.fields.amends[this.amend_index].items.reduce(function (total, _ref2) {
+        var sc_value = _ref2.sc_value;
+        return parseFloat(total) + parseFloat(sc_value);
+      }, 0)).toFixed(2);
+      this.fields.amends[this.amend_index].total_qty = parseFloat(this.fields.amends[this.amend_index].items.reduce(function (total, _ref3) {
+        var total_po_qty = _ref3.total_po_qty;
+        return parseInt(total) + parseInt(total_po_qty);
+      }, 0)).toFixed(2);
+      this.fields.amends[this.amend_index].total_po_value = parseFloat(this.fields.amends[this.amend_index].items.reduce(function (total, _ref4) {
+        var total_po_value = _ref4.total_po_value;
+        return parseFloat(total) + parseFloat(total_po_value);
+      }, 0)).toFixed(2);
+      this.fields.amends[this.amend_index].total_po = parseInt(this.fields.amends[this.amend_index].items.reduce(function (total, sc) {
+        return parseInt(total) + parseInt(sc.sc_po.length);
+      }, 0));
+    },
+    confirmSelectedPo: function confirmSelectedPo() {
+      var _this11 = this;
+      var total_qty = 0;
+      var total_value = 0;
+      if (this.amend_sc_po_list.length > 0) {
+        this.fields.amends[this.amend_index].items[this.amend_sc_index].sc_po = [];
+        Object.values(this.poList).forEach(function (item) {
+          if (_this11.amend_sc_po_list.includes(item.po_id)) {
+            _this11.fields.amends[_this11.amend_index].items[_this11.amend_sc_index].sc_po.push(item.po_id);
+            total_qty += parseInt(item.po_qty);
+            total_value += parseFloat(parseInt(item.po_qty) * parseFloat(item.upx));
+          }
+        });
+        this.fields.amends[this.amend_index].items[this.amend_sc_index].total_po_qty = parseInt(total_qty);
+        this.fields.amends[this.amend_index].items[this.amend_sc_index].total_po_value = parseFloat(total_value).toFixed(2);
+        this.po_modal = false;
+        this.calculate_amend_data();
+      } else {
+        $.notify('Please checked at least one data', 'error');
+      }
+    },
     bankToBranch: function bankToBranch(data, condition) {
-      var _this6 = this;
+      var _this12 = this;
       axios.get('/commercial/export/sales_contract/branch/' + data).then(function (response) {
         if (condition == 1) {
-          _this6.buyer_bank_branches = response.data;
+          _this12.buyer_bank_branches = response.data;
           // this.fields.buyer_bank_branch_id='';
         } else {
-          _this6.lean_bank_branches = response.data;
+          _this12.lean_bank_branches = response.data;
           // this.fields.lean_bank_branch_id='';
         }
       })["catch"](function (error) {
@@ -15195,20 +15267,24 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         id: "",
         amend_no: amend,
         items: [],
+        total_po: 0,
         total_qty: 0,
-        total_value: 0
+        total_po_value: 0,
+        total_value: 0,
+        total_sc_value: 0
       });
     },
     removeAmend: function removeAmend(index) {
       this.fields.amends.splice(index, 1);
       this.amend_index = 0;
-      this.amend_pi_foc();
     },
     addItem: function addItem() {
+      this.searchValue = "";
+      this.poSearchValue = "";
       this.btnloader = false;
       this.sc_list = [];
       this.files = [];
-      this.checkedItems = [];
+      this.amend_sc_list = [];
       this.isCheckAll = false;
       this.fields = {
         id: "",
@@ -15222,12 +15298,16 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         lean_bank_branch_id: '',
         elc_no: '',
         elc_date: '',
+        total_value: 0,
         amends: [{
           id: "",
           amend_no: 0,
           items: [],
+          total_po: 0,
           total_qty: 0,
-          total_value: 0
+          total_po_value: 0,
+          total_value: 0,
+          total_sc_value: 0
         }]
       };
       this.dialog = true;
@@ -15237,7 +15317,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.loader = false;
     },
     editItem: function editItem(data, k) {
-      var _this7 = this;
+      var _this13 = this;
+      this.searchValue = "";
+      this.poSearchValue = "";
       this.btnloader = false;
       this.loader = true;
       this.dialog = true;
@@ -15250,10 +15332,16 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         id: data.file_id,
         file_no: data.file_no
       }];
-      this.checkedItems = [];
+      this.amend_sc_list = [];
       this.isCheckAll = false;
+      this.isPOCheckAll = false;
       this.buyer_bank_branches = [];
       this.lean_bank_branches = [];
+      this.amend_index = 0;
+      this.amend_sc_index = '';
+      this.amend_sc_po_list = [];
+      this.sc_po_list = [];
+      this.elc_invoice_po_list = [];
       this.bankToBranch(data.buyer_bank_id, 1);
       this.bankToBranch(data.lean_bank_id, 2);
       this.fields = {
@@ -15263,28 +15351,29 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         buyer_id: data.buyer_id,
         buyer: data.b_shortname,
         buyer_bank_id: data.buyer_bank_id,
-        buyer_bank_branch_id: '',
+        buyer_bank_branch_id: parseInt(data.buyer_bank_branch_id),
         lean_bank_id: data.lean_bank_id,
-        lean_bank_branch_id: '',
+        lean_bank_branch_id: parseInt(data.lean_bank_branch_id),
         elc_no: data.elc_no,
         elc_date: data.elc_date,
+        total_value: data.total_value,
         amends: []
       };
       try {
         axios.get("/commercial/export/elc/" + data.id).then(function (response) {
-          _this7.fields.amends = response.data.amends;
-          setTimeout(function () {
-            _this7.fields.buyer_bank_branch_id = parseInt(response.data.buyer_bank_branch_id);
-            _this7.fields.lean_bank_branch_id = parseInt(response.data.lean_bank_branch_id);
-            _this7.loader = false;
-          }, 500);
+          _this13.loader = false;
+          if (response.data.type === 'success') {
+            _this13.fields.amends = response.data.master.amends;
+          } else {
+            $.notify(response.data.message, response.data.type);
+          }
         });
       } catch (e) {
         console.log(e);
       }
     },
     viewItem: function viewItem(data) {
-      var _this8 = this;
+      var _this14 = this;
       this.loader = true;
       this.view_dialog = true;
       this.modalType = "VIew";
@@ -15292,15 +15381,15 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.viewData = {};
       try {
         axios.get("/commercial/export/elc/" + data.id).then(function (response) {
-          _this8.viewData = response.data;
-          _this8.loader = false;
+          _this14.viewData = response.data;
+          _this14.loader = false;
         });
       } catch (e) {
         console.log(e);
       }
     },
     save: function save() {
-      var _this9 = this;
+      var _this15 = this;
       if (!this.fields.file_id) {
         $.notify('File No. is required!', 'error');
       } else if (!this.fields.buyer_id) {
@@ -15317,24 +15406,35 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         $.notify('Lean bank is requried!', 'error');
       } else if (!this.fields.lean_bank_branch_id) {
         $.notify('Lean bank branch is requried!', 'error');
+      } else if (!this.fields.total_value) {
+        $.notify('ELC total value is requried!', 'error');
       } else {
-        try {
-          this.btnloader = true;
-          axios.post("/commercial/export/elc", this.fields).then(function (response) {
-            $.notify(response.data.message, response.data.type);
-            _this9.btnloader = false;
-            if (response.data.type === "success") {
-              _this9.getListData();
-              _this9.dialog = false;
-            }
-          });
-        } catch (e) {
-          console.log(e);
+        var counter = 0;
+        this.fields.amends.forEach(function (amend) {
+          if (!amend.total_value || parseFloat(amend.total_value) <= 0) {
+            counter++;
+            $.notify("Amend ".concat(amend.amend_no, " value is required and greater than zero"), 'error');
+          }
+        });
+        if (counter === 0) {
+          try {
+            this.btnloader = true;
+            axios.post("/commercial/export/elc", this.fields).then(function (response) {
+              $.notify(response.data.message, response.data.type);
+              _this15.btnloader = false;
+              if (response.data.type === "success") {
+                _this15.getListData();
+                _this15.dialog = false;
+              }
+            });
+          } catch (e) {
+            console.log(e);
+          }
         }
       }
     },
     update: function update() {
-      var _this10 = this;
+      var _this16 = this;
       if (!this.fields.file_id) {
         $.notify('File No. is required!', 'error');
       } else if (!this.fields.buyer_id) {
@@ -15351,20 +15451,31 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         $.notify('Lean bank is requried!', 'error');
       } else if (!this.fields.lean_bank_branch_id) {
         $.notify('Lean bank branch is requried!', 'error');
+      } else if (!this.fields.total_value) {
+        $.notify('ELC total value is requried!', 'error');
       } else {
-        try {
-          this.btnloader = true;
-          axios.put("/commercial/export/elc/" + this.fields.id, this.fields).then(function (response) {
-            $.notify(response.data.message, response.data.type);
-            _this10.btnloader = false;
-            if (response.data.type === "success") {
-              _this10.getListData();
-              _this10.editIndex = '';
-              _this10.dialog = false;
-            }
-          });
-        } catch (e) {
-          console.log(e);
+        var counter = 0;
+        this.fields.amends.forEach(function (amend) {
+          if (!amend.total_value || parseFloat(amend.total_value) <= 0) {
+            counter++;
+            $.notify("Amend ".concat(amend.amend_no, " value is required and greater than zero"), 'error');
+          }
+        });
+        if (counter === 0) {
+          try {
+            this.btnloader = true;
+            axios.put("/commercial/export/elc/" + this.fields.id, this.fields).then(function (response) {
+              $.notify(response.data.message, response.data.type);
+              _this16.btnloader = false;
+              if (response.data.type === "success") {
+                _this16.getListData();
+                _this16.editIndex = '';
+                _this16.dialog = false;
+              }
+            });
+          } catch (e) {
+            console.log(e);
+          }
         }
       }
     },
@@ -17246,8 +17357,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       var resultArray = this.po_list;
       if (this.searchValue != "" && this.searchValue) {
         resultArray = resultArray.filter(function (item) {
-          var _item$po_no, _item$order_no, _item$cnt_name, _item$stl_no, _item$clr_name, _item$fob_date;
-          return ((_item$po_no = item.po_no) === null || _item$po_no === void 0 ? void 0 : _item$po_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$order_no = item.order_no) === null || _item$order_no === void 0 ? void 0 : _item$order_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$cnt_name = item.cnt_name) === null || _item$cnt_name === void 0 ? void 0 : _item$cnt_name.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$stl_no = item.stl_no) === null || _item$stl_no === void 0 ? void 0 : _item$stl_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$clr_name = item.clr_name) === null || _item$clr_name === void 0 ? void 0 : _item$clr_name.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$fob_date = item.fob_date) === null || _item$fob_date === void 0 ? void 0 : _item$fob_date.toLowerCase().includes(_this.searchValue.toLowerCase().trim()));
+          var _item$po_no, _item$order_code, _item$cnt_name, _item$stl_no, _item$clr_name, _item$fob_date;
+          return ((_item$po_no = item.po_no) === null || _item$po_no === void 0 ? void 0 : _item$po_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$order_code = item.order_code) === null || _item$order_code === void 0 ? void 0 : _item$order_code.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$cnt_name = item.cnt_name) === null || _item$cnt_name === void 0 ? void 0 : _item$cnt_name.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$stl_no = item.stl_no) === null || _item$stl_no === void 0 ? void 0 : _item$stl_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$clr_name = item.clr_name) === null || _item$clr_name === void 0 ? void 0 : _item$clr_name.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$fob_date = item.fob_date) === null || _item$fob_date === void 0 ? void 0 : _item$fob_date.toLowerCase().includes(_this.searchValue.toLowerCase().trim()));
         });
       }
       return resultArray;
@@ -18690,6 +18801,9 @@ __webpack_require__.r(__webpack_exports__);
       if (this.active_report === "printFSPIArea") {
         css_path = "/assets/css/print/commercial/export-fspi-report.css";
       }
+      if (this.active_report === "printLOIArea") {
+        css_path = "/assets/css/print/commercial/export-loi-report.css";
+      }
       var base_url = window.location.origin;
       var print = new SimplePrint({
         styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + css_path, base_url + "/assets/css/fontawesome.css"]
@@ -18823,9 +18937,6 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ovsAllReport",
-  mounted: function mounted() {
-    this.image_src = window.location.origin + this.item.unit.hr_unit_logo;
-  },
   data: function data() {
     return {
       image_src: "",
@@ -18836,36 +18947,7 @@ __webpack_require__.r(__webpack_exports__);
   created: function created() {
     this.image_src = window.location.origin;
   },
-  computed: {
-    totalPCS: function totalPCS() {
-      var sum = 0;
-      this.item.packing_data.forEach(function (item) {
-        sum += parseFloat(item.qty);
-      });
-      return sum;
-    },
-    totalCBM: function totalCBM() {
-      var sum = 0;
-      this.item.packing_data.forEach(function (item) {
-        sum += parseFloat(item.cbm);
-      });
-      return sum;
-    },
-    totalcarton: function totalcarton() {
-      var sum = 0;
-      this.item.packing_data.forEach(function (item) {
-        sum += parseFloat(item.carton);
-      });
-      return sum;
-    },
-    totalNetWeight: function totalNetWeight() {
-      var sum = 0;
-      this.item.packing_data.forEach(function (item) {
-        sum += parseFloat(item.net_weight);
-      });
-      return sum;
-    }
-  },
+  computed: {},
   methods: {
     currentDate: function currentDate() {
       var current = new Date();
@@ -25329,6 +25411,11 @@ __webpack_require__.r(__webpack_exports__);
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _ViewModal_vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./ViewModal.vue */ "./resources/js/components/Commercial/import/CFImportBill/ViewModal.vue");
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function _regeneratorRuntime() { "use strict"; /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */ _regeneratorRuntime = function _regeneratorRuntime() { return exports; }; var exports = {}, Op = Object.prototype, hasOwn = Op.hasOwnProperty, defineProperty = Object.defineProperty || function (obj, key, desc) { obj[key] = desc.value; }, $Symbol = "function" == typeof Symbol ? Symbol : {}, iteratorSymbol = $Symbol.iterator || "@@iterator", asyncIteratorSymbol = $Symbol.asyncIterator || "@@asyncIterator", toStringTagSymbol = $Symbol.toStringTag || "@@toStringTag"; function define(obj, key, value) { return Object.defineProperty(obj, key, { value: value, enumerable: !0, configurable: !0, writable: !0 }), obj[key]; } try { define({}, ""); } catch (err) { define = function define(obj, key, value) { return obj[key] = value; }; } function wrap(innerFn, outerFn, self, tryLocsList) { var protoGenerator = outerFn && outerFn.prototype instanceof Generator ? outerFn : Generator, generator = Object.create(protoGenerator.prototype), context = new Context(tryLocsList || []); return defineProperty(generator, "_invoke", { value: makeInvokeMethod(innerFn, self, context) }), generator; } function tryCatch(fn, obj, arg) { try { return { type: "normal", arg: fn.call(obj, arg) }; } catch (err) { return { type: "throw", arg: err }; } } exports.wrap = wrap; var ContinueSentinel = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var IteratorPrototype = {}; define(IteratorPrototype, iteratorSymbol, function () { return this; }); var getProto = Object.getPrototypeOf, NativeIteratorPrototype = getProto && getProto(getProto(values([]))); NativeIteratorPrototype && NativeIteratorPrototype !== Op && hasOwn.call(NativeIteratorPrototype, iteratorSymbol) && (IteratorPrototype = NativeIteratorPrototype); var Gp = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(IteratorPrototype); function defineIteratorMethods(prototype) { ["next", "throw", "return"].forEach(function (method) { define(prototype, method, function (arg) { return this._invoke(method, arg); }); }); } function AsyncIterator(generator, PromiseImpl) { function invoke(method, arg, resolve, reject) { var record = tryCatch(generator[method], generator, arg); if ("throw" !== record.type) { var result = record.arg, value = result.value; return value && "object" == _typeof(value) && hasOwn.call(value, "__await") ? PromiseImpl.resolve(value.__await).then(function (value) { invoke("next", value, resolve, reject); }, function (err) { invoke("throw", err, resolve, reject); }) : PromiseImpl.resolve(value).then(function (unwrapped) { result.value = unwrapped, resolve(result); }, function (error) { return invoke("throw", error, resolve, reject); }); } reject(record.arg); } var previousPromise; defineProperty(this, "_invoke", { value: function value(method, arg) { function callInvokeWithMethodAndArg() { return new PromiseImpl(function (resolve, reject) { invoke(method, arg, resolve, reject); }); } return previousPromise = previousPromise ? previousPromise.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(innerFn, self, context) { var state = "suspendedStart"; return function (method, arg) { if ("executing" === state) throw new Error("Generator is already running"); if ("completed" === state) { if ("throw" === method) throw arg; return doneResult(); } for (context.method = method, context.arg = arg;;) { var delegate = context.delegate; if (delegate) { var delegateResult = maybeInvokeDelegate(delegate, context); if (delegateResult) { if (delegateResult === ContinueSentinel) continue; return delegateResult; } } if ("next" === context.method) context.sent = context._sent = context.arg;else if ("throw" === context.method) { if ("suspendedStart" === state) throw state = "completed", context.arg; context.dispatchException(context.arg); } else "return" === context.method && context.abrupt("return", context.arg); state = "executing"; var record = tryCatch(innerFn, self, context); if ("normal" === record.type) { if (state = context.done ? "completed" : "suspendedYield", record.arg === ContinueSentinel) continue; return { value: record.arg, done: context.done }; } "throw" === record.type && (state = "completed", context.method = "throw", context.arg = record.arg); } }; } function maybeInvokeDelegate(delegate, context) { var method = delegate.iterator[context.method]; if (undefined === method) { if (context.delegate = null, "throw" === context.method) { if (delegate.iterator["return"] && (context.method = "return", context.arg = undefined, maybeInvokeDelegate(delegate, context), "throw" === context.method)) return ContinueSentinel; context.method = "throw", context.arg = new TypeError("The iterator does not provide a 'throw' method"); } return ContinueSentinel; } var record = tryCatch(method, delegate.iterator, context.arg); if ("throw" === record.type) return context.method = "throw", context.arg = record.arg, context.delegate = null, ContinueSentinel; var info = record.arg; return info ? info.done ? (context[delegate.resultName] = info.value, context.next = delegate.nextLoc, "return" !== context.method && (context.method = "next", context.arg = undefined), context.delegate = null, ContinueSentinel) : info : (context.method = "throw", context.arg = new TypeError("iterator result is not an object"), context.delegate = null, ContinueSentinel); } function pushTryEntry(locs) { var entry = { tryLoc: locs[0] }; 1 in locs && (entry.catchLoc = locs[1]), 2 in locs && (entry.finallyLoc = locs[2], entry.afterLoc = locs[3]), this.tryEntries.push(entry); } function resetTryEntry(entry) { var record = entry.completion || {}; record.type = "normal", delete record.arg, entry.completion = record; } function Context(tryLocsList) { this.tryEntries = [{ tryLoc: "root" }], tryLocsList.forEach(pushTryEntry, this), this.reset(!0); } function values(iterable) { if (iterable) { var iteratorMethod = iterable[iteratorSymbol]; if (iteratorMethod) return iteratorMethod.call(iterable); if ("function" == typeof iterable.next) return iterable; if (!isNaN(iterable.length)) { var i = -1, next = function next() { for (; ++i < iterable.length;) { if (hasOwn.call(iterable, i)) return next.value = iterable[i], next.done = !1, next; } return next.value = undefined, next.done = !0, next; }; return next.next = next; } } return { next: doneResult }; } function doneResult() { return { value: undefined, done: !0 }; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, defineProperty(Gp, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), defineProperty(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, toStringTagSymbol, "GeneratorFunction"), exports.isGeneratorFunction = function (genFun) { var ctor = "function" == typeof genFun && genFun.constructor; return !!ctor && (ctor === GeneratorFunction || "GeneratorFunction" === (ctor.displayName || ctor.name)); }, exports.mark = function (genFun) { return Object.setPrototypeOf ? Object.setPrototypeOf(genFun, GeneratorFunctionPrototype) : (genFun.__proto__ = GeneratorFunctionPrototype, define(genFun, toStringTagSymbol, "GeneratorFunction")), genFun.prototype = Object.create(Gp), genFun; }, exports.awrap = function (arg) { return { __await: arg }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, asyncIteratorSymbol, function () { return this; }), exports.AsyncIterator = AsyncIterator, exports.async = function (innerFn, outerFn, self, tryLocsList, PromiseImpl) { void 0 === PromiseImpl && (PromiseImpl = Promise); var iter = new AsyncIterator(wrap(innerFn, outerFn, self, tryLocsList), PromiseImpl); return exports.isGeneratorFunction(outerFn) ? iter : iter.next().then(function (result) { return result.done ? result.value : iter.next(); }); }, defineIteratorMethods(Gp), define(Gp, toStringTagSymbol, "Generator"), define(Gp, iteratorSymbol, function () { return this; }), define(Gp, "toString", function () { return "[object Generator]"; }), exports.keys = function (val) { var object = Object(val), keys = []; for (var key in object) { keys.push(key); } return keys.reverse(), function next() { for (; keys.length;) { var key = keys.pop(); if (key in object) return next.value = key, next.done = !1, next; } return next.done = !0, next; }; }, exports.values = values, Context.prototype = { constructor: Context, reset: function reset(skipTempReset) { if (this.prev = 0, this.next = 0, this.sent = this._sent = undefined, this.done = !1, this.delegate = null, this.method = "next", this.arg = undefined, this.tryEntries.forEach(resetTryEntry), !skipTempReset) for (var name in this) { "t" === name.charAt(0) && hasOwn.call(this, name) && !isNaN(+name.slice(1)) && (this[name] = undefined); } }, stop: function stop() { this.done = !0; var rootRecord = this.tryEntries[0].completion; if ("throw" === rootRecord.type) throw rootRecord.arg; return this.rval; }, dispatchException: function dispatchException(exception) { if (this.done) throw exception; var context = this; function handle(loc, caught) { return record.type = "throw", record.arg = exception, context.next = loc, caught && (context.method = "next", context.arg = undefined), !!caught; } for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i], record = entry.completion; if ("root" === entry.tryLoc) return handle("end"); if (entry.tryLoc <= this.prev) { var hasCatch = hasOwn.call(entry, "catchLoc"), hasFinally = hasOwn.call(entry, "finallyLoc"); if (hasCatch && hasFinally) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } else if (hasCatch) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); } else { if (!hasFinally) throw new Error("try statement without catch or finally"); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } } } }, abrupt: function abrupt(type, arg) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc <= this.prev && hasOwn.call(entry, "finallyLoc") && this.prev < entry.finallyLoc) { var finallyEntry = entry; break; } } finallyEntry && ("break" === type || "continue" === type) && finallyEntry.tryLoc <= arg && arg <= finallyEntry.finallyLoc && (finallyEntry = null); var record = finallyEntry ? finallyEntry.completion : {}; return record.type = type, record.arg = arg, finallyEntry ? (this.method = "next", this.next = finallyEntry.finallyLoc, ContinueSentinel) : this.complete(record); }, complete: function complete(record, afterLoc) { if ("throw" === record.type) throw record.arg; return "break" === record.type || "continue" === record.type ? this.next = record.arg : "return" === record.type ? (this.rval = this.arg = record.arg, this.method = "return", this.next = "end") : "normal" === record.type && afterLoc && (this.next = afterLoc), ContinueSentinel; }, finish: function finish(finallyLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.finallyLoc === finallyLoc) return this.complete(entry.completion, entry.afterLoc), resetTryEntry(entry), ContinueSentinel; } }, "catch": function _catch(tryLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc === tryLoc) { var record = entry.completion; if ("throw" === record.type) { var thrown = record.arg; resetTryEntry(entry); } return thrown; } } throw new Error("illegal catch attempt"); }, delegateYield: function delegateYield(iterable, resultName, nextLoc) { return this.delegate = { iterator: values(iterable), resultName: resultName, nextLoc: nextLoc }, "next" === this.method && (this.arg = undefined), ContinueSentinel; } }, exports; }
+function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try { var info = gen[key](arg); var value = info.value; } catch (error) { reject(error); return; } if (info.done) { resolve(value); } else { Promise.resolve(value).then(_next, _throw); } }
+function _asyncToGenerator(fn) { return function () { var self = this, args = arguments; return new Promise(function (resolve, reject) { var gen = fn.apply(self, args); function _next(value) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value); } function _throw(err) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err); } _next(undefined); }); }; }
+function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "CFImportBill",
@@ -25336,10 +25423,11 @@ __webpack_require__.r(__webpack_exports__);
     ViewModal: _ViewModal_vue__WEBPACK_IMPORTED_MODULE_0__["default"]
   },
   data: function data() {
-    return {
+    return _defineProperty({
       loading: false,
       loader: true,
       viewModal: false,
+      btnLoader: false,
       totalDesserts: 0,
       options: {},
       modalType: "Add",
@@ -25351,104 +25439,245 @@ __webpack_require__.r(__webpack_exports__);
       tableData: [],
       files: [],
       consignments: [],
-      search: "",
-      headers: [{
-        text: "SL",
-        align: "center",
-        sortable: false,
-        value: "index",
-        // width: "7%",
-        divider: true,
-        "class": "custom-header font12"
-      }, {
-        text: "B/E No.",
-        value: "bill_no",
-        align: "center",
-        // width: "20%",
-        filterable: true,
-        divider: true,
-        "class": "font12"
-      }, {
-        text: "File No.",
-        value: "file_no",
-        align: "center",
-        // width: "20%",
-        filterable: false,
-        divider: true,
-        "class": "font12"
-      }, {
-        text: "BL No.",
-        value: "bl_no",
-        align: "left",
-        // width: "20%",
-        filterable: false,
-        divider: true,
-        "class": "font12"
-      }, {
-        text: "BL Date",
-        value: "bl_date",
-        align: "center",
-        // width: "20%",
-        filterable: false,
-        divider: true,
-        "class": "font12"
-      }, {
-        text: "CTN Qty",
-        value: "package",
-        align: "center",
-        // width: "20%",
-        filterable: false,
-        divider: true,
-        "class": "font12"
-      }, {
-        text: "Inv Value",
-        value: "pkg_value",
-        align: "right",
-        // width: "20%",
-        filterable: false,
-        divider: true,
-        "class": "font12"
-      }, {
-        text: "Grand Total",
-        value: "grand_total",
-        align: "right",
-        // width: "20%",
-        filterable: true,
-        divider: true,
-        "class": "font12"
-      }, {
-        text: "Actions",
-        value: "actions",
-        // width: "20%",
-        align: "center",
-        sortable: false,
-        divider: true,
-        "class": "hidden-print font12"
-      }],
       editIndex: '',
       alphabets: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'],
       viewData: {},
-      index: ''
-    };
+      index: '',
+      top: "0px",
+      left: "0px",
+      defaultOrder: "",
+      checkPerPage: "",
+      oldRowIndex: "",
+      showPerPage: [10, 20, 30, 50, 100, "All"],
+      dataUrl: window.location.origin + "/commercial/import/cf_import_bill/list"
+    }, "options", {
+      loader: false,
+      title: "Custom Datatable",
+      responseData: [],
+      columns: [{
+        title: "SL",
+        type: "sl",
+        isVisible: true,
+        orderable: true,
+        textAlign: 'center'
+      }, {
+        title: "B/E NO",
+        type: "text",
+        key: "bill_no",
+        isVisible: true,
+        orderable: true,
+        textAlign: 'center'
+      }, {
+        title: "FILE NO",
+        type: "text",
+        key: "file_no",
+        isVisible: true,
+        orderable: true,
+        textAlign: 'center'
+      }, {
+        title: "BL NO",
+        type: "text",
+        key: "bl_no",
+        isVisible: true,
+        orderable: true,
+        textAlign: 'center'
+      }, {
+        title: "BL DATE",
+        type: "text",
+        key: "bl_date",
+        isVisible: true,
+        orderable: true,
+        textAlign: 'center'
+      }, {
+        title: "CTN",
+        type: "text",
+        key: "package",
+        isVisible: true,
+        orderable: true,
+        textAlign: 'center'
+      }, {
+        title: "BL VALUE",
+        type: "text",
+        key: "pkg_value",
+        isVisible: true,
+        orderable: true,
+        textAlign: 'right'
+      }, {
+        title: "GRAND TOTAL (BDT)",
+        type: "text",
+        key: "grand_total",
+        isVisible: true,
+        orderable: true,
+        textAlign: 'right'
+      }, {
+        title: "TYPE",
+        type: "text",
+        key: "bill_type",
+        isVisible: true,
+        orderable: true,
+        textAlign: 'center'
+      }, {
+        title: "DATE",
+        type: "text",
+        key: "date",
+        isVisible: true,
+        orderable: true,
+        textAlign: 'center'
+      }, {
+        title: "Action",
+        type: "action",
+        key: "actions",
+        isVisible: true,
+        orderable: false,
+        componentName: "action-button",
+        textAlign: 'center'
+      }],
+      meta: {},
+      links: {},
+      request: {
+        per_page: 20,
+        search: "",
+        orderBy: "",
+        orderDir: ""
+      },
+      exports: {
+        csv: "",
+        excel: "",
+        pdf: "",
+        print: ""
+      },
+      filter: {}
+    });
   },
   props: ["attributes"],
-  watch: {
-    options: {
-      handler: function handler() {
-        this.getDataLoad();
-      },
-      deep: true
-    },
-    search: function search() {
-      this.getDataLoad();
-    }
+  mounted: function mounted() {
+    this.getListData();
   },
-  computed: {
-    filteredData: function filteredData() {
-      return this.tableData;
+  watch: {
+    "options.request.per_page": function optionsRequestPer_page() {
+      this.getListData();
+    },
+    "options.request.search": function optionsRequestSearch() {
+      this.getListData();
     }
   },
   methods: {
+    //Start::DataTable
+    getListData: function getListData(url) {
+      var _this = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
+        return _regeneratorRuntime().wrap(function _callee$(_context) {
+          while (1) {
+            switch (_context.prev = _context.next) {
+              case 0:
+                _this.options.loader = true;
+                _this.options.responseData = [];
+                _this.options.meta = {};
+                _this.options.links = {};
+                _context.next = 6;
+                return axios.get(url !== null && url !== void 0 ? url : _this.dataUrl, {
+                  params: Object.assign(_this.options.request, _this.options.filter)
+                }).then(function (res) {
+                  _this.options.responseData = res.data.data;
+                  _this.options.links = res.data.links;
+                  _this.options.meta = res.data.meta;
+                  _this.options.loader = false;
+                })["catch"](function (err) {
+                  console.log(err);
+                });
+              case 6:
+              case "end":
+                return _context.stop();
+            }
+          }
+        }, _callee);
+      }))();
+    },
+    setOrderable: function setOrderable(orderBy, orderDir) {
+      this.options.request.orderBy = orderBy;
+      this.options.request.orderDir = orderDir;
+      this.getListData();
+    },
+    loadPerPageData: function loadPerPageData(value) {
+      this.checkPerPage = value;
+      this.options.request.per_page = value === "All" ? this.options.meta.total : value;
+    },
+    resetColumnHide: function resetColumnHide() {
+      this.options.columns.map(function (item) {
+        return item.isVisible = true;
+      });
+    },
+    exportData: function exportData(url, type) {
+      var _this2 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
+        var params;
+        return _regeneratorRuntime().wrap(function _callee2$(_context2) {
+          while (1) {
+            switch (_context2.prev = _context2.next) {
+              case 0:
+                params = {
+                  columns: _this2.options.columns,
+                  filter: Object.assign(_this2.options.filter, _this2.options.request)
+                };
+                if (type === "print") {
+                  _this2.printFunction(url + "&q=" + JSON.stringify(params));
+                } else {
+                  window.open(url + "&q=" + JSON.stringify(params), "_blank");
+                }
+              case 2:
+              case "end":
+                return _context2.stop();
+            }
+          }
+        }, _callee2);
+      }))();
+    },
+    printFunction: function printFunction(url) {
+      window.open(url, "_blank", "height=600,width=800");
+    },
+    refreshTable: function refreshTable() {
+      this.options.request.search = "";
+      for (var keyIndex in this.options.filter) {
+        if (this.options.filter.hasOwnProperty(keyIndex)) {
+          if (keyIndex === "status") {
+            this.options.filter[keyIndex] = 1;
+          } else {
+            this.options.filter[keyIndex] = "";
+          }
+        }
+      }
+    },
+    orderable: function orderable(column) {
+      if (this.defaultOrder === "") {
+        this.defaultOrder = "desc";
+        this.setOrderable(column.key, this.defaultOrder);
+      } else if (this.defaultOrder === "desc") {
+        this.defaultOrder = "asc";
+        this.setOrderable(column.key, this.defaultOrder);
+      } else {
+        this.defaultOrder = "";
+        this.setOrderable(column.key, this.defaultOrder);
+      }
+    },
+    openDropDown: function openDropDown(row_index) {
+      this.closeAction();
+      this.$nextTick(function () {
+        var e = event;
+        $("#open-dropdown-" + row_index).css({
+          left: e.pageX - 0,
+          top: e.pageY - 300
+        });
+      });
+      document.getElementById("open-dropdown-" + row_index).classList.toggle("show");
+    },
+    closeAction: function closeAction() {
+      var dropdownCollection = document.getElementsByClassName("dropdown-menu-right");
+      for (var i = 0; i < dropdownCollection.length; ++i) {
+        var item = dropdownCollection[i];
+        item.classList.remove("show");
+      }
+    },
+    //End::DataTable
     focusNext: function focusNext(event) {
       var inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
       var index = inputs.indexOf(event.target);
@@ -25456,60 +25685,27 @@ __webpack_require__.r(__webpack_exports__);
         inputs[index + 1].focus();
       }
     },
-    getDataLoad: function getDataLoad() {
-      var _this = this;
-      this.loading = true;
-      var self = this;
-      var _this$options = this.options,
-        sortBy = _this$options.sortBy,
-        sortDesc = _this$options.sortDesc,
-        page = _this$options.page,
-        itemsPerPage = _this$options.itemsPerPage;
-      axios.get("/commercial/import/cf_import_bill/list", {
-        params: {
-          search: self.search,
-          columns: self.headers,
-          sortBy: sortBy[0],
-          sortDesc: sortDesc[0],
-          page: page,
-          itemsPerPage: itemsPerPage
-        }
-      }).then(function (response) {
-        // console.log(response.data);
-        self.tableData = response.data.data;
-        self.totalDesserts = response.data.total;
-        self.loading = false;
-        if (self.search.trim().length === 9 && self.tableData.length === 1) {
-          var item = self.tableData[0];
-          _this.color_wise_insertion(item);
-        }
-      })["catch"](function (error) {
-        $(".app-loader").hide();
-        $.notify("Something wrong, please try again!", "error");
-        console.log(error);
-      });
-    },
     toggleCheckbox: function toggleCheckbox(type) {
       type.calculation = type.calculation === '1' ? '2' : '1';
       this.calculateTotal();
     },
     onSearch: function onSearch(search, loading) {
-      var _this2 = this;
+      var _this3 = this;
       if (search.length) {
         this.files = [];
         loading(true);
         axios.get("/commercial/import/cf_import_bill/file_list/".concat(search)).then(function (response) {
-          _this2.files = response.data;
+          _this3.files = response.data;
         })["catch"](function (error) {
           console.log(error);
-          _this2.errors = true;
+          _this3.errors = true;
         })["finally"](function () {
           loading(false);
         });
       }
     },
     setFileData: function setFileData() {
-      var _this3 = this;
+      var _this4 = this;
       this.fields.id = "";
       this.fields.import_master_id = "";
       this.fields.bill_no = "";
@@ -25517,24 +25713,26 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.bl_date = "";
       this.fields["package"] = "";
       this.fields.pkg_value = "";
+      this.fields.bill_type = "";
       this.consignments = [];
       this.consignments = this.files.filter(function (file) {
-        return parseInt(file.file_id) == parseInt(_this3.fields.file_id);
+        return parseInt(file.file_id) == parseInt(_this4.fields.file_id);
       })[0].consignments;
     },
     setConsignmentData: function setConsignmentData() {
-      var _this4 = this;
+      var _this5 = this;
       this.fields.bl_no = "";
       this.fields.bl_date = "";
       this.fields["package"] = "";
       this.fields.pkg_value = "";
       var consignment = this.consignments.filter(function (consignment) {
-        return parseInt(consignment.import_master_id) == parseInt(_this4.fields.import_master_id);
+        return parseInt(consignment.import_master_id) == parseInt(_this5.fields.import_master_id);
       })[0];
       this.fields.bl_no = consignment.bl_no;
       this.fields.bl_date = consignment.bl_date;
       this.fields["package"] = consignment["package"];
       this.fields.pkg_value = consignment.pkg_value;
+      this.fields.bill_type = consignment.bill_type;
     },
     addItem: function addItem() {
       this.fields = {
@@ -25546,6 +25744,7 @@ __webpack_require__.r(__webpack_exports__);
         bl_date: "",
         "package": "",
         pkg_value: "",
+        bill_type: "",
         category_groups: this.attributes.categories,
         total_micellaneous_cost: 0,
         total_charge: 0,
@@ -25583,7 +25782,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.grand_total = parseFloat(grand_total).toFixed(2);
     },
     save: function save() {
-      var _this5 = this;
+      var _this6 = this;
       if (!this.fields.bill_no) {
         $.notify('Bill No. field is required', 'error');
       } else if (!this.fields.file_id) {
@@ -25593,17 +25792,12 @@ __webpack_require__.r(__webpack_exports__);
       } else if (parseFloat(this.fields.grand_total) <= 0) {
         $.notify('Grand Total value must be greater than 0!', 'error');
       } else {
+        this.btnLoader = true;
         axios.post("/commercial/import/cf_import_bill", this.fields).then(function (res) {
+          _this6.btnLoader = false;
           if (res.data.type === 'success') {
-            if (_this5.modalType === 'Add') {
-              location.reload();
-            } else {
-              var bill = res.data.value;
-              _this5.filteredData[_this5.index].id = bill.id;
-              _this5.filteredData[_this5.index].bill_no = bill.bill_no;
-              _this5.filteredData[_this5.index].grand_total = bill.grand_total;
-            }
-            _this5.dialog = false;
+            _this6.getListData();
+            _this6.dialog = false;
           }
           $.notify(res.data.message, res.data.type);
         })["catch"](function (err) {
@@ -25611,15 +25805,14 @@ __webpack_require__.r(__webpack_exports__);
         });
       }
     },
-    editItem: function editItem(item, index) {
-      var _this6 = this;
-      this.index = index;
+    editItem: function editItem(item) {
+      var _this7 = this;
       this.loader = true;
       axios.get("/commercial/import/cf_import_bill_show/".concat(item.id)).then(function (response) {
-        _this6.fields = {};
+        _this7.fields = {};
         if (response.data.type === 'success') {
           var bill = response.data.bill;
-          _this6.fields = {
+          _this7.fields = {
             id: bill.id,
             file_id: bill.file_id,
             file_no: bill.file_no,
@@ -25629,7 +25822,8 @@ __webpack_require__.r(__webpack_exports__);
             bl_date: bill.bl_date,
             "package": bill["package"],
             pkg_value: bill.pkg_value,
-            category_groups: _this6.attributes.categories,
+            bill_type: bill.bill_type,
+            category_groups: _this7.attributes.categories,
             total_micellaneous_cost: bill.total_micellaneous_cost,
             total_charge: bill.total_charge,
             grand_total: bill.grand_total
@@ -25637,7 +25831,7 @@ __webpack_require__.r(__webpack_exports__);
           var total_micellaneous_cost = 0;
           var total_charge = 0;
           var grand_total = 0;
-          Object.values(_this6.fields.category_groups).forEach(function (group, key) {
+          Object.values(_this7.fields.category_groups).forEach(function (group, key) {
             Object.values(group).forEach(function (category) {
               Object.values(category.type_list).forEach(function (type) {
                 var bill_child = bill.childs[type.type_id];
@@ -25657,28 +25851,28 @@ __webpack_require__.r(__webpack_exports__);
               });
             });
           });
-          _this6.fields.total_micellaneous_cost = parseFloat(total_micellaneous_cost).toFixed(2);
-          _this6.fields.total_charge = parseFloat(total_charge).toFixed(2);
-          _this6.fields.grand_total = parseFloat(grand_total).toFixed(2);
-          _this6.dialog = true;
-          _this6.modalType = "Edit";
-          _this6.modalTitle = "".concat(bill.bill_no, " - C&F Import Bill Edit");
-          _this6.errors = {};
-          _this6.loader = false;
+          _this7.fields.total_micellaneous_cost = parseFloat(total_micellaneous_cost).toFixed(2);
+          _this7.fields.total_charge = parseFloat(total_charge).toFixed(2);
+          _this7.fields.grand_total = parseFloat(grand_total).toFixed(2);
+          _this7.dialog = true;
+          _this7.modalType = "Edit";
+          _this7.modalTitle = "".concat(bill.bill_no, " - C&F Import Bill Edit");
+          _this7.errors = {};
+          _this7.loader = false;
         } else {
           $.notify(response.data.message, response.data.type);
         }
       })["catch"](function (error) {
-        _this6.errors = true;
+        _this7.errors = true;
       });
     },
     viewItem: function viewItem(item) {
-      var _this7 = this;
+      var _this8 = this;
       this.viewData = {};
       try {
         axios.get("/commercial/import/cf_import_bill_show/" + item.id).then(function (response) {
-          _this7.viewData = response.data.bill;
-          _this7.viewModal = true;
+          _this8.viewData = response.data.bill;
+          _this8.viewModal = true;
         });
       } catch (e) {
         console.log(e);
@@ -76606,7 +76800,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col-md-3 col-sm-4 px-1 pt-0 pb-3"
   }, [_c("div", {
-    staticClass: "form-group m-0 has-float-label select-search-group"
+    staticClass: "form-group has-required m-0 has-float-label select-search-group"
   }, [_c("v-select", {
     attrs: {
       filterable: false,
@@ -76619,8 +76813,7 @@ var render = function render() {
       placeholder: "Search File No. ... ..."
     },
     on: {
-      search: _vm.onSearchFile,
-      input: _vm.getContractList
+      search: _vm.onSearchFile
     },
     model: {
       value: _vm.fields.file_id,
@@ -76638,7 +76831,7 @@ var render = function render() {
   }, [_vm._v("File No.")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3 col-sm-4 px-1 pt-0 pb-3"
   }, [_c("div", {
-    staticClass: "form-group m-0 has-float-label select-search-group"
+    staticClass: "form-group has-required m-0 has-float-label select-search-group"
   }, [_c("v-select", {
     attrs: {
       id: "buyer_id",
@@ -76754,7 +76947,7 @@ var render = function render() {
   }, [_vm._v("Buyer Bank")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3 col-sm-4 px-1 pt-0 pb-3"
   }, [_c("div", {
-    staticClass: "form-group has-float-label"
+    staticClass: "form-group has-required has-float-label"
   }, [_c("v-select", {
     staticClass: "select-data",
     attrs: {
@@ -76810,7 +77003,7 @@ var render = function render() {
   }, [_vm._v("Lean Bank")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3 col-sm-4 px-1 pt-0 pb-3"
   }, [_c("div", {
-    staticClass: "form-group has-float-label"
+    staticClass: "form-group has-required has-float-label"
   }, [_c("v-select", {
     staticClass: "select-data",
     attrs: {
@@ -76924,7 +77117,12 @@ var render = function render() {
   }, [_c("i", {
     staticClass: "fa fa-plus-circle"
   })]) : _vm._e()]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-12"
+    staticClass: "col-md-12 m-0",
+    staticStyle: {
+      "border-top": "1px solid #eee"
+    }
+  }), _vm._v(" "), _c("div", {
+    staticClass: "col-md-12 pt-0"
   }, [_c("div", {
     staticClass: "tabbable"
   }, [_c("div", {
@@ -76944,6 +77142,35 @@ var render = function render() {
     }, [_c("div", {
       staticClass: "row"
     }, [_c("div", {
+      staticClass: "col-md-3 offset-md-9"
+    }, [_c("div", {
+      staticClass: "form-group has-required has-float-label"
+    }, [_c("label", {
+      attrs: {
+        "for": "elc_value"
+      }
+    }, [_vm._v("Amend Value")]), _vm._v(" "), _c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: amend.total_value,
+        expression: "amend.total_value"
+      }],
+      staticClass: "form-control text-right",
+      attrs: {
+        type: "text",
+        id: "elc_value"
+      },
+      domProps: {
+        value: amend.total_value
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(amend, "total_value", $event.target.value);
+        }
+      }
+    })])]), _vm._v(" "), _c("div", {
       staticClass: "col-md-12 table-responsive"
     }, [_c("table", {
       staticClass: "table table-bordered table-striped c-table table-sm",
@@ -76952,63 +77179,94 @@ var render = function render() {
         cellspacing: "0",
         border: "0"
       }
-    }, [_vm._m(2, true), _vm._v(" "), _c("tbody", [Object.values(amend.items).length > 0 ? _vm._l(amend.items, function (item, k) {
+    }, [_vm._m(2, true), _vm._v(" "), _c("tbody", [Object.values(amend.items).length > 0 ? _vm._l(amend.items, function (sc, k) {
       return _c("tr", {
         key: k
       }, [_c("td", {
         staticClass: "text-center"
       }, [_c("button", {
-        staticClass: "btn btn-sm",
-        "class": parseInt(item.lock_status) === 1 ? "btn-danger" : "btn-warning",
+        staticClass: "btn btn-sm btn-warning",
         attrs: {
           type: "button"
         },
         on: {
           click: function click($event) {
-            parseInt(item.lock_status) === 1 ? _vm.lockUnlockContractPI(amend, k, item) : null;
+            return _vm.contractPOList(sc, k);
           }
         }
       }, [_c("i", {
-        "class": parseInt(item.lock_status) === 1 ? "fa fa-lock" : "fa fa-unlock"
+        staticClass: "fa fa-list-ol"
       })])]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
       }, [_vm._v(_vm._s(k + 1))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
-      }, [_vm._v(_vm._s(item.code))]), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(sc.sc_no))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
-      }, [_vm._v(_vm._s(item.sc_no))]), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(sc.sc_date))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
-      }, [_vm._v(_vm._s(item.qty))]), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(sc.close_date))]), _vm._v(" "), _c("td", {
         staticClass: "text-right"
-      }, [_vm._v(_vm._s(item.value))])]);
+      }, [_vm._v(_vm._s(sc.sc_value))]), _vm._v(" "), _c("td", {
+        staticClass: "text-center"
+      }, [_vm._v(_vm._s(sc.sc_po.length))]), _vm._v(" "), _c("td", {
+        staticClass: "text-center"
+      }, [_vm._v(_vm._s(sc.total_po_qty))]), _vm._v(" "), _c("td", {
+        staticClass: "text-right"
+      }, [_vm._v(_vm._s(sc.total_po_value))])]);
     }) : [_vm._m(3, true)], _vm._v(" "), _c("tr", [_c("td", {
       staticClass: "text-center"
     }, [_c("button", {
-      directives: [{
-        name: "show",
-        rawName: "v-show",
-        value: _vm.contractList.length > 0 || _vm.modalType === "Edit",
-        expression: "contractList.length > 0 || modalType === 'Edit'"
-      }],
       staticClass: "btn btn-sm btn-success",
       attrs: {
         type: "button",
-        title: "Show PO List"
+        title: "Show Sales Contract List"
       },
       on: {
         click: function click($event) {
-          return _vm.showContractList();
+          return _vm.getContractList();
         }
       }
     }, [_c("i", {
       staticClass: "fa fa-list"
     })])]), _vm._v(" "), _vm._m(4, true), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
+    }, [_c("b", [_vm._v(_vm._s(amend.total_sc_value))])]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("b", [_vm._v(_vm._s(amend.total_po))])]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_c("b", [_vm._v(_vm._s(amend.total_qty))])]), _vm._v(" "), _c("td", {
       staticClass: "text-right"
-    }, [_c("b", [_vm._v(_vm._s(amend.total_value))])])])], 2)])])])])])]);
+    }, [_c("b", [_vm._v(_vm._s(amend.total_po_value))])])])], 2)])])])])])]);
   }), 0)])])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-6"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-4 offset-md-3"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("label", {
+    attrs: {
+      "for": "elc_value"
+    }
+  }, [_vm._v("Total ELC Value")]), _vm._v(" "), _c("input", {
+    staticClass: "form-control text-right",
+    attrs: {
+      type: "text",
+      id: "elc_value",
+      disabled: ""
+    },
+    domProps: {
+      value: _vm.totalELCValue
+    }
+  })])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-5 text-right"
   }, [_c("button", {
     staticClass: "btn btn-danger btn-sm text-white mr-2",
     attrs: {
@@ -77037,7 +77295,7 @@ var render = function render() {
     staticClass: "fa fa-spinner fa-spin"
   }) : _c("i", {
     staticClass: "las la-check"
-  }), _vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update") + "\n                            ")])])])])])])]) : _vm._e(), _vm._v(" "), _vm.contract_pi_dialog ? _c("div", {
+  }), _vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update") + "\n                                            ")])])])])])])])])])])]) : _vm._e(), _vm._v(" "), _vm.contract_modal ? _c("div", {
     staticClass: "modal right fade show",
     staticStyle: {
       display: "block",
@@ -77069,7 +77327,7 @@ var render = function render() {
     },
     on: {
       click: function click($event) {
-        _vm.contract_pi_dialog = false;
+        _vm.contract_modal = false;
       }
     }
   }, [_c("i", {
@@ -77079,7 +77337,7 @@ var render = function render() {
     attrs: {
       id: "modal-title-right"
     }
-  }, [_vm._v("PI List")]), _vm._v(" "), _c("button", {
+  }, [_vm._v("SC List")]), _vm._v(" "), _c("button", {
     staticClass: "close",
     attrs: {
       type: "button",
@@ -77088,7 +77346,7 @@ var render = function render() {
     },
     on: {
       click: function click($event) {
-        _vm.contract_pi_dialog = false;
+        _vm.contract_modal = false;
       }
     }
   }, [_c("span", {
@@ -77100,10 +77358,14 @@ var render = function render() {
     staticStyle: {
       "padding-top": "20px"
     }
-  }, [_c("div", {
+  }, [_vm.sc_loader ? _c("div", {
+    staticClass: "row"
+  }, [_vm._m(5)]) : _c("div", {
     staticClass: "row mt-2"
   }, [_c("div", {
-    staticClass: "icon-input col-md-11 p-0 m-0 offset-md-8"
+    staticClass: "col-md-12 py-0"
+  }, [_c("div", {
+    staticClass: "icon-input"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -77113,7 +77375,8 @@ var render = function render() {
     }],
     staticClass: "form-control float-right bg-white",
     staticStyle: {
-      width: "250px"
+      width: "250px",
+      "margin-bottom": "0 !important"
     },
     attrs: {
       type: "text",
@@ -77130,7 +77393,7 @@ var render = function render() {
     }
   }), _vm._v(" "), _c("i", {
     staticClass: "fa fa-search"
-  })]), _vm._v(" "), _c("div", {
+  })])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-12 table-responsive",
     staticStyle: {
       "margin-bottom": "100px"
@@ -77165,7 +77428,7 @@ var render = function render() {
     },
     on: {
       click: function click($event) {
-        return _vm.checkPIAll();
+        return _vm.selectAllSC();
       },
       change: function change($event) {
         var $$a = _vm.isCheckAll,
@@ -77199,22 +77462,22 @@ var render = function render() {
     staticStyle: {
       "vertical-align": "middle"
     }
-  }, [_vm._v("Tracking Code")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center bg-primary",
-    staticStyle: {
-      "vertical-align": "middle"
-    }
   }, [_vm._v("SC No.")]), _vm._v(" "), _c("th", {
     staticClass: "sticky-head text-center bg-primary",
     staticStyle: {
       "vertical-align": "middle"
     }
-  }, [_vm._v("Qty")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("SC Issue Date")]), _vm._v(" "), _c("th", {
     staticClass: "sticky-head text-center bg-primary",
     staticStyle: {
       "vertical-align": "middle"
     }
-  }, [_vm._v("Value")])]), _vm._v(" "), _c("tbody", [Object.values(_vm.contractList).length > 0 ? _vm._l(_vm.contractList, function (item, k) {
+  }, [_vm._v("SC Expire Date")]), _vm._v(" "), _c("th", {
+    staticClass: "sticky-head text-center bg-primary",
+    staticStyle: {
+      "vertical-align": "middle"
+    }
+  }, [_vm._v("SC Value")])]), _vm._v(" "), _c("tbody", [Object.values(_vm.contractList).length > 0 ? _vm._l(_vm.contractList, function (item, k) {
     return _c("tr", {
       key: k
     }, [_c("td", {
@@ -77228,8 +77491,8 @@ var render = function render() {
       directives: [{
         name: "model",
         rawName: "v-model",
-        value: item.checked,
-        expression: "item.checked"
+        value: _vm.amend_sc_list,
+        expression: "amend_sc_list"
       }],
       staticClass: "custom-control-input",
       attrs: {
@@ -77237,26 +77500,27 @@ var render = function render() {
         id: "item-check-" + (k + 1)
       },
       domProps: {
-        checked: Array.isArray(item.checked) ? _vm._i(item.checked, null) > -1 : item.checked
+        value: item.sc_id,
+        checked: Array.isArray(_vm.amend_sc_list) ? _vm._i(_vm.amend_sc_list, item.sc_id) > -1 : _vm.amend_sc_list
       },
       on: {
         change: [function ($event) {
-          var $$a = item.checked,
+          var $$a = _vm.amend_sc_list,
             $$el = $event.target,
             $$c = $$el.checked ? true : false;
           if (Array.isArray($$a)) {
-            var $$v = null,
+            var $$v = item.sc_id,
               $$i = _vm._i($$a, $$v);
             if ($$el.checked) {
-              $$i < 0 && _vm.$set(item, "checked", $$a.concat([$$v]));
+              $$i < 0 && (_vm.amend_sc_list = $$a.concat([$$v]));
             } else {
-              $$i > -1 && _vm.$set(item, "checked", $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+              $$i > -1 && (_vm.amend_sc_list = $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
             }
           } else {
-            _vm.$set(item, "checked", $$c);
+            _vm.amend_sc_list = $$c;
           }
         }, function ($event) {
-          return _vm.selectedPIItem();
+          return _vm.selectSC();
         }]
       }
     }), _vm._v(" "), _c("label", {
@@ -77268,14 +77532,14 @@ var render = function render() {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(k + 1))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.code))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
     }, [_vm._v(_vm._s(item.sc_no))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.qty))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(item.sc_date))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.close_date))]), _vm._v(" "), _c("td", {
       staticClass: "text-right"
-    }, [_vm._v(_vm._s(item.value))])]);
-  }) : [_vm._m(5)]], 2)])])]), _vm._v(" "), _c("div", {
+    }, [_vm._v(_vm._s(item.sc_value))])]);
+  }) : [_vm._m(6)]], 2)])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-danger btn-sm text-white mr-2",
@@ -77285,7 +77549,7 @@ var render = function render() {
     },
     on: {
       click: function click($event) {
-        _vm.contract_pi_dialog = false;
+        _vm.contract_modal = false;
       }
     }
   }, [_c("i", {
@@ -77298,12 +77562,304 @@ var render = function render() {
     },
     on: {
       click: function click($event) {
-        return _vm.selectItem();
+        return _vm.confirmSelectedSC();
       }
     }
   }, [_c("i", {
     staticClass: "las la-check"
-  }), _vm._v(" Done\n                        ")])])])])])]) : _vm._e(), _vm._v(" "), _vm.view_dialog ? _c("div", {
+  }), _vm._v(" Confirm\n                        ")])])])])])]) : _vm._e(), _vm._v(" "), _vm.po_modal ? _c("div", {
+    staticClass: "modal right fade show",
+    staticStyle: {
+      display: "block",
+      background: "rgba(0, 0, 0, 0.5)"
+    },
+    attrs: {
+      id: "right_modal_item",
+      role: "dialog",
+      "aria-labelledby": "right_modal_item",
+      "aria-modal": "true"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-lg right-modal-width",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_c("div", {
+    staticClass: "modal-header"
+  }, [_c("a", {
+    staticClass: "view prev_btn-job",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Payment Planning"
+    },
+    on: {
+      click: function click($event) {
+        _vm.po_modal = false;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-chevron-left"
+  })]), _vm._v(" "), _c("h5", {
+    staticClass: "modal-title right-modal-title text-center capitalize",
+    attrs: {
+      id: "modal-title-right"
+    }
+  }, [_vm._v("\n                        Amend " + _vm._s(_vm.fields.amends[_vm.amend_index].amend_no) + " - SC " + _vm._s(_vm.fields.amends[_vm.amend_index].items[_vm.amend_sc_index].sc_no) + " PO List\n                    ")]), _vm._v(" "), _c("button", {
+    staticClass: "close",
+    attrs: {
+      type: "button",
+      "data-dismiss": "modal",
+      "aria-label": "Close"
+    },
+    on: {
+      click: function click($event) {
+        _vm.po_modal = false;
+      }
+    }
+  }, [_c("span", {
+    attrs: {
+      "aria-hidden": "true"
+    }
+  }, [_vm._v("×")])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-body py-2",
+    staticStyle: {
+      "padding-top": "20px"
+    }
+  }, [_vm.po_loader ? _c("div", {
+    staticClass: "row"
+  }, [_vm._m(7)]) : _c("div", {
+    staticClass: "row mt-2"
+  }, [_c("div", {
+    staticClass: "col-md-12 py-0"
+  }, [_c("div", {
+    staticClass: "icon-input"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.poSearchValue,
+      expression: "poSearchValue"
+    }],
+    staticClass: "form-control float-right bg-white",
+    staticStyle: {
+      width: "250px",
+      "margin-bottom": "0 !important"
+    },
+    attrs: {
+      type: "text",
+      placeholder: "Search..."
+    },
+    domProps: {
+      value: _vm.poSearchValue
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.poSearchValue = $event.target.value;
+      }
+    }
+  }), _vm._v(" "), _c("i", {
+    staticClass: "fa fa-search"
+  })])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-12 table-responsive",
+    staticStyle: {
+      "margin-bottom": "100px"
+    }
+  }, [_c("table", {
+    staticClass: "table table-bordered m-0 c-table table-sm"
+  }, [_c("thead", [_c("tr", {
+    staticClass: "sticky-head"
+  }, [_c("th", {
+    staticClass: "bg-primary text-center",
+    attrs: {
+      width: "25px"
+    }
+  }, [_vm._v("SL")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-primary text-center"
+  }, [_vm._v("PO No.")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-primary text-center"
+  }, [_vm._v("Order No.")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-primary text-center"
+  }, [_vm._v("Style No.")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-primary text-center"
+  }, [_vm._v("Country")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-primary text-center"
+  }, [_vm._v("Color")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-primary text-center"
+  }, [_vm._v("Delivery Date")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-primary text-center"
+  }, [_vm._v("PO Qty")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-primary text-center"
+  }, [_vm._v("Price")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-primary text-center"
+  }, [_c("div", {
+    staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox",
+    staticStyle: {
+      "margin-left": "10px"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.isPOCheckAll,
+      expression: "isPOCheckAll"
+    }],
+    staticClass: "custom-control-input",
+    attrs: {
+      type: "checkbox",
+      id: "item-check-po"
+    },
+    domProps: {
+      checked: Array.isArray(_vm.isPOCheckAll) ? _vm._i(_vm.isPOCheckAll, null) > -1 : _vm.isPOCheckAll
+    },
+    on: {
+      click: function click($event) {
+        return _vm.selectAllPO();
+      },
+      change: function change($event) {
+        var $$a = _vm.isPOCheckAll,
+          $$el = $event.target,
+          $$c = $$el.checked ? true : false;
+        if (Array.isArray($$a)) {
+          var $$v = null,
+            $$i = _vm._i($$a, $$v);
+          if ($$el.checked) {
+            $$i < 0 && (_vm.isPOCheckAll = $$a.concat([$$v]));
+          } else {
+            $$i > -1 && (_vm.isPOCheckAll = $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+          }
+        } else {
+          _vm.isPOCheckAll = $$c;
+        }
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    staticClass: "custom-control-label",
+    attrs: {
+      "for": "item-check-po"
+    }
+  })])])])]), _vm._v(" "), _c("tbody", [_c("tr", {
+    directives: [{
+      name: "show",
+      rawName: "v-show",
+      value: !_vm.poList.length,
+      expression: "!poList.length"
+    }]
+  }, [_c("td", {
+    staticClass: "text-center text-danger",
+    attrs: {
+      colspan: "10"
+    }
+  }, [_vm._v("\n                                            No Records Found\n                                        ")])]), _vm._v(" "), _vm._l(_vm.poList, function (po, i) {
+    return _c("tr", {
+      directives: [{
+        name: "show",
+        rawName: "v-show",
+        value: _vm.poList.length,
+        expression: "poList.length"
+      }],
+      key: po.po_id
+    }, [_c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                            " + _vm._s(i + 1) + "\n                                        ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-left"
+    }, [_vm._v("\n                                            " + _vm._s(po.po_no) + "\n                                        ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-left"
+    }, [_vm._v("\n                                            " + _vm._s(po.order_code) + "\n                                        ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-left"
+    }, [_vm._v("\n                                            " + _vm._s(po.stl_no) + "\n                                        ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                            " + _vm._s(po.cnt_name) + "\n                                        ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                            " + _vm._s(po.clr_name) + "\n                                        ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                            " + _vm._s(po.fob_date) + "\n                                        ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                            " + _vm._s(po.po_qty) + "\n                                        ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
+    }, [_vm._v("\n                                            " + _vm._s(po.upx) + "\n                                        ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("div", {
+      staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox",
+      staticStyle: {
+        "margin-left": "10px"
+      }
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.amend_sc_po_list,
+        expression: "amend_sc_po_list"
+      }],
+      staticClass: "custom-control-input",
+      attrs: {
+        type: "checkbox",
+        id: "po_no_".concat(po.po_id)
+      },
+      domProps: {
+        value: po.po_id,
+        checked: Array.isArray(_vm.amend_sc_po_list) ? _vm._i(_vm.amend_sc_po_list, po.po_id) > -1 : _vm.amend_sc_po_list
+      },
+      on: {
+        change: [function ($event) {
+          var $$a = _vm.amend_sc_po_list,
+            $$el = $event.target,
+            $$c = $$el.checked ? true : false;
+          if (Array.isArray($$a)) {
+            var $$v = po.po_id,
+              $$i = _vm._i($$a, $$v);
+            if ($$el.checked) {
+              $$i < 0 && (_vm.amend_sc_po_list = $$a.concat([$$v]));
+            } else {
+              $$i > -1 && (_vm.amend_sc_po_list = $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+            }
+          } else {
+            _vm.amend_sc_po_list = $$c;
+          }
+        }, function ($event) {
+          return _vm.selectPO();
+        }]
+      }
+    }), _vm._v(" "), _c("label", {
+      staticClass: "custom-control-label",
+      attrs: {
+        "for": "po_no_".concat(po.po_id)
+      }
+    })])])]);
+  })], 2)])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-footer"
+  }, [_c("button", {
+    staticClass: "btn btn-danger btn-sm text-white mr-2",
+    attrs: {
+      type: "button",
+      "data-dismiss": "modal"
+    },
+    on: {
+      click: function click($event) {
+        _vm.po_modal = false;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-times"
+  }), _vm._v(" Close\n                        ")]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-primary btn-sm text-white",
+    attrs: {
+      type: "button",
+      id: "splTrackDone"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.confirmSelectedPo();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-check"
+  }), _vm._v(" Confirm\n                        ")])])])])])]) : _vm._e(), _vm._v(" "), _vm.view_dialog ? _c("div", {
     staticClass: "modal right fade show",
     staticStyle: {
       display: "block",
@@ -77345,7 +77901,7 @@ var render = function render() {
     attrs: {
       id: "modal-title-right"
     }
-  }, [_vm._v("\n                        " + _vm._s(_vm.modalTitle) + "\n                    ")]), _vm._v(" "), _vm._m(6)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                        " + _vm._s(_vm.modalTitle) + "\n                    ")]), _vm._v(" "), _vm._m(8)]), _vm._v(" "), _c("div", {
     staticClass: "modal-body",
     staticStyle: {
       "padding-top": "0"
@@ -77366,7 +77922,7 @@ var render = function render() {
     }
   }, [_vm.loader ? _c("div", {
     staticClass: "row"
-  }, [_vm._m(7)]) : _c("div", {
+  }, [_vm._m(9)]) : _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-md-12 px-0"
@@ -77383,7 +77939,7 @@ var render = function render() {
     staticClass: "row py-3"
   }, [_c("table", {
     staticClass: "table table-borderless"
-  }, [_c("tbody", [_c("tr", [_vm._m(8), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.viewData.file_no))]), _vm._v(" "), _vm._m(9), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.viewData.elc_no))]), _vm._v(" "), _vm._m(10), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.viewData.elc_date))])]), _vm._v(" "), _c("tr", [_vm._m(11), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.viewData.b_shortname))]), _vm._v(" "), _vm._m(12), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.viewData.buyer_bank))]), _vm._v(" "), _vm._m(13), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.viewData.lean_bank))])])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("tbody", [_c("tr", [_vm._m(10), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.viewData.file_no))]), _vm._v(" "), _vm._m(11), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.viewData.elc_no))]), _vm._v(" "), _vm._m(12), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.viewData.elc_date))])]), _vm._v(" "), _c("tr", [_vm._m(13), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.viewData.b_shortname))]), _vm._v(" "), _vm._m(14), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.viewData.buyer_bank))]), _vm._v(" "), _vm._m(15), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.viewData.lean_bank))])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-12 px-0 pt-2"
   }, [_c("div", {
     staticClass: "card"
@@ -77470,7 +78026,7 @@ var render = function render() {
         cellspacing: "0",
         border: "0"
       }
-    }, [_vm._m(14, true), _vm._v(" "), _c("tbody", [Object.values(amend.items).length > 0 ? _vm._l(amend.items, function (item, k) {
+    }, [_vm._m(16, true), _vm._v(" "), _c("tbody", [Object.values(amend.items).length > 0 ? _vm._l(amend.items, function (item, k) {
       return _c("tr", {
         key: k
       }, [_c("td", {
@@ -77484,7 +78040,7 @@ var render = function render() {
       }, [_vm._v(_vm._s(item.qty))]), _vm._v(" "), _c("td", {
         staticClass: "text-right"
       }, [_vm._v(_vm._s(item.value))])]);
-    }) : [_vm._m(15, true)], _vm._v(" "), _c("tr", [_vm._m(16, true), _vm._v(" "), _c("td", {
+    }) : [_vm._m(17, true)], _vm._v(" "), _c("tr", [_vm._m(18, true), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_c("b", [_vm._v(_vm._s(amend.total_qty))])]), _vm._v(" "), _c("td", {
       staticClass: "text-right"
@@ -77567,43 +78123,58 @@ var staticRenderFns = [function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("thead", [_c("th", {
-    staticClass: "sticky-head text-center bg-primary",
+    staticClass: "text-center bg-primary",
     staticStyle: {
       "vertical-align": "middle"
     }
   }), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center bg-primary",
+    staticClass: "text-center bg-primary",
     staticStyle: {
       "vertical-align": "middle"
     }
   }, [_vm._v("Sl No.")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center bg-primary",
-    staticStyle: {
-      "vertical-align": "middle"
-    }
-  }, [_vm._v("Tracking Code")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center bg-primary",
+    staticClass: "text-center bg-primary",
     staticStyle: {
       "vertical-align": "middle"
     }
   }, [_vm._v("SC No.")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center bg-primary",
+    staticClass: "text-center bg-primary",
     staticStyle: {
       "vertical-align": "middle"
     }
-  }, [_vm._v("Qty")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center bg-primary",
+  }, [_vm._v("SC Issue Date")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
     staticStyle: {
       "vertical-align": "middle"
     }
-  }, [_vm._v("Value")])]);
+  }, [_vm._v("SC Expire Date")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    staticStyle: {
+      "vertical-align": "middle"
+    }
+  }, [_vm._v("SC Value")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    staticStyle: {
+      "vertical-align": "middle"
+    }
+  }, [_vm._v("Total PO")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    staticStyle: {
+      "vertical-align": "middle"
+    }
+  }, [_vm._v("Total PO Qty")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    staticStyle: {
+      "vertical-align": "middle"
+    }
+  }, [_vm._v("Total PO Value")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("tr", [_c("td", {
     staticClass: "text-center text-danger",
     attrs: {
-      colspan: "6"
+      colspan: "9"
     }
   }, [_vm._v("No Data Found")])]);
 }, function () {
@@ -77611,9 +78182,51 @@ var staticRenderFns = [function () {
     _c = _vm._self._c;
   return _c("td", {
     attrs: {
-      colspan: "3"
+      colspan: "4"
     }
   }, [_c("b", [_vm._v("Total")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "panel"
+  }, [_c("div", {
+    staticClass: "panel-body pt-5"
+  }, [_c("div", {
+    staticClass: "pageload report-section-fixed"
+  }, [_c("div", {
+    staticClass: "animationLoading"
+  }, [_c("div", {
+    attrs: {
+      id: "container-loader"
+    }
+  }, [_c("div", {
+    attrs: {
+      id: "one"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "two"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "three"
+    }
+  })]), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "four"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "five"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "six"
+    }
+  })])])])])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -77623,6 +78236,48 @@ var staticRenderFns = [function () {
       colspan: "6"
     }
   }, [_vm._v("No Data Found")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "panel"
+  }, [_c("div", {
+    staticClass: "panel-body pt-5"
+  }, [_c("div", {
+    staticClass: "pageload report-section-fixed"
+  }, [_c("div", {
+    staticClass: "animationLoading"
+  }, [_c("div", {
+    attrs: {
+      id: "container-loader"
+    }
+  }, [_c("div", {
+    attrs: {
+      id: "one"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "two"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "three"
+    }
+  })]), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "four"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "five"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "six"
+    }
+  })])])])])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -82936,7 +83591,23 @@ var render = function render() {
         _vm.active_report = "printFSPIArea";
       }
     }
-  }, [_vm._v("FSPI")])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("FSPI")])]), _vm._v(" "), _c("li", {
+    staticClass: "nav-item"
+  }, [_c("a", {
+    staticClass: "amend-active-tav nav-link",
+    attrs: {
+      "data-toggle": "tab",
+      role: "tab",
+      "aria-controls": "home",
+      "aria-selected": "true",
+      href: "#tab_loi"
+    },
+    on: {
+      click: function click($event) {
+        _vm.active_report = "printLOIArea";
+      }
+    }
+  }, [_vm._v("LOI")])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 text-right",
     staticStyle: {
       "padding-top": "25px"
@@ -83001,7 +83672,11 @@ var render = function render() {
       height: "30",
       salt: "No Image"
     }
-  })]), _vm._v(" "), _vm._m(0)])])]), _vm._v(" "), _c("table", {
+  })]), _vm._v(" "), _vm._m(0), _vm._v(" "), _c("td", {
+    attrs: {
+      width: "10%"
+    }
+  })])])]), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered custom-table",
     attrs: {
       width: "100%"
@@ -83493,15 +84168,15 @@ var render = function render() {
     attrs: {
       width: "100%"
     }
-  }, [_c("tbody", [_c("tr", [_vm._m(24), _vm._v(" "), _c("td", [_vm._v("Invoice No : " + _vm._s(_vm.item.invoice_no) + " Date : "), _c("span", {
+  }, [_c("tbody", [_c("tr", [_vm._m(24), _vm._v(" "), _c("td", [_c("b", [_vm._v("Invoice No : " + _vm._s(_vm.item.invoice_no) + " Date : "), _c("span", {
     staticStyle: {
       "text-transform": "uppercase"
     }
-  }, [_vm._v(_vm._s(_vm.item.invoice_date ? _vm.dateFormat(_vm.item.invoice_date) : ""))])])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("\n                                                                " + _vm._s(_vm.item.hr_unit_name)), _c("br"), _vm._v("\n                                                                " + _vm._s(_vm.item.hr_unit_address) + "\n                                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                CONTRACT NO : " + _vm._s(_vm.item.lc_contract_no) + " DATED : "), _c("span", {
+  }, [_vm._v(_vm._s(_vm.item.invoice_date ? _vm.dateFormat(_vm.item.invoice_date) : ""))])])])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("\n                                                                " + _vm._s(_vm.item.hr_unit_name)), _c("br"), _vm._v("\n                                                                " + _vm._s(_vm.item.hr_unit_address) + "\n                                                            ")]), _vm._v(" "), _c("td", [_c("b", [_vm._v("CONTRACT NO : " + _vm._s(_vm.item.lc_contract_no) + " DATED : "), _c("span", {
     staticStyle: {
       "text-transform": "uppercase"
     }
-  }, [_vm._v(_vm._s(_vm.item.contract_issue_date ? _vm.dateFormat(_vm.item.contract_issue_date) : ""))]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v("\n                                                                SUB# " + _vm._s(_vm.item.po_info[0] ? _vm.item.po_info[0].lot_no.split("-")[0] : "") + "/" + _vm._s(_vm.item.buyer_contract) + "\n                                                            ")])]), _vm._v(" "), _vm._m(25), _vm._v(" "), _c("tr", [_vm._m(26), _vm._v(" "), _c("td", [_c("span", {
+  }, [_vm._v(_vm._s(_vm.item.contract_issue_date ? _vm.dateFormat(_vm.item.contract_issue_date) : ""))]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v("\n                                                                SUB# " + _vm._s(_vm.item.po_info[0] ? _vm.item.po_info[0].lot_no.split("-")[0] : "") + "/" + _vm._s(_vm.item.buyer_contract))])])]), _vm._v(" "), _vm._m(25), _vm._v(" "), _c("tr", [_vm._m(26), _vm._v(" "), _c("td", [_c("span", {
     domProps: {
       innerHTML: _vm._s(_vm.item.address)
     }
@@ -83642,16 +84317,34 @@ var render = function render() {
       "font-weight": "bold",
       "text-align": "left !important"
     }
-  }, [_vm._v("SIGNED BY:")]), _vm._v(" "), _c("p", [_c("img", {
+  }, [_vm._v("SIGNED BY:")]), _vm._v(" "), _c("p", [parseInt(_vm.item.hr_unit_id) === 1 ? _c("img", {
     staticStyle: {
+      width: "200px",
+      height: "auto !important",
       margin: "5px 0"
     },
     attrs: {
-      src: _vm.image_src + "/assets/commercial/images/signature/insanur_islam.png",
-      width: "150",
-      alt: "No Image"
+      src: _vm.image_src + "/assets/commercial/images/signature/mbm_zahead.png"
     }
-  })]), _vm._v(" "), _vm._m(31)])])])]), _vm._v(" "), _c("table", {
+  }) : _vm._e(), _vm._v(" "), parseInt(_vm.item.hr_unit_id) === 2 ? _c("img", {
+    staticStyle: {
+      width: "200px",
+      height: "auto !important",
+      margin: "5px 0"
+    },
+    attrs: {
+      src: _vm.image_src + "/assets/commercial/images/signature/ceil_zahead.png"
+    }
+  }) : _vm._e(), _vm._v(" "), parseInt(_vm.item.hr_unit_id) === 3 ? _c("img", {
+    staticStyle: {
+      width: "200px",
+      height: "auto !important",
+      margin: "5px 0"
+    },
+    attrs: {
+      src: _vm.image_src + "/assets/commercial/images/signature/aql_zahead.png"
+    }
+  }) : _vm._e()]), _vm._v(" "), _vm._m(31)])])])]), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless custom-table mt-1",
     attrs: {
       width: "100%"
@@ -83674,7 +84367,174 @@ var render = function render() {
     attrs: {
       width: "80%"
     }
-  }, [_c("b", [_vm._v("THIS INVOICE VALUE WORKSHEET SHOULD ACCOMPANY")]), _c("br"), _vm._v("\n                                                                " + _vm._s(_vm.item.hr_unit_name)), _c("br"), _vm._v(" "), _c("b", [_vm._v("CVSS OR TVWS AND WILL BE USED FOR U.S. CUSTOMS DECLARATION PURPOSE ONLY")])])])])])])])])]), _vm._v(" "), _vm._m(32), _vm._v(" "), _vm._m(33)])])])])])])])]);
+  }, [_c("b", [_vm._v("THIS INVOICE VALUE WORKSHEET SHOULD ACCOMPANY")]), _c("br"), _vm._v("\n                                                                " + _vm._s(_vm.item.hr_unit_name)), _c("br"), _vm._v(" "), _c("b", [_vm._v("CVSS OR TVWS AND WILL BE USED FOR U.S. CUSTOMS DECLARATION PURPOSE ONLY")])])])])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "tab-pane",
+    attrs: {
+      id: "tab_loi"
+    }
+  }, [_c("div", {
+    staticStyle: {
+      width: "100%"
+    },
+    attrs: {
+      id: "printLOIArea"
+    }
+  }, [_c("table", {
+    staticClass: "table table-borderless table-sm",
+    staticStyle: {
+      width: "100%"
+    }
+  }, [_c("thead", {
+    staticClass: "report-header"
+  }, [_c("tr", [_c("th", {
+    staticStyle: {
+      width: "100%"
+    },
+    attrs: {
+      colspan: "3"
+    }
+  }, [_c("img", {
+    staticStyle: {
+      width: "140px",
+      height: "auto !important",
+      "margin-bottom": "10px"
+    },
+    attrs: {
+      src: _vm.image_src + _vm.item.hr_unit_logo,
+      alt: "Logo"
+    }
+  })])])]), _vm._v(" "), _c("tbody", {
+    staticClass: "report-content"
+  }, [_c("tr", [_vm._m(32), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "20%",
+      "text-align": "right",
+      "vertical-align": "top"
+    }
+  }, [_c("p", [_vm._v("Date: " + _vm._s(_vm.item.today_date))])])]), _vm._v(" "), _vm._m(33), _vm._v(" "), _c("tr", [_vm._m(34), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "50%",
+      "vertical-align": "top"
+    }
+  }, [_c("p", {
+    staticStyle: {
+      margin: "0px !important"
+    }
+  }, [_vm._v(": " + _vm._s(_vm.item.mother_vessel) + " " + _vm._s(_vm.item.mother_voyage_no))])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "20%",
+      "text-align": "right",
+      "vertical-align": "top"
+    }
+  })]), _vm._v(" "), _vm._m(35), _vm._v(" "), _vm._m(36), _vm._v(" "), _c("tr", [_vm._m(37), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "50%",
+      "vertical-align": "top"
+    }
+  }, [_c("p", {
+    staticStyle: {
+      margin: "0px !important"
+    }
+  }, [_vm._v(": " + _vm._s(_vm.item.item))])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "20%",
+      "text-align": "right",
+      "vertical-align": "top"
+    }
+  })]), _vm._v(" "), _c("tr", [_vm._m(38), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "50%",
+      "vertical-align": "top"
+    }
+  }, [_c("p", {
+    staticStyle: {
+      margin: "0px !important"
+    }
+  }, [_vm._v(": " + _vm._s(_vm.item.bl_no))])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "20%",
+      "text-align": "right",
+      "vertical-align": "top"
+    }
+  })]), _vm._v(" "), _c("tr", [_vm._m(39), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "50%",
+      "vertical-align": "top"
+    }
+  }, [_c("p", {
+    staticStyle: {
+      margin: "0px !important"
+    }
+  }, [_vm._v(": " + _vm._s(_vm.item.containers))])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "20%",
+      "text-align": "right",
+      "vertical-align": "top"
+    }
+  })]), _vm._v(" "), _vm._m(40), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      width: "100%"
+    },
+    attrs: {
+      colspan: "3"
+    }
+  }, [_c("p", {
+    staticStyle: {
+      "text-align": "justify",
+      margin: "0"
+    }
+  }, [_c("br"), _vm._v("\n                                                        Dear Sirs,"), _c("br"), _c("br"), _vm._v("\n\n                                                        Would like advise you that aforementioned Bill of Lading cargo shipped on the Vessel (" + _vm._s(_vm.item.bl_no) + ") by us is due to release to our valued buyer\n                                                        “J. C. Penney LLC” at 6501 Legacy Drive, Plano Texas USA but the bill of lading has not arrived at destination yet. As we, ("), _c("span", {
+    staticStyle: {
+      "text-transform": "uppercase"
+    }
+  }, [_vm._v(_vm._s(_vm.item.hr_unit_name))]), _vm._v("),\n                                                        have full confidence payments against these BLs will be received hereby request you to deliver the said Goods to “J. C. Penney Purchasing Corporation”\n                                                        at 6501 Legacy Drive, Plano Texas USA without presentation of the original bill of lading at destination. Unless otherwise provided herein,\n                                                        capitalized terms used herein without definition shall have the meaning given to them in the Bill of Lading.\n                                                        "), _c("br"), _c("br"), _vm._v("\n                                                        In consideration of your complying with the Request, we hereby agree as follows: -\n                                                        "), _c("br"), _c("br"), _vm._v("\n                                                        1. To indemnify you, your servants and agents and to hold all of you harmless in respect of any liability, loss, damage or expense of whatsoever nature which you may sustain by reason of delivering the Goods in accordance with the Request.\n                                                        "), _c("br"), _c("br"), _vm._v("\n                                                        2. In the event of any proceedings being commenced against you or any of your servants or agents by reason of delivering the Goods in accordance with the Request, to provide you or them on demand with sufficient funds to defend the same.\n                                                        "), _c("br"), _c("br"), _vm._v("\n                                                        3. If, in connection with the delivery of the Goods, the Vessel, or any other vessel or property in the same or associated ownership, management or control, should be arrested or detained or should the arrest or detention thereof be threatened, or should there be any interference in the use or trading of the vessel (whether by virtue of a caveat being entered on the ship's registry or otherwise howsoever), to provide on demand such bail or other security as may be required to prevent such arrest or detention or to secure the release of such vessel or property or to remove such interference and to indemnify you in respect of any liability, loss, damage or expense caused by such arrest or detention or threatened arrest or detention or such interference, whether or not such arrest or detention or threatened arrest or detention or such interference may be justified.\n                                                        "), _c("br"), _c("br"), _vm._v("\n                                                        4. As soon as all original bills of lading for the Goods shall have come into our possession, to deliver the same to you, or otherwise to cause all original bills of lading to be delivered to you, whereupon our liability hereunder shall cease.\n                                                        "), _c("br"), _c("br")]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "page-break-before": "always",
+      margin: "0",
+      "text-align": "justify"
+    }
+  }, [_vm._v("\n                                                        5. The liability of each and every person under this indemnity shall be joint and several and shall not be conditional upon your proceeding first against any person, whether or not such person is party to or liable under this indemnity.\n                                                        "), _c("br"), _c("br"), _vm._v("\n                                                        6. This indemnity shall be governed by and construed in accordance with Laws of Bangladesh and each and every person liable under this indemnity shall at your request submit to the jurisdiction of the Competent Court of the People’s Republic of Bangladesh.\n                                                        "), _c("br"), _c("br"), _vm._v("\n                                                        7. Each of the persons signing this indemnity represents, warrants and guarantees that he/she has full and proper legal authority to do so on behalf of the party for whom he/she signs.\n                                                        "), _c("br"), _c("br"), _vm._v(" "), _c("br"), _c("br"), _vm._v(" "), _c("br"), _c("br"), _vm._v("\n                                                        Yours faithfully,"), _c("br"), _c("br"), _vm._v(" "), parseInt(_vm.item.hr_unit_id) === 1 ? _c("img", {
+    staticStyle: {
+      width: "200px",
+      height: "auto !important"
+    },
+    attrs: {
+      src: _vm.image_src + "/assets/commercial/images/signature/mbm_zahead.png"
+    }
+  }) : _vm._e(), _vm._v(" "), parseInt(_vm.item.hr_unit_id) === 2 ? _c("img", {
+    staticStyle: {
+      width: "200px",
+      height: "auto !important"
+    },
+    attrs: {
+      src: _vm.image_src + "/assets/commercial/images/signature/ceil_zahead.png"
+    }
+  }) : _vm._e(), _vm._v(" "), parseInt(_vm.item.hr_unit_id) === 3 ? _c("img", {
+    staticStyle: {
+      width: "200px",
+      height: "auto !important"
+    },
+    attrs: {
+      src: _vm.image_src + "/assets/commercial/images/signature/aql_zahead.png"
+    }
+  }) : _vm._e()]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br")])])]), _vm._v(" "), _c("tfoot", {
+    staticClass: "report-footer"
+  }, [_c("tr", [_c("td", {
+    staticStyle: {
+      width: "100%",
+      "border-top": "1px solid #000"
+    },
+    attrs: {
+      colspan: "3"
+    }
+  }, [_c("h3", {
+    staticStyle: {
+      "font-weight": "bold",
+      color: "orange",
+      "font-size": "18px",
+      "margin-bottom": "5px"
+    }
+  }, [_vm._v(_vm._s(_vm.item.hr_unit_name))]), _vm._v(" "), _vm._m(41)])])])])])]), _vm._v(" "), _vm._m(42)])])])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -83686,7 +84546,7 @@ var staticRenderFns = [function () {
       position: "relative"
     },
     attrs: {
-      width: "90%"
+      width: "80%"
     }
   }, [_c("h3", {
     staticStyle: {
@@ -84376,19 +85236,170 @@ var staticRenderFns = [function () {
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("div", {
-    staticClass: "tab-pane",
-    attrs: {
-      id: "tab_mcd"
-    }
-  }, [_c("div", {
+  return _c("td", {
     staticStyle: {
-      width: "100%"
+      width: "80%",
+      "vertical-align": "top"
     },
     attrs: {
-      id: "printMCDArea"
+      colspan: "2"
+    }
+  }, [_c("p", [_vm._v(" To :"), _c("br")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      width: "1000%"
+    },
+    attrs: {
+      colspan: "3"
+    }
+  }, [_c("p", [_vm._v("\n                                                        MAERSK A/S and their agents, servants and subcontractors."), _c("br"), _vm._v("\n                                                        And"), _c("br"), _vm._v("\n                                                        MAERSK BANGLADESH LTD. and their agents, servants and subcontractors."), _c("br"), _c("br"), _vm._v(" "), _c("b", {
+    staticStyle: {
+      "text-decoration": "underline"
+    }
+  }, [_vm._v("Subject : Letter Of Indemnity to Release Cargo without presentation of Original BL.")]), _c("br")])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticStyle: {
+      width: "30%",
+      "vertical-align": "top"
+    }
+  }, [_c("p", {
+    staticStyle: {
+      margin: "0px !important"
+    }
+  }, [_vm._v("Vessel/Voy")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      width: "30%",
+      "vertical-align": "top"
+    }
+  }, [_c("p", {
+    staticStyle: {
+      margin: "0px !important"
+    }
+  }, [_vm._v("POD")])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "50%",
+      "vertical-align": "top"
+    }
+  }, [_c("p", {
+    staticStyle: {
+      margin: "0px !important"
+    }
+  }, [_vm._v(": SAVANNAH")])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "20%",
+      "text-align": "right",
+      "vertical-align": "top"
     }
   })]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      width: "30%",
+      "vertical-align": "top"
+    }
+  }, [_c("p", {
+    staticStyle: {
+      margin: "0px !important"
+    }
+  }, [_vm._v("FINAL DEST")])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "50%",
+      "vertical-align": "top"
+    }
+  }, [_c("p", {
+    staticStyle: {
+      margin: "0px !important"
+    }
+  }, [_vm._v(": SAVANNAH")])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "20%",
+      "text-align": "right",
+      "vertical-align": "top"
+    }
+  })]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticStyle: {
+      width: "30%",
+      "vertical-align": "top"
+    }
+  }, [_c("p", {
+    staticStyle: {
+      margin: "0px !important"
+    }
+  }, [_vm._v("COMMODITY")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticStyle: {
+      width: "30%",
+      "vertical-align": "top"
+    }
+  }, [_c("p", {
+    staticStyle: {
+      margin: "0px !important"
+    }
+  }, [_vm._v("BILL OF LADING")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticStyle: {
+      width: "30%",
+      "vertical-align": "top"
+    }
+  }, [_c("p", {
+    staticStyle: {
+      margin: "0px !important"
+    }
+  }, [_vm._v("CNTR NUMBER/SIZE")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      width: "30%",
+      "vertical-align": "top"
+    }
+  }, [_c("p", {
+    staticStyle: {
+      margin: "0px !important"
+    }
+  }, [_vm._v("PLACE OF ISSUE")])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "50%",
+      "vertical-align": "top"
+    }
+  }, [_c("p", {
+    staticStyle: {
+      margin: "0px !important"
+    }
+  }, [_vm._v(": DHAKA, BANGLADESH")])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "20%",
+      "text-align": "right",
+      "vertical-align": "top"
+    }
+  })]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("p", [_c("b", [_vm._v("Office :")]), _vm._v(" M19 & M14, Section-14, Mirpur, Dhaka-1206, Bangladesh."), _c("br"), _vm._v("\n                                                        Tel : (8802) 805-5715, 900-1357, 805-5714 Fax : (8802) 801-3515, E-Mail : mbmcomm@mbmdhaka.com"), _c("br"), _vm._v(" "), _c("b", [_vm._v("Factory :")]), _vm._v(" 1612, South Salna, Salna Bazar, Gazipur Sadar, Gazipur-1702, Bangladesh."), _c("br"), _vm._v("\n                                                        Tel : (8802) 920-5131, (8802) 920-5176, 920-5391 & 920-4079, E-Mail : info@cuttingedgebd.com\n                                                        ")]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -84878,11 +85889,22 @@ var render = function render() {
     staticClass: "text-center"
   }, [_c("b", [_vm._v(_vm._s(_vm.item.hr_unit_address))])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(4), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless subject c-table"
-  }, [_c("tbody", [_c("tr", [_c("td"), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.currentDate()))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("INV NO. " + _vm._s(_vm.item.invoice_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.invoice_date))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("L/C NO. " + _vm._s(_vm.item.elc_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.elc_date))])])]), _vm._v(" "), _vm._l(_vm.item.po_list, function (po, i) {
+  }, [_c("tbody", [_c("tr", [_c("td"), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.currentDate()))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("INV NO. " + _vm._s(_vm.item.invoice_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.invoice_date))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("L/C NO. " + _vm._s(_vm.item.elc_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.elc_date))])])]), _vm._v(" "), _vm._l(_vm.item.packing_heading, function (po, i) {
     return _c("tr", {
       key: i
-    }, [i == 0 ? _c("td", [_c("b", [_vm._v("STLYE NO.")])]) : _c("td"), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(po))])])]);
-  }), _vm._v(" "), _c("tr", [_vm._m(5), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(_vm.item.total_invoice_qty) + " PCS")])])]), _vm._v(" "), _c("tr", [_vm._m(6), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(_vm.item.decleration_data.rex_no))])])])], 2)]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_c("b", [_vm._v("\n                                                    THIS IS TO CERTIFY THAT REX REG. NO. " + _vm._s(_vm.item.decleration_data.rex_no) + " DATED " + _vm._s(_vm.item.decleration_data.rex_date) + " FOR THE ITEM OF\n                                                    " + _vm._s(Object.values(_vm.item.po_garment_description).toString()) + ", CAT-" + _vm._s(_vm.item.cat_no.toString()) + " HAS BEEN ISSUED BY THE COMPETENT AUTHORITY IN BANGLADESH AND IT COMPLYES WITH THE ORIGIN\n                                                    REQUIREMENTS SPECIFIED FOR THOSE GOODS IN THE GSP CERTIFICATE FOR GOODS EXPORTED TO ITALY\n                                                ")])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(7)])]), _vm._v(" "), _c("div", {
+    }, [i == 0 ? _c("td", {
+      staticStyle: {
+        "vertical-align": "top"
+      },
+      attrs: {
+        rowspan: _vm.item.packing_heading.length
+      }
+    }, [_c("b", [_vm._v("STLYE NO.")])]) : _vm._e(), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "vertical-align": "top"
+      }
+    }, [_c("b", [_vm._v(_vm._s(po))])])]);
+  }), _vm._v(" "), _c("tr", [_vm._m(5), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(_vm.item.total_invoice_qty) + " PCS")])])]), _vm._v(" "), _c("tr", [_vm._m(6), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(_vm.item.decleration_data.rex_no))])])])], 2)]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_c("b", [_vm._v("\n                                                    THIS IS TO CERTIFY THAT REX REG. NO. " + _vm._s(_vm.item.decleration_data.rex_no) + " DATED " + _vm._s(_vm.item.decleration_data.rex_date) + " FOR THE ITEM OF\n                                                    " + _vm._s(_vm.item.gdescription) + ", CAT-" + _vm._s(_vm.item.cat_no.toString()) + " HAS BEEN ISSUED BY THE COMPETENT AUTHORITY IN BANGLADESH AND IT COMPLYES WITH THE ORIGIN\n                                                    REQUIREMENTS SPECIFIED FOR THOSE GOODS IN THE GSP CERTIFICATE FOR GOODS EXPORTED TO ITALY\n                                                ")])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(7)])]), _vm._v(" "), _c("div", {
     staticClass: "row fixed-a4-height",
     staticStyle: {
       "page-break-after": "always"
@@ -84895,10 +85917,21 @@ var render = function render() {
     staticClass: "text-center"
   }, [_c("b", [_vm._v(_vm._s(_vm.item.hr_unit_address))])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(8), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless subject c-table"
-  }, [_c("tbody", [_c("tr", [_c("td"), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.currentDate()))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("INV NO. " + _vm._s(_vm.item.invoice_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.invoice_date))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("L/C NO. " + _vm._s(_vm.item.elc_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.elc_date))])])]), _vm._v(" "), _vm._l(_vm.item.po_list, function (po, i) {
+  }, [_c("tbody", [_c("tr", [_c("td"), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.currentDate()))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("INV NO. " + _vm._s(_vm.item.invoice_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.invoice_date))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("L/C NO. " + _vm._s(_vm.item.elc_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.elc_date))])])]), _vm._v(" "), _vm._l(_vm.item.packing_heading, function (po, i) {
     return _c("tr", {
       key: i
-    }, [i == 0 ? _c("td", [_c("b", [_vm._v("STLYE NO.")])]) : _c("td"), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(po))])])]);
+    }, [i == 0 ? _c("td", {
+      staticStyle: {
+        "vertical-align": "top"
+      },
+      attrs: {
+        rowspan: _vm.item.packing_heading.length
+      }
+    }, [_c("b", [_vm._v("STLYE NO.")])]) : _vm._e(), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "vertical-align": "top"
+      }
+    }, [_c("b", [_vm._v(_vm._s(po))])])]);
   }), _vm._v(" "), _c("tr", [_vm._m(9), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(_vm.item.total_invoice_qty) + " PCS")])])]), _vm._v(" "), _c("tr", [_vm._m(10), _vm._v(" "), _c("td", [_c("b", [_vm._v("$" + _vm._s(_vm.item.total_invoice_value))])])])], 2)]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticStyle: {
       "text-transform": "uppercase"
@@ -84920,10 +85953,21 @@ var render = function render() {
     staticClass: "text-center"
   }, [_c("b", [_vm._v(_vm._s(_vm.item.hr_unit_address))])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(12), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless subject c-table"
-  }, [_c("tbody", [_c("tr", [_c("td"), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.currentDate()))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("INV NO." + _vm._s(_vm.item.invoice_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.invoice_date))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("L/C NO. " + _vm._s(_vm.item.elc_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.elc_date))])])]), _vm._v(" "), _vm._l(_vm.item.po_list, function (po, i) {
+  }, [_c("tbody", [_c("tr", [_c("td"), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.currentDate()))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("INV NO." + _vm._s(_vm.item.invoice_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.invoice_date))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("L/C NO. " + _vm._s(_vm.item.elc_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.elc_date))])])]), _vm._v(" "), _vm._l(_vm.item.packing_heading, function (po, i) {
     return _c("tr", {
       key: i
-    }, [i == 0 ? _c("td", [_c("b", [_vm._v("STLYE NO.")])]) : _c("td"), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(po))])])]);
+    }, [i == 0 ? _c("td", {
+      staticStyle: {
+        "vertical-align": "top"
+      },
+      attrs: {
+        rowspan: _vm.item.packing_heading.length
+      }
+    }, [_c("b", [_vm._v("STLYE NO.")])]) : _vm._e(), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "vertical-align": "top"
+      }
+    }, [_c("b", [_vm._v(_vm._s(po))])])]);
   }), _vm._v(" "), _c("tr", [_vm._m(13), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(_vm.item.total_invoice_qty) + " PCS")])])])], 2)]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticStyle: {
       "text-transform": "uppercase"
@@ -84945,10 +85989,21 @@ var render = function render() {
     staticClass: "text-center"
   }, [_c("b", [_vm._v(_vm._s(_vm.item.hr_unit_address))])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(14), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless subject c-table"
-  }, [_c("tbody", [_c("tr", [_c("td"), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.currentDate()))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("INV NO. " + _vm._s(_vm.item.invoice_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.invoice_date))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("L/C NO. " + _vm._s(_vm.item.elc_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.elc_date))])])]), _vm._v(" "), _vm._l(_vm.item.po_list, function (po, i) {
+  }, [_c("tbody", [_c("tr", [_c("td"), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.currentDate()))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("INV NO. " + _vm._s(_vm.item.invoice_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.invoice_date))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("L/C NO. " + _vm._s(_vm.item.elc_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.elc_date))])])]), _vm._v(" "), _vm._l(_vm.item.packing_heading, function (po, i) {
     return _c("tr", {
       key: i
-    }, [i == 0 ? _c("td", [_c("b", [_vm._v("STLYE NO.")])]) : _c("td"), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(po))])])]);
+    }, [i == 0 ? _c("td", {
+      staticStyle: {
+        "vertical-align": "top"
+      },
+      attrs: {
+        rowspan: _vm.item.packing_heading.length
+      }
+    }, [_c("b", [_vm._v("STLYE NO.")])]) : _vm._e(), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "vertical-align": "top"
+      }
+    }, [_c("b", [_vm._v(_vm._s(po))])])]);
   }), _vm._v(" "), _c("tr", [_vm._m(15), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(_vm.item.total_invoice_qty) + " PCS")])])])], 2)]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticStyle: {
       "text-transform": "uppercase"
@@ -84970,11 +86025,52 @@ var render = function render() {
     staticClass: "text-center"
   }, [_c("b", [_vm._v(_vm._s(_vm.item.hr_unit_address))])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(16), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless subject"
-  }, [_c("tbody", [_c("tr", [_vm._m(17), _vm._v(" "), _c("td", [_vm._v(":  "), _c("b", [_vm._v(_vm._s(_vm.item.invoice_no))])])]), _vm._v(" "), _c("tr", [_vm._m(18), _vm._v(" "), _c("td", [_vm._v(":  "), _c("b", [_vm._v(_vm._s(_vm.item.elc_no))])])]), _vm._v(" "), _vm._l(_vm.item.po_list, function (po, i) {
+  }, [_c("tbody", [_c("tr", [_vm._m(17), _vm._v(" "), _c("td", [_vm._v(":  "), _c("b", [_vm._v(_vm._s(_vm.item.invoice_no))])])]), _vm._v(" "), _c("tr", [_vm._m(18), _vm._v(" "), _c("td", [_vm._v(":  "), _c("b", [_vm._v(_vm._s(_vm.item.elc_no))])])]), _vm._v(" "), _vm._l(_vm.item.packing_heading, function (po, i) {
     return _c("tr", {
       key: i
-    }, [i == 0 ? _c("td", [_c("b", [_vm._v(" STLYE NO.")])]) : _c("td"), _vm._v(" "), i == 0 ? _c("td", [_vm._v(":  "), _c("b", [_vm._v(_vm._s(po))])]) : _c("td", [_vm._v("   "), _c("b", [_vm._v(_vm._s(po))])])]);
-  }), _vm._v(" "), _c("tr", [_vm._m(19), _vm._v(" "), _c("td", [_c("b", [_vm._v(":  " + _vm._s(Object.values(_vm.item.po_garment_description).toString()))])])]), _vm._v(" "), _c("tr", [_vm._m(20), _vm._v(" "), _c("td", [_c("b", [_vm._v(":  " + _vm._s(_vm.item.po_fabric_description.toString()))])])]), _vm._v(" "), _c("tr", [_vm._m(21), _vm._v(" "), _c("td", [_vm._v(":  "), _c("b", [_vm._v(_vm._s(_vm.item.total_invoice_qty) + " PCS")])])])], 2)]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(22)])]), _vm._v(" "), _c("div", {
+    }, [i == 0 ? _c("td", {
+      staticStyle: {
+        "vertical-align": "top"
+      },
+      attrs: {
+        rowspan: _vm.item.packing_heading.length
+      }
+    }, [_c("b", [_vm._v("STLYE NO.")])]) : _vm._e(), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "vertical-align": "top"
+      }
+    }, [_c("b", [_vm._v(_vm._s(po))])])]);
+  }), _vm._v(" "), _vm._l(_vm.item.garment_description, function (gdesc, i) {
+    return _c("tr", {
+      key: i
+    }, [i == 0 ? _c("td", {
+      staticStyle: {
+        "vertical-align": "top"
+      },
+      attrs: {
+        rowspan: _vm.item.garment_description.length
+      }
+    }, [_c("b", [_vm._v("ITEM DESCRIPTION")])]) : _vm._e(), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "vertical-align": "top"
+      }
+    }, [_c("b", [_vm._v(_vm._s(gdesc))])])]);
+  }), _vm._v(" "), _vm._l(_vm.item.fabric_description, function (fdesc, i) {
+    return _c("tr", {
+      key: i
+    }, [i == 0 ? _c("td", {
+      staticStyle: {
+        "vertical-align": "top"
+      },
+      attrs: {
+        rowspan: _vm.item.fabric_description.length
+      }
+    }, [_c("b", [_vm._v("ITEM FABRICATION")])]) : _vm._e(), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "vertical-align": "top"
+      }
+    }, [_c("b", [_vm._v(_vm._s(fdesc))])])]);
+  }), _vm._v(" "), _c("tr", [_vm._m(19), _vm._v(" "), _c("td", [_vm._v(":  "), _c("b", [_vm._v(_vm._s(_vm.item.total_invoice_qty) + " PCS")])])])], 2)]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(20)])]), _vm._v(" "), _c("div", {
     staticClass: "row fixed-a4-height",
     staticStyle: {
       "page-break-after": "always"
@@ -84985,7 +86081,7 @@ var render = function render() {
     staticClass: "text-center"
   }, [_c("b", [_vm._v(_vm._s(_vm.item.hr_unit_name))])]), _vm._v(" "), _c("p", {
     staticClass: "text-center"
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.hr_unit_address))])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(23), _vm._v(" "), _c("p", {
+  }, [_c("b", [_vm._v(_vm._s(_vm.item.hr_unit_address))])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(21), _vm._v(" "), _c("p", {
     staticStyle: {
       margin: "0",
       "font-weight": "bold"
@@ -84993,19 +86089,19 @@ var render = function render() {
     domProps: {
       innerHTML: _vm._s(_vm.item.np_address)
     }
-  }), _vm._v(" "), _vm._m(24), _vm._v(" "), _vm._m(25), _vm._v(" "), _vm._m(26), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                We would like to hereby confirm that our products named as L/C No - "), _c("b", [_vm._v(_vm._s(_vm.item.elc_no))]), _vm._v(" DT: "), _c("b", [_vm._v(_vm._s(_vm.dateFormat2(_vm.item.elc_date)))]), _vm._v(" and INVOLCE No.\n                                                "), _c("b", [_vm._v(_vm._s(_vm.item.invoice_no))]), _vm._v(" in all their elements have been produced in compliance with the restrictions our "), _c("b", [_vm._v('"CHEMICAL SAFETY REQUIREDMENTS"')])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("We also confirm that you will be entitled to check our products, by any method, at every stage of the production cycle")]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(27), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("You will be entitled to obtain from us Test Reports issued by the official appointed institutes.")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("We will be responsible for any problem caused by the use of products in case they contain dangerous substances over the defined limits")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+  }), _vm._v(" "), _vm._m(22), _vm._v(" "), _vm._m(23), _vm._v(" "), _vm._m(24), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                We would like to hereby confirm that our products named as L/C No - "), _c("b", [_vm._v(_vm._s(_vm.item.elc_no))]), _vm._v(" DT: "), _c("b", [_vm._v(_vm._s(_vm.dateFormat2(_vm.item.elc_date)))]), _vm._v(" and INVOLCE No.\n                                                "), _c("b", [_vm._v(_vm._s(_vm.item.invoice_no))]), _vm._v(" in all their elements have been produced in compliance with the restrictions our "), _c("b", [_vm._v('"CHEMICAL SAFETY REQUIREDMENTS"')])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("We also confirm that you will be entitled to check our products, by any method, at every stage of the production cycle")]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(25), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("You will be entitled to obtain from us Test Reports issued by the official appointed institutes.")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("We will be responsible for any problem caused by the use of products in case they contain dangerous substances over the defined limits")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticStyle: {
       "text-decoration": "underline",
       width: "200px !important"
     }
-  }, [_c("b", [_vm._v(_vm._s(_vm.currentDate()))])]), _vm._v(" "), _vm._m(28), _vm._v(" "), _c("img", {
+  }, [_c("b", [_vm._v(_vm._s(_vm.currentDate()))])]), _vm._v(" "), _vm._m(26), _vm._v(" "), _c("img", {
     attrs: {
       src: _vm.image_src + "/assets/commercial/images/signature/ovs-s.jpeg",
       width: "280",
       height: "90",
       alt: "No Image"
     }
-  }), _vm._v(" "), _vm._m(29)])]), _vm._v(" "), _c("div", {
+  }), _vm._v(" "), _vm._m(27)])]), _vm._v(" "), _c("div", {
     staticClass: "row fixed-a4-height",
     staticStyle: {
       "page-break-after": "always"
@@ -85021,7 +86117,7 @@ var render = function render() {
     staticStyle: {
       width: "35%"
     }
-  }, [_c("tr", [_vm._m(30), _vm._v(" "), _c("td", [_c("b", [_vm._v(":  " + _vm._s(_vm.item.invoice_no))])])]), _vm._v(" "), _c("tr", [_vm._m(31), _vm._v(" "), _c("td", [_c("b", [_vm._v(":  " + _vm._s(_vm.item.invoice_date))])])])]), _vm._v(" "), _vm._m(32), _vm._v(" "), _vm._m(33), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(34), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
+  }, [_c("tr", [_vm._m(28), _vm._v(" "), _c("td", [_c("b", [_vm._v(":  " + _vm._s(_vm.item.invoice_no))])])]), _vm._v(" "), _c("tr", [_vm._m(29), _vm._v(" "), _c("td", [_c("b", [_vm._v(":  " + _vm._s(_vm.item.invoice_date))])])])]), _vm._v(" "), _vm._m(30), _vm._v(" "), _vm._m(31), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(32), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
     staticClass: "row mt-5"
   }, [_c("div", {
     staticClass: "col text-center"
@@ -85048,23 +86144,23 @@ var render = function render() {
     staticClass: "row fixed-a4-height"
   }, [_c("div", {
     staticClass: "col"
-  }, [_vm._m(35), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
+  }, [_vm._m(33), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless subject"
-  }, [_c("tbody", [_vm._m(36), _vm._v(" "), _vm._m(37), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_c("tbody", [_vm._m(34), _vm._v(" "), _vm._m(35), _vm._v(" "), _c("tr", [_c("td", {
     staticStyle: {
       "font-size": "14px !important"
     },
     attrs: {
       colspan: "2"
     }
-  }, [_vm._v("Product description: " + _vm._s(Object.values(_vm.item.po_garment_description).toString()))])]), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_vm._v("Product description: " + _vm._s(Object.values(_vm.item.garment_description).toString()))])]), _vm._v(" "), _c("tr", [_c("td", {
     staticStyle: {
       "font-size": "14px !important"
     },
     attrs: {
       colspan: "2"
     }
-  }, [_vm._v("Fabrication: " + _vm._s(_vm.item.po_fabric_description.toString()))])]), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_vm._v("Fabrication: " + _vm._s(Object.values(_vm.item.fabric_description).toString()))])]), _vm._v(" "), _c("tr", [_c("td", {
     staticStyle: {
       "font-size": "14px !important"
     },
@@ -85078,32 +86174,22 @@ var render = function render() {
     attrs: {
       colspan: "2"
     }
-  }, [_vm._v("Inv No: " + _vm._s(_vm.item.invoice_no) + "   Date: " + _vm._s(_vm.item.invoice_date))])]), _vm._v(" "), _vm._l(_vm.item.po_list, function (po, i) {
-    return _c("tr", {
-      key: i
-    }, [i == 0 ? _c("td", {
-      staticStyle: {
-        "font-size": "14px !important"
-      },
-      attrs: {
-        colspan: "2"
-      }
-    }, [_vm._v("Style No: " + _vm._s(po))]) : _c("td", {
-      staticStyle: {
-        "font-size": "14px !important"
-      },
-      attrs: {
-        colspan: "2"
-      }
-    }, [_vm._v("               " + _vm._s(po))])]);
-  }), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_vm._v("Inv No: " + _vm._s(_vm.item.invoice_no) + "   Date: " + _vm._s(_vm.item.invoice_date))])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "font-size": "14px !important",
+      "vertical-align": "top"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("STLYE NO.: " + _vm._s(Object.values(_vm.item.packing_heading).toString()))])]), _vm._v(" "), _c("tr", [_c("td", {
     staticStyle: {
       "font-size": "14px !important"
     },
     attrs: {
       colspan: "2"
     }
-  }, [_vm._v("Quantity: " + _vm._s(_vm.item.packing_carton) + " Ctns,  " + _vm._s(_vm.item.total_invoice_qty) + " PCS")])])], 2)]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+  }, [_vm._v("Quantity: " + _vm._s(_vm.item.total_ctn_qty) + " Ctns,  " + _vm._s(_vm.item.total_invoice_qty) + " PCS")])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticStyle: {
       "font-size": "14px !important"
     }
@@ -85139,7 +86225,7 @@ var render = function render() {
     staticClass: "row footer-address-section"
   }, [_c("div", {
     staticClass: "col br-2"
-  }, [_c("p", [_vm._v("\n                                                    Factory:" + _vm._s(_vm.item.hr_unit_address) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    " + _vm._s(_vm.item.hr_unit_telephone) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _vm._m(38)])]), _vm._v(" "), _c("div", {
+  }, [_c("p", [_vm._v("\n                                                    Factory:" + _vm._s(_vm.item.hr_unit_address) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    " + _vm._s(_vm.item.hr_unit_telephone) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _vm._m(36)])]), _vm._v(" "), _c("div", {
     staticClass: "row fixed-a4-height"
   }, [_c("div", {
     staticClass: "col"
@@ -85169,11 +86255,11 @@ var render = function render() {
       id: "chemical-report",
       width: "100%"
     }
-  }, [_c("tbody", [_vm._m(39), _vm._v(" "), _vm._m(40), _vm._v(" "), _vm._m(41), _vm._v(" "), _vm._m(42), _vm._v(" "), _vm._m(43), _vm._v(" "), _vm._m(44), _vm._v(" "), _vm._m(45), _vm._v(" "), _vm._m(46), _vm._v(" "), _vm._m(47), _vm._v(" "), _vm._m(48), _vm._v(" "), _vm._m(49), _vm._v(" "), _vm._m(50), _vm._v(" "), _vm._m(51), _vm._v(" "), _vm._m(52), _vm._v(" "), _vm._m(53), _vm._v(" "), _vm._m(54), _vm._v(" "), _vm._m(55), _vm._v(" "), _vm._m(56), _vm._v(" "), _vm._m(57), _vm._v(" "), _vm._m(58), _vm._v(" "), _vm._m(59), _vm._v(" "), _vm._m(60), _vm._v(" "), _vm._m(61), _vm._v(" "), _vm._m(62), _vm._v(" "), _vm._m(63), _vm._v(" "), _vm._m(64), _vm._v(" "), _vm._m(65), _vm._v(" "), _vm._m(66), _vm._v(" "), _vm._m(67), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_c("tbody", [_vm._m(37), _vm._v(" "), _vm._m(38), _vm._v(" "), _vm._m(39), _vm._v(" "), _vm._m(40), _vm._v(" "), _vm._m(41), _vm._v(" "), _vm._m(42), _vm._v(" "), _vm._m(43), _vm._v(" "), _vm._m(44), _vm._v(" "), _vm._m(45), _vm._v(" "), _vm._m(46), _vm._v(" "), _vm._m(47), _vm._v(" "), _vm._m(48), _vm._v(" "), _vm._m(49), _vm._v(" "), _vm._m(50), _vm._v(" "), _vm._m(51), _vm._v(" "), _vm._m(52), _vm._v(" "), _vm._m(53), _vm._v(" "), _vm._m(54), _vm._v(" "), _vm._m(55), _vm._v(" "), _vm._m(56), _vm._v(" "), _vm._m(57), _vm._v(" "), _vm._m(58), _vm._v(" "), _vm._m(59), _vm._v(" "), _vm._m(60), _vm._v(" "), _vm._m(61), _vm._v(" "), _vm._m(62), _vm._v(" "), _vm._m(63), _vm._v(" "), _vm._m(64), _vm._v(" "), _vm._m(65), _vm._v(" "), _c("tr", [_c("td", {
     staticStyle: {
       border: "1px solid white"
     }
-  }), _vm._v(" "), _vm._m(68), _vm._v(" "), _c("td", {
+  }), _vm._v(" "), _vm._m(66), _vm._v(" "), _c("td", {
     staticStyle: {
       border: "1px solid white"
     },
@@ -85199,7 +86285,7 @@ var render = function render() {
     staticClass: "col-12"
   }, [_c("table", {
     staticClass: "table table-striped table-bordered table-head download-table table-sm"
-  }, [_vm._m(69), _vm._v(" "), _c("tbody", [parseInt(_vm.item.packing_files_length) === 0 ? [_vm._m(70)] : _vm._l(_vm.item.packing_files, function (file, i) {
+  }, [_vm._m(67), _vm._v(" "), _c("tbody", [parseInt(_vm.item.packing_files_length) === 0 ? [_vm._m(68)] : _vm._l(_vm.item.packing_files, function (file, i) {
     return _c("tr", {
       key: i
     }, [_c("td", {
@@ -85228,7 +86314,7 @@ var render = function render() {
     })])])]);
   })], 2)]), _vm._v(" "), _c("table", {
     staticClass: "table table-striped table-bordered table-head download-table table-sm mt-2"
-  }, [_vm._m(71), _vm._v(" "), _c("tbody", [_vm.item.loding_advice_file == null ? [_vm._m(72)] : [_c("tr", [_c("td", {
+  }, [_vm._m(69), _vm._v(" "), _c("tbody", [_vm.item.loding_advice_file == null ? [_vm._m(70)] : [_c("tr", [_c("td", {
     staticClass: "text-center"
   }, [_vm._v("Loding Advice")]), _vm._v(" "), _c("td", {
     staticClass: "text-center"
@@ -85382,14 +86468,6 @@ var staticRenderFns = [function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("td", [_c("b", [_vm._v("L/C NO.")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("td", [_c("b", [_vm._v("ITEM DESCRIPTION")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("td", [_c("b", [_vm._v("ITEM FABRICATION")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -90314,7 +91392,7 @@ render._withStripped = true;
 __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
-function _defineProperty(obj,key,value){if(key in obj){Object.defineProperty(obj,key,{value:value,enumerable:true,configurable:true,writable:true});}else{obj[key]=value;}return obj;}var render=function render(){var _vm=this,_c=_vm._self._c;return _c("div",{staticClass:"modal right fade show",staticStyle:{display:"block",background:"rgba(0,0,0,0.5)"},attrs:{id:"right_modal_item",role:"dialog","aria-labelledby":"right_modal_item","aria-modal":"true"}},[_c("div",{staticClass:"modal-dialog modal-lg right-modal-width",attrs:{role:"document"}},[_c("div",{staticClass:"modal-content"},[_c("div",{staticClass:"modal-header"},[_c("div",{staticClass:"row"},[_c("div",{staticClass:"col-md-8 text-left d-flex"},[_c("a",{staticClass:"view prev_btn-job",attrs:{"data-toggle":"tooltip","data-dismiss":"modal","data-placement":"top",title:"","data-original-title":"Back to BTB List"},on:{click:function click($event){return _vm.$emit("hideModal");}}},[_c("i",{staticClass:"las la-chevron-left"})]),_vm._v(" "),_c("h5",{staticClass:"modal-title right-modal-title text-center capitalize",attrs:{id:"modal-title-right"}},[_vm._v(_vm._s(_vm.item.invoice_no)+" Invoice Details")])]),_vm._v(" "),_c("div",{staticClass:"col-md-4 text-right",staticStyle:{display:"flex","justify-content":"end","align-items":"center"}},[parseInt(_vm.item.mr_buyer_b_id)===49?_c("label",{staticClass:"switch mr-2"},[_c("input",{attrs:{type:"checkbox"},domProps:{checked:_vm.hide_section},on:{click:function click($event){_vm.hide_section=!_vm.hide_section;}}}),_vm._v(" "),_c("div",{staticClass:"slider round"})]):_vm._e(),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===72?_c("div",{staticClass:"form-group"},[_c("label",{staticClass:"mr-2"},[_vm._v("Invoice Type")]),_vm._v(" "),_c("input",{directives:[{name:"model",rawName:"v-model",value:_vm.view_type,expression:"view_type"}],attrs:{type:"radio",id:"view_type_1",value:"1"},domProps:_defineProperty({checked:parseInt(_vm.view_type)===1?true:false},"checked",_vm._q(_vm.view_type,"1")),on:{change:function change($event){_vm.view_type="1";}}}),_vm._v(" CM\n                                  "),_c("input",{directives:[{name:"model",rawName:"v-model",value:_vm.view_type,expression:"view_type"}],attrs:{type:"radio",id:"view_type_2",value:"2"},domProps:_defineProperty({checked:parseInt(_vm.view_type)===2?true:false},"checked",_vm._q(_vm.view_type,"2")),on:{change:function change($event){_vm.view_type="2";}}}),_vm._v(" FOB\n                              ")]):_vm._e(),_vm._v(" "),_c("button",{staticClass:"btn btn-sm btn-primary hidden-print",staticStyle:{"font-size":"14px","margin-left":"10px","margin-right":"10px"},attrs:{type:"button","data-toggle":"tooltip","data-placement":"top",title:"","data-original-title":"Print Report"},on:{click:function click($event){return _vm.printReport();}}},[_c("i",{staticClass:"las la-print"})]),_vm._v(" "),_c("a",{staticClass:"btn btn-sm btn-info hidden-print",staticStyle:{"font-size":"14px"},attrs:{href:"/commercial/export/export-entry/download-invoice/".concat(_vm.item.id,"/excel?view_type=").concat(_vm.view_type),target:"_blank","data-toggle":"tooltip","data-placement":"top",title:"","data-original-title":"Excel Download"}},[_c("i",{staticClass:"fa fa-file-excel-o"})])])])]),_vm._v(" "),_c("div",{staticClass:"modal-body"},[parseInt(_vm.item.mr_buyer_b_id)===49?_c("div",{staticStyle:{width:"100%"},attrs:{id:"printArea"}},[_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_c("td",{staticStyle:{"text-align":"center"},attrs:{colspan:"5"}},[_c("h3",{staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"0",color:"black","font-size":"18px"}},[_vm._v(_vm._s(_vm.item.hr_unit_name))]),_vm._v(" "),_c("span",{staticClass:"address",staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"0",color:"black"}},[_vm._v(_vm._s(_vm.item.hr_unit_address))]),_vm._v(" "),_c("h4",{staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"5px 0",color:"black","font-size":"15px"}},[_vm._v("COMMERCIAL INVOICE")])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"left","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%",rowspan:"4",colspan:"2"}},[_vm._m(0),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("\n                                              "+_vm._s(_vm.item.hr_unit_name)+" "),_c("br"),_vm._v("\n                                              "+_vm._s(_vm.item.hr_unit_address)+"\n                                          ")])]),_vm._v(" "),_vm._m(1),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-left":"0px","border-right":"0px",padding:"0 5px"},attrs:{width:"20%"}},[_c("b",[_vm._v(":")]),_vm._v(" "+_vm._s(_vm.item.invoice_no))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-left":"0px",padding:"0 5px"},attrs:{width:"15%"}},[_c("b",[_vm._v("Date:")]),_vm._v(" "+_vm._s(_vm.item.invoice_date))])]),_vm._v(" "),_c("tr",[_vm._m(2),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"0 5px"}},[_c("b",[_vm._v(": ")]),_vm._v(_vm._s(_vm.item.ud_no))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px",padding:"0 5px"}},[_c("b",[_vm._v("Date: ")]),_vm._v(" "+_vm._s(_vm.item.ud_date))])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"0 5px"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.lc_type)===2?"L/C No.":"Contract No."))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"0 5px"}},[_c("b",[_vm._v(": ")]),_vm._v(_vm._s(_vm.item.elc_no))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px",padding:"0 5px"}},[_c("b",[_vm._v("Date: ")]),_vm._v(_vm._s(_vm.item.elc_date))])]),_vm._v(" "),_c("tr",[_vm._m(3),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-right":"0px",padding:"0 5px","border-bottom":"0"}},[_c("b",[_vm._v(": ")]),_vm._v(" "+_vm._s(_vm.item.exp_no))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px",padding:"0 5px","border-bottom":"0"}},[_c("b",[_vm._v("Date: ")]),_vm._v(_vm._s(_vm.item.exp_date))])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%",rowspan:"2",colspan:"2"}},[_vm._m(4),_vm._v(" "),_c("p",{staticStyle:{margin:"0"},domProps:{innerHTML:_vm._s(_vm.item.address)}})]),_vm._v(" "),_vm._m(5)]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%",colspan:"3"}},[_vm._m(6),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v(_vm._s(_vm.item.incoterm)+", DHAKA "),_c("br"),_vm._v("ADVANCE TT (SELF-BILLING)")])])]),_vm._v(" "),_c("tr",[_vm._m(7),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"25%"}},[_vm._m(8),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v(_vm._s(_vm.item.port_of_loading))])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px","border-bottom":"0px"},attrs:{width:"50%",colspan:"3",rowspan:"3"}},[_vm._m(9),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("\n                                              "+_vm._s(_vm.item.lc_issue_bank)+"\n                                          ")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"},domProps:{innerHTML:_vm._s(_vm.item.buyer_bank_branch_address)}})])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"25%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{margin:"0"}},[_vm._v("VESSEL NO:")]),_vm._v(_vm._s(_vm.item.feeder_vessel))]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("BY "+_vm._s(_vm.item.shipping_mode_name))])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"25%"}},[_vm._m(10),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v(_vm._s(_vm.item.port_of_loading))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px","border-bottom":"0px"},attrs:{width:"25%"}},[_vm._m(11),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v(_vm._s(_vm.item.port_name))])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px","border-bottom":"0px"},attrs:{width:"25%"}},[_vm._m(12),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v(_vm._s(_vm.item.destination))])])])])]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_vm._m(13),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top","border-top":"1px solid white"},attrs:{colspan:"6"}},_vm._l(_vm.item.po_garment_description,function(gm_desc,i){return _c("p",{key:i,staticStyle:{margin:"0"}},[_vm._v(_vm._s(gm_desc))]);}),0),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top","border-top":"1px solid white"},attrs:{colspan:"7"}},_vm._l(_vm.item.po_fabric_description,function(fb_desc,i){return _c("p",{key:i,staticStyle:{margin:"0"}},[_vm._v(_vm._s(fb_desc))]);}),0)]),_vm._v(" "),_c("tr",[_vm._m(14),_vm._v(" "),_vm._m(15),_vm._v(" "),_vm._m(16),_vm._v(" "),_vm._m(17),_vm._v(" "),_vm._m(18),_vm._v(" "),_vm._m(19),_vm._v(" "),_vm._m(20),_vm._v(" "),_vm._m(21),_vm._v(" "),_vm._m(22),_vm._v(" "),_vm._m(23),_vm._v(" "),_vm._m(24),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("RATE "),_c("br"),_vm._v(" "+_vm._s(_vm.item.currency_name)+"/PK ")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("AMOUNT "+_vm._s(_vm.item.currency_name)+" ")])])]),_vm._v(" "),_vm._l(_vm.item.po_info,function(po,i){return _c("tr",{key:i},[_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"left","white-space":"nowrap"}},[_vm._v(_vm._s(po.po_no)+"/"+_vm._s(po.stl_no))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseInt(po.inv_qty)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseInt(po.inv_qty)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.carton_qty?parseInt(po.carton_qty):0))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.material_group))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.fabric_description))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseFloat(po.net_weight).toFixed(2)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseFloat(po.gross_weight).toFixed(2)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseFloat(po.cbm).toFixed(4)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v("CM")]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.hs_code))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"right"}},[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(po.unit_price).toFixed(2)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"right","white-space":"nowrap"}},[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(po.value).toFixed(2)))])]);}),_vm._v(" "),_c("tr",[_vm._m(25),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_invoice_qty))+" PK")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_invoice_qty))+" PCS")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_ctn_qty))+" CTNS")])]),_vm._v(" "),_c("td"),_vm._v(" "),_c("td"),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseFloat(_vm.item.total_net_weight).toFixed(2)))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseFloat(_vm.item.total_gross_weight).toFixed(2)))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseFloat(_vm.item.total_cbm).toFixed(4)))])]),_vm._v(" "),_vm._m(26),_vm._v(" "),_c("td"),_vm._v(" "),_c("td"),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(_vm.item.total_invoice_value).toFixed(2)))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"center"},style:_vm.item.decleration?"":"border-bottom:1px solid white;",attrs:{colspan:"13"}},[_c("b",[_vm._v("INVOICE VALUE IN WORDS: U.S. DOLLARS "+_vm._s(_vm.item.total_invoice_value_in_words))])])]),_vm._v(" "),_vm.item.decleration?_c("tr",[_c("td",{staticStyle:{border:"1px solid white","text-align":"justify",padding:"5px 5px 15px 5px","text-transform":"uppercase"},attrs:{colspan:"13"}},[parseInt(_vm.item.hr_unit_id)===2?_c("p",[_vm._v('\n                                              The Exporter "Cutting Edge Industries Ltd." having the REX number "'+_vm._s(_vm.item.decleration_data.rex_no)+'" dt. '+_vm._s(_vm.item.decleration_data.rex_date)+' of the products covered by\n                                              this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according\n                                              to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" HS CODE '+_vm._s(_vm.item.declaration_hscode)+"\n                                          ")]):_vm._e(),_vm._v(" "),parseInt(_vm.item.hr_unit_id)===1?_c("p",[_vm._v('\n                                              The Exporter "MBM GARMENTS LTD." having the REX number "'+_vm._s(_vm.item.decleration_data.rex_no)+'" of the products covered by this documents declares that, except where otherwise clearly\n                                              indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union\n                                              and that the origin criterion in "W" HS CODE '+_vm._s(_vm.item.declaration_hscode)+"\n                                          ")]):_vm._e(),_vm._v(" "),parseInt(_vm.item.hr_unit_id)===3?_c("p",[_vm._v('\n                                              The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "'+_vm._s(_vm.item.decleration_data.rex_no)+'" of the products covered by this documents declares that, except where otherwise clearly\n                                              indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that\n                                              the origin criterion in "W" HS CODE '+_vm._s(_vm.item.declaration_hscode)+"\n                                          ")]):_vm._e()])]):_vm._e()],2)]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_vm._m(27),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase",padding:"5px","vertical-align":"top"},attrs:{width:"25%"}},[_vm._m(28),_vm._v(" "),_c("div",{staticStyle:{margin:"0"},domProps:{innerHTML:_vm._s(_vm.item.delivery_address)}})]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase",padding:"5px","vertical-align":"top"},attrs:{width:"20%"}},[_vm._m(29),_vm._v(" "),_c("div",{staticStyle:{margin:"0"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}})]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase",padding:"5px","vertical-align":"top"},attrs:{width:"20%"}},[_vm._m(30),_vm._v(" "),_c("div",{staticStyle:{margin:"0"},domProps:{innerHTML:_vm._s(_vm.item.documents_address)}})]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase",padding:"5px","vertical-align":"top"},attrs:{width:"20%"}},[_vm._m(31),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("\n                                              "+_vm._s(_vm.item.negotiating_bank)+"\n                                          ")]),_vm._v(" "),_c("div",{staticStyle:{margin:"0"},domProps:{innerHTML:_vm._s(_vm.item.lc_bank_branch_address)}}),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("ACCOUNT NO: "+_vm._s(_vm.item.lean_bank_acc_no))]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("SWIFT NO: "+_vm._s(_vm.item.lean_bank_swift_code))])])])])]),_vm._v(" "),parseInt(_vm.item.tc_po)>0&&_vm.hide_section===true?_c("div",{staticStyle:{width:"100%",border:"1px solid black","margin-top":"15px",padding:"15px 0"}},[_c("table",{staticClass:"table table-borderless custom-table",attrs:{width:"100%"}},[_c("tbody",[_vm._m(32),_vm._v(" "),_vm._l(_vm.item.po_info,function(po,i){return[parseInt(po.tc_status)===1?_c("tr",{key:i},[_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center","white-space":"nowrap"}},[_vm._v(_vm._s(po.po_no)+"/"+_vm._s(po.stl_no))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseInt(po.inv_qty)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.carton_qty?parseInt(po.carton_qty):0))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseFloat(po.net_weight).toFixed(2)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseFloat(po.gross_weight).toFixed(2)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseFloat(po.cbm).toFixed(4)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.hs_code))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.fabric_description))])]):_vm._e()];})],2)])]):_vm._e()]):parseInt(_vm.item.mr_buyer_b_id)===102?_c("div",{staticStyle:{width:"100%"},attrs:{id:"printArea"}},[_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_vm._m(33),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"left","vertical-align":"top !important",padding:"5px"},attrs:{rowspan:"4",colspan:"4"}},[_vm._m(34),_vm._v(" "),_c("div",{staticStyle:{margin:"0"},domProps:{innerHTML:_vm._s(_vm.item.address)}})]),_vm._v(" "),_vm._m(35),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-left":"0px","border-right":"0px",padding:"0 5px"},attrs:{colspan:"2"}},[_c("b",[_vm._v(":")]),_vm._v(" "+_vm._s(_vm.item.invoice_no))]),_vm._v(" "),_vm._m(36),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-top":"0px","border-left":"0px",padding:"0 5px"}},[_vm._v(_vm._s(_vm.item.invoice_date))])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"0 5px"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.lc_type)===2?"L/C NO.":"Contract NO."))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"0 5px","white-space":"nowrap"},attrs:{colspan:"2"}},[_c("b",[_vm._v(": ")]),_vm._v(_vm._s(_vm.item.elc_no))]),_vm._v(" "),_vm._m(37),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-bottom":"0px","border-left":"0px",padding:"0 5px"}},[_vm._v(_vm._s(_vm.item.elc_date))])]),_vm._v(" "),_c("tr",[_vm._m(38),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-right":"0px",padding:"0 5px","border-bottom":"0"},attrs:{colspan:"2"}},[_c("b",[_vm._v(": ")]),_vm._v(" "+_vm._s(_vm.item.exp_no))]),_vm._v(" "),_vm._m(39),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-left":"0px",padding:"0 5px","border-bottom":"0"}},[_vm._v(_vm._s(_vm.item.exp_date))])]),_vm._v(" "),_c("tr",[_vm._m(40),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"0 5px"},attrs:{colspan:"2"}},[_c("b",[_vm._v(": ")]),_vm._v(_vm._s(_vm.item.master_lc))]),_vm._v(" "),_vm._m(41),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-bottom":"0px","border-left":"0px",padding:"0 5px"}},[_vm._v(_vm._s(_vm.item.master_lc_date))])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"left","vertical-align":"top !important",padding:"5px"},attrs:{colspan:"4"}},[_vm._m(42),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("\n                                              "+_vm._s(_vm.item.hr_unit_name)+" "),_c("br"),_vm._v("\n                                              "+_vm._s(_vm.item.hr_unit_address)+"\n                                          ")])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"left","vertical-align":"top !important",padding:"5px","white-space":"nowrap"},attrs:{colspan:"3"}},[_vm._m(43),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v(" "+_vm._s(_vm.item.lc_issue_bank)+" ")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"},domProps:{innerHTML:_vm._s(_vm.item.buyer_bank_branch_address)}}),_vm._v(" "),_vm._m(44)]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"left","vertical-align":"top !important",padding:"5px","white-space":"nowrap"},attrs:{colspan:"2"}},[_vm._m(45),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v(" "+_vm._s(_vm.item.negotiating_bank))]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"},domProps:{innerHTML:_vm._s(_vm.item.lc_bank_branch_address)}})])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{colspan:"4",rowspan:"4"}},[_vm._m(46),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"5px 0"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}})]),_vm._v(" "),_c("td",{staticStyle:{"border-bottom":"0px"},attrs:{colspan:"5"}})]),_vm._v(" "),_vm._m(47),_vm._v(" "),_c("tr",[_vm._m(48),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-top":"0px","border-bottom":"0px"},attrs:{colspan:"3"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px","text-transform":"uppercase"}},[_c("b",{staticStyle:{"text-transform":"uppercase"}},[_vm._v(":")]),_vm._v(" "+_vm._s(_vm.item.incoterm)+" BANGLADESH")])])]),_vm._v(" "),_c("tr",[_vm._m(49),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-top":"0px"},attrs:{colspan:"3"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px","text-transform":"uppercase"}},[_c("b",{staticStyle:{"text-transform":"uppercase"}},[_vm._v(":")]),_vm._v(" BY "+_vm._s(_vm.item.shipping_mode_name))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"padding-left":"5px","text-transform":"uppercase"},attrs:{colspan:"2"}},[_c("b",[_vm._v("CARRIER:")]),_c("br"),_vm._v(" "+_vm._s(_vm.item.ship_company_name))]),_vm._v(" "),_c("td",{staticStyle:{"padding-left":"5px"},attrs:{colspan:"2"}},[_c("b",[_vm._v("SAILING ON / ABOUT:")]),_c("br"),_vm._v(" "+_vm._s(_vm.item.vessel_sail))]),_vm._v(" "),_c("td",{staticStyle:{"padding-left":"5px"},attrs:{colspan:"5"}},[_c("b",[_vm._v("BILL OF LADING NO:")]),_vm._v(" "+_vm._s(_vm.item.bl_no))])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"padding-left":"5px","text-transform":"uppercase"},attrs:{colspan:"2"}},[_c("b",[_vm._v("PORT OF LOADING:")]),_c("br"),_vm._v(" "+_vm._s(_vm.item.port_of_loading))]),_vm._v(" "),_c("td",{staticStyle:{"padding-left":"5px","text-transform":"uppercase"},attrs:{colspan:"2"}},[_c("b",[_vm._v("FINAL DESTINATION:")]),_c("br"),_vm._v(" "+_vm._s(_vm.item.port_name)+", "+_vm._s(_vm.item.destination))]),_vm._v(" "),_vm._m(50),_vm._v(" "),_c("td",{staticStyle:{"border-left":"0px"},attrs:{colspan:"3"}},[_c("span",[_c("b",[_vm._v("CAT NO:")]),_vm._v(" "+_vm._s(_vm.item.cat_no))]),_vm._v(" "),_c("span",{staticStyle:{"float":"right","margin-right":"20px"}},[_c("b",[_vm._v("HTS:")]),_vm._v(" "+_vm._s(_vm.item.hs_code))])])]),_vm._v(" "),_vm._m(51),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"border-right":"0px","border-bottom":"0"},attrs:{colspan:"2"}}),_vm._v(" "),_vm._m(52),_vm._v(" "),_c("td",{staticStyle:{"border-left":"0px","border-right":"0px","border-bottom":"0"},attrs:{colspan:"2"}}),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"top","text-align":"right","border-left":"0px","border-bottom":"0","padding-top":"10px"},attrs:{colspan:"2"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-transform":"uppercase"}},[_vm._v(_vm._s(_vm.item.incoterm)+" "+_vm._s(_vm.item.port_of_loading)+", BANGLADESH"),_c("br"),_vm._v("IN U.S. DOLLARS")])])]),_vm._v(" "),_vm._m(53),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"border-top":"0px","border-right":"0px","vertical-align":"top","white-space":"nowrap","padding-left":"5px","padding-top":"10px"},attrs:{colspan:"2",rowspan:Object.values(_vm.item.po_info).length+2}},[_vm._v("\n                                          FGL SHIPMENT"),_c("br"),_vm._v("\n                                          CANADA"),_c("br"),_c("br"),_vm._v("\n                                          WHITE WEAVE SPORTSWEAR"),_c("br"),_c("br"),_vm._v("\n                                          5800 FERRIER, MONTREAL,"),_c("br"),_c("br"),_vm._v("\n                                          QUEBEC H4P 1M7"),_c("br"),_vm._v("\n                                          PO #"),_c("br"),_vm._v("\n                                          STYLE NO."),_c("br"),_vm._v("\n                                          STYLE NAME :"),_c("br"),_vm._v("\n                                          COLOR :"),_c("br"),_vm._v("\n                                          SIZE :"),_c("br"),_vm._v("\n                                          QNTY :"),_c("br"),_vm._v("\n                                          CTN NO."),_c("br"),_vm._v("\n                                          MADE IN BANGALDESH"),_c("br"),_vm._v("\n                                          CTN NO."),_c("br"),_vm._v("\n                                          MADE IN BANGALDESH"),_c("br"),_vm._v(" "),_c("br"),_c("br"),_vm._v(" "),_c("b",[_vm._v("1 TO "+_vm._s(parseInt(_vm.item.total_ctn_qty))+" CTN")]),_vm._v(" "),_c("br"),_vm._v(" "),_c("br"),_vm._v(" "),_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("FABRIC CONTENTS:")]),_vm._v(" "),_vm._l(_vm.item.po_fabric_description,function(fab_desc,i){return _c("p",{key:i},[_vm._v(_vm._s(fab_desc))]);})],2),_vm._v(" "),_c("td",{staticStyle:{"border-left":"0px","border-right":"0px","border-bottom":"0","border-top":"0px","padding-top":"10px"},attrs:{colspan:"3"}},_vm._l(_vm.item.po_garment_description,function(gd_desc,i){return _c("p",{key:i},[_vm._v(_vm._s(gd_desc))]);}),0),_vm._v(" "),_c("td",{staticStyle:{"border-left":"0px","border-bottom":"0","border-top":"0px"},attrs:{colspan:"4"}})]),_vm._v(" "),_vm._l(_vm.item.po_info,function(po,k){return _c("tr",{key:k,staticStyle:{height:"30px"}},[_c("td",{staticStyle:{"text-align":"center","border-left":"0px","border-right":"0px","border-bottom":"0","border-top":"0px","padding-left":"10px"}},[_vm._v(_vm._s(po.po_no))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","white-space":"nowrap","border-left":"0px","border-right":"0px","border-bottom":"0","border-top":"0px","padding-left":"10px"}},[_vm._v(_vm._s(po.stl_no))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-left":"0px","border-right":"0px","border-bottom":"0","border-top":"0px"}},[_vm._v(_vm._s(po.pc9))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-left":"0px","border-right":"0px","border-bottom":"0","border-top":"0px"}},[_vm._v(_vm._s(parseInt(po.inv_qty)))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-left":"0px","border-right":"0px","border-bottom":"0","border-top":"0px"}},[_vm._v(_vm._s(po.carton_qty?parseInt(po.carton_qty):0))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","padding-right":"3px","border-left":"0px","border-right":"0px","border-bottom":"0","border-top":"0px"}},[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(po.unit_price).toFixed(2)))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","padding-right":"3px","border-left":"0px","border-bottom":"0","border-top":"0px"}},[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(po.value).toFixed(2)))])]);}),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"border-left":"0px","border-top":"0px"},style:"height:".concat(parseInt(460)-parseInt(Object.values(_vm.item.po_info).length*30),"px;"),attrs:{colspan:"7"}})]),_vm._v(" "),_c("tr",[_vm._m(54),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right",padding:"5px"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_invoice_qty))+" PCS")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right",padding:"5px"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_ctn_qty))+" CTN")])]),_vm._v(" "),_vm._m(55),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right",padding:"5px"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+_vm._s(parseFloat(_vm.item.total_invoice_value).toFixed(2)))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"center","text-transform":"uppercase",padding:"5px"},attrs:{colspan:"9"}},[_c("b",[_vm._v("IN WORDS: U.S. DOLLARS "+_vm._s(_vm.item.total_invoice_value_in_words))])])]),_vm._v(" "),_vm._m(56),_vm._v(" "),_vm._m(57),_vm._v(" "),_c("tr",[_vm._m(58),_vm._v(" "),_c("td",{staticStyle:{"border-right":"0px","border-left":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"}},[_c("b",[_vm._v(":")]),_vm._v(" "+_vm._s(parseInt(_vm.item.total_invoice_qty))+" PCS")]),_vm._v(" "),_vm._m(59),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-top":"0px","border-bottom":"0px","vertical-align":"top"},attrs:{colspan:"3"}},[_vm._v("1212")])]),_vm._v(" "),_c("tr",[_vm._m(60),_vm._v(" "),_c("td",{staticStyle:{"border-right":"0px","border-left":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"}},[_c("b",[_vm._v(":")]),_vm._v(" "+_vm._s(parseInt(_vm.item.total_ctn_qty))+" CTN")]),_vm._v(" "),_vm._m(61),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-top":"0px","border-bottom":"0px","vertical-align":"top"},attrs:{colspan:"3"}},[_vm._v("DHAKA")])]),_vm._v(" "),_c("tr",[_vm._m(62),_vm._v(" "),_c("td",{staticStyle:{"border-right":"0px","border-left":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"}},[_c("b",[_vm._v(":")]),_vm._v(" "+_vm._s(parseFloat(_vm.item.total_gross_weight).toFixed(2))+" KG")]),_vm._v(" "),_vm._m(63),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-top":"0px","border-bottom":"0px","vertical-align":"top"},attrs:{colspan:"3"}},[_vm._v("BANGLADESH")])]),_vm._v(" "),_c("tr",[_vm._m(64),_vm._v(" "),_c("td",{staticStyle:{"border-right":"0px","border-left":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"}},[_c("b",[_vm._v(":")]),_vm._v(" "+_vm._s(parseFloat(_vm.item.total_net_weight).toFixed(2))+" KG")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-right":"0px","border-left":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"},attrs:{colspan:"4"}}),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-top":"0px","border-bottom":"0px","vertical-align":"top"},attrs:{colspan:"3"}},[_vm._v("Tel: (88)-02-8832060, 8832421")])]),_vm._v(" "),_c("tr",[_vm._m(65),_vm._v(" "),_c("td",{staticStyle:{"border-right":"0px","border-left":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"}},[_c("b",[_vm._v(":")]),_vm._v(" "+_vm._s(parseFloat(_vm.item.total_cbm).toFixed(2))+" CBM")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-right":"0px","border-left":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"},attrs:{colspan:"4"}}),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-top":"0px","border-bottom":"0px","vertical-align":"top"},attrs:{colspan:"3"}},[_vm._v("FAX: 88-02-9891702.")])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"border-right":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"},attrs:{colspan:"2"}}),_vm._v(" "),_vm._m(66),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-top":"0px","border-bottom":"0px","text-transform":"uppercase","vertical-align":"top"},attrs:{colspan:"3"}},[_vm._v(_vm._s(_vm.item.hr_unit_name))])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"border-right":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"},attrs:{colspan:"2"}}),_vm._v(" "),_vm._m(67),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-top":"0px","border-bottom":"0px","text-transform":"uppercase","vertical-align":"top"},attrs:{colspan:"3"}},[_vm._v(_vm._s(_vm.item.hr_unit_address))])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"center","border-right":"0px","border-top":"0px",padding:"5px","vertical-align":"top"},attrs:{colspan:"2",rowspan:"3"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v('"FREIGHT '+_vm._s(_vm.item.feeder_mode?_vm.item.feeder_mode:"COLLECT")+'"')])]),_vm._v(" "),_vm._m(68),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-top":"0px","border-bottom":"0px","vertical-align":"top"},attrs:{colspan:"3"}},[_vm._v(" GAZIPUR")])]),_vm._v(" "),_vm._m(69),_vm._v(" "),_vm._m(70)],2)])]):parseInt(_vm.item.mr_buyer_b_id)===51?_c("div",{staticStyle:{width:"100%"},attrs:{id:"printArea"}},[_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_c("td",{staticStyle:{"text-align":"center",border:"1px solid white"},attrs:{colspan:"5"}},[_c("h3",{staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"0",color:"black","font-size":"18px"}},[_vm._v(_vm._s(_vm.item.hr_unit_name))]),_vm._v(" "),_c("span",{staticClass:"address",staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"0",color:"black"}},[_vm._v(_vm._s(_vm.item.hr_unit_address))]),_vm._v(" "),_c("h4",{staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"5px 0",color:"black","font-size":"15px"}},[_vm._v("COMMERCIAL INVOICE")])])])])]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"left","vertical-align":"top !important",padding:"5px"},attrs:{colspan:"2",rowspan:"4",width:"50%"}},[_vm._m(71),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("\n                                                  "+_vm._s(_vm.item.hr_unit_name)+" "),_c("br"),_vm._v("\n                                                  "+_vm._s(_vm.item.hr_unit_address)+"\n                                          ")])]),_vm._v(" "),_vm._m(72),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.invoice_no))])])]),_vm._v(" "),_c("tr",[_vm._m(73),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.invoice_date))])])]),_vm._v(" "),_c("tr",[_vm._m(74),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.elc_no))])])]),_vm._v(" "),_c("tr",[_vm._m(75),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.elc_date))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"left","vertical-align":"top !important",padding:"5px"},attrs:{colspan:"2",rowspan:"5",width:"50%"}},[_vm._m(76),_vm._v(" "),_c("p",{staticStyle:{margin:"0"},domProps:{innerHTML:_vm._s(_vm.item.address)}})]),_vm._v(" "),_vm._m(77),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.exp_no))])])]),_vm._v(" "),_c("tr",[_vm._m(78),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.exp_date))])])]),_vm._v(" "),_c("tr",[_vm._m(79),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.bl_no))])])]),_vm._v(" "),_c("tr",[_vm._m(80),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.vessel_sail))])])]),_vm._v(" "),_c("tr",[_vm._m(81),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.feeder_vessel))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{colspan:"2",width:"50%"}},[_vm._m(82),_vm._v(" "),_c("p",{staticStyle:{margin:"0"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}})]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{width:"25%"}},[_vm._m(83),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("\n                                              "+_vm._s(_vm.item.lc_issue_bank)),_c("br"),_vm._v("\n                                              "+_vm._s(_vm.item.buyer_bank_branch_address)+"\n                                          ")])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{rowspan:"5",width:"25%"}},[_vm._m(84),_vm._v(" "),_c("p",{staticStyle:{margin:"0","margin-bottom":"5px"}},[_c("b",[_vm._v(_vm._s(_vm.item.b_name)+" "+_vm._s(_vm.item.destination))])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("CARTON NO")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("GROSS WEIGHT")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("NET WEIGHT")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("SUPPLIER ITEM CODE")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("OVIESSE ITEM CODE")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("PS PER INNER BOX/BLISTER")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("TOTAL PCS PER MASTER")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("CARTON")])])]),_vm._v(" "),_c("tr",[_vm._m(85),_vm._v(" "),_vm._m(86),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{rowspan:"4",width:"25%"}},[_vm._m(87),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("\n                                              "+_vm._s(_vm.item.negotiating_bank)),_c("br"),_vm._v("\n                                              "+_vm._s(_vm.item.lc_bank_branch_address)+"\n                                          ")])])]),_vm._v(" "),_c("tr",[_vm._m(88),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px",padding:"0 5px","text-transform":"uppercase"},attrs:{width:"30%"}},[_c("b",[_vm._v(": ")]),_vm._v(_vm._s(_vm.item.incoterm)+" "+_vm._s(_vm.item.port_of_loading))])]),_vm._v(" "),_c("tr",[_vm._m(89),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px",padding:"0 5px","text-transform":"uppercase"},attrs:{width:"30%"}},[_c("b",[_vm._v(": ")]),_vm._v(_vm._s(_vm.item.port_of_loading)+", Bangladesh")])]),_vm._v(" "),_c("tr",[_vm._m(90),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px",padding:"0 5px","text-transform":"uppercase"},attrs:{width:"30%"}},[_c("b",[_vm._v(": ")]),_vm._v(_vm._s(_vm.item.port_name)+", "+_vm._s(_vm.item.destination))])])])]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table c-table",attrs:{width:"100%"}},[_c("tbody",[parseInt(_vm.item.packing_data_length)>0?[_c("tr",[_vm._m(91),_vm._v(" "),_vm._m(92),_vm._v(" "),_vm._m(93),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{rowspan:"2"}},[_c("b",[_vm._v("Unit Price "),_c("br"),_vm._v(" "+_vm._s(_vm.item.currency_name)+" ")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{rowspan:"2"}},[_c("b",[_vm._v("Amount "),_c("br"),_vm._v(" Fob "+_vm._s(_vm.item.currency_name)+" ")])])]),_vm._v(" "),_vm._m(94),_vm._v(" "),_vm._l(_vm.item.packing_data,function(po,i){return[_vm._l(po.po_head_list,function(head,j){return[_vm._l(head.list,function(pitem,k){return[_c("tr",{key:i+"_"+j+"_"+k},[k===0?_c("td",{style:_vm.item.packing_data_rowspan>6?{paddingTop:"5px",paddingBottom:"5px"}:{paddingTop:"10px",paddingBottom:"10px"},attrs:{rowspan:head.rowspan}},[_vm._v(_vm._s(head.style))]):_vm._e(),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"},style:_vm.item.packing_data_rowspan>6?{paddingTop:"5px",paddingBottom:"5px"}:{paddingTop:"10px",paddingBottom:"10px"}},[_vm._v(_vm._s(pitem.description))]),_vm._v(" "),k===0?_c("td",{staticStyle:{"text-align":"center"},style:_vm.item.packing_data_rowspan>6?{paddingTop:"5px",paddingBottom:"5px"}:{paddingTop:"10px",paddingBottom:"10px"},attrs:{rowspan:head.rowspan}},[_vm._v(_vm._s(head.composition))]):_vm._e(),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right"},style:_vm.item.packing_data_rowspan>6?{paddingTop:"5px",paddingBottom:"5px"}:{paddingTop:"10px",paddingBottom:"10px"}},[_c("b",[_vm._v(_vm._s(pitem.qty)+" Pcs")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right"},style:_vm.item.packing_data_rowspan>6?{paddingTop:"5px",paddingBottom:"5px"}:{paddingTop:"10px",paddingBottom:"10px"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+_vm._s(_vm.number_format(pitem.unit_price)))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right"},style:_vm.item.packing_data_rowspan>6?{paddingTop:"5px",paddingBottom:"5px"}:{paddingTop:"10px",paddingBottom:"10px"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+_vm._s(_vm.number_format(pitem.value)))])])])];})];})];}),_vm._v(" "),_c("tr",[_c("td"),_vm._v(" "),_c("td"),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left"}},[_vm._v("\n                                          Cat No: "+_vm._s(_vm.item.cat_no)),_c("br"),_vm._v("\n                                          H.S Code: "+_vm._s(_vm.item.packing_hs_code)+"\n                                          ")]),_vm._v(" "),_c("td"),_vm._v(" "),_c("td"),_vm._v(" "),_c("td")]),_vm._v(" "),_c("tr",[_c("td"),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(_vm.item.packing_carton)+" CTN")])]),_vm._v(" "),_vm._m(95),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right"}},[_c("b",[_vm._v(_vm._s(_vm.number_format(_vm.item.packing_qty))+" Pcs")])]),_vm._v(" "),_c("td"),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+_vm._s(_vm.number_format(_vm.item.packing_value)))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"right"},attrs:{colspan:"5"}},[_c("b",[_vm._v("LESS "+_vm._s(_vm.item.inspection_charge)+"% INSPECTION CHARGE =")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+_vm._s(_vm.number_format(_vm.item.total_discount_amount)))])])]),_vm._v(" "),_c("tr",[_c("td",{attrs:{colspan:"2"}}),_vm._v(" "),_vm._m(96),_vm._v(" "),_c("td",{staticStyle:{"border-left":"1px solid white","text-align":"right"}},[_c("b",[_vm._v(_vm._s(_vm.number_format(_vm.item.packing_qty))+" Pcs")])]),_vm._v(" "),_c("td",{staticStyle:{"border-left":"1px solid white"}}),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+_vm._s(_vm.number_format(_vm.item.total_invoice_value)))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"center"},attrs:{colspan:"6"}},[_c("b",[_vm._v("Total U.S. Dollars "+_vm._s(_vm.item.total_packing_value_in_words))])])])]:[_c("tr",[_vm._m(97),_vm._v(" "),_vm._m(98),_vm._v(" "),_vm._m(99),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{rowspan:"2"}},[_c("b",[_vm._v("Unit Price "),_c("br"),_vm._v(" "+_vm._s(_vm.item.currency_name)+" ")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{rowspan:"2"}},[_c("b",[_vm._v("Amount "),_c("br"),_vm._v(" Fob "+_vm._s(_vm.item.currency_name)+" ")])])]),_vm._v(" "),_vm._m(100),_vm._v(" "),_vm._m(101)]],2)]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table c-table",staticStyle:{"margin-top":"20px !important"},attrs:{width:"100%"}},[_c("tbody",[_vm._m(102),_vm._v(" "),_vm._l(_vm.item.packing_data,function(po,i){return[_vm._l(po.po_list,function(head,j){return[_c("tr",{key:i+"_"+j},[j===0?_c("td",{attrs:{rowspan:po.po_rowspan}},[_c("b",[_vm._v(_vm._s(po.po_no))])]):_vm._e(),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(head.gender))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(head.qty)+" Pcs")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(head.carton)+" Ctn")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseFloat(head.net_weight).toFixed(2))+" Kgs")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseFloat(head.gross_weight).toFixed(2))+" Kgs")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseFloat(head.cbm).toFixed(2))+" CBM")])])])];})];}),_vm._v(" "),_c("tr",[_vm._m(103),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(_vm.item.packing_qty)+" Pcs")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(_vm.item.packing_carton)+" Ctn")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseFloat(_vm.item.packing_net_weight).toFixed(2))+" Kgs")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseFloat(_vm.item.packing_gross_weight).toFixed(2))+" Kgs")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseFloat(_vm.item.packing_cbm).toFixed(2))+" CBM")])])])],2)]),_vm._v(" "),_c("table",{staticClass:"table table-borderless custom-table",staticStyle:{"margin-top":"10px !important"},attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_vm._m(104),_vm._v(" "),_vm._m(105),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right"},attrs:{width:"20%"}},[_c("b",[_vm._v(_vm._s(_vm.item.packing_qty)+" Pcs")])]),_vm._v(" "),_c("td",{attrs:{width:"78%"}})]),_vm._v(" "),_c("tr",[_vm._m(106),_vm._v(" "),_vm._m(107),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right"},attrs:{width:"20%"}},[_c("b",[_vm._v(_vm._s(_vm.item.packing_carton)+" CTN")])]),_vm._v(" "),_c("td",{attrs:{width:"78%"}})]),_vm._v(" "),_c("tr",[_vm._m(108),_vm._v(" "),_vm._m(109),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right"},attrs:{width:"20%"}},[_c("b",[_vm._v(_vm._s(parseFloat(_vm.item.packing_net_weight).toFixed(2))+" KGS")])]),_vm._v(" "),_c("td",{attrs:{width:"78%"}})]),_vm._v(" "),_c("tr",[_vm._m(110),_vm._v(" "),_vm._m(111),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right"},attrs:{width:"20%"}},[_c("b",[_vm._v(_vm._s(parseFloat(_vm.item.packing_gross_weight).toFixed(2))+" KGS")])]),_vm._v(" "),_c("td",{attrs:{width:"78%"}})]),_vm._v(" "),_c("tr",[_vm._m(112),_vm._v(" "),_vm._m(113),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right"},attrs:{width:"20%"}},[_c("b",[_vm._v(_vm._s(parseFloat(_vm.item.packing_cbm).toFixed(2))+" CBM")])]),_vm._v(" "),_c("td",{attrs:{width:"78%"}})])])]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table",staticStyle:{"margin-top":"10px !important"},attrs:{width:"100%"}},[_c("tbody",[_vm.item.decleration?_c("tr",[_c("td",{staticStyle:{border:"1px solid white","text-align":"justify",padding:"5px 5px 15px 5px","text-transform":"uppercase"},attrs:{colspan:"6"}},[parseInt(_vm.item.hr_unit_id)===2?_c("p",[_c("b",[_vm._v("REX DECLARATION :"),_c("br"),_vm._v('The Exporter "Cutting Edge Industries Ltd." having the REX number "'+_vm._s(_vm.item.decleration_data.rex_no)+'" dt. '+_vm._s(_vm.item.decleration_data.rex_date)+' of the products covered by\n                                              this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according\n                                              to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" '+_vm._s(_vm.item.packing_hs_code?_vm.item.packing_hs_code:_vm.item.declaration_hscode))])]):_vm._e(),_vm._v(" "),parseInt(_vm.item.hr_unit_id)===1?_c("p",[_c("b",[_vm._v("REX DECLARATION :"),_c("br"),_vm._v('The Exporter "MBM GARMENTS LTD." having the REX number "'+_vm._s(_vm.item.decleration_data.rex_no)+'" of the products covered by this documents declares that, except where otherwise clearly\n                                              indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union\n                                              and that the origin criterion in "W" '+_vm._s(_vm.item.packing_hs_code?_vm.item.packing_hs_code:_vm.item.declaration_hscode))])]):_vm._e(),_vm._v(" "),parseInt(_vm.item.hr_unit_id)===3?_c("p",[_c("b",[_vm._v("REX DECLARATION :"),_c("br"),_vm._v('The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "'+_vm._s(_vm.item.decleration_data.rex_no)+'" of the products covered by this documents declares that, except where otherwise clearly\n                                              indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that\n                                              the origin criterion in "W" '+_vm._s(_vm.item.packing_hs_code?_vm.item.packing_hs_code:_vm.item.declaration_hscode))])]):_vm._e()])]):_vm._e()])])]):parseInt(_vm.item.mr_buyer_b_id)===56?_c("div",{staticStyle:{width:"100%"},attrs:{id:"printArea"}},[_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_vm._m(114),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"center",position:"relative"},attrs:{width:"100%",colspan:"2"}},[_c("h4",{staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"0",color:"black","font-size":"15px"}},[_vm._v("MANUFACTURER'S NAME AND ADDRESS: "+_vm._s(_vm.item.hr_unit_name))]),_vm._v(" "),_c("h5",{staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"0",color:"black","font-size":"12px"}},[_vm._v(_vm._s(_vm.item.hr_unit_address))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"vertical-align":"top !important",padding:"5px"},attrs:{width:"30%",rowspan:"2"}},[_c("b",{staticStyle:{"float":"left"}},[_vm._v(" "+_vm._s(parseInt(_vm.item.lc_type)===2?"L/C NO.:":"S/C No.:")+"  "+_vm._s(_vm.item.elc_no))]),_c("b",{staticStyle:{"float":"right"}},[_vm._v("DATE: "+_vm._s(_vm.dateFormat(_vm.item.elc_date)))])]),_vm._v(" "),_c("td",{staticStyle:{padding:"5px"},attrs:{width:"50%"}},[_c("b",{staticStyle:{"float":"left"}},[_vm._v("INV NO.: "+_vm._s(_vm.item.invoice_no))]),_c("b",{staticStyle:{"float":"right"}},[_vm._v("DATE: "+_vm._s(_vm.dateFormat(_vm.item.invoice_date)))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{padding:"5px"},attrs:{width:"50%"}},[_c("b",{staticStyle:{"float":"left"}},[_vm._v("EXP NO.: "+_vm._s(_vm.item.exp_no))]),_c("b",{staticStyle:{"float":"right"}},[_vm._v("DATE: "+_vm._s(_vm.dateFormat(_vm.item.exp_date)))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","border-bottom":"1px solid white",padding:"5px"},attrs:{width:"50%"}},[_vm._m(115),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v(" "+_vm._s(_vm.item.lc_issue_bank)+" ")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"},domProps:{innerHTML:_vm._s(_vm.item.buyer_bank_branch_address)}})]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","border-bottom":"1px solid white",padding:"5px"},attrs:{width:"50%"}},[_vm._m(116),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v(" "+_vm._s(_vm.item.negotiating_bank))]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"},domProps:{innerHTML:_vm._s(_vm.item.lc_bank_branch_address)}})])]),_vm._v(" "),_c("tr",[_vm._m(117),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","border-bottom":"1px solid white",padding:"5px"},attrs:{width:"50%"}},[_vm._m(118),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"5px 0 0 0"},domProps:{innerHTML:_vm._s(_vm.item.address)}}),_vm._v(" "),_c("p",{staticStyle:{margin:"10px 0 0 0"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Notify: "+_vm._s(Object.values(_vm.item.notify_party_contacts).length>0?1:""))])]),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"5px 0 0 0"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}}),_vm._v(" "),Object.values(_vm.item.notify_party_contacts).length>0?[_vm._l(_vm.item.notify_party_contacts,function(party,i){return[_c("p",{key:i+"1",staticStyle:{margin:"10px 0 0 0"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Notify: "+_vm._s(Object.values(_vm.item.notify_party_contacts).length>1?i+1:2))])]),_vm._v(" "),_c("div",{key:i+"2",staticClass:"custom-address",staticStyle:{margin:"5px 0"},domProps:{innerHTML:_vm._s(party.address)}})];})]:_vm._e()],2)])])]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_c("td",{staticStyle:{"vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("div",{staticStyle:{width:"100%"}},[_c("div",{staticStyle:{width:"50%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v("Port of Loading")]),_vm._v(" "),_c("div",{staticStyle:{width:"50%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v(": "+_vm._s(_vm.item.port_of_loading)+", Bangladesh")])]),_vm._v(" "),_c("div",{staticStyle:{width:"100%"}},[_c("div",{staticStyle:{width:"50%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v("Ultimate Destination")]),_vm._v(" "),_c("div",{staticStyle:{width:"50%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v(": "+_vm._s(_vm.item.port_name))])]),_vm._v(" "),_c("div",{staticStyle:{width:"100%"}},[_c("div",{staticStyle:{width:"50%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v("Inco Term")]),_vm._v(" "),_c("div",{staticStyle:{width:"50%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v(": "+_vm._s(_vm.item.incoterm))])]),_vm._v(" "),_vm._m(119),_vm._v(" "),_vm._m(120),_vm._v(" "),_vm._m(121)]),_vm._v(" "),_c("td",{staticClass:"valign-middle",staticStyle:{"vertical-align":"middle !important",padding:"5px"},attrs:{width:"50%"}},[_c("div",{staticStyle:{width:"100%",display:"flex","justify-content":"center"}},[_c("div",{staticStyle:{width:"40%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v("TTL GROSS WEIGHT")]),_vm._v(" "),_c("div",{staticStyle:{width:"40%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v(": "+_vm._s(parseFloat(_vm.item.total_gross_weight).toFixed(2))+" KGS")])]),_vm._v(" "),_c("div",{staticStyle:{width:"100%",display:"flex","justify-content":"center"}},[_c("div",{staticStyle:{width:"40%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v("TTL NET WEIGHT")]),_vm._v(" "),_c("div",{staticStyle:{width:"40%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v(": "+_vm._s(parseFloat(_vm.item.total_net_weight).toFixed(2))+" KGS")])]),_vm._v(" "),_c("div",{staticStyle:{width:"100%",display:"flex","justify-content":"center"}},[_c("div",{staticStyle:{width:"40%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v("TOTAL CBM")]),_vm._v(" "),_c("div",{staticStyle:{width:"40%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v(": "+_vm._s(parseFloat(_vm.item.total_cbm).toFixed(2))+" CBM")])]),_vm._v(" "),_c("div",{staticStyle:{width:"100%",display:"flex","justify-content":"center"}},[_c("div",{staticStyle:{width:"40%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v("CTN MEASUREMENT")]),_vm._v(" "),_c("div",{staticStyle:{width:"40%","text-transform":"uppercase","float":"left","font-weight":"bold",display:"flex"}},[_vm._v(": "),_c("span",{staticStyle:{"margin-left":"2px"},domProps:{innerHTML:_vm._s(_vm.item.ctn_measurement)}})])])])])])]),_vm._v(" "),_c("table",{staticClass:"table table-borderless custom-table",attrs:{width:"100%"}},[_c("tbody",[_vm._m(122),_vm._v(" "),_vm._l(_vm.item.export_po_list,function(group,i){return[_c("tr",{key:i+"_1"},[_c("td",{staticStyle:{padding:"5px","border-left":"1px solid black !important","border-right":"1px solid black !important"},attrs:{width:"100%",colspan:"6"}},[_vm._v(_vm._s(group.description))])]),_vm._v(" "),_c("tr",[_vm._m(123,true),_vm._v(" "),_vm._m(124,true),_vm._v(" "),_c("td",{staticStyle:{padding:"5px","border-right":"1px solid black !important"},attrs:{width:"50%",colspan:"4"}})]),_vm._v(" "),_vm._l(group.po_list,function(po,j){return _c("tr",{key:i+"_"+j},[_c("td",{staticStyle:{padding:"3px 5px","border-left":"1px solid black !important","border-right":"1px solid white","text-align":"center"},attrs:{width:"25%"}},[_c("b",[_vm._v(_vm._s(po.po_no))])]),_vm._v(" "),_c("td",{staticStyle:{padding:"3px 5px","border-right":"1px solid white","text-align":"center"},attrs:{width:"25%"}},[_c("b",[_vm._v(_vm._s(po.stl_no))])]),_vm._v(" "),_c("td",{staticStyle:{padding:"3px 5px","border-right":"1px solid white","text-align":"center"},attrs:{width:"10%"}},[_c("b",[_vm._v(_vm._s(po.qty))])]),_vm._v(" "),_c("td",{staticStyle:{padding:"3px 5px","border-right":"1px solid white","text-align":"center"},attrs:{width:"7%"}},[_c("b",[_vm._v(_vm._s(po.ctn_qty))])]),_vm._v(" "),_c("td",{staticStyle:{padding:"3px 5px","border-right":"1px solid white","text-align":"center"},attrs:{width:"10%"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+_vm._s(po.price))])]),_vm._v(" "),_c("td",{staticStyle:{padding:"3px 5px","text-align":"center","border-right":"1px solid black !important"},attrs:{width:"23%"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+_vm._s(po.value))])])]);}),_vm._v(" "),_c("tr",{key:i+"_2"},[_c("td",{staticStyle:{padding:"5px","border-left":"1px solid black !important","border-right":"1px solid black !important"},attrs:{colspan:"6"}},[_c("b",[_vm._v("HTS CODE # "+_vm._s(group.hs_code)+" CATEGORY # "+_vm._s(group.cat_no))])])])];}),_vm._v(" "),_vm._m(125),_vm._v(" "),_c("tr",[_vm._m(126),_vm._v(" "),_c("td",{staticStyle:{padding:"5px","border-right":"1px solid white","text-align":"center"},attrs:{width:"10%"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_invoice_qty)))])]),_vm._v(" "),_c("td",{staticStyle:{padding:"5px","border-right":"1px solid white","text-align":"center"},attrs:{width:"7%"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_ctn_qty)))])]),_vm._v(" "),_c("td",{staticStyle:{padding:"5px","border-right":"1px solid white","text-align":"center"},attrs:{width:"10%"}}),_vm._v(" "),_c("td",{staticStyle:{padding:"5px","text-align":"center","border-right":"1px solid black !important"},attrs:{width:"23%"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+_vm._s(parseFloat(_vm.item.total_invoice_value).toFixed(2)))])])])],2)]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_c("td",{staticStyle:{padding:"5px","text-transform":"uppercase","text-align":"center"},attrs:{width:"100%",colspan:"5"}},[_c("b",[_vm._v("U.S. DOLLARS "+_vm._s(_vm.item.total_invoice_value_in_words))])])]),_vm._v(" "),_vm._m(127),_vm._v(" "),_vm._m(128)])])]):parseInt(_vm.item.mr_buyer_b_id)===138?_c("div",{staticStyle:{width:"100%"},attrs:{id:"printArea"}},[_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_vm._m(129),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"center",padding:"5px","vertical-align":"middle"},attrs:{colspan:"2"}},[_vm._v("INVOICE NO. "+_vm._s(_vm.item.invoice_no))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center",padding:"5px","vertical-align":"middle"},attrs:{colspan:"2"}},[_vm._v("DATE.  "+_vm._s(_vm.item.invoice_date))])]),_vm._v(" "),_vm._m(130),_vm._v(" "),_vm._m(131),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"left",padding:"5px","vertical-align":"top"},attrs:{colspan:"2"}},[_c("div",{staticClass:"custom-address",staticStyle:{margin:"0","text-transform":"uppercase"},domProps:{innerHTML:_vm._s(_vm.item.address)}})]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center",padding:"5px","vertical-align":"top"},attrs:{colspan:"2"}},[_c("div",{staticClass:"custom-address",staticStyle:{margin:"0","text-transform":"uppercase"}},[_vm._v("\n                                              "+_vm._s(_vm.item.hr_unit_name)+" "),_c("br"),_vm._v("\n                                              "+_vm._s(_vm.item.hr_unit_address)+"\n                                          ")])])]),_vm._v(" "),_vm._m(132),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"left",padding:"5px","vertical-align":"top"},attrs:{colspan:"2"}},[_c("div",{staticClass:"custom-address",staticStyle:{margin:"0","text-transform":"uppercase"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}})]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center",padding:"5px","vertical-align":"top"},attrs:{colspan:"2"}},[_c("div",{staticClass:"custom-address",staticStyle:{margin:"0","text-transform":"uppercase"}},[_vm._v("\n                                              "+_vm._s(_vm.item.negotiating_bank)),_c("br"),_vm._v(" "),_c("span",{domProps:{innerHTML:_vm._s(_vm.item.lc_bank_branch_address)}}),_vm._v(" "),_c("br"),_vm._v("Swift No: "+_vm._s(_vm.item.lc_bank_branch_swift_code)+"\n                                              "),_c("br"),_vm._v(" A/C No - "+_vm._s(_vm.item.lc_bank_branch_acc_no)+"\n                                          ")])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"center","text-transform":"uppercase",padding:"5px","vertical-align":"middle"},attrs:{colspan:"4"}},[_vm._v("TERMS OF DELIVERY AND PAYMENT: "+_vm._s(_vm.item.incoterm)+" "+_vm._s(_vm.item.port_of_loading)+".")])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"center","text-transform":"uppercase",padding:"5px"},attrs:{colspan:"4"}},[_vm._v("\n                                         DRAWN UNDER PURCHASE "+_vm._s(parseInt(_vm.item.lc_type)===2?"L/C NO.":"CONTRACT NO.")+" "+_vm._s(_vm.item.elc_no)+" DATE: "+_vm._s(_vm.item.elc_date)+".\n                                      ")])]),_vm._v(" "),_vm._m(133),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"center","text-transform":"uppercase",padding:"5px","vertical-align":"top"},attrs:{colspan:"4"}},[_c("div",{staticClass:"custom-address",staticStyle:{margin:"0","text-transform":"uppercase"}},[_vm._v("\n                                              "+_vm._s(_vm.item.lc_issue_bank)),_c("br"),_vm._v(" "),_c("span",{domProps:{innerHTML:_vm._s(_vm.item.buyer_bank_branch_address)}})])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px"},attrs:{width:"25%"}},[_vm._v("EXP NUMBER")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","text-transform":"uppercase",padding:"5px","vertical-align":"middle"},attrs:{width:"25%"}},[_vm._v(_vm._s(_vm.item.exp_no))]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px"},attrs:{width:"25%"}},[_vm._v("EXP DATE")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","text-transform":"uppercase","vertical-align":"middle",padding:"5px"},attrs:{width:"25%"}},[_vm._v(_vm._s(_vm.item.exp_date))])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px"}},[_vm._v("MODE OF SHIPMENT")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","text-transform":"uppercase","vertical-align":"middle",padding:"5px"}},[_vm._v(_vm._s(_vm.item.shipping_mode_name))]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px"}},[_vm._v("COUNTRY OF ORIGIN")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","text-transform":"uppercase","vertical-align":"middle",padding:"5px"}},[_vm._v("BANGLADESH")])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px"}},[_vm._v("PORT OF LOADING")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","text-transform":"uppercase","vertical-align":"middle",padding:"5px"}},[_vm._v(_vm._s(_vm.item.port_of_loading)+", BANGALDESH")]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px"}},[_vm._v("PORT OF DESTINATION")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","text-transform":"uppercase","vertical-align":"middle",padding:"5px"}},[_vm._v(_vm._s(_vm.item.port_name))])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px"}},[_vm._v("B/L NO")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","text-transform":"uppercase","vertical-align":"middle",padding:"5px"}},[_vm._v(_vm._s(_vm.item.bl_no))]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px"}},[_vm._v("B/L DATE")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","text-transform":"uppercase","vertical-align":"middle",padding:"5px"}},[_vm._v(_vm._s(_vm.item.bl_date))])])])]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase","vertical-align":"middle",padding:"5px"},attrs:{rowspan:"2"}},[_vm._v("ORDER NO.")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase","vertical-align":"middle",padding:"5px"},attrs:{rowspan:"2"}},[_vm._v("STYLE NO.")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase","vertical-align":"middle",padding:"5px"},attrs:{rowspan:"2"}},[_vm._v("COLOR")]),_vm._v(" "),_vm._m(134),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase","vertical-align":"middle",padding:"5px"},attrs:{rowspan:"2"}},[_vm._v("DESCRIPTION OF GOODS")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase","vertical-align":"middle",padding:"5px"},attrs:{colspan:"2"}},[_vm._v(" "+_vm._s(_vm.item.incoterm)+" "+_vm._s(_vm.item.port_of_loading))])]),_vm._v(" "),_vm._m(135),_vm._v(" "),_vm._l(_vm.item.po_info,function(po,i){return _c("tr",{key:i},[_c("td",{staticStyle:{"text-align":"left","vertical-align":"middle",padding:"5px"}},[_vm._v(_vm._s(po.po_no))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","vertical-align":"middle",padding:"5px"}},[_vm._v(_vm._s(po.sl_no))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","vertical-align":"middle",padding:"5px"}},[_vm._v(_vm._s(po.pc9))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseInt(po.inv_qty)))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","vertical-align":"middle",padding:"5px","white-space":"nowrap"}},[_vm._v(_vm._s(po.garment_description))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","vertical-align":"middle",padding:"5px"}},[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(po.unit_price).toFixed(2)))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","vertical-align":"middle",padding:"5px"}},[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(po.value).toFixed(2)))])]);}),_vm._v(" "),_vm._m(136),_vm._v(" "),_c("tr",[_c("td",{attrs:{colspan:"4"}}),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","vertical-align":"middle",padding:"5px"}},[_vm._v("TOTAL")]),_vm._v(" "),_c("td"),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","vertical-align":"middle",padding:"5px"}},[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(_vm.item.total_invoice_value).toFixed(2)))])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"vertical-align":"bottom","padding-top":"10px",padding:"5px"},attrs:{colspan:"6"}},[_vm._v("\n                                          FAB: "+_vm._s(_vm.item.fabric_description)+"\n                                      ")]),_vm._v(" "),_c("td")]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"center","vertical-align":"middle",padding:"5px"}},[_vm._v("TOTAL")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","vertical-align":"middle",padding:"5px"}},[_vm._v(_vm._s(parseInt(_vm.item.total_invoice_qty)))]),_vm._v(" "),_c("td",{attrs:{rowspan:"2",colspan:"4"}}),_vm._v(" "),_c("td",{attrs:{rowspan:"2"}})]),_vm._v(" "),_vm._m(137)],2)]),_vm._v(" "),_c("table",{staticClass:"table table-borderless custom-table",attrs:{width:"100%"}},[_c("tbody",[_vm._m(138),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px","border-left":"1px solid"},attrs:{width:"25%"}},[_vm._v("TOTAL QTY")]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px"},attrs:{width:"35%"}},[_vm._v(_vm._s(parseInt(_vm.item.total_invoice_qty)))]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px","border-right":"1px solid"}},[_vm._v("COMPOSITION")])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px","border-left":"1px solid"},attrs:{width:"25%"}},[_vm._v("TOTAL CTN")]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px"},attrs:{width:"35%"}},[_vm._v(_vm._s(parseFloat(_vm.item.total_ctn_qty).toFixed(2)))]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px","border-right":"1px solid"}},[_vm._v("COLOR/SIZE")])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px","border-left":"1px solid"},attrs:{width:"25%"}},[_vm._v("TOTAL G.W.")]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px"},attrs:{width:"35%"}},[_vm._v(_vm._s(parseFloat(_vm.item.total_gross_weight).toFixed(2)))]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px","border-right":"1px solid"}},[_vm._v("PACKAGE")])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px","border-left":"1px solid"},attrs:{width:"25%"}},[_vm._v("TOTAL N.W.")]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px"},attrs:{width:"35%"}},[_vm._v(_vm._s(parseFloat(_vm.item.total_net_weight).toFixed(2)))]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px","border-right":"1px solid"}},[_vm._v("PACKAGE WEIGHT")])]),_vm._v(" "),_vm._m(139),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px","border-left":"1px solid"},attrs:{width:"25%"}},[_vm._v("TOTAL CBM:")]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px"},attrs:{width:"35%"}},[_vm._v(_vm._s(parseFloat(_vm.item.total_cbm).toFixed(2)))]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px","border-right":"1px solid"}},[_vm._v("PO NO")])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px","border-left":"1px solid","border-bottom":"1px solid"},attrs:{width:"25%"}},[_vm._v("H.S. CODE:")]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px","border-bottom":"1px solid"},attrs:{width:"35%"}},[_vm._v(_vm._s(_vm.item.hs_code))]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px","border-right":"1px solid","border-bottom":"1px solid"}},[_vm._v("SUPPLIER ITEM NO")])])])]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_c("td",{staticStyle:{"border-top":"0px","vertical-align":"top",padding:"5px","border-right":"0"},attrs:{width:"10%"}},[_vm._v(" Notes:")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"justify","border-top":"0px","vertical-align":"top",padding:"5px","border-left":"0"},attrs:{width:"90%"}},[_vm._v("\n                                          The exporter of the products covered by this document customs identification number "+_vm._s(_vm.item.shipping_bill_no)+" declares that,\n                                          except where otherwise clearly indicated, these products are of BANGLADESH preferential origin in accordance with\n                                          the rules of origin of the Generalised Scheme of Preferences of the UK and that the origin criterion met is 'W' \""+_vm._s(_vm.item.declaration_hscode)+'".\n\n                                      ')])])])])]):parseInt(_vm.item.mr_buyer_b_id)===123?_c("div",{staticStyle:{width:"100%"},attrs:{id:"printArea"}},[_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"center",position:"relative","vertical-align":"middle"},attrs:{colspan:"8"}},[_c("h3",{staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"5px 0",color:"black","font-size":"16px"}},[_vm._v(_vm._s(_vm.item.hr_unit_name))])])]),_vm._v(" "),_vm._m(140),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"left","vertical-align":"top !important",padding:"5px"},attrs:{colspan:"4",rowspan:"3",width:"50%"}},[_vm._m(141),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v(_vm._s(_vm.item.hr_unit_name))]),_vm._v(" "),_c("br"),_vm._v(" "+_vm._s(_vm.item.hr_unit_address)+"\n                                          ")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-left":"0px","border-right":"0px","border-bottom":"0px",padding:"5px","vertical-align":"middle"},attrs:{width:"35%",colspan:"3"}},[_vm._v("10 "),_c("b",[_vm._v("  Invoice No.: "+_vm._s(_vm.item.invoice_no))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-top":"0px","border-left":"0px","border-bottom":"0px",padding:"5px","vertical-align":"middle"},attrs:{width:"15%"}},[_c("b",[_vm._v("DT: "+_vm._s(_vm.item.invoice_date))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"5px","vertical-align":"middle"},attrs:{colspan:"3"}},[_vm._v("11 "),_c("b",[_vm._v("  "+_vm._s(parseInt(_vm.item.lc_type)===2?"L/C No.":"Contract No.")+": "+_vm._s(_vm.item.elc_no))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-top":"0px","border-bottom":"0px","border-left":"0px",padding:"5px","vertical-align":"middle"}},[_c("b",[_vm._v("DT: "+_vm._s(_vm.item.elc_date))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-left":"0px","border-right":"0px",padding:"5px","vertical-align":"middle"},attrs:{colspan:"3"}},[_vm._v("12 "),_c("b",[_vm._v("  Exp No.: "+_vm._s(_vm.item.exp_no))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-top":"0px","border-left":"0px",padding:"5px","vertical-align":"middle"}},[_c("b",[_vm._v("DT: "+_vm._s(_vm.item.exp_date))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{colspan:"4",width:"50%"}},[_vm._m(142),_vm._v(" "),_c("div",{domProps:{innerHTML:_vm._s(_vm.item.address)}})]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{colspan:"4",width:"50%"}},[_vm._m(143),_vm._v(" "),_c("div",{staticStyle:{margin:"0"}},[_c("b",[_vm._v(_vm._s(_vm.item.negotiating_bank))]),_c("br"),_vm._v(" "),_c("div",{staticStyle:{margin:"0"},domProps:{innerHTML:_vm._s(_vm.item.lc_bank_branch_address)}}),_vm._v(" "),_c("div",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("A/C#")]),_vm._v(" "+_vm._s(_vm.item.lc_bank_branch_acc_no)),_c("br"),_vm._v(" "),_c("b",[_vm._v("Swift#")]),_vm._v(_vm._s(_vm.item.lc_bank_branch_swift_code)+"\n                                              ")])])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{colspan:"4",width:"50%"}},[_vm._m(144),_vm._v(" "),_c("div",{staticStyle:{margin:"0","margin-top":"-5px"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}})]),_vm._v(" "),_vm._m(145)]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase",padding:"5px"},attrs:{colspan:"4"}},[_vm._v("04   TERMS OF DELIVERY: "+_vm._s(_vm.item.incoterm)+", BANGLADESH")]),_vm._v(" "),_c("td",{staticStyle:{padding:"5px"},attrs:{colspan:"4"}},[_vm._v("15   CONSIGNMENT OF: READYMADE GARMENTS")])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase",padding:"5px"},attrs:{colspan:"4"}},[_vm._v("05   PORT OF LOADING: "+_vm._s(_vm.item.port_of_loading)+", BANGLADESH")]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase",padding:"5px"},attrs:{colspan:"4"}},[_vm._v("16   DISPATCH: BY "+_vm._s(_vm.item.shipping_mode_name))])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase",padding:"5px"},attrs:{colspan:"4"}},[_vm._v("06   PORT OF DELIVERY: "+_vm._s(_vm.item.port_name))]),_vm._v(" "),_c("td",{staticStyle:{padding:"5px"},attrs:{colspan:"4"}},[_vm._v("17   CONTAINER NO:")])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase",padding:"5px"},attrs:{colspan:"4"}},[_vm._v("07   FEEDER VESSEL: "+_vm._s(_vm.item.feeder_vessel))]),_vm._v(" "),_c("td",{staticStyle:{padding:"5px"},attrs:{colspan:"4"}},[_vm._v("18   SEAL NO:")])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{padding:"5px"},attrs:{colspan:"4"}},[_vm._v("08   SHIPPING ON BOARD: ")]),_vm._v(" "),_c("td",{staticStyle:{padding:"5px"},attrs:{colspan:"4"}},[_vm._v("19   CARGO GROSS WEIGHT: "+_vm._s(_vm.item.total_gross_weight>0?_vm.item.total_gross_weight+" KGS":""))])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{padding:"5px"},attrs:{colspan:"4"}},[_vm._v("09   BILL OF LOADING NO: "+_vm._s(_vm.item.bl_no))]),_vm._v(" "),_c("td",{staticStyle:{padding:"5px"},attrs:{colspan:"4"}},[_vm._v("20   CARGO VOLUME: "+_vm._s(_vm.item.total_cbm>0?_vm.item.total_cbm+" CBM":""))])])])]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_vm._m(146),_vm._v(" "),_vm._l(_vm.item.po_info,function(po,i){return _c("tr",{key:i},[_c("td",{staticStyle:{"text-align":"center","white-space":"nowrap"}},[_vm._v(_vm._s(po.stl_no))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","text-transform":"uppercase","white-space":"nowrap"}},[_vm._v(_vm._s(po.garment_description))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","white-space":"nowrap"}},[_vm._v(_vm._s(po.po_no))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.hs_code))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.carton_qty?parseInt(po.carton_qty):0))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseInt(po.inv_qty))+" PCS")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_vm._v("US"+_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(po.unit_price).toFixed(2)))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","white-space":"nowrap"}},[_vm._v("US"+_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(po.value).toFixed(2)))])]);}),_vm._v(" "),_vm._m(147),_vm._v(" "),_c("tr",[_vm._m(148),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_ctn_qty)))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_invoice_qty))+" PCS")])]),_vm._v(" "),_c("td"),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","white-space":"nowrap"}},[_c("b",[_vm._v("US"+_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(_vm.item.total_invoice_value).toFixed(2)))])])]),_vm._v(" "),_vm._m(149),_vm._v(" "),_vm.item.decleration?_c("tr",[_c("td",{staticStyle:{"text-align":"justify","text-transform":"uppercase",border:"0px","padding-top":"10px","padding-bottom":"10px"},attrs:{colspan:"8"}},[parseInt(_vm.item.hr_unit_id)===2?_c("p",[_vm._v('\n                                              The Exporter "Cutting Edge Industries Ltd." having the REX number "'+_vm._s(_vm.item.decleration_data.rex_no)+'" dt. '+_vm._s(_vm.item.decleration_data.rex_date)+' of the products covered by\n                                              this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according\n                                              to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" HS CODE '+_vm._s(_vm.item.declaration_hscode)+"\n                                          ")]):_vm._e(),_vm._v(" "),parseInt(_vm.item.hr_unit_id)===1?_c("p",[_vm._v('\n                                              The Exporter "MBM GARMENTS LTD." having the REX number "'+_vm._s(_vm.item.decleration_data.rex_no)+'" of the products covered by this documents declares that, except where otherwise clearly\n                                              indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union\n                                              and that the origin criterion in "W" HS CODE '+_vm._s(_vm.item.declaration_hscode)+"\n                                          ")]):_vm._e(),_vm._v(" "),parseInt(_vm.item.hr_unit_id)===3?_c("p",[_vm._v('\n                                              The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "'+_vm._s(_vm.item.decleration_data.rex_no)+'" of the products covered by this documents declares that, except where otherwise clearly\n                                              indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that\n                                              the origin criterion in "W" HS CODE '+_vm._s(_vm.item.declaration_hscode)+"\n                                          ")]):_vm._e()])]):_vm._e(),_vm._v(" "),_c("tr",[_vm._m(150),_vm._v(" "),_c("td",{staticStyle:{"border-top":"0px","border-right":"0px","border-bottom":"0px",padding:"5px"},attrs:{colspan:"6"}},[_c("b",[_vm._v("FABRICATION: "+_vm._s(_vm.item.fabric_description))])])]),_vm._v(" "),_c("tr",[_vm._m(151),_vm._v(" "),_c("td",{staticStyle:{"border-top":"0px","border-right":"0px","border-bottom":"0px","vertical-align":"middle",padding:"5px","text-transform":"uppercase"},attrs:{colspan:"6"}},[_c("b",[_vm._v("TOTAL U.S. DOLLARS: "+_vm._s(_vm.item.total_invoice_value_in_words))])])])],2)])]):parseInt(_vm.item.mr_buyer_b_id)===72||parseInt(_vm.item.mr_buyer_b_id)===121?_c("div",{staticStyle:{width:"100%"},attrs:{id:"printArea"}},[_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"center"},attrs:{width:"100%",colspan:"2"}},[_c("h3",{staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"0",color:"black","font-size":"18px"}},[_vm._v(_vm._s(_vm.item.hr_unit_name))]),_vm._v(" "),_c("span",{staticClass:"address",staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"0",color:"black"}},[_vm._v(_vm._s(_vm.item.hr_unit_address))]),_vm._v(" "),_c("h4",{staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"5px 0",color:"black","font-size":"15px"}},[_vm._v("COMMERCIAL INVOICE")])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"left","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._m(152),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("\n                                                  "+_vm._s(_vm.item.hr_unit_name)+" "),_c("br"),_vm._v("\n                                                  "+_vm._s(_vm.item.hr_unit_address)),_c("br"),_vm._v("\n                                                  "+_vm._s(_vm.item.hr_unit_telephone)+"\n                                              ")])])]),_vm._v(" "),_c("td",{staticStyle:{padding:"5px 0"},attrs:{width:"50%"}},[_c("table",{staticClass:"table table-borderless",staticStyle:{margin:"0px"},attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_vm._m(153),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-left":"0px","border-right":"0px",padding:"0px 5px 5px 5px"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.invoice_no))])]),_vm._v(" "),_vm._m(154),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-right":"0px","border-left":"0px",padding:"0px 5px 5px 5px"},attrs:{width:"20%"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.invoice_date))])])]),_vm._v(" "),_c("tr",[_vm._m(155),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-right":"0px",padding:"5px"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.exp_no))])]),_vm._v(" "),_vm._m(156),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-right":"0px","border-left":"0px",padding:"5px"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.exp_date))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"5px 5px 0px 5px"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.lc_type)===2?"L/C No.":"Contract No."))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"5px 5px 0px 5px"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.elc_no))])]),_vm._v(" "),_vm._m(157),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-right":"0px","border-left":"0px",padding:"5px 5px 0px 5px"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.elc_date))])])])])])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{width:"50%"}},[_vm._m(158),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v(_vm._s(_vm.item.negotiating_bank))]),_c("br"),_vm._v(" "),_c("b",{domProps:{innerHTML:_vm._s(_vm.item.lc_bank_branch_address)}}),_c("br"),_vm._v(" "),_c("b",[_vm._v("Swift No: "+_vm._s(_vm.item.lc_bank_branch_swift_code)),_c("br"),_vm._v(" Account No: "+_vm._s(_vm.item.lc_bank_branch_acc_no))])])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v(_vm._s(parseInt(_vm.item.lc_type)===2?"L/C":"Contract")+" Issuing Bank:")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v(_vm._s(_vm.item.lc_issue_bank))]),_c("br"),_vm._v(" "),_c("b",{domProps:{innerHTML:_vm._s(_vm.item.buyer_bank_branch_address)}}),_c("br"),_vm._v(" "),_c("b",[_vm._v("Swift : NDEA DK KK")])])])]),_vm._v(" "),!_vm.item.delivery_address&&_vm.item.notify_party_contacts.length===0?[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[parseInt(_vm.item.mr_buyer_b_id)===47||parseInt(_vm.item.mr_buyer_b_id)===56?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)!==99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant Address:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)===99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Account Of:")]):_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("For Account And Risk Of:")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[parseInt(_vm.item.mr_buyer_b_id)===44?_c("b",[_vm._v("\n                                                      GREAT SYNERGY LIMITED "),_c("br"),_vm._v("UNIT D, 8/F, MORRISON PLAZA, 9 "),_c("br"),_vm._v("MORRISON HILL ROAD, WANCHAI, HONG KONG\n                                                  ")]):_c("b",{domProps:{innerHTML:_vm._s(_vm.item.address)}})])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v(_vm._s(parseInt(_vm.item.mr_buyer_b_id)===44?"Delivery To Party:":"Notify Party:"))])]),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}})])])]:[_vm.item.delivery_address&&_vm.item.notify_party_contacts.length>0?[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[parseInt(_vm.item.mr_buyer_b_id)===47?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)!==99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant Address:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)===99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Account Of:")]):_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("For Account And Risk Of:")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[parseInt(_vm.item.mr_buyer_b_id)===44?_c("b",[_vm._v("\n                                                          GREAT SYNERGY LIMITED "),_c("br"),_vm._v("UNIT D, 8/F, MORRISON PLAZA, 9 "),_c("br"),_vm._v("MORRISON HILL ROAD, WANCHAI, HONG KONG\n                                                      ")]):_c("b",{domProps:{innerHTML:_vm._s(_vm.item.address)}})])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._l(_vm.item.notify_party_contacts,function(party,i){return[_c("p",{key:i+"1",staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Also Notify Party "+_vm._s(Object.values(_vm.item.notify_party_contacts).length>1?i+1:"")+":")])]),_vm._v(" "),_c("div",{key:i+"2",staticClass:"custom-address",staticStyle:{margin:"0 0 5px 0","font-weight":"bold"},domProps:{innerHTML:_vm._s(party.address)}})];})],2)]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v(_vm._s(parseInt(_vm.item.mr_buyer_b_id)===44?"Delivery To Party:":"Notify Party:"))])]),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"5px 0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}})]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v(_vm._s(parseInt(_vm.item.country_id)===99?"Delivery To":"Delivery Address:"))])]),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"5px 0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.delivery_address)}})])])]:_vm._e(),_vm._v(" "),_vm.item.delivery_address&&_vm.item.notify_party_contacts.length===0?[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[parseInt(_vm.item.mr_buyer_b_id)===47?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)!==99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant Address:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)===99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Account Of:")]):_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("For Account And Risk Of:")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0","margin-bottom":"10px"}},[parseInt(_vm.item.mr_buyer_b_id)===44?_c("b",[_vm._v("\n                                                          GREAT SYNERGY LIMITED "),_c("br"),_vm._v("UNIT D, 8/F, MORRISON PLAZA, 9 "),_c("br"),_vm._v("MORRISON HILL ROAD, WANCHAI, HONG KONG\n                                                      ")]):_c("b",{domProps:{innerHTML:_vm._s(_vm.item.address)}})])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%",rowspan:"2"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v(_vm._s(parseInt(_vm.item.country_id)===99?"Delivery To":"Delivery Address:"))])]),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.delivery_address)}})])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v(_vm._s(parseInt(_vm.item.mr_buyer_b_id)===44?"Delivery To Party:":"Notify Party:"))])]),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}})])])]:_vm._e(),_vm._v(" "),!_vm.item.delivery_address&&_vm.item.notify_party_contacts.length>0?[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[parseInt(_vm.item.mr_buyer_b_id)===47?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)!==99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant Address:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)===99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Account Of:")]):_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("For Account And Risk Of:")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0","margin-bottom":"10px"}},[parseInt(_vm.item.mr_buyer_b_id)===44?_c("b",[_vm._v("\n                                                          GREAT SYNERGY LIMITED "),_c("br"),_vm._v("UNIT D, 8/F, MORRISON PLAZA, 9 "),_c("br"),_vm._v("MORRISON HILL ROAD, WANCHAI, HONG KONG\n                                                      ")]):_c("b",{domProps:{innerHTML:_vm._s(_vm.item.address)}})])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%",rowspan:"2"}},[_vm._l(_vm.item.notify_party_contacts,function(party,i){return[_c("p",{key:i+"1",staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Also Notify Party "+_vm._s(i+1)+":")])]),_vm._v(" "),_c("div",{key:i+"2",staticClass:"custom-address",staticStyle:{margin:"0 0 5px 0","font-weight":"bold"},domProps:{innerHTML:_vm._s(party.address)}})];})],2)]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v(_vm._s(parseInt(_vm.item.mr_buyer_b_id)===44?"Delivery To Party:":"Notify Party:"))])]),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}})])])]:_vm._e()]],2)]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[parseInt(_vm.item.mr_buyer_b_id)===121?_c("tr",[_vm._m(159)]):_vm._e(),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"left","border-right":"0px","text-transform":"uppercase",padding:"5px"},style:parseInt(_vm.item.mr_buyer_b_id)===72?"border-top:0px;":"",attrs:{width:"25%"}},[_c("b",[_vm._v("Country of Origin : Bangladesh")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-right":"0px","text-transform":"uppercase",padding:"5px"},style:parseInt(_vm.item.mr_buyer_b_id)===72?"border-top:0px;":"",attrs:{width:"25%"}},[_c("b",[_vm._v("Port of Loading : "+_vm._s(_vm.item.port_of_loading))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-right":"0px","text-transform":"uppercase",padding:"5px"},style:parseInt(_vm.item.mr_buyer_b_id)===72?"border-top:0px;":"",attrs:{width:"25%"}},[_c("b",[_vm._v("Shipment Mode : "+_vm._s(_vm.item.shipping_mode_name))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase",padding:"5px"},style:parseInt(_vm.item.mr_buyer_b_id)===72?"border-top:0px;":"",attrs:{width:"25%"}},[_c("b",[_vm._v("Inco Term : "+_vm._s(_vm.item.incoterm))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"left","border-right":"0px","text-transform":"uppercase",padding:"5px"}},[_c("b",[_vm._v("Final Destination : "+_vm._s(_vm.item.destination))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-right":"0px","text-transform":"uppercase",padding:"5px"}},[_c("b",[_vm._v("Port Of Discharge : "+_vm._s(_vm.item.port_name))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-right":"0px","text-transform":"uppercase",padding:"5px"}},[_c("b",[_vm._v("Feeder VSL : "+_vm._s(_vm.item.feeder_vessel)+" "+_vm._s(_vm.item.feeder_voyage_no))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase",padding:"5px"}},[_c("b",[_vm._v("Sailing On/Or About : "+_vm._s(_vm.item.vessel_sail))])])])])]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_vm._m(160),_vm._v(" "),_vm._m(161),_vm._v(" "),_vm._m(162),_vm._v(" "),_vm._m(163),_vm._v(" "),_vm._m(164),_vm._v(" "),_vm._m(165),_vm._v(" "),_vm._m(166),_vm._v(" "),_vm._m(167),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"15%"}},[_c("b",[_vm._v("Amount "),_c("br"),_vm._v(" Fob "+_vm._s(_vm.item.currency_name)+" ")])])]),_vm._v(" "),_vm._l(_vm.item.po_info,function(po,i){return _c("tr",{key:i},[_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.po_no))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.stl_no))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"left",width:"200px","padding-left":"3px","padding-right":"3px"}},[_vm._v(_vm._s(po.garment_description))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"left","padding-left":"3px","padding-right":"3px"}},[_vm._v(_vm._s(po.fabric_description))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.hs_code))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.carton_qty?parseInt(po.carton_qty):0))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseInt(po.inv_qty)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"right","padding-right":"3px"}},[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseInt(_vm.view_type)===1?parseFloat(po.unit_price).toFixed(2):parseFloat(po.custom_price).toFixed(2)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"right","padding-right":"3px"}},[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseInt(_vm.view_type)===1?parseFloat(po.value).toFixed(2):parseFloat(po.custom_total).toFixed(2)))])]);}),_vm._v(" "),_c("tr",[_vm._m(168),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_ctn_qty)))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_invoice_qty)))])]),_vm._v(" "),_c("td"),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","padding-right":"3px"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseInt(_vm.view_type)===1?parseFloat(_vm.item.total_invoice_value).toFixed(2):parseFloat(_vm.item.custom_total).toFixed(2)))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"center"},attrs:{colspan:"9"}},[_c("b",[_vm._v("INVOICE VALUE IN WORDS: U.S. DOLLARS "+_vm._s(parseInt(_vm.view_type)===1?_vm.item.total_invoice_value_in_words:_vm.item.custom_total_invoice_value_in_words))])])])],2)]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_vm._m(169),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","padding-top":"5px","text-transform":"uppercase","border-bottom":"0px","border-left":"0px","border-top":"0px"}},[_c("b",[_vm._v(": "+_vm._s(parseFloat(_vm.item.total_gross_weight).toFixed(2))+" KG")])])]),_vm._v(" "),_c("tr",[_vm._m(170),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase","border-bottom":"0px","border-top":"0px","border-left":"0px"}},[_c("b",[_vm._v(": "+_vm._s(parseFloat(_vm.item.total_net_weight).toFixed(2))+" KG")])])]),_vm._v(" "),_c("tr",[_vm._m(171),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase","border-left":"0px","border-top":"0px","border-bottom":"0px"}},[_c("b",[_vm._v(": "+_vm._s(parseFloat(_vm.item.total_cbm).toFixed(2)))])])]),_vm._v(" "),_c("tr",[_vm._m(172),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase","padding-bottom":"5px","border-left":"0px","border-top":"0px"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.carton_measurement))])])]),_vm._v(" "),_vm.item.decleration?_c("tr",[_c("td",{staticStyle:{"text-align":"justify",padding:"5px 5px 15px 5px","text-transform":"uppercase"},attrs:{colspan:"11"}},[parseInt(_vm.item.hr_unit_id)===2?_c("p",[_c("b",[_vm._v("DECLARATION :")]),_c("br"),_vm._v('The Exporter "Cutting Edge Industries Ltd." having the REX number "'+_vm._s(_vm.item.decleration_data.rex_no)+'" dt. '+_vm._s(_vm.item.decleration_data.rex_date)+' of the products covered by\n                                              this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according\n                                              to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" HS CODE '+_vm._s(_vm.item.declaration_hscode)+"\n                                          ")]):_vm._e(),_vm._v(" "),parseInt(_vm.item.hr_unit_id)===1?_c("p",[_c("b",[_vm._v("DECLARATION :")]),_c("br"),_vm._v('The Exporter "MBM GARMENTS LTD." having the REX number "'+_vm._s(_vm.item.decleration_data.rex_no)+'" of the products covered by this documents declares that, except where otherwise clearly\n                                              indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union\n                                              and that the origin criterion in "W" HS CODE '+_vm._s(_vm.item.declaration_hscode)+"\n                                          ")]):_vm._e(),_vm._v(" "),parseInt(_vm.item.hr_unit_id)===3?_c("p",[_c("b",[_vm._v("DECLARATION :")]),_c("br"),_vm._v('The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "'+_vm._s(_vm.item.decleration_data.rex_no)+'" of the products covered by this documents declares that, except where otherwise clearly\n                                              indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that\n                                              the origin criterion in "W" HS CODE '+_vm._s(_vm.item.declaration_hscode)+"\n                                          ")]):_vm._e()])]):_vm._e()])])]):_c("div",{staticStyle:{width:"100%"},attrs:{id:"printArea"}},[_c("table",{staticClass:"table table-borderless",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"center",position:"relative"}},[parseInt(_vm.item.mr_buyer_b_id)===47?_c("img",{staticStyle:{height:"50px",position:"absolute",top:"0",left:"0"},attrs:{src:_vm.item.hr_unit_logo,alt:"Logo"}}):_vm._e(),_vm._v(" "),_c("h3",{staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"0",color:"black","font-size":"18px"}},[_vm._v(_vm._s(_vm.item.hr_unit_name))]),_vm._v(" "),_c("span",{staticClass:"address",staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"0",color:"black"}},[_vm._v(_vm._s(_vm.item.hr_unit_address))]),_vm._v(" "),_c("h4",{staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"5px 0",color:"black","font-size":"15px"}},[_vm._v("COMMERCIAL INVOICE")])])])])]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[parseInt(_vm.item.mr_buyer_b_id)===56?_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"left","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._m(173),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("\n                                                  "+_vm._s(_vm.item.hr_unit_name)+" "),_c("br"),_vm._v("\n                                                  "+_vm._s(_vm.item.hr_unit_address)),_c("br"),_vm._v("\n                                                  "+_vm._s(_vm.item.hr_unit_telephone)+"\n                                              ")])])]):_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"left","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px"}},[_vm._v(_vm._s(parseInt(_vm.item.mr_buyer_b_id)===44?"Shipper":"Shipper/Exporter")+":")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("\n                                                  "+_vm._s(_vm.item.hr_unit_name)+" "),_c("br"),_vm._v("\n                                                  "+_vm._s(_vm.item.hr_unit_address)),_c("br"),_vm._v("\n                                                  "+_vm._s(_vm.item.hr_unit_telephone)+"\n                                              ")])])]),_vm._v(" "),_c("td",{staticStyle:{padding:"5px 0"},attrs:{width:"50%"}},[_c("table",{staticClass:"table table-borderless",staticStyle:{margin:"0px"},attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_vm._m(174),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-left":"0px","border-right":"0px",padding:"0px 5px 5px 5px"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.invoice_no))])]),_vm._v(" "),_vm._m(175),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-right":"0px","border-left":"0px",padding:"0px 5px 5px 5px"},attrs:{width:"20%"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.invoice_date))])])]),_vm._v(" "),_c("tr",[_vm._m(176),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-right":"0px",padding:"5px"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.exp_no))])]),_vm._v(" "),_vm._m(177),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-right":"0px","border-left":"0px",padding:"5px"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.exp_date))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"5px 5px 0px 5px"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.lc_type)===2?"L/C No.":"Contract No."))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"5px 5px 0px 5px"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.elc_no))])]),_vm._v(" "),_vm._m(178),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-right":"0px","border-left":"0px",padding:"5px 5px 0px 5px"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.elc_date))])])])])])])]),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)===10?[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._m(179),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}})]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v(_vm._s(parseInt(_vm.item.lc_type)===2?"L/C":"CONTRACT")+" ISSUING BANK:")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v(_vm._s(_vm.item.lc_issue_bank))]),_c("br"),_vm._v(" "),_c("b",{domProps:{innerHTML:_vm._s(_vm.item.buyer_bank_branch_address)}})])])]),_vm._v(" "),!_vm.item.delivery_address&&_vm.item.notify_party_contacts.length===0?[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._m(180),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",{domProps:{innerHTML:_vm._s(_vm.item.address)}})])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{width:"50%"}},[_vm._m(181),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v(_vm._s(_vm.item.negotiating_bank))]),_c("br"),_vm._v(" "),_c("b",{domProps:{innerHTML:_vm._s(_vm.item.lc_bank_branch_address)}})])])])]:_vm._e(),_vm._v(" "),_vm.item.delivery_address&&_vm.item.notify_party_contacts.length>0?[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._m(182),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",{domProps:{innerHTML:_vm._s(_vm.item.address)}})])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{width:"50%"}},[_vm._m(183),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v(_vm._s(_vm.item.negotiating_bank))]),_c("br"),_vm._v(" "),_c("b",{domProps:{innerHTML:_vm._s(_vm.item.lc_bank_branch_address)}})])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._m(184),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"5px 0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.delivery_address)}})]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._l(_vm.item.notify_party_contacts,function(party,i){return[_c("p",{key:i+"1",staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Also Notify Party "+_vm._s(Object.values(_vm.item.notify_party_contacts).length>1?i+1:"")+":")])]),_vm._v(" "),_c("div",{key:i+"2",staticClass:"custom-address",staticStyle:{margin:"0 0 5px 0","font-weight":"bold"},domProps:{innerHTML:_vm._s(party.address)}})];})],2)])]:_vm._e(),_vm._v(" "),_vm.item.delivery_address&&_vm.item.notify_party_contacts.length===0?[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._m(185),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",{domProps:{innerHTML:_vm._s(_vm.item.address)}})])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{rowspan:"2",width:"50%"}},[_vm._m(186),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v(_vm._s(_vm.item.negotiating_bank))]),_c("br"),_vm._v(" "),_c("b",{domProps:{innerHTML:_vm._s(_vm.item.lc_bank_branch_address)}})])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._m(187),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"5px 0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.delivery_address)}})])])]:_vm._e(),_vm._v(" "),!_vm.item.delivery_address&&_vm.item.notify_party_contacts.length>0?[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._m(188),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",{domProps:{innerHTML:_vm._s(_vm.item.address)}})])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{rowspan:"2",width:"50%"}},[_vm._m(189),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v(_vm._s(_vm.item.negotiating_bank))]),_c("br"),_vm._v(" "),_c("b",{domProps:{innerHTML:_vm._s(_vm.item.lc_bank_branch_address)}})])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._l(_vm.item.notify_party_contacts,function(party,i){return[_c("p",{key:i+"1",staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Also Notify Party "+_vm._s(Object.values(_vm.item.notify_party_contacts).length>1?i+1:"")+":")])]),_vm._v(" "),_c("div",{key:i+"2",staticClass:"custom-address",staticStyle:{margin:"0 0 5px 0","font-weight":"bold"},domProps:{innerHTML:_vm._s(party.address)}})];})],2)])]:_vm._e()]:[_c("tr",[parseInt(_vm.item.mr_buyer_b_id)===56?_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{width:"50%"}},[_vm._m(190),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v(_vm._s(_vm.item.negotiating_bank))]),_c("br"),_vm._v(" "),_c("b",{domProps:{innerHTML:_vm._s(_vm.item.lc_bank_branch_address)}})])]):_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{width:"50%"}},[_vm._m(191),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v(_vm._s(_vm.item.negotiating_bank))]),_c("br"),_vm._v(" "),_c("b",{domProps:{innerHTML:_vm._s(_vm.item.lc_bank_branch_address)}}),_vm._v(" "),parseInt(_vm.item.country_id)===99||parseInt(_vm.item.mr_buyer_b_id)===138||parseInt(_vm.item.mr_buyer_b_id)===70?_c("b",[_c("br"),_vm._v("Swift No: "+_vm._s(_vm.item.lc_bank_branch_swift_code)),parseInt(_vm.item.mr_buyer_b_id)===70?_c("br"):_vm._e(),_vm._v(" Account No: "+_vm._s(_vm.item.lc_bank_branch_acc_no))]):_vm._e()])]),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===44?_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{width:"50%"}},[_vm._m(192),_vm._v(" "),_vm._m(193)]):parseInt(_vm.item.mr_buyer_b_id)===56?_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{width:"50%"}},[_vm._m(194),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v(_vm._s(_vm.item.lc_issue_bank))]),_c("br"),_vm._v(" "),_c("b",{domProps:{innerHTML:_vm._s(_vm.item.buyer_bank_branch_address)}})])]):_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v(_vm._s(parseInt(_vm.item.lc_type)===2?"L/C":"Contract")+" Issuing Bank:")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v(_vm._s(_vm.item.lc_issue_bank))]),_c("br"),_vm._v(" "),_c("b",{domProps:{innerHTML:_vm._s(_vm.item.buyer_bank_branch_address)}})])])]),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===47?[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._m(195),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v(_vm._s(_vm.item.b_name)+" HENNES & MAURITZ GBC AB")]),_c("br"),_vm._v(" "),_vm.item.address?_c("b",[_vm._v(_vm._s(_vm.item.address)+" "+_vm._s(_vm.item.city)+", "+_vm._s(_vm.item.cnt_name))]):_vm._e()])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._m(196),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}})])])]:[!_vm.item.delivery_address&&_vm.item.notify_party_contacts.length===0?[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[parseInt(_vm.item.mr_buyer_b_id)===47||parseInt(_vm.item.mr_buyer_b_id)===56?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)!==99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant Address:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)===99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Account Of:")]):_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("For Account And Risk Of:")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[parseInt(_vm.item.mr_buyer_b_id)===44?_c("b",[_vm._v("\n                                                              GREAT SYNERGY LIMITED "),_c("br"),_vm._v("UNIT D, 8/F, MORRISON PLAZA, 9 "),_c("br"),_vm._v("MORRISON HILL ROAD, WANCHAI, HONG KONG\n                                                          ")]):_c("b",{domProps:{innerHTML:_vm._s(_vm.item.address)}})])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v(_vm._s(parseInt(_vm.item.mr_buyer_b_id)===44?"Delivery To Party:":"Notify Party:"))])]),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}})])])]:_vm._e(),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===56?[_c("tr",[_vm._m(197),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._m(198),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"5px 0 0 0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.address)}}),_vm._v(" "),_c("p",{staticStyle:{margin:"10px 0 0 0"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Notify: "+_vm._s(Object.values(_vm.item.notify_party_contacts).length>0?1:""))])]),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"5px 0 0 0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}}),_vm._v(" "),Object.values(_vm.item.notify_party_contacts).length>0?[_vm._l(_vm.item.notify_party_contacts,function(party,i){return[_c("p",{key:i+"1",staticStyle:{margin:"10px 0 0 0"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Notify: "+_vm._s(Object.values(_vm.item.notify_party_contacts).length>1?parseInt(Object.values(_vm.item.notify_party_contacts).length)-parseInt(i)+1:2))])]),_vm._v(" "),_c("div",{key:i+"2",staticClass:"custom-address",staticStyle:{margin:"5px 0","font-weight":"bold"},domProps:{innerHTML:_vm._s(party.address)}})];})]:_vm._e()],2)])]:[_vm.item.delivery_address&&_vm.item.notify_party_contacts.length>0?[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[parseInt(_vm.item.mr_buyer_b_id)===47?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)!==99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant Address:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)===99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Account Of:")]):_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("For Account And Risk Of:")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[parseInt(_vm.item.mr_buyer_b_id)===44?_c("b",[_vm._v("\n                                                                  GREAT SYNERGY LIMITED "),_c("br"),_vm._v("UNIT D, 8/F, MORRISON PLAZA, 9 "),_c("br"),_vm._v("MORRISON HILL ROAD, WANCHAI, HONG KONG\n                                                              ")]):_c("b",{domProps:{innerHTML:_vm._s(_vm.item.address)}})])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._l(_vm.item.notify_party_contacts,function(party,i){return[_c("p",{key:i+"1",staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Also Notify Party "+_vm._s(Object.values(_vm.item.notify_party_contacts).length>1?i+1:"")+":")])]),_vm._v(" "),_c("div",{key:i+"2",staticClass:"custom-address",staticStyle:{margin:"0 0 5px 0","font-weight":"bold"},domProps:{innerHTML:_vm._s(party.address)}})];})],2)]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v(_vm._s(parseInt(_vm.item.mr_buyer_b_id)===44?"Delivery To Party:":"Notify Party:"))])]),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"5px 0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}})]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v(_vm._s(parseInt(_vm.item.country_id)===99?"Delivery To":"Delivery Address:"))])]),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"5px 0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.delivery_address)}})])])]:_vm._e(),_vm._v(" "),_vm.item.delivery_address&&_vm.item.notify_party_contacts.length===0?[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[parseInt(_vm.item.mr_buyer_b_id)===47?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)!==99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant Address:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)===99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Account Of:")]):_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("For Account And Risk Of:")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0","margin-bottom":"10px"}},[parseInt(_vm.item.mr_buyer_b_id)===44?_c("b",[_vm._v("\n                                                                  GREAT SYNERGY LIMITED "),_c("br"),_vm._v("UNIT D, 8/F, MORRISON PLAZA, 9 "),_c("br"),_vm._v("MORRISON HILL ROAD, WANCHAI, HONG KONG\n                                                              ")]):_c("b",{domProps:{innerHTML:_vm._s(_vm.item.address)}})])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%",rowspan:"2"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v(_vm._s(parseInt(_vm.item.country_id)===99?"Delivery To":"Delivery Address:"))])]),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.delivery_address)}})])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v(_vm._s(parseInt(_vm.item.mr_buyer_b_id)===44?"Delivery To Party:":"Notify Party:"))])]),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}})])])]:_vm._e(),_vm._v(" "),!_vm.item.delivery_address&&_vm.item.notify_party_contacts.length>0?[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[parseInt(_vm.item.mr_buyer_b_id)===47?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)!==99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant Address:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)===99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Account Of:")]):_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("For Account And Risk Of:")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0","margin-bottom":"10px"}},[parseInt(_vm.item.mr_buyer_b_id)===44?_c("b",[_vm._v("\n                                                                  GREAT SYNERGY LIMITED "),_c("br"),_vm._v("UNIT D, 8/F, MORRISON PLAZA, 9 "),_c("br"),_vm._v("MORRISON HILL ROAD, WANCHAI, HONG KONG\n                                                              ")]):_c("b",{domProps:{innerHTML:_vm._s(_vm.item.address)}})])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%",rowspan:"2"}},[_vm._l(_vm.item.notify_party_contacts,function(party,i){return[_c("p",{key:i+"1",staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Also Notify Party "+_vm._s(i+1)+":")])]),_vm._v(" "),_c("div",{key:i+"2",staticClass:"custom-address",staticStyle:{margin:"0 0 5px 0","font-weight":"bold"},domProps:{innerHTML:_vm._s(party.address)}})];})],2)]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v(_vm._s(parseInt(_vm.item.mr_buyer_b_id)===44?"Delivery To Party:":"Notify Party:"))])]),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}})])])]:_vm._e()]]]],2)]),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)!==56?_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[parseInt(_vm.item.country_id)===99?_c("tr",[_vm._m(199)]):_vm._e(),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===138?_c("tr",{staticStyle:{"text-align":"center"}},[_c("td",{staticStyle:{"border-top":"0px","text-transform":"uppercase",padding:"5px"},attrs:{colspan:"4"}},[_c("b",[_vm._v("TERMS OF DELIVERY AND PAYMENT: "+_vm._s(_vm.item.incoterm)+" "+_vm._s(_vm.item.port_of_loading)+".")])])]):_vm._e(),_vm._v(" "),_c("tr",[_vm._m(200),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-right":"0px","text-transform":"uppercase",padding:"5px"},attrs:{width:"25%"}},[_c("b",[_vm._v("Port of Loading : "+_vm._s(_vm.item.port_of_loading))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-right":"0px","text-transform":"uppercase",padding:"5px"},attrs:{width:"25%"}},[_c("b",[_vm._v("Shipment Mode : "+_vm._s(_vm.item.shipping_mode_name))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-top":"0px","text-transform":"uppercase",padding:"5px"},attrs:{width:"25%"}},[_c("b",[_vm._v("Inco Term : "+_vm._s(_vm.item.incoterm))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"left","border-right":"0px","text-transform":"uppercase",padding:"5px"}},[_c("b",[_vm._v("Final Destination : "+_vm._s(_vm.item.destination))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-right":"0px","text-transform":"uppercase",padding:"5px"}},[_c("b",[_vm._v("Port Of Discharge : "+_vm._s(_vm.item.port_name))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-right":"0px","text-transform":"uppercase",padding:"5px"}},[_c("b",[_vm._v("Feeder VSL : "+_vm._s(_vm.item.feeder_vessel)+" "+_vm._s(_vm.item.feeder_voyage_no))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase",padding:"5px"}},[_c("b",[_vm._v("Sailing On/Or About : "+_vm._s(_vm.item.vessel_sail))])])]),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===44?_c("tr",[_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase",padding:"5px"},attrs:{colspan:"2"}},[_c("b",[_vm._v("AS PER CONTRACT: "+_vm._s(_vm.item.buyer_contract))])]),_vm._v(" "),_vm._m(201)]):_vm._e(),_vm._v(" "),parseInt(_vm.item.country_id)===101?_c("tr",[_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase",padding:"5px"},attrs:{colspan:"2"}},[_c("b",[_vm._v("IO No.: "+_vm._s(_vm.item.io_no))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase",padding:"5px"},attrs:{colspan:"2"}})]):_vm._e(),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===136?_c("tr",[_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase",padding:"5px"},attrs:{colspan:"2"}},[_c("b",[_vm._v("H.S CODE: "+_vm._s(_vm.item.hs_code))]),_c("br"),_vm._v(" "),_c("b",[_vm._v("CAT: "+_vm._s(_vm.item.cat_no))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase",padding:"5px"},attrs:{colspan:"2"}},[_c("b",[_vm._v("BL NO: "+_vm._s(_vm.item.bl_no))]),_c("br"),_vm._v(" "),_c("b",[_vm._v("DATE: "+_vm._s(_vm.item.bl_date))])])]):_vm._e(),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===134?_c("tr",[_vm._m(202)]):_vm._e(),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===134?_c("tr",[_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase",padding:"5px"},attrs:{colspan:"2"}},[_c("b",[_vm._v("H.S CODE: "+_vm._s(_vm.item.hs_code))]),_c("br"),_vm._v(" "),_c("b",[_vm._v("CAT: "+_vm._s(_vm.item.cat_no))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase",padding:"5px"},attrs:{colspan:"2"}},[_c("b",[_vm._v("BILL OF LADING NO: "+_vm._s(_vm.item.bl_no))]),_c("br"),_vm._v(" "),_c("b",[_vm._v("DATE: "+_vm._s(_vm.item.bl_date))])])]):_vm._e()])]):_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-right":"0px","text-transform":"uppercase",padding:"5px"},attrs:{width:"35%"}},[_c("b",[_vm._v("Port of Loading : "+_vm._s(_vm.item.port_of_loading)+", Bangladesh")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-right":"0px","text-transform":"uppercase",padding:"5px"}},[_c("b",[_vm._v("Ultimate Destination : "+_vm._s(_vm.item.port_name))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-top":"0px","text-transform":"uppercase",padding:"5px"},attrs:{width:"35%"}},[_c("b",[_vm._v("Inco Term : "+_vm._s(_vm.item.incoterm))])])]),_vm._v(" "),_vm._m(203)])]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[parseInt(_vm.item.mr_buyer_b_id)===47&&parseInt(_vm.item.size_group_status)===1?[_c("tbody",[_c("tr",[_vm._m(204),_vm._v(" "),_vm._m(205),_vm._v(" "),_vm._m(206),_vm._v(" "),_vm._m(207),_vm._v(" "),_vm._m(208),_vm._v(" "),_vm._m(209),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"10%"}}),_vm._v(" "),_vm._m(210),_vm._v(" "),_vm._m(211),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"10%"}},[_c("b",[_vm._v("Amount "),_c("br"),_vm._v(" Fob "+_vm._s(_vm.item.currency_name)+" ")])])]),_vm._v(" "),_vm._l(_vm.item.po_info,function(po,i){return _vm._l(po.size_group,function(sg,k){return _c("tr",{key:i+"_"+k},[parseInt(k)===0?_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"},attrs:{rowspan:po.size_group.length}},[_vm._v(_vm._s(po.po_no))]):_vm._e(),_vm._v(" "),parseInt(k)===0?_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"left",width:"200px","padding-left":"3px","padding-right":"3px","text-transform":"uppercase"},attrs:{rowspan:po.size_group.length}},[_vm._v(_vm._s(po.garment_description))]):_vm._e(),_vm._v(" "),parseInt(k)===0?_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"left","padding-left":"3px","padding-right":"3px","text-transform":"uppercase"},attrs:{rowspan:po.size_group.length}},[_vm._v(_vm._s(po.fabric_description))]):_vm._e(),_vm._v(" "),parseInt(k)===0?_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"},attrs:{rowspan:po.size_group.length}},[_vm._v(_vm._s(po.hs_code))]):_vm._e(),_vm._v(" "),parseInt(k)===0?_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"},attrs:{rowspan:po.size_group.length}},[_vm._v(_vm._s(po.carton_qty?parseInt(po.carton_qty):0))]):_vm._e(),_vm._v(" "),parseInt(k)===0?_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"},attrs:{rowspan:po.size_group.length}},[_vm._v(_vm._s(parseFloat(parseInt(po.size_total_qty)/12).toFixed(2)))]):_vm._e(),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"left","text-transform":"uppercase"}},[_vm._v("("+_vm._s(_vm.alphabets[k])+")  "+_vm._s(sg.group_name))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseInt(sg.size)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"right","padding-right":"3px"}},[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(po.unit_price).toFixed(2)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"right","padding-right":"3px"}},[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(parseInt(sg.size)*parseFloat(po.unit_price)).toFixed(2)))])]);});}),_vm._v(" "),_c("tr",[_vm._m(212),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_ctn_qty)))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseFloat(_vm.item.total_size_dzn_qty).toFixed(2)))])]),_vm._v(" "),_c("td"),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_size_qty)))])]),_vm._v(" "),_c("td"),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","padding-right":"3px"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(_vm.item.total_invoice_value).toFixed(2)))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"center"},attrs:{colspan:"10"}},[_c("b",[_vm._v("INVOICE VALUE IN WORDS: "+_vm._s(_vm.item.total_invoice_value_in_words))])])])],2)]:parseInt(_vm.item.mr_buyer_b_id)===136||parseInt(_vm.item.mr_buyer_b_id)===134?[_c("tbody",[_c("tr",[_vm._m(213),_vm._v(" "),_vm._m(214),_vm._v(" "),_vm._m(215),_vm._v(" "),_vm._m(216),_vm._v(" "),_vm._m(217),_vm._v(" "),_vm._m(218),_vm._v(" "),_vm._m(219),_vm._v(" "),_vm._m(220),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"10%"}},[_c("b",[_vm._v("Amount "),_c("br"),_vm._v(" Fob "+_vm._s(_vm.item.currency_name)+" ")])])]),_vm._v(" "),_vm._l(_vm.item.po_info,function(po,i){return _c("tr",{key:i},[i===0&&parseInt(_vm.item.mr_buyer_b_id)===136?_c("td",{staticClass:"pt-6",staticStyle:{"vertical-align":"top !important"},attrs:{rowspan:Object.values(_vm.item.po_info).length}},[_vm._m(221,true),_vm._v(" "),_c("p",[_vm._v("STYLE NO :  ")]),_vm._v(" "),_c("p",[_vm._v("CARTON NO :     ")]),_vm._v(" "),_c("p",[_vm._v("PIECES :  ")]),_vm._v(" "),_vm._m(222,true),_vm._v(" "),_c("p",[_vm._v("COLOR / SIZE")]),_vm._v(" "),_c("p",[_vm._v("QTY :        PCS")]),_vm._v(" "),_c("p",[_vm._v("G.W. :        KGS")]),_vm._v(" "),_c("p",[_vm._v("N.W. :        KGS")]),_vm._v(" "),_c("p",[_vm._v("CARTON MEAS : CM")])]):_vm._e(),_vm._v(" "),i===0&&parseInt(_vm.item.mr_buyer_b_id)===134?_c("td",{staticClass:"pt-6",staticStyle:{"vertical-align":"top !important"},attrs:{rowspan:Object.values(_vm.item.po_info).length}},[_c("p",[_vm._v("ENTREPOT CONTINENTAL LOGLEERS")]),_vm._v(" "),_c("p",[_vm._v("LOG GRIMONPRE")]),_vm._v(" "),_c("p",[_vm._v("FRANCE")])]):_vm._e(),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.po_no))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.stl_no))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"left",width:"200px","padding-left":"3px","padding-right":"3px"}},[_vm._v(_vm._s(po.garment_description))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"left","padding-left":"3px","padding-right":"3px"}},[_vm._v(_vm._s(po.fabric_description))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.carton_qty?parseInt(po.carton_qty):0))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseInt(po.inv_qty)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"right","padding-right":"3px"}},[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(po.unit_price).toFixed(2)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"right","padding-right":"3px"}},[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(po.value).toFixed(2)))])]);}),_vm._v(" "),_c("tr",[_vm._m(223),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_ctn_qty)))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_invoice_qty)))])]),_vm._v(" "),_c("td"),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","padding-right":"3px"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(_vm.item.total_invoice_value).toFixed(2)))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"center"},attrs:{colspan:"9"}},[_c("b",[_vm._v("INVOICE VALUE IN WORDS: U.S. DOLLARS "+_vm._s(_vm.item.total_invoice_value_in_words))])])])],2)]:[_c("tbody",[_c("tr",[_vm._m(224),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)!==47?_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"10%"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.mr_buyer_b_id)===68?"Material":"Style No."))])]):_vm._e(),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===44?_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"10%"}},[_c("b",[_vm._v("Lot No.")])]):_vm._e(),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===44?_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"10%"}},[_c("b",[_vm._v("Delivery ID")])]):_vm._e(),_vm._v(" "),_vm._m(225),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)!==44&&parseInt(_vm.item.mr_buyer_b_id)!==56?_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"15%"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.mr_buyer_b_id)===47?"Fabrication":"Fabric Composition"))])]):_vm._e(),_vm._v(" "),_vm._m(226),_vm._v(" "),_vm._m(227),_vm._v(" "),_vm._m(228),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===47?_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"8%"}},[_c("b",[_vm._v("DOZ Qty")])]):_vm._e(),_vm._v(" "),_vm._m(229),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"15%"}},[_c("b",[_vm._v("Amount "),_c("br"),_vm._v(" Fob "+_vm._s(_vm.item.currency_name)+" ")])])]),_vm._v(" "),_vm._l(_vm.item.po_info,function(po,i){return _c("tr",{key:i},[_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.po_no)+_vm._s(po.sl_no?"-"+po.sl_no:""))]),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)!==47?_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseInt(_vm.item.mr_buyer_b_id)===68?po.pc9:po.stl_no))]):_vm._e(),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===44?_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.lot_no))]):_vm._e(),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===44?_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.delivery_id))]):_vm._e(),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"left",width:"200px","padding-left":"3px","padding-right":"3px"}},[_vm._v(_vm._s(po.garment_description))]),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)!==44&&parseInt(_vm.item.mr_buyer_b_id)!==56?_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"left","padding-left":"3px","padding-right":"3px"}},[_vm._v(_vm._s(po.fabric_description))]):_vm._e(),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.hs_code))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.carton_qty?parseInt(po.carton_qty):0))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseInt(po.inv_qty)))]),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===47?_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseFloat(parseInt(po.inv_qty)/12).toFixed(2)))]):_vm._e(),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"right","padding-right":"3px"}},[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(po.unit_price).toFixed(2)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"right","padding-right":"3px"}},[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(po.value).toFixed(2)))])]);}),_vm._v(" "),_c("tr",[parseInt(_vm.item.mr_buyer_b_id)===47?_c("td",{staticStyle:{"text-align":"right"},attrs:{colspan:"4"}},[_c("b",[_vm._v("TOTAL")])]):parseInt(_vm.item.mr_buyer_b_id)===44?_c("td",{staticStyle:{"text-align":"right"},attrs:{colspan:"6"}},[_c("b",[_vm._v("TOTAL")])]):parseInt(_vm.item.mr_buyer_b_id)===56?_c("td",{staticStyle:{"text-align":"right"},attrs:{colspan:"4"}},[_c("b",[_vm._v("TOTAL")])]):_c("td",{staticStyle:{"text-align":"right"},attrs:{colspan:"5"}},[_c("b",[_vm._v("TOTAL")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_ctn_qty)))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_invoice_qty)))])]),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===47?_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseFloat(parseInt(_vm.item.total_invoice_qty)/12).toFixed(2)))])]):_vm._e(),_vm._v(" "),_c("td"),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===44?[_c("td",{staticStyle:{"text-align":"right","padding-right":"3px"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(_vm.item.invoice_value).toFixed(2)))])])]:[_c("td",{staticStyle:{"text-align":"right","padding-right":"3px"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(_vm.item.total_invoice_value).toFixed(2)))])])]],2),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===44?[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"right"},attrs:{colspan:"9"}},[_vm._v("\n                                                  DEDUCT "),_c("b",[_vm._v(_vm._s(_vm.item.pli_discount))]),_vm._v(" PERCENT FOR P.L.I. ( - )\n                                              ")]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"right"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(_vm.item.pli_discount_amount).toFixed(2)))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"right"},attrs:{colspan:"9"}},[_vm._v("\n                                              DEDUCT "),_c("b",[_vm._v(_vm._s(_vm.item.spl_discount))]),_vm._v(" PERCENT FOR SPECIAL PROGRAM ( - )\n\n                                              ")]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"right"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(_vm.item.spl_discount_amount).toFixed(2)))])])]),_vm._v(" "),_c("tr",[_vm._m(230),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"right"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(_vm.item.total_invoice_value).toFixed(2)))])])])]:_vm._e(),_vm._v(" "),_c("tr",[parseInt(_vm.item.mr_buyer_b_id)===44?[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"center"},attrs:{colspan:"10"}},[_c("b",[_vm._v("INVOICE VALUE IN WORDS: U.S. DOLLARS "+_vm._s(_vm.item.total_invoice_value_in_words))])])]:parseInt(_vm.item.mr_buyer_b_id)===56?[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"center"},attrs:{colspan:"8"}},[_c("b",[_vm._v("INVOICE VALUE IN WORDS: U.S. DOLLARS "+_vm._s(_vm.item.total_invoice_value_in_words))])])]:[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"center"},attrs:{colspan:"9"}},[_c("b",[_vm._v("INVOICE VALUE IN WORDS: U.S. DOLLARS "+_vm._s(_vm.item.total_invoice_value_in_words))])])]],2)],2)]],2),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_vm._m(231),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","padding-top":"5px","text-transform":"uppercase","border-bottom":"0px","border-left":"0px","border-top":"0px"}},[_c("b",[_vm._v(": "+_vm._s(parseFloat(_vm.item.total_gross_weight).toFixed(2))+" KG")])])]),_vm._v(" "),_c("tr",[_vm._m(232),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase","border-bottom":"0px","border-top":"0px","border-left":"0px"}},[_c("b",[_vm._v(": "+_vm._s(parseFloat(_vm.item.total_net_weight).toFixed(2))+" KG")])])]),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===134?_c("tr",[_vm._m(233),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase","border-left":"0px","border-top":"0px","border-bottom":"0px"}},[_c("b",[_vm._v(": "+_vm._s(parseInt(_vm.item.total_invoice_qty)))])])]):_vm._e(),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===134?_c("tr",[_vm._m(234),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase","border-left":"0px","border-top":"0px","border-bottom":"0px"}},[_c("b",[_vm._v(": "+_vm._s(parseInt(_vm.item.total_ctn_qty)))])])]):_vm._e(),_vm._v(" "),_c("tr",[_vm._m(235),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase","border-left":"0px","border-top":"0px","border-bottom":"0px"}},[_c("b",[_vm._v(": "+_vm._s(parseFloat(_vm.item.total_cbm).toFixed(2)))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"left","padding-left":"5px","padding-bottom":"5px","text-transform":"uppercase","border-top":"0px","border-right":"0px"},style:parseInt(_vm.item.mr_buyer_b_id)===68||parseInt(_vm.item.mr_buyer_b_id)===47?"border-bottom:0px;":"",attrs:{width:"20%"}},[_c("b",[_vm._v("Carton Measurement")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase","padding-bottom":"5px","border-left":"0px","border-top":"0px"},style:parseInt(_vm.item.mr_buyer_b_id)===68||parseInt(_vm.item.mr_buyer_b_id)===47?"border-bottom:0px;":""},[_c("b",[_vm._v(": "+_vm._s(_vm.item.carton_measurement))])])]),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===68?_c("tr",[_c("td",{staticStyle:{padding:"5px","text-transform":"uppercase"},attrs:{colspan:"9"}},[_vm._m(236),_vm._v(" "),_c("p",{staticStyle:{margin:"10px 0"}},[_c("b",[_vm._v(_vm._s(_vm.item.warehouse_address_id?_vm.item.warehouse_address:_vm.item.destination))])]),_vm._v(" "),_vm._m(237),_vm._v(" "),_vm._m(238)])]):_vm._e(),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===47?_c("tr",[_c("td",{staticStyle:{padding:"5px"},attrs:{colspan:"9"}},[_vm._m(239),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("VIA HAMBURG IN TRANSIT")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("To :")]),_vm._v(" "+_vm._s(_vm.item.dc_code))]),_vm._v(" "),_c("p",{staticStyle:{"margin-top":"5px","margin-bottom":"5px"}},[_c("b",[_vm._v("ORDER NO.")]),_vm._v(" "+_vm._s(_vm.item.order_code))]),_vm._v(" "),_vm._m(240),_vm._v(" "),_vm._m(241),_vm._v(" "),_vm._m(242),_vm._v(" "),_vm._m(243),_vm._v(" "),_vm._m(244),_vm._v(" "),_vm._m(245),_vm._v(" "),_vm._m(246),_vm._v(" "),_vm._m(247),_vm._v(" "),_vm._m(248)])]):_vm._e(),_vm._v(" "),_vm.item.decleration?_c("tr",[_c("td",{staticStyle:{"text-align":"justify",padding:"5px 5px 15px 5px","text-transform":"uppercase"},attrs:{colspan:"11"}},[parseInt(_vm.item.hr_unit_id)===2?_c("p",[_c("b",[_vm._v("DECLARATION :")]),_c("br"),_vm._v('The Exporter "Cutting Edge Industries Ltd." having the REX number "'+_vm._s(_vm.item.decleration_data.rex_no)+'" dt. '+_vm._s(_vm.item.decleration_data.rex_date)+' of the products covered by\n                                              this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according\n                                              to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" HS CODE '+_vm._s(_vm.item.declaration_hscode)+"\n                                          ")]):_vm._e(),_vm._v(" "),parseInt(_vm.item.hr_unit_id)===1?_c("p",[_c("b",[_vm._v("DECLARATION :")]),_c("br"),_vm._v('The Exporter "MBM GARMENTS LTD." having the REX number "'+_vm._s(_vm.item.decleration_data.rex_no)+'" of the products covered by this documents declares that, except where otherwise clearly\n                                              indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union\n                                              and that the origin criterion in "W" HS CODE '+_vm._s(_vm.item.declaration_hscode)+"\n                                          ")]):_vm._e(),_vm._v(" "),parseInt(_vm.item.hr_unit_id)===3?_c("p",[_c("b",[_vm._v("DECLARATION :")]),_c("br"),_vm._v('The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "'+_vm._s(_vm.item.decleration_data.rex_no)+'" of the products covered by this documents declares that, except where otherwise clearly\n                                              indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that\n                                              the origin criterion in "W" HS CODE '+_vm._s(_vm.item.declaration_hscode)+"\n                                          ")]):_vm._e()])]):_vm._e(),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===138?_c("tr",[_c("td",{staticStyle:{"text-align":"justify",padding:"5px 5px 15px 5px","text-transform":"uppercase"},attrs:{colspan:"11"}},[_c("p",[_c("b",[_vm._v("Notes: ")]),_vm._v("The exporter of the products covered by this document customs identification number "+_vm._s(_vm.item.shipping_bill_no)+" declares that,\n                                              except where otherwise clearly indicated, these products are of BANGLADESH preferential origin in accordance with\n                                              the rules of origin of the Generalised Scheme of Preferences of the UK and that the origin criterion met is 'W' \""+_vm._s(_vm.item.declaration_hscode)+'".\n                                          ')])])]):_vm._e()])]),_vm._v(" "),_c("div",{staticStyle:{width:"100%","margin-top":"20px"}},[_c("div",{staticStyle:{width:"60%",margin:"0 auto","text-align":"center"}},[parseInt(_vm.item.country_id)===99?_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_vm._m(249),_vm._v(" "),_vm._m(250),_vm._v(" "),_vm._l(_vm.item.po_info,function(po,i){return _c("tr",{key:i},[_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.pc9))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.po_no))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseInt(po.inv_qty)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"right","padding-right":"3px"}},[_vm._v("RS "+_vm._s(po.inr>0?parseFloat(po.inr).toFixed(2):"0.00"))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"right","padding-right":"3px"}},[_vm._v("RS "+_vm._s(parseFloat(po.inr_total).toFixed(2)))])]);}),_vm._v(" "),_c("tr",[_vm._m(251),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_invoice_qty))+" PCS")])]),_vm._v(" "),_c("td"),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","padding-right":"3px"}},[_c("b",[_vm._v("RS "+_vm._s(_vm.item.inr_total))])])])],2)]):_vm._e()])])]),_vm._v(" "),_c("div",{staticClass:"panel w100 mt-5"},[_c("table",{staticClass:"table table-bordered table-heading",staticStyle:{width:"100%"}},[_vm._m(252),_vm._v(" "),_c("tbody",[_vm.item.files.length>0?_vm._l(_vm.item.files,function(file,index){return _c("tr",{key:index},[_c("td",{staticClass:"text-center"},[_vm._v(_vm._s(index+1))]),_vm._v(" "),_c("td",{staticClass:"text-center",domProps:{innerHTML:_vm._s(file.icon)}}),_vm._v(" "),_c("td",{staticClass:"text-left"},[_vm._v(_vm._s(file.file_name))]),_vm._v(" "),_c("td",{staticClass:"text-center"},[file.file_name!=="Packaging"?_c("a",{staticClass:"btn btn-sm btn-success",attrs:{href:file.file_path,download:""}},[_c("i",{staticClass:"ace-icon fa fa-download bigger-120"})]):_vm._e(),_vm._v(" "),file.file_name==="Packaging"&&file.total_files>0?_c("a",{staticClass:"btn btn-sm btn-success",attrs:{target:"_blank",href:"/commercial/export/export-entry/packaging-files-download/".concat(_vm.item.id)}},[_c("i",{staticClass:"ace-icon fa fa-download bigger-120"})]):_vm._e()])]);}):_vm._e(),_vm._v(" "),_c("tr",{key:_vm.item.files.length+1},[_c("td",{staticClass:"text-center"},[_vm._v(_vm._s(_vm.item.files.length+1))]),_vm._v(" "),_vm._m(253),_vm._v(" "),_c("td",{staticClass:"text-left"},[_vm._v("VGM")]),_vm._v(" "),_c("td",{staticClass:"text-center"},[_c("a",{staticClass:"btn btn-sm btn-success",attrs:{target:"_blank",href:"/commercial/export/export-document/vgm-download/".concat(_vm.item.id,"?type=vgm")}},[_c("i",{staticClass:"ace-icon fa fa-download bigger-120"})])])]),_vm._v(" "),_c("tr",{key:_vm.item.files.length+2},[_c("td",{staticClass:"text-center"},[_vm._v(_vm._s(_vm.item.files.length+2))]),_vm._v(" "),_vm._m(254),_vm._v(" "),_c("td",{staticClass:"text-left"},[_vm._v("VGM APL")]),_vm._v(" "),_c("td",{staticClass:"text-center"},[_c("a",{staticClass:"btn btn-sm btn-success",attrs:{target:"_blank",href:"/commercial/export/export-document/vgm-download/".concat(_vm.item.id,"?type=apl_vgm")}},[_c("i",{staticClass:"ace-icon fa fa-download bigger-120"})])])]),_vm._v(" "),[1,11].includes(parseInt(_vm.item.ship_mode_id))&&parseInt(_vm.item.mr_buyer_b_id)===72?_c("tr",{key:_vm.item.files.length+3},[_c("td",{staticClass:"text-center"},[_vm._v(_vm._s(_vm.item.files.length+3))]),_vm._v(" "),_vm._m(255),_vm._v(" "),_c("td",{staticClass:"text-left"},[_vm._v("AIR NOC")]),_vm._v(" "),_c("td",{staticClass:"text-center"},[_c("a",{staticClass:"btn btn-sm btn-success",attrs:{target:"_blank",href:"/commercial/export/export-entry/air_noc/".concat(_vm.item.id)}},[_c("i",{staticClass:"ace-icon fa fa-download bigger-120"})])])]):_vm._e()],2)])])])])])]);};var staticRenderFns=[function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",[_vm._v("Exporter:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-left":"0px","border-right":"0px",padding:"0 5px"},attrs:{width:"10%"}},[_c("b",[_vm._v("Invoice No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"0 5px"}},[_c("b",[_vm._v("U/D NO.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-right":"0px",padding:"0 5px","border-bottom":"0"}},[_c("b",[_vm._v("Exp No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{margin:"0"}},[_vm._v("INVOICE ADDRESS & CONSIGNEE ADDRESS:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%",colspan:"3"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{margin:"0"}},[_vm._v("COUNTRY OF ORIGIN OF GOODS:")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("BANGLADESH")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{margin:"0"}},[_vm._v("TERMS OF DELIVERY AND PAYMENT:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"25%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{margin:"0"}},[_vm._v("PRE-CARRIAGE BY:")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("TRUCK")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{margin:"0"}},[_vm._v("PLACE OF RECEIPT BY PRE-CARRIER:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{margin:"0"}},[_vm._v("CORRESPONDING BANK:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{margin:"0"}},[_vm._v("PORT OF LOADING:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{margin:"0"}},[_vm._v("PORT OF DISCHARGE:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{margin:"0"}},[_vm._v("FINAL DESTINATION:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top","border-bottom":"1px solid white"},attrs:{colspan:"6"}},[_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("Description OF GOODS &/or Services")])])]),_vm._v(" "),_c("td",{staticStyle:{"border-bottom":"1px solid white"},attrs:{colspan:"7"}})]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("PO/MATERIAL")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("TOTAL PACK"),_c("br"),_vm._v("PIECES")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("TOTAL "),_c("br"),_vm._v("PIECES")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("TOTAL CTNS")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("MATERIAL/GROUP")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("FABRIC COMPOSITION")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("TOTAL NET"),_c("br"),_vm._v("WEIGHT")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("TOTAL GROSS"),_c("br"),_vm._v("WEIGHT")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("TOTAL"),_c("br"),_vm._v("CBM")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("UNIT")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("H.S. CODE")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right"}},[_c("b",[_vm._v("GRAND TOTAL")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v("CM")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{padding:"5px","text-transform":"uppercase","vertical-align":"top"},attrs:{width:"15%"}},[_c("p",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0 0 5px 0"}},[_c("b",[_vm._v("SHIPPING MARKS")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("G.S")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("Order No. : ")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("Style No. : ")]),_c("br"),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("C/No. : ")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Delivery Address:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Notify Party:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Original Shipping Documents:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Advising Bank:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("PO/MATERIAL")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("TOTAL PIECES")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("TOTAL CTNS")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("TOTAL NET WEIGHT")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("TOTAL GROSS WEIGHT")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("TOTAL CBM")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("H.S. CODE")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("FABRIC COMPOSITION")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"center"},attrs:{colspan:"9"}},[_c("h4",{staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"5px 0",color:"black","font-size":"15px"}},[_vm._v("COMMERCIAL INVOICE")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",[_vm._v("A/C & RISK:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-left":"0px","border-right":"0px",padding:"0 5px"}},[_c("b",[_vm._v("INVOICE NO.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-top":"0px","border-left":"0px",padding:"0 5px","border-right":"0px"}},[_c("b",[_vm._v("DATE:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-bottom":"0px","border-left":"0px",padding:"0 5px","border-right":"0px"}},[_c("b",[_vm._v("DATE: ")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-right":"0px",padding:"0 5px","border-bottom":"0"}},[_c("b",[_vm._v("EXP NO.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-left":"0px",padding:"0 5px","border-bottom":"0","border-right":"0px"}},[_c("b",[_vm._v("DATE: ")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"0 5px"}},[_c("b",[_vm._v("MASTER LC.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-bottom":"0px","border-left":"0px",padding:"0 5px","border-right":"0px"}},[_c("b",[_vm._v("DATE: ")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",[_vm._v("SHIPPER/EXPORTER/MANUFACTURER:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",[_vm._v("PAYING BANK:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",[_c("b",[_vm._v("TERMS OF PAYMENT: ")]),_vm._v(" DA AT 90 DAYS FROM SHIP DATE")]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",[_vm._v("EXPORTER BANK:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Notify Party")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px","border-right":"0px","border-top":"0px","border-bottom":"0px"},attrs:{colspan:"2"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",[_vm._v("GOODS ORIGIN")])])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-top":"0px","border-bottom":"0px"},attrs:{colspan:"3"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",[_vm._v(":")]),_vm._v(" BANGLADESH")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px","border-right":"0px","border-top":"0px","border-bottom":"0px"},attrs:{colspan:"2"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",[_vm._v("TERMS OF SHIPMENT")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px","border-right":"0px","border-top":"0px"},attrs:{colspan:"2"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",[_vm._v("SHIPMENT MODE")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"border-right":"0px","padding-left":"5px"},attrs:{colspan:"2"}},[_c("b",[_vm._v("REMARKS:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{colspan:"2"}},[_c("b",[_vm._v("MARKS AND NUMBERS")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{colspan:"3"}},[_c("b",[_vm._v("DESCRIPTION OF GOODS")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{colspan:"2"}},[_c("b",[_vm._v("QUANTITY")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("UNIT "),_c("br"),_vm._v("PRICE")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("VALUE"),_c("br"),_vm._v("U.S. DOLLARS")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"vertical-align":"top","border-left":"0px","border-right":"0px","border-bottom":"0","padding-top":"10px"},attrs:{colspan:"3"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("READY MADE GARMENTS:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"center","border-top":"0px","border-right":"0px","border-bottom":"0","text-transform":"uppercase"},attrs:{colspan:"2"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("SHIPPING MARKS:")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","border-left":"0px","border-bottom":"0","border-right":"0px","text-transform":"uppercase","padding-left":"10px"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("PO NO.")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","border-left":"0px","border-bottom":"0","border-right":"0px","text-transform":"uppercase","padding-left":"10px"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("STYLE NO.")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","border-left":"0px","border-bottom":"0","border-right":"0px","text-transform":"uppercase"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("COLOR")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","border-left":"0px","border-bottom":"0","border-right":"0px","text-transform":"uppercase"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("QTY/PCS")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","border-left":"0px","border-bottom":"0","border-right":"0px","text-transform":"uppercase"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("CTN QTY")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","border-left":"0px","border-bottom":"0","border-right":"0px","text-transform":"uppercase"}}),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","border-left":"0px","border-bottom":"0","text-transform":"uppercase"}})]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right",padding:"5px"},attrs:{colspan:"5"}},[_c("b",[_vm._v("TOTAL")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right",padding:"5px"}},[_c("b",[_vm._v("USD")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"border-right":"0px","border-bottom":"0px","padding-left":"5px","vertical-align":"top"},attrs:{colspan:"2"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("REMARKS:")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-right":"0px","border-left":"0px","border-bottom":"0px","vertical-align":"top"},attrs:{colspan:"4"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("SALER/VENDOR NAME:")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-bottom":"0px","vertical-align":"top"},attrs:{colspan:"3"}},[_vm._v("WINNERS CREATIONS LTD.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"border-right":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"},attrs:{colspan:"2"}}),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-right":"0px","border-left":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"},attrs:{colspan:"4"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("ADDRESS:")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-top":"0px","border-bottom":"0px","vertical-align":"top"},attrs:{colspan:"3"}},[_vm._v("HOUSE NO. 10-KA, ROAD NO.10, BARIDHARA, GULSHAN")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"border-right":"0px","border-bottom":"0px","border-top":"0px","padding-left":"5px","vertical-align":"top"}},[_c("b",[_vm._v("TTL QUANTITY")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-right":"0px","border-left":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"},attrs:{colspan:"4"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("ZIP CODE:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"border-right":"0px","border-bottom":"0px","border-top":"0px","padding-left":"5px","vertical-align":"top"}},[_c("b",[_vm._v("TTL CARTONS")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-right":"0px","border-left":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"},attrs:{colspan:"4"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("CITY:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"border-right":"0px","border-bottom":"0px","border-top":"0px","padding-left":"5px","vertical-align":"top"}},[_c("b",[_vm._v("TTL GRS WT.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-right":"0px","border-left":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"},attrs:{colspan:"4"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("COUNTRY:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"border-right":"0px","border-bottom":"0px","border-top":"0px","padding-left":"5px","vertical-align":"top"}},[_c("b",[_vm._v("TTL NET WT.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"border-right":"0px","border-bottom":"0px","border-top":"0px","padding-left":"5px","vertical-align":"top"}},[_c("b",[_vm._v("TTL VOLUME")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-right":"0px","border-left":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"},attrs:{colspan:"4"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("MANUFACTURER'S FULL NAME:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-right":"0px","border-left":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"},attrs:{colspan:"4"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("ADDRESS:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-right":"0px","border-left":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"},attrs:{colspan:"4"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("CITY:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"right","border-right":"0px","border-left":"0px","border-top":"0px","border-bottom":"0px","vertical-align":"top"},attrs:{colspan:"4"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("ZIP CODE:")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-top":"0px","border-bottom":"0px",padding:"5px","vertical-align":"top"},attrs:{colspan:"3"}},[_vm._v(" 1702")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"right","border-right":"0px","border-left":"0px","border-top":"0px","vertical-align":"top"},attrs:{colspan:"4"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("COUNTRY:")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-top":"0px",padding:"5px","vertical-align":"top"},attrs:{colspan:"3"}},[_vm._v(" BANGLADESH")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px"}},[_vm._v("Shipper/Exporter:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-right":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v("Invoice Number")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-right":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v("Date")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v("L/C Number")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v("Date")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px"}},[_vm._v("For Accounts & Risk Of:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-right":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v("Exp No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-right":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v("Date")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-right":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v("B/L No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-right":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v("Date")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-right":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v("Vessel No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Notify:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("LC Issuing Bank:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px"}},[_c("b",[_vm._v("SHIPPING MARKS")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-right":"0px",padding:"0 5px"},attrs:{width:"20%"}},[_c("b",[_vm._v("Country Of Origin")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-left":"0px",padding:"0 5px","text-transform":"uppercase"},attrs:{width:"30%"}},[_c("b",[_vm._v(": ")]),_vm._v("Bangladesh")]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Beneficiary Bank:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-right":"0px",padding:"0 5px"},attrs:{width:"20%"}},[_c("b",[_vm._v("Term")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-right":"0px",padding:"0 5px"},attrs:{width:"20%"}},[_c("b",[_vm._v("Port Of Loading")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-right":"0px",padding:"0 5px"},attrs:{width:"20%"}},[_c("b",[_vm._v("Country Of Destination")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{rowspan:"2"}},[_c("b",[_vm._v("Style No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{colspan:"2"}},[_c("b",[_vm._v("Goods Description")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{rowspan:"2"}},[_c("b",[_vm._v("Quantity")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("Description")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("Composition")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v("TOTAL")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v("TOTAL")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{rowspan:"2"}},[_c("b",[_vm._v("Style No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{colspan:"2"}},[_c("b",[_vm._v("Goods Description")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{rowspan:"2"}},[_c("b",[_vm._v("Quantity")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("Description")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("Composition")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"center"},attrs:{colspan:"6"}},[_vm._v("No Data Found")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v("STYLE")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v("GROUP")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v("TOTAL QTY")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v("CTN QTY")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v("NET WT.")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v("GROSS WT.")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v("MEAS")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center"},attrs:{colspan:"2"}},[_c("b",[_vm._v("Total")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{attrs:{width:"20%"}},[_c("b",[_vm._v("Total Qty")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{attrs:{width:"2%"}},[_c("b",[_vm._v(":")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{attrs:{width:"20%"}},[_c("b",[_vm._v("Total Ctn")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{attrs:{width:"2%"}},[_c("b",[_vm._v(":")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{attrs:{width:"20%"}},[_c("b",[_vm._v("Total Net Wt.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{attrs:{width:"2%"}},[_c("b",[_vm._v(":")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{attrs:{width:"20%"}},[_c("b",[_vm._v("Total Gross Wt.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{attrs:{width:"2%"}},[_c("b",[_vm._v(":")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{attrs:{width:"20%"}},[_c("b",[_vm._v("Total CBM")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{attrs:{width:"2%"}},[_c("b",[_vm._v(":")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"center",position:"relative"},attrs:{width:"100%",colspan:"2"}},[_c("h3",{staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"0",color:"black","font-size":"16px"}},[_vm._v("COMMERCIAL INVOICE")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("S/C Issuing Bank Name & Address:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Advising Bank:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","border-bottom":"1px solid white",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px"}},[_c("b",[_vm._v("MARKS & Number:")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("VENDOR #")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("PRODUCT ID")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("MEAS :          INCH")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("G. W. :          KGS")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("N. W. :          KGS")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("CARTON COUNT :       OF")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("P.O. # :")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("STYLE :")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("COLOR :")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("SIZE :")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("QUANTITY :          PCS")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("MADE IN BANGLADESH")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("div",{staticStyle:{width:"100%"}},[_c("div",{staticStyle:{width:"50%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v("Country Of Origin")]),_vm._v(" "),_c("div",{staticStyle:{width:"50%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v(": Bangladesh")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("div",{staticStyle:{width:"100%"}},[_c("div",{staticStyle:{width:"50%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v("Freight")]),_vm._v(" "),_c("div",{staticStyle:{width:"50%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v(": Collect")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("div",{staticStyle:{width:"100%"}},[_c("div",{staticStyle:{width:"50%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v("MID Code Number")]),_vm._v(" "),_c("div",{staticStyle:{width:"50%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v(": BDCUTEDG1612GAZ")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{padding:"5px","vertical-align":"top","border-left":"1px solid black !important","border-right":"1px solid black !important","border-bottom":"1px solid black !important"},attrs:{width:"50%",colspan:"2"}},[_c("b",[_vm._v("DESCRIPTION OF GOODS")])]),_vm._v(" "),_c("td",{staticStyle:{padding:"5px","text-align":"center","border-right":"1px solid black !important","border-bottom":"1px solid black !important"},attrs:{width:"10%"}},[_c("b",[_vm._v("QUANTITY"),_c("br"),_vm._v("PCS")])]),_vm._v(" "),_c("td",{staticStyle:{padding:"5px","text-align":"center","border-right":"1px solid black !important","border-bottom":"1px solid black !important"},attrs:{width:"7%"}},[_c("b",[_vm._v("CTN"),_c("br"),_vm._v("QTY")])]),_vm._v(" "),_c("td",{staticStyle:{padding:"5px","text-align":"center","border-right":"1px solid black !important","border-bottom":"1px solid black !important"},attrs:{width:"10%"}},[_c("b",[_vm._v("UNIT PRICE"),_c("br"),_vm._v("FOB/PC")])]),_vm._v(" "),_c("td",{staticStyle:{padding:"5px","text-align":"center","border-right":"1px solid black !important","border-bottom":"1px solid black !important"},attrs:{width:"23%"}},[_c("b",[_vm._v("AMOUNT IN"),_c("br"),_vm._v("US$")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{padding:"5px","border-left":"1px solid black !important","border-right":"1px solid white","text-align":"center"},attrs:{width:"25%"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("PO.NO.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{padding:"5px","border-right":"1px solid white","text-align":"center"},attrs:{width:"25%"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("STYLE NO.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"border-bottom":"1px solid black !important","border-left":"1px solid black !important","border-right":"1px solid black !important"},attrs:{colspan:"6"}})]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{padding:"5px","border-left":"1px solid black !important"},attrs:{width:"50%",colspan:"2"}},[_c("b",[_vm._v("TOTAL")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{padding:"5px","text-align":"center"},attrs:{width:"100%",colspan:"5"}},[_c("b",[_vm._v("WE CERTIFY NO WOOD PACKING MATERIAL IS IN THIS SHIPMENT")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{padding:"5px","text-align":"center","border-left":"1px solid white","border-right":"1px solid white","border-bottom":"1px solid white"},attrs:{width:"100%",colspan:"5"}},[_c("b",[_vm._v("GOODS ARE OF BANGLADESH ORIGIN")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"center",position:"relative","vertical-align":"middle"},attrs:{colspan:"4"}},[_c("h4",{staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"5px 0",color:"black","font-size":"15px"}},[_vm._v("COMMERCIAL INVOICE")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{height:"25px"},attrs:{colspan:"4"}})]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"left",padding:"5px","vertical-align":"middle"},attrs:{colspan:"2"}},[_vm._v("FOR ACCOUNT AND RISK OF")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center",padding:"5px","vertical-align":"middle"},attrs:{colspan:"2"}},[_vm._v("SHIPPER")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"left",padding:"5px","vertical-align":"middle"},attrs:{colspan:"2"}},[_vm._v("NOTIFY")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center",padding:"5px","vertical-align":"middle"},attrs:{colspan:"2"}},[_vm._v("NEGOTIATING BANK")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"center","text-transform":"uppercase",padding:"5px","vertical-align":"middle"},attrs:{colspan:"4"}},[_vm._v("APPLICANT BANK")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase","vertical-align":"middle",padding:"5px"},attrs:{rowspan:"2"}},[_vm._v("QUANTITY "),_c("br"),_vm._v("IN PCS")]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{height:"25px"}}),_vm._v(" "),_c("td",{staticStyle:{height:"25px"}})]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{height:"25px"}}),_vm._v(" "),_c("td",{staticStyle:{height:"25px"}}),_vm._v(" "),_c("td",{staticStyle:{height:"25px"}}),_vm._v(" "),_c("td",{staticStyle:{height:"25px"}}),_vm._v(" "),_c("td",{staticStyle:{height:"25px"}}),_vm._v(" "),_c("td",{staticStyle:{height:"25px"}}),_vm._v(" "),_c("td",{staticStyle:{height:"25px"}})]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td"),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","vertical-align":"middle",padding:"5px"}},[_vm._v("PCS")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"border-top":"0px","border-left":"1px solid"},attrs:{width:"60%",colspan:"2"}}),_vm._v(" "),_c("td",{staticStyle:{"border-top":"0px","vertical-align":"middle",padding:"5px","border-right":"1px solid"},attrs:{width:"40%"}},[_vm._v("DESCRIPTION")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px","border-left":"1px solid"},attrs:{width:"25%"}},[_vm._v("CTN Measurement")]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px"},attrs:{width:"35%"}},[_vm._v("AS MENTIONED IN PACKING LIST")]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px","border-right":"1px solid"}},[_vm._v("QUANTITY")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"center",position:"relative","vertical-align":"middle"},attrs:{colspan:"8"}},[_c("h4",{staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"5px 0",color:"black","font-size":"14px"}},[_vm._v("COMMERCIAL INVOICE")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_vm._v("01"),_c("b",{staticStyle:{margin:"0"}},[_vm._v("    Shipper/Exporter:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_vm._v("02 "),_c("b",{staticStyle:{margin:"0"}},[_vm._v("  FOR ACCOUNT & RISK OF:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_vm._v("13 "),_c("b",{staticStyle:{margin:"0"}},[_vm._v("  NAME & ADDRESS OF NEGOTIATING BANK:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0"}},[_vm._v("03 "),_c("b",{staticStyle:{margin:"0"}},[_vm._v("  NOTIFY PARTY AND CONSIGNEE:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{colspan:"4",width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_vm._v("14 "),_c("b",{staticStyle:{margin:"0"}},[_vm._v("  PAYMENT MODE:")])]),_vm._v(" "),_c("div",{staticStyle:{margin:"0"}},[_vm._v("TT PAYMENT AGAINST COPY OF BILL OF LADING")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"border-top":"0px","text-align":"center"}},[_c("b",[_vm._v("ITEM NO")])]),_vm._v(" "),_c("td",{staticStyle:{"border-top":"0px","text-align":"center"}},[_c("b",[_vm._v("DESCRIPTION OF GOODS")])]),_vm._v(" "),_c("td",{staticStyle:{"border-top":"0px","text-align":"center"}},[_c("b",[_vm._v("PO NUMBER")])]),_vm._v(" "),_c("td",{staticStyle:{"border-top":"0px","text-align":"center"}},[_c("b",[_vm._v("H.S. CODE NO")])]),_vm._v(" "),_c("td",{staticStyle:{"border-top":"0px","text-align":"center"}},[_c("b",[_vm._v("CTN QNTY")])]),_vm._v(" "),_c("td",{staticStyle:{"border-top":"0px","text-align":"center"}},[_c("b",[_vm._v("QUANTITY")])]),_vm._v(" "),_c("td",{staticStyle:{"border-top":"0px","text-align":"center"}},[_c("b",[_vm._v("UNIT PRICE (FOB CTG.)")])]),_vm._v(" "),_c("td",{staticStyle:{"border-top":"0px","text-align":"center"}},[_c("b",[_vm._v("AMOUNT")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{height:"30px"},attrs:{colspan:"4"}}),_vm._v(" "),_c("td"),_vm._v(" "),_c("td"),_vm._v(" "),_c("td"),_vm._v(" "),_c("td")]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right"},attrs:{colspan:"4"}},[_c("b",[_vm._v("TOTAL")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{height:"20px"},attrs:{colspan:"8"}})]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{padding:"5px"},attrs:{colspan:"2"}},[_c("b",[_vm._v("SHIPPING MARKS")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{padding:"5px"},attrs:{colspan:"2"}},[_vm._v("\n                                          P.O. NUMBER:"),_c("br"),_vm._v("\n                                          STYLE NO:"),_c("br"),_vm._v("\n                                          DESCRIPTION:"),_c("br"),_vm._v("\n                                          COLOUR:"),_c("br"),_vm._v("\n                                          SIZE:"),_c("br"),_vm._v("\n                                          QUANTITY:"),_c("br"),_vm._v("\n                                          MONTH/YEAR:"),_c("br"),_vm._v("\n                                          CARTON NUMBER:\n                                      ")]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px"}},[_vm._v("Shipper/Exporter:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-left":"0px","border-right":"0px",padding:"0px 5px 5px 5px"},attrs:{width:"23%"}},[_c("b",[_vm._v("Invoice No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-top":"0px","border-left":"0px","border-right":"0px",padding:"0px 5px 5px 5px"},attrs:{width:"10%"}},[_c("b",[_vm._v("Date")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-right":"0px",padding:"5px"}},[_c("b",[_vm._v("Exp No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-left":"0px","border-right":"0px",padding:"5px"}},[_c("b",[_vm._v("Date")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"5px 5px 0px 5px"}},[_c("b",[_vm._v("Date")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Negotiating Bank:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase",padding:"5px"},attrs:{width:"100%",colspan:"4"}},[_c("b",[_vm._v("TERMS OF DELIVERY AND PAYMENT: 90 Days At Sight")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"10%"}},[_c("b",[_vm._v("PO No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"10%"}},[_c("b",[_vm._v("Style No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase",width:"200px"}},[_c("b",[_vm._v("Description Of Goods")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"15%"}},[_c("b",[_vm._v("Fabrication")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"7%"}},[_c("b",[_vm._v("HS Code")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"8%"}},[_c("b",[_vm._v("Carton Qty")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"7%"}},[_c("b",[_vm._v("Quantity "),_c("br"),_vm._v("(Pcs)")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"10%"}},[_c("b",[_vm._v("Unit Price "),_c("br"),_vm._v(" Fob/Pc ")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right"},attrs:{colspan:"5"}},[_c("b",[_vm._v("TOTAL")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","padding-top":"5px","padding-left":"5px","text-transform":"uppercase","border-bottom":"0px","border-right":"0px","border-top":"0px"},attrs:{width:"20%"}},[_c("b",[_vm._v("Total Gross Weight")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","padding-left":"5px","text-transform":"uppercase","border-bottom":"0px","border-top":"0px","border-right":"0px"},attrs:{width:"20%"}},[_c("b",[_vm._v("Total Net Weight")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","padding-left":"5px","text-transform":"uppercase","border-top":"0px","border-bottom":"0px","border-right":"0px"},attrs:{width:"20%"}},[_c("b",[_vm._v("Total CBM")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","padding-left":"5px","padding-bottom":"5px","text-transform":"uppercase","border-top":"0px","border-right":"0px"},attrs:{width:"20%"}},[_c("b",[_vm._v("Carton Measurement")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px"}},[_vm._v("Manufacturer's Name And Address:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-left":"0px","border-right":"0px",padding:"0px 5px 5px 5px"},attrs:{width:"23%"}},[_c("b",[_vm._v("Invoice No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-top":"0px","border-left":"0px","border-right":"0px",padding:"0px 5px 5px 5px"},attrs:{width:"10%"}},[_c("b",[_vm._v("Date")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-right":"0px",padding:"5px"}},[_c("b",[_vm._v("Exp No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-left":"0px","border-right":"0px",padding:"5px"}},[_c("b",[_vm._v("Date")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"5px 5px 0px 5px"}},[_c("b",[_vm._v("Date")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("CONSIGNEE:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant Address:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("NEGOTIATING BANK:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant Address:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("NEGOTIATING BANK:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Delivery Address:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant Address:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("NEGOTIATING BANK:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Delivery Address:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant Address:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("NEGOTIATING BANK:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Advising Bank:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Negotiating Bank:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("ULTIMATE CONSIGNEE / BUYER:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("JC PENNEY PURCHASING LLC "),_c("br"),_vm._v(" 6501 LEGACY DRIVE."),_c("br"),_vm._v("PLANO, TX, U.S.A. 75024-3698")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("S/C Issuing Bank Name & Address:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Consignee:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px"}},[_c("b",[_vm._v("MARKS & Number:")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("VENDOR #")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("PRODUCT ID")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("MEAS :          INCH")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("G. W. :          KGS")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("N. W. :          KGS")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("CARTON COUNT :       OF")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("P.O. # :")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("STYLE :")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("COLOR :")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("SIZE :")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("QUANTITY :          PCS")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("MADE IN BANGLADESH")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"border-top":"0px","text-transform":"uppercase",padding:"5px"},attrs:{colspan:"4"}},[_c("b",[_vm._v("PAYMENT TERM: TT ADVANCE ")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-right":"0px","text-transform":"uppercase",padding:"5px"},attrs:{width:"25%"}},[_c("b",[_vm._v("Country of Origin : Bangladesh")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase",padding:"5px"},attrs:{colspan:"2"}},[_c("b",[_vm._v("PAYMENT: T.T PAYMENT")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase",padding:"5px"},attrs:{colspan:"4"}},[_c("b",[_vm._v("TERMS OF PAYMENT: AT 60 DAYS END OF THE MONTH AFTER SHIPMENT DATE")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"left","border-right":"0px","text-transform":"uppercase",padding:"5px"}},[_c("b",[_vm._v("Country Of Origin : Bangladesh")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-right":"0px","text-transform":"uppercase",padding:"5px"}},[_c("b",[_vm._v("Freight : Collect")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase",padding:"5px"}},[_c("b",[_vm._v("MID Code Number : BDCUTEDG1612GAZ")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"8%"}},[_c("b",[_vm._v("PO No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase",width:"200px"}},[_c("b",[_vm._v("Description Of Goods")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"12%"}},[_c("b",[_vm._v("Fabrication")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"7%"}},[_c("b",[_vm._v("HS Code")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"8%"}},[_c("b",[_vm._v("CTN")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"8%"}},[_c("b",[_vm._v("DOZ Qty")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"7%"}},[_c("b",[_vm._v("Quantity "),_c("br"),_vm._v("(Pcs)")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"10%"}},[_c("b",[_vm._v("Unit Price "),_c("br"),_vm._v(" Fob/Pc ")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right"},attrs:{colspan:"4"}},[_c("b",[_vm._v("TOTAL")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"14%"}},[_c("b",[_vm._v("SHIPPING MARK")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"10%"}},[_c("b",[_vm._v("PO No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"10%"}},[_c("b",[_vm._v("Style No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase",width:"200px"},attrs:{width:"15%"}},[_c("b",[_vm._v("Description Of Goods")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"16%"}},[_c("b",[_vm._v("Fabric Composition")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"8%"}},[_c("b",[_vm._v("Carton Qty")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"7%"}},[_c("b",[_vm._v("Quantity "),_c("br"),_vm._v("(Pcs)")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"10%"}},[_c("b",[_vm._v("Unit Price "),_c("br"),_vm._v(" Fob/Pc ")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("MAIN MARKS: ")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("SIDE SHIP MARK ")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right"},attrs:{colspan:"5"}},[_c("b",[_vm._v("TOTAL")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"10%"}},[_c("b",[_vm._v("PO No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase",width:"200px"}},[_c("b",[_vm._v("Description Of Goods")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"7%"}},[_c("b",[_vm._v("HS Code")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"8%"}},[_c("b",[_vm._v("Carton Qty")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"7%"}},[_c("b",[_vm._v("Quantity "),_c("br"),_vm._v("(Pcs)")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"10%"}},[_c("b",[_vm._v("Unit Price "),_c("br"),_vm._v(" Fob/Pc ")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-transform":"uppercase","text-align":"right"},attrs:{colspan:"9"}},[_c("b",[_vm._v("TOTAL INVOICE VALUE")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","padding-top":"5px","padding-left":"5px","text-transform":"uppercase","border-bottom":"0px","border-right":"0px","border-top":"0px"},attrs:{width:"20%"}},[_c("b",[_vm._v("Total Gross Weight")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","padding-left":"5px","text-transform":"uppercase","border-bottom":"0px","border-top":"0px","border-right":"0px"},attrs:{width:"20%"}},[_c("b",[_vm._v("Total Net Weight")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","padding-left":"5px","text-transform":"uppercase","border-top":"0px","border-bottom":"0px","border-right":"0px"},attrs:{width:"20%"}},[_c("b",[_vm._v("Total PCS QTY")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","padding-left":"5px","text-transform":"uppercase","border-top":"0px","border-bottom":"0px","border-right":"0px"},attrs:{width:"20%"}},[_c("b",[_vm._v("Total CTNS QTY")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","padding-left":"5px","text-transform":"uppercase","border-top":"0px","border-bottom":"0px","border-right":"0px"},attrs:{width:"20%"}},[_c("b",[_vm._v("Total CBM")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_c("b",[_vm._v("SHIPPING MARKS")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("C/NO:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("MADE IN BANGLADESH")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px"}},[_c("b",[_vm._v("SHIPPING MARKS")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("COLOR:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("SIZE:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("TOTAL PCS IN CTN:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("TOTAL NO OF CTNS:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("CTN NO.:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{"margin-top":"10px","margin-bottom":"0px"}},[_c("b",[_vm._v("COUNTRY OF MANUFACTURER:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("COUNTRY OF ORIGIN:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("TOTAL NET WEIGHT:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("TOTAL GROSS WEIGHT:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"center","border-top":"0","border-left":"0","border-right":"0"},attrs:{colspan:"5"}},[_c("b",{staticStyle:{"font-size":"9pt !important"}},[_vm._v("MRP BREAKDOWN:")]),_c("br")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v("STYLE NO.")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v("PO NO.")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v("QTY")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v("MRP-Rs/PCS")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v("TTL VALUE")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right"},attrs:{colspan:"2"}},[_c("b",[_vm._v("TOTAL")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("thead",[_c("tr",[_c("th",{staticClass:"text-center"},[_vm._v("SL")]),_vm._v(" "),_c("th",{staticClass:"text-center"},[_vm._v("File Type")]),_vm._v(" "),_c("th",{staticClass:"text-center"},[_vm._v("File Name")]),_vm._v(" "),_c("th",{staticClass:"text-center"},[_vm._v("Action")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticClass:"text-center"},[_c("i",{staticClass:"fa fa-file-pdf-o text-danger fa-3x"})]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticClass:"text-center"},[_c("i",{staticClass:"fa fa-file-pdf-o text-danger fa-3x"})]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticClass:"text-center"},[_c("i",{staticClass:"fa fa-file-pdf-o text-danger fa-3x"})]);}];render._withStripped=true;
+function _defineProperty(obj,key,value){if(key in obj){Object.defineProperty(obj,key,{value:value,enumerable:true,configurable:true,writable:true});}else{obj[key]=value;}return obj;}var render=function render(){var _vm=this,_c=_vm._self._c;return _c("div",{staticClass:"modal right fade show",staticStyle:{display:"block",background:"rgba(0,0,0,0.5)"},attrs:{id:"right_modal_item",role:"dialog","aria-labelledby":"right_modal_item","aria-modal":"true"}},[_c("div",{staticClass:"modal-dialog modal-lg right-modal-width",attrs:{role:"document"}},[_c("div",{staticClass:"modal-content"},[_c("div",{staticClass:"modal-header"},[_c("div",{staticClass:"row"},[_c("div",{staticClass:"col-md-8 text-left d-flex"},[_c("a",{staticClass:"view prev_btn-job",attrs:{"data-toggle":"tooltip","data-dismiss":"modal","data-placement":"top",title:"","data-original-title":"Back to BTB List"},on:{click:function click($event){return _vm.$emit("hideModal");}}},[_c("i",{staticClass:"las la-chevron-left"})]),_vm._v(" "),_c("h5",{staticClass:"modal-title right-modal-title text-center capitalize",attrs:{id:"modal-title-right"}},[_vm._v(_vm._s(_vm.item.invoice_no)+" Invoice Details")])]),_vm._v(" "),_c("div",{staticClass:"col-md-4 text-right",staticStyle:{display:"flex","justify-content":"end","align-items":"center"}},[parseInt(_vm.item.mr_buyer_b_id)===49?_c("label",{staticClass:"switch mr-2"},[_c("input",{attrs:{type:"checkbox"},domProps:{checked:_vm.hide_section},on:{click:function click($event){_vm.hide_section=!_vm.hide_section;}}}),_vm._v(" "),_c("div",{staticClass:"slider round"})]):_vm._e(),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===72?_c("div",{staticClass:"form-group"},[_c("label",{staticClass:"mr-2"},[_vm._v("Invoice Type")]),_vm._v(" "),_c("input",{directives:[{name:"model",rawName:"v-model",value:_vm.view_type,expression:"view_type"}],attrs:{type:"radio",id:"view_type_1",value:"1"},domProps:_defineProperty({checked:parseInt(_vm.view_type)===1?true:false},"checked",_vm._q(_vm.view_type,"1")),on:{change:function change($event){_vm.view_type="1";}}}),_vm._v(" CM\n                                  "),_c("input",{directives:[{name:"model",rawName:"v-model",value:_vm.view_type,expression:"view_type"}],attrs:{type:"radio",id:"view_type_2",value:"2"},domProps:_defineProperty({checked:parseInt(_vm.view_type)===2?true:false},"checked",_vm._q(_vm.view_type,"2")),on:{change:function change($event){_vm.view_type="2";}}}),_vm._v(" FOB\n                              ")]):_vm._e(),_vm._v(" "),_c("button",{staticClass:"btn btn-sm btn-primary hidden-print",staticStyle:{"font-size":"14px","margin-left":"10px","margin-right":"10px"},attrs:{type:"button","data-toggle":"tooltip","data-placement":"top",title:"","data-original-title":"Print Report"},on:{click:function click($event){return _vm.printReport();}}},[_c("i",{staticClass:"las la-print"})]),_vm._v(" "),_c("a",{staticClass:"btn btn-sm btn-info hidden-print",staticStyle:{"font-size":"14px"},attrs:{href:"/commercial/export/export-entry/download-invoice/".concat(_vm.item.id,"/excel?view_type=").concat(_vm.view_type),target:"_blank","data-toggle":"tooltip","data-placement":"top",title:"","data-original-title":"Excel Download"}},[_c("i",{staticClass:"fa fa-file-excel-o"})])])])]),_vm._v(" "),_c("div",{staticClass:"modal-body"},[parseInt(_vm.item.mr_buyer_b_id)===49?_c("div",{staticStyle:{width:"100%"},attrs:{id:"printArea"}},[_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_c("td",{staticStyle:{"text-align":"center"},attrs:{colspan:"5"}},[_c("h3",{staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"0",color:"black","font-size":"18px"}},[_vm._v(_vm._s(_vm.item.hr_unit_name))]),_vm._v(" "),_c("span",{staticClass:"address",staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"0",color:"black"}},[_vm._v(_vm._s(_vm.item.hr_unit_address))]),_vm._v(" "),_c("h4",{staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"5px 0",color:"black","font-size":"15px"}},[_vm._v("COMMERCIAL INVOICE")])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"left","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%",rowspan:"4",colspan:"2"}},[_vm._m(0),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("\n                                              "+_vm._s(_vm.item.hr_unit_name)+" "),_c("br"),_vm._v("\n                                              "+_vm._s(_vm.item.hr_unit_address)+"\n                                          ")])]),_vm._v(" "),_vm._m(1),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-left":"0px","border-right":"0px",padding:"0 5px"},attrs:{width:"20%"}},[_c("b",[_vm._v(":")]),_vm._v(" "+_vm._s(_vm.item.invoice_no))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-left":"0px",padding:"0 5px"},attrs:{width:"15%"}},[_c("b",[_vm._v("Date:")]),_vm._v(" "+_vm._s(_vm.item.invoice_date))])]),_vm._v(" "),_c("tr",[_vm._m(2),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"0 5px"}},[_c("b",[_vm._v(": ")]),_vm._v(_vm._s(_vm.item.ud_no))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px",padding:"0 5px"}},[_c("b",[_vm._v("Date: ")]),_vm._v(" "+_vm._s(_vm.item.ud_date))])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"0 5px"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.lc_type)===2?"L/C No.":"Contract No."))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"0 5px"}},[_c("b",[_vm._v(": ")]),_vm._v(_vm._s(_vm.item.elc_no))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px",padding:"0 5px"}},[_c("b",[_vm._v("Date: ")]),_vm._v(_vm._s(_vm.item.elc_date))])]),_vm._v(" "),_c("tr",[_vm._m(3),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-right":"0px",padding:"0 5px","border-bottom":"0"}},[_c("b",[_vm._v(": ")]),_vm._v(" "+_vm._s(_vm.item.exp_no))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px",padding:"0 5px","border-bottom":"0"}},[_c("b",[_vm._v("Date: ")]),_vm._v(_vm._s(_vm.item.exp_date))])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%",rowspan:"2",colspan:"2"}},[_vm._m(4),_vm._v(" "),_c("p",{staticStyle:{margin:"0"},domProps:{innerHTML:_vm._s(_vm.item.address)}})]),_vm._v(" "),_vm._m(5)]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%",colspan:"3"}},[_vm._m(6),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v(_vm._s(_vm.item.incoterm)+", DHAKA "),_c("br"),_vm._v("ADVANCE TT (SELF-BILLING)")])])]),_vm._v(" "),_c("tr",[_vm._m(7),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"25%"}},[_vm._m(8),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v(_vm._s(_vm.item.port_of_loading))])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px","border-bottom":"0px"},attrs:{width:"50%",colspan:"3",rowspan:"3"}},[_vm._m(9),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("\n                                              "+_vm._s(_vm.item.lc_issue_bank)+"\n                                          ")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"},domProps:{innerHTML:_vm._s(_vm.item.buyer_bank_branch_address)}})])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"25%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{margin:"0"}},[_vm._v("VESSEL NO:")]),_vm._v(_vm._s(_vm.item.feeder_vessel))]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("BY "+_vm._s(_vm.item.shipping_mode_name))])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"25%"}},[_vm._m(10),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v(_vm._s(_vm.item.port_of_loading))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px","border-bottom":"0px"},attrs:{width:"25%"}},[_vm._m(11),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v(_vm._s(_vm.item.port_name))])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px","border-bottom":"0px"},attrs:{width:"25%"}},[_vm._m(12),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v(_vm._s(_vm.item.destination))])])])])]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_vm._m(13),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top","border-top":"1px solid white"},attrs:{colspan:"6"}},_vm._l(_vm.item.po_garment_description,function(gm_desc,i){return _c("p",{key:i,staticStyle:{margin:"0"}},[_vm._v(_vm._s(gm_desc))]);}),0),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top","border-top":"1px solid white"},attrs:{colspan:"7"}},_vm._l(_vm.item.po_fabric_description,function(fb_desc,i){return _c("p",{key:i,staticStyle:{margin:"0"}},[_vm._v(_vm._s(fb_desc))]);}),0)]),_vm._v(" "),_c("tr",[_vm._m(14),_vm._v(" "),_vm._m(15),_vm._v(" "),_vm._m(16),_vm._v(" "),_vm._m(17),_vm._v(" "),_vm._m(18),_vm._v(" "),_vm._m(19),_vm._v(" "),_vm._m(20),_vm._v(" "),_vm._m(21),_vm._v(" "),_vm._m(22),_vm._v(" "),_vm._m(23),_vm._v(" "),_vm._m(24),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("RATE "),_c("br"),_vm._v(" "+_vm._s(_vm.item.currency_name)+"/PK ")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("AMOUNT "+_vm._s(_vm.item.currency_name)+" ")])])]),_vm._v(" "),_vm._l(_vm.item.po_info,function(po,i){return _c("tr",{key:i},[_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"left","white-space":"nowrap"}},[_vm._v(_vm._s(po.po_no)+"/"+_vm._s(po.stl_no))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseInt(po.inv_qty)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseInt(po.inv_qty)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.carton_qty?parseInt(po.carton_qty):0))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.material_group))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.fabric_description))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseFloat(po.net_weight).toFixed(2)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseFloat(po.gross_weight).toFixed(2)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseFloat(po.cbm).toFixed(4)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v("CM")]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.hs_code))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"right"}},[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(po.unit_price).toFixed(2)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"right","white-space":"nowrap"}},[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(po.value).toFixed(2)))])]);}),_vm._v(" "),_c("tr",[_vm._m(25),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_invoice_qty))+" PK")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_invoice_qty))+" PCS")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_ctn_qty))+" CTNS")])]),_vm._v(" "),_c("td"),_vm._v(" "),_c("td"),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseFloat(_vm.item.total_net_weight).toFixed(2)))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseFloat(_vm.item.total_gross_weight).toFixed(2)))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseFloat(_vm.item.total_cbm).toFixed(4)))])]),_vm._v(" "),_vm._m(26),_vm._v(" "),_c("td"),_vm._v(" "),_c("td"),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(_vm.item.total_invoice_value).toFixed(2)))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"center"},style:_vm.item.decleration?"":"border-bottom:1px solid white;",attrs:{colspan:"13"}},[_c("b",[_vm._v("INVOICE VALUE IN WORDS: U.S. DOLLARS "+_vm._s(_vm.item.total_invoice_value_in_words))])])]),_vm._v(" "),_vm.item.decleration?_c("tr",[_c("td",{staticStyle:{border:"1px solid white","text-align":"justify",padding:"5px 5px 15px 5px","text-transform":"uppercase"},attrs:{colspan:"13"}},[parseInt(_vm.item.hr_unit_id)===2?_c("p",[_vm._v('\n                                              The Exporter "Cutting Edge Industries Ltd." having the REX number "'+_vm._s(_vm.item.decleration_data.rex_no)+'" dt. '+_vm._s(_vm.item.decleration_data.rex_date)+' of the products covered by\n                                              this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according\n                                              to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" HS CODE '+_vm._s(_vm.item.declaration_hscode)+"\n                                          ")]):_vm._e(),_vm._v(" "),parseInt(_vm.item.hr_unit_id)===1?_c("p",[_vm._v('\n                                              The Exporter "MBM GARMENTS LTD." having the REX number "'+_vm._s(_vm.item.decleration_data.rex_no)+'" of the products covered by this documents declares that, except where otherwise clearly\n                                              indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union\n                                              and that the origin criterion in "W" HS CODE '+_vm._s(_vm.item.declaration_hscode)+"\n                                          ")]):_vm._e(),_vm._v(" "),parseInt(_vm.item.hr_unit_id)===3?_c("p",[_vm._v('\n                                              The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "'+_vm._s(_vm.item.decleration_data.rex_no)+'" of the products covered by this documents declares that, except where otherwise clearly\n                                              indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that\n                                              the origin criterion in "W" HS CODE '+_vm._s(_vm.item.declaration_hscode)+"\n                                          ")]):_vm._e()])]):_vm._e()],2)]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_vm._m(27),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase",padding:"5px","vertical-align":"top"},attrs:{width:"25%"}},[_vm._m(28),_vm._v(" "),_c("div",{staticStyle:{margin:"0"},domProps:{innerHTML:_vm._s(_vm.item.delivery_address)}})]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase",padding:"5px","vertical-align":"top"},attrs:{width:"20%"}},[_vm._m(29),_vm._v(" "),_c("div",{staticStyle:{margin:"0"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}})]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase",padding:"5px","vertical-align":"top"},attrs:{width:"20%"}},[_vm._m(30),_vm._v(" "),_c("div",{staticStyle:{margin:"0"},domProps:{innerHTML:_vm._s(_vm.item.documents_address)}})]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase",padding:"5px","vertical-align":"top"},attrs:{width:"20%"}},[parseInt(_vm.item.lc_type)!==4?[_vm._m(31),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("\n                                                  "+_vm._s(_vm.item.negotiating_bank)+"\n                                              ")]),_vm._v(" "),_c("div",{staticStyle:{margin:"0"},domProps:{innerHTML:_vm._s(_vm.item.lc_bank_branch_address)}}),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("ACCOUNT NO: "+_vm._s(_vm.item.lean_bank_acc_no))]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("SWIFT NO: "+_vm._s(_vm.item.lean_bank_swift_code))])]:_vm._e()],2)])])]),_vm._v(" "),parseInt(_vm.item.tc_po)>0&&_vm.hide_section===true?_c("div",{staticStyle:{width:"100%",border:"1px solid black","margin-top":"15px",padding:"15px 0"}},[_c("table",{staticClass:"table table-borderless custom-table",attrs:{width:"100%"}},[_c("tbody",[_vm._m(32),_vm._v(" "),_vm._l(_vm.item.po_info,function(po,i){return[parseInt(po.tc_status)===1?_c("tr",{key:i},[_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center","white-space":"nowrap"}},[_vm._v(_vm._s(po.po_no)+"/"+_vm._s(po.stl_no))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseInt(po.inv_qty)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.carton_qty?parseInt(po.carton_qty):0))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseFloat(po.net_weight).toFixed(2)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseFloat(po.gross_weight).toFixed(2)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseFloat(po.cbm).toFixed(4)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.hs_code))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.fabric_description))])]):_vm._e()];})],2)])]):_vm._e()]):parseInt(_vm.item.mr_buyer_b_id)===102?_c("div",{staticStyle:{width:"100%"},attrs:{id:"printArea"}},[_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_vm._m(33),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"left","vertical-align":"top !important",padding:"5px"},attrs:{rowspan:"4",colspan:"4"}},[_vm._m(34),_vm._v(" "),_c("div",{staticStyle:{margin:"0"},domProps:{innerHTML:_vm._s(_vm.item.address)}})]),_vm._v(" "),_vm._m(35),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-left":"0px","border-right":"0px",padding:"0 5px"},attrs:{colspan:"2"}},[_c("b",[_vm._v(":")]),_vm._v(" "+_vm._s(_vm.item.invoice_no))]),_vm._v(" "),_vm._m(36),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-top":"0px","border-left":"0px",padding:"0 5px"}},[_vm._v(_vm._s(_vm.item.invoice_date))])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"0 5px"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.lc_type)===2?"L/C NO.":"Contract NO."))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"0 5px","white-space":"nowrap"},attrs:{colspan:"2"}},[_c("b",[_vm._v(": ")]),_vm._v(_vm._s(_vm.item.elc_no))]),_vm._v(" "),_vm._m(37),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-bottom":"0px","border-left":"0px",padding:"0 5px"}},[_vm._v(_vm._s(_vm.item.elc_date))])]),_vm._v(" "),_c("tr",[_vm._m(38),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-right":"0px",padding:"0 5px","border-bottom":"0"},attrs:{colspan:"2"}},[_c("b",[_vm._v(": ")]),_vm._v(" "+_vm._s(_vm.item.exp_no))]),_vm._v(" "),_vm._m(39),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-left":"0px",padding:"0 5px","border-bottom":"0"}},[_vm._v(_vm._s(_vm.item.exp_date))])]),_vm._v(" "),_c("tr",[_vm._m(40),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"0 5px"},attrs:{colspan:"2"}},[_c("b",[_vm._v(": ")]),_vm._v(_vm._s(_vm.item.master_lc))]),_vm._v(" "),_vm._m(41),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-bottom":"0px","border-left":"0px",padding:"0 5px"}},[_vm._v(_vm._s(_vm.item.master_lc_date))])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"left","vertical-align":"top !important",padding:"5px"},attrs:{colspan:"4"}},[_vm._m(42),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("\n                                              "+_vm._s(_vm.item.hr_unit_name)+" "),_c("br"),_vm._v("\n                                              "+_vm._s(_vm.item.hr_unit_address)+"\n                                          ")])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"left","vertical-align":"top !important",padding:"5px","white-space":"nowrap"},attrs:{colspan:"3"}},[_vm._m(43),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v(" "+_vm._s(_vm.item.lc_issue_bank)+" ")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"},domProps:{innerHTML:_vm._s(_vm.item.buyer_bank_branch_address)}}),_vm._v(" "),_vm._m(44)]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"left","vertical-align":"top !important",padding:"5px","white-space":"nowrap"},attrs:{colspan:"2"}},[_vm._m(45),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v(" "+_vm._s(_vm.item.negotiating_bank))]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"},domProps:{innerHTML:_vm._s(_vm.item.lc_bank_branch_address)}})])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{colspan:"4",rowspan:"4"}},[_vm._m(46),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"5px 0"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}})]),_vm._v(" "),_c("td",{staticStyle:{"border-bottom":"0px"},attrs:{colspan:"5"}})]),_vm._v(" "),_vm._m(47),_vm._v(" "),_c("tr",[_vm._m(48),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-top":"0px","border-bottom":"0px"},attrs:{colspan:"3"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px","text-transform":"uppercase"}},[_c("b",{staticStyle:{"text-transform":"uppercase"}},[_vm._v(":")]),_vm._v(" "+_vm._s(_vm.item.incoterm)+" BANGLADESH")])])]),_vm._v(" "),_c("tr",[_vm._m(49),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-top":"0px"},attrs:{colspan:"3"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px","text-transform":"uppercase"}},[_c("b",{staticStyle:{"text-transform":"uppercase"}},[_vm._v(":")]),_vm._v(" BY "+_vm._s(_vm.item.shipping_mode_name))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"padding-left":"5px","text-transform":"uppercase"},attrs:{colspan:"2"}},[_c("b",[_vm._v("CARRIER:")]),_c("br"),_vm._v(" "+_vm._s(_vm.item.ship_company_name))]),_vm._v(" "),_c("td",{staticStyle:{"padding-left":"5px"},attrs:{colspan:"2"}},[_c("b",[_vm._v("SAILING ON / ABOUT:")]),_c("br"),_vm._v(" "+_vm._s(_vm.item.vessel_sail))]),_vm._v(" "),_c("td",{staticStyle:{"padding-left":"5px"},attrs:{colspan:"5"}},[_c("b",[_vm._v("BILL OF LADING NO:")]),_vm._v(" "+_vm._s(_vm.item.bl_no))])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"padding-left":"5px","text-transform":"uppercase"},attrs:{colspan:"2"}},[_c("b",[_vm._v("PORT OF LOADING:")]),_c("br"),_vm._v(" "+_vm._s(_vm.item.port_of_loading))]),_vm._v(" "),_c("td",{staticStyle:{"padding-left":"5px","text-transform":"uppercase"},attrs:{colspan:"2"}},[_c("b",[_vm._v("FINAL DESTINATION:")]),_c("br"),_vm._v(" "+_vm._s(_vm.item.port_name)+", "+_vm._s(_vm.item.destination))]),_vm._v(" "),_vm._m(50),_vm._v(" "),_c("td",{staticStyle:{"border-left":"0px"},attrs:{colspan:"3"}},[_c("span",[_c("b",[_vm._v("CAT NO:")]),_vm._v(" "+_vm._s(_vm.item.cat_no))]),_vm._v(" "),_c("span",{staticStyle:{"float":"right","margin-right":"20px"}},[_c("b",[_vm._v("HTS:")]),_vm._v(" "+_vm._s(_vm.item.hs_code))])])]),_vm._v(" "),_vm._m(51),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"border-right":"0px","border-bottom":"0"},attrs:{colspan:"2"}}),_vm._v(" "),_vm._m(52),_vm._v(" "),_c("td",{staticStyle:{"border-left":"0px","border-right":"0px","border-bottom":"0"},attrs:{colspan:"2"}}),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"top","text-align":"right","border-left":"0px","border-bottom":"0","padding-top":"10px"},attrs:{colspan:"2"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-transform":"uppercase"}},[_vm._v(_vm._s(_vm.item.incoterm)+" "+_vm._s(_vm.item.port_of_loading)+", BANGLADESH"),_c("br"),_vm._v("IN U.S. DOLLARS")])])]),_vm._v(" "),_vm._m(53),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"border-top":"0px","border-right":"0px","vertical-align":"top","white-space":"nowrap","padding-left":"5px","padding-top":"10px"},attrs:{colspan:"2",rowspan:Object.values(_vm.item.po_info).length+2}},[_vm._v("\n                                          FGL SHIPMENT"),_c("br"),_vm._v("\n                                          CANADA"),_c("br"),_c("br"),_vm._v("\n                                          WHITE WEAVE SPORTSWEAR"),_c("br"),_c("br"),_vm._v("\n                                          5800 FERRIER, MONTREAL,"),_c("br"),_c("br"),_vm._v("\n                                          QUEBEC H4P 1M7"),_c("br"),_vm._v("\n                                          PO #"),_c("br"),_vm._v("\n                                          STYLE NO."),_c("br"),_vm._v("\n                                          STYLE NAME :"),_c("br"),_vm._v("\n                                          COLOR :"),_c("br"),_vm._v("\n                                          SIZE :"),_c("br"),_vm._v("\n                                          QNTY :"),_c("br"),_vm._v("\n                                          CTN NO."),_c("br"),_vm._v("\n                                          MADE IN BANGALDESH"),_c("br"),_vm._v("\n                                          CTN NO."),_c("br"),_vm._v("\n                                          MADE IN BANGALDESH"),_c("br"),_vm._v(" "),_c("br"),_c("br"),_vm._v(" "),_c("b",[_vm._v("1 TO "+_vm._s(parseInt(_vm.item.total_ctn_qty))+" CTN")]),_vm._v(" "),_c("br"),_vm._v(" "),_c("br"),_vm._v(" "),_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("FABRIC CONTENTS:")]),_vm._v(" "),_vm._l(_vm.item.po_fabric_description,function(fab_desc,i){return _c("p",{key:i},[_vm._v(_vm._s(fab_desc))]);})],2),_vm._v(" "),_c("td",{staticStyle:{"border-left":"0px","border-right":"0px","border-bottom":"0","border-top":"0px","padding-top":"10px"},attrs:{colspan:"3"}},_vm._l(_vm.item.po_garment_description,function(gd_desc,i){return _c("p",{key:i},[_vm._v(_vm._s(gd_desc))]);}),0),_vm._v(" "),_c("td",{staticStyle:{"border-left":"0px","border-bottom":"0","border-top":"0px"},attrs:{colspan:"4"}})]),_vm._v(" "),_vm._l(_vm.item.po_info,function(po,k){return _c("tr",{key:k,staticStyle:{height:"30px"}},[_c("td",{staticStyle:{"text-align":"center","border-left":"0px","border-right":"0px","border-bottom":"0","border-top":"0px","padding-left":"10px"}},[_vm._v(_vm._s(po.po_no))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","white-space":"nowrap","border-left":"0px","border-right":"0px","border-bottom":"0","border-top":"0px","padding-left":"10px"}},[_vm._v(_vm._s(po.stl_no))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-left":"0px","border-right":"0px","border-bottom":"0","border-top":"0px"}},[_vm._v(_vm._s(po.pc9))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-left":"0px","border-right":"0px","border-bottom":"0","border-top":"0px"}},[_vm._v(_vm._s(parseInt(po.inv_qty)))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-left":"0px","border-right":"0px","border-bottom":"0","border-top":"0px"}},[_vm._v(_vm._s(po.carton_qty?parseInt(po.carton_qty):0))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","padding-right":"3px","border-left":"0px","border-right":"0px","border-bottom":"0","border-top":"0px"}},[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(po.unit_price).toFixed(2)))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","padding-right":"3px","border-left":"0px","border-bottom":"0","border-top":"0px"}},[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(po.value).toFixed(2)))])]);}),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"border-left":"0px","border-top":"0px"},style:"height:".concat(parseInt(460)-parseInt(Object.values(_vm.item.po_info).length*30),"px;"),attrs:{colspan:"7"}})]),_vm._v(" "),_c("tr",[_vm._m(54),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right",padding:"5px"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_invoice_qty))+" PCS")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right",padding:"5px"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_ctn_qty))+" CTN")])]),_vm._v(" "),_vm._m(55),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right",padding:"5px"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+_vm._s(parseFloat(_vm.item.total_invoice_value).toFixed(2)))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"center","text-transform":"uppercase",padding:"5px"},attrs:{colspan:"9"}},[_c("b",[_vm._v("IN WORDS: U.S. DOLLARS "+_vm._s(_vm.item.total_invoice_value_in_words))])])]),_vm._v(" "),_vm._m(56),_vm._v(" "),_vm._m(57),_vm._v(" "),_c("tr",[_vm._m(58),_vm._v(" "),_c("td",{staticStyle:{"border-right":"0px","border-left":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"}},[_c("b",[_vm._v(":")]),_vm._v(" "+_vm._s(parseInt(_vm.item.total_invoice_qty))+" PCS")]),_vm._v(" "),_vm._m(59),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-top":"0px","border-bottom":"0px","vertical-align":"top"},attrs:{colspan:"3"}},[_vm._v("1212")])]),_vm._v(" "),_c("tr",[_vm._m(60),_vm._v(" "),_c("td",{staticStyle:{"border-right":"0px","border-left":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"}},[_c("b",[_vm._v(":")]),_vm._v(" "+_vm._s(parseInt(_vm.item.total_ctn_qty))+" CTN")]),_vm._v(" "),_vm._m(61),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-top":"0px","border-bottom":"0px","vertical-align":"top"},attrs:{colspan:"3"}},[_vm._v("DHAKA")])]),_vm._v(" "),_c("tr",[_vm._m(62),_vm._v(" "),_c("td",{staticStyle:{"border-right":"0px","border-left":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"}},[_c("b",[_vm._v(":")]),_vm._v(" "+_vm._s(parseFloat(_vm.item.total_gross_weight).toFixed(2))+" KG")]),_vm._v(" "),_vm._m(63),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-top":"0px","border-bottom":"0px","vertical-align":"top"},attrs:{colspan:"3"}},[_vm._v("BANGLADESH")])]),_vm._v(" "),_c("tr",[_vm._m(64),_vm._v(" "),_c("td",{staticStyle:{"border-right":"0px","border-left":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"}},[_c("b",[_vm._v(":")]),_vm._v(" "+_vm._s(parseFloat(_vm.item.total_net_weight).toFixed(2))+" KG")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-right":"0px","border-left":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"},attrs:{colspan:"4"}}),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-top":"0px","border-bottom":"0px","vertical-align":"top"},attrs:{colspan:"3"}},[_vm._v("Tel: (88)-02-8832060, 8832421")])]),_vm._v(" "),_c("tr",[_vm._m(65),_vm._v(" "),_c("td",{staticStyle:{"border-right":"0px","border-left":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"}},[_c("b",[_vm._v(":")]),_vm._v(" "+_vm._s(parseFloat(_vm.item.total_cbm).toFixed(2))+" CBM")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-right":"0px","border-left":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"},attrs:{colspan:"4"}}),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-top":"0px","border-bottom":"0px","vertical-align":"top"},attrs:{colspan:"3"}},[_vm._v("FAX: 88-02-9891702.")])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"border-right":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"},attrs:{colspan:"2"}}),_vm._v(" "),_vm._m(66),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-top":"0px","border-bottom":"0px","text-transform":"uppercase","vertical-align":"top"},attrs:{colspan:"3"}},[_vm._v(_vm._s(_vm.item.hr_unit_name))])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"border-right":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"},attrs:{colspan:"2"}}),_vm._v(" "),_vm._m(67),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-top":"0px","border-bottom":"0px","text-transform":"uppercase","vertical-align":"top"},attrs:{colspan:"3"}},[_vm._v(_vm._s(_vm.item.hr_unit_address))])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"center","border-right":"0px","border-top":"0px",padding:"5px","vertical-align":"top"},attrs:{colspan:"2",rowspan:"3"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v('"FREIGHT '+_vm._s(_vm.item.feeder_mode?_vm.item.feeder_mode:"COLLECT")+'"')])]),_vm._v(" "),_vm._m(68),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-top":"0px","border-bottom":"0px","vertical-align":"top"},attrs:{colspan:"3"}},[_vm._v(" GAZIPUR")])]),_vm._v(" "),_vm._m(69),_vm._v(" "),_vm._m(70)],2)])]):parseInt(_vm.item.mr_buyer_b_id)===51?_c("div",{staticStyle:{width:"100%"},attrs:{id:"printArea"}},[_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_c("td",{staticStyle:{"text-align":"center",border:"1px solid white"},attrs:{colspan:"5"}},[_c("h3",{staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"0",color:"black","font-size":"18px"}},[_vm._v(_vm._s(_vm.item.hr_unit_name))]),_vm._v(" "),_c("span",{staticClass:"address",staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"0",color:"black"}},[_vm._v(_vm._s(_vm.item.hr_unit_address))]),_vm._v(" "),_c("h4",{staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"5px 0",color:"black","font-size":"15px"}},[_vm._v("COMMERCIAL INVOICE")])])])])]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"left","vertical-align":"top !important",padding:"5px"},attrs:{colspan:"2",rowspan:"4",width:"50%"}},[_vm._m(71),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("\n                                                  "+_vm._s(_vm.item.hr_unit_name)+" "),_c("br"),_vm._v("\n                                                  "+_vm._s(_vm.item.hr_unit_address)+"\n                                          ")])]),_vm._v(" "),_vm._m(72),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.invoice_no))])])]),_vm._v(" "),_c("tr",[_vm._m(73),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.invoice_date))])])]),_vm._v(" "),_c("tr",[_vm._m(74),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.elc_no))])])]),_vm._v(" "),_c("tr",[_vm._m(75),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.elc_date))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"left","vertical-align":"top !important",padding:"5px"},attrs:{colspan:"2",rowspan:"5",width:"50%"}},[_vm._m(76),_vm._v(" "),_c("p",{staticStyle:{margin:"0"},domProps:{innerHTML:_vm._s(_vm.item.address)}})]),_vm._v(" "),_vm._m(77),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.exp_no))])])]),_vm._v(" "),_c("tr",[_vm._m(78),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.exp_date))])])]),_vm._v(" "),_c("tr",[_vm._m(79),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.bl_no))])])]),_vm._v(" "),_c("tr",[_vm._m(80),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.vessel_sail))])])]),_vm._v(" "),_c("tr",[_vm._m(81),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.feeder_vessel))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{colspan:"2",width:"50%"}},[_vm._m(82),_vm._v(" "),_c("p",{staticStyle:{margin:"0"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}})]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{width:"25%"}},[_vm._m(83),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v(_vm._s(_vm.item.lc_issue_bank))]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"},domProps:{innerHTML:_vm._s(_vm.item.buyer_bank_branch_address)}})]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{rowspan:"5",width:"25%"}},[_vm._m(84),_vm._v(" "),_c("p",{staticStyle:{margin:"0","margin-bottom":"5px"}},[_c("b",[_vm._v(_vm._s(_vm.item.b_name)+" "+_vm._s(_vm.item.destination))])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("CARTON NO")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("GROSS WEIGHT")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("NET WEIGHT")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("SUPPLIER ITEM CODE")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("OVIESSE ITEM CODE")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("PS PER INNER BOX/BLISTER")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("TOTAL PCS PER MASTER")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("CARTON")])])]),_vm._v(" "),_c("tr",[_vm._m(85),_vm._v(" "),_vm._m(86),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{rowspan:"4",width:"25%"}},[_vm._m(87),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v(_vm._s(_vm.item.negotiating_bank))]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"},domProps:{innerHTML:_vm._s(_vm.item.lc_bank_branch_address)}})])]),_vm._v(" "),_c("tr",[_vm._m(88),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px",padding:"0 5px","text-transform":"uppercase"},attrs:{width:"30%"}},[_c("b",[_vm._v(": ")]),_vm._v(_vm._s(_vm.item.incoterm)+" "+_vm._s(_vm.item.port_of_loading))])]),_vm._v(" "),_c("tr",[_vm._m(89),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px",padding:"0 5px","text-transform":"uppercase"},attrs:{width:"30%"}},[_c("b",[_vm._v(": ")]),_vm._v(_vm._s(_vm.item.port_of_loading)+", Bangladesh")])]),_vm._v(" "),_c("tr",[_vm._m(90),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px",padding:"0 5px","text-transform":"uppercase"},attrs:{width:"30%"}},[_c("b",[_vm._v(": ")]),_vm._v(_vm._s(_vm.item.port_name)+", "+_vm._s(_vm.item.destination))])])])]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table c-table",attrs:{width:"100%"}},[_c("tbody",[parseInt(_vm.item.packing_data_length)>0?[_c("tr",[_vm._m(91),_vm._v(" "),_vm._m(92),_vm._v(" "),_vm._m(93),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{rowspan:"2"}},[_c("b",[_vm._v("Unit Price "),_c("br"),_vm._v(" "+_vm._s(_vm.item.currency_name)+" ")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{rowspan:"2"}},[_c("b",[_vm._v("Amount "),_c("br"),_vm._v(" Fob "+_vm._s(_vm.item.currency_name)+" ")])])]),_vm._v(" "),_vm._m(94),_vm._v(" "),_vm._l(_vm.item.packing_data,function(po,i){return[_vm._l(po.po_head_list,function(head,j){return[_vm._l(head.list,function(pitem,k){return[_c("tr",{key:i+"_"+j+"_"+k},[k===0?_c("td",{style:_vm.item.packing_data_rowspan>6?{paddingTop:"5px",paddingBottom:"5px"}:{paddingTop:"10px",paddingBottom:"10px"},attrs:{rowspan:head.rowspan}},[_vm._v(_vm._s(head.style))]):_vm._e(),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"},style:_vm.item.packing_data_rowspan>6?{paddingTop:"5px",paddingBottom:"5px"}:{paddingTop:"10px",paddingBottom:"10px"}},[_vm._v(_vm._s(pitem.description))]),_vm._v(" "),k===0?_c("td",{staticStyle:{"text-align":"center"},style:_vm.item.packing_data_rowspan>6?{paddingTop:"5px",paddingBottom:"5px"}:{paddingTop:"10px",paddingBottom:"10px"},attrs:{rowspan:head.rowspan}},[_vm._v(_vm._s(head.composition))]):_vm._e(),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right"},style:_vm.item.packing_data_rowspan>6?{paddingTop:"5px",paddingBottom:"5px"}:{paddingTop:"10px",paddingBottom:"10px"}},[_c("b",[_vm._v(_vm._s(pitem.qty)+" Pcs")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right"},style:_vm.item.packing_data_rowspan>6?{paddingTop:"5px",paddingBottom:"5px"}:{paddingTop:"10px",paddingBottom:"10px"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+_vm._s(_vm.number_format(pitem.unit_price)))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right"},style:_vm.item.packing_data_rowspan>6?{paddingTop:"5px",paddingBottom:"5px"}:{paddingTop:"10px",paddingBottom:"10px"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+_vm._s(_vm.number_format(pitem.value)))])])])];})];})];}),_vm._v(" "),_c("tr",[_c("td"),_vm._v(" "),_c("td"),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left"}},[_vm._v("\n                                          Cat No: "+_vm._s(_vm.item.cat_no)),_c("br"),_vm._v("\n                                          H.S Code: "+_vm._s(_vm.item.hs_code)+"\n                                          ")]),_vm._v(" "),_c("td"),_vm._v(" "),_c("td"),_vm._v(" "),_c("td")]),_vm._v(" "),_c("tr",[_c("td"),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(_vm.item.packing_carton)+" CTN")])]),_vm._v(" "),_vm._m(95),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right"}},[_c("b",[_vm._v(_vm._s(_vm.number_format(_vm.item.packing_qty))+" Pcs")])]),_vm._v(" "),_c("td"),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+_vm._s(_vm.number_format(_vm.item.packing_value)))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"right"},attrs:{colspan:"5"}},[_c("b",[_vm._v("LESS "+_vm._s(_vm.item.inspection_charge)+"% INSPECTION CHARGE =")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+_vm._s(_vm.number_format(_vm.item.total_discount_amount)))])])]),_vm._v(" "),_c("tr",[_c("td",{attrs:{colspan:"2"}}),_vm._v(" "),_vm._m(96),_vm._v(" "),_c("td",{staticStyle:{"border-left":"1px solid white","text-align":"right"}},[_c("b",[_vm._v(_vm._s(_vm.number_format(_vm.item.packing_qty))+" Pcs")])]),_vm._v(" "),_c("td",{staticStyle:{"border-left":"1px solid white"}}),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+_vm._s(_vm.number_format(_vm.item.total_invoice_value)))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"center"},attrs:{colspan:"6"}},[_c("b",[_vm._v("Total U.S. Dollars "+_vm._s(_vm.item.total_packing_value_in_words))])])])]:[_c("tr",[_vm._m(97),_vm._v(" "),_vm._m(98),_vm._v(" "),_vm._m(99),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{rowspan:"2"}},[_c("b",[_vm._v("Unit Price "),_c("br"),_vm._v(" "+_vm._s(_vm.item.currency_name)+" ")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{rowspan:"2"}},[_c("b",[_vm._v("Amount "),_c("br"),_vm._v(" Fob "+_vm._s(_vm.item.currency_name)+" ")])])]),_vm._v(" "),_vm._m(100),_vm._v(" "),_vm._m(101)]],2)]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table c-table",staticStyle:{"margin-top":"20px !important"},attrs:{width:"100%"}},[_c("tbody",[_vm._m(102),_vm._v(" "),_vm._l(_vm.item.packing_data,function(po,i){return[_vm._l(po.po_list,function(head,j){return[_c("tr",{key:i+"_"+j},[j===0?_c("td",{attrs:{rowspan:po.po_rowspan}},[_c("b",[_vm._v(_vm._s(po.po_no))])]):_vm._e(),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(head.gender))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(head.qty)+" Pcs")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(head.carton)+" Ctn")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseFloat(head.net_weight).toFixed(2))+" Kgs")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseFloat(head.gross_weight).toFixed(2))+" Kgs")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseFloat(head.cbm).toFixed(2))+" CBM")])])])];})];}),_vm._v(" "),_c("tr",[_vm._m(103),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(_vm.item.packing_qty)+" Pcs")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(_vm.item.packing_carton)+" Ctn")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseFloat(_vm.item.packing_net_weight).toFixed(2))+" Kgs")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseFloat(_vm.item.packing_gross_weight).toFixed(2))+" Kgs")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseFloat(_vm.item.packing_cbm).toFixed(2))+" CBM")])])])],2)]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table",staticStyle:{"margin-top":"10px !important"},attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_vm._m(104),_vm._v(" "),_vm._m(105),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-right":"1px solid white","border-bottom":"1px solid white"},attrs:{width:"20%"}},[_c("b",[_vm._v(_vm._s(_vm.item.packing_qty)+" Pcs")])]),_vm._v(" "),_c("td",{staticStyle:{"border-bottom":"1px solid white"},attrs:{width:"78%"}})]),_vm._v(" "),_c("tr",[_vm._m(106),_vm._v(" "),_vm._m(107),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-right":"1px solid white","border-bottom":"1px solid white"},attrs:{width:"20%"}},[_c("b",[_vm._v(_vm._s(_vm.item.packing_carton)+" CTN")])]),_vm._v(" "),_c("td",{staticStyle:{"border-bottom":"1px solid white"},attrs:{width:"78%"}})]),_vm._v(" "),_c("tr",[_vm._m(108),_vm._v(" "),_vm._m(109),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-right":"1px solid white","border-bottom":"1px solid white"},attrs:{width:"20%"}},[_c("b",[_vm._v(_vm._s(parseFloat(_vm.item.packing_net_weight).toFixed(2))+" KGS")])]),_vm._v(" "),_c("td",{staticStyle:{"border-bottom":"1px solid white"},attrs:{width:"78%"}})]),_vm._v(" "),_c("tr",[_vm._m(110),_vm._v(" "),_vm._m(111),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-right":"1px solid white","border-bottom":"1px solid white"},attrs:{width:"20%"}},[_c("b",[_vm._v(_vm._s(parseFloat(_vm.item.packing_gross_weight).toFixed(2))+" KGS")])]),_vm._v(" "),_c("td",{staticStyle:{"border-bottom":"1px solid white"},attrs:{width:"78%"}})]),_vm._v(" "),_c("tr",[_vm._m(112),_vm._v(" "),_vm._m(113),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-right":"1px solid white"},attrs:{width:"20%"}},[_c("b",[_vm._v(_vm._s(parseFloat(_vm.item.packing_cbm).toFixed(2))+" CBM")])]),_vm._v(" "),_c("td",{attrs:{width:"78%"}})]),_vm._v(" "),_vm.item.decleration?_c("tr",[_c("td",{staticStyle:{"text-align":"justify",padding:"5px 5px 15px 5px","text-transform":"uppercase"},attrs:{colspan:"6"}},[parseInt(_vm.item.hr_unit_id)===2?_c("p",[_c("b",[_vm._v("REX DECLARATION :"),_c("br"),_vm._v('The Exporter "Cutting Edge Industries Ltd." having the REX number "'+_vm._s(_vm.item.decleration_data.rex_no)+'" dt. '+_vm._s(_vm.item.decleration_data.rex_date)+' of the products covered by\n                                              this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according\n                                              to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" '+_vm._s(_vm.item.declaration_hscode))])]):_vm._e(),_vm._v(" "),parseInt(_vm.item.hr_unit_id)===1?_c("p",[_c("b",[_vm._v("REX DECLARATION :"),_c("br"),_vm._v('The Exporter "MBM GARMENTS LTD." having the REX number "'+_vm._s(_vm.item.decleration_data.rex_no)+'" of the products covered by this documents declares that, except where otherwise clearly\n                                              indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union\n                                              and that the origin criterion in "W" '+_vm._s(_vm.item.declaration_hscode))])]):_vm._e(),_vm._v(" "),parseInt(_vm.item.hr_unit_id)===3?_c("p",[_c("b",[_vm._v("REX DECLARATION :"),_c("br"),_vm._v('The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "'+_vm._s(_vm.item.decleration_data.rex_no)+'" of the products covered by this documents declares that, except where otherwise clearly\n                                              indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that\n                                              the origin criterion in "W" '+_vm._s(_vm.item.declaration_hscode))])]):_vm._e()])]):_vm._e()])])]):parseInt(_vm.item.mr_buyer_b_id)===56?_c("div",{staticStyle:{width:"100%"},attrs:{id:"printArea"}},[_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_vm._m(114),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"center",position:"relative"},attrs:{width:"100%",colspan:"2"}},[_c("h4",{staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"0",color:"black","font-size":"15px"}},[_vm._v("MANUFACTURER'S NAME AND ADDRESS: "+_vm._s(_vm.item.hr_unit_name))]),_vm._v(" "),_c("h5",{staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"0",color:"black","font-size":"12px"}},[_vm._v(_vm._s(_vm.item.hr_unit_address))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"vertical-align":"top !important",padding:"5px"},attrs:{width:"30%",rowspan:"2"}},[_c("b",{staticStyle:{"float":"left"}},[_vm._v(" "+_vm._s(parseInt(_vm.item.lc_type)===2?"L/C NO.:":"S/C No.:")+"  "+_vm._s(_vm.item.elc_no))]),_c("b",{staticStyle:{"float":"right"}},[_vm._v("DATE: "+_vm._s(_vm.dateFormat(_vm.item.elc_date)))])]),_vm._v(" "),_c("td",{staticStyle:{padding:"5px"},attrs:{width:"50%"}},[_c("b",{staticStyle:{"float":"left"}},[_vm._v("INV NO.: "+_vm._s(_vm.item.invoice_no))]),_c("b",{staticStyle:{"float":"right"}},[_vm._v("DATE: "+_vm._s(_vm.dateFormat(_vm.item.invoice_date)))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{padding:"5px"},attrs:{width:"50%"}},[_c("b",{staticStyle:{"float":"left"}},[_vm._v("EXP NO.: "+_vm._s(_vm.item.exp_no))]),_c("b",{staticStyle:{"float":"right"}},[_vm._v("DATE: "+_vm._s(_vm.dateFormat(_vm.item.exp_date)))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","border-bottom":"1px solid white",padding:"5px"},attrs:{width:"50%"}},[_vm._m(115),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v(" "+_vm._s(_vm.item.lc_issue_bank)+" ")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"},domProps:{innerHTML:_vm._s(_vm.item.buyer_bank_branch_address)}})]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","border-bottom":"1px solid white",padding:"5px"},attrs:{width:"50%"}},[_vm._m(116),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v(" "+_vm._s(_vm.item.negotiating_bank))]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"},domProps:{innerHTML:_vm._s(_vm.item.lc_bank_branch_address)}})])]),_vm._v(" "),_c("tr",[_vm._m(117),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","border-bottom":"1px solid white",padding:"5px"},attrs:{width:"50%"}},[_vm._m(118),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"5px 0 0 0"},domProps:{innerHTML:_vm._s(_vm.item.address)}}),_vm._v(" "),_c("p",{staticStyle:{margin:"10px 0 0 0"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Notify: "+_vm._s(Object.values(_vm.item.notify_party_contacts).length>0?1:""))])]),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"5px 0 0 0"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}}),_vm._v(" "),Object.values(_vm.item.notify_party_contacts).length>0?[_vm._l(_vm.item.notify_party_contacts,function(party,i){return[_c("p",{key:i+"1",staticStyle:{margin:"10px 0 0 0"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Notify: "+_vm._s(Object.values(_vm.item.notify_party_contacts).length>1?i+1:2))])]),_vm._v(" "),_c("div",{key:i+"2",staticClass:"custom-address",staticStyle:{margin:"5px 0"},domProps:{innerHTML:_vm._s(party.address)}})];})]:_vm._e()],2)])])]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_c("td",{staticStyle:{"vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("div",{staticStyle:{width:"100%"}},[_c("div",{staticStyle:{width:"50%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v("Port of Loading")]),_vm._v(" "),_c("div",{staticStyle:{width:"50%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v(": "+_vm._s(_vm.item.port_of_loading)+", Bangladesh")])]),_vm._v(" "),_c("div",{staticStyle:{width:"100%"}},[_c("div",{staticStyle:{width:"50%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v("Ultimate Destination")]),_vm._v(" "),_c("div",{staticStyle:{width:"50%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v(": "+_vm._s(_vm.item.port_name))])]),_vm._v(" "),_c("div",{staticStyle:{width:"100%"}},[_c("div",{staticStyle:{width:"50%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v("Inco Term")]),_vm._v(" "),_c("div",{staticStyle:{width:"50%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v(": "+_vm._s(_vm.item.incoterm))])]),_vm._v(" "),_vm._m(119),_vm._v(" "),_vm._m(120),_vm._v(" "),_vm._m(121)]),_vm._v(" "),_c("td",{staticClass:"valign-middle",staticStyle:{"vertical-align":"middle !important",padding:"5px"},attrs:{width:"50%"}},[_c("div",{staticStyle:{width:"100%",display:"flex","justify-content":"center"}},[_c("div",{staticStyle:{width:"40%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v("TTL GROSS WEIGHT")]),_vm._v(" "),_c("div",{staticStyle:{width:"40%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v(": "+_vm._s(parseFloat(_vm.item.total_gross_weight).toFixed(2))+" KGS")])]),_vm._v(" "),_c("div",{staticStyle:{width:"100%",display:"flex","justify-content":"center"}},[_c("div",{staticStyle:{width:"40%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v("TTL NET WEIGHT")]),_vm._v(" "),_c("div",{staticStyle:{width:"40%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v(": "+_vm._s(parseFloat(_vm.item.total_net_weight).toFixed(2))+" KGS")])]),_vm._v(" "),_c("div",{staticStyle:{width:"100%",display:"flex","justify-content":"center"}},[_c("div",{staticStyle:{width:"40%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v("TOTAL CBM")]),_vm._v(" "),_c("div",{staticStyle:{width:"40%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v(": "+_vm._s(parseFloat(_vm.item.total_cbm).toFixed(2))+" CBM")])]),_vm._v(" "),_c("div",{staticStyle:{width:"100%",display:"flex","justify-content":"center"}},[_c("div",{staticStyle:{width:"40%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v("CTN MEASUREMENT")]),_vm._v(" "),_c("div",{staticStyle:{width:"40%","text-transform":"uppercase","float":"left","font-weight":"bold",display:"flex"}},[_vm._v(": "),_c("span",{staticStyle:{"margin-left":"2px"},domProps:{innerHTML:_vm._s(_vm.item.ctn_measurement)}})])])])])])]),_vm._v(" "),_c("table",{staticClass:"table table-borderless custom-table",attrs:{width:"100%"}},[_c("tbody",[_vm._m(122),_vm._v(" "),_vm._l(_vm.item.export_po_list,function(group,i){return[_c("tr",{key:i+"_1"},[_c("td",{staticStyle:{padding:"5px","border-left":"1px solid black !important","border-right":"1px solid black !important"},attrs:{width:"100%",colspan:"6"}},[_vm._v(_vm._s(group.description))])]),_vm._v(" "),_c("tr",[_vm._m(123,true),_vm._v(" "),_vm._m(124,true),_vm._v(" "),_c("td",{staticStyle:{padding:"5px","border-right":"1px solid black !important"},attrs:{width:"50%",colspan:"4"}})]),_vm._v(" "),_vm._l(group.po_list,function(po,j){return _c("tr",{key:i+"_"+j},[_c("td",{staticStyle:{padding:"3px 5px","border-left":"1px solid black !important","border-right":"1px solid white","text-align":"center"},attrs:{width:"25%"}},[_c("b",[_vm._v(_vm._s(po.po_no))])]),_vm._v(" "),_c("td",{staticStyle:{padding:"3px 5px","border-right":"1px solid white","text-align":"center"},attrs:{width:"25%"}},[_c("b",[_vm._v(_vm._s(po.stl_no))])]),_vm._v(" "),_c("td",{staticStyle:{padding:"3px 5px","border-right":"1px solid white","text-align":"center"},attrs:{width:"10%"}},[_c("b",[_vm._v(_vm._s(po.qty))])]),_vm._v(" "),_c("td",{staticStyle:{padding:"3px 5px","border-right":"1px solid white","text-align":"center"},attrs:{width:"7%"}},[_c("b",[_vm._v(_vm._s(po.ctn_qty))])]),_vm._v(" "),_c("td",{staticStyle:{padding:"3px 5px","border-right":"1px solid white","text-align":"center"},attrs:{width:"10%"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+_vm._s(po.price))])]),_vm._v(" "),_c("td",{staticStyle:{padding:"3px 5px","text-align":"center","border-right":"1px solid black !important"},attrs:{width:"23%"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+_vm._s(po.value))])])]);}),_vm._v(" "),_c("tr",{key:i+"_2"},[_c("td",{staticStyle:{padding:"5px","border-left":"1px solid black !important","border-right":"1px solid black !important"},attrs:{colspan:"6"}},[_c("b",[_vm._v("HTS CODE # "+_vm._s(group.hs_code)+" CATEGORY # "+_vm._s(group.cat_no))])])])];}),_vm._v(" "),_vm._m(125),_vm._v(" "),_c("tr",[_vm._m(126),_vm._v(" "),_c("td",{staticStyle:{padding:"5px","border-right":"1px solid white","text-align":"center"},attrs:{width:"10%"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_invoice_qty)))])]),_vm._v(" "),_c("td",{staticStyle:{padding:"5px","border-right":"1px solid white","text-align":"center"},attrs:{width:"7%"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_ctn_qty)))])]),_vm._v(" "),_c("td",{staticStyle:{padding:"5px","border-right":"1px solid white","text-align":"center"},attrs:{width:"10%"}}),_vm._v(" "),_c("td",{staticStyle:{padding:"5px","text-align":"center","border-right":"1px solid black !important"},attrs:{width:"23%"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+_vm._s(parseFloat(_vm.item.total_invoice_value).toFixed(2)))])])])],2)]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_c("td",{staticStyle:{padding:"5px","text-transform":"uppercase","text-align":"center"},attrs:{width:"100%",colspan:"5"}},[_c("b",[_vm._v("U.S. DOLLARS "+_vm._s(_vm.item.total_invoice_value_in_words))])])]),_vm._v(" "),_vm._m(127),_vm._v(" "),_vm._m(128)])])]):parseInt(_vm.item.mr_buyer_b_id)===138?_c("div",{staticStyle:{width:"100%"},attrs:{id:"printArea"}},[_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_vm._m(129),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"center",padding:"5px","vertical-align":"middle"},attrs:{colspan:"2"}},[_vm._v("INVOICE NO. "+_vm._s(_vm.item.invoice_no))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center",padding:"5px","vertical-align":"middle"},attrs:{colspan:"2"}},[_vm._v("DATE.  "+_vm._s(_vm.item.invoice_date))])]),_vm._v(" "),_vm._m(130),_vm._v(" "),_vm._m(131),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"left",padding:"5px","vertical-align":"top"},attrs:{colspan:"2"}},[_c("div",{staticClass:"custom-address",staticStyle:{margin:"0","text-transform":"uppercase"},domProps:{innerHTML:_vm._s(_vm.item.address)}})]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center",padding:"5px","vertical-align":"top"},attrs:{colspan:"2"}},[_c("div",{staticClass:"custom-address",staticStyle:{margin:"0","text-transform":"uppercase"}},[_vm._v("\n                                              "+_vm._s(_vm.item.hr_unit_name)+" "),_c("br"),_vm._v("\n                                              "+_vm._s(_vm.item.hr_unit_address)+"\n                                          ")])])]),_vm._v(" "),_vm._m(132),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"left",padding:"5px","vertical-align":"top"},attrs:{colspan:"2"}},[_c("div",{staticClass:"custom-address",staticStyle:{margin:"0","text-transform":"uppercase"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}})]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center",padding:"5px","vertical-align":"top"},attrs:{colspan:"2"}},[_c("div",{staticClass:"custom-address",staticStyle:{margin:"0","text-transform":"uppercase"}},[_vm._v("\n                                              "+_vm._s(_vm.item.negotiating_bank)),_c("br"),_vm._v(" "),_c("span",{domProps:{innerHTML:_vm._s(_vm.item.lc_bank_branch_address)}}),_vm._v(" "),_c("br"),_vm._v("Swift No: "+_vm._s(_vm.item.lc_bank_branch_swift_code)+"\n                                              "),_c("br"),_vm._v(" A/C No - "+_vm._s(_vm.item.lc_bank_branch_acc_no)+"\n                                          ")])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"center","text-transform":"uppercase",padding:"5px","vertical-align":"middle"},attrs:{colspan:"4"}},[_vm._v("TERMS OF DELIVERY AND PAYMENT: "+_vm._s(_vm.item.incoterm)+" "+_vm._s(_vm.item.port_of_loading)+".")])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"center","text-transform":"uppercase",padding:"5px"},attrs:{colspan:"4"}},[_vm._v("\n                                         DRAWN UNDER PURCHASE "+_vm._s(parseInt(_vm.item.lc_type)===2?"L/C NO.":"CONTRACT NO.")+" "+_vm._s(_vm.item.elc_no)+" DATE: "+_vm._s(_vm.item.elc_date)+".\n                                      ")])]),_vm._v(" "),_vm._m(133),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"center","text-transform":"uppercase",padding:"5px","vertical-align":"top"},attrs:{colspan:"4"}},[_c("div",{staticClass:"custom-address",staticStyle:{margin:"0","text-transform":"uppercase"}},[_vm._v("\n                                              "+_vm._s(_vm.item.lc_issue_bank)),_c("br"),_vm._v(" "),_c("span",{domProps:{innerHTML:_vm._s(_vm.item.buyer_bank_branch_address)}})])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px"},attrs:{width:"25%"}},[_vm._v("EXP NUMBER")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","text-transform":"uppercase",padding:"5px","vertical-align":"middle"},attrs:{width:"25%"}},[_vm._v(_vm._s(_vm.item.exp_no))]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px"},attrs:{width:"25%"}},[_vm._v("EXP DATE")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","text-transform":"uppercase","vertical-align":"middle",padding:"5px"},attrs:{width:"25%"}},[_vm._v(_vm._s(_vm.item.exp_date))])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px"}},[_vm._v("MODE OF SHIPMENT")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","text-transform":"uppercase","vertical-align":"middle",padding:"5px"}},[_vm._v(_vm._s(_vm.item.shipping_mode_name))]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px"}},[_vm._v("COUNTRY OF ORIGIN")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","text-transform":"uppercase","vertical-align":"middle",padding:"5px"}},[_vm._v("BANGLADESH")])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px"}},[_vm._v("PORT OF LOADING")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","text-transform":"uppercase","vertical-align":"middle",padding:"5px"}},[_vm._v(_vm._s(_vm.item.port_of_loading)+", BANGALDESH")]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px"}},[_vm._v("PORT OF DESTINATION")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","text-transform":"uppercase","vertical-align":"middle",padding:"5px"}},[_vm._v(_vm._s(_vm.item.port_name))])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px"}},[_vm._v("B/L NO")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","text-transform":"uppercase","vertical-align":"middle",padding:"5px"}},[_vm._v(_vm._s(_vm.item.bl_no))]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px"}},[_vm._v("B/L DATE")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","text-transform":"uppercase","vertical-align":"middle",padding:"5px"}},[_vm._v(_vm._s(_vm.item.bl_date))])])])]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase","vertical-align":"middle",padding:"5px"},attrs:{rowspan:"2"}},[_vm._v("ORDER NO.")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase","vertical-align":"middle",padding:"5px"},attrs:{rowspan:"2"}},[_vm._v("STYLE NO.")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase","vertical-align":"middle",padding:"5px"},attrs:{rowspan:"2"}},[_vm._v("COLOR")]),_vm._v(" "),_vm._m(134),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase","vertical-align":"middle",padding:"5px"},attrs:{rowspan:"2"}},[_vm._v("DESCRIPTION OF GOODS")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase","vertical-align":"middle",padding:"5px"},attrs:{colspan:"2"}},[_vm._v(" "+_vm._s(_vm.item.incoterm)+" "+_vm._s(_vm.item.port_of_loading))])]),_vm._v(" "),_vm._m(135),_vm._v(" "),_vm._l(_vm.item.po_info,function(po,i){return _c("tr",{key:i},[_c("td",{staticStyle:{"text-align":"left","vertical-align":"middle",padding:"5px"}},[_vm._v(_vm._s(po.po_no))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","vertical-align":"middle",padding:"5px"}},[_vm._v(_vm._s(po.sl_no))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","vertical-align":"middle",padding:"5px"}},[_vm._v(_vm._s(po.pc9))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseInt(po.inv_qty)))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","vertical-align":"middle",padding:"5px","white-space":"nowrap"}},[_vm._v(_vm._s(po.garment_description))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","vertical-align":"middle",padding:"5px"}},[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(po.unit_price).toFixed(2)))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","vertical-align":"middle",padding:"5px"}},[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(po.value).toFixed(2)))])]);}),_vm._v(" "),_vm._m(136),_vm._v(" "),_c("tr",[_c("td",{attrs:{colspan:"4"}}),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","vertical-align":"middle",padding:"5px"}},[_vm._v("TOTAL")]),_vm._v(" "),_c("td"),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","vertical-align":"middle",padding:"5px"}},[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(_vm.item.total_invoice_value).toFixed(2)))])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"vertical-align":"bottom","padding-top":"10px",padding:"5px"},attrs:{colspan:"6"}},[_vm._v("\n                                          FAB: "+_vm._s(_vm.item.fabric_description)+"\n                                      ")]),_vm._v(" "),_c("td")]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"center","vertical-align":"middle",padding:"5px"}},[_vm._v("TOTAL")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","vertical-align":"middle",padding:"5px"}},[_vm._v(_vm._s(parseInt(_vm.item.total_invoice_qty)))]),_vm._v(" "),_c("td",{attrs:{rowspan:"2",colspan:"4"}}),_vm._v(" "),_c("td",{attrs:{rowspan:"2"}})]),_vm._v(" "),_vm._m(137)],2)]),_vm._v(" "),_c("table",{staticClass:"table table-borderless custom-table",attrs:{width:"100%"}},[_c("tbody",[_vm._m(138),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px","border-left":"1px solid"},attrs:{width:"25%"}},[_vm._v("TOTAL QTY")]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px"},attrs:{width:"35%"}},[_vm._v(_vm._s(parseInt(_vm.item.total_invoice_qty)))]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px","border-right":"1px solid"}},[_vm._v("COMPOSITION")])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px","border-left":"1px solid"},attrs:{width:"25%"}},[_vm._v("TOTAL CTN")]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px"},attrs:{width:"35%"}},[_vm._v(_vm._s(parseFloat(_vm.item.total_ctn_qty).toFixed(2)))]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px","border-right":"1px solid"}},[_vm._v("COLOR/SIZE")])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px","border-left":"1px solid"},attrs:{width:"25%"}},[_vm._v("TOTAL G.W.")]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px"},attrs:{width:"35%"}},[_vm._v(_vm._s(parseFloat(_vm.item.total_gross_weight).toFixed(2)))]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px","border-right":"1px solid"}},[_vm._v("PACKAGE")])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px","border-left":"1px solid"},attrs:{width:"25%"}},[_vm._v("TOTAL N.W.")]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px"},attrs:{width:"35%"}},[_vm._v(_vm._s(parseFloat(_vm.item.total_net_weight).toFixed(2)))]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px","border-right":"1px solid"}},[_vm._v("PACKAGE WEIGHT")])]),_vm._v(" "),_vm._m(139),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px","border-left":"1px solid"},attrs:{width:"25%"}},[_vm._v("TOTAL CBM:")]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px"},attrs:{width:"35%"}},[_vm._v(_vm._s(parseFloat(_vm.item.total_cbm).toFixed(2)))]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px","border-right":"1px solid"}},[_vm._v("PO NO")])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px","border-left":"1px solid","border-bottom":"1px solid"},attrs:{width:"25%"}},[_vm._v("H.S. CODE:")]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px","border-bottom":"1px solid"},attrs:{width:"35%"}},[_vm._v(_vm._s(_vm.item.hs_code))]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px","border-right":"1px solid","border-bottom":"1px solid"}},[_vm._v("SUPPLIER ITEM NO")])])])]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_c("td",{staticStyle:{"border-top":"0px","vertical-align":"top",padding:"5px","border-right":"0"},attrs:{width:"10%"}},[_vm._v(" Notes:")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"justify","border-top":"0px","vertical-align":"top",padding:"5px","border-left":"0"},attrs:{width:"90%"}},[_vm._v("\n                                          The exporter of the products covered by this document customs identification number "+_vm._s(_vm.item.shipping_bill_no)+" declares that,\n                                          except where otherwise clearly indicated, these products are of BANGLADESH preferential origin in accordance with\n                                          the rules of origin of the Generalised Scheme of Preferences of the UK and that the origin criterion met is 'W' \""+_vm._s(_vm.item.declaration_hscode)+'".\n\n                                      ')])])])])]):parseInt(_vm.item.mr_buyer_b_id)===123?_c("div",{staticStyle:{width:"100%"},attrs:{id:"printArea"}},[_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"center",position:"relative","vertical-align":"middle"},attrs:{colspan:"8"}},[_c("h3",{staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"5px 0",color:"black","font-size":"16px"}},[_vm._v(_vm._s(_vm.item.hr_unit_name))])])]),_vm._v(" "),_vm._m(140),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"left","vertical-align":"top !important",padding:"5px"},attrs:{colspan:"4",rowspan:"3",width:"50%"}},[_vm._m(141),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v(_vm._s(_vm.item.hr_unit_name))]),_vm._v(" "),_c("br"),_vm._v(" "+_vm._s(_vm.item.hr_unit_address)+"\n                                          ")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-left":"0px","border-right":"0px","border-bottom":"0px",padding:"5px","vertical-align":"middle"},attrs:{width:"35%",colspan:"3"}},[_vm._v("10 "),_c("b",[_vm._v("  Invoice No.: "+_vm._s(_vm.item.invoice_no))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-top":"0px","border-left":"0px","border-bottom":"0px",padding:"5px","vertical-align":"middle"},attrs:{width:"15%"}},[_c("b",[_vm._v("DT: "+_vm._s(_vm.item.invoice_date))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"5px","vertical-align":"middle"},attrs:{colspan:"3"}},[_vm._v("11 "),_c("b",[_vm._v("  "+_vm._s(parseInt(_vm.item.lc_type)===2?"L/C No.":"Contract No.")+": "+_vm._s(_vm.item.elc_no))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-top":"0px","border-bottom":"0px","border-left":"0px",padding:"5px","vertical-align":"middle"}},[_c("b",[_vm._v("DT: "+_vm._s(_vm.item.elc_date))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-left":"0px","border-right":"0px",padding:"5px","vertical-align":"middle"},attrs:{colspan:"3"}},[_vm._v("12 "),_c("b",[_vm._v("  Exp No.: "+_vm._s(_vm.item.exp_no))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-top":"0px","border-left":"0px",padding:"5px","vertical-align":"middle"}},[_c("b",[_vm._v("DT: "+_vm._s(_vm.item.exp_date))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{colspan:"4",width:"50%"}},[_vm._m(142),_vm._v(" "),_c("div",{domProps:{innerHTML:_vm._s(_vm.item.address)}})]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{colspan:"4",width:"50%"}},[_vm._m(143),_vm._v(" "),_c("div",{staticStyle:{margin:"0"}},[_c("b",[_vm._v(_vm._s(_vm.item.negotiating_bank))]),_c("br"),_vm._v(" "),_c("div",{staticStyle:{margin:"0"},domProps:{innerHTML:_vm._s(_vm.item.lc_bank_branch_address)}}),_vm._v(" "),_c("div",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("A/C#")]),_vm._v(" "+_vm._s(_vm.item.lc_bank_branch_acc_no)),_c("br"),_vm._v(" "),_c("b",[_vm._v("Swift#")]),_vm._v(_vm._s(_vm.item.lc_bank_branch_swift_code)+"\n                                              ")])])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{colspan:"4",width:"50%"}},[_vm._m(144),_vm._v(" "),_c("div",{staticStyle:{margin:"0","margin-top":"-5px"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}})]),_vm._v(" "),_vm._m(145)]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase",padding:"5px"},attrs:{colspan:"4"}},[_vm._v("04   TERMS OF DELIVERY: "+_vm._s(_vm.item.incoterm)+", BANGLADESH")]),_vm._v(" "),_c("td",{staticStyle:{padding:"5px"},attrs:{colspan:"4"}},[_vm._v("15   CONSIGNMENT OF: READYMADE GARMENTS")])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase",padding:"5px"},attrs:{colspan:"4"}},[_vm._v("05   PORT OF LOADING: "+_vm._s(_vm.item.port_of_loading)+", BANGLADESH")]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase",padding:"5px"},attrs:{colspan:"4"}},[_vm._v("16   DISPATCH: BY "+_vm._s(_vm.item.shipping_mode_name))])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase",padding:"5px"},attrs:{colspan:"4"}},[_vm._v("06   PORT OF DELIVERY: "+_vm._s(_vm.item.port_name))]),_vm._v(" "),_c("td",{staticStyle:{padding:"5px"},attrs:{colspan:"4"}},[_vm._v("17   CONTAINER NO:")])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase",padding:"5px"},attrs:{colspan:"4"}},[_vm._v("07   FEEDER VESSEL: "+_vm._s(_vm.item.feeder_vessel))]),_vm._v(" "),_c("td",{staticStyle:{padding:"5px"},attrs:{colspan:"4"}},[_vm._v("18   SEAL NO:")])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{padding:"5px"},attrs:{colspan:"4"}},[_vm._v("08   SHIPPING ON BOARD: ")]),_vm._v(" "),_c("td",{staticStyle:{padding:"5px"},attrs:{colspan:"4"}},[_vm._v("19   CARGO GROSS WEIGHT: "+_vm._s(_vm.item.total_gross_weight>0?_vm.item.total_gross_weight+" KGS":""))])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{padding:"5px"},attrs:{colspan:"4"}},[_vm._v("09   BILL OF LOADING NO: "+_vm._s(_vm.item.bl_no))]),_vm._v(" "),_c("td",{staticStyle:{padding:"5px"},attrs:{colspan:"4"}},[_vm._v("20   CARGO VOLUME: "+_vm._s(_vm.item.total_cbm>0?_vm.item.total_cbm+" CBM":""))])])])]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_vm._m(146),_vm._v(" "),_vm._l(_vm.item.po_info,function(po,i){return _c("tr",{key:i},[_c("td",{staticStyle:{"text-align":"center","white-space":"nowrap"}},[_vm._v(_vm._s(po.stl_no))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","text-transform":"uppercase","white-space":"nowrap"}},[_vm._v(_vm._s(po.garment_description))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","white-space":"nowrap"}},[_vm._v(_vm._s(po.po_no))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.hs_code))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.carton_qty?parseInt(po.carton_qty):0))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseInt(po.inv_qty))+" PCS")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_vm._v("US"+_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(po.unit_price).toFixed(2)))]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","white-space":"nowrap"}},[_vm._v("US"+_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(po.value).toFixed(2)))])]);}),_vm._v(" "),_vm._m(147),_vm._v(" "),_c("tr",[_vm._m(148),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_ctn_qty)))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_invoice_qty))+" PCS")])]),_vm._v(" "),_c("td"),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","white-space":"nowrap"}},[_c("b",[_vm._v("US"+_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(_vm.item.total_invoice_value).toFixed(2)))])])]),_vm._v(" "),_vm._m(149),_vm._v(" "),_vm.item.decleration?_c("tr",[_c("td",{staticStyle:{"text-align":"justify","text-transform":"uppercase",border:"0px","padding-top":"10px","padding-bottom":"10px"},attrs:{colspan:"8"}},[parseInt(_vm.item.hr_unit_id)===2?_c("p",[_vm._v('\n                                              The Exporter "Cutting Edge Industries Ltd." having the REX number "'+_vm._s(_vm.item.decleration_data.rex_no)+'" dt. '+_vm._s(_vm.item.decleration_data.rex_date)+' of the products covered by\n                                              this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according\n                                              to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" HS CODE '+_vm._s(_vm.item.declaration_hscode)+"\n                                          ")]):_vm._e(),_vm._v(" "),parseInt(_vm.item.hr_unit_id)===1?_c("p",[_vm._v('\n                                              The Exporter "MBM GARMENTS LTD." having the REX number "'+_vm._s(_vm.item.decleration_data.rex_no)+'" of the products covered by this documents declares that, except where otherwise clearly\n                                              indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union\n                                              and that the origin criterion in "W" HS CODE '+_vm._s(_vm.item.declaration_hscode)+"\n                                          ")]):_vm._e(),_vm._v(" "),parseInt(_vm.item.hr_unit_id)===3?_c("p",[_vm._v('\n                                              The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "'+_vm._s(_vm.item.decleration_data.rex_no)+'" of the products covered by this documents declares that, except where otherwise clearly\n                                              indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that\n                                              the origin criterion in "W" HS CODE '+_vm._s(_vm.item.declaration_hscode)+"\n                                          ")]):_vm._e()])]):_vm._e(),_vm._v(" "),_c("tr",[_vm._m(150),_vm._v(" "),_c("td",{staticStyle:{"border-top":"0px","border-right":"0px","border-bottom":"0px",padding:"5px"},attrs:{colspan:"6"}},[_c("b",[_vm._v("FABRICATION: "+_vm._s(_vm.item.fabric_description))])])]),_vm._v(" "),_c("tr",[_vm._m(151),_vm._v(" "),_c("td",{staticStyle:{"border-top":"0px","border-right":"0px","border-bottom":"0px","vertical-align":"middle",padding:"5px","text-transform":"uppercase"},attrs:{colspan:"6"}},[_c("b",[_vm._v("TOTAL U.S. DOLLARS: "+_vm._s(_vm.item.total_invoice_value_in_words))])])])],2)])]):parseInt(_vm.item.mr_buyer_b_id)===72||parseInt(_vm.item.mr_buyer_b_id)===121?_c("div",{staticStyle:{width:"100%"},attrs:{id:"printArea"}},[_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"center"},attrs:{width:"100%",colspan:"2"}},[_c("h3",{staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"0",color:"black","font-size":"18px"}},[_vm._v(_vm._s(_vm.item.hr_unit_name))]),_vm._v(" "),_c("span",{staticClass:"address",staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"0",color:"black"}},[_vm._v(_vm._s(_vm.item.hr_unit_address))]),_vm._v(" "),_c("h4",{staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"5px 0",color:"black","font-size":"15px"}},[_vm._v("COMMERCIAL INVOICE")])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"left","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._m(152),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("\n                                                  "+_vm._s(_vm.item.hr_unit_name)+" "),_c("br"),_vm._v("\n                                                  "+_vm._s(_vm.item.hr_unit_address)),_c("br"),_vm._v("\n                                                  "+_vm._s(_vm.item.hr_unit_telephone)+"\n                                              ")])])]),_vm._v(" "),_c("td",{staticStyle:{padding:"5px 0"},attrs:{width:"50%"}},[_c("table",{staticClass:"table table-borderless",staticStyle:{margin:"0px"},attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_vm._m(153),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-left":"0px","border-right":"0px",padding:"0px 5px 5px 5px"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.invoice_no))])]),_vm._v(" "),_vm._m(154),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-right":"0px","border-left":"0px",padding:"0px 5px 5px 5px"},attrs:{width:"20%"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.invoice_date))])])]),_vm._v(" "),_c("tr",[_vm._m(155),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-right":"0px",padding:"5px"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.exp_no))])]),_vm._v(" "),_vm._m(156),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-right":"0px","border-left":"0px",padding:"5px"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.exp_date))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"5px 5px 0px 5px"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.lc_type)===2?"L/C No.":"Contract No."))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"5px 5px 0px 5px"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.elc_no))])]),_vm._v(" "),_vm._m(157),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-right":"0px","border-left":"0px",padding:"5px 5px 0px 5px"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.elc_date))])])])])])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{width:"50%"}},[_vm._m(158),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v(_vm._s(_vm.item.negotiating_bank))]),_c("br"),_vm._v(" "),_c("b",{domProps:{innerHTML:_vm._s(_vm.item.lc_bank_branch_address)}}),_c("br"),_vm._v(" "),_c("b",[_vm._v("Swift No: "+_vm._s(_vm.item.lc_bank_branch_swift_code)),_c("br"),_vm._v(" Account No: "+_vm._s(_vm.item.lc_bank_branch_acc_no))])])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v(_vm._s(parseInt(_vm.item.lc_type)===2?"L/C":"Contract")+" Issuing Bank:")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v(_vm._s(_vm.item.lc_issue_bank))]),_c("br"),_vm._v(" "),_c("b",{domProps:{innerHTML:_vm._s(_vm.item.buyer_bank_branch_address)}}),_c("br"),_vm._v(" "),_c("b",[_vm._v("Swift : NDEA DK KK")])])])]),_vm._v(" "),!_vm.item.delivery_address&&_vm.item.notify_party_contacts.length===0?[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[parseInt(_vm.item.mr_buyer_b_id)===47||parseInt(_vm.item.mr_buyer_b_id)===56?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)!==99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant Address:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)===99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Account Of:")]):_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("For Account And Risk Of:")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[parseInt(_vm.item.mr_buyer_b_id)===44?_c("b",[_vm._v("\n                                                      GREAT SYNERGY LIMITED "),_c("br"),_vm._v("UNIT D, 8/F, MORRISON PLAZA, 9 "),_c("br"),_vm._v("MORRISON HILL ROAD, WANCHAI, HONG KONG\n                                                  ")]):_c("b",{domProps:{innerHTML:_vm._s(_vm.item.address)}})])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v(_vm._s(parseInt(_vm.item.mr_buyer_b_id)===44?"Delivery To Party:":"Notify Party:"))])]),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}})])])]:[_vm.item.delivery_address&&_vm.item.notify_party_contacts.length>0?[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[parseInt(_vm.item.mr_buyer_b_id)===47?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)!==99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant Address:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)===99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Account Of:")]):_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("For Account And Risk Of:")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[parseInt(_vm.item.mr_buyer_b_id)===44?_c("b",[_vm._v("\n                                                          GREAT SYNERGY LIMITED "),_c("br"),_vm._v("UNIT D, 8/F, MORRISON PLAZA, 9 "),_c("br"),_vm._v("MORRISON HILL ROAD, WANCHAI, HONG KONG\n                                                      ")]):_c("b",{domProps:{innerHTML:_vm._s(_vm.item.address)}})])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._l(_vm.item.notify_party_contacts,function(party,i){return[_c("p",{key:i+"1",staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Also Notify Party "+_vm._s(Object.values(_vm.item.notify_party_contacts).length>1?i+1:"")+":")])]),_vm._v(" "),_c("div",{key:i+"2",staticClass:"custom-address",staticStyle:{margin:"0 0 5px 0","font-weight":"bold"},domProps:{innerHTML:_vm._s(party.address)}})];})],2)]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v(_vm._s(parseInt(_vm.item.mr_buyer_b_id)===44?"Delivery To Party:":"Notify Party:"))])]),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"5px 0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}})]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v(_vm._s(parseInt(_vm.item.country_id)===99?"Delivery To":"Delivery Address:"))])]),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"5px 0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.delivery_address)}})])])]:_vm._e(),_vm._v(" "),_vm.item.delivery_address&&_vm.item.notify_party_contacts.length===0?[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[parseInt(_vm.item.mr_buyer_b_id)===47?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)!==99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant Address:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)===99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Account Of:")]):_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("For Account And Risk Of:")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0","margin-bottom":"10px"}},[parseInt(_vm.item.mr_buyer_b_id)===44?_c("b",[_vm._v("\n                                                          GREAT SYNERGY LIMITED "),_c("br"),_vm._v("UNIT D, 8/F, MORRISON PLAZA, 9 "),_c("br"),_vm._v("MORRISON HILL ROAD, WANCHAI, HONG KONG\n                                                      ")]):_c("b",{domProps:{innerHTML:_vm._s(_vm.item.address)}})])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%",rowspan:"2"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v(_vm._s(parseInt(_vm.item.country_id)===99?"Delivery To":"Delivery Address:"))])]),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.delivery_address)}})])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v(_vm._s(parseInt(_vm.item.mr_buyer_b_id)===44?"Delivery To Party:":"Notify Party:"))])]),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}})])])]:_vm._e(),_vm._v(" "),!_vm.item.delivery_address&&_vm.item.notify_party_contacts.length>0?[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[parseInt(_vm.item.mr_buyer_b_id)===47?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)!==99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant Address:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)===99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Account Of:")]):_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("For Account And Risk Of:")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0","margin-bottom":"10px"}},[parseInt(_vm.item.mr_buyer_b_id)===44?_c("b",[_vm._v("\n                                                          GREAT SYNERGY LIMITED "),_c("br"),_vm._v("UNIT D, 8/F, MORRISON PLAZA, 9 "),_c("br"),_vm._v("MORRISON HILL ROAD, WANCHAI, HONG KONG\n                                                      ")]):_c("b",{domProps:{innerHTML:_vm._s(_vm.item.address)}})])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%",rowspan:"2"}},[_vm._l(_vm.item.notify_party_contacts,function(party,i){return[_c("p",{key:i+"1",staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Also Notify Party "+_vm._s(i+1)+":")])]),_vm._v(" "),_c("div",{key:i+"2",staticClass:"custom-address",staticStyle:{margin:"0 0 5px 0","font-weight":"bold"},domProps:{innerHTML:_vm._s(party.address)}})];})],2)]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v(_vm._s(parseInt(_vm.item.mr_buyer_b_id)===44?"Delivery To Party:":"Notify Party:"))])]),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}})])])]:_vm._e()]],2)]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[parseInt(_vm.item.mr_buyer_b_id)===121?_c("tr",[_vm._m(159)]):_vm._e(),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"left","border-right":"0px","text-transform":"uppercase",padding:"5px"},style:parseInt(_vm.item.mr_buyer_b_id)===72?"border-top:0px;":"",attrs:{width:"25%"}},[_c("b",[_vm._v("Country of Origin : Bangladesh")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-right":"0px","text-transform":"uppercase",padding:"5px"},style:parseInt(_vm.item.mr_buyer_b_id)===72?"border-top:0px;":"",attrs:{width:"25%"}},[_c("b",[_vm._v("Port of Loading : "+_vm._s(_vm.item.port_of_loading))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-right":"0px","text-transform":"uppercase",padding:"5px"},style:parseInt(_vm.item.mr_buyer_b_id)===72?"border-top:0px;":"",attrs:{width:"25%"}},[_c("b",[_vm._v("Shipment Mode : "+_vm._s(_vm.item.shipping_mode_name))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase",padding:"5px"},style:parseInt(_vm.item.mr_buyer_b_id)===72?"border-top:0px;":"",attrs:{width:"25%"}},[_c("b",[_vm._v("Inco Term : "+_vm._s(_vm.item.incoterm))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"left","border-right":"0px","text-transform":"uppercase",padding:"5px"}},[_c("b",[_vm._v("Final Destination : "+_vm._s(_vm.item.destination))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-right":"0px","text-transform":"uppercase",padding:"5px"}},[_c("b",[_vm._v("Port Of Discharge : "+_vm._s(_vm.item.port_name))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-right":"0px","text-transform":"uppercase",padding:"5px"}},[_c("b",[_vm._v("Feeder VSL : "+_vm._s(_vm.item.feeder_vessel)+" "+_vm._s(_vm.item.feeder_voyage_no))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase",padding:"5px"}},[_c("b",[_vm._v("Sailing On/Or About : "+_vm._s(_vm.item.vessel_sail))])])])])]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_vm._m(160),_vm._v(" "),_vm._m(161),_vm._v(" "),_vm._m(162),_vm._v(" "),_vm._m(163),_vm._v(" "),_vm._m(164),_vm._v(" "),_vm._m(165),_vm._v(" "),_vm._m(166),_vm._v(" "),_vm._m(167),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"15%"}},[_c("b",[_vm._v("Amount "),_c("br"),_vm._v(" Fob "+_vm._s(_vm.item.currency_name)+" ")])])]),_vm._v(" "),_vm._l(_vm.item.po_info,function(po,i){return _c("tr",{key:i},[_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.po_no))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.stl_no))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"left",width:"200px","padding-left":"3px","padding-right":"3px"}},[_vm._v(_vm._s(po.garment_description))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"left","padding-left":"3px","padding-right":"3px"}},[_vm._v(_vm._s(po.fabric_description))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.hs_code))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.carton_qty?parseInt(po.carton_qty):0))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseInt(po.inv_qty)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"right","padding-right":"3px"}},[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseInt(_vm.view_type)===1?parseFloat(po.unit_price).toFixed(2):parseFloat(po.custom_price).toFixed(2)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"right","padding-right":"3px"}},[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseInt(_vm.view_type)===1?parseFloat(po.value).toFixed(2):parseFloat(po.custom_total).toFixed(2)))])]);}),_vm._v(" "),_c("tr",[_vm._m(168),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_ctn_qty)))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_invoice_qty)))])]),_vm._v(" "),_c("td"),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","padding-right":"3px"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseInt(_vm.view_type)===1?parseFloat(_vm.item.total_invoice_value).toFixed(2):parseFloat(_vm.item.custom_total).toFixed(2)))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"center"},attrs:{colspan:"9"}},[_c("b",[_vm._v("INVOICE VALUE IN WORDS: U.S. DOLLARS "+_vm._s(parseInt(_vm.view_type)===1?_vm.item.total_invoice_value_in_words:_vm.item.custom_total_invoice_value_in_words))])])])],2)]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_vm._m(169),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","padding-top":"5px","text-transform":"uppercase","border-bottom":"0px","border-left":"0px","border-top":"0px"}},[_c("b",[_vm._v(": "+_vm._s(parseFloat(_vm.item.total_gross_weight).toFixed(2))+" KG")])])]),_vm._v(" "),_c("tr",[_vm._m(170),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase","border-bottom":"0px","border-top":"0px","border-left":"0px"}},[_c("b",[_vm._v(": "+_vm._s(parseFloat(_vm.item.total_net_weight).toFixed(2))+" KG")])])]),_vm._v(" "),_c("tr",[_vm._m(171),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase","border-left":"0px","border-top":"0px","border-bottom":"0px"}},[_c("b",[_vm._v(": "+_vm._s(parseFloat(_vm.item.total_cbm).toFixed(2)))])])]),_vm._v(" "),_c("tr",[_vm._m(172),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase","padding-bottom":"5px","border-left":"0px","border-top":"0px"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.carton_measurement))])])]),_vm._v(" "),_vm.item.decleration?_c("tr",[_c("td",{staticStyle:{"text-align":"justify",padding:"5px 5px 15px 5px","text-transform":"uppercase"},attrs:{colspan:"11"}},[parseInt(_vm.item.hr_unit_id)===2?_c("p",[_c("b",[_vm._v("DECLARATION :")]),_c("br"),_vm._v('The Exporter "Cutting Edge Industries Ltd." having the REX number "'+_vm._s(_vm.item.decleration_data.rex_no)+'" dt. '+_vm._s(_vm.item.decleration_data.rex_date)+' of the products covered by\n                                              this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according\n                                              to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" HS CODE '+_vm._s(_vm.item.declaration_hscode)+"\n                                          ")]):_vm._e(),_vm._v(" "),parseInt(_vm.item.hr_unit_id)===1?_c("p",[_c("b",[_vm._v("DECLARATION :")]),_c("br"),_vm._v('The Exporter "MBM GARMENTS LTD." having the REX number "'+_vm._s(_vm.item.decleration_data.rex_no)+'" of the products covered by this documents declares that, except where otherwise clearly\n                                              indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union\n                                              and that the origin criterion in "W" HS CODE '+_vm._s(_vm.item.declaration_hscode)+"\n                                          ")]):_vm._e(),_vm._v(" "),parseInt(_vm.item.hr_unit_id)===3?_c("p",[_c("b",[_vm._v("DECLARATION :")]),_c("br"),_vm._v('The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "'+_vm._s(_vm.item.decleration_data.rex_no)+'" of the products covered by this documents declares that, except where otherwise clearly\n                                              indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that\n                                              the origin criterion in "W" HS CODE '+_vm._s(_vm.item.declaration_hscode)+"\n                                          ")]):_vm._e()])]):_vm._e()])])]):_c("div",{staticStyle:{width:"100%"},attrs:{id:"printArea"}},[_c("table",{staticClass:"table table-borderless",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"center",position:"relative"}},[parseInt(_vm.item.mr_buyer_b_id)===47?_c("img",{staticStyle:{height:"50px",position:"absolute",top:"0",left:"0"},attrs:{src:_vm.item.hr_unit_logo,alt:"Logo"}}):_vm._e(),_vm._v(" "),_c("h3",{staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"0",color:"black","font-size":"18px"}},[_vm._v(_vm._s(_vm.item.hr_unit_name))]),_vm._v(" "),_c("span",{staticClass:"address",staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"0",color:"black"}},[_vm._v(_vm._s(_vm.item.hr_unit_address))]),_vm._v(" "),_c("h4",{staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"5px 0",color:"black","font-size":"15px"}},[_vm._v("COMMERCIAL INVOICE")])])])])]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[parseInt(_vm.item.mr_buyer_b_id)===56?_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"left","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._m(173),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("\n                                                  "+_vm._s(_vm.item.hr_unit_name)+" "),_c("br"),_vm._v("\n                                                  "+_vm._s(_vm.item.hr_unit_address)),_c("br"),_vm._v("\n                                                  "+_vm._s(_vm.item.hr_unit_telephone)+"\n                                              ")])])]):_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"left","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px"}},[_vm._v(_vm._s(parseInt(_vm.item.mr_buyer_b_id)===44?"Shipper":"Shipper/Exporter")+":")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("\n                                                  "+_vm._s(_vm.item.hr_unit_name)+" "),_c("br"),_vm._v("\n                                                  "+_vm._s(_vm.item.hr_unit_address)),_c("br"),_vm._v("\n                                                  "+_vm._s(_vm.item.hr_unit_telephone)+"\n                                              ")])])]),_vm._v(" "),_c("td",{staticStyle:{padding:"5px 0"},attrs:{width:"50%"}},[_c("table",{staticClass:"table table-borderless",staticStyle:{margin:"0px"},attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_vm._m(174),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-left":"0px","border-right":"0px",padding:"0px 5px 5px 5px"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.invoice_no))])]),_vm._v(" "),_vm._m(175),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-right":"0px","border-left":"0px",padding:"0px 5px 5px 5px"},attrs:{width:"20%"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.invoice_date))])])]),_vm._v(" "),_c("tr",[_vm._m(176),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-right":"0px",padding:"5px"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.exp_no))])]),_vm._v(" "),_vm._m(177),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-right":"0px","border-left":"0px",padding:"5px"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.exp_date))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"5px 5px 0px 5px"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.lc_type)===2?"L/C No.":"Contract No."))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"5px 5px 0px 5px"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.elc_no))])]),_vm._v(" "),_vm._m(178),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-right":"0px","border-left":"0px",padding:"5px 5px 0px 5px"}},[_c("b",[_vm._v(": "+_vm._s(_vm.item.elc_date))])])])])])])]),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)===10?[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._m(179),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}})]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v(_vm._s(parseInt(_vm.item.lc_type)===2?"L/C":"CONTRACT")+" ISSUING BANK:")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v(_vm._s(_vm.item.lc_issue_bank))]),_c("br"),_vm._v(" "),_c("b",{domProps:{innerHTML:_vm._s(_vm.item.buyer_bank_branch_address)}})])])]),_vm._v(" "),!_vm.item.delivery_address&&_vm.item.notify_party_contacts.length===0?[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._m(180),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",{domProps:{innerHTML:_vm._s(_vm.item.address)}})])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{width:"50%"}},[_vm._m(181),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v(_vm._s(_vm.item.negotiating_bank))]),_c("br"),_vm._v(" "),_c("b",{domProps:{innerHTML:_vm._s(_vm.item.lc_bank_branch_address)}})])])])]:_vm._e(),_vm._v(" "),_vm.item.delivery_address&&_vm.item.notify_party_contacts.length>0?[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._m(182),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",{domProps:{innerHTML:_vm._s(_vm.item.address)}})])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{width:"50%"}},[_vm._m(183),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v(_vm._s(_vm.item.negotiating_bank))]),_c("br"),_vm._v(" "),_c("b",{domProps:{innerHTML:_vm._s(_vm.item.lc_bank_branch_address)}})])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._m(184),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"5px 0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.delivery_address)}})]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._l(_vm.item.notify_party_contacts,function(party,i){return[_c("p",{key:i+"1",staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Also Notify Party "+_vm._s(Object.values(_vm.item.notify_party_contacts).length>1?i+1:"")+":")])]),_vm._v(" "),_c("div",{key:i+"2",staticClass:"custom-address",staticStyle:{margin:"0 0 5px 0","font-weight":"bold"},domProps:{innerHTML:_vm._s(party.address)}})];})],2)])]:_vm._e(),_vm._v(" "),_vm.item.delivery_address&&_vm.item.notify_party_contacts.length===0?[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._m(185),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",{domProps:{innerHTML:_vm._s(_vm.item.address)}})])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{rowspan:"2",width:"50%"}},[_vm._m(186),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v(_vm._s(_vm.item.negotiating_bank))]),_c("br"),_vm._v(" "),_c("b",{domProps:{innerHTML:_vm._s(_vm.item.lc_bank_branch_address)}})])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._m(187),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"5px 0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.delivery_address)}})])])]:_vm._e(),_vm._v(" "),!_vm.item.delivery_address&&_vm.item.notify_party_contacts.length>0?[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._m(188),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",{domProps:{innerHTML:_vm._s(_vm.item.address)}})])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{rowspan:"2",width:"50%"}},[_vm._m(189),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v(_vm._s(_vm.item.negotiating_bank))]),_c("br"),_vm._v(" "),_c("b",{domProps:{innerHTML:_vm._s(_vm.item.lc_bank_branch_address)}})])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._l(_vm.item.notify_party_contacts,function(party,i){return[_c("p",{key:i+"1",staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Also Notify Party "+_vm._s(Object.values(_vm.item.notify_party_contacts).length>1?i+1:"")+":")])]),_vm._v(" "),_c("div",{key:i+"2",staticClass:"custom-address",staticStyle:{margin:"0 0 5px 0","font-weight":"bold"},domProps:{innerHTML:_vm._s(party.address)}})];})],2)])]:_vm._e()]:[_c("tr",[parseInt(_vm.item.mr_buyer_b_id)===56?_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{width:"50%"}},[_vm._m(190),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v(_vm._s(_vm.item.negotiating_bank))]),_c("br"),_vm._v(" "),_c("b",{domProps:{innerHTML:_vm._s(_vm.item.lc_bank_branch_address)}})])]):_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{width:"50%"}},[_vm._m(191),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v(_vm._s(_vm.item.negotiating_bank))]),_c("br"),_vm._v(" "),_c("b",{domProps:{innerHTML:_vm._s(_vm.item.lc_bank_branch_address)}}),_vm._v(" "),parseInt(_vm.item.country_id)===99||parseInt(_vm.item.mr_buyer_b_id)===138||parseInt(_vm.item.mr_buyer_b_id)===70?_c("b",[_c("br"),_vm._v("Swift No: "+_vm._s(_vm.item.lc_bank_branch_swift_code)),parseInt(_vm.item.mr_buyer_b_id)===70?_c("br"):_vm._e(),_vm._v(" Account No: "+_vm._s(_vm.item.lc_bank_branch_acc_no))]):_vm._e()])]),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===44?_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{width:"50%"}},[_vm._m(192),_vm._v(" "),_vm._m(193)]):parseInt(_vm.item.mr_buyer_b_id)===56?_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{width:"50%"}},[_vm._m(194),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v(_vm._s(_vm.item.lc_issue_bank))]),_c("br"),_vm._v(" "),_c("b",{domProps:{innerHTML:_vm._s(_vm.item.buyer_bank_branch_address)}})])]):_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v(_vm._s(parseInt(_vm.item.lc_type)===2?"L/C":"Contract")+" Issuing Bank:")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v(_vm._s(_vm.item.lc_issue_bank))]),_c("br"),_vm._v(" "),_c("b",{domProps:{innerHTML:_vm._s(_vm.item.buyer_bank_branch_address)}})])])]),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===47?[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._m(195),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v(_vm._s(_vm.item.b_name)+" HENNES & MAURITZ GBC AB")]),_c("br"),_vm._v(" "),_vm.item.address?_c("b",[_vm._v(_vm._s(_vm.item.address)+" "+_vm._s(_vm.item.city)+", "+_vm._s(_vm.item.cnt_name))]):_vm._e()])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._m(196),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}})])])]:[!_vm.item.delivery_address&&_vm.item.notify_party_contacts.length===0?[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[parseInt(_vm.item.mr_buyer_b_id)===47||parseInt(_vm.item.mr_buyer_b_id)===56?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)!==99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant Address:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)===99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Account Of:")]):_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("For Account And Risk Of:")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[parseInt(_vm.item.mr_buyer_b_id)===44?_c("b",[_vm._v("\n                                                              GREAT SYNERGY LIMITED "),_c("br"),_vm._v("UNIT D, 8/F, MORRISON PLAZA, 9 "),_c("br"),_vm._v("MORRISON HILL ROAD, WANCHAI, HONG KONG\n                                                          ")]):_c("b",{domProps:{innerHTML:_vm._s(_vm.item.address)}})])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v(_vm._s(parseInt(_vm.item.mr_buyer_b_id)===44?"Delivery To Party:":"Notify Party:"))])]),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}})])])]:_vm._e(),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===56?[_c("tr",[_vm._m(197),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._m(198),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"5px 0 0 0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.address)}}),_vm._v(" "),_c("p",{staticStyle:{margin:"10px 0 0 0"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Notify: "+_vm._s(Object.values(_vm.item.notify_party_contacts).length>0?1:""))])]),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"5px 0 0 0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}}),_vm._v(" "),Object.values(_vm.item.notify_party_contacts).length>0?[_vm._l(_vm.item.notify_party_contacts,function(party,i){return[_c("p",{key:i+"1",staticStyle:{margin:"10px 0 0 0"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Notify: "+_vm._s(Object.values(_vm.item.notify_party_contacts).length>1?parseInt(Object.values(_vm.item.notify_party_contacts).length)-parseInt(i)+1:2))])]),_vm._v(" "),_c("div",{key:i+"2",staticClass:"custom-address",staticStyle:{margin:"5px 0","font-weight":"bold"},domProps:{innerHTML:_vm._s(party.address)}})];})]:_vm._e()],2)])]:[_vm.item.delivery_address&&_vm.item.notify_party_contacts.length>0?[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[parseInt(_vm.item.mr_buyer_b_id)===47?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)!==99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant Address:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)===99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Account Of:")]):_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("For Account And Risk Of:")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[parseInt(_vm.item.mr_buyer_b_id)===44?_c("b",[_vm._v("\n                                                                  GREAT SYNERGY LIMITED "),_c("br"),_vm._v("UNIT D, 8/F, MORRISON PLAZA, 9 "),_c("br"),_vm._v("MORRISON HILL ROAD, WANCHAI, HONG KONG\n                                                              ")]):_c("b",{domProps:{innerHTML:_vm._s(_vm.item.address)}})])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_vm._l(_vm.item.notify_party_contacts,function(party,i){return[_c("p",{key:i+"1",staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Also Notify Party "+_vm._s(Object.values(_vm.item.notify_party_contacts).length>1?i+1:"")+":")])]),_vm._v(" "),_c("div",{key:i+"2",staticClass:"custom-address",staticStyle:{margin:"0 0 5px 0","font-weight":"bold"},domProps:{innerHTML:_vm._s(party.address)}})];})],2)]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v(_vm._s(parseInt(_vm.item.mr_buyer_b_id)===44?"Delivery To Party:":"Notify Party:"))])]),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"5px 0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}})]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v(_vm._s(parseInt(_vm.item.country_id)===99?"Delivery To":"Delivery Address:"))])]),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"5px 0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.delivery_address)}})])])]:_vm._e(),_vm._v(" "),_vm.item.delivery_address&&_vm.item.notify_party_contacts.length===0?[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[parseInt(_vm.item.mr_buyer_b_id)===47?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)!==99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant Address:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)===99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Account Of:")]):_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("For Account And Risk Of:")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0","margin-bottom":"10px"}},[parseInt(_vm.item.mr_buyer_b_id)===44?_c("b",[_vm._v("\n                                                                  GREAT SYNERGY LIMITED "),_c("br"),_vm._v("UNIT D, 8/F, MORRISON PLAZA, 9 "),_c("br"),_vm._v("MORRISON HILL ROAD, WANCHAI, HONG KONG\n                                                              ")]):_c("b",{domProps:{innerHTML:_vm._s(_vm.item.address)}})])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%",rowspan:"2"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v(_vm._s(parseInt(_vm.item.country_id)===99?"Delivery To":"Delivery Address:"))])]),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.delivery_address)}})])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v(_vm._s(parseInt(_vm.item.mr_buyer_b_id)===44?"Delivery To Party:":"Notify Party:"))])]),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}})])])]:_vm._e(),_vm._v(" "),!_vm.item.delivery_address&&_vm.item.notify_party_contacts.length>0?[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[parseInt(_vm.item.mr_buyer_b_id)===47?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)!==99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant Address:")]):parseInt(_vm.item.mr_buyer_b_id)===68&&parseInt(_vm.item.country_id)===99?_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Account Of:")]):_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("For Account And Risk Of:")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0","margin-bottom":"10px"}},[parseInt(_vm.item.mr_buyer_b_id)===44?_c("b",[_vm._v("\n                                                                  GREAT SYNERGY LIMITED "),_c("br"),_vm._v("UNIT D, 8/F, MORRISON PLAZA, 9 "),_c("br"),_vm._v("MORRISON HILL ROAD, WANCHAI, HONG KONG\n                                                              ")]):_c("b",{domProps:{innerHTML:_vm._s(_vm.item.address)}})])]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%",rowspan:"2"}},[_vm._l(_vm.item.notify_party_contacts,function(party,i){return[_c("p",{key:i+"1",staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Also Notify Party "+_vm._s(i+1)+":")])]),_vm._v(" "),_c("div",{key:i+"2",staticClass:"custom-address",staticStyle:{margin:"0 0 5px 0","font-weight":"bold"},domProps:{innerHTML:_vm._s(party.address)}})];})],2)]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v(_vm._s(parseInt(_vm.item.mr_buyer_b_id)===44?"Delivery To Party:":"Notify Party:"))])]),_vm._v(" "),_c("div",{staticClass:"custom-address",staticStyle:{margin:"0","font-weight":"bold"},domProps:{innerHTML:_vm._s(_vm.item.np_address)}})])])]:_vm._e()]]]],2)]),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)!==56?_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[parseInt(_vm.item.country_id)===99?_c("tr",[_vm._m(199)]):_vm._e(),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===138?_c("tr",{staticStyle:{"text-align":"center"}},[_c("td",{staticStyle:{"border-top":"0px","text-transform":"uppercase",padding:"5px"},attrs:{colspan:"4"}},[_c("b",[_vm._v("TERMS OF DELIVERY AND PAYMENT: "+_vm._s(_vm.item.incoterm)+" "+_vm._s(_vm.item.port_of_loading)+".")])])]):_vm._e(),_vm._v(" "),_c("tr",[_vm._m(200),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-right":"0px","text-transform":"uppercase",padding:"5px"},attrs:{width:"25%"}},[_c("b",[_vm._v("Port of Loading : "+_vm._s(_vm.item.port_of_loading))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-right":"0px","text-transform":"uppercase",padding:"5px"},attrs:{width:"25%"}},[_c("b",[_vm._v("Shipment Mode : "+_vm._s(_vm.item.shipping_mode_name))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-top":"0px","text-transform":"uppercase",padding:"5px"},attrs:{width:"25%"}},[_c("b",[_vm._v("Inco Term : "+_vm._s(_vm.item.incoterm))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"left","border-right":"0px","text-transform":"uppercase",padding:"5px"}},[_c("b",[_vm._v("Final Destination : "+_vm._s(_vm.item.destination))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-right":"0px","text-transform":"uppercase",padding:"5px"}},[_c("b",[_vm._v("Port Of Discharge : "+_vm._s(_vm.item.port_name))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-right":"0px","text-transform":"uppercase",padding:"5px"}},[_c("b",[_vm._v("Feeder VSL : "+_vm._s(_vm.item.feeder_vessel)+" "+_vm._s(_vm.item.feeder_voyage_no))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase",padding:"5px"}},[_c("b",[_vm._v("Sailing On/Or About : "+_vm._s(_vm.item.vessel_sail))])])]),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===44?_c("tr",[_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase",padding:"5px"},attrs:{colspan:"2"}},[_c("b",[_vm._v("AS PER CONTRACT: "+_vm._s(_vm.item.buyer_contract))])]),_vm._v(" "),_vm._m(201)]):_vm._e(),_vm._v(" "),parseInt(_vm.item.country_id)===101?_c("tr",[_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase",padding:"5px"},attrs:{colspan:"2"}},[_c("b",[_vm._v("IO No.: "+_vm._s(_vm.item.io_no))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase",padding:"5px"},attrs:{colspan:"2"}})]):_vm._e(),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===136?_c("tr",[_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase",padding:"5px"},attrs:{colspan:"2"}},[_c("b",[_vm._v("H.S CODE: "+_vm._s(_vm.item.hs_code))]),_c("br"),_vm._v(" "),_c("b",[_vm._v("CAT: "+_vm._s(_vm.item.cat_no))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase",padding:"5px"},attrs:{colspan:"2"}},[_c("b",[_vm._v("BL NO: "+_vm._s(_vm.item.bl_no))]),_c("br"),_vm._v(" "),_c("b",[_vm._v("DATE: "+_vm._s(_vm.item.bl_date))])])]):_vm._e(),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===134?_c("tr",[_vm._m(202)]):_vm._e(),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===134?_c("tr",[_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase",padding:"5px"},attrs:{colspan:"2"}},[_c("b",[_vm._v("H.S CODE: "+_vm._s(_vm.item.hs_code))]),_c("br"),_vm._v(" "),_c("b",[_vm._v("CAT: "+_vm._s(_vm.item.cat_no))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase",padding:"5px"},attrs:{colspan:"2"}},[_c("b",[_vm._v("BILL OF LADING NO: "+_vm._s(_vm.item.bl_no))]),_c("br"),_vm._v(" "),_c("b",[_vm._v("DATE: "+_vm._s(_vm.item.bl_date))])])]):_vm._e()])]):_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-right":"0px","text-transform":"uppercase",padding:"5px"},attrs:{width:"35%"}},[_c("b",[_vm._v("Port of Loading : "+_vm._s(_vm.item.port_of_loading)+", Bangladesh")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-right":"0px","text-transform":"uppercase",padding:"5px"}},[_c("b",[_vm._v("Ultimate Destination : "+_vm._s(_vm.item.port_name))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-top":"0px","text-transform":"uppercase",padding:"5px"},attrs:{width:"35%"}},[_c("b",[_vm._v("Inco Term : "+_vm._s(_vm.item.incoterm))])])]),_vm._v(" "),_vm._m(203)])]),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[parseInt(_vm.item.mr_buyer_b_id)===47&&parseInt(_vm.item.size_group_status)===1?[_c("tbody",[_c("tr",[_vm._m(204),_vm._v(" "),_vm._m(205),_vm._v(" "),_vm._m(206),_vm._v(" "),_vm._m(207),_vm._v(" "),_vm._m(208),_vm._v(" "),_vm._m(209),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"10%"}}),_vm._v(" "),_vm._m(210),_vm._v(" "),_vm._m(211),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"10%"}},[_c("b",[_vm._v("Amount "),_c("br"),_vm._v(" Fob "+_vm._s(_vm.item.currency_name)+" ")])])]),_vm._v(" "),_vm._l(_vm.item.po_info,function(po,i){return _vm._l(po.size_group,function(sg,k){return _c("tr",{key:i+"_"+k},[parseInt(k)===0?_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"},attrs:{rowspan:po.size_group.length}},[_vm._v(_vm._s(po.po_no))]):_vm._e(),_vm._v(" "),parseInt(k)===0?_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"left",width:"200px","padding-left":"3px","padding-right":"3px","text-transform":"uppercase"},attrs:{rowspan:po.size_group.length}},[_vm._v(_vm._s(po.garment_description))]):_vm._e(),_vm._v(" "),parseInt(k)===0?_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"left","padding-left":"3px","padding-right":"3px","text-transform":"uppercase"},attrs:{rowspan:po.size_group.length}},[_vm._v(_vm._s(po.fabric_description))]):_vm._e(),_vm._v(" "),parseInt(k)===0?_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"},attrs:{rowspan:po.size_group.length}},[_vm._v(_vm._s(po.hs_code))]):_vm._e(),_vm._v(" "),parseInt(k)===0?_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"},attrs:{rowspan:po.size_group.length}},[_vm._v(_vm._s(po.carton_qty?parseInt(po.carton_qty):0))]):_vm._e(),_vm._v(" "),parseInt(k)===0?_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"},attrs:{rowspan:po.size_group.length}},[_vm._v(_vm._s(parseFloat(parseInt(po.size_total_qty)/12).toFixed(2)))]):_vm._e(),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"left","text-transform":"uppercase"}},[_vm._v("("+_vm._s(_vm.alphabets[k])+")  "+_vm._s(sg.group_name))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseInt(sg.size)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"right","padding-right":"3px"}},[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(po.unit_price).toFixed(2)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"right","padding-right":"3px"}},[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(parseInt(sg.size)*parseFloat(po.unit_price)).toFixed(2)))])]);});}),_vm._v(" "),_c("tr",[_vm._m(212),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_ctn_qty)))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseFloat(_vm.item.total_size_dzn_qty).toFixed(2)))])]),_vm._v(" "),_c("td"),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_size_qty)))])]),_vm._v(" "),_c("td"),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","padding-right":"3px"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(_vm.item.total_invoice_value).toFixed(2)))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"center"},attrs:{colspan:"10"}},[_c("b",[_vm._v("INVOICE VALUE IN WORDS: "+_vm._s(_vm.item.total_invoice_value_in_words))])])])],2)]:parseInt(_vm.item.mr_buyer_b_id)===136||parseInt(_vm.item.mr_buyer_b_id)===134?[_c("tbody",[_c("tr",[_vm._m(213),_vm._v(" "),_vm._m(214),_vm._v(" "),_vm._m(215),_vm._v(" "),_vm._m(216),_vm._v(" "),_vm._m(217),_vm._v(" "),_vm._m(218),_vm._v(" "),_vm._m(219),_vm._v(" "),_vm._m(220),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"10%"}},[_c("b",[_vm._v("Amount "),_c("br"),_vm._v(" Fob "+_vm._s(_vm.item.currency_name)+" ")])])]),_vm._v(" "),_vm._l(_vm.item.po_info,function(po,i){return _c("tr",{key:i},[i===0&&parseInt(_vm.item.mr_buyer_b_id)===136?_c("td",{staticClass:"pt-6",staticStyle:{"vertical-align":"top !important"},attrs:{rowspan:Object.values(_vm.item.po_info).length}},[_vm._m(221,true),_vm._v(" "),_c("p",[_vm._v("STYLE NO :  ")]),_vm._v(" "),_c("p",[_vm._v("CARTON NO :     ")]),_vm._v(" "),_c("p",[_vm._v("PIECES :  ")]),_vm._v(" "),_vm._m(222,true),_vm._v(" "),_c("p",[_vm._v("COLOR / SIZE")]),_vm._v(" "),_c("p",[_vm._v("QTY :        PCS")]),_vm._v(" "),_c("p",[_vm._v("G.W. :        KGS")]),_vm._v(" "),_c("p",[_vm._v("N.W. :        KGS")]),_vm._v(" "),_c("p",[_vm._v("CARTON MEAS : CM")])]):_vm._e(),_vm._v(" "),i===0&&parseInt(_vm.item.mr_buyer_b_id)===134?_c("td",{staticClass:"pt-6",staticStyle:{"vertical-align":"top !important"},attrs:{rowspan:Object.values(_vm.item.po_info).length}},[_c("p",[_vm._v("ENTREPOT CONTINENTAL LOGLEERS")]),_vm._v(" "),_c("p",[_vm._v("LOG GRIMONPRE")]),_vm._v(" "),_c("p",[_vm._v("FRANCE")])]):_vm._e(),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.po_no))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.stl_no))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"left",width:"200px","padding-left":"3px","padding-right":"3px"}},[_vm._v(_vm._s(po.garment_description))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"left","padding-left":"3px","padding-right":"3px"}},[_vm._v(_vm._s(po.fabric_description))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.carton_qty?parseInt(po.carton_qty):0))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseInt(po.inv_qty)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"right","padding-right":"3px"}},[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(po.unit_price).toFixed(2)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"right","padding-right":"3px"}},[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(po.value).toFixed(2)))])]);}),_vm._v(" "),_c("tr",[_vm._m(223),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_ctn_qty)))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_invoice_qty)))])]),_vm._v(" "),_c("td"),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","padding-right":"3px"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(_vm.item.total_invoice_value).toFixed(2)))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"center"},attrs:{colspan:"9"}},[_c("b",[_vm._v("INVOICE VALUE IN WORDS: U.S. DOLLARS "+_vm._s(_vm.item.total_invoice_value_in_words))])])])],2)]:[_c("tbody",[_c("tr",[_vm._m(224),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)!==47?_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"10%"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.mr_buyer_b_id)===68?"Material":"Style No."))])]):_vm._e(),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===44?_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"10%"}},[_c("b",[_vm._v("Lot No.")])]):_vm._e(),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===44?_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"10%"}},[_c("b",[_vm._v("Delivery ID")])]):_vm._e(),_vm._v(" "),_vm._m(225),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)!==44&&parseInt(_vm.item.mr_buyer_b_id)!==56?_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"15%"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.mr_buyer_b_id)===47?"Fabrication":"Fabric Composition"))])]):_vm._e(),_vm._v(" "),_vm._m(226),_vm._v(" "),_vm._m(227),_vm._v(" "),_vm._m(228),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===47?_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"8%"}},[_c("b",[_vm._v("DOZ Qty")])]):_vm._e(),_vm._v(" "),_vm._m(229),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"15%"}},[_c("b",[_vm._v("Amount "),_c("br"),_vm._v(" Fob "+_vm._s(_vm.item.currency_name)+" ")])])]),_vm._v(" "),_vm._l(_vm.item.po_info,function(po,i){return _c("tr",{key:i},[_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.po_no)+_vm._s(po.sl_no?"-"+po.sl_no:""))]),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)!==47?_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseInt(_vm.item.mr_buyer_b_id)===68?po.pc9:po.stl_no))]):_vm._e(),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===44?_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.lot_no))]):_vm._e(),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===44?_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.delivery_id))]):_vm._e(),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"left",width:"200px","padding-left":"3px","padding-right":"3px"}},[_vm._v(_vm._s(po.garment_description))]),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)!==44&&parseInt(_vm.item.mr_buyer_b_id)!==56?_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"left","padding-left":"3px","padding-right":"3px"}},[_vm._v(_vm._s(po.fabric_description))]):_vm._e(),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.hs_code))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.carton_qty?parseInt(po.carton_qty):0))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseInt(po.inv_qty)))]),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===47?_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseFloat(parseInt(po.inv_qty)/12).toFixed(2)))]):_vm._e(),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"right","padding-right":"3px"}},[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(po.unit_price).toFixed(2)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"right","padding-right":"3px"}},[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(po.value).toFixed(2)))])]);}),_vm._v(" "),_c("tr",[parseInt(_vm.item.mr_buyer_b_id)===47?_c("td",{staticStyle:{"text-align":"right"},attrs:{colspan:"4"}},[_c("b",[_vm._v("TOTAL")])]):parseInt(_vm.item.mr_buyer_b_id)===44?_c("td",{staticStyle:{"text-align":"right"},attrs:{colspan:"6"}},[_c("b",[_vm._v("TOTAL")])]):parseInt(_vm.item.mr_buyer_b_id)===56?_c("td",{staticStyle:{"text-align":"right"},attrs:{colspan:"4"}},[_c("b",[_vm._v("TOTAL")])]):_c("td",{staticStyle:{"text-align":"right"},attrs:{colspan:"5"}},[_c("b",[_vm._v("TOTAL")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_ctn_qty)))])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_invoice_qty)))])]),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===47?_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseFloat(parseInt(_vm.item.total_invoice_qty)/12).toFixed(2)))])]):_vm._e(),_vm._v(" "),_c("td"),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===44?[_c("td",{staticStyle:{"text-align":"right","padding-right":"3px"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(_vm.item.invoice_value).toFixed(2)))])])]:[_c("td",{staticStyle:{"text-align":"right","padding-right":"3px"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(_vm.item.total_invoice_value).toFixed(2)))])])]],2),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===44?[_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"right"},attrs:{colspan:"9"}},[_vm._v("\n                                                  DEDUCT "),_c("b",[_vm._v(_vm._s(_vm.item.pli_discount))]),_vm._v(" PERCENT FOR P.L.I. ( - )\n                                              ")]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"right"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(_vm.item.pli_discount_amount).toFixed(2)))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"right"},attrs:{colspan:"9"}},[_vm._v("\n                                              DEDUCT "),_c("b",[_vm._v(_vm._s(_vm.item.spl_discount))]),_vm._v(" PERCENT FOR SPECIAL PROGRAM ( - )\n\n                                              ")]),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"right"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(_vm.item.spl_discount_amount).toFixed(2)))])])]),_vm._v(" "),_c("tr",[_vm._m(230),_vm._v(" "),_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"right"}},[_c("b",[_vm._v(_vm._s(_vm.item.currency_symbol)+" "+_vm._s(parseFloat(_vm.item.total_invoice_value).toFixed(2)))])])])]:_vm._e(),_vm._v(" "),_c("tr",[parseInt(_vm.item.mr_buyer_b_id)===44?[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"center"},attrs:{colspan:"10"}},[_c("b",[_vm._v("INVOICE VALUE IN WORDS: U.S. DOLLARS "+_vm._s(_vm.item.total_invoice_value_in_words))])])]:parseInt(_vm.item.mr_buyer_b_id)===56?[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"center"},attrs:{colspan:"8"}},[_c("b",[_vm._v("INVOICE VALUE IN WORDS: U.S. DOLLARS "+_vm._s(_vm.item.total_invoice_value_in_words))])])]:[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"center"},attrs:{colspan:"9"}},[_c("b",[_vm._v("INVOICE VALUE IN WORDS: U.S. DOLLARS "+_vm._s(_vm.item.total_invoice_value_in_words))])])]],2)],2)]],2),_vm._v(" "),_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_c("tr",[_vm._m(231),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","padding-top":"5px","text-transform":"uppercase","border-bottom":"0px","border-left":"0px","border-top":"0px"}},[_c("b",[_vm._v(": "+_vm._s(parseFloat(_vm.item.total_gross_weight).toFixed(2))+" KG")])])]),_vm._v(" "),_c("tr",[_vm._m(232),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase","border-bottom":"0px","border-top":"0px","border-left":"0px"}},[_c("b",[_vm._v(": "+_vm._s(parseFloat(_vm.item.total_net_weight).toFixed(2))+" KG")])])]),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===134?_c("tr",[_vm._m(233),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase","border-left":"0px","border-top":"0px","border-bottom":"0px"}},[_c("b",[_vm._v(": "+_vm._s(parseInt(_vm.item.total_invoice_qty)))])])]):_vm._e(),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===134?_c("tr",[_vm._m(234),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase","border-left":"0px","border-top":"0px","border-bottom":"0px"}},[_c("b",[_vm._v(": "+_vm._s(parseInt(_vm.item.total_ctn_qty)))])])]):_vm._e(),_vm._v(" "),_c("tr",[_vm._m(235),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase","border-left":"0px","border-top":"0px","border-bottom":"0px"}},[_c("b",[_vm._v(": "+_vm._s(parseFloat(_vm.item.total_cbm).toFixed(2)))])])]),_vm._v(" "),_c("tr",[_c("td",{staticStyle:{"text-align":"left","padding-left":"5px","padding-bottom":"5px","text-transform":"uppercase","border-top":"0px","border-right":"0px"},style:parseInt(_vm.item.mr_buyer_b_id)===68||parseInt(_vm.item.mr_buyer_b_id)===47?"border-bottom:0px;":"",attrs:{width:"20%"}},[_c("b",[_vm._v("Carton Measurement")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase","padding-bottom":"5px","border-left":"0px","border-top":"0px"},style:parseInt(_vm.item.mr_buyer_b_id)===68||parseInt(_vm.item.mr_buyer_b_id)===47?"border-bottom:0px;":""},[_c("b",[_vm._v(": "+_vm._s(_vm.item.carton_measurement))])])]),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===68?_c("tr",[_c("td",{staticStyle:{padding:"5px","text-transform":"uppercase"},attrs:{colspan:"9"}},[_vm._m(236),_vm._v(" "),_c("p",{staticStyle:{margin:"10px 0"}},[_c("b",[_vm._v(_vm._s(_vm.item.warehouse_address_id?_vm.item.warehouse_address:_vm.item.destination))])]),_vm._v(" "),_vm._m(237),_vm._v(" "),_vm._m(238)])]):_vm._e(),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===47?_c("tr",[_c("td",{staticStyle:{padding:"5px"},attrs:{colspan:"9"}},[_vm._m(239),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("VIA HAMBURG IN TRANSIT")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("To :")]),_vm._v(" "+_vm._s(_vm.item.dc_code))]),_vm._v(" "),_c("p",{staticStyle:{"margin-top":"5px","margin-bottom":"5px"}},[_c("b",[_vm._v("ORDER NO.")]),_vm._v(" "+_vm._s(_vm.item.order_code))]),_vm._v(" "),_vm._m(240),_vm._v(" "),_vm._m(241),_vm._v(" "),_vm._m(242),_vm._v(" "),_vm._m(243),_vm._v(" "),_vm._m(244),_vm._v(" "),_vm._m(245),_vm._v(" "),_vm._m(246),_vm._v(" "),_vm._m(247),_vm._v(" "),_vm._m(248)])]):_vm._e(),_vm._v(" "),_vm.item.decleration?_c("tr",[_c("td",{staticStyle:{"text-align":"justify",padding:"5px 5px 15px 5px","text-transform":"uppercase"},attrs:{colspan:"11"}},[parseInt(_vm.item.hr_unit_id)===2?_c("p",[_c("b",[_vm._v("DECLARATION :")]),_c("br"),_vm._v('The Exporter "Cutting Edge Industries Ltd." having the REX number "'+_vm._s(_vm.item.decleration_data.rex_no)+'" dt. '+_vm._s(_vm.item.decleration_data.rex_date)+' of the products covered by\n                                              this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according\n                                              to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" HS CODE '+_vm._s(_vm.item.declaration_hscode)+"\n                                          ")]):_vm._e(),_vm._v(" "),parseInt(_vm.item.hr_unit_id)===1?_c("p",[_c("b",[_vm._v("DECLARATION :")]),_c("br"),_vm._v('The Exporter "MBM GARMENTS LTD." having the REX number "'+_vm._s(_vm.item.decleration_data.rex_no)+'" of the products covered by this documents declares that, except where otherwise clearly\n                                              indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union\n                                              and that the origin criterion in "W" HS CODE '+_vm._s(_vm.item.declaration_hscode)+"\n                                          ")]):_vm._e(),_vm._v(" "),parseInt(_vm.item.hr_unit_id)===3?_c("p",[_c("b",[_vm._v("DECLARATION :")]),_c("br"),_vm._v('The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "'+_vm._s(_vm.item.decleration_data.rex_no)+'" of the products covered by this documents declares that, except where otherwise clearly\n                                              indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that\n                                              the origin criterion in "W" HS CODE '+_vm._s(_vm.item.declaration_hscode)+"\n                                          ")]):_vm._e()])]):_vm._e(),_vm._v(" "),parseInt(_vm.item.mr_buyer_b_id)===138?_c("tr",[_c("td",{staticStyle:{"text-align":"justify",padding:"5px 5px 15px 5px","text-transform":"uppercase"},attrs:{colspan:"11"}},[_c("p",[_c("b",[_vm._v("Notes: ")]),_vm._v("The exporter of the products covered by this document customs identification number "+_vm._s(_vm.item.shipping_bill_no)+" declares that,\n                                              except where otherwise clearly indicated, these products are of BANGLADESH preferential origin in accordance with\n                                              the rules of origin of the Generalised Scheme of Preferences of the UK and that the origin criterion met is 'W' \""+_vm._s(_vm.item.declaration_hscode)+'".\n                                          ')])])]):_vm._e()])]),_vm._v(" "),_c("div",{staticStyle:{width:"100%","margin-top":"20px"}},[_c("div",{staticStyle:{width:"60%",margin:"0 auto","text-align":"center"}},[parseInt(_vm.item.country_id)===99?_c("table",{staticClass:"table table-bordered custom-table",attrs:{width:"100%"}},[_c("tbody",[_vm._m(249),_vm._v(" "),_vm._m(250),_vm._v(" "),_vm._l(_vm.item.po_info,function(po,i){return _c("tr",{key:i},[_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.pc9))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(po.po_no))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"center"}},[_vm._v(_vm._s(parseInt(po.inv_qty)))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"right","padding-right":"3px"}},[_vm._v("RS "+_vm._s(po.inr>0?parseFloat(po.inr).toFixed(2):"0.00"))]),_vm._v(" "),_c("td",{staticClass:"pt-6",staticStyle:{"text-align":"right","padding-right":"3px"}},[_vm._v("RS "+_vm._s(parseFloat(po.inr_total).toFixed(2)))])]);}),_vm._v(" "),_c("tr",[_vm._m(251),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v(_vm._s(parseInt(_vm.item.total_invoice_qty))+" PCS")])]),_vm._v(" "),_c("td"),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","padding-right":"3px"}},[_c("b",[_vm._v("RS "+_vm._s(_vm.item.inr_total))])])])],2)]):_vm._e()])])]),_vm._v(" "),_c("div",{staticClass:"panel w100 mt-5"},[_c("table",{staticClass:"table table-bordered table-heading",staticStyle:{width:"100%"}},[_vm._m(252),_vm._v(" "),_c("tbody",[_vm.item.files.length>0?_vm._l(_vm.item.files,function(file,index){return _c("tr",{key:index},[_c("td",{staticClass:"text-center"},[_vm._v(_vm._s(index+1))]),_vm._v(" "),_c("td",{staticClass:"text-center",domProps:{innerHTML:_vm._s(file.icon)}}),_vm._v(" "),_c("td",{staticClass:"text-left"},[_vm._v(_vm._s(file.file_name))]),_vm._v(" "),_c("td",{staticClass:"text-center"},[file.file_name!=="Packaging"?_c("a",{staticClass:"btn btn-sm btn-success",attrs:{href:file.file_path,download:""}},[_c("i",{staticClass:"ace-icon fa fa-download bigger-120"})]):_vm._e(),_vm._v(" "),file.file_name==="Packaging"&&file.total_files>0?_c("a",{staticClass:"btn btn-sm btn-success",attrs:{target:"_blank",href:"/commercial/export/export-entry/packaging-files-download/".concat(_vm.item.id)}},[_c("i",{staticClass:"ace-icon fa fa-download bigger-120"})]):_vm._e()])]);}):_vm._e(),_vm._v(" "),_c("tr",{key:_vm.item.files.length+1},[_c("td",{staticClass:"text-center"},[_vm._v(_vm._s(_vm.item.files.length+1))]),_vm._v(" "),_vm._m(253),_vm._v(" "),_c("td",{staticClass:"text-left"},[_vm._v("VGM")]),_vm._v(" "),_c("td",{staticClass:"text-center"},[_c("a",{staticClass:"btn btn-sm btn-success",attrs:{target:"_blank",href:"/commercial/export/export-document/vgm-download/".concat(_vm.item.id,"?type=vgm")}},[_c("i",{staticClass:"ace-icon fa fa-download bigger-120"})])])]),_vm._v(" "),_c("tr",{key:_vm.item.files.length+2},[_c("td",{staticClass:"text-center"},[_vm._v(_vm._s(_vm.item.files.length+2))]),_vm._v(" "),_vm._m(254),_vm._v(" "),_c("td",{staticClass:"text-left"},[_vm._v("VGM APL")]),_vm._v(" "),_c("td",{staticClass:"text-center"},[_c("a",{staticClass:"btn btn-sm btn-success",attrs:{target:"_blank",href:"/commercial/export/export-document/vgm-download/".concat(_vm.item.id,"?type=apl_vgm")}},[_c("i",{staticClass:"ace-icon fa fa-download bigger-120"})])])]),_vm._v(" "),[1,11].includes(parseInt(_vm.item.ship_mode_id))&&parseInt(_vm.item.mr_buyer_b_id)===72?_c("tr",{key:_vm.item.files.length+3},[_c("td",{staticClass:"text-center"},[_vm._v(_vm._s(_vm.item.files.length+3))]),_vm._v(" "),_vm._m(255),_vm._v(" "),_c("td",{staticClass:"text-left"},[_vm._v("AIR NOC")]),_vm._v(" "),_c("td",{staticClass:"text-center"},[_c("a",{staticClass:"btn btn-sm btn-success",attrs:{target:"_blank",href:"/commercial/export/export-entry/air_noc/".concat(_vm.item.id)}},[_c("i",{staticClass:"ace-icon fa fa-download bigger-120"})])])]):_vm._e()],2)])])])])])]);};var staticRenderFns=[function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",[_vm._v("Exporter:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-left":"0px","border-right":"0px",padding:"0 5px"},attrs:{width:"10%"}},[_c("b",[_vm._v("Invoice No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"0 5px"}},[_c("b",[_vm._v("U/D NO.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-right":"0px",padding:"0 5px","border-bottom":"0"}},[_c("b",[_vm._v("Exp No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{margin:"0"}},[_vm._v("INVOICE ADDRESS & CONSIGNEE ADDRESS:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%",colspan:"3"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{margin:"0"}},[_vm._v("COUNTRY OF ORIGIN OF GOODS:")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("BANGLADESH")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{margin:"0"}},[_vm._v("TERMS OF DELIVERY AND PAYMENT:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"25%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{margin:"0"}},[_vm._v("PRE-CARRIAGE BY:")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("TRUCK")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{margin:"0"}},[_vm._v("PLACE OF RECEIPT BY PRE-CARRIER:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{margin:"0"}},[_vm._v("CORRESPONDING BANK:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{margin:"0"}},[_vm._v("PORT OF LOADING:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{margin:"0"}},[_vm._v("PORT OF DISCHARGE:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{margin:"0"}},[_vm._v("FINAL DESTINATION:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top","border-bottom":"1px solid white"},attrs:{colspan:"6"}},[_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("Description OF GOODS &/or Services")])])]),_vm._v(" "),_c("td",{staticStyle:{"border-bottom":"1px solid white"},attrs:{colspan:"7"}})]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("PO/MATERIAL")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("TOTAL PACK"),_c("br"),_vm._v("PIECES")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("TOTAL "),_c("br"),_vm._v("PIECES")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("TOTAL CTNS")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("MATERIAL/GROUP")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("FABRIC COMPOSITION")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("TOTAL NET"),_c("br"),_vm._v("WEIGHT")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("TOTAL GROSS"),_c("br"),_vm._v("WEIGHT")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("TOTAL"),_c("br"),_vm._v("CBM")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("UNIT")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("H.S. CODE")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right"}},[_c("b",[_vm._v("GRAND TOTAL")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v("CM")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{padding:"5px","text-transform":"uppercase","vertical-align":"top"},attrs:{width:"15%"}},[_c("p",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0 0 5px 0"}},[_c("b",[_vm._v("SHIPPING MARKS")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("G.S")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("Order No. : ")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("Style No. : ")]),_c("br"),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("C/No. : ")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Delivery Address:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Notify Party:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Original Shipping Documents:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Advising Bank:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("PO/MATERIAL")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("TOTAL PIECES")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("TOTAL CTNS")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("TOTAL NET WEIGHT")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("TOTAL GROSS WEIGHT")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("TOTAL CBM")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("H.S. CODE")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("FABRIC COMPOSITION")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"center"},attrs:{colspan:"9"}},[_c("h4",{staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"5px 0",color:"black","font-size":"15px"}},[_vm._v("COMMERCIAL INVOICE")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",[_vm._v("A/C & RISK:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-left":"0px","border-right":"0px",padding:"0 5px"}},[_c("b",[_vm._v("INVOICE NO.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-top":"0px","border-left":"0px",padding:"0 5px","border-right":"0px"}},[_c("b",[_vm._v("DATE:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-bottom":"0px","border-left":"0px",padding:"0 5px","border-right":"0px"}},[_c("b",[_vm._v("DATE: ")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-right":"0px",padding:"0 5px","border-bottom":"0"}},[_c("b",[_vm._v("EXP NO.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-left":"0px",padding:"0 5px","border-bottom":"0","border-right":"0px"}},[_c("b",[_vm._v("DATE: ")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"0 5px"}},[_c("b",[_vm._v("MASTER LC.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-bottom":"0px","border-left":"0px",padding:"0 5px","border-right":"0px"}},[_c("b",[_vm._v("DATE: ")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",[_vm._v("SHIPPER/EXPORTER/MANUFACTURER:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",[_vm._v("PAYING BANK:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",[_c("b",[_vm._v("TERMS OF PAYMENT: ")]),_vm._v(" DA AT 90 DAYS FROM SHIP DATE")]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",[_vm._v("EXPORTER BANK:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Notify Party")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px","border-right":"0px","border-top":"0px","border-bottom":"0px"},attrs:{colspan:"2"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",[_vm._v("GOODS ORIGIN")])])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-top":"0px","border-bottom":"0px"},attrs:{colspan:"3"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",[_vm._v(":")]),_vm._v(" BANGLADESH")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px","border-right":"0px","border-top":"0px","border-bottom":"0px"},attrs:{colspan:"2"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",[_vm._v("TERMS OF SHIPMENT")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px","border-right":"0px","border-top":"0px"},attrs:{colspan:"2"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",[_vm._v("SHIPMENT MODE")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"border-right":"0px","padding-left":"5px"},attrs:{colspan:"2"}},[_c("b",[_vm._v("REMARKS:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{colspan:"2"}},[_c("b",[_vm._v("MARKS AND NUMBERS")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{colspan:"3"}},[_c("b",[_vm._v("DESCRIPTION OF GOODS")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{colspan:"2"}},[_c("b",[_vm._v("QUANTITY")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("UNIT "),_c("br"),_vm._v("PRICE")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("VALUE"),_c("br"),_vm._v("U.S. DOLLARS")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"vertical-align":"top","border-left":"0px","border-right":"0px","border-bottom":"0","padding-top":"10px"},attrs:{colspan:"3"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("READY MADE GARMENTS:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"center","border-top":"0px","border-right":"0px","border-bottom":"0","text-transform":"uppercase"},attrs:{colspan:"2"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("SHIPPING MARKS:")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","border-left":"0px","border-bottom":"0","border-right":"0px","text-transform":"uppercase","padding-left":"10px"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("PO NO.")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","border-left":"0px","border-bottom":"0","border-right":"0px","text-transform":"uppercase","padding-left":"10px"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("STYLE NO.")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","border-left":"0px","border-bottom":"0","border-right":"0px","text-transform":"uppercase"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("COLOR")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","border-left":"0px","border-bottom":"0","border-right":"0px","text-transform":"uppercase"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("QTY/PCS")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","border-left":"0px","border-bottom":"0","border-right":"0px","text-transform":"uppercase"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("CTN QTY")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","border-left":"0px","border-bottom":"0","border-right":"0px","text-transform":"uppercase"}}),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","border-left":"0px","border-bottom":"0","text-transform":"uppercase"}})]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right",padding:"5px"},attrs:{colspan:"5"}},[_c("b",[_vm._v("TOTAL")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right",padding:"5px"}},[_c("b",[_vm._v("USD")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"border-right":"0px","border-bottom":"0px","padding-left":"5px","vertical-align":"top"},attrs:{colspan:"2"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("REMARKS:")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-right":"0px","border-left":"0px","border-bottom":"0px","vertical-align":"top"},attrs:{colspan:"4"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("SALER/VENDOR NAME:")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-bottom":"0px","vertical-align":"top"},attrs:{colspan:"3"}},[_vm._v("WINNERS CREATIONS LTD.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"border-right":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"},attrs:{colspan:"2"}}),_vm._v(" "),_c("td",{staticStyle:{"text-align":"right","border-right":"0px","border-left":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"},attrs:{colspan:"4"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("ADDRESS:")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-top":"0px","border-bottom":"0px","vertical-align":"top"},attrs:{colspan:"3"}},[_vm._v("HOUSE NO. 10-KA, ROAD NO.10, BARIDHARA, GULSHAN")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"border-right":"0px","border-bottom":"0px","border-top":"0px","padding-left":"5px","vertical-align":"top"}},[_c("b",[_vm._v("TTL QUANTITY")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-right":"0px","border-left":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"},attrs:{colspan:"4"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("ZIP CODE:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"border-right":"0px","border-bottom":"0px","border-top":"0px","padding-left":"5px","vertical-align":"top"}},[_c("b",[_vm._v("TTL CARTONS")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-right":"0px","border-left":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"},attrs:{colspan:"4"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("CITY:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"border-right":"0px","border-bottom":"0px","border-top":"0px","padding-left":"5px","vertical-align":"top"}},[_c("b",[_vm._v("TTL GRS WT.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-right":"0px","border-left":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"},attrs:{colspan:"4"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("COUNTRY:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"border-right":"0px","border-bottom":"0px","border-top":"0px","padding-left":"5px","vertical-align":"top"}},[_c("b",[_vm._v("TTL NET WT.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"border-right":"0px","border-bottom":"0px","border-top":"0px","padding-left":"5px","vertical-align":"top"}},[_c("b",[_vm._v("TTL VOLUME")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-right":"0px","border-left":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"},attrs:{colspan:"4"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("MANUFACTURER'S FULL NAME:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-right":"0px","border-left":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"},attrs:{colspan:"4"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("ADDRESS:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-right":"0px","border-left":"0px","border-bottom":"0px","border-top":"0px","vertical-align":"top"},attrs:{colspan:"4"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("CITY:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"right","border-right":"0px","border-left":"0px","border-top":"0px","border-bottom":"0px","vertical-align":"top"},attrs:{colspan:"4"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("ZIP CODE:")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-top":"0px","border-bottom":"0px",padding:"5px","vertical-align":"top"},attrs:{colspan:"3"}},[_vm._v(" 1702")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"right","border-right":"0px","border-left":"0px","border-top":"0px","vertical-align":"top"},attrs:{colspan:"4"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("COUNTRY:")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-top":"0px",padding:"5px","vertical-align":"top"},attrs:{colspan:"3"}},[_vm._v(" BANGLADESH")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px"}},[_vm._v("Shipper/Exporter:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-right":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v("Invoice Number")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-right":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v("Date")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v("L/C Number")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v("Date")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px"}},[_vm._v("For Accounts & Risk Of:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-right":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v("Exp No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-right":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v("Date")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-right":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v("B/L No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-right":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v("Date")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-right":"0px",padding:"0 5px"},attrs:{width:"25%"}},[_c("b",[_vm._v("Vessel No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Notify:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("LC Issuing Bank:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px"}},[_c("b",[_vm._v("SHIPPING MARKS")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-right":"0px",padding:"0 5px"},attrs:{width:"20%"}},[_c("b",[_vm._v("Country Of Origin")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-left":"0px",padding:"0 5px","text-transform":"uppercase"},attrs:{width:"30%"}},[_c("b",[_vm._v(": ")]),_vm._v("Bangladesh")]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Beneficiary Bank:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-right":"0px",padding:"0 5px"},attrs:{width:"20%"}},[_c("b",[_vm._v("Term")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-right":"0px",padding:"0 5px"},attrs:{width:"20%"}},[_c("b",[_vm._v("Port Of Loading")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-right":"0px",padding:"0 5px"},attrs:{width:"20%"}},[_c("b",[_vm._v("Country Of Destination")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{rowspan:"2"}},[_c("b",[_vm._v("Style No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{colspan:"2"}},[_c("b",[_vm._v("Goods Description")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{rowspan:"2"}},[_c("b",[_vm._v("Quantity")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("Description")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("Composition")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v("TOTAL")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v("TOTAL")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{rowspan:"2"}},[_c("b",[_vm._v("Style No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{colspan:"2"}},[_c("b",[_vm._v("Goods Description")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{rowspan:"2"}},[_c("b",[_vm._v("Quantity")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("Description")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"}},[_c("b",[_vm._v("Composition")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"center"},attrs:{colspan:"6"}},[_vm._v("No Data Found")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v("STYLE")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v("GROUP")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v("TOTAL QTY")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v("CTN QTY")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v("NET WT.")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v("GROSS WT.")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v("MEAS")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center"},attrs:{colspan:"2"}},[_c("b",[_vm._v("Total")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"border-right":"1px solid white","border-bottom":"1px solid white"},attrs:{width:"20%"}},[_c("b",[_vm._v("Total Qty")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"border-right":"1px solid white","border-bottom":"1px solid white"},attrs:{width:"2%"}},[_c("b",[_vm._v(":")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"border-right":"1px solid white","border-bottom":"1px solid white"},attrs:{width:"20%"}},[_c("b",[_vm._v("Total Ctn")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"border-right":"1px solid white","border-bottom":"1px solid white"},attrs:{width:"2%"}},[_c("b",[_vm._v(":")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"border-right":"1px solid white","border-bottom":"1px solid white"},attrs:{width:"20%"}},[_c("b",[_vm._v("Total Net Wt.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"border-right":"1px solid white","border-bottom":"1px solid white"},attrs:{width:"2%"}},[_c("b",[_vm._v(":")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"border-right":"1px solid white","border-bottom":"1px solid white"},attrs:{width:"20%"}},[_c("b",[_vm._v("Total Gross Wt.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"border-right":"1px solid white","border-bottom":"1px solid white"},attrs:{width:"2%"}},[_c("b",[_vm._v(":")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"border-right":"1px solid white"},attrs:{width:"20%"}},[_c("b",[_vm._v("Total CBM")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"border-right":"1px solid white"},attrs:{width:"2%"}},[_c("b",[_vm._v(":")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"center",position:"relative"},attrs:{width:"100%",colspan:"2"}},[_c("h3",{staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"0",color:"black","font-size":"16px"}},[_vm._v("COMMERCIAL INVOICE")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("S/C Issuing Bank Name & Address:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Advising Bank:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","border-bottom":"1px solid white",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px"}},[_c("b",[_vm._v("MARKS & Number:")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("VENDOR #")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("PRODUCT ID")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("MEAS :          INCH")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("G. W. :          KGS")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("N. W. :          KGS")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("CARTON COUNT :       OF")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("P.O. # :")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("STYLE :")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("COLOR :")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("SIZE :")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("QUANTITY :          PCS")]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_vm._v("MADE IN BANGLADESH")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("div",{staticStyle:{width:"100%"}},[_c("div",{staticStyle:{width:"50%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v("Country Of Origin")]),_vm._v(" "),_c("div",{staticStyle:{width:"50%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v(": Bangladesh")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("div",{staticStyle:{width:"100%"}},[_c("div",{staticStyle:{width:"50%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v("Freight")]),_vm._v(" "),_c("div",{staticStyle:{width:"50%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v(": Collect")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("div",{staticStyle:{width:"100%"}},[_c("div",{staticStyle:{width:"50%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v("MID Code Number")]),_vm._v(" "),_c("div",{staticStyle:{width:"50%","text-transform":"uppercase","float":"left","font-weight":"bold"}},[_vm._v(": BDCUTEDG1612GAZ")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{padding:"5px","vertical-align":"top","border-left":"1px solid black !important","border-right":"1px solid black !important","border-bottom":"1px solid black !important"},attrs:{width:"50%",colspan:"2"}},[_c("b",[_vm._v("DESCRIPTION OF GOODS")])]),_vm._v(" "),_c("td",{staticStyle:{padding:"5px","text-align":"center","border-right":"1px solid black !important","border-bottom":"1px solid black !important"},attrs:{width:"10%"}},[_c("b",[_vm._v("QUANTITY"),_c("br"),_vm._v("PCS")])]),_vm._v(" "),_c("td",{staticStyle:{padding:"5px","text-align":"center","border-right":"1px solid black !important","border-bottom":"1px solid black !important"},attrs:{width:"7%"}},[_c("b",[_vm._v("CTN"),_c("br"),_vm._v("QTY")])]),_vm._v(" "),_c("td",{staticStyle:{padding:"5px","text-align":"center","border-right":"1px solid black !important","border-bottom":"1px solid black !important"},attrs:{width:"10%"}},[_c("b",[_vm._v("UNIT PRICE"),_c("br"),_vm._v("FOB/PC")])]),_vm._v(" "),_c("td",{staticStyle:{padding:"5px","text-align":"center","border-right":"1px solid black !important","border-bottom":"1px solid black !important"},attrs:{width:"23%"}},[_c("b",[_vm._v("AMOUNT IN"),_c("br"),_vm._v("US$")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{padding:"5px","border-left":"1px solid black !important","border-right":"1px solid white","text-align":"center"},attrs:{width:"25%"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("PO.NO.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{padding:"5px","border-right":"1px solid white","text-align":"center"},attrs:{width:"25%"}},[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("STYLE NO.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"border-bottom":"1px solid black !important","border-left":"1px solid black !important","border-right":"1px solid black !important"},attrs:{colspan:"6"}})]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{padding:"5px","border-left":"1px solid black !important"},attrs:{width:"50%",colspan:"2"}},[_c("b",[_vm._v("TOTAL")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{padding:"5px","text-align":"center"},attrs:{width:"100%",colspan:"5"}},[_c("b",[_vm._v("WE CERTIFY NO WOOD PACKING MATERIAL IS IN THIS SHIPMENT")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{padding:"5px","text-align":"center","border-left":"1px solid white","border-right":"1px solid white","border-bottom":"1px solid white"},attrs:{width:"100%",colspan:"5"}},[_c("b",[_vm._v("GOODS ARE OF BANGLADESH ORIGIN")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"center",position:"relative","vertical-align":"middle"},attrs:{colspan:"4"}},[_c("h4",{staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"5px 0",color:"black","font-size":"15px"}},[_vm._v("COMMERCIAL INVOICE")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{height:"25px"},attrs:{colspan:"4"}})]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"left",padding:"5px","vertical-align":"middle"},attrs:{colspan:"2"}},[_vm._v("FOR ACCOUNT AND RISK OF")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center",padding:"5px","vertical-align":"middle"},attrs:{colspan:"2"}},[_vm._v("SHIPPER")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"left",padding:"5px","vertical-align":"middle"},attrs:{colspan:"2"}},[_vm._v("NOTIFY")]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center",padding:"5px","vertical-align":"middle"},attrs:{colspan:"2"}},[_vm._v("NEGOTIATING BANK")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"center","text-transform":"uppercase",padding:"5px","vertical-align":"middle"},attrs:{colspan:"4"}},[_vm._v("APPLICANT BANK")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase","vertical-align":"middle",padding:"5px"},attrs:{rowspan:"2"}},[_vm._v("QUANTITY "),_c("br"),_vm._v("IN PCS")]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{height:"25px"}}),_vm._v(" "),_c("td",{staticStyle:{height:"25px"}})]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{height:"25px"}}),_vm._v(" "),_c("td",{staticStyle:{height:"25px"}}),_vm._v(" "),_c("td",{staticStyle:{height:"25px"}}),_vm._v(" "),_c("td",{staticStyle:{height:"25px"}}),_vm._v(" "),_c("td",{staticStyle:{height:"25px"}}),_vm._v(" "),_c("td",{staticStyle:{height:"25px"}}),_vm._v(" "),_c("td",{staticStyle:{height:"25px"}})]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td"),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center","vertical-align":"middle",padding:"5px"}},[_vm._v("PCS")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"border-top":"0px","border-left":"1px solid"},attrs:{width:"60%",colspan:"2"}}),_vm._v(" "),_c("td",{staticStyle:{"border-top":"0px","vertical-align":"middle",padding:"5px","border-right":"1px solid"},attrs:{width:"40%"}},[_vm._v("DESCRIPTION")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px","border-left":"1px solid"},attrs:{width:"25%"}},[_vm._v("CTN Measurement")]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px"},attrs:{width:"35%"}},[_vm._v("AS MENTIONED IN PACKING LIST")]),_vm._v(" "),_c("td",{staticStyle:{"vertical-align":"middle",padding:"5px","border-right":"1px solid"}},[_vm._v("QUANTITY")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-transform":"uppercase","text-align":"center",position:"relative","vertical-align":"middle"},attrs:{colspan:"8"}},[_c("h4",{staticStyle:{"text-transform":"uppercase","font-weight":"bold",margin:"5px 0",color:"black","font-size":"14px"}},[_vm._v("COMMERCIAL INVOICE")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_vm._v("01"),_c("b",{staticStyle:{margin:"0"}},[_vm._v("    Shipper/Exporter:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_vm._v("02 "),_c("b",{staticStyle:{margin:"0"}},[_vm._v("  FOR ACCOUNT & RISK OF:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_vm._v("13 "),_c("b",{staticStyle:{margin:"0"}},[_vm._v("  NAME & ADDRESS OF NEGOTIATING BANK:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0"}},[_vm._v("03 "),_c("b",{staticStyle:{margin:"0"}},[_vm._v("  NOTIFY PARTY AND CONSIGNEE:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important","text-decoration-thickness":"2px",padding:"5px"},attrs:{colspan:"4",width:"50%"}},[_c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_vm._v("14 "),_c("b",{staticStyle:{margin:"0"}},[_vm._v("  PAYMENT MODE:")])]),_vm._v(" "),_c("div",{staticStyle:{margin:"0"}},[_vm._v("TT PAYMENT AGAINST COPY OF BILL OF LADING")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"border-top":"0px","text-align":"center"}},[_c("b",[_vm._v("ITEM NO")])]),_vm._v(" "),_c("td",{staticStyle:{"border-top":"0px","text-align":"center"}},[_c("b",[_vm._v("DESCRIPTION OF GOODS")])]),_vm._v(" "),_c("td",{staticStyle:{"border-top":"0px","text-align":"center"}},[_c("b",[_vm._v("PO NUMBER")])]),_vm._v(" "),_c("td",{staticStyle:{"border-top":"0px","text-align":"center"}},[_c("b",[_vm._v("H.S. CODE NO")])]),_vm._v(" "),_c("td",{staticStyle:{"border-top":"0px","text-align":"center"}},[_c("b",[_vm._v("CTN QNTY")])]),_vm._v(" "),_c("td",{staticStyle:{"border-top":"0px","text-align":"center"}},[_c("b",[_vm._v("QUANTITY")])]),_vm._v(" "),_c("td",{staticStyle:{"border-top":"0px","text-align":"center"}},[_c("b",[_vm._v("UNIT PRICE (FOB CTG.)")])]),_vm._v(" "),_c("td",{staticStyle:{"border-top":"0px","text-align":"center"}},[_c("b",[_vm._v("AMOUNT")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{height:"30px"},attrs:{colspan:"4"}}),_vm._v(" "),_c("td"),_vm._v(" "),_c("td"),_vm._v(" "),_c("td"),_vm._v(" "),_c("td")]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right"},attrs:{colspan:"4"}},[_c("b",[_vm._v("TOTAL")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{height:"20px"},attrs:{colspan:"8"}})]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{padding:"5px"},attrs:{colspan:"2"}},[_c("b",[_vm._v("SHIPPING MARKS")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{padding:"5px"},attrs:{colspan:"2"}},[_vm._v("\n                                          P.O. NUMBER:"),_c("br"),_vm._v("\n                                          STYLE NO:"),_c("br"),_vm._v("\n                                          DESCRIPTION:"),_c("br"),_vm._v("\n                                          COLOUR:"),_c("br"),_vm._v("\n                                          SIZE:"),_c("br"),_vm._v("\n                                          QUANTITY:"),_c("br"),_vm._v("\n                                          MONTH/YEAR:"),_c("br"),_vm._v("\n                                          CARTON NUMBER:\n                                      ")]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px"}},[_vm._v("Shipper/Exporter:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-left":"0px","border-right":"0px",padding:"0px 5px 5px 5px"},attrs:{width:"23%"}},[_c("b",[_vm._v("Invoice No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-top":"0px","border-left":"0px","border-right":"0px",padding:"0px 5px 5px 5px"},attrs:{width:"10%"}},[_c("b",[_vm._v("Date")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-right":"0px",padding:"5px"}},[_c("b",[_vm._v("Exp No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-left":"0px","border-right":"0px",padding:"5px"}},[_c("b",[_vm._v("Date")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"5px 5px 0px 5px"}},[_c("b",[_vm._v("Date")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Negotiating Bank:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase",padding:"5px"},attrs:{width:"100%",colspan:"4"}},[_c("b",[_vm._v("TERMS OF DELIVERY AND PAYMENT: 90 Days At Sight")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"10%"}},[_c("b",[_vm._v("PO No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"10%"}},[_c("b",[_vm._v("Style No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase",width:"200px"}},[_c("b",[_vm._v("Description Of Goods")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"15%"}},[_c("b",[_vm._v("Fabrication")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"7%"}},[_c("b",[_vm._v("HS Code")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"8%"}},[_c("b",[_vm._v("Carton Qty")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"7%"}},[_c("b",[_vm._v("Quantity "),_c("br"),_vm._v("(Pcs)")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"10%"}},[_c("b",[_vm._v("Unit Price "),_c("br"),_vm._v(" Fob/Pc ")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right"},attrs:{colspan:"5"}},[_c("b",[_vm._v("TOTAL")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","padding-top":"5px","padding-left":"5px","text-transform":"uppercase","border-bottom":"0px","border-right":"0px","border-top":"0px"},attrs:{width:"20%"}},[_c("b",[_vm._v("Total Gross Weight")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","padding-left":"5px","text-transform":"uppercase","border-bottom":"0px","border-top":"0px","border-right":"0px"},attrs:{width:"20%"}},[_c("b",[_vm._v("Total Net Weight")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","padding-left":"5px","text-transform":"uppercase","border-top":"0px","border-bottom":"0px","border-right":"0px"},attrs:{width:"20%"}},[_c("b",[_vm._v("Total CBM")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","padding-left":"5px","padding-bottom":"5px","text-transform":"uppercase","border-top":"0px","border-right":"0px"},attrs:{width:"20%"}},[_c("b",[_vm._v("Carton Measurement")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px"}},[_vm._v("Manufacturer's Name And Address:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-left":"0px","border-right":"0px",padding:"0px 5px 5px 5px"},attrs:{width:"23%"}},[_c("b",[_vm._v("Invoice No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-top":"0px","border-left":"0px","border-right":"0px",padding:"0px 5px 5px 5px"},attrs:{width:"10%"}},[_c("b",[_vm._v("Date")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-left":"0px","border-right":"0px",padding:"5px"}},[_c("b",[_vm._v("Exp No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-left":"0px","border-right":"0px",padding:"5px"}},[_c("b",[_vm._v("Date")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right","border-bottom":"0px","border-left":"0px","border-right":"0px",padding:"5px 5px 0px 5px"}},[_c("b",[_vm._v("Date")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("CONSIGNEE:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant Address:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("NEGOTIATING BANK:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant Address:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("NEGOTIATING BANK:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Delivery Address:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant Address:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("NEGOTIATING BANK:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Delivery Address:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant Address:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("NEGOTIATING BANK:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Advising Bank:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Negotiating Bank:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("ULTIMATE CONSIGNEE / BUYER:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("JC PENNEY PURCHASING LLC "),_c("br"),_vm._v(" 6501 LEGACY DRIVE."),_c("br"),_vm._v("PLANO, TX, U.S.A. 75024-3698")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("S/C Issuing Bank Name & Address:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Consignee:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-transform":"uppercase","vertical-align":"top !important",padding:"5px"},attrs:{width:"50%"}},[_c("p",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px"}},[_c("b",[_vm._v("MARKS & Number:")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("VENDOR #")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("PRODUCT ID")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("MEAS :          INCH")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("G. W. :          KGS")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("N. W. :          KGS")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("CARTON COUNT :       OF")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("P.O. # :")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("STYLE :")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("COLOR :")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("SIZE :")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("QUANTITY :          PCS")])]),_vm._v(" "),_c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("MADE IN BANGLADESH")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0","margin-bottom":"2px"}},[_c("b",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_vm._v("Applicant:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"border-top":"0px","text-transform":"uppercase",padding:"5px"},attrs:{colspan:"4"}},[_c("b",[_vm._v("PAYMENT TERM: TT ADVANCE ")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","border-top":"0px","border-right":"0px","text-transform":"uppercase",padding:"5px"},attrs:{width:"25%"}},[_c("b",[_vm._v("Country of Origin : Bangladesh")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase",padding:"5px"},attrs:{colspan:"2"}},[_c("b",[_vm._v("PAYMENT: T.T PAYMENT")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase",padding:"5px"},attrs:{colspan:"4"}},[_c("b",[_vm._v("TERMS OF PAYMENT: AT 60 DAYS END OF THE MONTH AFTER SHIPMENT DATE")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"left","border-right":"0px","text-transform":"uppercase",padding:"5px"}},[_c("b",[_vm._v("Country Of Origin : Bangladesh")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","border-right":"0px","text-transform":"uppercase",padding:"5px"}},[_c("b",[_vm._v("Freight : Collect")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"left","text-transform":"uppercase",padding:"5px"}},[_c("b",[_vm._v("MID Code Number : BDCUTEDG1612GAZ")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"8%"}},[_c("b",[_vm._v("PO No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase",width:"200px"}},[_c("b",[_vm._v("Description Of Goods")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"12%"}},[_c("b",[_vm._v("Fabrication")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"7%"}},[_c("b",[_vm._v("HS Code")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"8%"}},[_c("b",[_vm._v("CTN")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"8%"}},[_c("b",[_vm._v("DOZ Qty")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"7%"}},[_c("b",[_vm._v("Quantity "),_c("br"),_vm._v("(Pcs)")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"10%"}},[_c("b",[_vm._v("Unit Price "),_c("br"),_vm._v(" Fob/Pc ")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right"},attrs:{colspan:"4"}},[_c("b",[_vm._v("TOTAL")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"14%"}},[_c("b",[_vm._v("SHIPPING MARK")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"10%"}},[_c("b",[_vm._v("PO No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"10%"}},[_c("b",[_vm._v("Style No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase",width:"200px"},attrs:{width:"15%"}},[_c("b",[_vm._v("Description Of Goods")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"16%"}},[_c("b",[_vm._v("Fabric Composition")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"8%"}},[_c("b",[_vm._v("Carton Qty")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"7%"}},[_c("b",[_vm._v("Quantity "),_c("br"),_vm._v("(Pcs)")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"10%"}},[_c("b",[_vm._v("Unit Price "),_c("br"),_vm._v(" Fob/Pc ")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("MAIN MARKS: ")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",[_c("b",{staticStyle:{"text-decoration":"underline"}},[_vm._v("SIDE SHIP MARK ")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right"},attrs:{colspan:"5"}},[_c("b",[_vm._v("TOTAL")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"10%"}},[_c("b",[_vm._v("PO No.")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase",width:"200px"}},[_c("b",[_vm._v("Description Of Goods")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"7%"}},[_c("b",[_vm._v("HS Code")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"8%"}},[_c("b",[_vm._v("Carton Qty")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"7%"}},[_c("b",[_vm._v("Quantity "),_c("br"),_vm._v("(Pcs)")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"center","border-top":"0px","text-transform":"uppercase"},attrs:{width:"10%"}},[_c("b",[_vm._v("Unit Price "),_c("br"),_vm._v(" Fob/Pc ")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-transform":"uppercase","text-align":"right"},attrs:{colspan:"9"}},[_c("b",[_vm._v("TOTAL INVOICE VALUE")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","padding-top":"5px","padding-left":"5px","text-transform":"uppercase","border-bottom":"0px","border-right":"0px","border-top":"0px"},attrs:{width:"20%"}},[_c("b",[_vm._v("Total Gross Weight")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","padding-left":"5px","text-transform":"uppercase","border-bottom":"0px","border-top":"0px","border-right":"0px"},attrs:{width:"20%"}},[_c("b",[_vm._v("Total Net Weight")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","padding-left":"5px","text-transform":"uppercase","border-top":"0px","border-bottom":"0px","border-right":"0px"},attrs:{width:"20%"}},[_c("b",[_vm._v("Total PCS QTY")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","padding-left":"5px","text-transform":"uppercase","border-top":"0px","border-bottom":"0px","border-right":"0px"},attrs:{width:"20%"}},[_c("b",[_vm._v("Total CTNS QTY")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"left","padding-left":"5px","text-transform":"uppercase","border-top":"0px","border-bottom":"0px","border-right":"0px"},attrs:{width:"20%"}},[_c("b",[_vm._v("Total CBM")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px",margin:"0"}},[_c("b",[_vm._v("SHIPPING MARKS")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("C/NO:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("MADE IN BANGLADESH")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{"text-decoration":"underline","text-decoration-thickness":"1.2px"}},[_c("b",[_vm._v("SHIPPING MARKS")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("COLOR:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("SIZE:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("TOTAL PCS IN CTN:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("TOTAL NO OF CTNS:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("CTN NO.:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{"margin-top":"10px","margin-bottom":"0px"}},[_c("b",[_vm._v("COUNTRY OF MANUFACTURER:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("COUNTRY OF ORIGIN:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("TOTAL NET WEIGHT:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("p",{staticStyle:{margin:"0"}},[_c("b",[_vm._v("TOTAL GROSS WEIGHT:")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"center","border-top":"0","border-left":"0","border-right":"0"},attrs:{colspan:"5"}},[_c("b",{staticStyle:{"font-size":"9pt !important"}},[_vm._v("MRP BREAKDOWN:")]),_c("br")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("tr",[_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v("STYLE NO.")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v("PO NO.")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v("QTY")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v("MRP-Rs/PCS")])]),_vm._v(" "),_c("td",{staticStyle:{"text-align":"center"}},[_c("b",[_vm._v("TTL VALUE")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticStyle:{"text-align":"right"},attrs:{colspan:"2"}},[_c("b",[_vm._v("TOTAL")])]);},function(){var _vm=this,_c=_vm._self._c;return _c("thead",[_c("tr",[_c("th",{staticClass:"text-center"},[_vm._v("SL")]),_vm._v(" "),_c("th",{staticClass:"text-center"},[_vm._v("File Type")]),_vm._v(" "),_c("th",{staticClass:"text-center"},[_vm._v("File Name")]),_vm._v(" "),_c("th",{staticClass:"text-center"},[_vm._v("Action")])])]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticClass:"text-center"},[_c("i",{staticClass:"fa fa-file-pdf-o text-danger fa-3x"})]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticClass:"text-center"},[_c("i",{staticClass:"fa fa-file-pdf-o text-danger fa-3x"})]);},function(){var _vm=this,_c=_vm._self._c;return _c("td",{staticClass:"text-center"},[_c("i",{staticClass:"fa fa-file-pdf-o text-danger fa-3x"})]);}];render._withStripped=true;
 
 /***/ }),
 
@@ -111656,115 +112734,296 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-plus-circle"
-  }), _vm._v(" Add New\n                ")])]), _vm._v(" "), _c("v-app", [_c("v-main", [_c("v-row", [_c("v-col", [_c("div", {
-    staticClass: "panel-heading"
-  }, [_c("v-card-title", {
-    staticClass: "custom-header"
-  }, [_vm._v("\n                                    C&F Import Bill List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
-    staticClass: "search-modify",
-    attrs: {
-      "append-icon": "mdi-magnify",
-      label: "Search",
-      "single-line": "",
-      "hide-details": ""
-    },
-    model: {
-      value: _vm.search,
-      callback: function callback($$v) {
-        _vm.search = $$v;
-      },
-      expression: "search"
-    }
-  })], 1)], 1), _vm._v(" "), _c("div", {
+  }), _vm._v(" Add New\n                ")])]), _vm._v(" "), _c("div", {
+    staticClass: "panel panel-info"
+  }, [_c("div", {
     staticClass: "panel-body"
-  }, [_c("v-data-table", {
-    staticClass: "elevation-2",
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-sm-12 col-md-10"
+  }, [_c("div", {
+    staticClass: "btn-group",
     attrs: {
-      headers: _vm.headers,
-      items: _vm.filteredData,
-      options: _vm.options,
-      "items-per-page": 10,
-      search: _vm.search,
-      "server-items-length": _vm.totalDesserts,
-      loading: _vm.loading
+      role: "group"
+    }
+  }, [_c("button", {
+    staticClass: "btn btn-outline-primary btn-sm dropdown-toggle",
+    attrs: {
+      id: "per-page-dropdown",
+      type: "button",
+      "data-toggle": "dropdown",
+      "aria-haspopup": "true",
+      "aria-expanded": "false"
+    }
+  }, [_vm._v("\n                                    " + _vm._s(_vm.checkPerPage !== "" ? _vm.checkPerPage : _vm.options.request.per_page) + "\n                                ")]), _vm._v(" "), _c("div", {
+    staticClass: "dropdown-menu",
+    attrs: {
+      "aria-labelledby": "btnGroupDrop1"
+    }
+  }, _vm._l(_vm.showPerPage, function (show_per_page, show_per_page_index) {
+    return _c("a", {
+      key: show_per_page_index,
+      staticClass: "dropdown-item",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.loadPerPageData(show_per_page);
+        }
+      }
+    }, [_vm._v(_vm._s(show_per_page))]);
+  }), 0)]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-primary btn-sm ml-2",
+    attrs: {
+      href: "javascript:void(0)"
     },
     on: {
-      "update:options": function updateOptions($event) {
-        _vm.options = $event;
+      click: function click($event) {
+        $event.preventDefault();
+        return _vm.refreshTable.apply(null, arguments);
       }
+    }
+  }, [_c("i", {
+    staticClass: "la la-refresh"
+  }), _vm._v(" Refresh ")])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-12 col-md-2"
+  }, [_c("div", {
+    staticClass: "form-group has-search"
+  }, [_c("span", {
+    staticClass: "fa fa-search form-control-feedback"
+  }), _vm._v(" "), _c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model.trim",
+      value: _vm.options.request.search,
+      expression: "options.request.search",
+      modifiers: {
+        trim: true
+      }
+    }],
+    staticClass: "form-control border-primary search-input",
+    attrs: {
+      type: "search",
+      autofocus: "",
+      placeholder: "Type here to search..."
     },
-    scopedSlots: _vm._u([{
-      key: "item.index",
-      fn: function fn(_ref) {
-        var item = _ref.item;
-        return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
+    domProps: {
+      value: _vm.options.request.search
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.options.request, "search", $event.target.value.trim());
+      },
+      blur: function blur($event) {
+        return _vm.$forceUpdate();
       }
-    }, {
-      key: "item.gate_in_code",
-      fn: function fn(_ref2) {
-        var item = _ref2.item;
-        return [_c("a", {
-          staticStyle: {
-            color: "#3490dc"
-          },
-          on: {
-            click: function click($event) {
-              return _vm.color_wise_insertion(item);
-            }
-          }
-        }, [_vm._v("\n                                            " + _vm._s(item.gate_in_code) + "\n                                        ")])];
+    }
+  })])])]), _vm._v(" "), _c("br"), _vm._v(" "), [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-sm-12 col-md-12"
+  }, [_c("div", {
+    staticClass: "table-container"
+  }, [_c("table", {
+    staticClass: "table table-bordered table-sm",
+    attrs: {
+      id: "app-table"
+    }
+  }, [_c("thead", [_c("tr", _vm._l(_vm.options.columns, function (column, index) {
+    return column.isVisible ? _c("th", {
+      key: index,
+      staticClass: "text-center table-title"
+    }, [_vm._v("\n                                                    " + _vm._s(column.title) + "\n\n                                                    "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
       }
-    }, {
-      key: "item.actions",
-      fn: function fn(_ref3) {
-        var item = _ref3.item;
-        return [_c("div", {
-          staticClass: "btn-group"
-        }, [_c("a", {
-          staticClass: "action-btn dropdown-toggle",
-          attrs: {
-            type: "button",
-            "data-toggle": "dropdown",
-            "aria-haspopup": "true",
-            "aria-expanded": "false",
-            title: "Action"
-          }
-        }, [_c("i", {
-          staticClass: "las la-cog action-icon-group"
-        })]), _vm._v(" "), _c("div", {
-          staticClass: "dropdown-menu"
-        }, [_c("a", {
-          staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
-          attrs: {
-            type: "button"
-          },
-          on: {
-            click: function click($event) {
-              _vm.editItem(item, _vm.tableData.indexOf(item));
-            }
-          }
-        }, [_c("i", {
-          staticClass: "ace-icon fa fa-pencil bigger-120"
-        }), _vm._v(" "), _c("span", {
-          staticClass: "text-black"
-        }, [_vm._v("Edit")])]), _vm._v(" "), _c("a", {
-          staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
-          attrs: {
-            type: "button"
-          },
-          on: {
-            click: function click($event) {
-              return _vm.viewItem(item);
-            }
-          }
-        }, [_c("i", {
-          staticClass: "text-success fa fa-file-text bigger-120"
-        }), _vm._v(" "), _c("span", {
-          staticClass: "text-black"
-        }, [_vm._v("View")])])])])];
+    }, [_vm._v("\n                                                            ↓\n                                                        ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
       }
-    }])
-  })], 1)])], 1)], 1)], 1)], 1)]), _vm._v(" "), _vm.dialog ? _c("div", {
+    }, [_vm._v("\n                                                            ↑\n                                                        ")]) : _c("span", {
+      staticClass: "pull-right cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                            ↑ ↓\n                                                        ")])] : _vm._e()], 2) : _vm._e();
+  }), 0)]), _vm._v(" "), _c("tbody", [_vm.options.loader ? _c("loader", {
+    attrs: {
+      columns: _vm.options.columns
+    }
+  }) : _vm._l(_vm.options.responseData, function (row, row_index) {
+    return _c("tr", {
+      key: row_index,
+      style: parseInt(row.lc_type_id) == 4 ? "background:#ffe3b0;" : ""
+    }, _vm._l(_vm.options.columns, function (column, column_index) {
+      return _c("td", {
+        key: column_index,
+        style: "text-align:".concat(column.textAlign)
+      }, [column.type === "sl" ? [_vm._v("\n                                                        " + _vm._s(parseInt(row_index) + parseInt(1)) + "\n                                                    ")] : column.type === "text" ? [column.key === "bill_type" ? [parseInt(row.bill_type) === 1 ? _c("span", {
+        staticClass: "label label-success"
+      }, [_vm._v("CONSIGNMENT")]) : _vm._e(), _vm._v(" "), parseInt(row.bill_type) === 2 ? _c("span", {
+        staticClass: "label label-success",
+        staticStyle: {
+          background: "orange !important"
+        }
+      }, [_vm._v("FOC")]) : _vm._e()] : [_vm._v("\n                                                            " + _vm._s(row[column.key]) + "\n                                                        ")]] : column.type === "link" ? [_c("a", {
+        attrs: {
+          href: column.url
+        }
+      }, [_vm._v(_vm._s(row[column.key]))])] : column.type === "object" ? [_vm._v("\n                                                        " + _vm._s(column.modifier(row[column.key], row)) + "\n                                                    ")] : column.type === "component" ? [_c(column.componentName, {
+        tag: "component",
+        attrs: {
+          value: row[column.key]
+        }
+      })] : column.type === "action" ? [_c("div", {
+        staticClass: "btn-group"
+      }, [_c("a", {
+        attrs: {
+          type: "button",
+          "data-toggle": "dropdown",
+          "aria-haspopup": "true",
+          "aria-expanded": "true",
+          title: "Action"
+        },
+        on: {
+          click: function click($event) {
+            $event.preventDefault();
+            return _vm.closeAction.apply(null, arguments);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "las la-cog icon-action action-icon-group"
+      })]), _vm._v(" "), _c("div", {
+        staticClass: "dropdown-menu dropdown-button-menu"
+      }, [_c("a", {
+        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+        attrs: {
+          type: "button"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.editItem(row);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "ace-icon fa fa-pencil bigger-120"
+      }), _vm._v(" "), _c("span", {
+        staticClass: "text-black"
+      }, [_vm._v("Edit")])]), _vm._v(" "), _c("a", {
+        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+        attrs: {
+          type: "button"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.viewItem(row);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "text-warning fa fa-eye bigger-120"
+      }), _vm._v(" "), _c("span", {
+        staticClass: "text-black"
+      }, [_vm._v("View")])])])])] : column.type === "custom-html" ? [_c("span", {
+        "class": column.className,
+        domProps: {
+          innerHTML: _vm._s(column.modifier(row[column.key], row))
+        }
+      })] : _vm._e()], 2);
+    }), 0);
+  })], 2)])])])]), _vm._v(" "), _vm.options.loader === false ? _c("div", {
+    staticClass: "row row-pagination pt-3"
+  }, [_c("div", {
+    staticClass: "col-sm-12 col-md-12 d-flex justify-content-center"
+  }, [_c("nav", {
+    attrs: {
+      "aria-label": "Page navigation example"
+    }
+  }, [_c("ul", {
+    staticClass: "pagination justify-content-end"
+  }, [_c("li", {
+    staticClass: "page-item",
+    "class": _vm.options.meta.current_page === 1 ? "disabled" : ""
+  }, [_c("a", {
+    staticClass: "page-link",
+    on: {
+      click: function click($event) {
+        $event.preventDefault();
+        return _vm.getListData(_vm.options.links.first);
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-angle-double-left"
+  }), _vm._v(" First ")])]), _vm._v(" "), _c("li", {
+    staticClass: "page-item",
+    "class": _vm.options.meta.current_page === 1 ? "disabled" : ""
+  }, [_c("a", {
+    staticClass: "page-link",
+    attrs: {
+      title: "Previous"
+    },
+    on: {
+      click: function click($event) {
+        $event.preventDefault();
+        return _vm.getListData(_vm.options.links.prev);
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-angle-left"
+  })])]), _vm._v(" "), _vm._l(_vm.options.links.pagination_links, function (pagination, pagination_index) {
+    return [_c("li", {
+      staticClass: "page-item",
+      "class": [pagination.active === true ? "active" : pagination.url === null ? "disabled" : ""]
+    }, [_c("a", {
+      staticClass: "page-link",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.getListData(pagination.url);
+        }
+      }
+    }, [_vm._v("\n                                                    " + _vm._s(pagination.label) + "\n                                                ")])])];
+  }), _vm._v(" "), _c("li", {
+    staticClass: "page-item",
+    "class": _vm.options.meta.last_page === _vm.options.meta.current_page ? "disabled" : ""
+  }, [_c("a", {
+    staticClass: "page-link",
+    attrs: {
+      title: "Next"
+    },
+    on: {
+      click: function click($event) {
+        $event.preventDefault();
+        return _vm.getListData(_vm.options.links.next);
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-angle-right"
+  })])]), _vm._v(" "), _c("li", {
+    staticClass: "page-item",
+    "class": _vm.options.meta.last_page === _vm.options.meta.current_page ? "disabled" : ""
+  }, [_c("a", {
+    staticClass: "page-link",
+    on: {
+      click: function click($event) {
+        $event.preventDefault();
+        return _vm.getListData(_vm.options.links.last);
+      }
+    }
+  }, [_vm._v(" Last "), _c("i", {
+    staticClass: "las la-angle-double-right"
+  })])])], 2)])])]) : _vm._e()]], 2)])])]), _vm._v(" "), _vm.dialog ? _c("div", {
     staticClass: "modal right fade show",
     staticStyle: {
       display: "block",
@@ -111910,7 +113169,7 @@ var render = function render() {
       reduce: function reduce(consignment) {
         return consignment.import_master_id;
       },
-      id: "import_master_id",
+      id: "bl_no",
       placeholder: "Type to search BL No. ..."
     },
     on: {
@@ -111929,7 +113188,7 @@ var render = function render() {
     slot: "no-options"
   }, [_vm._v("\n                                                    Type to search BL No. ...\n                                                    ")])], 2), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "import_master_id"
+      "for": "bl_no"
     }
   }, [_vm._v("BL No.")]), _vm._v(" "), _vm.errors.import_master_id ? _c("small", {
     staticClass: "text-danger"
@@ -111947,7 +113206,7 @@ var render = function render() {
     staticClass: "form-control text-right",
     attrs: {
       type: "text",
-      id: "package_qty",
+      id: "bl_no",
       readonly: ""
     },
     domProps: {
@@ -111961,7 +113220,7 @@ var render = function render() {
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "import_master_id"
+      "for": "bl_no"
     }
   }, [_vm._v("BL No.")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 col-sm-4 px-1 py-0 pb-3"
@@ -111977,7 +113236,7 @@ var render = function render() {
     staticClass: "form-control text-right",
     attrs: {
       type: "text",
-      id: "package_qty",
+      id: "bl_date",
       readonly: ""
     },
     domProps: {
@@ -111991,7 +113250,7 @@ var render = function render() {
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "import_master_id"
+      "for": "bl_date"
     }
   }, [_vm._v("BL Date")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 col-sm-4 px-1 py-0 pb-3"
@@ -112021,7 +113280,7 @@ var render = function render() {
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "import_master_id"
+      "for": "package_qty"
     }
   }, [_vm._v("CTNS")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 col-sm-4 px-1 py-0 pb-3"
@@ -112037,7 +113296,7 @@ var render = function render() {
     staticClass: "form-control text-right",
     attrs: {
       type: "text",
-      id: "package_qty",
+      id: "package_value",
       readonly: ""
     },
     domProps: {
@@ -112051,7 +113310,7 @@ var render = function render() {
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "import_master_id"
+      "for": "package_value"
     }
   }, [_vm._v("INV Value US $")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 col-sm-4 px-1 py-0 pb-3"
@@ -112064,10 +113323,10 @@ var render = function render() {
       value: _vm.fields.bill_no,
       expression: "fields.bill_no"
     }],
-    staticClass: "form-control text-right",
+    staticClass: "form-control text-left",
     attrs: {
       type: "text",
-      id: "package_qty"
+      id: "be_no"
     },
     domProps: {
       value: _vm.fields.bill_no
@@ -112080,7 +113339,7 @@ var render = function render() {
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "import_master_id"
+      "for": "be_no"
     }
   }, [_vm._v("B/E NO.")])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-12"
@@ -112133,16 +113392,20 @@ var render = function render() {
         }, [_c("input", {
           directives: [{
             name: "model",
-            rawName: "v-model",
+            rawName: "v-model.trim",
             value: type.amount,
-            expression: "type.amount"
+            expression: "type.amount",
+            modifiers: {
+              trim: true
+            }
           }],
           staticClass: "form-control text-right input_size bg-white",
           staticStyle: {
             "font-size": "14px"
           },
           attrs: {
-            type: "text",
+            type: "number",
+            min: "0",
             id: "micellaneous_".concat(i + "_" + j + "_" + k)
           },
           domProps: {
@@ -112155,10 +113418,13 @@ var render = function render() {
             },
             input: [function ($event) {
               if ($event.target.composing) return;
-              _vm.$set(type, "amount", $event.target.value);
+              _vm.$set(type, "amount", $event.target.value.trim());
             }, function ($event) {
               return _vm.calculateTotal();
-            }]
+            }],
+            blur: function blur($event) {
+              return _vm.$forceUpdate();
+            }
           }
         })])]);
       })];
@@ -112220,7 +113486,9 @@ var render = function render() {
         return _vm.save();
       }
     }
-  }, [_c("i", {
+  }, [_vm.btnLoader ? _c("i", {
+    staticClass: "fa fa-spinner fa-spin"
+  }) : _c("i", {
     staticClass: "las la-check"
   }), _vm._v("\n                                " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update") + "\n                            ")])])])])])])]) : _vm._e(), _vm._v(" "), _vm.viewModal ? _c("ViewModal", {
     attrs: {
@@ -172736,7 +174004,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.report-header[data-v-2995416e] {\n    display: none;\n}\n.wd100[data-v-2995416e] {\n    width: 100px !important;\n}\n.form-control[data-v-2995416e] {\n    height: 35px !important;\n}\n.form-group label[data-v-2995416e] {\n    color: black !important;\n}\n.vs__search[data-v-2995416e] {\n    height: 16px !important;\n}\n.modal-header[data-v-2995416e] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-2995416e] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-2995416e] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-2995416e] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n#amendment_section td[data-v-2995416e] {\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-2995416e],\n#amendment_section td[data-v-2995416e] {\n    font-size: 11px;\n}\n#amendment_section th[data-v-2995416e],\n#charge_section td[data-v-2995416e] {\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-2995416e] {\n    border: 1px solid #eee;\n}\n.cursor-pointer[data-v-2995416e] {\n    cursor: pointer;\n}\n.font12[data-v-2995416e] {\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-2995416e],\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-2995416e],\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-2995416e] {\n    font-size: 12px !important;\n}\n.delete_title[data-v-2995416e] {\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-2995416e]::after {\n    display: none !important;\n}\n.card[data-v-2995416e] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-2995416e] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-2995416e] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-2995416e] {\n    position: absolute;\n    top: -13px;\n    left: 15px;\n    background: white;\n    padding: 0px 5px 5px 5px;\n    font-weight: 500;\n}\n.form-group[data-v-2995416e] {\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-2995416e] {\n    position: absolute;\n    top: 0px;\n    right: 16px;\n    background: white;\n    width: 35px;\n    height: 35px;\n    border-radius: 0 6px 6px 0;\n    padding: 9px 0;\n    font-size: 10px;\n    text-align: center;\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-2995416e] {\n    width: 80px !important;\n}\n.icon-input[data-v-2995416e] {\n    position: relative;\n}\n.icon-input i[data-v-2995416e] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.remove-icon[data-v-2995416e] {\n    position: absolute;\n    left: -5px;\n    top: -5px;\n    z-index: 99;\n    font-size: 17px;\n    color: red;\n    background: white;\n    border-radius: 50%;\n}\n\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-2995416e] {\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-2995416e] {\n    background: #ff6f00;\n    bottom: 100%;\n    color: #fff;\n    display: block;\n    left: -65px;\n    margin-bottom: 5px;\n    opacity: 0;\n    padding: 5px;\n    pointer-events: none;\n    position: absolute;\n    width: 250px;\n    transform: translateY(10px);\n    transition: all 0.25s ease-out;\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    border-radius: 5px;\n    text-align: center;\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-2995416e]:before {\n    bottom: -20px;\n    content: \" \";\n    display: block;\n    height: 20px;\n    left: 0;\n    position: absolute;\n    width: 100%;\n}\n\n/* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-2995416e]:after {\n    border-left: solid transparent 10px;\n    border-right: solid transparent 10px;\n    border-top: solid #ff6f00 10px;\n    bottom: -10px;\n    content: \" \";\n    height: 0;\n    left: 50%;\n    margin-left: -13px;\n    position: absolute;\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-2995416e] {\n    opacity: 1;\n    pointer-events: auto;\n    transform: translateY(0px);\n}\n.custom-bg[data-v-2995416e] {\n    background: #e9ecef;\n}\n.sticky-head[data-v-2995416e] {\n    position: sticky;\n    top: 0;\n    background: #fff;\n}\n.c-table td[data-v-2995416e] {\n    white-space: nowrap;\n}\n.table-title[data-v-2995416e] {\n    background-color: #089bab;\n    color: #ffffff;\n}\n.per_page[data-v-2995416e] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-2995416e] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-2995416e] {\n    position: absolute;\n    width: 25px;\n    height: 25px;\n    pointer-events: none;\n    color: #aaa;\n    background: white;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    margin-top: 5px;\n    margin-left: 2px;\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-2995416e] {\n    position: relative;\n    /*z-index: 2;*/\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-2995416e] {\n    border-radius: 20px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-2995416e]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-2995416e] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-2995416e]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-2995416e]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-2995416e]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-2995416e]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-2995416e]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-2995416e] {\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-2995416e] {\n    left: -60px !important;\n}\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-2995416e] {\n    width: 100%;\n    height: 550px;\n    overflow: scroll;\n}\ntable th[data-v-2995416e],\ntable td[data-v-2995416e] {\n    white-space: nowrap;\n}\ntable tr th[data-v-2995416e]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 11;\n    /* background: #089bab; */\n}\ntable td[data-v-2995416e]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable tr th[data-v-2995416e] {\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    background: #089bab;\n}\n.custom-label-warning[data-v-2995416e] {\n    background: orange !important;\n    color: #fff !important;\n}\n.custom-label-success[data-v-2995416e] {\n    background: #2fa360 !important;\n    color: #fff !important;\n}\n.custom-control-input:checked~.custom-control-label[data-v-2995416e]::before{\n    border-color: #ff6a00 !important;\n    background-color: #ff6a00 !important;\n}\n", ""]);
+exports.push([module.i, "\n.sticky-head[data-v-2995416e]{\n    position: sticky;\n    top: 0 !important;\n    z-index: 999 !important;\n}\n.report-header[data-v-2995416e] {\n        display: none;\n}\n.wd100[data-v-2995416e] {\n        width: 100px !important;\n}\n.form-control[data-v-2995416e] {\n        height: 35px !important;\n}\n.form-group label[data-v-2995416e] {\n        color: black !important;\n}\n.vs__search[data-v-2995416e] {\n        height: 16px !important;\n}\n.modal-header[data-v-2995416e] {\n        position: sticky;\n        top: 0;\n        background-color: inherit;\n        z-index: 1055;\n}\n.modal-header[data-v-2995416e] {\n        display: flex;\n        align-items: flex-start;\n        justify-content: space-between;\n        padding: 1rem 1rem;\n        border-bottom: 1px solid #dee2e6;\n        border-top-left-radius: calc(0.3rem - 1px);\n        border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-2995416e] {\n        position: fixed;\n        bottom: 0;\n        right: 0;\n        width: 100%;\n        background-color: inherit;\n        z-index: 1055;\n        background: #fff;\n        z-index: 99999;\n}\n.modal-footer[data-v-2995416e] {\n        display: flex;\n        flex-wrap: wrap;\n        align-items: center;\n        justify-content: flex-end;\n        padding: 0.75rem;\n        border-top: 1px solid #dee2e6;\n        border-bottom-right-radius: calc(0.3rem - 1px);\n        border-bottom-left-radius: calc(0.3rem - 1px);\n}\n#amendment_section td[data-v-2995416e] {\n        vertical-align: middle !important;\n}\n#amendment_section th[data-v-2995416e],\n    #amendment_section td[data-v-2995416e] {\n        font-size: 11px;\n}\n#amendment_section th[data-v-2995416e],\n    #charge_section td[data-v-2995416e] {\n        vertical-align: baseline !important;\n}\n.cancel_section[data-v-2995416e] {\n        border: 1px solid #eee;\n}\n.cursor-pointer[data-v-2995416e] {\n        cursor: pointer;\n}\n.font12[data-v-2995416e] {\n        font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-2995416e],\n    .v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-2995416e],\n    .v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-2995416e] {\n        font-size: 12px !important;\n}\n.delete_title[data-v-2995416e] {\n        width: 400px;\n        margin: 0 auto;\n        font-weight: bold;\n}\n.action-btn[data-v-2995416e]::after {\n        display: none !important;\n}\n.card[data-v-2995416e] {\n        z-index: 0;\n        border: none;\n        position: relative;\n        display: flex;\n        flex-direction: column;\n        min-width: 0;\n        word-wrap: break-word;\n        background-color: #fff;\n        background-clip: border-box;\n        border-radius: 0.25rem;\n}\n.card-body[data-v-2995416e] {\n        flex: 1 1 auto;\n        min-height: 1px;\n        padding-top: 20px !important;\n        padding-bottom: 0px !important;\n}\n.bordered[data-v-2995416e] {\n        border: 1px #ccc solid;\n}\n.floating-title[data-v-2995416e] {\n        position: absolute;\n        top: -13px;\n        left: 15px;\n        background: white;\n        padding: 0px 5px 5px 5px;\n        font-weight: 500;\n}\n.form-group[data-v-2995416e] {\n        margin-bottom: 0px !important;\n}\n.float-span[data-v-2995416e] {\n        position: absolute;\n        top: 0px;\n        right: 16px;\n        background: white;\n        width: 35px;\n        height: 35px;\n        border-radius: 0 6px 6px 0;\n        padding: 9px 0;\n        font-size: 10px;\n        text-align: center;\n        border: 1px solid #d7dbda;\n}\n.w-80px[data-v-2995416e] {\n        width: 80px !important;\n}\n.icon-input[data-v-2995416e] {\n        position: relative;\n}\n.icon-input i[data-v-2995416e] {\n        position: absolute;\n        top: 0;\n        right: 0px;\n        width: 30px;\n        height: 35px;\n        background: #0796a5;\n        display: flex;\n        justify-content: center;\n        align-items: center;\n        border-radius: 0 6px 6px 0;\n        color: white;\n}\n.remove-icon[data-v-2995416e] {\n        position: absolute;\n        left: -5px;\n        top: -5px;\n        z-index: 99;\n        font-size: 17px;\n        color: red;\n        background: white;\n        border-radius: 50%;\n}\n\n    /* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-2995416e] {\n        position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-2995416e] {\n        background: #ff6f00;\n        bottom: 100%;\n        color: #fff;\n        display: block;\n        left: -65px;\n        margin-bottom: 5px;\n        opacity: 0;\n        padding: 5px;\n        pointer-events: none;\n        position: absolute;\n        width: 250px;\n        transform: translateY(10px);\n        transition: all 0.25s ease-out;\n        -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n        -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n        box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n        border-radius: 5px;\n        text-align: center;\n        z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-2995416e]:before {\n        bottom: -20px;\n        content: \" \";\n        display: block;\n        height: 20px;\n        left: 0;\n        position: absolute;\n        width: 100%;\n}\n\n    /* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-2995416e]:after {\n        border-left: solid transparent 10px;\n        border-right: solid transparent 10px;\n        border-top: solid #ff6f00 10px;\n        bottom: -10px;\n        content: \" \";\n        height: 0;\n        left: 50%;\n        margin-left: -13px;\n        position: absolute;\n        width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-2995416e] {\n        opacity: 1;\n        pointer-events: auto;\n        transform: translateY(0px);\n}\n.custom-bg[data-v-2995416e] {\n        background: #e9ecef;\n}\n.c-table td[data-v-2995416e] {\n        white-space: nowrap;\n}\n.table-title[data-v-2995416e] {\n        background-color: #089bab;\n        color: #ffffff;\n}\n.per_page[data-v-2995416e] {\n        border: 1px solid #089bab;\n}\n.has-search[data-v-2995416e] {\n        margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-2995416e] {\n        position: absolute;\n        width: 25px;\n        height: 25px;\n        pointer-events: none;\n        color: #aaa;\n        background: white;\n        display: flex;\n        justify-content: center;\n        align-items: center;\n        margin-top: 5px;\n        margin-left: 2px;\n        border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-2995416e] {\n        position: relative;\n        /*z-index: 2;*/\n        display: block;\n        width: 27.375rem;\n        height: 0;\n        text-align: center;\n        pointer-events: none;\n        color: #aaa;\n}\n.search-input[data-v-2995416e] {\n        border-radius: 20px !important;\n        padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-2995416e]:hover {\n        background-color: #089bab !important;\n        color: #ffffff !important;\n}\n.scroll[data-v-2995416e] {\n        height: 140px;\n        width: 100%;\n        overflow-y: auto;\n}\n.scroll[data-v-2995416e]:active::-webkit-scrollbar-thumb,\n    .scroll[data-v-2995416e]:focus::-webkit-scrollbar-thumb,\n    .scroll[data-v-2995416e]:hover::-webkit-scrollbar-thumb {\n        visibility: visible;\n}\n.scroll[data-v-2995416e]::-webkit-scrollbar-thumb {\n        background-color: darkgrey;\n        visibility: hidden;\n}\n.scroll[data-v-2995416e]::-webkit-scrollbar {\n        width: 4px;\n        height: 4px;\n}\n.row-pagination[data-v-2995416e] {\n        margin-top: 0px;\n}\n.dropdown-button-menu[data-v-2995416e] {\n        left: -60px !important;\n}\n\n    /*Scrollable and fixed column table*/\n.table-container[data-v-2995416e] {\n        width: 100%;\n        height: 550px;\n        overflow: scroll;\n}\ntable th[data-v-2995416e],\n    table td[data-v-2995416e] {\n        white-space: nowrap;\n}\ntable tr th[data-v-2995416e]:last-child {\n        position: sticky;\n        width: 10px !important;\n        right: 0;\n        z-index: 11;\n        /* background: #089bab; */\n}\ntable td[data-v-2995416e]:last-child {\n        position: sticky;\n        width: 10px !important;\n        right: 0;\n        z-index: 10;\n        background: #fff;\n}\ntable tr th[data-v-2995416e] {\n        position: sticky;\n        top: 0;\n        z-index: 10;\n        background: #089bab;\n}\n.custom-label-warning[data-v-2995416e] {\n        background: orange !important;\n        color: #fff !important;\n}\n.custom-label-success[data-v-2995416e] {\n        background: #2fa360 !important;\n        color: #fff !important;\n}\n.custom-control-input:checked~.custom-control-label[data-v-2995416e]::before{\n        border-color: #ff6a00 !important;\n        background-color: #ff6a00 !important;\n}\n", ""]);
 
 // exports
 
@@ -173705,7 +174973,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.report-header[data-v-aa46977c] {\r\n    display: none;\n}\n.wd100[data-v-aa46977c] {\r\n    width: 100px !important;\n}\n.form-control[data-v-aa46977c] {\r\n    height: 35px !important;\n}\n.form-group label[data-v-aa46977c] {\r\n    color: black !important;\n}\n.vs__search[data-v-aa46977c] {\r\n    height: 16px !important;\n}\n.modal-header[data-v-aa46977c] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-aa46977c] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-aa46977c] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-aa46977c] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n#amendment_section td[data-v-aa46977c] {\r\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-aa46977c],\r\n#charge_section td[data-v-aa46977c] {\r\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-aa46977c] {\r\n    border: 1px solid #eee;\n}\n.cursor-pointer[data-v-aa46977c] {\r\n    cursor: pointer;\n}\n.font12[data-v-aa46977c] {\r\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-aa46977c],\r\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-aa46977c],\r\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-aa46977c] {\r\n    font-size: 12px !important;\n}\n.delete_title[data-v-aa46977c] {\r\n    width: 400px;\r\n    margin: 0 auto;\r\n    font-weight: bold;\n}\n.action-btn[data-v-aa46977c]::after {\r\n    display: none !important;\n}\n.card[data-v-aa46977c] {\r\n    z-index: 0;\r\n    border: none;\r\n    position: relative;\r\n    display: flex;\r\n    flex-direction: column;\r\n    min-width: 0;\r\n    word-wrap: break-word;\r\n    background-color: #fff;\r\n    background-clip: border-box;\r\n    border-radius: 0.25rem;\n}\n.card-body[data-v-aa46977c] {\r\n    flex: 1 1 auto;\r\n    min-height: 1px;\r\n    padding-top: 20px !important;\r\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-aa46977c] {\r\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-aa46977c] {\r\n    position: absolute;\r\n    top: -13px;\r\n    left: 15px;\r\n    background: white;\r\n    padding: 0px 5px 5px 5px;\r\n    font-weight: 500;\n}\n.form-group[data-v-aa46977c] {\r\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-aa46977c] {\r\n    position: absolute;\r\n    top: 0px;\r\n    right: 16px;\r\n    background: white;\r\n    width: 35px;\r\n    height: 35px;\r\n    border-radius: 0 6px 6px 0;\r\n    padding: 9px 0;\r\n    font-size: 10px;\r\n    text-align: center;\r\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-aa46977c] {\r\n    width: 80px !important;\n}\n.icon-input[data-v-aa46977c] {\r\n    position: relative;\n}\n.icon-input i[data-v-aa46977c] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.remove-icon[data-v-aa46977c] {\r\n    position: absolute;\r\n    left: -5px;\r\n    top: -5px;\r\n    z-index: 99;\r\n    font-size: 17px;\r\n    color: red;\r\n    background: white;\r\n    border-radius: 50%;\n}\r\n\r\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-aa46977c] {\r\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-aa46977c] {\r\n    background: #ff6f00;\r\n    bottom: 100%;\r\n    color: #fff;\r\n    display: block;\r\n    left: 0;\r\n    margin-bottom: 5px;\r\n    opacity: 0;\r\n    padding: 5px;\r\n    pointer-events: none;\r\n    position: absolute;\r\n    width: 100%;\r\n    transform: translateY(10px);\r\n    transition: all 0.25s ease-out;\r\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    border-radius: 5px;\r\n    text-align: center;\r\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-aa46977c]:before {\r\n    bottom: -20px;\r\n    content: \" \";\r\n    display: block;\r\n    height: 20px;\r\n    left: 0;\r\n    position: absolute;\r\n    width: 100%;\n}\r\n\r\n/* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-aa46977c]:after {\r\n    border-left: solid transparent 10px;\r\n    border-right: solid transparent 10px;\r\n    border-top: solid #ff6f00 10px;\r\n    bottom: -10px;\r\n    content: \" \";\r\n    height: 0;\r\n    left: 50%;\r\n    margin-left: -13px;\r\n    position: absolute;\r\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-aa46977c] {\r\n    opacity: 1;\r\n    pointer-events: auto;\r\n    transform: translateY(0px);\n}\n.custom-bg[data-v-aa46977c] {\r\n    background: #e9ecef;\n}\n#invoice_table .header[data-v-aa46977c]{\r\n    border: 1px solid white !important;\r\n    padding-top: 15px;\n}\n#invoice_table td b[data-v-aa46977c]{\r\n    font-size:10px;\n}\n#invoice_table th[data-v-aa46977c],\r\n#invoice_table th[data-v-aa46977c]{\r\n    white-space: nowrap;\n}\n.input_size[data-v-aa46977c]{\r\n    font-size:10px;\r\n    height:30px !important;\n}\n.switch[data-v-aa46977c] {\r\n  position: relative;\r\n  display: inline-block;\r\n  width: 50px;\r\n  height: 25px;\r\n  margin: 0;\r\n  vertical-align: middle;\n}\n.switch input[data-v-aa46977c] {\r\n  display: none;\n}\n.slider[data-v-aa46977c] {\r\n  position: absolute;\r\n  cursor: pointer;\r\n  top: 0;\r\n  left: 0;\r\n  right: 0;\r\n  bottom: 0;\r\n  background-color:  #101010;\r\n  transition: 0.4s;\n}\n.slider[data-v-aa46977c]:before {\r\n  position: absolute;\r\n    content: \"\";\r\n    height: 20px;\r\n    width: 20px;\r\n    left: 3px;\r\n    bottom: 3px;\r\n    background-color: white;\r\n    transition: 0.4s;\n}\ninput:checked + .slider[data-v-aa46977c] {\r\n  background-color: #089bab;\n}\ninput:focus + .slider[data-v-aa46977c] {\r\n  box-shadow: 0 0 1px #101010;\n}\ninput:checked + .slider[data-v-aa46977c]:before {\r\n  transform: translateX(24px);\n}\n.slider.round[data-v-aa46977c] {\r\n  border-radius: 34px;\n}\n.slider.round[data-v-aa46977c]:before {\r\n  border-radius: 50%;\n}\r\n", ""]);
+exports.push([module.i, "\n.report-header[data-v-aa46977c]{display: none;}\n.wd100[data-v-aa46977c]{width: 100px !important;}\n.form-control[data-v-aa46977c]{\n    height: 35px !important;\n}\n.form-group label[data-v-aa46977c]{\n    color:black !important;\n}\n.vs__search[data-v-aa46977c]{\n    height: 20px !important;\n}\n.modal-header[data-v-aa46977c] {\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 1055;\n}\n.modal-header[data-v-aa46977c] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-aa46977c] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-aa46977c] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n  z-index: 99999;\n}\n#amendment_section td[data-v-aa46977c]{\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-aa46977c],#charge_section td[data-v-aa46977c]{\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-aa46977c]{border: 1px solid #eee;}\n.cursor-pointer[data-v-aa46977c]{\n    cursor: pointer;\n}\n.font12[data-v-aa46977c]{\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-aa46977c],\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-aa46977c],\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-aa46977c]{\n    font-size: 12px !important;\n}\n.delete_title[data-v-aa46977c]{\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-aa46977c]::after\n{\n    display: none !important;\n}\n.card[data-v-aa46977c] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-aa46977c] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-aa46977c] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-aa46977c] {\n  position: absolute;\n  top: -13px;\n  left: 15px;\n  background: white;\n  padding: 0px 5px 5px 5px;\n  font-weight: 500;\n}\n.form-group[data-v-aa46977c]{\n    margin-bottom: 0px !important;\n}\n.bt-1[data-v-aa46977c] {\n  border-top: 1px solid #000;\n  width:137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-aa46977c]{\n    border:1px solid #000;\n}\n.bb-2[data-v-aa46977c] {\n  border-bottom: 2px solid #000;\n}\n.bb-2 p[data-v-aa46977c]{\n  margin-left: 10px !important;\n  font-family: \"Z003\";\n  font-size: 20px !important;\n}\n.br-2[data-v-aa46977c] {\n  border-right: 3px solid #000;\n  margin-top: 5px;\n}\n.fixed-a4-height[data-v-aa46977c]{\n  height:800px !important;\n  min-height:800px !important;\n}\n.icon-input[data-v-aa46977c] {\n    position: relative;\n}\n.icon-input i[data-v-aa46977c] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.sticky-head[data-v-aa46977c]{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.table-title[data-v-aa46977c] {\n    background-color: #089bab;\n    color: #ffffff;\n}\n.per_page[data-v-aa46977c] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-aa46977c] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-aa46977c] {\n    position: absolute;\n    width: 25px;\n    height: 25px;\n    pointer-events: none;\n    color: #aaa;\n    background: white;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    margin-top: 5px;\n    margin-left: 2px;\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-aa46977c] {\n    position: relative;\n    /*z-index: 2;*/\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-aa46977c] {\n    border-radius: 5px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-aa46977c]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-aa46977c] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-aa46977c]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-aa46977c]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-aa46977c]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-aa46977c]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-aa46977c]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-aa46977c] {\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-aa46977c] {\n    left: -50px !important;\n}\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-aa46977c] {\n    width: 100%;\n    height: 550px;\n    overflow: scroll;\n}\ntable#app-table th[data-v-aa46977c],\ntable#app-table td[data-v-aa46977c] {\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-aa46977c]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 11;\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-aa46977c]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable#app-table tr th[data-v-aa46977c] {\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    background: #089bab;\n}\n.custom-label-warning[data-v-aa46977c] {\n    background: orange !important;\n    color: #fff !important;\n}\n.custom-label-success[data-v-aa46977c] {\n    background: #2fa360 !important;\n    color: #fff !important;\n}\n.report-header[data-v-aa46977c] {\n    display: none;\n}\n.wd100[data-v-aa46977c] {\n    width: 100px !important;\n}\n.form-control[data-v-aa46977c] {\n    height: 35px !important;\n}\n.form-group label[data-v-aa46977c] {\n    color: black !important;\n}\n.vs__search[data-v-aa46977c] {\n    height: 16px !important;\n}\n.modal-header[data-v-aa46977c] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-aa46977c] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-aa46977c] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-aa46977c] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n#amendment_section td[data-v-aa46977c] {\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-aa46977c],\n#charge_section td[data-v-aa46977c] {\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-aa46977c] {\n    border: 1px solid #eee;\n}\n.cursor-pointer[data-v-aa46977c] {\n    cursor: pointer;\n}\n.font12[data-v-aa46977c] {\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-aa46977c],\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-aa46977c],\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-aa46977c] {\n    font-size: 12px !important;\n}\n.delete_title[data-v-aa46977c] {\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-aa46977c]::after {\n    display: none !important;\n}\n.card[data-v-aa46977c] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-aa46977c] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-aa46977c] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-aa46977c] {\n    position: absolute;\n    top: -13px;\n    left: 15px;\n    background: white;\n    padding: 0px 5px 5px 5px;\n    font-weight: 500;\n}\n.form-group[data-v-aa46977c] {\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-aa46977c] {\n    position: absolute;\n    top: 0px;\n    right: 16px;\n    background: white;\n    width: 35px;\n    height: 35px;\n    border-radius: 0 6px 6px 0;\n    padding: 9px 0;\n    font-size: 10px;\n    text-align: center;\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-aa46977c] {\n    width: 80px !important;\n}\n.icon-input[data-v-aa46977c] {\n    position: relative;\n}\n.icon-input i[data-v-aa46977c] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.remove-icon[data-v-aa46977c] {\n    position: absolute;\n    left: -5px;\n    top: -5px;\n    z-index: 99;\n    font-size: 17px;\n    color: red;\n    background: white;\n    border-radius: 50%;\n}\n\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-aa46977c] {\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-aa46977c] {\n    background: #ff6f00;\n    bottom: 100%;\n    color: #fff;\n    display: block;\n    left: 0;\n    margin-bottom: 5px;\n    opacity: 0;\n    padding: 5px;\n    pointer-events: none;\n    position: absolute;\n    width: 100%;\n    transform: translateY(10px);\n    transition: all 0.25s ease-out;\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    border-radius: 5px;\n    text-align: center;\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-aa46977c]:before {\n    bottom: -20px;\n    content: \" \";\n    display: block;\n    height: 20px;\n    left: 0;\n    position: absolute;\n    width: 100%;\n}\n\n/* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-aa46977c]:after {\n    border-left: solid transparent 10px;\n    border-right: solid transparent 10px;\n    border-top: solid #ff6f00 10px;\n    bottom: -10px;\n    content: \" \";\n    height: 0;\n    left: 50%;\n    margin-left: -13px;\n    position: absolute;\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-aa46977c] {\n    opacity: 1;\n    pointer-events: auto;\n    transform: translateY(0px);\n}\n.custom-bg[data-v-aa46977c] {\n    background: #e9ecef;\n}\n#invoice_table .header[data-v-aa46977c]{\n    border: 1px solid white !important;\n    padding-top: 15px;\n}\n#invoice_table td b[data-v-aa46977c]{\n    font-size:10px;\n}\n#invoice_table th[data-v-aa46977c],\n#invoice_table th[data-v-aa46977c]{\n    white-space: nowrap;\n}\n.input_size[data-v-aa46977c]{\n    font-size:10px;\n    height:30px !important;\n}\n.switch[data-v-aa46977c] {\n  position: relative;\n  display: inline-block;\n  width: 50px;\n  height: 25px;\n  margin: 0;\n  vertical-align: middle;\n}\n.switch input[data-v-aa46977c] {\n  display: none;\n}\n.slider[data-v-aa46977c] {\n  position: absolute;\n  cursor: pointer;\n  top: 0;\n  left: 0;\n  right: 0;\n  bottom: 0;\n  background-color:  #101010;\n  transition: 0.4s;\n}\n.slider[data-v-aa46977c]:before {\n  position: absolute;\n    content: \"\";\n    height: 20px;\n    width: 20px;\n    left: 3px;\n    bottom: 3px;\n    background-color: white;\n    transition: 0.4s;\n}\ninput:checked + .slider[data-v-aa46977c] {\n  background-color: #089bab;\n}\ninput:focus + .slider[data-v-aa46977c] {\n  box-shadow: 0 0 1px #101010;\n}\ninput:checked + .slider[data-v-aa46977c]:before {\n  transform: translateX(24px);\n}\n.slider.round[data-v-aa46977c] {\n  border-radius: 34px;\n}\n.slider.round[data-v-aa46977c]:before {\n  border-radius: 50%;\n}\n", ""]);
 
 // exports
 

@@ -82,7 +82,7 @@
                 <form id="form-action">
                     <div class="row">
                         @if(!in_array($type, ['maternity-active']))
-                        <div class="col-3">
+                        <div class="@if($type == 'tiffin-dinner') col-2 @else col-3 @endif pr-0">
                             <div class="form-group has-float-label has-required select-search-group">
                                 <select name="unit" class="form-control capitalize select-search" id="unit" required="">
                                     @foreach($units as $key => $value)
@@ -107,7 +107,7 @@
                             
                         @endphp
                         <input type="hidden" value="0" id="report-status">
-                        <div class="col-3">
+                        <div class="col-3 pr-0">
                             <div class="form-group has-float-label has-required">
                               <input type="month" class="report_date form-control" id="month" name="month_year" placeholder=" Month-Year"required="required" value="{{ $month }}" min="{{ $min }}" autocomplete="off" />
                               <label for="month">Month</label>
@@ -115,13 +115,13 @@
                         </div>
                         @else
                         <input type="hidden" value="1" id="report-status">
-                        <div class="col-2">
+                        <div class="col-2 pr-0">
                             <div class="form-group has-float-label has-required">
                               <input type="date" class="report_date form-control" id="from_date" name="from_date" placeholder="YYYY-MM-DD" max="{{ date('Y-m-d') }}"  required="required" value="{{ date('Y-m-d') }}" autocomplete="off" />
                               <label for="from_date">From Date</label>
                             </div>
                         </div>
-                        <div class="col-2">
+                        <div class="col-2 pr-0">
                             <div class="form-group has-float-label has-required">
                               <input type="date" class="report_date form-control" id="to_date" name="to_date" placeholder="YYYY-MM-DD"  max="{{ date('Y-m-d') }}" required="required" value="{{ date('Y-m-d') }}" autocomplete="off" />
                               <label for="to_date">To Date</label>
@@ -129,7 +129,7 @@
                         </div>
                         @endif
                         @if(in_array($type, ['rocket-account']))
-                        <div class="col-3">
+                        <div class="col-3 pr-0">
                             <div class="form-group has-float-label has-required">
                                 <input type="file" class="form-control" style="line-height: 16px;" id="file_upload" name="onExcelFile" />
                                 <label for="file_upload" >File Upload</label>
@@ -140,14 +140,14 @@
                         </div>
                         @endif
                         @if($type == 'tiffin-dinner')
-                        <div class="col-2">
+                        <div class="col-2 pr-0">
                             <div class="form-group has-float-label has-required select-search-group">
                                 <select name="bill_type" class="form-control capitalize select-search" id="bill_type" required="">
                                     @foreach($bill_type as $key => $value)
                                     <option value="{{ $key }}">{{ $value }}</option>
                                     @endforeach
                                 </select>
-                              <label for="bill_type">Unit</label>
+                              <label for="bill_type">Bill Type</label>
                             </div>
                         </div>
                         @endif

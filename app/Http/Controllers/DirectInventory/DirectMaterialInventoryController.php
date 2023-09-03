@@ -49,7 +49,7 @@ class DirectMaterialInventoryController extends Controller
             'buyers' => Buyer::select('b_id as value', 'b_name as label')->orderBy('b_name', 'asc')->get(),
             'suppliers' => Supplier::select('sup_id as value', 'sup_name as label')->where('status', 1)->get(),
             'files' => CmFile::select('file_no as label')->get(),
-            'articles' => MrArticle::select('art_name as label')->distinct()->get(),
+            'articles' => MrArticle::select('art_name as label')->distinct()->where('art_name', '<>', '')->get(),
             'styles' => Style::select('stl_no as label')->distinct()->get(),
             'shades' => MrSupplierShade::select('supplier_id', 'shade_name as label')->distinct()->get(),
             'colors' => MaterialColor::select('clr_name as label')->distinct()->where('status', 1)->get(),

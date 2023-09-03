@@ -25570,28 +25570,27 @@ var render = function render() {
             "vertical-align": "middle",
             "text-align": "center"
           }
+        }, [_vm._v(_vm._s(styleData.po_no))]), _vm._v(" "), _c("td", {
+          staticStyle: {
+            "vertical-align": "middle",
+            "text-align": "center"
+          }
         }, [_vm._v(_vm._s(styleData.clr_name))]), _vm._v(" "), _c("td", {
           staticStyle: {
             "vertical-align": "middle",
             "text-align": "center"
           }
-        }, [_vm._v(_vm._s(styleData.clr_qty))]), _vm._v(" "), key3 == 0 ? _c("td", {
+        }, [_vm._v(_vm._s(styleData.clr_qty))]), _vm._v(" "), _c("td", {
           staticStyle: {
             "vertical-align": "middle",
             "text-align": "center"
-          },
-          attrs: {
-            rowspan: parseInt(lineData.row_count) + 1
           }
-        }, [_vm._v(_vm._s(lineData.monthly_target))]) : _vm._e(), _vm._v(" "), key3 == 0 ? _c("td", {
+        }, [styleData.line_loading_plan != null ? _c("span", [_vm._v(_vm._s(styleData.line_loading_plan.allocated_qty))]) : _vm._e()]), _vm._v(" "), _c("td", {
           staticStyle: {
             "vertical-align": "middle",
             "text-align": "center"
-          },
-          attrs: {
-            rowspan: parseInt(lineData.row_count) + 1
           }
-        }, [_vm._v(_vm._s(lineData.plan_target))]) : _vm._e(), _vm._v(" "), _c("td", {
+        }, [styleData.line_loading_target != null ? _c("span", [_vm._v(_vm._s(styleData.line_loading_target.plan_target))]) : _vm._e()]), _vm._v(" "), _c("td", {
           staticStyle: {
             "vertical-align": "middle",
             "text-align": "center"
@@ -25624,7 +25623,7 @@ var render = function render() {
             "vertical-align": "middle",
             "text-align": "center"
           }
-        }, [_vm._v(_vm._s(styleData.targetEfficiency) + "%")]), _vm._v(" "), _c("td", {
+        }, [styleData.line_loading_plan != null ? _c("span", [_vm._v(_vm._s(styleData.line_loading_plan.plan_eff))]) : _vm._e()]), _vm._v(" "), _c("td", {
           staticStyle: {
             "vertical-align": "middle",
             "text-align": "center"
@@ -25663,8 +25662,13 @@ var render = function render() {
           "vertical-align": "middle",
           "text-align": "center"
         }
-      }, [_vm._v("New")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td")])];
+      }, [_vm._v("New")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td")])];
     }), _vm._v(" "), _c("tr", [_c("td", {
+      staticStyle: {
+        "vertical-align": "middle",
+        "background-color": "#ceebee"
+      }
+    }), _vm._v(" "), _c("td", {
       staticStyle: {
         "vertical-align": "middle",
         "background-color": "#ceebee"
@@ -25884,6 +25888,16 @@ var staticRenderFns = [function () {
     attrs: {
       width: "6%"
     }
+  }, [_vm._v("PO NO")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
+    },
+    attrs: {
+      width: "6%"
+    }
   }, [_vm._v("Color Code")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
@@ -25934,7 +25948,7 @@ var staticRenderFns = [function () {
     attrs: {
       width: "6%"
     }
-  }, [_vm._v("Floor Target")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Floor Line Target")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
       "text-align": "center",
@@ -155934,7 +155948,7 @@ Vue.component('finishing-production-report', __webpack_require__(/*! ../componen
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

@@ -182,6 +182,7 @@ class DailyProductionStatusController extends Controller
                $p->shortQty = $p->out_qty-$target->plan_target;
              
                $stlSmv = $p->production_smv > 0?$p->production_smv:$target->line_Style_smv;
+               $p->stl_smv = $stlSmv;
                $p->average = $target->act_worker!=0 && $target->act_hour!=0 ? number_format((float)((((float)$stlSmv*(float)$p->out_qty)/((int)$target->act_worker*(float)$target->act_hour*60))*100), 2, '.', ''):0;
             
                $p->targetEfficiency = $target->number_worker!=0 && $target->hour!=0 ?number_format((float)((((float) $target->target_qty* (float)$stlSmv)/((float)$target->number_worker*(float)$target->hour*60))*100), 2, '.', ''):0;
@@ -201,12 +202,37 @@ class DailyProductionStatusController extends Controller
                
                 return $p;
             });
-
-         
-            $prodData = collect($getTarget)->sortBy('line_name')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData){
+            $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', $request->unit_id)->whereIn('line_id', collect($getTarget)->pluck('hr_line_id'))->get();
+            $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_id']);
+            $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
+            $line_loading_target = DB::table('line_loading_target')->where('plan_date', $request->production_date)->whereIn('line_loading_id', $line_loading_plan->pluck('id'))->get();
+            $line_loading_target = $line_loading_target->groupBy('line_loading_id');
+            $prodData = collect($getTarget)->sortBy('line_name')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData, $line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target){
                 
-                return collect($f)->map(function($l)use($floor, $line,$detailsProData){
+                return collect($f)->map(function($l)use($floor, $line,$detailsProData,$line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target){
                     $l->value = collect($detailsProData)->where('pt_daily_line_target_id', $l->id)->values();
+
+                    $l->value->map(function($a)use($l,$line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target){
+                        $a->shortQty = 0;
+                        if(isset($a->po_id)&&$a->po_id!=''){
+                            $a->line_loading_plan = $line_loading_plan_l_p[$a->hr_line_id][$a->po_id]??null;
+                        }else{
+                            $a->line_loading_plan = $line_loading_plan_l_o[$a->hr_line_id][$a->order_code]??null;
+                        }
+                        if(isset($a->line_loading_plan)){
+                            $a->line_loading_plan = $a->line_loading_plan->first();
+                            $a->shortQty = $a->line_loading_plan->allocated_qty-$a->out_qty??0;
+
+                            $a->average = $a->line_loading_plan->manpower!=0 && $l->act_hour!=0 ? number_format((float)((((float)$a->stl_smv*(float)$a->out_qty)/((int)$a->line_loading_plan->manpower*(float)$l->act_hour*60))*100), 2, '.', ''):0;
+                            $a->line_loading_target = $line_loading_target[$a->line_loading_plan->id]??null;
+                            if(isset($a->line_loading_target)){
+                                $a->line_loading_target = $a->line_loading_target->first();
+                            }
+                        }
+
+                        return $a;
+                    });
+
                     $l->floor_name = $floor[$l->hr_floor_id]['hr_floor_name'];
                     $l->line_name = $line[$l->hr_line_id]['hr_line_name'];
                     $l->in_qty = collect($l->value)->sum('in_qty')??0;
@@ -221,7 +247,6 @@ class DailyProductionStatusController extends Controller
                 })->values();
 
             })->values();
-     
             $data['value'] = $prodData;
             $data['type'] = 'success';
         } catch (\Throwable $th) {
@@ -385,6 +410,7 @@ class DailyProductionStatusController extends Controller
                $p->average = $p->in_qty!=0?number_format((float)(($p->out_qty/$p->in_qty)*100), 2, '.', ''):0;
          
             $stlSmv = $p->production_smv > 0?$p->production_smv:$target->line_Style_smv;
+            $p->stl_smv = $stlSmv;
            
             $p->average = $target->act_worker!=0 && $target->act_hour!=0 ? number_format((float)((((float)$stlSmv*(float)$p->out_qty)/((int)$target->act_worker*(float)$target->act_hour*60))*100), 2, '.', ''):0;
         
@@ -405,10 +431,38 @@ class DailyProductionStatusController extends Controller
             });
 
            
-            $dailyProductionStatusData = collect($getTarget)->sortBy('line_name')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData){
+
+            $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', $request->unit_id)->whereIn('line_id', collect($getTarget)->pluck('hr_line_id'))->get();
+            $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_id']);
+            $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
+            $line_loading_target = DB::table('line_loading_target')->where('plan_date', $request->production_date)->whereIn('line_loading_id', $line_loading_plan->pluck('id'))->get();
+            $line_loading_target = $line_loading_target->groupBy('line_loading_id');
+            $dailyProductionStatusData = collect($getTarget)->sortBy('line_name')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData, $line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target){
                 
-                return collect($f)->map(function($l)use($floor, $line,$detailsProData){
+                return collect($f)->map(function($l)use($floor, $line,$detailsProData,$line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target){
                     $l->value = collect($detailsProData)->where('pt_daily_line_target_id', $l->id)->values();
+
+                    $l->value->map(function($a)use($l,$line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target){
+                        $a->shortQty = 0;
+                        if(isset($a->po_id)&&$a->po_id!=''){
+                            $a->line_loading_plan = $line_loading_plan_l_p[$a->hr_line_id][$a->po_id]??null;
+                        }else{
+                            $a->line_loading_plan = $line_loading_plan_l_o[$a->hr_line_id][$a->order_code]??null;
+                        }
+                        if(isset($a->line_loading_plan)){
+                            $a->line_loading_plan = $a->line_loading_plan->first();
+                            $a->shortQty = $a->line_loading_plan->allocated_qty-$a->out_qty??0;
+                            
+                            $a->average = $a->line_loading_plan->manpower!=0 && $l->act_hour!=0 ? number_format((float)((((float)$a->stl_smv*(float)$a->out_qty)/((int)$a->line_loading_plan->manpower*(float)$l->act_hour*60))*100), 2, '.', ''):0;
+                            $a->line_loading_target = $line_loading_target[$a->line_loading_plan->id]??null;
+                            if(isset($a->line_loading_target)){
+                                $a->line_loading_target = $a->line_loading_target->first();
+                            }
+                        }
+
+                        return $a;
+                    });
+
                     $l->floor_name = $floor[$l->hr_floor_id]['hr_floor_name'];
                     $l->line_name = $line[$l->hr_line_id]['hr_line_name'];
                     $l->in_qty = collect($l->value)->sum('in_qty')??0;
@@ -423,7 +477,6 @@ class DailyProductionStatusController extends Controller
                 })->values();
 
             })->values();
-            
          $data['type'] = 'success';
         
          return Excel::download(

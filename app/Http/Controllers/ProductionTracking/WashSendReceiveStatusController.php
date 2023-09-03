@@ -68,9 +68,15 @@ class WashSendReceiveStatusController extends Controller
             ->where('hr_unit_id',$request->unit_id)
             ->first()->hr_unit_name;
 
-           $floorName = DB::table('hr_floor')
-            ->where('hr_floor_id',$request->floor_id)
-            ->first()->hr_floor_name;
+
+            if($request->floor_id==null){
+                $floorName = 'ALL FlOORS';
+            }
+            else{
+                $floorName = DB::table('hr_floor')
+                ->where('hr_floor_id',$request->floor_id)
+                ->first()->hr_floor_name;
+            }
 
             $headerData =  ['unit_name'=>$unitName, 'production_date'=>date("d-M-Y", strtotime($request->production_date)),'floor_name'=>$floorName];      
         
@@ -86,7 +92,7 @@ class WashSendReceiveStatusController extends Controller
             ->leftJoin('mr_material_color as mc','p.clr_id', 'mc.clr_id')
             ->leftJoin('mr_buyer as b','oe.mr_buyer_b_id', 'b.b_id')
             ->leftJoin('mr_country as c','po.po_delivery_country', 'c.cnt_id')
-            ->select('p.*','b.b_shortname','oe.mr_buyer_b_id','s.stl_no','oe.order_code','po.po_no','mc.clr_name','op.opr_name','po.po_ex_fty','po.po_qty','oe.order_qty','c.cnt_name','s.stl_garment_description')
+            ->select('p.*','b.b_shortname','oe.mr_buyer_b_id','s.stl_no','oe.order_code','po.po_no','mc.clr_name','op.opr_name','po.po_ex_fty','po.po_qty','oe.order_qty','c.cnt_name','s.stl_garment_description',DB::raw("CONCAT_WS('-',p.stl_id,p.order_id,p.po_id,p.clr_id,p.clr_qty) as group_key"))
             ->when($request->unit_id, function($q) use ($request){
                 $q->where('p.prod_unit_id',$request->unit_id);
             })
@@ -96,16 +102,19 @@ class WashSendReceiveStatusController extends Controller
             ->when($request->floor_id, function($q) use ($request){
                 $q->where('pt.hr_floor_id',$request->floor_id);
             })
-            ->where('pt.opr_id',9);
+            ->where('pt.opr_id',9)
+            ->groupBy('group_key');
           
          
-            $dailyProductionAllData = DB::table('daily_productions')->get();
+            $dailyProductionAllData = DB::table('daily_productions')
+                                      ->where('prod_unit_id',$request->unit_id)
+                                      ->get();
+                                     
     
             $dailyProductionReportData = $dailyProductionReport->get()->map(function ($dailyProduction) use ($dailyProductionAllData,$productionDate) {
 
                
                 $dailyProductionQtyWash = collect($dailyProductionAllData)
-                ->where('hr_unit_id',$dailyProduction->hr_unit_id)
                 ->where('stl_id',$dailyProduction->stl_id)
                 ->where('order_id',$dailyProduction->order_id)
                 ->where('po_id',$dailyProduction->po_id)
@@ -212,9 +221,15 @@ class WashSendReceiveStatusController extends Controller
             ->where('hr_unit_id',$request['unit_id'])
             ->first()->hr_unit_name;
 
-           $floorName = DB::table('hr_floor')
-            ->where('hr_floor_id',$request->floor_id)
-            ->first()->hr_floor_name;
+
+            if($request->floor_id==null){
+                $floorName = 'ALL FlOORS';
+            }
+            else{
+                $floorName = DB::table('hr_floor')
+                ->where('hr_floor_id',$request->floor_id)
+                ->first()->hr_floor_name;
+            }
 
             $headerData =  ['unit_name'=>$unitName, 'production_date'=>date("d-M-Y", strtotime($request->production_date)),'floor_name'=>$floorName];      
         
@@ -230,7 +245,7 @@ class WashSendReceiveStatusController extends Controller
             ->leftJoin('mr_material_color as mc','p.clr_id', 'mc.clr_id')
             ->leftJoin('mr_buyer as b','oe.mr_buyer_b_id', 'b.b_id')
             ->leftJoin('mr_country as c','po.po_delivery_country', 'c.cnt_id')
-            ->select('p.*','b.b_shortname','oe.mr_buyer_b_id','s.stl_no','oe.order_code','po.po_no','mc.clr_name','op.opr_name','po.po_ex_fty','po.po_qty','oe.order_qty','c.cnt_name','s.stl_garment_description')
+            ->select('p.*','b.b_shortname','oe.mr_buyer_b_id','s.stl_no','oe.order_code','po.po_no','mc.clr_name','op.opr_name','po.po_ex_fty','po.po_qty','oe.order_qty','c.cnt_name','s.stl_garment_description',DB::raw("CONCAT_WS('-',p.stl_id,p.order_id,p.po_id,p.clr_id,p.clr_qty) as group_key"))
             ->when($request->unit_id, function($q) use ($request){
                 $q->where('p.prod_unit_id',$request->unit_id);
             })
@@ -240,10 +255,13 @@ class WashSendReceiveStatusController extends Controller
             ->when($request->floor_id, function($q) use ($request){
                 $q->where('pt.hr_floor_id',$request->floor_id);
             })
-            ->where('pt.opr_id',9);
+            ->where('pt.opr_id',9)
+            ->groupBy('group_key');
 
          
-            $dailyProductionAllData = DB::table('daily_productions')->get();
+            $dailyProductionAllData = DB::table('daily_productions')
+            ->where('prod_unit_id',$request->unit_id)
+            ->get();
     
             $dailyProductionReportData = $dailyProductionReport->get()->map(function ($dailyProduction) use ($dailyProductionAllData,$productionDate) {
 

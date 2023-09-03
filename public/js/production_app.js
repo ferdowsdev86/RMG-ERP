@@ -7104,7 +7104,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     },
     outStatus: function outStatus(status, data) {
       console.log(data);
-      var statusMode = this.fields.status;
+      if (confirm("are you sure?")) var statusMode = this.fields.status;
       var opr_id = this.fields.opr_id;
       axios.post(this.url + '/production-tracking/out-status-change', {
         statusMode: statusMode,

@@ -708,7 +708,7 @@
                                             <td></td>
                                             <td style="text-align:left;">
                                             Cat No: {{item.cat_no}}<br>
-                                            H.S Code: {{item.packing_hs_code}}
+                                            H.S Code: {{item.hs_code}}
                                             </td>
                                             <td></td>
                                             <td></td>
@@ -734,7 +734,6 @@
                                             <td style="text-align:right;"><b>{{ item.currency_symbol }}{{number_format(item.total_invoice_value)}}</b></td>
                                         </tr>
                                         <tr><td colspan="6" style="text-transform:uppercase;text-align: center;"><b>Total U.S. Dollars {{item.total_packing_value_in_words}}</b></td></tr>
-
                                     </template>
 
                                     <template v-else>
@@ -791,58 +790,55 @@
                                     </tr>
                                 </tbody>
                             </table>
-                            <table class="table table-borderless custom-table" width="100%" style="margin-top:10px !important;">
-                                <tbody>
-                                    <tr>
-                                        <td width="20%"><b>Total Qty</b></td>
-                                        <td width="2%"><b>:</b></td>
-                                        <td width="20%" style="text-align:right;"><b>{{item.packing_qty}} Pcs</b></td>
-                                        <td width="78%"></td>
-                                    </tr>
-                                    <tr>
-                                        <td width="20%"><b>Total Ctn</b></td>
-                                        <td width="2%"><b>:</b></td>
-                                        <td width="20%" style="text-align:right;"><b>{{item.packing_carton}} CTN</b></td>
-                                        <td width="78%"></td>
-                                    </tr>
-                                    <tr>
-                                        <td width="20%"><b>Total Net Wt.</b></td>
-                                        <td width="2%"><b>:</b></td>
-                                        <td width="20%" style="text-align:right;"><b>{{parseFloat(item.packing_net_weight).toFixed(2)}} KGS</b></td>
-                                        <td width="78%"></td>
-                                    </tr>
-                                    <tr>
-                                        <td width="20%"><b>Total Gross Wt.</b></td>
-                                        <td width="2%"><b>:</b></td>
-                                        <td width="20%" style="text-align:right;"><b>{{parseFloat(item.packing_gross_weight).toFixed(2)}} KGS</b></td>
-                                        <td width="78%"></td>
-                                    </tr>
-                                    <tr>
-                                        <td width="20%"><b>Total CBM</b></td>
-                                        <td width="2%"><b>:</b></td>
-                                        <td width="20%" style="text-align:right;"><b>{{parseFloat(item.packing_cbm).toFixed(2)}} CBM</b></td>
-                                        <td width="78%"></td>
-                                    </tr>
-                                </tbody>
-                            </table>
                             <table class="table table-bordered custom-table" width="100%" style="margin-top:10px !important;">
                                 <tbody>
+                                    <tr>
+                                        <td width="20%" style="border-right:1px solid white;border-bottom: 1px solid white;"><b>Total Qty</b></td>
+                                        <td width="2%" style="border-right:1px solid white;border-bottom: 1px solid white;"><b>:</b></td>
+                                        <td width="20%" style="text-align:right;border-right:1px solid white;border-bottom: 1px solid white;"><b>{{item.packing_qty}} Pcs</b></td>
+                                        <td width="78%" style="border-bottom: 1px solid white;"></td>
+                                    </tr>
+                                    <tr>
+                                        <td width="20%" style="border-right:1px solid white;border-bottom: 1px solid white;"><b>Total Ctn</b></td>
+                                        <td width="2%" style="border-right:1px solid white;border-bottom: 1px solid white;"><b>:</b></td>
+                                        <td width="20%" style="text-align:right;border-right:1px solid white;border-bottom: 1px solid white;"><b>{{item.packing_carton}} CTN</b></td>
+                                        <td width="78%" style="border-bottom: 1px solid white;"></td>
+                                    </tr>
+                                    <tr>
+                                        <td width="20%" style="border-right:1px solid white;border-bottom: 1px solid white;"><b>Total Net Wt.</b></td>
+                                        <td width="2%" style="border-right:1px solid white;border-bottom: 1px solid white;"><b>:</b></td>
+                                        <td width="20%" style="text-align:right;border-right:1px solid white;border-bottom: 1px solid white;"><b>{{parseFloat(item.packing_net_weight).toFixed(2)}} KGS</b></td>
+                                        <td width="78%" style="border-bottom: 1px solid white;"></td>
+                                    </tr>
+                                    <tr>
+                                        <td width="20%" style="border-right:1px solid white;border-bottom: 1px solid white;"><b>Total Gross Wt.</b></td>
+                                        <td width="2%" style="border-right:1px solid white;border-bottom: 1px solid white;"><b>:</b></td>
+                                        <td width="20%" style="text-align:right;border-right:1px solid white;border-bottom: 1px solid white;"><b>{{parseFloat(item.packing_gross_weight).toFixed(2)}} KGS</b></td>
+                                        <td width="78%" style="border-bottom: 1px solid white;"></td>
+                                    </tr>
+                                    <tr>
+                                        <td width="20%" style="border-right:1px solid white;"><b>Total CBM</b></td>
+                                        <td width="2%" style="border-right:1px solid white;"><b>:</b></td>
+                                        <td width="20%" style="text-align:right;border-right:1px solid white;"><b>{{parseFloat(item.packing_cbm).toFixed(2)}} CBM</b></td>
+                                        <td width="78%"></td>
+                                    </tr>
+
                                     <tr v-if="item.decleration">
-                                        <td colspan="6" style="border:1px solid white;text-align:justify;padding:5px 5px 15px 5px;text-transform:uppercase; ">
+                                        <td colspan="6" style="text-align:justify;padding:5px 5px 15px 5px;text-transform:uppercase; ">
                                             <p v-if="parseInt(item.hr_unit_id) === 2">
                                                 <b>REX DECLARATION :<br>The Exporter "Cutting Edge Industries Ltd." having the REX number "{{ item.decleration_data.rex_no }}" dt. {{ item.decleration_data.rex_date }} of the products covered by
                                                 this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according
-                                                to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" {{ item.packing_hs_code ? item.packing_hs_code : item.declaration_hscode }}</b>
+                                                to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" {{ item.declaration_hscode }}</b>
                                             </p>
                                             <p v-if="parseInt(item.hr_unit_id) === 1">
                                                 <b>REX DECLARATION :<br>The Exporter "MBM GARMENTS LTD." having the REX number "{{ item.decleration_data.rex_no }}" of the products covered by this documents declares that, except where otherwise clearly
                                                 indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union
-                                                and that the origin criterion in "W" {{ item.packing_hs_code ? item.packing_hs_code : item.declaration_hscode }}</b>
+                                                and that the origin criterion in "W" {{ item.declaration_hscode }}</b>
                                             </p>
                                             <p v-if="parseInt(item.hr_unit_id) === 3">
                                                 <b>REX DECLARATION :<br>The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "{{ item.decleration_data.rex_no }}" of the products covered by this documents declares that, except where otherwise clearly
                                                 indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that
-                                                the origin criterion in "W" {{ item.packing_hs_code ? item.packing_hs_code : item.declaration_hscode }}</b>
+                                                the origin criterion in "W" {{ item.declaration_hscode }}</b>
                                             </p>
                                         </td>
                                     </tr>

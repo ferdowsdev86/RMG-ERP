@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->bonusArea();
+        // return $this->slaryjob();
         return "";
     }
 
@@ -5116,9 +5116,9 @@ class TestXYZController extends Controller
     }
     public function slaryjob()
     {
-        $asId = 18990; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
+        $asId = 30273; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
         $year = 2023;
-        $month = '07';
+        $month = '08';
         $totalDay = 31;
         $d = $this->salary->employeeMonthlySalaryProcess($asId, $month, $year, $totalDay);
         dd($d);

@@ -881,7 +881,7 @@ class InitialInventoryController extends Controller
                                     'pkg_uom_id' => null,
                                     'pi_uom' => $color->pluck('measurement_short_name')->unique()->first() ?? null,
                                     'pkg_uom' => null,
-                                    'article_name' =>  isset($color->first()->article_id) ? $article_by_id[$color->first()->article_id]->art_name : null,
+                                    'article_name' =>  isset($color->first()->article_id)&&$color->first()->article_id!='0' ? $article_by_id[$color->first()->article_id]->art_name : null,
                                     'article_id' => $color->first()->article_id ?? null,
                                     'pi_date' => $color->pluck('pi_date')->unique()->first() ?? null,
                                     'unit_price' => (string) $color->avg('pi_unit_price') ?? null,

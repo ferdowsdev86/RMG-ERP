@@ -385,7 +385,7 @@ class SalaryRepository implements SalaryInterface
         }
         
         // only mbm unit bill adjustment like tiffin, dinner, incentive
-        if(in_array($value['as_unit_id'], [1,4,5])){
+        if(in_array($value['as_unit_id'], [1,2,4,5])){
             $getBill = DB::table('hr_bill')
                 ->select('bill_type', 'amount')
                 ->where('as_id', $value['as_id'])

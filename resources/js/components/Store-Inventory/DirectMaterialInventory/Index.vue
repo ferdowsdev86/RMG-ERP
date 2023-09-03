@@ -230,10 +230,10 @@
                                                         <th class="text-center">UOM</th>
                                                         <!-- <th class="text-center">Qty * Rate = Value</th> -->
                                                         <th class="text-center">Qty</th>
-                                                        <!-- <th class="text-center">MRR</th> -->
+                                                        <th class="text-center">MRR</th>
                                                         <th class="text-center">Rate</th>
                                                         <th class="text-center">Value</th>
-                                                        <!-- <th class="text-center">Action</th> -->
+                                                        <th class="text-center">Action</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -277,7 +277,7 @@
                                                                     <!-- <td class="text-center text-wrap" v-html="`${row.quantity} * ${row.unit_price} = ${row.value}`"></td> -->
                                                                     <td class="text-center text-wrap">{{ !row.uom || row.uom == 'n/a' ?  '-' : row.uom  }}</td>
                                                                     <td class="text-center text-wrap" v-html="row.quantity"></td>
-                                                                    <!-- <td class="text-center text-wrap">{{ !row.mrr || row.mrr == 'n/a' ?  '-' : row.mrr  }}</td> -->
+                                                                    <td class="text-center">{{ !row.mrr || row.mrr == '' ?  '-' : row.mrr  }}</td>
                                                                     <td class="text-center text-wrap" v-html="row.unit_price"></td>
                                                                     <td class="text-center text-wrap" v-html="row.value"></td>
                                                                     <td class="text-center">
@@ -389,6 +389,7 @@ export default {
                 receive_date: null,
                 challan_no: null,
                 grn: null,
+                mrr: null,
                 category: null,
                 buyer: null,
                 supplier: null,
@@ -594,7 +595,7 @@ export default {
                     challan_no: null,
                     receive_date: moment().format('YYYY-MM-D'),
                     grn: null,
-                    mrr: null,
+                    // mrr: null,
                     hr_unit_id: null,
                     mr_buyer_id: null,
                     mr_supplier_id: null,
@@ -746,6 +747,7 @@ export default {
                 receive_date: null,
                 challan_no: null,
                 grn: null,
+                mrr: null,
                 category: null,
                 buyer: null,
                 supplier: null,

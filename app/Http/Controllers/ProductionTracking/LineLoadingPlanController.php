@@ -137,6 +137,7 @@ class LineLoadingPlanController extends Controller
                         $sheetHead = $pages[$rowKey];
                         $headFlag = 0;
                         $poKey = array_search('PO', $sheetHead);
+                        $poIdKey = array_search('PO code', $sheetHead);
                         $lineKey = array_search('Line', $sheetHead);
                         $byrKey = array_search('Buyer', $sheetHead);
                         $ordKey = array_search('MBM No.', $sheetHead);
@@ -151,6 +152,10 @@ class LineLoadingPlanController extends Controller
                         $manKey = array_search('Manpower', $sheetHead);
                         $planEffKey = array_search('Plan Eff %', $sheetHead);
 
+                        if ($poIdKey == false) {
+                            $msg = 'PO Code';
+                            $headFlag = 1;
+                        }
                         if ($poKey == false) {
                             $msg = 'PO';
                             $headFlag = 1;
@@ -261,7 +266,7 @@ class LineLoadingPlanController extends Controller
                                     'order_no' => $row[$ordKey]??'',
                                     'style_no' => $row[$stlKey]??'',
                                     'po_no' => $row[$poKey]??'',
-                                    'po_id' => 1,
+                                    'po_id' => $row[$poIdKey]??'',
                                     'color_name' => $row[$clrKey]??'',
                                     'status' => $row[$statusKey]??'',
                                     'allocated_qty' => $row[$aQtyKey]??'',

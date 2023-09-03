@@ -7104,16 +7104,19 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     },
     outStatus: function outStatus(status, data) {
       console.log(data);
-      axios.post(this.url + '/production-tracking/out-status-change', _defineProperty({
-        status: fields.status,
-        opr_id: fields.opr_id,
+      var statusMode = this.fields.status;
+      var opr_id = this.fields.opr_id;
+      axios.post(this.url + '/production-tracking/out-status-change', {
+        statusMode: statusMode,
+        opr_id: opr_id,
         po_id: data.po_id,
         clr_id: data.clr_id,
         clr_qty: data.clr_qty,
         stl_id: data.stl_id,
         order_id: data.order_id,
-        hr_unit_id: data.hr_unit_id
-      }, "status", status)).then(function (response) {
+        hr_unit_id: data.hr_unit_id,
+        status: status
+      }).then(function (response) {
         data.out_status = parseInt(status);
       })["catch"](function (error) {
         if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
@@ -10299,12 +10302,19 @@ var render = function render() {
     }
   }, [_vm._v("\n                                                    Packing Qty\n                                                ")]), _vm._v(" "), _vm.buyer_id == "51" ? _c("th", {
     staticStyle: {
-      width: "200px"
+      width: "100px"
     },
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                    Gender\n                                                ")]) : _vm._e()])]), _vm._v(" "), _c("tbody", _vm._l(_vm.po_data[_vm.selected_po_index].po_size_qty, function (item, key) {
+  }, [_vm._v("\n                                                    Gender \n                                                ")]) : _vm._e(), _vm._v(" "), _vm.buyer_id == "51" ? _c("th", {
+    staticStyle: {
+      width: "100px"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("\n                                                    Kits\n                                                ")]) : _vm._e()])]), _vm._v(" "), _c("tbody", _vm._l(_vm.po_data[_vm.selected_po_index].po_size_qty, function (item, key) {
     return _c("tr", {
       key: key
     }, [_c("td", [_vm._v("\n                                                    " + _vm._s(item.mr_product_pallete_name) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.qty))]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(item.previous_packing_qty) + "\n                                                ")]), _vm._v(" "), _c("td", [_c("input", {
@@ -10353,7 +10363,32 @@ var render = function render() {
         },
         expression: "item.gender"
       }
-    })], 1) : _vm._e()]);
+    })], 1) : _vm._e(), _vm._v(" "), _vm.buyer_id == "51" ? _c("td", [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.kits,
+        expression: "item.kits"
+      }],
+      staticStyle: {
+        width: "100%",
+        border: "1px solid cadetblue",
+        "border-radius": "5px",
+        "text-align": "center"
+      },
+      attrs: {
+        type: "number"
+      },
+      domProps: {
+        value: item.kits
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(item, "kits", $event.target.value);
+        }
+      }
+    })]) : _vm._e()]);
   }), 0), _vm._v(" "), _c("tfoot", [_c("tr", {
     staticStyle: {
       background: "aliceblue",
@@ -10380,6 +10415,10 @@ var render = function render() {
       scope: "col"
     }
   }, [_vm._v("\n                                                    " + _vm._s(_vm.Po_Packing_Qty) + "\n                                                ")]), _vm._v(" "), _vm.buyer_id == "51" ? _c("td", {
+    attrs: {
+      scope: "col"
+    }
+  }) : _vm._e(), _vm._v(" "), _vm.buyer_id == "51" ? _c("td", {
     attrs: {
       scope: "col"
     }
@@ -11171,12 +11210,19 @@ var render = function render() {
     }
   }, [_vm._v("\n                                            Packing Qty\n                                        ")]), _vm._v(" "), _vm.inputField.buyer == "51" ? _c("th", {
     staticStyle: {
-      width: "200px"
+      width: "100px"
     },
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                            Gender\n                                        ")]) : _vm._e()])]), _vm._v(" "), _c("tbody", _vm._l(_vm.inputField.po_size_qty[_vm.selected_po_id], function (item, key) {
+  }, [_vm._v("\n                                            Gender\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.inputField.buyer == "51" ? _c("th", {
+    staticStyle: {
+      width: "100px"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("\n                                                Kits\n                                        ")]) : _vm._e()])]), _vm._v(" "), _c("tbody", _vm._l(_vm.inputField.po_size_qty[_vm.selected_po_id], function (item, key) {
     return _c("tr", {
       key: key
     }, [_c("td", [_vm._v("\n                                            " + _vm._s(item.mr_product_pallete_name) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.qty))]), _vm._v(" "), _vm.previous_packing_qty_column ? _c("td", [_vm._v("\n                                            " + _vm._s(item.previous_packing_qty) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _c("td", [_c("input", {
@@ -11225,7 +11271,32 @@ var render = function render() {
         },
         expression: "item.gender"
       }
-    })], 1) : _vm._e()]);
+    })], 1) : _vm._e(), _vm._v(" "), _vm.inputField.buyer == "51" ? _c("td", [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.kits,
+        expression: "item.kits"
+      }],
+      staticStyle: {
+        width: "100%",
+        border: "1px solid cadetblue",
+        "border-radius": "5px",
+        "text-align": "center"
+      },
+      attrs: {
+        type: "number"
+      },
+      domProps: {
+        value: item.kits
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(item, "kits", $event.target.value);
+        }
+      }
+    })]) : _vm._e()]);
   }), 0), _vm._v(" "), _c("tfoot", [_c("tr", {
     staticStyle: {
       background: "aliceblue",
@@ -11254,7 +11325,7 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                            " + _vm._s(_vm.Po_Packing_Qty) + "\n                                        ")]), _vm._v(" "), _vm.inputField.buyer == "51" ? _c("th") : _vm._e()])])])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+  }, [_vm._v("\n                                            " + _vm._s(_vm.Po_Packing_Qty) + "\n                                        ")]), _vm._v(" "), _vm.inputField.buyer == "51" ? _c("th") : _vm._e(), _vm._v(" "), _vm.inputField.buyer == "51" ? _c("th") : _vm._e()])])])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
     attrs: {
       color: "blue darken-1",
       text: ""

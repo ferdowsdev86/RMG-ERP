@@ -93,10 +93,9 @@
                                                             <td><b>DATE: {{item.elc_date}}</b></td>
                                                         </tr>
 
-                                                        <tr v-for="(po,i) in item.po_list" :key="i">
-                                                            <td v-if="(i==0)"><b>STLYE NO.</b></td>
-                                                            <td v-else></td>
-                                                            <td><b>{{po}}</b></td>
+                                                        <tr v-for="(po,i) in item.packing_heading" :key="i">
+                                                            <td v-if="i==0" :rowspan="item.packing_heading.length" style="vertical-align: top;"><b>STLYE NO.</b></td>
+                                                            <td style="vertical-align: top;"><b>{{po}}</b></td>
                                                         </tr>
 
                                                         <tr>
@@ -114,7 +113,7 @@
                                                 <p>
                                                     <b>
                                                         THIS IS TO CERTIFY THAT REX REG. NO. {{item.decleration_data.rex_no}} DATED {{item.decleration_data.rex_date}} FOR THE ITEM OF
-                                                        {{Object.values(item.po_garment_description).toString()}}, CAT-{{item.cat_no.toString()}} HAS BEEN ISSUED BY THE COMPETENT AUTHORITY IN BANGLADESH AND IT COMPLYES WITH THE ORIGIN
+                                                        {{item.gdescription}}, CAT-{{item.cat_no.toString()}} HAS BEEN ISSUED BY THE COMPETENT AUTHORITY IN BANGLADESH AND IT COMPLYES WITH THE ORIGIN
                                                         REQUIREMENTS SPECIFIED FOR THOSE GOODS IN THE GSP CERTIFICATE FOR GOODS EXPORTED TO ITALY
                                                     </b>
                                                 </p>
@@ -146,10 +145,10 @@
                                                             <td><b>L/C NO. {{item.elc_no}}</b></td>
                                                             <td><b>DATE: {{item.elc_date}}</b></td>
                                                         </tr>
-                                                        <tr v-for="(po,i) in item.po_list" :key="i">
-                                                            <td v-if="(i==0)"><b>STLYE NO.</b></td>
-                                                            <td v-else></td>
-                                                            <td><b>{{po}}</b></td>
+
+                                                        <tr v-for="(po,i) in item.packing_heading" :key="i">
+                                                            <td v-if="i==0" :rowspan="item.packing_heading.length" style="vertical-align: top;"><b>STLYE NO.</b></td>
+                                                            <td style="vertical-align: top;"><b>{{po}}</b></td>
                                                         </tr>
 
                                                         <tr>
@@ -210,10 +209,9 @@
                                                             <td><b>L/C NO. {{item.elc_no}}</b></td>
                                                             <td><b>DATE: {{item.elc_date}}</b></td>
                                                         </tr>
-                                                        <tr v-for="(po,i) in item.po_list" :key="i">
-                                                            <td v-if="(i==0)"><b>STLYE NO.</b></td>
-                                                            <td v-else></td>
-                                                            <td><b>{{po}}</b></td>
+                                                        <tr v-for="(po,i) in item.packing_heading" :key="i">
+                                                            <td v-if="i==0" :rowspan="item.packing_heading.length" style="vertical-align: top;"><b>STLYE NO.</b></td>
+                                                            <td style="vertical-align: top;"><b>{{po}}</b></td>
                                                         </tr>
                                                         <tr>
                                                             <td><b>QTY</b></td>
@@ -255,10 +253,9 @@
                                                             <td><b>L/C NO. {{item.elc_no}}</b></td>
                                                             <td><b>DATE: {{item.elc_date}}</b></td>
                                                         </tr>
-                                                        <tr v-for="(po,i) in item.po_list" :key="i">
-                                                            <td v-if="(i==0)"><b>STLYE NO.</b></td>
-                                                            <td v-else></td>
-                                                            <td><b>{{po}}</b></td>
+                                                        <tr v-for="(po,i) in item.packing_heading" :key="i">
+                                                            <td v-if="i==0" :rowspan="item.packing_heading.length" style="vertical-align: top;"><b>STLYE NO.</b></td>
+                                                            <td style="vertical-align: top;"><b>{{po}}</b></td>
                                                         </tr>
                                                         <tr>
                                                             <td><b>QTY</b></td>
@@ -297,20 +294,19 @@
                                                             <td><b>L/C NO.</b></td>
                                                             <td>:&nbsp;&nbsp;<b>{{item.elc_no}}</b></td>
                                                         </tr>
-                                                        <tr v-for="(po,i) in item.po_list" :key="i">
-                                                            <td v-if="(i==0)"><b> STLYE NO.</b></td>
-                                                            <td v-else></td>
-                                                            <td v-if="(i==0)">:&nbsp;&nbsp;<b>{{po}}</b></td>
-                                                            <td v-else>&nbsp;&nbsp;&nbsp;<b>{{po}}</b></td>
+                                                        <tr v-for="(po,i) in item.packing_heading" :key="i">
+                                                            <td v-if="i==0" :rowspan="item.packing_heading.length" style="vertical-align: top;"><b>STLYE NO.</b></td>
+                                                            <td style="vertical-align: top;"><b>{{po}}</b></td>
                                                         </tr>
-                                                        <tr>
-                                                            <td><b>ITEM DESCRIPTION</b></td>
-                                                            <td><b>:&nbsp;&nbsp;{{Object.values(item.po_garment_description).toString()}}</b></td>
+                                                        <tr v-for="(gdesc,i) in item.garment_description" :key="i">
+                                                            <td v-if="i==0" :rowspan="item.garment_description.length" style="vertical-align: top;"><b>ITEM DESCRIPTION</b></td>
+                                                            <td style="vertical-align: top;"><b>{{gdesc}}</b></td>
                                                         </tr>
-                                                        <tr>
-                                                            <td><b>ITEM FABRICATION</b></td>
-                                                            <td><b>:&nbsp;&nbsp;{{item.po_fabric_description.toString()}}</b></td>
+                                                        <tr v-for="(fdesc,i) in item.fabric_description" :key="i">
+                                                            <td v-if="i==0" :rowspan="item.fabric_description.length" style="vertical-align: top;"><b>ITEM FABRICATION</b></td>
+                                                            <td style="vertical-align: top;"><b>{{fdesc}}</b></td>
                                                         </tr>
+
                                                         <tr>
                                                             <td><b>QUANTITY</b></td>
                                                             <td>:&nbsp;&nbsp;<b>{{item.total_invoice_qty}}&nbsp;PCS</b></td>
@@ -559,10 +555,10 @@
                                                             </td>
                                                         </tr>
                                                         <tr>
-                                                            <td colspan="2" style="font-size: 14px !important;">Product description:&nbsp;{{Object.values(item.po_garment_description).toString()}}</td>
+                                                            <td colspan="2" style="font-size: 14px !important;">Product description:&nbsp;{{Object.values(item.garment_description).toString()}}</td>
                                                         </tr>
                                                         <tr>
-                                                            <td colspan="2" style="font-size: 14px !important;">Fabrication:&nbsp;{{item.po_fabric_description.toString()}}</td>
+                                                            <td colspan="2" style="font-size: 14px !important;">Fabrication:&nbsp;{{Object.values(item.fabric_description).toString()}}</td>
                                                         </tr>
                                                         <tr>
                                                             <td colspan="2" style="font-size: 14px !important;">L/C No:&nbsp;{{item.elc_no}}&nbsp;&nbsp;&nbsp;Date:&nbsp;{{item.elc_date}}</td>
@@ -571,15 +567,13 @@
                                                         <tr>
                                                             <td colspan="2" style="font-size: 14px !important;">Inv No:&nbsp;{{item.invoice_no}}&nbsp;&nbsp;&nbsp;Date:&nbsp;{{item.invoice_date}}</td>
                                                         </tr>
-                                                        <tr v-for="(po,i) in item.po_list" :key="i">
-                                                            <td v-if="(i==0)" colspan="2" style="font-size: 14px !important;">Style No:&nbsp;{{po}}</td>
-                                                            <td v-else colspan="2" style="font-size: 14px !important;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{po}}</td>
 
-
+                                                        <tr>
+                                                            <td colspan="2" style="font-size: 14px !important;vertical-align: top;">STLYE NO.: {{ Object.values(item.packing_heading).toString()}}</td>
                                                         </tr>
 
                                                         <tr>
-                                                            <td colspan="2" style="font-size: 14px !important;">Quantity:&nbsp;{{ item.packing_carton }} Ctns,&nbsp;&nbsp;{{item.total_invoice_qty}}&nbsp;PCS</td>
+                                                            <td colspan="2" style="font-size: 14px !important;">Quantity:&nbsp;{{ item.total_ctn_qty }} Ctns,&nbsp;&nbsp;{{item.total_invoice_qty}}&nbsp;PCS</td>
                                                         </tr>
                                                     </tbody>
                                                 </table>
@@ -1123,13 +1117,9 @@
 <script>
     export default {
         name: "ovsAllReport",
-        mounted() {
-        this.image_src = window.location.origin + this.item.unit.hr_unit_logo;
-       },
         data() {
             return {
                 image_src: "",
-
                 month: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
             };
         },
@@ -1138,38 +1128,7 @@
             this.image_src = window.location.origin;
         },
         computed: {
-            totalPCS: function () {
-                let sum = 0;
-                this.item.packing_data.forEach(function (item) {
-                    sum += parseFloat(item.qty);
-                });
 
-                return sum;
-            },
-            totalCBM: function () {
-                let sum = 0;
-                this.item.packing_data.forEach(function (item) {
-                    sum += parseFloat(item.cbm);
-                });
-
-                return sum;
-            },
-            totalcarton: function () {
-                let sum = 0;
-                this.item.packing_data.forEach(function (item) {
-                    sum += parseFloat(item.carton);
-                });
-
-                return sum;
-            },
-            totalNetWeight: function () {
-                let sum = 0;
-                this.item.packing_data.forEach(function (item) {
-                    sum += parseFloat(item.net_weight);
-                });
-
-                return sum;
-            },
         },
         methods: {
             currentDate() {

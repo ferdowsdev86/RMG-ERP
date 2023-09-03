@@ -2561,7 +2561,7 @@ export default {
                         item.po_no
                             ?.toLowerCase()
                             .includes(this.searchValue.toLowerCase().trim()) ||
-                        item.order_no
+                        item.order_code
                             ?.toLowerCase()
                             .includes(this.searchValue.toLowerCase().trim()) ||
                         item.cnt_name

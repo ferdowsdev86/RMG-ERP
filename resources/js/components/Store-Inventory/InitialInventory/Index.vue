@@ -538,8 +538,8 @@
                                                                                     <td class="text-center"> {{ item.qty }}</td>
                                                                                     <td :class="item.act_qty ? 'table-warning' : 'table-danger'"
                                                                                         v-if="parseInt(fields.mr_cat_id) === 1">
-                                                                                        <input type="text" :disabled="parseInt(fields.gi_type) === 2 && item.act_qty ? true : false" v-model="item.act_qty"
-                                                                                            class="form-control text-center bg-white"
+                                                                                        <input type="text" :disabled="parseInt(fields.gi_type) === 2 ? true : false" v-model="item.act_qty"
+                                                                                            class="form-control text-center" :class="parseInt(fields.gi_type) === 2 ? '' : 'bg-white'"
                                                                                             autocomplete="off"
                                                                                             style="text-align: center;width:120px;" />
                                                                                     </td>
@@ -552,8 +552,8 @@
                                                                                     <td class="text-center">{{ item.pi_uom }}</td>
                                                                                     <td
                                                                                         :class="item.receive_qty ? 'table-warning' : 'table-danger'">
-                                                                                        <input type="text" :disabled="parseInt(fields.gi_type) === 2 && item.receive_qty ? true : false" v-model="item.receive_qty"
-                                                                                            class="form-control text-center bg-white"
+                                                                                        <input type="text" :disabled="parseInt(fields.gi_type) === 2 ? true : false" v-model="item.receive_qty"
+                                                                                            class="form-control text-center" :class="parseInt(fields.gi_type) === 2 ? '' : 'bg-white'"
                                                                                             autocomplete="off"
                                                                                             style="text-align: center;" />
                                                                                     </td>
@@ -617,8 +617,8 @@
                                                                                     <td class="text-center"> {{ item.qty }}</td>
                                                                                     <td :class="item.act_qty ? 'table-warning' : 'table-danger'"
                                                                                         v-if="parseInt(fields.mr_cat_id) === 1">
-                                                                                        <input type="text" :disabled="parseInt(fields.gi_type) === 2 && item.act_qty ? true : false" v-model="item.act_qty"
-                                                                                            class="form-control text-center bg-white"
+                                                                                        <input type="text" :disabled="parseInt(fields.gi_type) === 2 ? true : false" v-model="item.act_qty"
+                                                                                            class="form-control text-center" :class="parseInt(fields.gi_type) === 2 ? '' : 'bg-white'"
                                                                                             autocomplete="off"
                                                                                             style="text-align: center;width:120px;" />
                                                                                     </td>
@@ -631,8 +631,8 @@
                                                                                     <td class="text-center">{{ item.pi_uom }}</td>
                                                                                     <td
                                                                                         :class="item.receive_qty ? 'table-warning' : 'table-danger'">
-                                                                                        <input type="text"  :disabled="parseInt(fields.gi_type) === 2 && item.receive_qty ? true : false" v-model="item.receive_qty"
-                                                                                            class="form-control text-center bg-white"
+                                                                                        <input type="text"  :disabled="parseInt(fields.gi_type) === 2 ? true : false" v-model="item.receive_qty"
+                                                                                            class="form-control text-center" :class="parseInt(fields.gi_type) === 2 ? '' : 'bg-white'"
                                                                                             autocomplete="off"
                                                                                             style="text-align: center;" />
                                                                                     </td>

@@ -426,7 +426,8 @@ export default {
             let self = this;
 
             await axios
-                .get("/direct-inventory/stationary-receives/get-all-with-pagination", {
+                .post("/direct-inventory/stationary-receives/get-all-with-pagination", {
+                    'search': this.search,
                     params: {
                         page: this.page
                     },

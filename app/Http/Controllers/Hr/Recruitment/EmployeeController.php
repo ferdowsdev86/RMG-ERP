@@ -1187,7 +1187,7 @@ class EmployeeController extends Controller
             $increments = Increment::where('associate_id', $request->associate_id)
                 ->orderBy('effective_date', 'DESC')->get();
             $increments =  collect($increments)->map(function($q) use ($request){
-                $totalTimeDiff = Carbon::now()->diff($q->effective_date);
+                $totalTimeDiff = Carbon::now()->diff($q->created_at);
 
                 if($request->associate_id == auth()->user()->associate_id){
                     $q->incrementShow = $totalTimeDiff->days>30?true:false;

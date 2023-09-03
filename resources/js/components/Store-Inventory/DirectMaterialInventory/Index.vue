@@ -559,7 +559,8 @@ export default {
                 filter.date_from = this.passDataToForm.date_from;
                 filter.date_to = this.passDataToForm.date_to;
             }
-            await axios.get("/direct-inventory/material-receives/get-all-with-pagination", {
+            await axios.post("/direct-inventory/material-receives/get-all-with-pagination", {
+                'filter': filter, 
                 'search': this.search,
                 params: {
                     page: this.page

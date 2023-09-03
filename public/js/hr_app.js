@@ -2492,19 +2492,20 @@ __webpack_require__.r(__webpack_exports__);
         $.notify("Something wrong, please try again!", 'error');
       });
     },
-    processBillSave: function processBillSave() {
-      console.log(this.dateArray);
-      $('.app-loader').hide();
-      /*axios.post(this.url+'/hr/operation/support-bill-process', this.fields)
-                      .then(response => {
-                          $('.app-loader').hide();
-                          console.log(response.data)
-                          
-                      })
-                      .catch(error => {
-                          $('.app-loader').hide();
-                          $.notify("Something wrong, please try again!", 'error');
-                      })*/
+    processBillSave: function processBillSave(in_date, key) {
+      console.log(in_date, key);
+      axios.get(this.url + '/hr/operation/support-bill-process', {
+        params: {
+          'in_date': in_date,
+          'unit': this.fields.unit,
+          'bill_type': this.fields.bill_type
+        }
+      }).then(function (response) {
+        console.log(response.data);
+      })["catch"](function (error) {
+        $('.app-loader').hide();
+        $.notify("Something wrong, please try again!", 'error');
+      });
     },
     getDates: function getDates() {
       if (this.fields.from_date && this.fields.to_date) {
@@ -2522,7 +2523,12 @@ __webpack_require__.r(__webpack_exports__);
           this.dateArray.push(in_date);
         }
       }
-      this.processBillSave();
+      $('.app-loader').hide();
+      if (this.dateArray.length > 0) {
+        this.processBillSave(this.dateArray[0], 0);
+      } else {
+        $.notify("Something wrong, please try again!", 'error');
+      }
     }
   }
 });
@@ -5083,6 +5089,7 @@ var render = function render() {
       id: "from_date",
       placeholder: "YYYY-MM-DD",
       required: "required",
+      max: _vm.attributes.max_date,
       autocomplete: "off"
     },
     domProps: {
@@ -5115,6 +5122,7 @@ var render = function render() {
       id: "to_date",
       placeholder: "YYYY-MM-DD",
       required: "required",
+      max: _vm.attributes.max_date,
       autocomplete: "off"
     },
     domProps: {
@@ -107155,7 +107163,11 @@ Vue.component('bill-initial', __webpack_require__(/*! ./../components/Hr/bill/In
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
+<<<<<<< HEAD
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\hr_app.js */"./resources/js/hr_app.js");
+=======
 module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\hr_app.js */"./resources/js/hr_app.js");
+>>>>>>> 3e956499e56594ba664ea9eb704f2b2bbb34a281
 
 
 /***/ })

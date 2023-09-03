@@ -20,13 +20,13 @@
                         
                         <div class="col-2 pr-0">
                             <div class="form-group has-float-label has-required">
-                              <input type="date" class="report_date form-control" id="from_date" v-model="fields.from_date" placeholder="YYYY-MM-DD" required="required" autocomplete="off" />
+                              <input type="date" class="report_date form-control" id="from_date" v-model="fields.from_date" placeholder="YYYY-MM-DD" required="required" :max="attributes.max_date" autocomplete="off" />
                               <label for="from_date">From Date</label>
                             </div>
                         </div>
                         <div class="col-2 pr-0">
                             <div class="form-group has-float-label has-required">
-                              <input type="date" class="report_date form-control" id="to_date" v-model="fields.to_date" placeholder="YYYY-MM-DD" required="required" autocomplete="off" />
+                              <input type="date" class="report_date form-control" id="to_date" v-model="fields.to_date" placeholder="YYYY-MM-DD" required="required" :max="attributes.max_date" autocomplete="off" />
                               <label for="to_date">To Date</label>
                             </div>
                         </div>
@@ -181,19 +181,23 @@
                     $.notify("Something wrong, please try again!", 'error');
                 })
 			},
-			processBillSave(){
-				console.log(this.dateArray)
-				$('.app-loader').hide();
-				/*axios.post(this.url+'/hr/operation/support-bill-process', this.fields)
-                    .then(response => {
-                        $('.app-loader').hide();
-                        console.log(response.data)
-                        
-                    })
-                    .catch(error => {
-                        $('.app-loader').hide();
-                        $.notify("Something wrong, please try again!", 'error');
-                    })*/
+			processBillSave(in_date, key){
+				console.log(in_date, key)
+				axios.get(this.url+'/hr/operation/support-bill-process', { 
+                    params: {
+                        'in_date': in_date,
+                        'unit': this.fields.unit,
+                        'bill_type': this.fields.bill_type
+                    } 
+                })
+                .then(response => {
+                    console.log(response.data)
+                    
+                })
+                .catch(error => {
+                    $('.app-loader').hide();
+                    $.notify("Something wrong, please try again!", 'error');
+                })
 			},
 			getDates() {
 		        if (this.fields.from_date && this.fields.to_date) {
@@ -211,7 +215,12 @@
 		              this.dateArray.push(in_date);
 		            }
 		        }
-		        this.processBillSave();
+		      $('.app-loader').hide();
+                if(this.dateArray.length > 0){
+                    this.processBillSave(this.dateArray[0], 0);
+                }else{
+                    $.notify("Something wrong, please try again!", 'error');
+                }
 		   	}
 		}
 	}

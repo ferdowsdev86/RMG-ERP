@@ -2492,19 +2492,20 @@ __webpack_require__.r(__webpack_exports__);
         $.notify("Something wrong, please try again!", 'error');
       });
     },
-    processBillSave: function processBillSave() {
-      console.log(this.dateArray);
-      $('.app-loader').hide();
-      /*axios.post(this.url+'/hr/operation/support-bill-process', this.fields)
-                      .then(response => {
-                          $('.app-loader').hide();
-                          console.log(response.data)
-                          
-                      })
-                      .catch(error => {
-                          $('.app-loader').hide();
-                          $.notify("Something wrong, please try again!", 'error');
-                      })*/
+    processBillSave: function processBillSave(in_date, key) {
+      console.log(in_date, key);
+      axios.get(this.url + '/hr/operation/support-bill-process', {
+        params: {
+          'in_date': in_date,
+          'unit': this.fields.unit,
+          'bill_type': this.fields.bill_type
+        }
+      }).then(function (response) {
+        console.log(response.data);
+      })["catch"](function (error) {
+        $('.app-loader').hide();
+        $.notify("Something wrong, please try again!", 'error');
+      });
     },
     getDates: function getDates() {
       if (this.fields.from_date && this.fields.to_date) {
@@ -2522,7 +2523,12 @@ __webpack_require__.r(__webpack_exports__);
           this.dateArray.push(in_date);
         }
       }
-      this.processBillSave();
+      $('.app-loader').hide();
+      if (this.dateArray.length > 0) {
+        this.processBillSave(this.dateArray[0], 0);
+      } else {
+        $.notify("Something wrong, please try again!", 'error');
+      }
     }
   }
 });
@@ -5083,6 +5089,7 @@ var render = function render() {
       id: "from_date",
       placeholder: "YYYY-MM-DD",
       required: "required",
+      max: _vm.attributes.max_date,
       autocomplete: "off"
     },
     domProps: {
@@ -5115,6 +5122,7 @@ var render = function render() {
       id: "to_date",
       placeholder: "YYYY-MM-DD",
       required: "required",
+      max: _vm.attributes.max_date,
       autocomplete: "off"
     },
     domProps: {
@@ -105757,15 +105765,14 @@ __webpack_require__.r(__webpack_exports__);
 /*!*****************************************************!*\
   !*** ./resources/js/components/Hr/bill/Initial.vue ***!
   \*****************************************************/
-/*! no static exports found */
+/*! exports provided: default */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _Initial_vue_vue_type_template_id_6deabc34___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Initial.vue?vue&type=template&id=6deabc34& */ "./resources/js/components/Hr/bill/Initial.vue?vue&type=template&id=6deabc34&");
 /* harmony import */ var _Initial_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Initial.vue?vue&type=script&lang=js& */ "./resources/js/components/Hr/bill/Initial.vue?vue&type=script&lang=js&");
-/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _Initial_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _Initial_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__[key]; }) }(__WEBPACK_IMPORT_KEY__));
-/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+/* empty/unused harmony star reexport *//* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
 
 
 
@@ -105795,7 +105802,7 @@ component.options.__file = "resources/js/components/Hr/bill/Initial.vue"
 /*!******************************************************************************!*\
   !*** ./resources/js/components/Hr/bill/Initial.vue?vue&type=script&lang=js& ***!
   \******************************************************************************/
-/*! no static exports found */
+/*! exports provided: default */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
@@ -107156,7 +107163,7 @@ Vue.component('bill-initial', __webpack_require__(/*! ./../components/Hr/bill/In
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\hr_app.js */"./resources/js/hr_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\hr_app.js */"./resources/js/hr_app.js");
 
 
 /***/ })

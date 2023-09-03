@@ -412,6 +412,7 @@ class SalaryRepository implements SalaryInterface
 
                     if($tiffBillCount > 0){
                         $tiffinBill = $flag == 1?($tiffBillCount*25):($tiffBillCount*20);
+                        $bill = $tiffinBill + $dinnerBill;
                     }
                 }   
             }

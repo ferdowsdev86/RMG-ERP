@@ -27,7 +27,7 @@ class AttSalTransferController extends Controller
 
     public function index()
     {
-        return $this->salaryTransfer();
+        return $this->dataModify();
     }
 
     public function salaryTransfer()
@@ -57,7 +57,7 @@ class AttSalTransferController extends Controller
         // $tableName = 'hr_attendance_cew';
         $exclude_columns = ['id'];
         $select = array_diff($table_columns, (array) $exclude_columns);
-        $startDate = date('Y-m-d', strtotime('2023-08-01'));
+        $startDate = date('Y-m-d', strtotime('2023-08-31'));
         $endDate = date('Y-m-d', strtotime('2023-08-31'));
         // $endDate = date('Y-m-t', strtotime($startDate));
 
@@ -76,7 +76,7 @@ class AttSalTransferController extends Controller
     public function dataModify()
     {
         $shift_out_limit = 5;
-        $startDate = date('Y-m-d', strtotime('2023-08-01'));
+        $startDate = date('Y-m-d', strtotime('2023-08-28'));
         $endDate = date('Y-m-d', strtotime('2023-08-31'));
         // $endDate = date('Y-m-t', strtotime($startDate));
         $tableName = 'hr_attendance_ceil';

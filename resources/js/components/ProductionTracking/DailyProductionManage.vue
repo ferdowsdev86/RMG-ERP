@@ -1217,8 +1217,11 @@ export default {
         outStatus(status,data) {
 
          console.log(data);
+
+         var statusMode = this.fields.status;
+         var opr_id = this.fields.opr_id;
        
-          axios.post(this.url + '/production-tracking/out-status-change', { status:fields.status, opr_id:fields.opr_id, po_id:data.po_id, clr_id:data.clr_id, clr_qty:data.clr_qty, stl_id:data.stl_id, order_id:data.order_id, hr_unit_id:data.hr_unit_id, status: status})
+          axios.post(this.url + '/production-tracking/out-status-change', { statusMode:statusMode, opr_id:opr_id, po_id:data.po_id, clr_id:data.clr_id, clr_qty:data.clr_qty, stl_id:data.stl_id, order_id:data.order_id, hr_unit_id:data.hr_unit_id, status: status})
                 .then(response => {
                     data.out_status = parseInt(status);
                 })

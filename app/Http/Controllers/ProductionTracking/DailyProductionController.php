@@ -190,6 +190,8 @@ class DailyProductionController extends Controller
               
                 $p->po_status = collect($getDailyProductionAllData)->where('status', $status)->where('id', $p->id)->count() != 0 ?$p->po_status:$p->po_status = '0';
                 // 
+
+               
                 $sum_key = $p->hr_unit_id.'-'.$p->po_id.'-'.$p->clr_id.'-'.$operationId;
                 if($status === 'Out' && $operationId == 1 ) {
                     /*$poSumOut = collect($getDailyProductionAllData)
@@ -489,6 +491,7 @@ class DailyProductionController extends Controller
                 $q->mr_operation_type_id = $oprId;
                 $q->pt_daily_line_target_id = null;
                 $q->washing_status = null;
+                $q->out_status = 0;
                 $sum_key = $q->hr_unit_id.'-'.$q->po_id.'-'.$q->clr_id.'-'.$oprId;
                 if($status === 'Out' && $oprId == 1 ) {
                     $q->wpInQty = $q->clr_qty;
@@ -663,7 +666,7 @@ class DailyProductionController extends Controller
     public function outStatusChange(Request $request)
     {
         try {
-
+           
             DB::table('daily_productions')
             ->where('po_id',$request->po_id)
             ->where('clr_id',$request->clr_id)
@@ -671,7 +674,7 @@ class DailyProductionController extends Controller
             ->where('stl_id',$request->stl_id)
             ->where('order_id',$request->order_id)
             ->where('hr_unit_id',$request->hr_unit_id)
-            ->where('status',$request->status)
+            ->where('status',$request->statusMode)
             ->where('mr_operation_type_id',$request->opr_id)
             ->update(['out_status' => $request->status]);
 

@@ -150,16 +150,6 @@
                               <label for="bill_type">Bill Type</label>
                             </div>
                         </div>
-                        <div class="col-2 pr-0 hide">
-                            <div class="form-group has-float-label has-required select-search-group">
-                                <select name="shift_time" class="form-control capitalize select-search" id="shift_time" required="">
-                                    @foreach($bill_type as $key => $value)
-                                    <option value="{{ $key }}">{{ $value }}</option>
-                                    @endforeach
-                                </select>
-                              <label for="shift_time">Shift Time</label>
-                            </div>
-                        </div>
                         @endif
                         <div class="col-2">
                             <div class="form-group">

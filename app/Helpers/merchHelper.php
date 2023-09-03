@@ -590,7 +590,7 @@ if(!function_exists('ovs_heading')){
 if(!function_exists('ovs_country_heading')){
     function ovs_country_heading($head)
     {
-        $head = Str::lower($head);
+        $headLower = Str::lower($head);
         $set = [
             'italy'=>'OVS-IT',
             'warm'=>'OVS-W',
@@ -601,7 +601,7 @@ if(!function_exists('ovs_country_heading')){
             'upim'=>'UPIM',
             'usa'=>'OVS-USA'
         ];
-        return $set[$head]??$head;
+        return $set[$headLower]??$head;
     }
 }
 

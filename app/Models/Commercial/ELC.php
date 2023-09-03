@@ -2,6 +2,7 @@
 
 namespace App\Models\Commercial;
 
+use App\Models\Merch\PurchaseOrder;
 use Illuminate\Database\Eloquent\Model;
 
 class ELC extends Model
@@ -20,5 +21,9 @@ class ELC extends Model
     public function has_elc_amend()
     {
         return $this->hasMany(ELCAmend::class,'elc_id','id')->orderBy('id','asc');
+    }
+    public function elc_po_list()
+    {
+        return $this->hasMany(PurchaseOrder::class,'elc_id','id')->orderBy('po_id','asc');
     }
 }

@@ -298,7 +298,8 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
     Route::resource('elc', 'ElcController');
     Route::get('elc-list', 'ElcController@getList');
     Route::get('elc-file-list/{search_text}', 'ElcController@file_list');
-    Route::get('elc-contract-list/{file_id}', 'ElcController@contract_pi_list');
+    Route::get('elc-contract-list/{file_id}', 'ElcController@contract_list');
+    Route::get('elc-contract-po-list', 'ElcController@contract_po_list');
     Route::post('elc-amend-contract-list', 'ElcController@amend_contract_pi_list');
     Route::get('elc-change-lock-unlock-status', 'ElcController@lock_unlock_contract_pi');
 });
@@ -362,7 +363,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
 });
 
 Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export'], function () {
-    
+
     //bill of exchange
     Route::group(['namespace' => 'BillOfExchange'], function () {
         Route::get('bill_of_exchanges', 'BillOfExchangeController@index');
@@ -373,7 +374,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('bill_of_exchanges/view/{id}', 'BillOfExchangeController@view');
         Route::get('bill_of_exchanges/edit/{id}', 'BillOfExchangeController@edit');
     });
-    
+
     Route::group(['prefix' => 'cf_export_bill', 'namespace' => 'CFExportBill'], function () {
         Route::resource('/', 'CFExportBillController');
         Route::get('/list', 'CFExportBillController@list');

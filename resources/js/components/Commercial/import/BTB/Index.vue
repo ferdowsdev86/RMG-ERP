@@ -273,7 +273,7 @@
                                                         </div>
                                                         <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
-                                                                <v-select v-model="fields.lc_currency" :options="lc_currencies" id="lc_currency">
+                                                                <v-select v-model="fields.lc_currency" :options="lc_currencies" label="currency_name" :reduce="currency=>currency.id" id="lc_currency">
                                                                 </v-select>
                                                                 <label for="lc_currency" >Payment By</label>
                                                                 <small v-if="errors.lc_currency" class="text-danger">{{ errors.lc_currency[0] }}</small>
@@ -1027,7 +1027,7 @@ export default {
                 btb_type:0
             },
             files:[],
-            lc_currencies:['USD','BDT'],
+            lc_currencies:[],
             lc_interest:[{'key':1,'value':'With Interest'},{'key':2,'value':'Without Interest'}],
             lcStatus:[{'key':'Local','value':'Local'},{'key':'Foreign','value':'Foreign'}],
             selectdFileData:[],
@@ -1191,6 +1191,7 @@ export default {
     props: ['attributes'],
     mounted() {
         this.getListData();
+        this.lc_currencies = this.attributes.currencies;
         // console.log(this.bank);
         // this.$refs.searchbar.$v-text-field.focus();
         // this.fields.lc_currency = "USD";

@@ -23044,7 +23044,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         to_port_id: "",
         btb_type: ''
       },
-      lc_currencies: ['USD', 'BDT'],
+      lc_currencies: [],
       lc_interest: [{
         'key': 1,
         'value': 'With Interest'
@@ -23070,6 +23070,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     };
   },
   created: function created() {
+    this.lc_currencies = this.amend_currencies;
     this.fields.id = this.item.id;
     this.fields.file_id = this.item.file_id;
     this.fields.file_no = this.item.file.file_no;
@@ -23569,7 +23570,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         btb_type: 0
       },
       files: [],
-      lc_currencies: ['USD', 'BDT'],
+      lc_currencies: [],
       lc_interest: [{
         'key': 1,
         'value': 'With Interest'
@@ -23728,6 +23729,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   props: ['attributes'],
   mounted: function mounted() {
     this.getListData();
+    this.lc_currencies = this.attributes.currencies;
     // console.log(this.bank);
     // this.$refs.searchbar.$v-text-field.focus();
     // this.fields.lc_currency = "USD";
@@ -104719,6 +104721,10 @@ var render = function render() {
   }, [_c("v-select", {
     attrs: {
       options: _vm.lc_currencies,
+      label: "currency_name",
+      reduce: function reduce(currency) {
+        return currency.id;
+      },
       id: "lc_currency"
     },
     model: {
@@ -107510,6 +107516,10 @@ var render = function render() {
   }, [_c("v-select", {
     attrs: {
       options: _vm.lc_currencies,
+      label: "currency_name",
+      reduce: function reduce(currency) {
+        return currency.id;
+      },
       id: "lc_currency"
     },
     model: {

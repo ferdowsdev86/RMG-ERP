@@ -103,8 +103,8 @@
                                                   </div>
                                                       <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                       <div class="form-group has-required has-float-label">
-                                                          <v-select v-model="fields.lc_currency" :options="lc_currencies" id="lc_currency">
-                                                          </v-select>
+                                                        <v-select v-model="fields.lc_currency" :options="lc_currencies" label="currency_name" :reduce="currency=>currency.id" id="lc_currency">
+                                                                </v-select>
                                                           <label for="file_no" >Payment By</label>
                                                           <small v-if="errors.lc_currency" class="text-danger">{{ errors.lc_currency[0] }}</small>
                                                       </div>
@@ -826,7 +826,7 @@
                     to_port_id:"",
                     btb_type:''
                 },
-                lc_currencies:['USD','BDT'],
+                lc_currencies:[],
                 lc_interest:[{'key':1,'value':'With Interest'},{'key':2,'value':'Without Interest'}],
                 lcStatus:[{'key':'Local','value':'Local'},{'key':'Foreign','value':'Foreign'}],
                 amend_reason:['New','Increase','Decrease','Others','Cancel'],
@@ -840,6 +840,7 @@
             }
         },
         created(){
+            this.lc_currencies = this.amend_currencies;
             this.fields.id= this.item.id;
             this.fields.file_id= this.item.file_id;
             this.fields.file_no= this.item.file.file_no;

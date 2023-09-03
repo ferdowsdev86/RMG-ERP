@@ -129,7 +129,7 @@ class SewingWIPReportController extends Controller
                        ->leftJoin('hr_floor as f','f.hr_floor_unit_id', 'u.hr_unit_id')
                        ->select('u.hr_unit_name','f.hr_floor_name')
                        ->where('u.hr_unit_id',$request->unit_id)
-                   //    ->where('f.hr_floor_id',$request->floor_id)
+                    ->where('f.hr_floor_id',$request->floor_id)
                       ->first();
            
             $data['heading'] = ['unit_name'=>$unitName->hr_unit_name??0, 'production_date'=>date("d-m-Y", strtotime($request->production_date))??0,'floor_name'=>$unitName->hr_floor_name??''];      
@@ -140,7 +140,7 @@ class SewingWIPReportController extends Controller
                 ->select('id','hr_unit_id', 'hr_floor_id', 'hr_line_id', 'production_date', 'hour', 'target_qty')
                 ->where('hr_unit_id',$request->unit_id)
                 ->where('production_date',$request->production_date)
-               // ->where('hr_floor_id',$request->floor_id)
+                ->where('hr_floor_id',$request->floor_id)
                 ->where('opr_id', 2)
                 ->orderBy('id','asc')
                 ->get()

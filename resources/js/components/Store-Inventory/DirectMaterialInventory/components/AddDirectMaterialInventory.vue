@@ -322,17 +322,18 @@
                         <div class="row">
                             <div class="col-4 pr-0 pl-0">
                                 <div class="form-group m-0 has-float-label select-search-group">
-                                    <v-select v-model="$parent.passDataToForm.fields.art_name"
-                                            :options="$parent.passDataToForm.data.articles"
-                                            label="label"
-                                            :reduce="article=>article.label"
-                                            id="article"
-                                            placeholder="Type to search type ..."
-                                    >
-                                        <template slot="no-options">
-                                            Type to search type ...
-                                        </template>
-                                    </v-select>
+                                    <vue-autosuggest
+                                        v-model="$parent.passDataToForm.fields.art_name"
+                                        :suggestions="articles"
+                                        :input-props="{id:'autosuggest__input', placeholder:'Type to search type ...'}"
+                                        @input="articleInputOnInputChange"
+                                        @selected="articleInputOnSelected"
+                                        :get-suggestion-value="getArticleValue"
+                                    >  
+                                    <template slot-scope="{suggestion}">
+                                        <span class="my-suggestion-item">{{suggestion.item.label}}</span>
+                                    </template>
+                                    </vue-autosuggest>
                                     <label for="article">Article/ Code</label>
                                     <small v-if="$parent.errors.art_name" class="text-danger">{{ $parent.errors.art_name[0] }}</small>
                                 </div>
@@ -426,6 +427,7 @@ export default {
             orders: [{data:this.$parent.passDataToForm.data.orders}],
             pos: [{data:this.$parent.passDataToForm.data.pos}],
             files: [{data:this.$parent.passDataToForm.data.files}],
+            articles: [{data:this.$parent.passDataToForm.data.articles}],
             items: [{data:this.$parent.passDataToForm.data.items}],
             limit: 10
         }
@@ -551,6 +553,28 @@ export default {
             this.shades = [{data: filteredData}];
         },
         getShadeValue(item){
+            return item.item.label;
+        },
+        articleInputOnSelected(item) {
+            if (item) {
+                this.$parent.passDataToForm.fields.art_name = item.item.label;
+            }
+        },
+        articleInputOnInputChange(text) {
+            if (text === '' || text === undefined) {
+                return;
+            }
+
+            let filteredData = this.$parent.passDataToForm.data.articles.filter(item => {;
+                if (item.label.length > 0) {
+                    return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+                }
+                return false;
+            });
+            
+            this.articles = [{data: filteredData}];
+        },
+        getArticleValue(item){
             return item.item.label;
         },
         orderInputOnSelected(item) {

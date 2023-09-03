@@ -49,7 +49,7 @@ class DirectMaterialInventoryController extends Controller
             'buyers' => Buyer::select('b_id as value', 'b_name as label')->orderBy('b_name', 'asc')->get(),
             'suppliers' => Supplier::select('sup_id as value', 'sup_name as label')->where('status', 1)->get(),
             'files' => CmFile::select('file_no as label')->get(),
-            'articles' => MrArticle::select('art_name as label')->distinct()->get(),
+            'articles' => MrArticle::select('art_name as label')->distinct()->where('art_name', '<>', '')->get(),
             'styles' => Style::select('stl_no as label')->distinct()->get(),
             'shades' => MrSupplierShade::select('supplier_id', 'shade_name as label')->distinct()->get(),
             'colors' => MaterialColor::select('clr_name as label')->distinct()->where('status', 1)->get(),
@@ -93,6 +93,7 @@ class DirectMaterialInventoryController extends Controller
                 $dataToBeStore['unit_price'] = $rate;
                 $dataToBeStore['value'] = $qty * $rate;
                 $dataToBeStore['size'] = !isset($dataToBeStore['size']) || is_null($dataToBeStore['size']) || $dataToBeStore == "" ? 'n/a' : $dataToBeStore['size'];
+                $dataToBeStore['mrr'] = StoreDirectMatetialReceive::generateMRR($dataToBeStore['hr_unit_id'], $dataToBeStore['challan_no']);
 
                 $receive = StoreDirectMatetialReceive::create($dataToBeStore);
 
@@ -230,11 +231,26 @@ class DirectMaterialInventoryController extends Controller
                 }
                 // dd($prevPrice, $dirtyPrice, $prevValue, $dirtyValue);
                 if ($receive->isDirty()) {
+                    $mrrDependentColumn = ['hr_unit_id', 'challan_no'];
                     $stockColumns = ['category', 'hr_unit_id', 'mr_buyer_id', 'item_name', 'mr_style_no', 'clr_name', 'art_name', 'mr_order_no', 'mr_po_no', 'size', 'shade', 'uom'];
                     $dirtyColumnsWithValue = $receive->getDirty();
                     // dd($dirtyColumnsWithValue);
+                    
                     $dirtyColumns = array_keys($dirtyColumnsWithValue); // these columns are dirty
                     $stockColumnIsDirty = false;
+
+                    $mrrDependentColumnIsDirty = false;
+                    foreach($mrrDependentColumn as $column) {
+                        $mrrDependentColumnIsDirty = in_array($column, $dirtyColumns);
+                        if ($mrrDependentColumnIsDirty) {
+                            break;
+                        }
+                    }
+                    // if ($mrrDependentColumnIsDirty) {
+                    $receive->mrr = $mrrDependentColumnIsDirty 
+                                    ? StoreDirectMatetialReceive::generateMRR($dataToBeStore['hr_unit_id'], $dataToBeStore['challan_no'])
+                                    : $receive->mrr;
+                    // }
                     foreach($stockColumns as $column) {
                         $stockColumnIsDirty = in_array($column, $dirtyColumns);
                         if ($stockColumnIsDirty) {
@@ -254,7 +270,7 @@ class DirectMaterialInventoryController extends Controller
                         // if ($existingStock->stock_qty == 0) {
                         //     $existingStock->delete();
                         // }
-
+                        // dd($receive);
                         $receive->save();
                         // dd($receive);
                         StoreDirectMatetialStock::create([
@@ -275,6 +291,7 @@ class DirectMaterialInventoryController extends Controller
                         ]);
                     } else {
                         // as the stock column is not dirty
+                        // dd($receive);
                         $receive->save();
                         $existingStock->stock_qty = intval($existingStock->stock_qty) - $prevQuantity + intval($request->quantity);
                         $existingStock->save();
@@ -311,7 +328,7 @@ class DirectMaterialInventoryController extends Controller
             'st_dir_material_rcv.receive_date', 
             'st_dir_material_rcv.challan_no',
             'st_dir_material_rcv.grn',
-            // 'st_dir_material_rcv.mrr',
+            'st_dir_material_rcv.mrr',
             'st_dir_material_rcv.mr_order_no',
             'st_dir_material_rcv.mr_po_no',
             'st_dir_material_rcv.mr_style_no',

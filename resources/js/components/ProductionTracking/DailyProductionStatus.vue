@@ -84,6 +84,7 @@
                                                 <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Buyer</th>
                                                 <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Style</th>
                                                 <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">MBM NO</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">PO NO</th>
                                                 <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Color Code</th>
                                                 <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Color Qty</th>
                                                 <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">
@@ -94,7 +95,7 @@
                                                 <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Day Plan <br/>Target</th>
                                                 <!-- <th style="vertical-align: middle;" width="6%">Plan Target</th> -->
                                                 <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Day Input</th>
-                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Floor Target</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Floor Line Target</th>
                                                 <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Hrs</th>
                                                 <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Achieved</th>
                                                 <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">
@@ -137,16 +138,23 @@
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.b_shortname }}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.stl_no}}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.order_code}}</td>
+                                                            <td style="vertical-align: middle; text-align: center;">{{styleData.po_no}}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.clr_name}}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.clr_qty}}</td>
-                                                            <td style="vertical-align: middle; text-align: center;" v-if=" key3==0" :rowspan="parseInt(lineData.row_count)+1">{{lineData.monthly_target }}</td>
-                                                            <td style="vertical-align: middle; text-align: center;" v-if=" key3==0" :rowspan="parseInt(lineData.row_count)+1">{{lineData.plan_target }}</td>
+                                                            <td style="vertical-align: middle; text-align: center;"> 
+                                                                <span v-if="styleData.line_loading_plan!=null">{{ styleData.line_loading_plan.allocated_qty }}</span>
+                                                            </td>
+                                                            <td style="vertical-align: middle; text-align: center;">
+                                                                <span v-if="styleData.line_loading_target!=null">{{ styleData.line_loading_target.plan_target }}</span>
+                                                            </td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.in_qty }}</td>
                                                             <td style="vertical-align: middle; text-align: center;" v-if=" key3==0" :rowspan="parseInt(lineData.row_count)+1">{{lineData.target_qty }}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.hour}}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.out_qty }}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.shortQty }}</td>
-                                                            <td style="vertical-align: middle; text-align: center;">{{styleData.targetEfficiency}}%</td>
+                                                            <td style="vertical-align: middle; text-align: center;">
+                                                                <span v-if="styleData.line_loading_plan!=null">{{ styleData.line_loading_plan.plan_eff }}</span>
+                                                            </td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.average}}%</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.countDay == 0 ? 1 : styleData.countDay}}</td>
                                                             <td style="vertical-align: middle; text-align: center;" v-if=" key3==0" :rowspan="lineData.row_count"></td>
@@ -173,9 +181,11 @@
                                                         <td></td>
                                                         <td></td>
                                                         <td></td>
+                                                        <td></td>
                                                     </tr>
                                                 </template>
                                                 <tr>
+                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
                                                     <td style="vertical-align: middle; background-color: #ceebee;"></td>
                                                     <td style="vertical-align: middle; background-color: #ceebee;"></td>
                                                     <td style="vertical-align: middle; background-color: #ceebee;"></td>

@@ -1217,7 +1217,7 @@ export default {
         outStatus(status,data) {
 
          console.log(data);
-
+         if (confirm("are you sure?"))
          var statusMode = this.fields.status;
          var opr_id = this.fields.opr_id;
        

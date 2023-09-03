@@ -8786,7 +8786,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 _this3.loading = true;
                 self = _this3;
                 _context2.next = 4;
-                return axios.get("/direct-inventory/machinary-receives/get-all-with-pagination", {
+                return axios.post("/direct-inventory/machinary-receives/get-all-with-pagination", {
+                  'search': _this3.search,
                   params: {
                     page: _this3.page
                   }
@@ -9542,7 +9543,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                   filter.date_to = _this3.passDataToForm.date_to;
                 }
                 _context2.next = 6;
-                return axios.get("/direct-inventory/material-receives/get-all-with-pagination", {
+                return axios.post("/direct-inventory/material-receives/get-all-with-pagination", {
+                  'filter': filter,
                   'search': _this3.search,
                   params: {
                     page: _this3.page
@@ -9901,6 +9903,9 @@ __webpack_require__.r(__webpack_exports__);
       files: [{
         data: this.$parent.passDataToForm.data.files
       }],
+      articles: [{
+        data: this.$parent.passDataToForm.data.articles
+      }],
       items: [{
         data: this.$parent.passDataToForm.data.items
       }],
@@ -10032,6 +10037,29 @@ __webpack_require__.r(__webpack_exports__);
       }];
     },
     getShadeValue: function getShadeValue(item) {
+      return item.item.label;
+    },
+    articleInputOnSelected: function articleInputOnSelected(item) {
+      if (item) {
+        this.$parent.passDataToForm.fields.art_name = item.item.label;
+      }
+    },
+    articleInputOnInputChange: function articleInputOnInputChange(text) {
+      if (text === '' || text === undefined) {
+        return;
+      }
+      var filteredData = this.$parent.passDataToForm.data.articles.filter(function (item) {
+        ;
+        if (item.label.length > 0) {
+          return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+        }
+        return false;
+      });
+      this.articles = [{
+        data: filteredData
+      }];
+    },
+    getArticleValue: function getArticleValue(item) {
       return item.item.label;
     },
     orderInputOnSelected: function orderInputOnSelected(item) {
@@ -10671,7 +10699,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 _this8.loading = true;
                 self = _this8;
                 _context6.next = 4;
-                return axios.get("/direct-inventory/stationary-receives/get-all-with-pagination", {
+                return axios.post("/direct-inventory/stationary-receives/get-all-with-pagination", {
+                  'search': _this8.search,
                   params: {
                     page: _this8.page
                   }
@@ -12913,7 +12942,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       /*if (index < inputs.length) {
           if (column == '3') {
               inputs[index + 1].focus();
-            } else if (column == '4') {
+           } else if (column == '4') {
               inputs[index + 3].focus();
           }
       }*/
@@ -14013,7 +14042,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       /*if (index < inputs.length) {
           if (column == '3') {
               inputs[index + 1].focus();
-            } else if (column == '4') {
+           } else if (column == '4') {
               inputs[index + 3].focus();
           }
       }*/
@@ -36865,16 +36894,28 @@ var render = function render() {
     staticClass: "col-4 pr-0 pl-0"
   }, [_c("div", {
     staticClass: "form-group m-0 has-float-label select-search-group"
-  }, [_c("v-select", {
+  }, [_c("vue-autosuggest", {
     attrs: {
-      options: _vm.$parent.passDataToForm.data.articles,
-      label: "label",
-      reduce: function reduce(article) {
-        return article.label;
+      suggestions: _vm.articles,
+      "input-props": {
+        id: "autosuggest__input",
+        placeholder: "Type to search type ..."
       },
-      id: "article",
-      placeholder: "Type to search type ..."
+      "get-suggestion-value": _vm.getArticleValue
     },
+    on: {
+      input: _vm.articleInputOnInputChange,
+      selected: _vm.articleInputOnSelected
+    },
+    scopedSlots: _vm._u([{
+      key: "default",
+      fn: function fn(_ref5) {
+        var suggestion = _ref5.suggestion;
+        return [_c("span", {
+          staticClass: "my-suggestion-item"
+        }, [_vm._v(_vm._s(suggestion.item.label))])];
+      }
+    }]),
     model: {
       value: _vm.$parent.passDataToForm.fields.art_name,
       callback: function callback($$v) {
@@ -36882,9 +36923,7 @@ var render = function render() {
       },
       expression: "$parent.passDataToForm.fields.art_name"
     }
-  }, [_c("template", {
-    slot: "no-options"
-  }, [_vm._v("\n                                         Type to search type ...\n                                     ")])], 2), _vm._v(" "), _c("label", {
+  }), _vm._v(" "), _c("label", {
     attrs: {
       "for": "article"
     }
@@ -36909,8 +36948,8 @@ var render = function render() {
     },
     scopedSlots: _vm._u([{
       key: "default",
-      fn: function fn(_ref5) {
-        var suggestion = _ref5.suggestion;
+      fn: function fn(_ref6) {
+        var suggestion = _ref6.suggestion;
         return [_c("span", {
           staticClass: "my-suggestion-item"
         }, [_vm._v(_vm._s(suggestion.item.label))])];
@@ -36948,8 +36987,8 @@ var render = function render() {
     },
     scopedSlots: _vm._u([{
       key: "default",
-      fn: function fn(_ref6) {
-        var suggestion = _ref6.suggestion;
+      fn: function fn(_ref7) {
+        var suggestion = _ref7.suggestion;
         return [_c("span", {
           staticClass: "my-suggestion-item"
         }, [_vm._v(_vm._s(suggestion.item.label))])];
@@ -77371,7 +77410,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.sticky_head[data-v-0d29340b]{\r\n    position: sticky;\r\n    top: 0;\r\n    background: #0796a5;\r\n    color: white;\r\n    z-index: 99;\n}\n.modal-header[data-v-0d29340b] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 999;\n}\n.modal-header[data-v-0d29340b] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-0d29340b] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-0d29340b] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 999;\n}\n.heading-list[data-v-0d29340b]{\r\n    list-style:none;\r\n    margin:0;\r\n    padding:0;\n}\n.heading-list li[data-v-0d29340b]:first-child {\r\n    border-bottom:1px solid #dee2e6;\r\n    color:white;\r\n    font-weight:bold;\n}\n.heading-list li[data-v-0d29340b]{\r\n    color:white;\r\n    font-weight:bold;\n}\n.icon-input[data-v-0d29340b] {\r\n    position: relative;\n}\n.icon-input i[data-v-0d29340b] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.right-modal-width-100[data-v-0d29340b]{\r\n    width:83% !important;\n}\n@media screen\r\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-0d29340b]{\r\n        width:100% !important;\n}\n}\n.btn-gp[data-v-0d29340b]{\r\n    display:flex;\r\n    justify-content: center;\r\n    align-items: center;\n}\n.btn-gp span[data-v-0d29340b]{width:40px;}\n.border-bootom-grey[data-v-0d29340b]{\r\n    border-bottom:1px solid #dee2e6;\n}\n.border-grey[data-v-0d29340b]{\r\n    border:1px solid #dee2e6;\n}\r\n", ""]);
+exports.push([module.i, "\n.sticky_head[data-v-0d29340b]{\n    position: sticky;\n    top: 0;\n    background: #0796a5;\n    color: white;\n    z-index: 99;\n}\n.modal-header[data-v-0d29340b] {\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 999;\n}\n.modal-header[data-v-0d29340b] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-0d29340b] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-0d29340b] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n  z-index: 999;\n}\n.heading-list[data-v-0d29340b]{\n    list-style:none;\n    margin:0;\n    padding:0;\n}\n.heading-list li[data-v-0d29340b]:first-child {\n    border-bottom:1px solid #dee2e6;\n    color:white;\n    font-weight:bold;\n}\n.heading-list li[data-v-0d29340b]{\n    color:white;\n    font-weight:bold;\n}\n.icon-input[data-v-0d29340b] {\n    position: relative;\n}\n.icon-input i[data-v-0d29340b] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.right-modal-width-100[data-v-0d29340b]{\n    width:83% !important;\n}\n@media screen\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-0d29340b]{\n        width:100% !important;\n}\n}\n.btn-gp[data-v-0d29340b]{\n    display:flex;\n    justify-content: center;\n    align-items: center;\n}\n.btn-gp span[data-v-0d29340b]{width:40px;}\n.border-bootom-grey[data-v-0d29340b]{\n    border-bottom:1px solid #dee2e6;\n}\n.border-grey[data-v-0d29340b]{\n    border:1px solid #dee2e6;\n}\n", ""]);
 
 // exports
 
@@ -77390,7 +77429,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.sticky_head[data-v-3e988665]{\r\n    position: sticky;\r\n    top: 0;\r\n    background: #0796a5;\r\n    color: white;\r\n    z-index: 99;\n}\n.modal-header[data-v-3e988665] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 999;\n}\n.modal-header[data-v-3e988665] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-3e988665] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-3e988665] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 999;\n}\n.heading-list[data-v-3e988665]{\r\n    list-style:none;\r\n    margin:0;\r\n    padding:0;\n}\n.heading-list li[data-v-3e988665]:first-child {\r\n    border-bottom:1px solid #dee2e6;\r\n    color:white;\r\n    font-weight:bold;\n}\n.heading-list li[data-v-3e988665]{\r\n    color:white;\r\n    font-weight:bold;\n}\n.icon-input[data-v-3e988665] {\r\n    position: relative;\n}\n.icon-input i[data-v-3e988665] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.right-modal-width-100[data-v-3e988665]{\r\n    width:83% !important;\n}\n@media screen\r\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-3e988665]{\r\n        width:100% !important;\n}\n}\n.btn-gp[data-v-3e988665]{\r\n    display:flex;\r\n    justify-content: center;\r\n    align-items: center;\n}\n.btn-gp span[data-v-3e988665]{width:40px;}\n.chk_container[data-v-3e988665] {\r\n  display: block;\r\n  position: relative;\r\n  padding-left: 35px;\r\n  margin-bottom: 12px;\r\n  cursor: pointer;\r\n  font-size: 22px;\r\n  -webkit-user-select: none;\r\n  -moz-user-select: none;\r\n  user-select: none;\n}\r\n\r\n/* Hide the browser's default checkbox */\n.chk_container input[data-v-3e988665] {\r\n  position: absolute;\r\n  opacity: 0;\r\n  cursor: pointer;\r\n  height: 0;\r\n  width: 0;\n}\r\n\r\n", ""]);
+exports.push([module.i, "\n.sticky_head[data-v-3e988665]{\n    position: sticky;\n    top: 0;\n    background: #0796a5;\n    color: white;\n    z-index: 99;\n}\n.modal-header[data-v-3e988665] {\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 999;\n}\n.modal-header[data-v-3e988665] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-3e988665] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-3e988665] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n  z-index: 999;\n}\n.heading-list[data-v-3e988665]{\n    list-style:none;\n    margin:0;\n    padding:0;\n}\n.heading-list li[data-v-3e988665]:first-child {\n    border-bottom:1px solid #dee2e6;\n    color:white;\n    font-weight:bold;\n}\n.heading-list li[data-v-3e988665]{\n    color:white;\n    font-weight:bold;\n}\n.icon-input[data-v-3e988665] {\n    position: relative;\n}\n.icon-input i[data-v-3e988665] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.right-modal-width-100[data-v-3e988665]{\n    width:83% !important;\n}\n@media screen\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-3e988665]{\n        width:100% !important;\n}\n}\n.btn-gp[data-v-3e988665]{\n    display:flex;\n    justify-content: center;\n    align-items: center;\n}\n.btn-gp span[data-v-3e988665]{width:40px;}\n.chk_container[data-v-3e988665] {\n  display: block;\n  position: relative;\n  padding-left: 35px;\n  margin-bottom: 12px;\n  cursor: pointer;\n  font-size: 22px;\n  -webkit-user-select: none;\n  -moz-user-select: none;\n  user-select: none;\n}\n\n/* Hide the browser's default checkbox */\n.chk_container input[data-v-3e988665] {\n  position: absolute;\n  opacity: 0;\n  cursor: pointer;\n  height: 0;\n  width: 0;\n}\n\n", ""]);
 
 // exports
 
@@ -77751,7 +77790,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.sticky_head[data-v-6cab90f2]{\r\n    position: sticky;\r\n    top: 0;\r\n    background: #0796a5;\r\n    color: white;\r\n    z-index: 99;\n}\n.modal-header[data-v-6cab90f2] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 999;\n}\n.modal-header[data-v-6cab90f2] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-6cab90f2] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-6cab90f2] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 999;\n}\n.heading-list[data-v-6cab90f2]{\r\n    list-style:none;\r\n    margin:0;\r\n    padding:0;\n}\n.heading-list li[data-v-6cab90f2]:first-child {\r\n    border-bottom:1px solid #dee2e6;\r\n    color:white;\r\n    font-weight:bold;\n}\n.heading-list li[data-v-6cab90f2]{\r\n    color:white;\r\n    font-weight:bold;\n}\n.icon-input[data-v-6cab90f2] {\r\n    position: relative;\n}\n.icon-input i[data-v-6cab90f2] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.right-modal-width-100[data-v-6cab90f2]{\r\n    width:83% !important;\n}\n@media screen\r\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-6cab90f2]{\r\n        width:100% !important;\n}\n}\n.btn-gp[data-v-6cab90f2]{\r\n    display:flex;\r\n    justify-content: center;\r\n    align-items: center;\n}\n.btn-gp span[data-v-6cab90f2]{width:40px;}\r\n", ""]);
+exports.push([module.i, "\n.sticky_head[data-v-6cab90f2]{\n    position: sticky;\n    top: 0;\n    background: #0796a5;\n    color: white;\n    z-index: 99;\n}\n.modal-header[data-v-6cab90f2] {\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 999;\n}\n.modal-header[data-v-6cab90f2] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-6cab90f2] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-6cab90f2] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n  z-index: 999;\n}\n.heading-list[data-v-6cab90f2]{\n    list-style:none;\n    margin:0;\n    padding:0;\n}\n.heading-list li[data-v-6cab90f2]:first-child {\n    border-bottom:1px solid #dee2e6;\n    color:white;\n    font-weight:bold;\n}\n.heading-list li[data-v-6cab90f2]{\n    color:white;\n    font-weight:bold;\n}\n.icon-input[data-v-6cab90f2] {\n    position: relative;\n}\n.icon-input i[data-v-6cab90f2] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.right-modal-width-100[data-v-6cab90f2]{\n    width:83% !important;\n}\n@media screen\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-6cab90f2]{\n        width:100% !important;\n}\n}\n.btn-gp[data-v-6cab90f2]{\n    display:flex;\n    justify-content: center;\n    align-items: center;\n}\n.btn-gp span[data-v-6cab90f2]{width:40px;}\n", ""]);
 
 // exports
 
@@ -77827,7 +77866,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\r\n    width: 102% !important;\r\n    border-radius: 6px !important;\r\n    height: auto !important;\n}\n.vs__search,\r\n.vs__search:focus {\r\n    -webkit-appearance: none;\r\n    -moz-appearance: none;\r\n    appearance: none;\r\n    background: none;\r\n    border: 1px solid transparent;\r\n    border-left: none;\r\n    box-shadow: none;\r\n    color: var(--vs-search-input-color);\r\n    flex-grow: 1;\r\n    font-size: var(--vs-font-size);\r\n    line-height: var(--vs-line-height);\r\n    margin: 4px 0 0;\r\n    max-width: 100%;\r\n    outline: none;\r\n    padding: 0 7px;\r\n    width: 0;\r\n    z-index: 1;\r\n    height: 20px;\n}\n.add-more-icon {\r\n    position: absolute;\r\n    top: 35%;\r\n    left: 3px;\r\n    font-size: 20px;\n}\n.sticky-top1 {\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 4;\r\n    background: white;\n}\n.sticky-top2 {\r\n    position: sticky;\r\n    top: 75px;\r\n    z-index: 3;\r\n    background: white;\n}\n.sticky-top3 {\r\n    position: sticky;\r\n    top: 150px;\r\n    z-index: 1;\n}\n.sticky-top4{\r\n    position: sticky;\r\n    bottom: 0;\r\n    left: 0;\r\n    background: white;\r\n    width: 100%;\r\n    z-index: 2;\n}\n.modal-header {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.sticky-head{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\r\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n.add-more-icon {\n    position: absolute;\n    top: 35%;\n    left: 3px;\n    font-size: 20px;\n}\n.sticky-top1 {\n    position: sticky;\n    top: 0;\n    z-index: 4;\n    background: white;\n}\n.sticky-top2 {\n    position: sticky;\n    top: 75px;\n    z-index: 3;\n    background: white;\n}\n.sticky-top3 {\n    position: sticky;\n    top: 150px;\n    z-index: 1;\n}\n.sticky-top4{\n    position: sticky;\n    bottom: 0;\n    left: 0;\n    background: white;\n    width: 100%;\n    z-index: 2;\n}\n.modal-header {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.sticky-head{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n", ""]);
 
 // exports
 
@@ -77846,7 +77885,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.icon-input[data-v-30f273bd] {\r\n    position: relative;\n}\n.icon-input i[data-v-30f273bd] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.refresh-btn[data-v-30f273bd]{\r\n    color: red;\r\n    background: white;\r\n    padding: 4px 5px;\r\n    border-radius: 50%;\r\n    box-shadow: 0 2px 3px rgba(0,0,0,0.5);\n}\n.refresh-btn[data-v-30f273bd]:active{\r\n    box-shadow: none;\n}\n.sticky-head[data-v-30f273bd]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\r\n    z-index: 9999999;\n}\r\n", ""]);
+exports.push([module.i, "\n.icon-input[data-v-30f273bd] {\n    position: relative;\n}\n.icon-input i[data-v-30f273bd] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.refresh-btn[data-v-30f273bd]{\n    color: red;\n    background: white;\n    padding: 4px 5px;\n    border-radius: 50%;\n    box-shadow: 0 2px 3px rgba(0,0,0,0.5);\n}\n.refresh-btn[data-v-30f273bd]:active{\n    box-shadow: none;\n}\n.sticky-head[data-v-30f273bd]{\n    position:sticky;\n    top:0;\n    background: #fff;\n    z-index: 9999999;\n}\n", ""]);
 
 // exports
 
@@ -77865,7 +77904,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.icon-input[data-v-42a2cd4f] {\r\n    position: relative;\n}\n.icon-input i[data-v-42a2cd4f] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.refresh-btn[data-v-42a2cd4f]{\r\n    color: red;\r\n    background: white;\r\n    padding: 4px 5px;\r\n    border-radius: 50%;\r\n    box-shadow: 0 2px 3px rgba(0,0,0,0.5);\n}\n.refresh-btn[data-v-42a2cd4f]:active{\r\n    box-shadow: none;\n}\n.sticky-head[data-v-42a2cd4f]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\r\n    z-index: 9999999;\n}\r\n", ""]);
+exports.push([module.i, "\n.icon-input[data-v-42a2cd4f] {\n    position: relative;\n}\n.icon-input i[data-v-42a2cd4f] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.refresh-btn[data-v-42a2cd4f]{\n    color: red;\n    background: white;\n    padding: 4px 5px;\n    border-radius: 50%;\n    box-shadow: 0 2px 3px rgba(0,0,0,0.5);\n}\n.refresh-btn[data-v-42a2cd4f]:active{\n    box-shadow: none;\n}\n.sticky-head[data-v-42a2cd4f]{\n    position:sticky;\n    top:0;\n    background: #fff;\n    z-index: 9999999;\n}\n", ""]);
 
 // exports
 
@@ -77884,7 +77923,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-1691dfd5] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-1691dfd5] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-1691dfd5] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-1691dfd5] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-tabs-slider-wrapper[data-v-1691dfd5] {\r\n    color: #0796a5 !important;\n}\n.v-tabs:not(.v-tabs--vertical) .v-tab[data-v-1691dfd5] {\r\n    white-space: nowrap !important;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-1691dfd5] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-1691dfd5] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-1691dfd5] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-1691dfd5] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-tabs-slider-wrapper[data-v-1691dfd5] {\n    color: #0796a5 !important;\n}\n.v-tabs:not(.v-tabs--vertical) .v-tab[data-v-1691dfd5] {\n    white-space: nowrap !important;\n}\n", ""]);
 
 // exports
 
@@ -78302,7 +78341,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.empty-cell[data-v-2dfcffee] {\r\n    border: none;\r\n    background: white;\n}\n.report-section-fixed[data-v-2dfcffee] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\n#report-section table thead tr th[data-v-2dfcffee] {\r\n    position: sticky;\r\n    top: 0;\r\n    border-bottom: 1px solid #ccc;\n}\n.sticky-head[data-v-2dfcffee] {\r\n    position: sticky;\r\n    top: 0;\r\n    background: white;\n}\n#printArea table thead tr th[data-v-2dfcffee] {\r\n    border-bottom: none !important;\n}\n.table-warning[data-v-2dfcffee] {\r\n    background-color: #fff271;\n}\n.table-danger[data-v-2dfcffee] {\r\n    background-color: #ff7775;\n}\n.table-success[data-v-2dfcffee] {\r\n    background-color: #4ac223;\n}\n.modal[data-v-2dfcffee] {\r\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.roll-table tr td[data-v-2dfcffee]{\r\n    height: 28px !important;padding:2px !important;font-size:10px;\n}\r\n", ""]);
+exports.push([module.i, "\n.empty-cell[data-v-2dfcffee] {\n    border: none;\n    background: white;\n}\n.report-section-fixed[data-v-2dfcffee] {\n    height: calc(100vh - 185px);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n#report-section table thead tr th[data-v-2dfcffee] {\n    position: sticky;\n    top: 0;\n    border-bottom: 1px solid #ccc;\n}\n.sticky-head[data-v-2dfcffee] {\n    position: sticky;\n    top: 0;\n    background: white;\n}\n#printArea table thead tr th[data-v-2dfcffee] {\n    border-bottom: none !important;\n}\n.table-warning[data-v-2dfcffee] {\n    background-color: #fff271;\n}\n.table-danger[data-v-2dfcffee] {\n    background-color: #ff7775;\n}\n.table-success[data-v-2dfcffee] {\n    background-color: #4ac223;\n}\n.modal[data-v-2dfcffee] {\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.roll-table tr td[data-v-2dfcffee]{\n    height: 28px !important;padding:2px !important;font-size:10px;\n}\n", ""]);
 
 // exports
 

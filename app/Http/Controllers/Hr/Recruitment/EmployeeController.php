@@ -1187,7 +1187,7 @@ class EmployeeController extends Controller
             $increments = Increment::where('associate_id', $request->associate_id)
                 ->orderBy('effective_date', 'DESC')->get();
             $increments =  collect($increments)->map(function($q) use ($request){
-                $totalTimeDiff = Carbon::now()->diff($q->effective_date);
+                $totalTimeDiff = Carbon::now()->diff($q->created_at);
 
                 if($request->associate_id == auth()->user()->associate_id){
                     $q->incrementShow = $totalTimeDiff->days>30?true:false;
@@ -1707,7 +1707,7 @@ class EmployeeController extends Controller
         if($request->has('keyword') && $request->has('unit_id'))
         {
             $search = $request->keyword;
-            $data = DB::table('hr_as_basic_info')->select("associate_id as id","as_pic","as_oracle_code",DB::raw('CONCAT_WS(" - ", associate_id, as_name) AS name'))
+            $data = DB::table('hr_as_basic_info')->select("as_id as id","as_pic","as_oracle_code",DB::raw('CONCAT_WS(" - ", associate_id, as_name) AS name'))
                 ->where('as_unit_id', $request->unit_id)
                 ->where(function($q) use($search) {
                     $q->where("associate_id", "LIKE" , "%{$search}%");

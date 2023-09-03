@@ -171,7 +171,7 @@
                             <p>অতিরিক্ত কাজের মজুরি &nbsp;&nbsp;&nbsp;</p>
                             <p>হাজিরা বোনাস&nbsp;&nbsp;&nbsp;</p>
                             <p>প্রোডাকশন বোনাস&nbsp;&nbsp;&nbsp;</p>
-                            @if(in_array($emp->as_unit_id, [1,4,5]))
+                            @if(in_array($emp->as_unit_id, [1,2,4,5]))
                             <p>টিফিন বিল / ডিনার  বিল</p>
                             @endif
                             <p>মজুরি সমন্বয়&nbsp;&nbsp;&nbsp;
@@ -217,7 +217,7 @@
                                 @endphp
                                 &nbsp;&nbsp;&nbsp;{{ eng_to_bn($prodBonus) }} =/টঃ
                             </p>
-                            @if(in_array($emp->as_unit_id, [1,4,5]))
+                            @if(in_array($emp->as_unit_id, [1,2,4,5]))
                             <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->tiffin_adjust + $emp->dinner_adjust) }} =/টঃ</p>
                             @endif
                             <p>&nbsp;&nbsp;&nbsp;

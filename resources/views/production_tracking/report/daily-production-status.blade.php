@@ -127,12 +127,18 @@
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->order_code??''}}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->clr_name??''}}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->clr_qty??''}}</td>
-                    @if($key3==0)
-                    <td style="border: 1px solid black; text-align: center; vertical-align: middle;" rowspan="{{$lineData->row_count+1}}">{{$lineData->monthly_target}}</td>
-                    @endif
-                    @if($key3==0)
-                    <td style="border: 1px solid black; text-align: center; vertical-align: middle;" rowspan="{{$lineData->row_count+1}}">{{$lineData->plan_target}}</td>
-                    @endif
+                    
+                    <td style="border: 1px solid black; text-align: center; vertical-align: middle;">
+                        @if (isset($styleData->line_loading_plan))
+                        {{ $styleData->line_loading_plan->allocated_qty }}
+                        @endif
+                    </td>
+                   
+                    <td style="border: 1px solid black; text-align: center; vertical-align: middle;" >
+                        @if (isset($styleData->line_loading_target))
+                            {{ $styleData->line_loading_target->plan_target }}
+                        @endif
+                    </td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->in_qty??'' }}</td>
                     @if($key3==0)
                     <td style="border: 1px solid black; text-align: center; vertical-align: middle;" rowspan="{{$lineData->row_count+1}}">{{$lineData->target_qty}}</td>
@@ -140,7 +146,11 @@
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->hour??''}}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->out_qty??'' }}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->shortQty??'' }}</td>
-                    <td style="border: 1px solid black; text-align: center;">{{$styleData->targetEfficiency??''}}%</td>
+                    <td style="border: 1px solid black; text-align: center;">
+                        @if (isset($styleData->line_loading_plan))
+                        {{ $styleData->line_loading_plan->plan_eff }}
+                        @endif
+                    </td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->average??''}}%</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->countDay == 0 ? 1 : $styleData->countDay??''}}</td>
                     @if($key3==0)

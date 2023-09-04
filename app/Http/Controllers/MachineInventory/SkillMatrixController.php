@@ -131,6 +131,7 @@ class SkillMatrixController extends Controller
             $query = DB::table('mbm_ie.skill_matrix_master as sm')
             ->leftJoin('hr_designation as d','sm.designation_id','d.hr_designation_id')
             ->leftJoin('hr_grade as g','d.grade_id','g.id')
+            ->select('sm.*','g.grade_name')
             ->when($employee_id,function($q) use ($employee_id){
                 $q->where('sm.employee_id','LIKE',"%{$employee_id}%");
             })
@@ -249,7 +250,7 @@ class SkillMatrixController extends Controller
                 })->filter()->values();
                 return $q;
             })->filter()->values();
-
+             
             return SkillMatrixResource::collection($query);
         }catch (\Throwable $th) {
             $data['message'] = $th->getMessage();

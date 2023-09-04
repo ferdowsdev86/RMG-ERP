@@ -28,6 +28,7 @@ class SkillMatrixResource extends JsonResource
             'noom' => $this->noom ?? null,
             'noop' => $this->noop ?? null,
             'line_no' => $this->line_no ?? null,
+            'grade_name' => $this->grade_name ?? null,
             'last_update' => $this->last_update_date ?? null,
         ];
     }

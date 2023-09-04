@@ -441,14 +441,22 @@
                                     </p>
                                     @if(in_array($emp->as_unit_id, [1,2,4,5]))
                                     <p style="margin:0;padding:0">
-                                        <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">টিফিন বিল </span>
+                                        <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">
+                                            টিফিন
+                                        </span>
                                         <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=</span>
                                         <span style="text-align: right;width: 30%; float: right;  white-space: wrap;">
                                             <font style="color:hotpink">{{ eng_to_bn(number_format($emp->tiffin_adjust,2)) }}</font>
                                         </span>
                                     </p>
                                     <p style="margin:0;padding:0">
-                                        <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">ডিনার  বিল </span>
+                                        <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">
+                                        @if(in_array($emp->as_unit_id, [1,4,5]))
+                                            ডিনার
+                                        @else
+                                            নৈশ
+                                        @endif
+                                        </span>
                                         <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=</span>
                                         <span style="text-align: right;width: 30%; float: right;  white-space: wrap;">
                                             <font style="color:hotpink">{{ eng_to_bn(number_format($emp->dinner_adjust,2)) }}</font>

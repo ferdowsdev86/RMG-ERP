@@ -91,6 +91,8 @@ class SkillMatrixController extends Controller
 
     public function list_data(Request $request)
     {
+
+       
         $data['type'] = 'error';
         try {
             $limit = 15;
@@ -107,6 +109,7 @@ class SkillMatrixController extends Controller
             $designation_id = $request->has('designation_id') && !empty($request->designation_id) ? $request->designation_id : '';
             $department_id = $request->has('department_id') && !empty($request->department_id) ? $request->department_id : '';
             $line_no = $request->has('line_no') && !empty($request->line_no) ? $request->line_no : '';
+            $grade_id = $request->has('grade_id') && !empty($request->grade_id) ? $request->grade_id : '';
 
             if($request->has('from_date') && $request->has('to_date'))
             {
@@ -125,35 +128,43 @@ class SkillMatrixController extends Controller
                 }
             }
           
-            $query = DB::table('mbm_ie.skill_matrix_master')
+            $query = DB::table('mbm_ie.skill_matrix_master as sm')
+            ->leftJoin('hr_designation as d','sm.designation_id','d.hr_designation_id')
+            ->leftJoin('hr_grade as g','d.grade_id','g.id')
             ->when($employee_id,function($q) use ($employee_id){
-                $q->where('employee_id','LIKE',"%{$employee_id}%");
+                $q->where('sm.employee_id','LIKE',"%{$employee_id}%");
             })
             ->when($from_efficiency && $to_efficiency, function($q) use ($from_efficiency,$to_efficiency){
-                $q->whereBetween('average_efficiency',[$from_efficiency,$to_efficiency]);
+                $q->whereBetween('sm.average_efficiency',[$from_efficiency,$to_efficiency]);
             })
             ->when($name, function($q) use ($name){
-                $q->where('name','LIKE',"%{$name}%");
+                $q->where('sm.name','LIKE',"%{$name}%");
             })
             ->when($contact_no, function($q) use ($contact_no){
-                $q->where('contract_no','LIKE',"%{$contact_no}%");
+                $q->where('sm.contract_no','LIKE',"%{$contact_no}%");
             })
             ->when($line_no, function($q) use ($line_no){
-                $q->where('line_no','LIKE',"%{$line_no}%");
+                $q->where('sm.line_no','LIKE',"%{$line_no}%");
             })
             ->when($unit_id, function($q) use ($unit_id){
-                $q->where('unit_id',$unit_id);
+                $q->where('sm.unit_id',$unit_id);
             })
             ->when(!$unit_id, function($q) {
-                $q->whereIn('unit_id', auth()->user()->unit_permissions());
+                $q->whereIn('sm.unit_id', auth()->user()->unit_permissions());
             })
             ->when($designation_id, function($q) use ($designation_id){
-                $q->where('designation_id',$designation_id);
+                $q->where('sm.designation_id',$designation_id);
+            })
+            ->when($designation_id, function($q) use ($designation_id){
+                $q->where('sm.designation_id',$designation_id);
+            })
+            ->when($grade_id, function($q) use ( $grade_id){
+                $q->where('g.grade_name', $grade_id);
             })
             ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
-                $q->whereBetween('doj',[$from_date,$to_date]);
+                $q->whereBetween('sm.doj',[$from_date,$to_date]);
             })
-            ->orderByDesc('id');
+            ->orderByDesc('sm.id');
             if($limit == -1)
             {
                 $limit = $query->count();
@@ -172,27 +183,32 @@ class SkillMatrixController extends Controller
                         ->leftJoin('hr_as_adv_info as a','h.associate_id','a.emp_adv_info_as_id')
                         ->leftJoin('hr_section as s','h.as_section_id','s.hr_section_id')
                         ->leftJoin('hr_subsection as ss','h.as_subsection_id','ss.hr_subsec_id')
+                        ->leftJoin('hr_grade as g','d.grade_id','g.id')
                         ->leftJoin('hr_unit as u','h.as_unit_id','u.hr_unit_id')
                         ->select('h.as_name as name','d.hr_designation_name as designation','h.as_doj as doj',
-                        's.hr_section_name as section','ss.hr_subsec_name as sub_section','u.hr_unit_short_name as unit','h.as_contact as contact')
+                        's.hr_section_name as section','ss.hr_subsec_name as sub_section','u.hr_unit_short_name as unit','h.as_contact as contact','g.grade_name')
                         ->where('h.associate_id',$value->employee_id)
                         ->first();
-                      
+                    
                     }else{
 
                         $data = DB::table('hr_worker_recruitment as h')
                         ->leftJoin('hr_section as s','h.worker_section_id','s.hr_section_id')
                         ->leftJoin('hr_subsection as b','h.worker_subsection_id','b.hr_subsec_id')
                         ->leftJoin('hr_designation as d','h.worker_designation_id','d.hr_designation_id')
+                        ->leftJoin('hr_grade as g','d.grade_id','g.id')
                         ->leftJoin('hr_unit as u','h.worker_unit_id','u.hr_unit_id')
                         ->select('h.worker_name as name','h.worker_contact as contact',
                         'd.hr_designation_name as designation','s.hr_section_name as section','b.hr_subsec_name as sub_section',
-                        'u.hr_unit_short_name as unit','h.worker_doj as doj')
+                        'u.hr_unit_short_name as unit','h.worker_doj as doj','g.grade_name')
                         ->where('h.worker_id',$value->temp_id)
                         ->first();
 
 
                     }
+
+                    
+                   
                     if($data)
                     {
                         $value->name = $data->name ?? '';
@@ -201,6 +217,7 @@ class SkillMatrixController extends Controller
                         $value->contact = $data->contact ?? '';
                         $value->section = $data->section ?? '';
                         $value->sub_section = $data->sub_section ?? '';
+                        $value->grade_name = $data->grade_name ?? '';
                         $value->unit = $data->unit ?? '';
                         return $value;
                     }
@@ -223,6 +240,7 @@ class SkillMatrixController extends Controller
                         $value->contact = $data->contact ?? '';
                         $value->section = $data->section ?? '';
                         $value->sub_section = $data->sub_section ?? '';
+                        $value->grade_name = $data->grade_name ?? '';
                         $value->unit = $data->unit ?? '';
                         return $value;
                     }

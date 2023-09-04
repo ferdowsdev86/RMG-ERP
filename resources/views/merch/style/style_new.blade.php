@@ -262,7 +262,20 @@
                                     <label class="col-sm-4 control-label no-padding-right" for="gender"> Gender <span
                                             style="color: red; vertical-align: top;">&#42;</span> </label>
                                     <div class="col-sm-7 col-xs-11">
-                                        <?php $gender = ['Male'=>'Male','Female'=>'Female']; ?>
+                                        @php 
+                                            $gender = [
+                                                'Male' => 'Male',
+                                                'Female' => 'Female',
+                                                "Men's" => "Men's",
+                                                'Ladies' => 'Ladies',
+                                                'Boy' => 'Boy',
+                                                'Boys/Girls' => 'Boys/Girls',
+                                                'Girls' => 'Girls',
+                                                "Women's" => "Women's",
+                                                "Men's & Ladies" => "Men's & Ladies",
+                                                'Baby Boys/Girls' => 'Baby Boys/Girls',
+                                            ]; 
+                                        @endphp
                                         {{ Form::select('gender', $gender, null, ['placeholder'=>'Please Select Gender',
                                         'id'=>'gender', 'class'=> 'form-control col-xs-12 ', 'data-validation' =>
                                         'required']) }}

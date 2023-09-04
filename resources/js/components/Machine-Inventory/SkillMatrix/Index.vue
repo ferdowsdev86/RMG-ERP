@@ -37,14 +37,21 @@
                             <div class="form-group m-0 has-float-label select-search-group">
                                  <input class="form-control float-right" type="text"
                                 v-model="query.line_no" />
-                                <label for="buyer">Line No.</label>
+                                <label for="line_no">Line No.</label>
                             </div>
                         </div>
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label select-search-group">
                                  <input class="form-control float-right" type="text"
                                 v-model="query.contact_no" />
-                                <label for="buyer">Contact No.</label>
+                                <label for="contact_no">Contact No.</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-4 col-md-2 px-1">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                 <input class="form-control float-right" type="text"
+                                v-model="query.grade_id" />
+                                <label for="grade">Grade</label>
                             </div>
                         </div>
                         <div class="col-sm-4 col-md-2 px-1">
@@ -88,7 +95,7 @@
                             </div>
                         </div>
 
-                        <div class="col-sm-4 col-md-8">
+                        <div class="col-sm-4 col-md-6">
                             <div class="form-group m-0 text-center pull-right">
                                 <button
                                     type="button"
@@ -184,6 +191,7 @@
                                     <td class="sticky_head text-center bg-primary">Employee ID</td>
                                     <td class="sticky_head text-center bg-primary">Name</td>
                                     <td class="sticky_head text-center bg-primary">Contact No.</td>
+                                    <td class="sticky_head text-center bg-primary">Grade</td>
                                     <td class="sticky_head text-center bg-primary">Designation</td>
                                     <td class="sticky_head text-center bg-primary">Section</td>
                                     <td class="sticky_head text-center bg-primary">Sub Section</td>
@@ -207,6 +215,7 @@
                                         <td class="text-center">{{ item.employee_id }}</td>
                                         <td class="text-center">{{ item.name }}</td>
                                         <td class="text-center">{{ item.contact }}</td>
+                                        <td class="text-center">{{ item.grade_name}}</td>
                                         <td class="text-center">{{ item.designation }}</td>
                                         <td class="text-center">{{ item.section }}</td>
                                         <td class="text-center">{{ item.sub_section }}</td>
@@ -699,7 +708,8 @@ data() {
             unit_id:"",
             from_date: "",
             to_date: "",
-            line_no:""
+            line_no:"",
+            grade_id: ""
         },
         pagination: {
             current_page: 1
@@ -826,7 +836,9 @@ methods: {
                 unit_id:"",
                 from_date: "",
                 to_date: "",
-                line_no:""
+                line_no:"",
+                grade_id: ""
+                
             };
             this.pagination = {
                 current_page: 1

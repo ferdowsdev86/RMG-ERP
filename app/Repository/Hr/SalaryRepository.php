@@ -384,7 +384,7 @@ class SalaryRepository implements SalaryInterface
             
         }
         
-        // only mbm unit bill adjustment like tiffin, dinner, incentive
+        // only mbm, ceil unit bill adjustment like tiffin, dinner, incentive
         if(in_array($value['as_unit_id'], [1,2,4,5])){
             $getBill = DB::table('hr_bill')
                 ->select('bill_type', 'amount')
@@ -398,6 +398,24 @@ class SalaryRepository implements SalaryInterface
             });
             $tiffinBill = $billType[1]??0;
             $dinnerBill = $billType[2]??0;
+            if($value['as_unit_id'] == 2){
+                $checkModify = DB::table('hr_salary_modify_log')->where('unit_id', $value['as_unit_id'])->where('s_month', $value['month'])->where('s_year', $value['year'])->where('status', 1)->exists();
+                if($checkModify){
+                    $flag = 0;
+                    $sectionId = collect(subSection_by_id())->where('hr_subsec_id', $value['as_subsection_id'])->pluck('hr_subsec_section_id')->first()??'';
+                    if(in_array($sectionId, [127,171]) && in_array($value['as_designation_id'], [255,256, 271, 272, 302, 315, 355, 371])){
+                        $flag = 1;
+                    }elseif(in_array($sectionId, [124,170]) && in_array($value['as_designation_id'], [225,354, 432, 436])){
+                        $flag = 1;
+                    }
+                    $tiffBillCount = collect($getBill)->where('bill_type', 1)->count()??0;
+
+                    if($tiffBillCount > 0){
+                        $tiffinBill = $flag == 1?($tiffBillCount*25):($tiffBillCount*20);
+                        $bill = $tiffinBill + $dinnerBill;
+                    }
+                }   
+            }
             $incentiveBonus = DB::table('hr_incentive_bonus')
                 ->select('amount')
                 ->where('as_id', $value['as_id'])

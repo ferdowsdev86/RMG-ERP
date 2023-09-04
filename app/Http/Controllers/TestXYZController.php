@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->leaveEntry();
+        // return $this->slaryjob();
         return "";
     }
 
@@ -983,12 +983,12 @@ class TestXYZController extends Controller
         
     }
     public function ceilBill(){
-        $date = '2023-07-';
+        $date = '2023-08-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2023-07-01', '2023-07-31'])
+            ->whereBetween('bill_date', ['2023-08-01', '2023-08-31'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
@@ -996,7 +996,7 @@ class TestXYZController extends Controller
         for ($i=01; $i <= 31; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
-            $getatt = DB::table('hr_att_temp AS m')
+            $getatt = DB::table('hr_attendance_ceil AS m')
             ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location', 'm.shift_start', 'm.shift_end', 'b.as_unit_id')
             ->join('hr_as_basic_info AS b', function($q){
                 $q->on('b.as_id', 'm.as_id');
@@ -1006,14 +1006,14 @@ class TestXYZController extends Controller
             // })
             ->where('m.in_date', $day)
             // ->where('m.out_time', '>', $addEndDate.' 04:44:59') //04:44:59
-            // ->where('m.out_time', '>', $addEndDate.' 00:59:59')
+            ->where('m.out_time', '>', $addEndDate.' 02:59:59')
             // ->where('m.out_time', '<=', $addEndDate.' 00:59:59')
-            ->where('m.out_time', '>', $day.' 18:59:59')
-            ->where('m.out_time', '<=', $day.' 20:59:59')
-            ->where('m.shift_start', '=', $day.' 06:00:00')
+            // ->where('m.out_time', '>', $day.' 22:59:59')
+            // ->where('m.out_time', '<=', $day.' 22:59:59')
+            ->where('m.shift_start', '=', $day.' 08:00:00')
             // ->where('m.shift_start', '<=', $day.' 06:30:00')
             // ->where('m.in_time', '<', $day.' 10:00:00')
-            // ->where('m.night_flag', 0)
+            ->where('m.night_flag', 0)
             ->where('b.as_unit_id', 2)
             ->where('b.as_location', 7)
             ->where('m.remarks', '!=', 'DSI')
@@ -1033,7 +1033,7 @@ class TestXYZController extends Controller
                         'as_id' => $att->as_id,
                         'bill_date' => $att->in_date,
                         'bill_type' => 1,
-                        'amount' => 20,
+                        'amount' => 70,
                         'pay_status' => 0
                     ];
                 
@@ -1277,19 +1277,19 @@ class TestXYZController extends Controller
             $q->on('b.as_id', 't.as_id');
         })
         ->where('t.bill_type', 1)
-        ->whereBetween('t.bill_date', ['2023-07-01', '2023-07-31'])
+        ->whereBetween('t.bill_date', ['2023-08-01', '2023-08-31'])
         ->whereIn('b.as_unit_id', [2])
         //->where('b.as_ot', 1)
-        // ->whereIn('b.as_section_id', [127,171])
-        // ->whereIn('b.as_designation_id', [255,256, 271, 272, 302, 315, 355, 371])
-        ->whereIn('b.as_section_id', [124,170])
-        ->whereIn('b.as_designation_id', [225,354, 432, 436])
+        ->whereIn('b.as_section_id', [127,171])
+        ->whereIn('b.as_designation_id', [255,256, 271, 272, 302, 315, 355, 371])
+        //->whereIn('b.as_section_id', [124,170])
+        //->whereIn('b.as_designation_id', [225,354, 432, 436])
         //->where('t.pay_status', 1)
         //->groupBy('as_id', true);
         ->whereIn('b.as_location', [7])
-        ->where('t.amount', 20)
+        ->where('t.amount', 30)
         //->get();
-        ->update(['amount' => 25]);
+        ->update(['amount' => 40]);
         return ($getBill);
 
     }
@@ -3891,13 +3891,67 @@ class TestXYZController extends Controller
 
     public function bonusArea()
     {
-        $month = '06';
+        $month = '08';
         $year = '2023';
         // $data = array(
         //     '16F075016L' => array('amount' => '11424'),
         // );
-        $ruleId = 30;
-        $associateId = [];
+        $ruleId = 35;
+        $flag = 0;
+        $associateId = [
+            '19E000508A',
+            '21E112352N',
+            '12E102601N',
+            '21E112351N',
+            '22E119224N',
+            '13E102599N',
+            '13E102603N',
+            '21E112345N',
+            '21E112348N',
+            '21E501568O',
+            '12E055038J',
+            '13E500529O',
+            '22E020039C',
+            '16E090022M',
+            '22E075225L',
+            '19E010020B',
+            '19E010041B',
+            '13E090013M',
+            '13E500566O',
+            '21E501567O',
+            '15E065106K',
+            '18E065135K',
+            '21E112346N',
+            '22E065312K',
+            '19M065171K',
+            '21F112476N',
+            '21F501650O',
+            '21F075165L',
+            '21F113006N',
+            '21F113007N',
+            '12F500532O',
+            '07F104645N',
+            '22F119496N',
+            '19F103087N',
+            '19F103093N',
+            '19F102887N',
+            '22F075230L',
+            '22F045064I',
+            '21F075175L',
+            '12F999904Q',
+            '21F113650N',
+            '21F113659N',
+            '19F500657O',
+            '21F501746O',
+            '22F000724A',
+            '21F010077B',
+            '21F010081B',
+            '21F010082B',
+            '92F105827N',
+            '19F500382O',
+            '21F501604O',
+            '10F065128K'
+        ];
         $data = DB::table('hr_bonus_sheet')
             ->select('associate_id', 'net_payable as amount')
             ->where('bonus_rule_id', $ruleId)
@@ -3924,6 +3978,9 @@ class TestXYZController extends Controller
             $remaining = ((int) $currentBasic - ((int) $a->amount + 10));
             // dd($key, $remaining);
             if ($remaining > 0) {
+                if(isset($flag) && $flag == 1){
+                    $remaining = $remaining*2;
+                }
                 $master = SalaryAdjustMaster::firstOrNew([
                     'associate_id' => $key,
                     'month' => $month,
@@ -3932,7 +3989,7 @@ class TestXYZController extends Controller
                 $master->save();
                 $insert[] = [
                     'salary_adjust_master_id' => $master->id,
-                    'date' => '2023-06-01',
+                    'date' => '2023-08-01',
                     'type' => 4,
                     'amount' => number_format((float) $remaining, 2, '.', ''),
                     'comment' => 'Bonus Area',
@@ -3941,7 +3998,7 @@ class TestXYZController extends Controller
                 $e[$key] = $currentBasic . ' ' . $a->amount;
             }
         }
-
+        // dd($insert);
         //return ($insert);
         if (count($insert) > 0) {
             $chunk = collect($insert)->chunk(10);
@@ -5059,9 +5116,9 @@ class TestXYZController extends Controller
     }
     public function slaryjob()
     {
-        $asId = 18990; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
+        $asId = 30273; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
         $year = 2023;
-        $month = '07';
+        $month = '08';
         $totalDay = 31;
         $d = $this->salary->employeeMonthlySalaryProcess($asId, $month, $year, $totalDay);
         dd($d);

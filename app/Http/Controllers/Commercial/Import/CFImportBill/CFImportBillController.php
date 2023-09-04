@@ -46,7 +46,7 @@ class CFImportBillController extends Controller
         ->join('cm_file as f','a.file_id','=','f.id')
         ->select('a.*','f.file_no',
         DB::raw("COALESCE(im.transp_doc_no1,foc.bl_no) as bl_no"),
-        DB::raw("COALESCE(im.transp_doc_date,foc.bl_no) as bl_date"),
+        DB::raw("COALESCE(im.transp_doc_date,foc.bl_date) as bl_date"),
         DB::raw("COALESCE(im.package,foc.package) as package"),
         DB::raw("COALESCE(im.pkg_value,foc.value) as pkg_value"),
         DB::raw("DATE_FORMAT(a.created_at,'%d-%b-%y') date"))
@@ -91,9 +91,12 @@ class CFImportBillController extends Controller
                 return response()->json($data);
             }
 
-            $collection = collect($request->all())->only(['bill_no', 'file_id', 'import_master_id', 'import_foc_id','total_micellaneous_cost', 'total_charge', 'grand_total','bill_type']);
-            $collection = $collection->merge(['import_master_id'=>  $request->bill_type == 1 ? $request->import_master_id : '','import_foc_id' => $request->bill_type == 2 ? $request->import_master_id : '']);
+            $collection = collect($request->all())->only(['bill_no', 'file_id', 'total_micellaneous_cost', 'total_charge', 'grand_total','bill_type']);
+            $collection = $collection->merge([
+                'import_master_id'=>  $request->bill_type == 1 ? $request->import_master_id : '',
+                'import_foc_id' => $request->bill_type == 2 ? $request->import_master_id : '']);
             $collection = empty($request->id) ? $collection->merge(['created_by' => auth()->user()->id]) : $collection->merge(['updated_by' => auth()->user()->id]);
+
             if(!empty($request->id))
             {
                 $bill_master = CFImportBillMaster::with('bill_child')->findOrFail($request->id);
@@ -205,7 +208,7 @@ class CFImportBillController extends Controller
         ->join('mbmcomm.btb_master as b','im.btb_master_id','=','b.id')
         ->join('cm_file as f','b.file_id','=','f.id')
         ->select('im.id as import_master_id','b.file_id','f.file_no','im.transp_doc_no1 as bl_no',
-        'im.transp_doc_date as bl_date','im.package','im.pkg_value',DB::raw("1 as billl_type"))
+        'im.transp_doc_date as bl_date','im.package','im.pkg_value',DB::raw("1 as bill_type"))
         ->where('f.file_no',"LIKE","%{$search_text}%")
         ->where('im.cf_bill_status','0')
         ->whereNotNull('im.transp_doc_no1')

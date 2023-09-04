@@ -140,9 +140,10 @@
                                                 <tr>
                                                     <td style="vertical-align: middle; background-color: #ffffff;" :colspan="11"></td>
                                                 </tr>
-                                                <tr>
+                                             
+                                                <tr v-if="fields.floor_id">
                                                     <td style="vertical-align: middle; background-color: #f7f7f7; color: blue;" :colspan="6"><b>GRAND TOTAL ({{ headerData.floor_name}}) </b></td>
-                                                    <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{totalInSummary}}</b></td>
+                                                    <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{totalInSummary}} </b></td>
                                                     <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{totalTillTodayInSummary}}</b></td>
                                                     <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{totalOutSummary }}</b></td>
                                                     <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{totalTillTodayOutSummary}}</b></td>
@@ -218,7 +219,7 @@
                                 this.totalShortQtySummary = 0;
 
                                 if (Object.values(this.tableData).length > 0) {
-                                    this.floorWiseTotalDataCalculation(this.tableData);
+                                   this.floorWiseTotalDataCalculation(this.tableData);
                                 } else {
                                     $.notify("No Data Found", "error");
                                     this.po_loading = true;
@@ -266,13 +267,16 @@
             },
 
             floorWiseTotalDataCalculation(tableData) {
-                Object.values(tableData[this.fields.floor_id]).forEach((item) => {
+                if(this.fields.floor_id){
+                    Object.values(tableData[0]).forEach((item) => {
                     this.totalInSummary = this.totalInSummary + item.in_qty;
                     this.totalOutSummary = this.totalOutSummary + item.out_qty;
                     this.totalTillTodayInSummary = this.totalTillTodayInSummary + item.total_in_qty;
                     this.totalTillTodayOutSummary = this.totalTillTodayOutSummary + item.total_out_qty;
                     this.totalVariationSummary = this.totalVariationSummary + item.variation;
                 });
+                }
+               
             },
         },
     };

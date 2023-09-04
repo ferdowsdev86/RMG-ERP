@@ -314,7 +314,7 @@ class DirectGateInController extends Controller
                 ->where('a.status', 1)
                 ->where('a.pi_category', 'Local')
                 ->whereNull('ic.id')
-                ->whereNull('im.delivery')
+                ->orWhereNull('im.delivery')
                 ->where('a.c_n_b_approval', 1)
                 ->where('b.sup_name', "LIKE", "%{$request->supplier_name}%")
                 ->orderBy('a.id', 'DESC')

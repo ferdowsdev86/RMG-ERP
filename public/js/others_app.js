@@ -9583,7 +9583,8 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         unit_id: "",
         from_date: "",
         to_date: "",
-        line_no: ""
+        line_no: "",
+        grade_id: ""
       },
       pagination: {
         current_page: 1
@@ -9696,7 +9697,8 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         unit_id: "",
         from_date: "",
         to_date: "",
-        line_no: ""
+        line_no: "",
+        grade_id: ""
       };
       this.pagination = {
         current_page: 1
@@ -27814,7 +27816,7 @@ var render = function render() {
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "buyer"
+      "for": "line_no"
     }
   }, [_vm._v("Line No.")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-4 col-md-2 px-1"
@@ -27842,9 +27844,37 @@ var render = function render() {
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "buyer"
+      "for": "contact_no"
     }
   }, [_vm._v("Contact No.")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-4 col-md-2 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.query.grade_id,
+      expression: "query.grade_id"
+    }],
+    staticClass: "form-control float-right",
+    attrs: {
+      type: "text"
+    },
+    domProps: {
+      value: _vm.query.grade_id
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.query, "grade_id", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "grade"
+    }
+  }, [_vm._v("Grade")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-4 col-md-2 px-1"
   }, [_c("div", {
     staticClass: "form-group m-0 has-float-label select-search-group"
@@ -27936,7 +27966,7 @@ var render = function render() {
       "for": "to_date"
     }
   }, [_vm._v("To DOJ")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-4 col-md-8"
+    staticClass: "col-sm-4 col-md-6"
   }, [_c("div", {
     staticClass: "form-group m-0 text-center pull-right"
   }, [_c("button", {
@@ -28012,6 +28042,8 @@ var render = function render() {
     }, [_vm._v(_vm._s(item.name))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.contact))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.grade_name))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.designation))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
@@ -29456,6 +29488,8 @@ var staticRenderFns = [function () {
   }, [_vm._v("Name")]), _vm._v(" "), _c("td", {
     staticClass: "sticky_head text-center bg-primary"
   }, [_vm._v("Contact No.")]), _vm._v(" "), _c("td", {
+    staticClass: "sticky_head text-center bg-primary"
+  }, [_vm._v("Grade")]), _vm._v(" "), _c("td", {
     staticClass: "sticky_head text-center bg-primary"
   }, [_vm._v("Designation")]), _vm._v(" "), _c("td", {
     staticClass: "sticky_head text-center bg-primary"
@@ -176016,7 +176050,7 @@ Vue.component('sk-style-list', __webpack_require__(/*! ../components/Machine-Inv
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\others_app.js */"./resources/js/others_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\others_app.js */"./resources/js/others_app.js");
 
 
 /***/ })

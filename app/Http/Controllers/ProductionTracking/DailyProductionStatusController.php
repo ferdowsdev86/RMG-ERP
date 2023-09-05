@@ -161,7 +161,7 @@ class DailyProductionStatusController extends Controller
                ->where('prod_date', '<=', $productionDate)
                ->where('mr_operation_type_id',2)
                ->where('status','In')
-               ->sum('prod_qty');
+               ->sum('total_plan_target');
 
                $poSumOut = collect($getDailyProductionAllData)
                 ->where('hr_unit_id',$p->hr_unit_id)
@@ -179,7 +179,7 @@ class DailyProductionStatusController extends Controller
                $p->totalInQty = (int) $poSumIn ?? 0 + (int) $p->in_qty;
                $p->totalOutQty = (int) $poSumOut ?? 0 + (int) $p->out_qty;
                $p->hour = $target->hour??'';
-               $p->shortQty = $p->out_qty-$target->plan_target;
+               $p->shortQty = $p->total_plan_target - $p->out_qty;
              
                $stlSmv = $p->production_smv > 0?$p->production_smv:$target->line_Style_smv;
                $p->stl_smv = $stlSmv;
@@ -214,7 +214,7 @@ class DailyProductionStatusController extends Controller
                     $l->value = collect($detailsProData)->where('pt_daily_line_target_id', $l->id)->values();
 
                     $l->value->map(function($a)use($l,$line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target){
-                        $a->shortQty = 0;
+                        // $a->shortQty = 0;
                         if(isset($a->po_id)&&$a->po_id!=''){
                             $a->line_loading_plan = $line_loading_plan_l_p[$a->hr_line_id][$a->po_id]??null;
                         }else{
@@ -222,7 +222,7 @@ class DailyProductionStatusController extends Controller
                         }
                         if(isset($a->line_loading_plan)){
                             $a->line_loading_plan = $a->line_loading_plan->first();
-                            $a->shortQty = $a->line_loading_plan->allocated_qty-$a->out_qty??0;
+                            // $a->shortQty = $a->line_loading_plan->allocated_qty-$a->out_qty??0;
 
                             $a->average = $a->line_loading_plan->manpower!=0 && $l->act_hour!=0 ? number_format((float)((((float)$a->stl_smv*(float)$a->out_qty)/((int)$a->line_loading_plan->manpower*(float)$l->act_hour*60))*100), 2, '.', ''):0;
                             $a->line_loading_target = $line_loading_target[$a->line_loading_plan->id]??null;

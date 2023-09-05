@@ -1221,10 +1221,10 @@ class ExportEntryController extends Controller
                         'unit_price' => $po->unit_price,
                         'value' => $po->value,
                         'details' => [
-                            'garment_description' => 'sdd',
-                            'hs_code' => 'dsfa',
-                            'unit_price' => '32', 
-                            'value' => '324',
+                            'garment_description' => '',
+                            'hs_code' => '',
+                            'unit_price' => '', 
+                            'value' => '',
                         ]
                     ];
                 });

@@ -365,6 +365,7 @@ class DailyProductionController extends Controller
             $oprId = $request['input']['opr_id'];
             $status = $request['input']['status'];
             $poIds = collect($request['data']['value'])->pluck('po_id')->values();
+            $production_date = $request->input['production_date']??null;
             // get po Id
             if((int)$oprId == 1) {
                 $query = DB::table('mr_purchase_order as p')
@@ -408,6 +409,15 @@ class DailyProductionController extends Controller
                     ->select('p.po_id', 'p.mr_order_entry_order_id as order_id', 'p.po_no', 'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'p.po_ex_fty', 'p.remarks', 'p.created_at')
                     ->where('export_status', '!=', 1)
                     ->whereIn('p.po_id', $getPurchaseIds);
+                $line_loading_plan_target = null;
+                if ((int)$oprId == 2 && $status == "In") {
+                    $line_loading_plan_target = DB::table('line_loading_plan as a')
+                    ->join('line_loading_target as b', 'a.id', 'b.line_loading_id')
+                    ->whereIn('a.po_id', $getPurchaseIds)
+                    ->select('a.po_id','b.id as line_loading_target_id','b.plan_date', 'b.plan_target')
+                    ->get();
+                    $line_loading_plan_target = $line_loading_plan_target->groupBy('po_id');
+                }
                 
                 if($poIds != '') {
                     $query->whereNotIn('p.po_id', $poIds);
@@ -460,7 +470,7 @@ class DailyProductionController extends Controller
                 ->get()
                 ->keyBy('stl_id');
 
-            $getPo = collect($getPo)->map(function($q) use ($color, $country, $oprId, $status, $poSizeQty, $getStyle, $getOrder, $turnOfSize,$groupProdSum) {
+            $getPo = collect($getPo)->map(function($q) use ($line_loading_plan_target, $color, $country, $oprId, $status, $poSizeQty, $getStyle, $getOrder, $turnOfSize,$groupProdSum) {
                 $order = $getOrder[$q->order_id]??'';
                 $q->order_code = $order->order_code;
                 $q->hr_unit_id = $order->hr_unit_id;
@@ -483,7 +493,10 @@ class DailyProductionController extends Controller
                 } else {
                     $q->po_size = [];
                 }
-                
+                if ((int)$oprId == 2 && $status == "In") {
+                    $q->line_loading_plan_target = isset($line_loading_plan_target[$q->po_id]) ? collect($line_loading_plan_target[$q->po_id])->values()->all() : [];
+                    $q->plan_target_count = isset($line_loading_plan_target[$q->po_id]) ? $line_loading_plan_target[$q->po_id]->count() : 1;
+                }
                 $q->po_status = '0';
                 $q->in_qty = 0;
                 $q->out_qty = 0;

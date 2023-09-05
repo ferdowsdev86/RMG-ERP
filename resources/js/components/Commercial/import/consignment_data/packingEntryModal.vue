@@ -530,14 +530,14 @@ export default {
                         this.fields = response.data;
                         this.data_colors = Object.values(response.data.colors);
                         this.data = response.data.import_master
-                        if(response.data.gate_in_detail_found)
-                        {
-                            this.packageTabDisabled = true;
-                            this.package_color = true;
-                            this.package_data = response.data.package_data;
-                        }else{
+                        // if(response.data.gate_in_detail_found)
+                        // {
+                        //     this.packageTabDisabled = true;
+                        //     this.package_color = true;
+                        //     this.package_data = response.data.package_data;
+                        // }else{
                             this.package_roll_list();
-                        }
+                        // }
 
 
                     } else {

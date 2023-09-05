@@ -537,7 +537,6 @@ class PackingController extends Controller
         return response()->json($data);
     }
 
-
     public function package_roll_list(Request $request)
     {
         $import_master_id = $request->import_id;

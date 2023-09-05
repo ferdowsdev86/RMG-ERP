@@ -30132,15 +30132,13 @@ var render = function render() {
       value: _vm.inputField.supplier_name
     },
     on: {
-      input: [function ($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.inputField, "supplier_name", $event.target.value);
-      }, function ($event) {
-        return _vm.getSupplierWisePi(1);
-      }],
       keyup: function keyup($event) {
         if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
         return _vm.getSupplierWisePi(2);
+      },
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.inputField, "supplier_name", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {

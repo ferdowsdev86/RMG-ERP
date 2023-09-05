@@ -8587,15 +8587,16 @@ __webpack_require__.r(__webpack_exports__);
       headerData: [],
       floors: [],
       urldata: "",
-      floorWiseTotalVariationSum: 0,
-      totalVariationSummary: 0,
-      totalInSummary: 0,
-      totalOutSummary: 0,
-      totalTillTodayInSummary: 0,
-      totalTillTodayOutSummary: 0,
-      totalShortQtySummary: 0
+      floorWiseTotalVariationSum: 0
+      // totalVariationSummary: 0,
+      // totalInSummary: 0,
+      // totalOutSummary: 0,
+      // totalTillTodayInSummary: 0,
+      // totalTillTodayOutSummary: 0,
+      // totalShortQtySummary: 0,
     };
   },
+
   computed: {},
   created: function created() {
     this.fields.production_date = this.attributes.current_date;
@@ -8615,11 +8616,11 @@ __webpack_require__.r(__webpack_exports__);
           if (response.data.type === "success") {
             _this.tableData = response.data.value;
             _this.headerData = response.data.heading;
-            _this.totalVariationSummary = 0;
-            _this.totalInSummary = 0;
-            _this.totalOutSummary = 0;
-            _this.totalTillTodayInSummary = 0;
-            _this.totalTillTodayOutSummary = 0;
+            // this.totalVariationSummary = 0;
+            // this.totalInSummary = 0;
+            // this.totalOutSummary = 0;
+            // this.totalTillTodayInSummary = 0;
+            // this.totalTillTodayOutSummary = 0;
             _this.totalShortQtySummary = 0;
             if (Object.values(_this.tableData).length > 0) {
               _this.floorWiseTotalDataCalculation(_this.tableData);
@@ -8661,17 +8662,46 @@ __webpack_require__.r(__webpack_exports__);
         this.getFloors();
       }
     },
+    totalInSummary: function totalInSummary(floorData) {
+      var totalInSummarySum = Object.values(floorData).reduce(function (total, value) {
+        return parseInt(total) + parseInt(!isNaN(value.in_qty) && value.in_qty != null && value.in_qty != "" ? value.in_qty : 0);
+      }, 0);
+      return totalInSummarySum;
+    },
+    totalOutSummary: function totalOutSummary(floorData) {
+      var totalOutSummarySum = Object.values(floorData).reduce(function (total, value) {
+        return parseInt(total) + parseInt(!isNaN(value.out_qty) && value.out_qty != null && value.out_qty != "" ? value.out_qty : 0);
+      }, 0);
+      return totalOutSummarySum;
+    },
+    totalTillTodayInSummary: function totalTillTodayInSummary(floorData) {
+      var totalTillTodayInSummarySum = Object.values(floorData).reduce(function (total, value) {
+        return parseInt(total) + parseInt(!isNaN(value.total_in_qty) && value.total_in_qty != null && value.total_in_qty != "" ? value.total_in_qty : 0);
+      }, 0);
+      return totalTillTodayInSummarySum;
+    },
+    totalTillTodayOutSummary: function totalTillTodayOutSummary(floorData) {
+      var totalOutSummarySum = Object.values(floorData).reduce(function (total, value) {
+        return parseInt(total) + parseInt(!isNaN(value.total_out_qty) && value.total_out_qty != null && value.total_out_qty != "" ? value.total_out_qty : 0);
+      }, 0);
+      return totalOutSummarySum;
+    },
+    totalVariationSummary: function totalVariationSummary(floorData) {
+      var totalVariationSummarySum = Object.values(floorData).reduce(function (total, value) {
+        return parseInt(total) + parseInt(!isNaN(value.variation) && value.variation != null && value.variation != "" ? value.variation : 0);
+      }, 0);
+      return totalVariationSummarySum;
+    },
     floorWiseTotalDataCalculation: function floorWiseTotalDataCalculation(tableData) {
-      var _this3 = this;
-      if (this.fields.floor_id) {
-        Object.values(tableData[0]).forEach(function (item) {
-          _this3.totalInSummary = _this3.totalInSummary + item.in_qty;
-          _this3.totalOutSummary = _this3.totalOutSummary + item.out_qty;
-          _this3.totalTillTodayInSummary = _this3.totalTillTodayInSummary + item.total_in_qty;
-          _this3.totalTillTodayOutSummary = _this3.totalTillTodayOutSummary + item.total_out_qty;
-          _this3.totalVariationSummary = _this3.totalVariationSummary + item.variation;
-        });
-      }
+      // if(this.fields.floor_id){
+      //     Object.values(tableData[0]).forEach((item) => {
+      //     this.totalInSummary = this.totalInSummary + item.in_qty;
+      //     this.totalOutSummary = this.totalOutSummary + item.out_qty;
+      //     this.totalTillTodayInSummary = this.totalTillTodayInSummary + item.total_in_qty;
+      //     this.totalTillTodayOutSummary = this.totalTillTodayOutSummary + item.total_out_qty;
+      //     this.totalVariationSummary = this.totalVariationSummary + item.variation;
+      // });
+      // }
     }
   }
 });
@@ -27569,7 +27599,7 @@ var render = function render() {
       attrs: {
         colspan: 11
       }
-    })]), _vm._v(" "), _vm.fields.floor_id ? _c("tr", [_c("td", {
+    })]), _vm._v(" "), _c("tr", [_c("td", {
       staticStyle: {
         "vertical-align": "middle",
         "background-color": "#f7f7f7",
@@ -27584,31 +27614,31 @@ var render = function render() {
         "background-color": "#f7f7f7",
         "text-align": "center"
       }
-    }, [_c("b", [_vm._v(_vm._s(_vm.totalInSummary) + " ")])]), _vm._v(" "), _c("td", {
+    }, [_c("b", [_vm._v(_vm._s(_vm.totalInSummary(floorData)) + " ")])]), _vm._v(" "), _c("td", {
       staticStyle: {
         "vertical-align": "middle",
         "background-color": "#f7f7f7",
         "text-align": "center"
       }
-    }, [_c("b", [_vm._v(_vm._s(_vm.totalTillTodayInSummary))])]), _vm._v(" "), _c("td", {
+    }, [_c("b", [_vm._v(_vm._s(_vm.totalTillTodayInSummary(floorData)))])]), _vm._v(" "), _c("td", {
       staticStyle: {
         "vertical-align": "middle",
         "background-color": "#f7f7f7",
         "text-align": "center"
       }
-    }, [_c("b", [_vm._v(_vm._s(_vm.totalOutSummary))])]), _vm._v(" "), _c("td", {
+    }, [_c("b", [_vm._v(_vm._s(_vm.totalOutSummary(floorData)))])]), _vm._v(" "), _c("td", {
       staticStyle: {
         "vertical-align": "middle",
         "background-color": "#f7f7f7",
         "text-align": "center"
       }
-    }, [_c("b", [_vm._v(_vm._s(_vm.totalTillTodayOutSummary))])]), _vm._v(" "), _c("td", {
+    }, [_c("b", [_vm._v(_vm._s(_vm.totalTillTodayOutSummary(floorData)))])]), _vm._v(" "), _c("td", {
       staticStyle: {
         "vertical-align": "middle",
         "background-color": "#f7f7f7",
         "text-align": "center"
       }
-    }, [_c("b", [_vm._v(_vm._s(_vm.totalVariationSummary))])])]) : _vm._e()], 2)];
+    }, [_c("b", [_vm._v(_vm._s(_vm.totalVariationSummary(floorData)))])])])], 2)];
   })], 2)]), _vm._v(" "), _c("hr")])])])])])])]);
 };
 var staticRenderFns = [function () {

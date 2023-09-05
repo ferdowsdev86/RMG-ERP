@@ -144,9 +144,11 @@
                                                             <td style="vertical-align: middle; text-align: center;"> 
                                                                 <span v-if="styleData.line_loading_plan!=null">{{ styleData.line_loading_plan.allocated_qty }}</span>
                                                             </td>
-                                                            <td style="vertical-align: middle; text-align: center;">
-                                                                <span v-if="styleData.line_loading_target!=null">{{ styleData.line_loading_target.plan_target }}</span>
-                                                            </td>
+                                                            <!-- <td style="vertical-align: middle; text-align: center;">
+                                                                <span>{{ styleData.total_plan_target }}</span>
+                                                            </td> -->
+                                                            <td style="vertical-align: middle; text-align: center;" v-if=" key3==0" :rowspan="parseInt(lineData.row_count)+1" v-html="floorPlan(lineData.value)"></td>
+
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.in_qty }}</td>
                                                             <td style="vertical-align: middle; text-align: center;" v-if=" key3==0" :rowspan="parseInt(lineData.row_count)+1">{{lineData.target_qty }}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.hour}}</td>
@@ -270,7 +272,8 @@
                 totalShortQtySummary: 0,
             };
         },
-        computed: {},
+        computed: {
+        },
         created() {
             this.fields.production_date = this.attributes.current_date;
         },
@@ -312,7 +315,10 @@
                         });
                 }
             },
-
+            floorPlan(data){
+                // console.log(data);
+                return Object.values(data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.total_plan_target) && value.total_plan_target != null && value.total_plan_target != "" ? value.total_plan_target : 0), 0);
+            },
             floorWiseTotalVariation(floorData) {
                 return Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.variation) && value.variation != null && value.variation != "" ? value.variation : 0), 0);
             },

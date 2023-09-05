@@ -460,7 +460,7 @@
                                                                 step="any" disabled>
                                                         </td>
                                                         <td v-if="fields.status == 'Out'">
-                                                            <button type="button" class="btn btn-success"  v-if="pro.out_status==1" @click="outStatus(2,pro)">Yes</button>
+                                                            <button type="button" class="btn btn-success"  v-if="pro.out_status==1" @click="outStatus(0,pro)">Yes</button>
                                                             <button type="button" class="btn btn-danger"   v-else @click="outStatus(1,pro)">No</button>
                                                         </td>
                                                         <td v-if="fields.status == 'In' && fields.opr_id != 1">

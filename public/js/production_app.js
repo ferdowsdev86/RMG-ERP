@@ -24631,7 +24631,7 @@ var render = function render() {
           },
           on: {
             click: function click($event) {
-              return _vm.outStatus(2, pro);
+              return _vm.outStatus(0, pro);
             }
           }
         }, [_vm._v("Yes")]) : _c("button", {

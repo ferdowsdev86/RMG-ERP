@@ -806,6 +806,10 @@ class FabricInspectionController extends Controller
                     'pr.po_id',
                     'art.composition',
                     'art.art_name',
+                    'ssg.min_length_percentage',
+                    'ssg.max_length_percentage',
+                    'ssg.min_width_percentage',
+                    'ssg.max_width_percentage',
                 )
                 ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
                 ->leftJoin('mbm_store_inventory.gate_in AS g', 'gid.gate_in_id', 'g.id')
@@ -817,11 +821,18 @@ class FabricInspectionController extends Controller
                 ->leftJoin('mr_material_color AS clr', 'f.clr_id', 'clr.clr_id')
                 ->leftJoin('mbm_store_inventory.po_roll as pr', 'f.id', 'pr.st_inspection_fabric_id')
                 ->leftJoin('mr_article AS art', 'gid.art_id', 'art.id')
+                ->leftJoin('mbm_store_inventory.st_shrinkage_group AS ssg', 'f.shrinkage_group', 'ssg.group')
                 ->where([
                     ['gid.gate_in_id', $request->gate_in_id], ['f.reference_clr_id', $request->reference_clr_id],
                     ['f.reference_clr_code', $request->reference_clr_code], ['f.clr_name', $request->ref_clr_name]
                 ])
                 ->get();
+
+                $data['shrinkageGroupData'] = collect($data['inspection_data']->groupBy(['shrinkage_group']))->map(function ($value,$key) {
+                    $data = collect($value)->first();
+                    $value->shrinkage_string = 'SG# '.$key.' : L= '.$data->min_length_percentage.' to '.$data->max_length_percentage.' %, '.'W= '.$data->min_width_percentage.' to '.$data->max_width_percentage.' %= '.count($value).' rl ' ;
+                    return $value->shrinkage_string;
+                });
 
             $st_inspection_fabric_child = DB::table('mbm_store_inventory.st_inspection_fabric_child')->whereIn('inspection_fabric_id', $data['inspection_data']->pluck('id'))->get();
             collect($data['inspection_data'])->map(function ($q) use ($st_inspection_fabric_child) {
@@ -893,6 +904,7 @@ class FabricInspectionController extends Controller
             $data['exp_type'] = $request->type;
             $filename = 'Ins_PKG_'.$data['gate']->package.'_'.$data['gate']->color;
             $filename .= '.xlsx';
+
             if($request->type=='2'){
                 return Excel::download(new ExportFabricInspectionMulti($data), $filename);
             }

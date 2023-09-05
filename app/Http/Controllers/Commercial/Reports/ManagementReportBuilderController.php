@@ -2124,8 +2124,8 @@ class ManagementReportBuilderController extends Controller
         ->join('mr_country as des', 'em.country_id', 'des.cnt_id')
         ->select('em.total_invoice_value','des.incentive_type','f.file_no','bac.rim_value',DB::raw("DATE_ADD(bac.rdt, INTERVAL 179 DAY) as rdt"),
         'em.feeder_dollar_amount as fread_amount','em.insurance_dollar_amount as insurance_amount',
-        DB::raw("REPLACE(FORMAT(bac.rim_value - (IFNULL(em.feeder_dollar_amount,0) + IFNULL(em.insurance_dollar_amount,0)),2),',','') as net_fob_value"),
-        DB::raw("REPLACE(FORMAT(bac.rim_value - (IFNULL(em.feeder_dollar_amount,0) + IFNULL(em.insurance_dollar_amount,0)) * 0.01,2),',','') as incentive_value")
+        DB::raw("REPLACE(FORMAT((bac.rim_value - (IFNULL(em.feeder_dollar_amount,0) + IFNULL(em.insurance_dollar_amount,0))),2),',','') as net_fob_value"),
+        DB::raw("REPLACE(FORMAT((bac.rim_value - (IFNULL(em.feeder_dollar_amount,0) + IFNULL(em.insurance_dollar_amount,0))) * 0.01,2),',','') as incentive_value")
         )
         ->where('em.incentive_1','0')
         ->whereNotNull('bac.rim_value')
@@ -2137,6 +2137,7 @@ class ManagementReportBuilderController extends Controller
             $q->whereIn('em.buyer_id',$buyer_ids);
         })
         ->get();
+
         if(!$incentive_one_not_submitted_invoices->isEmpty())
         {
             $incentive_one_not_submitted_invoices = collect($incentive_one_not_submitted_invoices)->groupBy('file_no')->map(function($q){
@@ -2160,14 +2161,16 @@ class ManagementReportBuilderController extends Controller
             $incentive_one_not_submitted_invoices = collect([]);
         }
 
+
+
         $incentive_four_not_submitted_invoices = DB::table("mbmcomm.cm_bank_advice_child as bac")
         ->join('mbmcomm.export_master as em','bac.export_master_id','em.id')
         ->join('cm_file as f', 'em.file_id', 'f.id')
         ->join('mr_country as des', 'em.country_id', 'des.cnt_id')
         ->select('em.total_invoice_value','des.incentive_type','f.file_no','bac.rim_value',
         'em.feeder_dollar_amount as fread_amount','em.insurance_dollar_amount as insurance_amount',DB::raw("DATE_ADD(bac.rdt, INTERVAL 179 DAY) as rdt"),
-        DB::raw("REPLACE(FORMAT(bac.rim_value - (IFNULL(em.feeder_dollar_amount,0) + IFNULL(em.insurance_dollar_amount,0)),2),',','') as net_fob_value"),
-        DB::raw("REPLACE(FORMAT(bac.rim_value - (IFNULL(em.feeder_dollar_amount,0) + IFNULL(em.insurance_dollar_amount,0)) * 0.01,2),',','') as incentive_value")
+        DB::raw("REPLACE(FORMAT((bac.rim_value - (IFNULL(em.feeder_dollar_amount,0) + IFNULL(em.insurance_dollar_amount,0))),2),',','') as net_fob_value"),
+        DB::raw("REPLACE(FORMAT((bac.rim_value - (IFNULL(em.feeder_dollar_amount,0) + IFNULL(em.insurance_dollar_amount,0))) * 0.04,2),',','') as incentive_value")
         )
         ->where('des.incentive_type',4)
         ->where('em.incentive_4','0')
@@ -2203,7 +2206,6 @@ class ManagementReportBuilderController extends Controller
         }else{
             $incentive_four_not_submitted_invoices = collect([]);
         }
-
 
         $incentives = collect(DB::table('mbmcomm.cm_cash_incentive_master as cim')
         ->leftJoin('cm_file as f','cim.file_id','f.id')
@@ -2247,7 +2249,6 @@ class ManagementReportBuilderController extends Controller
             $q->is_missed = $q->rdt < date('Y-m-d') ? 1 : 2;//1=Yes,2=No
             return $q;
         });
-
 
         foreach ($files as $key => $file) {
 

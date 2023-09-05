@@ -29735,13 +29735,14 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                     _this.fields = response.data;
                     _this.data_colors = Object.values(response.data.colors);
                     _this.data = response.data.import_master;
-                    if (response.data.gate_in_detail_found) {
-                      _this.packageTabDisabled = true;
-                      _this.package_color = true;
-                      _this.package_data = response.data.package_data;
-                    } else {
-                      _this.package_roll_list();
-                    }
+                    // if(response.data.gate_in_detail_found)
+                    // {
+                    //     this.packageTabDisabled = true;
+                    //     this.package_color = true;
+                    //     this.package_data = response.data.package_data;
+                    // }else{
+                    _this.package_roll_list();
+                    // }
                   } else {
                     _this.fields = {};
                   }

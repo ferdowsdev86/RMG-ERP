@@ -655,7 +655,7 @@ class GateInController extends Controller
                             }
                         }
                     }
-                    GateIn::findOrFail($gate_in_id)->update(['gi_type' => 2, 'status' => 1]);//gi_type = 2;package wise roll entry, status=1; inventory
+                    GateIn::findOrFail($gate_in_id)->update(['gi_type' => 2,'status' => 1,'package_status'=>0]);//gi_type = 2 package wise roll entry, status=1 inventory, package_status = 0 Initial Stage
                 }
 
             }

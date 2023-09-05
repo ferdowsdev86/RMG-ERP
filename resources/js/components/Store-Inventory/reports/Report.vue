@@ -48,7 +48,7 @@
                                                 <td width="25%">
                                                     <button
                                                     type="button"
-                                                    class="btn btn-sm btn-primary hidden-print"
+                                                    class="btn btn-sm btn-warning hidden-print"
                                                     @click="printFourPointInspectionFunction()"
                                                     data-toggle="tooltip"
                                                     data-placement="top"
@@ -60,9 +60,9 @@
                                                 </button>
 
                                                     <button
-                                                        v-if="parseInt(resultData.inspection_result) !== 1 && parseInt(resultData.inspection_result) !== 2 && (parseFloat(resultData.total_point) <= 18)"
+                                                        v-if="parseInt(resultData.inspection_result) !== 1 && parseInt(resultData.inspection_result) !== 2"
                                                         type="button"
-                                                        class="btn btn-sm btn-success hidden-print"
+                                                        class="btn btn-sm btn-primary hidden-print"
                                                         @click="passThisChallan"
                                                         data-toggle="tooltip"
                                                         data-placement="top"
@@ -70,7 +70,7 @@
                                                         data-original-title="Pass This Challan"
                                                         style="font-size: 14px"
                                                     >
-                                                        <i v-if="passChallanLoading" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i> Pass This Challan
+                                                        <i v-if="passChallanLoading" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-check-circle"></i> Generate Result
                                                     </button>
 
 
@@ -832,7 +832,7 @@ export default {
         },
 
         async passThisChallan() {
-            if (confirm("Want to Pass this Challan?")) {
+            if (confirm(`Are you sure to generate four point inspection result for this ${this.resultData.challan_no} challan?`)) {
                 this.passChallanLoading = true;
                 let url = window.location.origin + '/store_inventory/reports/four-point-inspection/pass-this-challan'
                 await axios.post(url, this.fields)

@@ -670,6 +670,16 @@ class ExportEntryController extends Controller
         return response()->json($data);
     }
 
+    public function savePciDetails(Request $request, int $id)
+    {
+        $export = ExportMaster::find($id);
+
+        $export->pci_details = serialize($request->data);
+        $export->save();
+
+        return response()->json(['message' => "Profroma Commerial Invoice has been updated"], 200);
+    }
+
     public function show(int $id)
     {
         $export = ExportMaster::export_info($id);
@@ -1186,6 +1196,45 @@ class ExportEntryController extends Controller
             $export->files = $files;
         }
 
+        
+        if($export->mr_buyer_b_id == 44)
+        {
+            if (is_null($export->pci_details) || $export->pci_details == '') {
+                $pci_details = [];
+                $pci_details['details'] = [];
+                $pci_details['total_ctn_qty'] = $export->total_ctn_qty;
+                $pci_details['currency'] = [
+                    'name' => $export->currency_name,
+                    'symbol' => $export->currency_symbol,
+                ];
+    
+                $pci_details['details'] = collect($export->po_info)->map(function ($po) {
+                    return [
+                        'buyer_contract' => $po->buyer_contract,
+                        'sl_no' => $po->sl_no,
+                        'lot_no' => $po->lot_no,
+                        'po_no' => $po->po_no,
+                        'garment_description' => $po->garment_description,
+                        'hs_code' => $po->hs_code,
+                        'co' => 'Bangladesh',
+                        'inv_qty' => $po->inv_qty,
+                        'unit_price' => $po->unit_price,
+                        'value' => $po->value,
+                        'details' => [
+                            'garment_description' => 'sdd',
+                            'hs_code' => 'dsfa',
+                            'unit_price' => '32', 
+                            'value' => '324',
+                        ]
+                    ];
+                });
+                
+                $export->pci_details = $pci_details;
+            } else {
+                $export->pci_details = unserialize($export->pci_details);
+            }
+        }
+  
         return response()->json($export);
     }
 

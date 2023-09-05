@@ -8,6 +8,7 @@
     th{
         font-size: 12px;
         font-weight: bold;
+        
     }
     
     #example th:nth-child(2) input{

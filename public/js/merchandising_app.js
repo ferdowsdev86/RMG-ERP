@@ -248387,11 +248387,7 @@ Vue.component('mkt-style-sample-create', __webpack_require__(/*! ../components/m
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-<<<<<<< HEAD
-module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\merchandising_app.js */"./resources/js/merchandising_app.js");
-=======
 module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\merchandising_app.js */"./resources/js/merchandising_app.js");
->>>>>>> b2890cfa7092d8b1a8a9e824f2cb160920ff523f
 
 
 /***/ })

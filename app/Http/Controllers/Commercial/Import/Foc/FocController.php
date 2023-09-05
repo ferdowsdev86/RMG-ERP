@@ -411,7 +411,7 @@ class FocController extends Controller
                         'unit_price' => $foc_data['unit_price'] ?? null,
                         'qty' => $foc_data['qty'] ?? null,
                         'uom_id' => $foc_data['uom_id'] ?? null,
-                        'value' => $foc_data['value'] ?? null,
+                        'value' => number_format($foc_data['value'], 2, '.', ',') ?? null,
                         'style_id' => $foc_data['style_id'] ?? null,
                     ]);
                 }
@@ -636,7 +636,7 @@ class FocController extends Controller
                             'unit_price' => $foc_data['unit_price'] ?? null,
                             'qty' => $foc_data['qty'] ?? null,
                             'uom_id' => $foc_data['uom_id'] ?? null,
-                            'value' => $foc_data['value'] ?? null,
+                            'value' => number_format($foc_data['value'], 2, '.', ',') ?? null,
                             'style_id' => $foc_data['style_id'] ?? null,
                         ]
                     );

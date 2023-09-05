@@ -219,7 +219,7 @@ class DailyProductionListService extends BaseService
                 $qtyColum = 'out_qty';
             }
             
-            //dd($request['data']);
+            // dd($request['data']);
             foreach ($request['data'] as $key => $floorWise) {
                 foreach ($floorWise as $key => $lineWise) {
                     $targetId = $lineWise['id'];
@@ -244,13 +244,13 @@ class DailyProductionListService extends BaseService
                             'id' => $value['id'],
                             'po_size' => isset($value['po_size']) && !$turnOfSize ? $value['po_size']:null,
                             'line_loading_plan_target' => isset($value['line_loading_plan_target']) ? $value['line_loading_plan_target']:null,
-                            'total_plan_target' => isset($value['total_plan_target'])  ? $value['total_plan_target']:null,
+                            'total_plan_target' => isset($value['total_plan_target'])  ? $value['total_plan_target']:0,
                         ];
                         $poId[] = $value['po_id'];
                         if (!$turnOfSize) {
                             $poSizeData[] = $value['po_size'];
                         }
-                        if(isset($value['line_loading_plan_target'])){
+                        if(isset($value['line_loading_plan_target']) && is_array($value['line_loading_plan_target']) && count($value['line_loading_plan_target']) > 0){
                             $line_loading_plan_target []=$value['line_loading_plan_target'];
                         }
                         
@@ -354,17 +354,16 @@ class DailyProductionListService extends BaseService
                             ]);
                         } 
                     }
+                    DB::table('daily_production_target')->where('production_id', $dailyProduction->id)->delete();
                     if(isset($value['line_loading_plan_target'])){
                         foreach($value['line_loading_plan_target'] as $key3 => $val3) 
                         {
-                            if(isset($val3['selected_po'])&&$val3['selected_po']==true){
-                                DB::table('daily_production_target')
+                            DB::table('daily_production_target')
                                 ->insert([
                                     'production_id'=> $dailyProduction->id,
-                                    'target_id' => $val3['line_loading_target_id'],
+                                    'target_id' => $val3['target_id'],
                                     'created_by' => auth()->user()->id
                                 ]);
-                            }
                         } 
                     }
                 }                   

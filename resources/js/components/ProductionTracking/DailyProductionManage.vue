@@ -103,6 +103,7 @@
                                                 <th style="vertical-align: middle;" width="8%" v-if="fields.status == 'Out' && fields.opr_id != 1">Total Out Qty</th>
                                                 <th v-if="fields.opr_id == 1" style="vertical-align: middle;" width="8%">Balance</th>
                                                 <th v-else style="vertical-align: middle;" width="8%">WP</th>
+                                                <th v-if="fields.opr_id=='2'&&fields.status=='In'" width="8%">Plan Target</th>
                                             </tr>
                                         </thead>
 
@@ -470,6 +471,7 @@
                                                         <!-- <td v-if="fields.opr_id == 1">{{ pro.totalOutBalance }}</td> -->
                                                         <!-- <td v-else>{{ pro.wp }}</td> -->
                                                         <td>{{ pro.wp }}</td>
+                                                        <td v-if="fields.opr_id=='2'&&fields.status=='In'" width="8%">{{ pro.total_plan_target }}</td>
                                                     </tr>
 
                                                     <tr v-if="prd_data.value.length > 1" class="type-active">
@@ -676,6 +678,8 @@
                                             <th width="120" class="vertical-align">Country</th>
                                             <th width="300" class="vertical-align">PDD</th>
                                             <th width="80" class="vertical-align">Color Qty</th>
+                                            <th width="80" class="vertical-align" v-if="fields.opr_id=='2'&&fields.status=='In'">Plan Qty</th>
+                                            <th width="80" class="vertical-align" v-if="fields.opr_id=='2'&&fields.status=='In'">Plan Date</th>
                                             <th style="width:2% !important">
                                                 <!-- <div class="custom-control custom-checkbox custom-control-inline move-checkbox" >
                                                     <input type="checkbox" class="custom-control-input">
@@ -686,25 +690,89 @@
                                     </thead>
 
                                     <tbody class="xyz-body">
-                                        <tr class="text-center" v-for="po in poList">
-                                            <td>{{ po.stl_no }}</td>
-                                            <td>{{ po.order_code }}</td>
-                                            <td>{{ po.po_no }}</td>
-                                            <td>{{ po.clr_name }}</td>
-                                            <td>{{ po.country_name }}</td>
-                                            <td>{{ po.po_ex_fty }}</td>
-                                            <td>{{ po.clr_qty }}</td>
-                                            <td>
-                                                <div
-                                                    class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                    <input type="checkbox" class="custom-control-input"
-                                                        :id="'item-' + po.po_id" v-model="selected_po" :value="po"
-                                                        @change="itemOnChange(po, $event)">
-                                                    <label class="custom-control-label control-labelbox"
-                                                        :for="'item-' + po.po_id"></label>
-                                                </div>
-                                            </td>
-                                        </tr>
+                                        <template v-for="(po,i) in poList">
+                                        
+                                            <template v-if="typeof po.plan_target_count === 'undefined'">
+                                                <tr class="text-center" >
+                                                    <td>
+                                                        {{ po.stl_no }}
+                                                    </td>
+                                                    <td>{{ po.order_code }}</td>
+                                                    <td>{{ po.po_no }}</td>
+                                                    <td>{{ po.clr_name }}</td>
+                                                    <td>{{ po.country_name }}</td>
+                                                    <td>{{ po.po_ex_fty }}</td>
+                                                    <td>{{ po.clr_qty }}</td>
+                                                    <td v-if="fields.opr_id=='2'&&fields.status=='In'">{{ po.plan_target }}</td>
+                                                    <td v-if="fields.opr_id=='2'&&fields.status=='In'">{{ po.plan_date }}</td>
+                                                    <td>
+                                                        <div
+                                                            class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                            <input type="checkbox" class="custom-control-input"
+                                                                :id="'item-' + po.po_id+'-'+po.line_loading_target_id" v-model="selected_po" :value="po"
+                                                                @change="itemOnChange(po, $event)">
+                                                            <label class="custom-control-label control-labelbox"
+                                                                :for="'item-' + po.po_id+'-'+ po.line_loading_target_id"></label>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </template>
+                                            <template v-else>
+                                                <template v-if="po.line_loading_plan_target.length === 0">
+                                                    <tr class="text-center" >
+                                                        <td>
+                                                            {{ po.stl_no }}
+                                                        </td>
+                                                        <td>{{ po.order_code }}</td>
+                                                        <td>{{ po.po_no }}</td>
+                                                        <td>{{ po.clr_name }}</td>
+                                                        <td>{{ po.country_name }}</td>
+                                                        <td>{{ po.po_ex_fty }}</td>
+                                                        <td>{{ po.clr_qty }}</td>
+                                                        <td v-if="fields.opr_id=='2'&&fields.status=='In'"></td>
+                                                        <td v-if="fields.opr_id=='2'&&fields.status=='In'"></td>
+                                                        <td>
+                                                            <div
+                                                                class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                                <input type="checkbox" class="custom-control-input"
+                                                                    :id="'item-' + po.po_id" v-model="selected_po" :value="po"
+                                                                    @change="itemOnChange(po, $event)">
+                                                                <label class="custom-control-label control-labelbox"
+                                                                    :for="'item-' + po.po_id"></label>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                                <template v-else>
+                                                    <template v-for="(p,k) in po.line_loading_plan_target">
+                                                        <tr class="text-center" >
+                                                            <td v-if="k===0" :rowspan="po.plan_target_count">
+                                                                {{ po.stl_no }}
+                                                            </td>
+                                                            <td v-if="k===0" :rowspan="po.plan_target_count">{{ po.order_code }}</td>
+                                                            <td v-if="k===0" :rowspan="po.plan_target_count">{{ po.po_no }}</td>
+                                                            <td v-if="k===0" :rowspan="po.plan_target_count">{{ po.clr_name }}</td>
+                                                            <td v-if="k===0" :rowspan="po.plan_target_count">{{ po.country_name }}</td>
+                                                            <td v-if="k===0" :rowspan="po.plan_target_count">{{ po.po_ex_fty }}</td>
+                                                            <td v-if="k===0" :rowspan="po.plan_target_count">{{ po.clr_qty }}</td>
+                                                            <td v-if="fields.opr_id=='2'&&fields.status=='In'">{{ p.plan_target }}</td>
+                                                            <td v-if="fields.opr_id=='2'&&fields.status=='In'">{{ p.plan_date }}</td>
+                                                            <td>
+                                                                <div
+                                                                    class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                                    <input type="checkbox" class="custom-control-input"
+                                                                        :id="'item-' + po.po_id+'-'+p.line_loading_target_id+'-'+k" v-model="p.selected_po" :value="po"
+                                                                        @change="itemOnChangeDate(po, $event)">
+                                                                    <label class="custom-control-label control-labelbox"
+                                                                        :for="'item-' + po.po_id+'-'+ p.line_loading_target_id+'-'+k"></label>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    </template>
+                                                </template>
+                                            </template>
+                                        
+                                        </template>
                                     </tbody>
                                 </table>
 
@@ -1055,6 +1123,45 @@ export default {
         },
         itemOnChange(item, event) {
             // console.log(item)
+        },
+        itemOnChangeDate(item, event) {
+            let found_check = false;
+            let plan_target = 0;
+            item.line_loading_plan_target.forEach(element => {
+                if (element.selected_po == true) {
+                    plan_target += parseFloat(element.plan_target);
+                    found_check = true;
+                }
+            });
+            if (found_check) {
+                item.total_plan_target = plan_target;
+                if (this.selected_po.length == 0) {
+                    this.selected_po.push(item);
+                } else {
+                    let po_found = false;
+                    this.selected_po.forEach(val => {
+                        if (val.po_id == item.po_id) {
+                            po_found = true;
+                            val = item;
+                        }
+
+                    });
+                    if (po_found == false) {
+                        this.selected_po.push(item);
+                    }
+                }
+            } else {
+                let index = null;
+                this.selected_po.forEach((val,i) => {
+                    if (val.po_id == item.po_id) {
+                        index=i;
+                    }
+                    
+                });
+                if(index!=null){
+                    this.selected_po.splice(index, 1);
+                }
+            }
         },
         okModal() {
             let self = this;

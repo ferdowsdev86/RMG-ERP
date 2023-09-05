@@ -212,6 +212,7 @@ class DailyProductionListService extends BaseService
             $valueData = [];
             
             $poSizeData = [];
+            $line_loading_plan_target = [];
             $poId = [];
             $qtyColum = 'in_qty';
             if($request['input']['status'] == 'Out'){
@@ -242,10 +243,15 @@ class DailyProductionListService extends BaseService
                             'out_status' => $value['out_status']??0,
                             'id' => $value['id'],
                             'po_size' => isset($value['po_size']) && !$turnOfSize ? $value['po_size']:null,
+                            'line_loading_plan_target' => isset($value['line_loading_plan_target']) ? $value['line_loading_plan_target']:null,
+                            'total_plan_target' => isset($value['total_plan_target'])  ? $value['total_plan_target']:null,
                         ];
                         $poId[] = $value['po_id'];
                         if (!$turnOfSize) {
                             $poSizeData[] = $value['po_size'];
+                        }
+                        if(isset($value['line_loading_plan_target'])){
+                            $line_loading_plan_target []=$value['line_loading_plan_target'];
                         }
                         
                         // if($value['in_qty'] == 0 && $value['out_qty'] == 0){
@@ -282,6 +288,7 @@ class DailyProductionListService extends BaseService
                     $create[] = $val;
                 } else {
                     unset($val['po_size']);
+                    unset($val['line_loading_plan_target']);
                     $val['updated_by'] = auth()->user()->id;
                     $update[] = [
                         'data' => $val,
@@ -329,6 +336,7 @@ class DailyProductionListService extends BaseService
                             'po_status' => (int) $value['po_status'],
                             'out_status' => $value['out_status']??0,
                             'washing_status' => $value['washing_status'],
+                            'total_plan_target' => $value['total_plan_target'],
                             'created_by' => auth()->user()->id
                         ]
                     );
@@ -344,6 +352,19 @@ class DailyProductionListService extends BaseService
                                 'qty'=> (int) $val['output_qty'],
                                 'created_by' => auth()->user()->id
                             ]);
+                        } 
+                    }
+                    if(isset($value['line_loading_plan_target'])){
+                        foreach($value['line_loading_plan_target'] as $key3 => $val3) 
+                        {
+                            if(isset($val3['selected_po'])&&$val3['selected_po']==true){
+                                DB::table('daily_production_target')
+                                ->insert([
+                                    'production_id'=> $dailyProduction->id,
+                                    'target_id' => $val3['line_loading_target_id'],
+                                    'created_by' => auth()->user()->id
+                                ]);
+                            }
                         } 
                     }
                 }                   
@@ -362,11 +383,28 @@ class DailyProductionListService extends BaseService
                             'size_id'=>$val['mr_product_size_id'],
                             'po_qty'=>$val['po_qty']==null? 0 :$val['po_qty'],
                             'qty'=>$val['output_qty'],
+                            // 'line_loading_target_id'=>$val['line_loading_target_id'],
                             'updated_by' => auth()->user()->id
                             ]);
                         }
                     }
                 }
+                // foreach($line_loading_plan_target as $key5 => $value5) { 
+            
+                //     foreach($value5 as $key2 => $val5) { 
+
+                //         if(isset($val5['selected_po'])&&$val5['selected_po']==true){
+                //             dd($val5);
+                //             DB::table('daily_production_target')
+                //             ->updateOrInsert([
+                //                 'production_id'=> $val5['production_id'],
+                //                 'target_id' => $val5['line_loading_target_id'],
+                //             ],[
+                //                 'updated_by' => auth()->user()->id
+                //             ]);
+                //         }
+                //     }
+                // }
              
             // update
             if(count($update) > 0){

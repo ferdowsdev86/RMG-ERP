@@ -207,7 +207,7 @@
                                                 </barcode>
                                             </td>
                                             <td style="text-align: center;">
-                                                <input type="checkbox" :disabled="(manual_color_checked_rolls.includes(roll.id) && !style_checked_rolls.includes(roll.id)) || (['1','2'].includes(roll.result))" v-model="style_checked_rolls" :value="roll.id" @change="updateCheckAllManualRoll"
+                                                <input type="checkbox" :disabled="(manual_color_checked_rolls.includes(roll.id) && !style_checked_rolls.includes(roll.id)) || roll.shade && roll.shrinkage_group" v-model="style_checked_rolls" :value="roll.id" @change="updateCheckAllManualRoll"
                                                     name="roll_no" :id="`roll_no_${roll.id}`" />
                                             </td>
                                         </tr>
@@ -248,7 +248,7 @@
         <v-dialog v-model="savePkgModal" max-width="500px">
             <v-card>
                 <v-card-title class="font-weight-bold text-center">
-                    <h6 class="delete_title text-center">Are you sure to submit data?</h6>
+                    <h6 class="delete_title text-center" style="margin: 0 auto;">Are you sure to submit data?</h6>
                 </v-card-title>
                 <v-card-actions>
                     <v-spacer></v-spacer>

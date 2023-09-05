@@ -125,11 +125,18 @@ class DailyLineTargetSetupController extends Controller
             ->filter()
             ->all();
 
-           return Floor::query()
+            $floorData = Floor::query()
             ->where('hr_floor_unit_id', $request->unit_id)
             ->whereIn('hr_floor_id', $floorFiltter)
             ->select('hr_floor_id', 'hr_floor_name')
             ->get();
+
+          if(count($floorData)>0)
+          {
+            $floorData = collect($floorData)->prepend(['hr_floor_id'=>'','hr_floor_name'=>'ALL FLOORS'])->all();
+          }
+            
+            return  $floorData;
 
         } catch (\Exception $exception) {
 

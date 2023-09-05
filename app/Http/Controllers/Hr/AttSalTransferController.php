@@ -38,8 +38,8 @@ class AttSalTransferController extends Controller
         // $endDate = date('Y-m-t', strtotime($startDate));
         $getSalary = HrMonthlySalary::select($select)
             ->where('year', 2023)
-            ->where('month', '07')
-            ->whereIn('unit_id', [2,8])
+            ->where('month', '08')
+            ->whereIn('unit_id', [2])
             ->get()
             ->toArray();
         // dd($getSalary);
@@ -57,8 +57,8 @@ class AttSalTransferController extends Controller
         // $tableName = 'hr_attendance_cew';
         $exclude_columns = ['id'];
         $select = array_diff($table_columns, (array) $exclude_columns);
-        $startDate = date('Y-m-d', strtotime('2023-07-26'));
-        $endDate = date('Y-m-d', strtotime('2023-07-31'));
+        $startDate = date('Y-m-d', strtotime('2023-08-31'));
+        $endDate = date('Y-m-d', strtotime('2023-08-31'));
         // $endDate = date('Y-m-t', strtotime($startDate));
 
         $getAttendance = AttCEIL::select($select)
@@ -75,16 +75,16 @@ class AttSalTransferController extends Controller
 
     public function dataModify()
     {
-        $shift_out_limit = 4;
-        $startDate = date('Y-m-d', strtotime('2023-07-21'));
-        $endDate = date('Y-m-d', strtotime('2023-07-31'));
+        $shift_out_limit = 5;
+        $startDate = date('Y-m-d', strtotime('2023-08-28'));
+        $endDate = date('Y-m-d', strtotime('2023-08-31'));
         // $endDate = date('Y-m-t', strtotime($startDate));
         $tableName = 'hr_attendance_ceil';
         $getAttendance = DB::table($tableName)
             ->select('id', 'as_id', 'in_date', 'in_time', 'out_time', 'hr_shift_code', 'ot_hour', 'remarks')
             ->whereBetween('in_date', [$startDate, $endDate])
             // ->whereNull('o_time')
-            // ->where('ot_hour', '>', 4)
+            // ->where('ot_hour', '>', 5)
             // ->where('ot_hour', 0)
             // ->where('remarks', '!=', 'OM')
             ->get()
@@ -134,9 +134,9 @@ class AttSalTransferController extends Controller
                 $addMin = Carbon::parse($f_out_time)->subSeconds(rand(0,539))->format('Y-m-d H:i:s');
                 $q->o_time = $q->out_time;
                 $q->out_time = $addMin;
-                // $q->new_ot = 4;
+                // $q->new_ot = 5;
                 if($q->ot_hour > 0){
-                    $q->new_ot = 4;
+                    $q->new_ot = 5;
                 }else{
                     $q->new_ot = 0;
                 }

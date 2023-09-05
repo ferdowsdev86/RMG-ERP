@@ -104,8 +104,8 @@ $(document).ready(function(){
         '7':['Applied','Approved','Declined', 'Processing'], 
         '8':['offline','online'], 
     };
-    var exportColName = ['Associate ID','Oracle ID','Name','Unit', 'Leave Type', 'Leave Duration','Day(s)', 'Status'];
-      var exportCol = [0,1,2,3,4,5,6,7];
+    var exportColName = ['Associate ID','Oracle ID','Name','Unit', 'Leave Type', 'Leave Duration','Day(s)', 'Status', 'Type'];
+      var exportCol = [0,1,2,3,4,5,6,7,8];
     var dt = $('#dataTables').DataTable({
         order: [],  
         processing: true,
@@ -132,7 +132,7 @@ $(document).ready(function(){
                 extend: 'csv', 
                 className: 'btn-sm btn-success',
                 title: 'All Leaves',
-                header: false,
+                header: true,
                 footer: true,
                 "action": allExport,
                 exportOptions: {
@@ -148,7 +148,7 @@ $(document).ready(function(){
                 extend: 'excel', 
                 className: 'btn-sm btn-warning',
                 title: 'All Leaves',
-                header: false,
+                header: true,
                 footer: true,
                 "action": allExport,
                 exportOptions: {

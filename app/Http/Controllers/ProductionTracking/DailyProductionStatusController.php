@@ -207,6 +207,7 @@ class DailyProductionStatusController extends Controller
             $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
             $line_loading_target = DB::table('line_loading_target')->where('plan_date', $request->production_date)->whereIn('line_loading_id', $line_loading_plan->pluck('id'))->get();
             $line_loading_target = $line_loading_target->groupBy('line_loading_id');
+          
             $prodData = collect($getTarget)->sortBy('line_name')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData, $line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target){
                 
                 return collect($f)->map(function($l)use($floor, $line,$detailsProData,$line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target){

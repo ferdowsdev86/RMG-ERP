@@ -172,7 +172,10 @@
                             <p>হাজিরা বোনাস&nbsp;&nbsp;&nbsp;</p>
                             <p>প্রোডাকশন বোনাস&nbsp;&nbsp;&nbsp;</p>
                             @if(in_array($emp->as_unit_id, [1,4,5]))
-                            <p>টিফিন বিল / ডিনার  বিল</p>
+                            <p>টিফিন / ডিনার</p>
+                            @endif
+                            @if(in_array($emp->as_unit_id, [2]))
+                            <p>টিফিন / নৈশ</p>
                             @endif
                             <p>মজুরি সমন্বয়&nbsp;&nbsp;&nbsp;
                                 @if(isset($salaryAdjust[$emp->as_id][2]))
@@ -217,7 +220,7 @@
                                 @endphp
                                 &nbsp;&nbsp;&nbsp;{{ eng_to_bn($prodBonus) }} =/টঃ
                             </p>
-                            @if(in_array($emp->as_unit_id, [1,4,5]))
+                            @if(in_array($emp->as_unit_id, [1,2,4,5]))
                             <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->tiffin_adjust + $emp->dinner_adjust) }} =/টঃ</p>
                             @endif
                             <p>&nbsp;&nbsp;&nbsp;

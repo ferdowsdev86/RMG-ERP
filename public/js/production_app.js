@@ -7141,7 +7141,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     },
     outStatus: function outStatus(status, data) {
       console.log(data);
-      var statusMode = this.fields.status;
+      if (confirm("are you sure?")) var statusMode = this.fields.status;
       var opr_id = this.fields.opr_id;
       axios.post(this.url + '/production-tracking/out-status-change', {
         statusMode: statusMode,
@@ -8700,13 +8700,15 @@ __webpack_require__.r(__webpack_exports__);
     },
     floorWiseTotalDataCalculation: function floorWiseTotalDataCalculation(tableData) {
       var _this3 = this;
-      Object.values(tableData[this.fields.floor_id]).forEach(function (item) {
-        _this3.totalInSummary = _this3.totalInSummary + item.in_qty;
-        _this3.totalOutSummary = _this3.totalOutSummary + item.out_qty;
-        _this3.totalTillTodayInSummary = _this3.totalTillTodayInSummary + item.total_in_qty;
-        _this3.totalTillTodayOutSummary = _this3.totalTillTodayOutSummary + item.total_out_qty;
-        _this3.totalVariationSummary = _this3.totalVariationSummary + item.variation;
-      });
+      if (this.fields.floor_id) {
+        Object.values(tableData[0]).forEach(function (item) {
+          _this3.totalInSummary = _this3.totalInSummary + item.in_qty;
+          _this3.totalOutSummary = _this3.totalOutSummary + item.out_qty;
+          _this3.totalTillTodayInSummary = _this3.totalTillTodayInSummary + item.total_in_qty;
+          _this3.totalTillTodayOutSummary = _this3.totalTillTodayOutSummary + item.total_out_qty;
+          _this3.totalVariationSummary = _this3.totalVariationSummary + item.variation;
+        });
+      }
     }
   }
 });
@@ -27738,7 +27740,7 @@ var render = function render() {
       attrs: {
         colspan: 11
       }
-    })]), _vm._v(" "), _c("tr", [_c("td", {
+    })]), _vm._v(" "), _vm.fields.floor_id ? _c("tr", [_c("td", {
       staticStyle: {
         "vertical-align": "middle",
         "background-color": "#f7f7f7",
@@ -27753,7 +27755,7 @@ var render = function render() {
         "background-color": "#f7f7f7",
         "text-align": "center"
       }
-    }, [_c("b", [_vm._v(_vm._s(_vm.totalInSummary))])]), _vm._v(" "), _c("td", {
+    }, [_c("b", [_vm._v(_vm._s(_vm.totalInSummary) + " ")])]), _vm._v(" "), _c("td", {
       staticStyle: {
         "vertical-align": "middle",
         "background-color": "#f7f7f7",
@@ -27777,7 +27779,7 @@ var render = function render() {
         "background-color": "#f7f7f7",
         "text-align": "center"
       }
-    }, [_c("b", [_vm._v(_vm._s(_vm.totalVariationSummary))])])])], 2)];
+    }, [_c("b", [_vm._v(_vm._s(_vm.totalVariationSummary))])])]) : _vm._e()], 2)];
   })], 2)]), _vm._v(" "), _c("hr")])])])])])])]);
 };
 var staticRenderFns = [function () {

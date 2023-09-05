@@ -20,7 +20,7 @@
                         <div class="row">
                             <div class="col-3 pb-0">
                                 <div class="form-group has-float-label has-required">
-                                    <input type="text" v-model="inputField.supplier_name" @input="getSupplierWisePi(1)"  @keyup.enter="getSupplierWisePi(2)" class="form-control" id="supplier"
+                                    <input type="text" v-model="inputField.supplier_name" @keyup.enter="getSupplierWisePi(2)" class="form-control" id="supplier"
                                         autocomplete="off" placeholder="Enter Supplier Name" />
                                     <label for="supplier">Supplier</label>
                                 </div>

@@ -176016,11 +176016,7 @@ Vue.component('sk-style-list', __webpack_require__(/*! ../components/Machine-Inv
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-<<<<<<< HEAD
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\others_app.js */"./resources/js/others_app.js");
-=======
 module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\others_app.js */"./resources/js/others_app.js");
->>>>>>> 3e956499e56594ba664ea9eb704f2b2bbb34a281
 
 
 /***/ })

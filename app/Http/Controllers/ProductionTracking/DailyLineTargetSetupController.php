@@ -403,7 +403,7 @@ class DailyLineTargetSetupController extends Controller
             
             $result->target_hour = !is_null($existingLineTarget) && $existingLineTarget->hour ? $existingLineTarget->hour : null;
 
-            $result->floor_quantity = !is_null($existingLineTarget) && $existingLineTarget->target_qty ? $existingLineTarget->target_qty : 0;
+            $result->floor_quantity = !is_null($existingLineTarget) && $existingLineTarget->target_qty ? $existingLineTarget->target_qty : null;
 
             $result->total_worker = !is_null($existingLineTarget) && $existingLineTarget->number_worker ? $existingLineTarget->number_worker : 0;
             $result->plan_target = !is_null($existingLineTarget) && $existingLineTarget->plan_target ? $existingLineTarget->plan_target : null;
@@ -412,7 +412,7 @@ class DailyLineTargetSetupController extends Controller
             $result->actual_worker = !is_null($existingLineTarget) && $existingLineTarget->act_worker ? $existingLineTarget->act_worker : 0;
             return $result;
         });
-
+        
         return response()->json($lineResult);
     }
 
@@ -433,10 +433,11 @@ class DailyLineTargetSetupController extends Controller
             }
 
             $lines_for_target = collect($request->lines_for_target)->filter(function($line) {
-                return !is_null($line['target_hour']) && !is_null($line['plan_target']);
+                return !is_null($line['target_hour']) && !is_null($line['floor_quantity']);
             });
 
-            if ($lines_for_target->count() == 0 && $request->has('opr_id')!=2) {
+            // dd($lines_for_target);
+            if ($lines_for_target->count() == 0) {
                 throw new \Exception("Please mention both target hour and plan target on alteast one line.");
             }
       

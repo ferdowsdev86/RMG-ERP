@@ -110,9 +110,16 @@
                  @foreach($floorData as $key2 => $lineData) 
                  @php 
                  $firstLoopForFloor = $loop->first;
-                 @endphp 
+
+                 $total_plan_target_sum= 0;
+                 foreach($lineData->value as $key=>$value) 
+                 {
+                   $total_plan_target_sum += $value->total_plan_target;
+                 }
+                 @endphp
               
                 @foreach($lineData->value as $key3 => $styleData)
+               
                 <tr>
                     @if($firstLoopForFloor && $key3==0)
                     <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;" rowspan="{{$floor_row_count}}">{{$lineData->floor_name}}</td>
@@ -135,12 +142,11 @@
                         {{ $styleData->line_loading_plan->allocated_qty }}
                         @endif
                     </td>
-                   
-                    <td style="border: 1px solid black; text-align: center; vertical-align: middle;" >
-                        @if (isset($styleData->line_loading_target))
-                            {{ $styleData->line_loading_target->plan_target }}
-                        @endif
+                    @if($key3==0)
+                    <td style="border: 1px solid black; text-align: center; vertical-align: middle;" rowspan="{{$lineData->row_count+1}}">
+                            {{ $total_plan_target_sum }}
                     </td>
+                    @endif
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->in_qty??'' }}</td>
                     @if($key3==0)
                     <td style="border: 1px solid black; text-align: center; vertical-align: middle;" rowspan="{{$lineData->row_count+1}}">{{$lineData->target_qty}}</td>

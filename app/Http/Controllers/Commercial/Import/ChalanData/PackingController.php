@@ -422,6 +422,7 @@ class PackingController extends Controller
                 ])->all());
                 $new_master_ids[] = $inspection->id;
                 foreach ($colors->rolls as $roll) {
+
                     $rolls[] = collect($roll)->merge([
                         'import_master_id'      => $inputs->import_master_id, 'inspection_id' => $inspection->id, 'clr_id' => $colors->clr_id, 'clr_name' => $colors->clr_name, 'created_by' => auth()->user()->id,
                         'updated_by' => auth()->user()->id
@@ -568,6 +569,7 @@ class PackingController extends Controller
                     $roll->act_width = $r->act_width;
                     $roll->sup_roll_no = $r->sup_roll_no;
                     $roll->inv_yds = $r->inv_yds;
+                    $roll->inv_mtr = $r->inv_mtr;
                     $roll->lot_no =  $r->lot_no;
                     return $roll;
                 })->values();
@@ -619,6 +621,7 @@ class PackingController extends Controller
                         $roll->act_width = $r->act_width;
                         $roll->sup_roll_no = $r->sup_roll_no;
                         $roll->inv_yds = $r->inv_yds;
+                        $roll->inv_mtr = $r->inv_mtr;
                         $roll->lot_no =  $r->lot_no;
                         return $roll;
                     })->values();
@@ -630,49 +633,4 @@ class PackingController extends Controller
         return response()->json($rolls);
     }
 
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        //
-    }
 }

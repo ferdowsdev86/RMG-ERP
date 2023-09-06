@@ -77,47 +77,47 @@
                                             <table class="table table-bordered custom-table" width="100%">
                                                 <tbody>
                                                     <tr>
-                                                        <td width="50%" style="vertical-align: top !important; padding: 5px; float: left;">
+                                                        <td width="50%" style="vertical-align: top !important; padding: 5px; float: left;font-weight: 600;">
                                                             Supplier Name: GREAT SYNERGY LIMITED.<br />
                                                             &nbsp;
                                                         </td>
-                                                        <td width="50%" style="padding: 5px; float: left;">
+                                                        <td width="50%" style="padding: 5px; float: left;font-weight: 600;">
                                                             Supplier Number: 764761<br />
                                                             &nbsp;
                                                         </td>
                                                     </tr>
                                                     <tr>
-                                                        <td width="50%" style="vertical-align: bottom !important; padding: 5px; float: left; border-top-style: none !important;">
+                                                        <td width="50%" style="vertical-align: bottom !important; padding: 5px; float: left; border-top-style: none !important;font-weight: 600;">
                                                             Factory Name: {{item.hr_unit_name}}<br />
                                                             &nbsp;
                                                         </td>
-                                                        <td width="50%" style="padding: 5px; float: left; border-top-style: none;">
+                                                        <td width="50%" style="padding: 5px; float: left; border-top-style: none;font-weight: 600;">
                                                             Factory Number: F18690<br />
                                                             &nbsp;
                                                         </td>
                                                     </tr>
                                                     <tr>
-                                                        <td width="50%" style="vertical-align: bottom !important; padding: 5px; float: left; border-top-style: none !important;">
+                                                        <td width="50%" style="vertical-align: bottom !important; padding: 5px; float: left; border-top-style: none !important;font-weight: 600;">
                                                             SUB/ Contract Number: {{item.po_info[0]?item.po_info[0].lot_no.split("-")[0]:''}}/{{item.buyer_contract}}
                                                         </td>
-                                                        <td width="50%" style="padding: 5px; float: left; border-top-style: none;">First Sale Supplier? _________YES _________NO</td>
+                                                        <td width="50%" style="padding: 5px; float: left; border-top-style: none;font-weight: 600;">First Sale Supplier? _________YES _________NO</td>
                                                     </tr>
                                                     <tr>
-                                                        <td width="50%" style="vertical-align: top !important; padding: 5px; float: left; border-top-style: none !important;">
+                                                        <td width="50%" style="vertical-align: top !important; padding: 5px; float: left; border-top-style: none !important;font-weight: 600;">
                                                             B/L Number: {{item.bl_no}}<br/>
                                                             &nbsp;
                                                         </td>
-                                                        <td width="50%" style="padding: 5px; float: left; border-top-style: none;">
+                                                        <td width="50%" style="padding: 5px; float: left; border-top-style: none;font-weight: 600;">
                                                             ETD: {{item.vessel_sail?dateFormat(item.vessel_sail):''}} &nbsp;&nbsp;ETA: {{item.eta_destination_date?dateFormat(item.eta_destination_date):''}}<br/>
                                                             Vessel: {{item.mother_vessel}} {{item.mother_voyage_no }}
                                                         </td>
                                                     </tr>
                                                     <tr>
-                                                        <td width="50%" style="vertical-align: top !important; padding: 5px; float: left; border-top-style: none !important;">
+                                                        <td width="50%" style="vertical-align: top !important; padding: 5px; float: left; border-top-style: none !important;font-weight: 600;">
                                                             Date Documents Were Sent to Consolidator: {{currentDate()}}<br />
                                                             &nbsp;
                                                         </td>
-                                                        <td width="50%" style="padding: 5px; float: left; border-top-style: none !important;">
+                                                        <td width="50%" style="padding: 5px; float: left; border-top-style: none !important;font-weight: 600; text-transform: uppercase;">
                                                             CONSOLIDATOR : {{item.ship_company_name}} <br />
                                                             &nbsp;
                                                         </td>
@@ -287,7 +287,7 @@
                                                                 <td>
                                                                     <b>SELLER NAME & ADDRESS:</b>
                                                                 </td>
-                                                                <td>Invoice No : {{item.invoice_no}} Date : <span style="text-transform: uppercase;">{{item.invoice_date?dateFormat(item.invoice_date):''}}</span></td>
+                                                                <td style="text-transform: uppercase;"><strong>Invoice No :</strong> {{item.invoice_no}} <strong>Date :</strong> <span style="text-transform: uppercase;">{{item.invoice_date?dateFormat(item.invoice_date):''}}</span></td>
                                                             </tr>
                                                             <tr>
                                                                 <td>
@@ -295,7 +295,7 @@
                                                                     {{item.hr_unit_address}}
                                                                 </td>
                                                                 <td>
-                                                                    CONTRACT NO : {{item.lc_contract_no}} DATED : <span style="text-transform: uppercase;">{{item.contract_issue_date?dateFormat(item.contract_issue_date):''}}</span> <br />
+                                                                    <strong>CONTRACT NO :</strong> {{item.lc_contract_no}} <strong>DATE :</strong> <span style="text-transform: uppercase;">{{item.contract_issue_date?dateFormat(item.contract_issue_date):''}}</span> <br />
                                                                     &nbsp;
                                                                 </td>
                                                             </tr>
@@ -497,8 +497,17 @@
                                                     <table class="table table-borderless custom-table" width="100%">
                                                         <tbody>
                                                             <tr>
-                                                                <td width="100%" style="text-transform: uppercase; text-align: center; position: relative;">
+                                                                <td width="10%">&nbsp;</td>
+                                                                <td width="80%" style="text-transform: uppercase; text-align: center; position: relative;">
                                                                     <h3 style="text-transform: uppercase; font-weight: bold; margin: 0; color: black; font-size: 16px; text-align: center;">FIRST SALE PRO FORMA COMMERCIAL INVOICE</h3>
+                                                                </td>
+                                                                <td width="10%">
+                                                                    <button class="btn btn-sm btn-primary hidden-print" v-if="display_pci_details_form" @click="savePciDetailsForm()">
+                                                                        <i class="las la-save"></i> Save
+                                                                    </button>
+                                                                    <button class="btn btn-sm btn-success hidden-print" v-else @click="displayPciDetailsForm()">
+                                                                        <i class="las la-edit"></i> Edit
+                                                                    </button>
                                                                 </td>
                                                             </tr>
                                                         </tbody>
@@ -581,90 +590,210 @@
                                                         "Subject merchandise can only be sent to the United States"
                                                     </p>
                                                     <table class="table table-bordered c-table text-center" width="100%">
-                                                        <tbody>
+                                                        <thead>
+                                                            <tr v-if="display_pci_details_form" class="bg-primary">
+                                                                <td width="10%"></td>
+                                                                <td width="10%"></td>
+                                                                <td width="10%"></td>
+                                                                <td width="10%"></td>
+                                                                <td width="10%">
+                                                                    <input type="text" class="form-control" style="background-color: white;" v-model="details_garment_description" >
+                                                                </td>
+                                                                <td width="10%"><input type="text" class="form-control" style="background-color: white;" v-model="details_hs_code"></td>
+                                                                <td width="10%"></td>
+                                                                <td width="10%"></td>
+                                                                <td width="10%">
+                                                                    <input type="text" class="form-control" style="background-color: white;" v-model="details_unit_price">
+                                                                </td>
+                                                                <td width="10%"><input type="text" class="form-control" style="background-color: white;" v-model="details_value"></td>
+                                                            </tr>
                                                             <tr>
                                                                 <td width="10%" style="background-color: blue !important; text-align: center !important; color: white !important; font-weight: bold !important;">
                                                                     JCPPC <br />
                                                                     CONTRACT#:
                                                                 </td>
-                                                                <td width="5%" style="background-color: blue !important; text-align: center !important; color: white !important; font-weight: bold !important;">SEQ#</td>
-                                                                <td width="5%" style="background-color: blue !important; text-align: center !important; color: white !important; font-weight: bold !important;">SUB/LOT#</td>
-                                                                <td width="10%" style="background-color: blue !important; text-align: center !important; color: white !important; font-weight: bold !important;">JCPPC ORDER</td>
-                                                                <td width="15%" style="background-color: blue !important; text-align: center !important; color: white !important; font-weight: bold !important;">DESCRIPTION OF GOODS</td>
-                                                                <td width="10%" style="background-color: blue !important; text-align: center !important; color: white !important; font-weight: bold !important;">HTS #</td>
-                                                                <td width="10%" style="background-color: blue !important; text-align: center !important; color: white !important; font-weight: bold !important;">C/O</td>
-                                                                <td width="5%" style="background-color: blue !important; text-align: center !important; color: white !important; font-weight: bold !important;">QTY</td>
-                                                                <td width="20%" style="background-color: blue !important; text-align: center !important; color: white !important; font-weight: bold !important;">
+                                                                <td width="10%" style="background-color: blue !important; text-align: center !important; color: white !important; font-weight: bold !important;">
+                                                                    SEQ#
+                                                                </td>
+                                                                <td width="10%" style="background-color: blue !important; text-align: center !important; color: white !important; font-weight: bold !important;">
+                                                                    SUB/LOT#
+                                                                </td>
+                                                                <td width="10%" style="background-color: blue !important; text-align: center !important; color: white !important; font-weight: bold !important;">
+                                                                    JCPPC ORDER
+                                                                </td>
+                                                                <td width="10%" style="background-color: blue !important; text-align: center !important; color: white !important; font-weight: bold !important;">
+                                                                    DESCRIPTION OF GOODS
+                                                                </td>
+                                                                <td width="10%" style="background-color: blue !important; text-align: center !important; color: white !important; font-weight: bold !important;">
+                                                                    HTS #
+                                                                </td>
+                                                                <td width="10%" style="background-color: blue !important; text-align: center !important; color: white !important; font-weight: bold !important;">
+                                                                    C/O
+                                                                </td>
+                                                                <td width="10%" style="background-color: blue !important; text-align: center !important; color: white !important; font-weight: bold !important;">
+                                                                    QTY
+                                                                </td>
+                                                                <td width="10%" style="background-color: blue !important; text-align: center !important; color: white !important; font-weight: bold !important;">
                                                                     TTL FIRST SALE <br />
                                                                     UNIT PRICE PER PIECE <br />
                                                                     ($USD)
                                                                 </td>
-                                                                <td width="10%" style="background-color: blue; text-align: center; color: white; font-weight: bold;">EXTENDED ($USD)</td>
-                                                            </tr>
-                                                            <tr v-for="(po,i) in item.po_info" :key="i">
-                                                                <td width="10%">
-                                                                    {{po.buyer_contract }} <br />
-                                                                    &nbsp;<br />
-                                                                    &nbsp;
-                                                                </td>
-                                                                <td width="5%">
-                                                                    {{po.sl_no}} <br />
-                                                                    &nbsp; <br />
-                                                                    &nbsp;
-                                                                </td>
-                                                                <td width="5%">
-                                                                    {{po.lot_no?po.lot_no.split("-")[1]:''}} <br />
-                                                                    &nbsp; <br />
-                                                                    &nbsp;
-                                                                </td>
-                                                                <td width="10%">
-                                                                    {{po.po_no}} <br />
-                                                                    &nbsp; <br />
-                                                                    &nbsp;
-                                                                </td>
-                                                                <td width="15%">
-                                                                    {{po.garment_description}} <br />
-                                                                    &nbsp; <br />
-                                                                    &nbsp;
-                                                                </td>
-                                                                <td width="10%">
-                                                                    {{po.hs_code}} <br />
-                                                                    &nbsp; <br />
-                                                                    &nbsp;
-                                                                </td>
-                                                                <td width="10%">
-                                                                    Bangladesh <br />
-                                                                    &nbsp; <br />
-                                                                    &nbsp;
-                                                                </td>
-                                                                <td width="5%">
-                                                                    {{po.inv_qty}} <br />
-                                                                    &nbsp; <br />
-                                                                    &nbsp;
-                                                                </td>
-                                                                <td width="20%" style="text-align: right !important;">
-                                                                    ${{po.unit_price}}<br />
-                                                                    &nbsp; <br />
-                                                                    &nbsp;
-                                                                </td>
-                                                                <td width="10%" style="text-align: right !important;">
-                                                                    ${{po.value }}<br />
-                                                                    &nbsp; <br />
-                                                                    &nbsp;
+                                                                <td width="10%" style="background-color: blue; text-align: center; color: white; font-weight: bold;">
+                                                                    EXTENDED ($USD)
                                                                 </td>
                                                             </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <template v-for="(po,i) in $parent.viewJCPReportData.pci_details.details" >
+                                                                <tr :key="i" style="height: 90.40px;">
+                                                                    <td width="10%" style="border-bottom: 1px solid white;">
+                                                                        <template v-if="display_pci_details_form">
+                                                                            <input type="text" class="form-control" v-model="$parent.viewJCPReportData.pci_details.details[i].buyer_contract">
+                                                                        </template>
+                                                                        <template v-else>
+                                                                            {{po.buyer_contract }}
+                                                                        </template>
+                                                                    </td>
+                                                                    <td width="10%" style="border-bottom: 1px solid white;">
+                                                                        <template v-if="display_pci_details_form">
+                                                                            <input type="text" class="form-control" v-model="$parent.viewJCPReportData.pci_details.details[i].sl_no">
+                                                                        </template>
+                                                                        <template v-else>
+                                                                            {{po.sl_no }}
+                                                                        </template>
+                                                                    </td>
+                                                                    <td width="10%" style="border-bottom: 1px solid white;">
+                                                                        <template v-if="display_pci_details_form">
+                                                                            <input type="text" class="form-control" v-model="$parent.viewJCPReportData.pci_details.details[i].lot_no">
+                                                                        </template>
+                                                                        <template v-else>
+                                                                            {{po.lot_no }}
+                                                                        </template>
+
+                                                                        <!-- {{po.lot_no?po.lot_no.split("-")[1]:''}} <br />
+                                                                        &nbsp; <br />
+                                                                        &nbsp; -->
+                                                                    </td>
+                                                                    <td width="10%" style="border-bottom: 1px solid white;">
+                                                                        <template v-if="display_pci_details_form">
+                                                                            <input type="text" class="form-control" v-model="$parent.viewJCPReportData.pci_details.details[i].po_no">
+                                                                        </template>
+                                                                        <template v-else>
+                                                                            {{po.po_no }}
+                                                                        </template>
+                                                                    </td>
+                                                                    <td width="10%">
+                                                                        <template v-if="display_pci_details_form">
+                                                                            <textarea type="text" class="form-control" v-model="$parent.viewJCPReportData.pci_details.details[i].garment_description"></textarea>
+                                                                        </template>
+                                                                        <template v-else>
+                                                                            {{po.garment_description }}
+                                                                        </template>
+                                                                    </td>
+                                                                    <td width="10%">
+                                                                        <template v-if="display_pci_details_form">
+                                                                            <input type="text" class="form-control" v-model="$parent.viewJCPReportData.pci_details.details[i].hs_code">
+                                                                        </template>
+                                                                        <template v-else>
+                                                                            {{po.hs_code }}
+                                                                        </template>
+                                                                    </td>
+                                                                    <td width="10%" style="border-bottom: 1px solid white;">
+                                                                        <template v-if="display_pci_details_form">
+                                                                            <input type="text" class="form-control" v-model="$parent.viewJCPReportData.pci_details.details[i].co">
+                                                                        </template>
+                                                                        <template v-else>
+                                                                            {{po.co }}
+                                                                        </template>
+                                                                    </td>
+                                                                    <td width="10%" style="border-bottom: 1px solid white;">
+                                                                        <template v-if="display_pci_details_form">
+                                                                            <input type="text" class="form-control" v-model="$parent.viewJCPReportData.pci_details.details[i].inv_qty" @input="calculateTotalForDetailsRow(i)">
+                                                                        </template>
+                                                                        <template v-else>
+                                                                            {{po.inv_qty }}
+                                                                        </template>
+                                                                    </td>
+                                                                    <td width="10%" style="text-align: right !important;">
+                                                                        <template v-if="display_pci_details_form">
+                                                                            <input type="text" class="form-control" v-model="item.pci_details.details[i].unit_price"  @input="calculateTotalForDetailsRow(i)">
+                                                                        </template>
+                                                                        <template v-else>
+                                                                            {{ currencyFormat(po.unit_price, $parent.viewJCPReportData.pci_details.currency.name) }}
+                                                                        </template>
+                                                                    </td>
+                                                                    <td width="10%" style="text-align: right !important;">
+                                                                        <template v-if="display_pci_details_form">
+                                                                            <input type="text" class="form-control" v-model="$parent.viewJCPReportData.pci_details.details[i].value">
+                                                                        </template>
+                                                                        <template v-else>
+                                                                            {{ currencyFormat(po.value, $parent.viewJCPReportData.pci_details.currency.name) }}
+                                                                        </template>
+                                                                    </td>
+                                                                </tr>
+                                                                <tr> 
+                                                                    <td style="border-top: 1px solid white;">
+                                                                        <button class="btn btn-sm btn-danger" style="padding: 0;" v-if="display_pci_details_form" @click="removePciRow(i)">
+                                                                            <i class="las la-times" style="font-size: 30px;"></i>
+                                                                        </button>
+                                                                    </td>
+                                                                    <td style="border-top: 1px solid white;"></td>
+                                                                    <td style="border-top: 1px solid white;"></td>
+                                                                    <td style="border-top: 1px solid white;"></td>
+                                                                    <td style="border-top: 1px solid white;">
+                                                                        <template v-if="display_pci_details_form">
+                                                                            <input type="text" class="form-control" v-model="$parent.viewJCPReportData.pci_details.details[i].details.garment_description">
+                                                                        </template>
+                                                                        <template v-else>
+                                                                            {{po.details.garment_description }}
+                                                                        </template>
+                                                                    </td>
+                                                                    <td style="border-top: 1px solid white;">
+                                                                        <template v-if="display_pci_details_form">
+                                                                            <input type="text" class="form-control" v-model="$parent.viewJCPReportData.pci_details.details[i].details.hs_code">
+                                                                        </template>
+                                                                        <template v-else>
+                                                                            {{po.details.hs_code }}
+                                                                        </template>
+                                                                    </td>
+                                                                    <td style="border-top: 1px solid white;"></td>
+                                                                    <td style="border-top: 1px solid white;"></td>
+                                                                    <td class="text-right" style="border-top: 1px solid white; text-align: right !important;">
+                                                                        <template v-if="display_pci_details_form">
+                                                                            <input type="text" class="form-control" v-model="$parent.viewJCPReportData.pci_details.details[i].details.unit_price">
+                                                                        </template>
+                                                                        <template v-else>
+                                                                            {{ currencyFormat(po.details.unit_price, $parent.viewJCPReportData.pci_details.currency.name) }}
+                                                                        </template>
+                                                                    </td>
+                                                                    <td class="text-right" style="border-top: 1px solid white; text-align: right !important;">
+                                                                        <template v-if="display_pci_details_form">
+                                                                            <input type="text" class="form-control" v-model="$parent.viewJCPReportData.pci_details.details[i].details.value">
+                                                                        </template>
+                                                                        <template v-else>
+                                                                            {{ currencyFormat(po.details.value, $parent.viewJCPReportData.pci_details.currency.name) }}
+                                                                        </template>
+                                                                    </td>
+                                                                </tr> 
+                                                            </template>
+                                                            
                                                             <tr>
-                                                                <td colspan="7"></td>
-                                                                <td>{{ item.total_invoice_qty }}</td>
+                                                                <td>
+                                                                    <button class="btn btn-sm btn-success" style="padding: 0;" v-if="display_pci_details_form" @click="addBlankPciRow()">
+                                                                        <i class="las la-plus" style="font-size: 30px;"></i>
+                                                                    </button>
+                                                                </td>
+                                                                <td colspan="6"></td>
+                                                                <td>{{ $parent.viewJCPReportData.pci_details.details.reduce((accumulator, currentValue) => { return accumulator + parseFloat(currentValue.inv_qty); }, 0) }}</td>
                                                                 <td>GRAND TOTAL (USD):</td>
-                                                                <td style="text-align: right !important;">${{item.total_invoice_value }}</td>
+                                                                <td style="text-align: right !important;">{{ currencyFormat($parent.viewJCPReportData.pci_details.details.reduce((accumulator, currentValue) => { return accumulator + parseFloat(currentValue.value); }, 0), $parent.viewJCPReportData.pci_details.currency.name) }}</td>
                                                             </tr>
                                                             <tr style="border: none !important;">
                                                                 <td colspan="9" style="text-align: right !important; border: none !important; font-weight: bold; font-style: italic !important;">
                                                                     TOTAL FOR U.S. CUSTOMS ENTRY PURPOSES ($USD)
                                                                 </td>
 
-                                                                <td style="text-align: right !important; border: none !important; font-weight: bold; font-style: italic !important;">${{item.total_invoice_value}}</td>
+                                                                <td style="text-align: right !important; border: none !important; font-weight: bold; font-style: italic !important;">{{ currencyFormat($parent.viewJCPReportData.pci_details.details.reduce((accumulator, currentValue) => { return accumulator + parseFloat(currentValue.value); }, 0), $parent.viewJCPReportData.pci_details.currency.name) }}</td>
                                                             </tr>
                                                         </tbody>
                                                     </table>
@@ -672,7 +801,14 @@
                                                         <tbody>
                                                             <tr>
                                                                 <td colspan="2">
-                                                                    <p style="font-weight: bold;">TOTAL # OF CARTONS: {{item.total_ctn_qty}}</p>
+                                                                    
+                                                                    <p style="font-weight: bold;">
+                                                                        <span>TOTAL # OF CARTONS: </span>
+                                                                        <template v-if="display_pci_details_form">
+                                                                            <input type="text" class="form-control" style="width: 100px" v-model="$parent.viewJCPReportData.pci_details.total_ctn_qty">
+                                                                        </template>
+                                                                        <template v-else>{{ $parent.viewJCPReportData.pci_details.total_ctn_qty }}</template>
+                                                                    </p>
                                                                 </td>
                                                             </tr>
                                                             <tr>
@@ -872,6 +1008,12 @@
                 ],
                 grand_total: "",
                 grand_total_word: "",
+                pci_details: [],
+                display_pci_details_form: false,
+                details_garment_description: '',
+                details_hs_code: '',
+                details_unit_price: '',
+                details_value: ''
             };
         },
         created() {
@@ -882,8 +1024,97 @@
                     this.calculateTotal();
                 }
             }
+            this.pci_details = this.item.pci_details;
+        },
+        watch: {
+            details_garment_description(newVal) {
+                this.$parent.viewJCPReportData.pci_details.details.map((detail) => {
+                    detail.details.garment_description = newVal
+                });
+            },
+            details_hs_code(newVal) {
+                this.$parent.viewJCPReportData.pci_details.details.map((detail) => {
+                    detail.details.hs_code = newVal
+                });
+            },
+            details_unit_price(newVal) {
+                this.$parent.viewJCPReportData.pci_details.details.map((detail) => {
+                    detail.details.unit_price = newVal
+                });
+            },
+            details_value(newVal) {
+                this.$parent.viewJCPReportData.pci_details.details.map((detail) => {
+                    detail.details.value = newVal
+                });
+            }
         },
         methods: {
+
+            calculateTotalForDetailsRow(index) {
+                console.log(index);
+                let intQty = parseFloat(this.$parent.viewJCPReportData.pci_details.details[index].inv_qty)
+                let unitPrice = parseFloat(this.$parent.viewJCPReportData.pci_details.details[index].unit_price)
+                let value = intQty * unitPrice;
+                this.$parent.viewJCPReportData.pci_details.details[index].value = value ? value : 0;
+
+
+            },
+            // currencyAsUsd(number) {
+            //     return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', currencySign: 'accounting' }).format(number);
+            // },
+            displayPciDetailsForm() {
+                console.log(this.display_pci_details_form);
+                this.display_pci_details_form = true;
+            },
+
+            savePciDetailsForm() {
+                axios.post("/commercial/export/export-entry/save-pci-details/" + this.$parent.viewJCPReportData.id, { data: this.$parent.viewJCPReportData.pci_details })
+                    .then(response => {
+
+                        console.log(response)
+                        if (response.status == 200) {
+                            console.log(response)
+                            $.notify(response.data.message, 'success');
+                            
+                            this.display_pci_details_form = false;
+                        }
+                    })
+                    .catch(err => {
+                        $.notify("Something went wrong", 'error');
+                    })
+                
+            },
+
+            addBlankPciRow() {
+                // console.log(this.pci_details)
+                this.$parent.viewJCPReportData.pci_details.details.push({
+                    'buyer_contract': '',
+                    'sl_no': '',
+                    'lot_no': '',
+                    'po_no': null,
+                    'garment_description': '',
+                    'hs_code': '',
+                    'co': 'Bangladesh',
+                    'inv_qty': '',
+                    'unit_price': 0,
+                    'value': 0,
+                    'details': {
+                        'garment_description': '',
+                        'hs_code': '',
+                        'unit_price': '',
+                        'value': ''
+                    }
+                });
+            },
+
+            removePciRow(index) {
+                let concent = confirm("Are you sure you want to remove this row?");
+                if (concent) {
+                    this.$parent.viewJCPReportData.pci_details.details.splice(index, 1)
+                }
+                
+            },
+
             addTransactionValue() {
                 this.us_transaction_value.push({
                     fabric_assist: 0,

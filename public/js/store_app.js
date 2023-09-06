@@ -9906,6 +9906,9 @@ __webpack_require__.r(__webpack_exports__);
       articles: [{
         data: this.$parent.passDataToForm.data.articles
       }],
+      colors: [{
+        data: this.$parent.passDataToForm.data.colors
+      }],
       items: [{
         data: this.$parent.passDataToForm.data.items
       }],
@@ -10062,7 +10065,36 @@ __webpack_require__.r(__webpack_exports__);
     getArticleValue: function getArticleValue(item) {
       return item.item.label;
     },
+    colorInputOnSelected: function colorInputOnSelected(item) {
+      if (item) {
+        this.$parent.passDataToForm.fields.clr_name = item.item.label;
+      }
+    },
+    colorInputOnInputChange: function colorInputOnInputChange(text) {
+      if (text === '' || text === undefined) {
+        return;
+      }
+      var filteredData = this.$parent.passDataToForm.data.colors.filter(function (item) {
+        ;
+        if (item.label.length > 0) {
+          return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+        }
+        return false;
+      });
+      this.colors = [{
+        data: filteredData
+      }];
+    },
+    getColorValue: function getColorValue(item) {
+      return item.item.label;
+    },
     orderInputOnSelected: function orderInputOnSelected(item) {
+      var index = this.$parent.passDataToForm.data.styles.findIndex(function (style) {
+        return style.value == item.item.stl_id;
+      });
+      if (index != -1) {
+        this.$parent.passDataToForm.fields.mr_style_no = this.$parent.passDataToForm.data.styles[index].label;
+      }
       if (item) {
         this.$parent.passDataToForm.fields.mr_order_no = item.item.label;
       }
@@ -36686,16 +36718,28 @@ var render = function render() {
     staticClass: "col-4 pr-0 pl-0"
   }, [_c("div", {
     staticClass: "form-group m-0 has-float-label select-search-group"
-  }, [_c("v-select", {
+  }, [_c("vue-autosuggest", {
     attrs: {
-      options: _vm.$parent.passDataToForm.data.colors,
-      label: "label",
-      reduce: function reduce(color) {
-        return color.label;
+      suggestions: _vm.colors,
+      "input-props": {
+        id: "autosuggest__input",
+        placeholder: "Type to search type ..."
       },
-      id: "color",
-      placeholder: "Type to search type ..."
+      "get-suggestion-value": _vm.getColorValue
     },
+    on: {
+      input: _vm.colorInputOnInputChange,
+      selected: _vm.colorInputOnSelected
+    },
+    scopedSlots: _vm._u([{
+      key: "default",
+      fn: function fn(_ref4) {
+        var suggestion = _ref4.suggestion;
+        return [_c("span", {
+          staticClass: "my-suggestion-item"
+        }, [_vm._v(_vm._s(suggestion.item.label))])];
+      }
+    }]),
     model: {
       value: _vm.$parent.passDataToForm.fields.clr_name,
       callback: function callback($$v) {
@@ -36703,9 +36747,7 @@ var render = function render() {
       },
       expression: "$parent.passDataToForm.fields.clr_name"
     }
-  }, [_c("template", {
-    slot: "no-options"
-  }, [_vm._v("\n                                         Type to search type ...\n                                     ")])], 2), _vm._v(" "), _c("label", {
+  }), _vm._v(" "), _c("label", {
     attrs: {
       "for": "color"
     }
@@ -36788,8 +36830,8 @@ var render = function render() {
     },
     scopedSlots: _vm._u([{
       key: "default",
-      fn: function fn(_ref4) {
-        var suggestion = _ref4.suggestion;
+      fn: function fn(_ref5) {
+        var suggestion = _ref5.suggestion;
         return [_c("span", {
           staticClass: "my-suggestion-item"
         }, [_vm._v(_vm._s(suggestion.item.label))])];
@@ -36949,8 +36991,8 @@ var render = function render() {
     },
     scopedSlots: _vm._u([{
       key: "default",
-      fn: function fn(_ref5) {
-        var suggestion = _ref5.suggestion;
+      fn: function fn(_ref6) {
+        var suggestion = _ref6.suggestion;
         return [_c("span", {
           staticClass: "my-suggestion-item"
         }, [_vm._v(_vm._s(suggestion.item.label))])];
@@ -36988,8 +37030,8 @@ var render = function render() {
     },
     scopedSlots: _vm._u([{
       key: "default",
-      fn: function fn(_ref6) {
-        var suggestion = _ref6.suggestion;
+      fn: function fn(_ref7) {
+        var suggestion = _ref7.suggestion;
         return [_c("span", {
           staticClass: "my-suggestion-item"
         }, [_vm._v(_vm._s(suggestion.item.label))])];
@@ -37027,8 +37069,8 @@ var render = function render() {
     },
     scopedSlots: _vm._u([{
       key: "default",
-      fn: function fn(_ref7) {
-        var suggestion = _ref7.suggestion;
+      fn: function fn(_ref8) {
+        var suggestion = _ref8.suggestion;
         return [_c("span", {
           staticClass: "my-suggestion-item"
         }, [_vm._v(_vm._s(suggestion.item.label))])];

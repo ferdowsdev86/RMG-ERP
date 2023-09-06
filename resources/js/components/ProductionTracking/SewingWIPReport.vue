@@ -141,13 +141,13 @@
                                                     <td style="vertical-align: middle; background-color: #ffffff;" :colspan="11"></td>
                                                 </tr>
                                              
-                                                <tr v-if="fields.floor_id">
+                                                <tr >
                                                     <td style="vertical-align: middle; background-color: #f7f7f7; color: blue;" :colspan="6"><b>GRAND TOTAL ({{ headerData.floor_name}}) </b></td>
-                                                    <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{totalInSummary}} </b></td>
-                                                    <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{totalTillTodayInSummary}}</b></td>
-                                                    <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{totalOutSummary }}</b></td>
-                                                    <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{totalTillTodayOutSummary}}</b></td>
-                                                    <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{totalVariationSummary}}</b></td>
+                                                    <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{totalInSummary(floorData)}} </b></td>
+                                                    <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{totalTillTodayInSummary(floorData)}}</b></td>
+                                                    <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{totalOutSummary(floorData) }}</b></td>
+                                                    <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{totalTillTodayOutSummary(floorData)}}</b></td>
+                                                    <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{totalVariationSummary(floorData)}}</b></td>
                                                 </tr>
                                             </tbody>
                                         </template>
@@ -182,12 +182,12 @@
                 floors: [],
                 urldata: "",
                 floorWiseTotalVariationSum: 0,
-                totalVariationSummary: 0,
-                totalInSummary: 0,
-                totalOutSummary: 0,
-                totalTillTodayInSummary: 0,
-                totalTillTodayOutSummary: 0,
-                totalShortQtySummary: 0,
+                // totalVariationSummary: 0,
+                // totalInSummary: 0,
+                // totalOutSummary: 0,
+                // totalTillTodayInSummary: 0,
+                // totalTillTodayOutSummary: 0,
+                // totalShortQtySummary: 0,
             };
         },
         computed: {},
@@ -211,11 +211,11 @@
                             if (response.data.type === "success") {
                                 this.tableData = response.data.value;
                                 this.headerData = response.data.heading;
-                                this.totalVariationSummary = 0;
-                                this.totalInSummary = 0;
-                                this.totalOutSummary = 0;
-                                this.totalTillTodayInSummary = 0;
-                                this.totalTillTodayOutSummary = 0;
+                                // this.totalVariationSummary = 0;
+                                // this.totalInSummary = 0;
+                                // this.totalOutSummary = 0;
+                                // this.totalTillTodayInSummary = 0;
+                                // this.totalTillTodayOutSummary = 0;
                                 this.totalShortQtySummary = 0;
 
                                 if (Object.values(this.tableData).length > 0) {
@@ -266,16 +266,37 @@
                 }
             },
 
+            totalInSummary(floorData) {
+                var totalInSummarySum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.in_qty) && value.in_qty != null && value.in_qty != "" ? value.in_qty : 0), 0);
+                return totalInSummarySum;
+            },
+            totalOutSummary(floorData) {
+                var totalOutSummarySum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.out_qty) && value.out_qty != null && value.out_qty != "" ? value.out_qty : 0), 0);
+                return totalOutSummarySum;
+            },
+            totalTillTodayInSummary(floorData) {
+                var totalTillTodayInSummarySum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.total_in_qty) && value.total_in_qty != null && value.total_in_qty != "" ? value.total_in_qty : 0), 0);
+                return totalTillTodayInSummarySum;
+            },
+            totalTillTodayOutSummary(floorData) {
+                var totalOutSummarySum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.total_out_qty) && value.total_out_qty != null && value.total_out_qty != "" ? value.total_out_qty : 0), 0);
+                return totalOutSummarySum;
+            },
+            totalVariationSummary(floorData) {
+                var totalVariationSummarySum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.variation) && value.variation != null && value.variation != "" ? value.variation : 0), 0);
+                return totalVariationSummarySum;
+            },
+            
             floorWiseTotalDataCalculation(tableData) {
-                if(this.fields.floor_id){
-                    Object.values(tableData[0]).forEach((item) => {
-                    this.totalInSummary = this.totalInSummary + item.in_qty;
-                    this.totalOutSummary = this.totalOutSummary + item.out_qty;
-                    this.totalTillTodayInSummary = this.totalTillTodayInSummary + item.total_in_qty;
-                    this.totalTillTodayOutSummary = this.totalTillTodayOutSummary + item.total_out_qty;
-                    this.totalVariationSummary = this.totalVariationSummary + item.variation;
-                });
-                }
+                // if(this.fields.floor_id){
+                //     Object.values(tableData[0]).forEach((item) => {
+                //     this.totalInSummary = this.totalInSummary + item.in_qty;
+                //     this.totalOutSummary = this.totalOutSummary + item.out_qty;
+                //     this.totalTillTodayInSummary = this.totalTillTodayInSummary + item.total_in_qty;
+                //     this.totalTillTodayOutSummary = this.totalTillTodayOutSummary + item.total_out_qty;
+                //     this.totalVariationSummary = this.totalVariationSummary + item.variation;
+                // });
+                // }
                
             },
         },

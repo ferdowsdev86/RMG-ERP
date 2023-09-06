@@ -201,6 +201,7 @@ class SewingWIPReportController extends Controller
                                 DB::raw("'0' as out_qty")
                             )
                             ->where('p.prod_date', '<=', $productionDate)
+                            ->where('p.out_status', '==', 0)
                             ->groupBy('group_key')
                             ->get();
           
@@ -218,7 +219,7 @@ class SewingWIPReportController extends Controller
                 $value->variation = $value->totalInQty-$value->totalOutQty;
                  return $value;
             })->reject(function ($value) {
-                 return ($value->totalInQty < $value->totalOutQty) || ($value->totalInQty == 0) ;
+                return ($value->totalInQty < $value->totalOutQty) || ($value->totalInQty == 0) || ($value->totalInQty == $value->totalOutQty);
             });
           
 
@@ -329,6 +330,7 @@ class SewingWIPReportController extends Controller
                                 DB::raw("'0' as out_qty")
                             )
                             ->where('p.prod_date', '<=', $productionDate)
+                            ->where('p.out_status', '==', 0)
                             ->groupBy('group_key')
                             ->get();
           
@@ -346,7 +348,7 @@ class SewingWIPReportController extends Controller
                 $value->variation = $value->totalInQty-$value->totalOutQty;
                  return $value;
             })->reject(function ($value) {
-                 return ($value->totalInQty < $value->totalOutQty) || ($value->totalInQty == 0) ;
+                return ($value->totalInQty < $value->totalOutQty) || ($value->totalInQty == 0) || ($value->totalInQty == $value->totalOutQty);
             });
           
 

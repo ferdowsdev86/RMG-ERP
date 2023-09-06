@@ -36,6 +36,8 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->post('daily-production-size-qty', 'DailyProductionListController@getDailyProductionSizeQty');
 
     $router->post('out-status-change', 'DailyProductionController@outStatusChange');
+    // check line loading
+    $router->get('production-line-loading-check', 'DailyProductionController@lineLoadCheck');
 
     // hourly production
     $router->post('hourly-production-outputs/increment', 'HourlyProductionController@increment');

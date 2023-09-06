@@ -34,7 +34,9 @@ class DailyProduction extends Model
         'washing_status',
         'prod_date',
         'prod_unit_id',
-        'created_by'
+        'total_plan_target',
+        'created_by',
+        'updated_by',
     ];
 
     protected $dates = [

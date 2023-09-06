@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->slaryjob();
+        // return $this->aqlBillCheck();
         return "";
     }
 
@@ -911,12 +911,12 @@ class TestXYZController extends Controller
     }
     public function aqlBillCheck()
     {
-        $date = '2023-07-';
+        $date = '2023-08-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2023-07-01', '2023-07-31'])
+            ->whereBetween('bill_date', ['2023-08-01', '2023-08-31'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
@@ -936,8 +936,8 @@ class TestXYZController extends Controller
             ->where('m.in_date', $day)
             // ->where('m.out_time', '<=', $addEndDate.' 01:00:00')
             // ->where('m.out_time', '>', $day.' 23:59:59')
-            ->where('m.out_time', '>', $day.' 22:59:59')
-            ->where('m.out_time', '<=', $day.' 23:59:59')
+            ->where('m.out_time', '>', $day.' 20:59:59')
+            ->where('m.out_time', '<=', $day.' 22:59:59')
             // ->where('s.hr_shift_night_flag', 0)
             ->whereIn('b.as_location', [9])
             //->whereNotIn('b.as_location', [12,13])
@@ -955,7 +955,7 @@ class TestXYZController extends Controller
                         'as_id' => $att->as_id,
                         'bill_date' => $att->in_date,
                         'bill_type' => 1,
-                        'amount' => 35,
+                        'amount' => 20,
                         'pay_status' => 0
                     ];
                 
@@ -3896,62 +3896,13 @@ class TestXYZController extends Controller
         // $data = array(
         //     '16F075016L' => array('amount' => '11424'),
         // );
-        $ruleId = 35;
-        $flag = 0;
+        $ruleId = 26;
+        $flag = 1;
         $associateId = [
-            '19E000508A',
-            '21E112352N',
-            '12E102601N',
-            '21E112351N',
-            '22E119224N',
-            '13E102599N',
-            '13E102603N',
-            '21E112345N',
-            '21E112348N',
-            '21E501568O',
-            '12E055038J',
-            '13E500529O',
-            '22E020039C',
-            '16E090022M',
-            '22E075225L',
-            '19E010020B',
-            '19E010041B',
-            '13E090013M',
-            '13E500566O',
-            '21E501567O',
-            '15E065106K',
-            '18E065135K',
-            '21E112346N',
-            '22E065312K',
-            '19M065171K',
-            '21F112476N',
-            '21F501650O',
-            '21F075165L',
-            '21F113006N',
-            '21F113007N',
-            '12F500532O',
-            '07F104645N',
-            '22F119496N',
-            '19F103087N',
-            '19F103093N',
-            '19F102887N',
-            '22F075230L',
-            '22F045064I',
-            '21F075175L',
-            '12F999904Q',
-            '21F113650N',
-            '21F113659N',
-            '19F500657O',
-            '21F501746O',
-            '22F000724A',
-            '21F010077B',
-            '21F010081B',
-            '21F010082B',
-            '92F105827N',
-            '19F500382O',
-            '21F501604O',
-            '10F065128K'
+            '09C027010E',
+            '06D027013E'
         ];
+        // dd($associateId);
         $data = DB::table('hr_bonus_sheet')
             ->select('associate_id', 'net_payable as amount')
             ->where('bonus_rule_id', $ruleId)
@@ -3969,7 +3920,6 @@ class TestXYZController extends Controller
             ->select('ben_basic', 'ben_as_id')
             ->get()
             ->keyBy('ben_as_id');
-
         // store data bonus area
         $insert = [];
         $e = [];

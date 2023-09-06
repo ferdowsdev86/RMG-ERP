@@ -83,11 +83,11 @@
                         <th>Serial</th>
                         <th>Line</th>
                         <th>Floor</th>
-                        <th>Target Hour <small style="color: red">*</small></th>
-                        <th>Production Target <small style="color: red">*</small></th><!-- previously "Plan Target" -->
-                        <th>Target Number of Worker</th>
-                        <th>Floor Quantity</th>
-                        <th>Monthly Target</th>
+                       <th>Target Hour <small style="color: red">*</small></th>
+                        <!--  <th>Production Target <small style="color: red">*</small></th>
+                        <th>Target Number of Worker</th> -->
+                        <th>Floor Line Target</th>
+                        <!-- <th>Monthly Target</th> -->
                         <th>Actual Hour</th>
                         <th>Actual Number of Worker</th>
                     </tr>
@@ -100,21 +100,21 @@
                                 <td>{{ k + 1 }}</td>
                                 <td>{{ line.hr_line_name }}</td>
                                 <td>{{ line.hr_floor_name }}</td>
-                                <td style="width: 200px">
+                               <td style="width: 200px">
                                     <input class="form-control" v-model="$parent.fields.lines_for_target[k].target_hour">
                                 </td>
-                                <td style="width: 200px">
+                              <!--   <td style="width: 200px">
                                     <input class="form-control" v-model="$parent.fields.lines_for_target[k].plan_target">
                                 </td>
                                 <td style="width: 200px">
                                     <input class="form-control" v-model="$parent.fields.lines_for_target[k].total_worker">
-                                </td>
+                                </td> -->
                                 <td style="width: 200px">
                                     <input class="form-control" v-model="$parent.fields.lines_for_target[k].floor_quantity">
                                 </td>
-                                <td style="width: 200px">
+                                <!-- <td style="width: 200px">
                                     <input class="form-control" v-model="$parent.fields.lines_for_target[k].monthly_target">
-                                </td>
+                                </td> -->
                                 <td style="width: 200px">
                                     <input class="form-control" v-model="$parent.fields.lines_for_target[k].actual_hour">
                                 </td>

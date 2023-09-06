@@ -29553,102 +29553,6 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.$parent.fields.number_worker,
-      expression: "$parent.fields.number_worker"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      id: "number_worker",
-      step: "any",
-      min: "1",
-      required: ""
-    },
-    domProps: {
-      value: _vm.$parent.fields.number_worker
-    },
-    on: {
-      input: [function ($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.$parent.fields, "number_worker", $event.target.value);
-      }, function ($event) {
-        _vm.$parent.errors.number_worker = [];
-      }]
-    }
-  }), _vm._v(" "), _vm._m(7), _vm._v(" "), _vm.$parent.errors.number_worker ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.$parent.errors.number_worker[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-12 col-md-4 px-1"
-  }, [_c("div", {
-    staticClass: "form-group m-0 has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.$parent.fields.plan_target,
-      expression: "$parent.fields.plan_target"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      id: "plan_target",
-      step: "any",
-      min: "1",
-      required: ""
-    },
-    domProps: {
-      value: _vm.$parent.fields.plan_target
-    },
-    on: {
-      input: [function ($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.$parent.fields, "plan_target", $event.target.value);
-      }, function ($event) {
-        _vm.$parent.errors.plan_target = [];
-      }]
-    }
-  }), _vm._v(" "), _vm._m(8), _vm._v(" "), _vm.$parent.errors.plan_target ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.$parent.errors.plan_target[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-12 col-md-4 px-1"
-  }, [_c("div", {
-    staticClass: "form-group m-0 has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.$parent.fields.monthly_target,
-      expression: "$parent.fields.monthly_target"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      id: "monthly_target",
-      step: "any",
-      min: "1",
-      required: ""
-    },
-    domProps: {
-      value: _vm.$parent.fields.monthly_target
-    },
-    on: {
-      input: [function ($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.$parent.fields, "monthly_target", $event.target.value);
-      }, function ($event) {
-        _vm.$parent.errors.monthly_target = [];
-      }]
-    }
-  }), _vm._v(" "), _vm._m(9), _vm._v(" "), _vm.$parent.errors.monthly_target ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.$parent.errors.monthly_target[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-12 col-md-4 px-1"
-  }, [_c("div", {
-    staticClass: "form-group m-0 has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
       value: _vm.$parent.fields.act_hour,
       expression: "$parent.fields.act_hour"
     }],
@@ -29778,37 +29682,7 @@ var staticRenderFns = [function () {
     attrs: {
       "for": "target_qty"
     }
-  }, [_vm._v("Floor Quantity "), _c("span", {
-    staticClass: "text-danger"
-  }, [_vm._v("*")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("label", {
-    attrs: {
-      "for": "number_worker"
-    }
-  }, [_vm._v("Target Number of Worker "), _c("span", {
-    staticClass: "text-danger"
-  }, [_vm._v("*")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("label", {
-    attrs: {
-      "for": "plan_target"
-    }
-  }, [_vm._v("Plan Target"), _c("span", {
-    staticClass: "text-danger"
-  }, [_vm._v("*")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("label", {
-    attrs: {
-      "for": "monthly_target"
-    }
-  }, [_vm._v("Monthly Target"), _c("span", {
+  }, [_vm._v("Floor Line Target "), _c("span", {
     staticClass: "text-danger"
   }, [_vm._v("*")])]);
 }];
@@ -30346,48 +30220,6 @@ var render = function render() {
       directives: [{
         name: "model",
         rawName: "v-model",
-        value: _vm.$parent.fields.lines_for_target[k].plan_target,
-        expression: "$parent.fields.lines_for_target[k].plan_target"
-      }],
-      staticClass: "form-control",
-      domProps: {
-        value: _vm.$parent.fields.lines_for_target[k].plan_target
-      },
-      on: {
-        input: function input($event) {
-          if ($event.target.composing) return;
-          _vm.$set(_vm.$parent.fields.lines_for_target[k], "plan_target", $event.target.value);
-        }
-      }
-    })]), _vm._v(" "), _c("td", {
-      staticStyle: {
-        width: "200px"
-      }
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: _vm.$parent.fields.lines_for_target[k].total_worker,
-        expression: "$parent.fields.lines_for_target[k].total_worker"
-      }],
-      staticClass: "form-control",
-      domProps: {
-        value: _vm.$parent.fields.lines_for_target[k].total_worker
-      },
-      on: {
-        input: function input($event) {
-          if ($event.target.composing) return;
-          _vm.$set(_vm.$parent.fields.lines_for_target[k], "total_worker", $event.target.value);
-        }
-      }
-    })]), _vm._v(" "), _c("td", {
-      staticStyle: {
-        width: "200px"
-      }
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
         value: _vm.$parent.fields.lines_for_target[k].floor_quantity,
         expression: "$parent.fields.lines_for_target[k].floor_quantity"
       }],
@@ -30399,27 +30231,6 @@ var render = function render() {
         input: function input($event) {
           if ($event.target.composing) return;
           _vm.$set(_vm.$parent.fields.lines_for_target[k], "floor_quantity", $event.target.value);
-        }
-      }
-    })]), _vm._v(" "), _c("td", {
-      staticStyle: {
-        width: "200px"
-      }
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: _vm.$parent.fields.lines_for_target[k].monthly_target,
-        expression: "$parent.fields.lines_for_target[k].monthly_target"
-      }],
-      staticClass: "form-control",
-      domProps: {
-        value: _vm.$parent.fields.lines_for_target[k].monthly_target
-      },
-      on: {
-        input: function input($event) {
-          if ($event.target.composing) return;
-          _vm.$set(_vm.$parent.fields.lines_for_target[k], "monthly_target", $event.target.value);
         }
       }
     })]), _vm._v(" "), _c("td", {
@@ -30504,11 +30315,7 @@ var staticRenderFns = [function () {
     staticStyle: {
       color: "red"
     }
-  }, [_vm._v("*")])]), _vm._v(" "), _c("th", [_vm._v("Production Target "), _c("small", {
-    staticStyle: {
-      color: "red"
-    }
-  }, [_vm._v("*")])]), _vm._v(" "), _c("th", [_vm._v("Target Number of Worker")]), _vm._v(" "), _c("th", [_vm._v("Floor Quantity")]), _vm._v(" "), _c("th", [_vm._v("Monthly Target")]), _vm._v(" "), _c("th", [_vm._v("Actual Hour")]), _vm._v(" "), _c("th", [_vm._v("Actual Number of Worker")])])]);
+  }, [_vm._v("*")])]), _vm._v(" "), _c("th", [_vm._v("Floor Line Target")]), _vm._v(" "), _c("th", [_vm._v("Actual Hour")]), _vm._v(" "), _c("th", [_vm._v("Actual Number of Worker")])])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;

@@ -937,7 +937,7 @@ class OrderController extends Controller
             })
             ->addColumn("se_name", function ($data) use ($getSeason) {
                 $seName =
-                    $getSeason[$data->style->mr_season_se_id]->se_name ?? "";
+                    $getSeason[$data->mr_season_se_id]->se_name ?? "";
                 return $seName .
                     "-" .
                     date("y", strtotime($data->style->stl_year . "-01-01")) ??

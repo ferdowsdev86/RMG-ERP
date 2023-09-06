@@ -2,14 +2,15 @@
 
 namespace App\Http\Controllers\Merch;
 
-use DB, Validator;
-use App\Models\Merch\MrFile;
-use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\CmPiMaster;
+use App\Models\Merch\MrCommonApproval;
+use App\Models\Merch\MrFile;
 use App\Models\Merch\MrSupplierShade;
-use App\Services\Merch\BookingPiService;
 use App\Repository\Merch\BookingPiRepository;
+use App\Services\Merch\BookingPiService;
+use DB, Validator;
+use Illuminate\Http\Request;
 
 class PIController extends Controller
 {
@@ -1310,6 +1311,8 @@ class PIController extends Controller
                 ->where('cm_pi_master_id', $id)
                 ->delete();
             //
+            MrCommonApproval::where('subject_id', $id)->where('approval_name', 'pi_tt_payment')->delete();
+            // 
             DB::table('cm_pi_details')
                 ->where('pi_id', $id)
                 ->delete();

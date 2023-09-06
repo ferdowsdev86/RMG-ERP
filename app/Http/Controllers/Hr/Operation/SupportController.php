@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Imports\Merch\PoFileImport;
 use App\Jobs\ProcessUnitWiseSalary;
 use App\Models\Employee;
+use App\Models\Hr\BillType;
 use App\Repository\Hr\PartialSalaryRepository;
 use App\Services\Hr\AttModifyService;
 use Carbon\Carbon;
@@ -33,8 +34,14 @@ class SupportController extends Controller
     {
         $data['type'] = $type;
         if($type == 'tiffin-dinner'){
-            $data['units'] = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [1])->sortBy('hr_unit_id')->pluck('hr_unit_name', 'hr_unit_id');
+            $data['units'] = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [1,2,3])->sortBy('hr_unit_id')->pluck('hr_unit_name', 'hr_unit_id');
             $data['bill_type'] = collect(bill_type_by_id());
+            /*$data['units'] = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [1,2,3])->sortBy('hr_unit_id')->values();
+            $data['from_date'] = date('Y-m-d');
+            $data['to_date'] = date('Y-m-d');
+            $data['max_date'] = date('Y-m-d');
+            $data['bill_type'] = BillType::get();
+            return view('hr.operation.support.tiffin-process', compact('data'));*/
         }elseif($type == 'holiday-roster'){
             $data['units'] = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [2,3])->sortBy('hr_unit_id')->pluck('hr_unit_name', 'hr_unit_id');
         }else{
@@ -406,23 +413,29 @@ class SupportController extends Controller
 
     public function getTiffinDinnerProcess($params)
     {
-        
+        $data['type'] = 'error';
         if($params['unit'] == null){
-            return 'Unit fields required!';
+            $data['message'] = 'Unit fields required!';
+            return $data;
         }elseif($params['unit'] != '1'){
-            return 'This unit process not completed!';
+            $data['message'] = 'This unit process not completed!';
+            return $data;
         }
         if($params['from_date'] == null || $params['to_date'] == null){
-            return 'Date Mismatch!';
+            $data['message'] = 'Date Mismatch!';
+            return $data;
         }elseif($params['from_date'] > $params['to_date']){
-            return 'Date selection wrong!';
+            $data['message'] = 'Date selection wrong!';
+            return $data;
         }
         if($params['from_date'] < '2023-04-01'){
-            return 'Bill process May 2023 will be selected from next month';
+            $data['message'] = 'Bill process May 2023 will be selected from next month';
+            return $data;
         }
         // check bill
         if(!in_array($params['bill_type'], [1,2])){
-            return 'Only Tiffin/Dinner allow';
+            $data['message'] = 'Only Tiffin/Dinner allow';
+            return $data;
         }
         $fromDate = $params['from_date'];
         $toDate = $params['to_date'];
@@ -435,16 +448,66 @@ class SupportController extends Controller
         $lock['unit_id'] = $params['unit'];
         $lockActivity = monthly_activity_close($lock);
         if($lockActivity == 1){
-            return 'Month of '.$date.' activity close!';
+            $data['message'] = 'Month of '.$date.' activity close!';
+            return $data;
         }
         if($params['bill_type'] == 1){
             return $this->setTiffinBillMBM($startDate, $endDate, $date);
         }elseif($params['bill_type'] == 2){
             return $this->setDinnerBillMBM($startDate, $endDate, $date);
         }else{
-            return 'This type of billing process is not yet developed in ERP';
+            $data['message'] = 'This type of billing process is not yet developed in ERP';
+            return $data;
         }
         
+    }
+
+    public function processBill(Request $request)
+    {
+        $params = $request->all();
+        $data['type'] = 'error';
+        if($params['unit'] == null){
+            $data['message'] = 'Unit fields required!';
+            return $data;
+        }
+        if($params['in_date'] == null){
+            $data['message'] = 'Date Mismatch!';
+            return $data;
+        }
+        if($params['in_date'] < '2023-04-01'){
+            $data['message'] = 'Bill process May 2023 will be selected from next month';
+            return $data;
+        }
+        // check bill
+        if(!in_array($params['bill_type'], [1,2])){
+            $data['message'] = 'Only Tiffin/Dinner allow';
+            return $data;
+        }
+        $in_date = date('Y-m-d', strtotime($params['in_date']));
+        $date = date('Y-m-', strtotime($in_date));
+        // check salary month close/not
+        $lock['month'] = date('m', strtotime($in_date));
+        $lock['year'] = date('Y', strtotime($in_date));
+        $lock['unit_id'] = $params['unit'];
+        $lockActivity = monthly_activity_close($lock);
+        if($lockActivity == 1){
+            $data['message'] = 'Month of '.$date.' activity close!';
+            return $data;
+        }
+        
+        /*$getBill = DB::table("hr_bill AS t")
+            ->select('t.*', 'b.as_designation_id', 'b.as_location', 'b.as_subsection_id', 'b.as_department_id', 'b.as_unit_id', 'b.associate_id')
+            ->leftJoin('hr_as_basic_info AS b', function($q){
+                $q->on('b.as_id', 't.as_id');
+            })
+            ->where('t.bill_type', $params['bill_type'])
+            ->where('b.as_unit_id', $params['unit'])
+            ->where('t.bill_date', $in_date)
+            ->delete();*/
+        if($params['unit'] == 2){
+            $this->setTiffinBillCEIL($in_date, $params['bill_type']);
+        }
+
     }
 
     public function setTiffinBillMBM($startDate, $endDate, $date)
@@ -481,9 +544,9 @@ class SupportController extends Controller
             ->whereNotIn('b.as_location', [12,13])
             ->where('b.as_emp_type_id', 3)
             ->where('m.remarks', '!=', 'DSI')
-            ->whereNotIn('b.as_subsection_id', [185,108])
+            //->whereNotIn('b.as_subsection_id', [185,108])
             ->whereNotIn('b.as_designation_id', [408,397,218,229,204,211,356,470,407,221,293,375,449,196,454,402,463])
-            ->whereNotIn('b.as_department_id', [53,56])
+            //->whereNotIn('b.as_department_id', [53,56])
             ->get()
             ->keyBy('asdate')
             ->toArray();
@@ -545,7 +608,9 @@ class SupportController extends Controller
                 DB::table('hr_bill')->insertOrIgnore(collect($n)->toArray());
             }
         }
-        return 'Successfully tiffin bill process for '.$startDate.' To '.$endDate;
+        $result['type'] = 'success';
+        $result['message'] = 'Successfully tiffin bill process for '.$startDate.' To '.$endDate;
+        return $result;
     }
 
     public function setDinnerBillMBM($startDate, $endDate, $date)
@@ -571,9 +636,14 @@ class SupportController extends Controller
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_attendance_mbm AS m')
             ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id')
+            ->join('hr_as_basic_info AS b', function($q){
+                $q->on('b.as_id', 'm.as_id');
+            })
             ->where('m.in_date', $day)
+            ->whereNotIn('b.as_location', [12,13])
             ->where('m.out_time', '>', $addEndDate.' 03:00:00')
-            ->where('m.night_flag', 1)
+            ->where('m.in_time', '<', $day.' 22:30:00')
+            // ->where('m.night_flag', 1)
             ->where('m.remarks', '!=', 'DSI')
             ->get()
             ->keyBy('asdate')
@@ -599,7 +669,162 @@ class SupportController extends Controller
                 DB::table('hr_bill')->insertOrIgnore(collect($n)->toArray());
             }
         }
-        return 'Successfully Dinner bill process for '.$startDate.' To '.$endDate;
+        $result['type'] = 'success';
+        $result['message'] = 'Successfully Dinner bill process for '.$startDate.' To '.$endDate;
+        return $result;
+    }
+
+    public function setTiffinBillCEIL($in_date, $bill_type)
+    {
+        $data = [];
+        $insert = [];
+
+        $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($in_date)));
+        $getatt = DB::table('hr_attendance_ceil AS m')
+            ->select('m.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.associate_id', 'b.as_emp_type_id', 'b.as_designation_id', 'b.as_section_id', DB::raw('TIME(shift_start) AS shift_time'), DB::raw('TIME(in_time) AS intime'))
+            ->join('hr_as_basic_info AS b', function($q){
+                $q->on('b.as_id', 'm.as_id');
+            })
+            ->where('m.in_date', $in_date)
+            ->whereNoTNull('m.in_time')
+            ->whereNoTNull('m.shift_end')
+            ->whereDate('m.night_flag', 0)
+            ->where('m.shift_start', '<', $in_date.' 09:01:00')
+            ->where('b.as_unit_id', 2)
+            ->where('b.as_location', 7)
+            ->where('m.remarks', '!=', 'DSI')
+            ->where('b.as_subsection_id', '!=', 108)
+            ->whereNotIn('b.as_department_id', [53,64])
+            ->get()->groupBy('shift_time', true);
+        // dd($getatt);
+        foreach ($getatt as $key => $att) {
+            
+            if($key == '06:00:00'){
+                dd("HI");
+                $att = collect($att)->where('intime','>', '18:59:59');
+                dd($att);
+                foreach ($att as $key1 => $value) {
+                    if($value->out_time > '2023-08-01 19:00:00'){
+                        dd($value);
+                    }
+                    $inDate = $value->in_date;
+                    $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($inDate)));
+                    $amount = 0;
+                    // for 20 tk
+                    if(strtotime(date('Y-m-d H:i:s', strtotime($value->out_time))) >= strtotime(date('Y-m-d H:i:s', strtotime($inDate.' 19:00:00'))) && strtotime(date('Y-m-d H:i:s', strtotime($value->out_time))) <= strtotime(date('Y-m-d H:i:s', strtotime($inDate.' 20:59:59')))){
+                        $amount = 20;
+                    }elseif(strtotime(date('Y-m-d H:i:s', strtotime($value->out_time))) >= strtotime(date('Y-m-d H:i:s', strtotime($inDate.' 21:00:00'))) && strtotime(date('Y-m-d H:i:s', strtotime($value->out_time))) <= strtotime(date('Y-m-d H:i:s', strtotime($inDate.' 22:59:59')))){
+                        $amount = 30;
+                    }elseif(strtotime(date('Y-m-d H:i:s', strtotime($value->out_time))) >= strtotime($inDate.' 23:00:00') && strtotime(date('Y-m-d H:i:s', strtotime($value->out_time))) <= strtotime($addEndDate.' 00:59:59')){
+                        $amount = 50;
+                    }elseif(strtotime(date('Y-m-d H:i:s', strtotime($value->out_time))) >= strtotime($addEndDate.' 01:00:00')){
+                        $amount = 70;
+                    }
+                    if($amount > 0){
+                        $specialFlag = $this->getCheckSpecialEmp($value);
+                        if($specialFlag == 1 && in_array($amount, [20, 30])){
+                            $amount = $amount == 20?25:40;
+                        }
+                        dd($value, $amount);
+                        $insert[] = [
+                            'as_id' => $value->as_id,
+                            'bill_date' => $value->in_date,
+                            'bill_type' => 1,
+                            'amount' => $amount,
+                            'pay_status' => 0
+                        ];
+                    }
+                }
+            }elseif($key == '07:00:00'){
+                $att = collect($att)->where('intime','>', '19:59:59');
+                dd($att);
+                foreach ($att as $key1 => $value) {
+                    $inDate = $value->in_date;
+                    $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($inDate)));
+                    $amount = 0;
+                    // for 20 tk
+                    if(strtotime(date('Y-m-d H:i:s', strtotime($value->out_time))) >= strtotime($inDate.' 20:00:00') && strtotime(date('Y-m-d H:i:s', strtotime($value->out_time))) <= strtotime($inDate.' 21:59:59')){
+                        $amount = 20;
+                    }elseif(strtotime(date('Y-m-d H:i:s', strtotime($value->out_time))) >= strtotime($inDate.' 22:00:00') && strtotime(date('Y-m-d H:i:s', strtotime($value->out_time))) <= strtotime($inDate.' 23:59:59')){
+                        $amount = 30;
+                    }elseif(strtotime(date('Y-m-d H:i:s', strtotime($value->out_time))) > strtotime($inDate.' 23:59:59') && strtotime(date('Y-m-d H:i:s', strtotime($value->out_time))) <= strtotime($addEndDate.' 01:59:59')){
+                        $amount = 50;
+                    }elseif(strtotime(date('Y-m-d H:i:s', strtotime($value->out_time))) >= strtotime($addEndDate.' 02:00:00')){
+                        $amount = 70;
+                    }
+                    if($amount > 0){
+                        dd($value, $amount);
+                        $specialFlag = $this->getCheckSpecialEmp($value);
+                        if($specialFlag == 1 && in_array($amount, [20, 30])){
+                            $amount = $amount == 20?25:40;
+                        }
+                        $insert[] = [
+                            'as_id' => $value->as_id,
+                            'bill_date' => $value->in_date,
+                            'bill_type' => 1,
+                            'amount' => $amount,
+                            'pay_status' => 0
+                        ];
+                    }
+                }
+            } elseif($key == '08:00:00'){
+                dd(strtotime(date('Y-m-d H:i:s', strtotime('2023-08-01 17:01:01'))), strtotime('2023-08-01 21:00:00'));
+                $att = collect($att)->where('intime','>', '20:59:59');
+                dd($att);
+                foreach ($att as $key1 => $value) {
+                    $inDate = $value->in_date;
+                    $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($inDate)));
+                    $amount = 0;
+                    // for 20 tk
+                    if(strtotime(date('Y-m-d H:i:s', strtotime($value->out_time))) >= strtotime($inDate.' 21:00:00') && strtotime(date('Y-m-d H:i:s', strtotime($value->out_time))) <= strtotime($inDate.' 22:59:59')){
+                        $amount = 20;
+                    }elseif(strtotime(date('Y-m-d H:i:s', strtotime($value->out_time))) >= strtotime($inDate.' 23:00:00') && strtotime(date('Y-m-d H:i:s', strtotime($value->out_time))) <= strtotime($addEndDate.' 00:59:59')){
+                        $amount = 30;
+                    }elseif(strtotime(date('Y-m-d H:i:s', strtotime($value->out_time))) >= strtotime($addEndDate.' 01:00:00') && strtotime(date('Y-m-d H:i:s', strtotime($value->out_time))) <= strtotime($addEndDate.' 02:59:59')){
+                        $amount = 50;
+                    }elseif(strtotime(date('Y-m-d H:i:s', strtotime($value->out_time))) >= strtotime($addEndDate.' 03:00:00')){
+                        $amount = 70;
+                    }
+                    if($amount > 0){
+                        // dd($value, $amount);
+                        $specialFlag = $this->getCheckSpecialEmp($value);
+                        if($specialFlag == 1 && in_array($amount, [20, 30])){
+                            $amount = $amount == 20?25:40;
+                        }
+                        $insert[] = [
+                            'as_id' => $value->as_id,
+                            'bill_date' => $value->in_date,
+                            'bill_type' => 1,
+                            'amount' => $amount,
+                            'pay_status' => 0
+                        ];
+                        
+                    }
+                }
+            }
+        }
+        
+        dd($insert);
+        if(count($insert) > 0){
+            $chunk = collect($insert)->chunk(200);
+            foreach ($chunk as $key => $n) {        
+                DB::table('hr_bill')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
+        $result['type'] = 'success';
+        $result['message'] = 'Successfully tiffin bill process for '.$startDate.' To '.$endDate;
+        return $result;
+    }
+
+    public function getCheckSpecialEmp($value='')
+    {
+        $flag = 0;
+        if(in_array($value->as_section_id, [127,171]) && in_array($value->as_designation_id, [255,256, 271, 272, 302, 315, 355, 371])){
+            $flag = 1;
+        }elseif(in_array($value->as_section_id, [124,170]) && in_array($value->as_designation_id, [225,354, 432, 436])){
+            $flag = 1;
+        }
+        return $flag;
     }
 
     public function getRocketProcess($request)

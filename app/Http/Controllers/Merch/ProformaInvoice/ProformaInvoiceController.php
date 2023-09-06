@@ -214,6 +214,13 @@ class ProformaInvoiceController extends Controller
                     }
                 }
                 if ($data->status == '1') {
+                    if(in_array($data->tt_foc_type, [1,3])){
+                        if($data->tt_approval_status == 0){
+                            return '<span class="label bg-warning text-black">Approval Pending</span>';
+                        }elseif ($data->tt_approval_status == 2) {
+                            return '<span class="label bg-danger">Approval Rejected</span>';
+                        }
+                    }
                     $btn = '<span class="label bg-success">Sent Commercial</span>';
                     if($data->c_n_b_approval == '0'){
                         $btn .= '<br><span class="label bg-warning text-black">C&B Pending</span>';
@@ -236,6 +243,13 @@ class ProformaInvoiceController extends Controller
                 } else if ($data->status == '5') {
                     return '<span class="label bg-success">Store Received Goods</span>';
                 } elseif ($data->status == '6') {
+                    if(in_array($data->tt_foc_type, [1,3])){
+                        if($data->tt_approval_status == 0){
+                            return '<span class="label bg-success">Approval Pending</span>';
+                        }elseif ($data->tt_approval_status == 2) {
+                            return '<span class="label bg-success">Approval Rejected</span>';
+                        }
+                    }
                     return '<span class="label bg-success">Sent Commercial</span>';
                 } elseif ($data->status == '7') {
                     return '<span class="label bg-danger">Back Commercial</span>';
@@ -399,10 +413,10 @@ class ProformaInvoiceController extends Controller
                             $piEditFlag = 1;
                         }
                     }
-                    if($data->tt_foc_type == 1 && $data->tt_approval_status != 2)
+                    /*if($data->tt_foc_type == 1 && $data->tt_approval_status != 2)
                     {
                         $piEditFlag = 1;
-                    }
+                    }*/
                     if($piEditFlag == 0){
                         $piEClass = "";
                         $piEDisble = "";

@@ -36,48 +36,6 @@ class GateInController extends Controller
      */
     public function index()
     {
-        /*$data = DB::table('mbmcomm.import_master AS a')
-            ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
-            ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
-            ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
-            ->leftJoin('mr_port AS d', 'a.port_id', 'd.id')
-            ->join('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
-            ->leftjoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
-            ->leftjoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
-            ->leftJoin('mr_supplier as s', 'b.mr_supplier_id', 's.sup_id')
-            ->where('a.delivery', '<>', null)
-            ->where('a.store_receive_status', '<>', 1)
-        // ->orderBy('gi.id', 'DESC')
-            ->select('a.*', 'b.lc_number','b.lc_status', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name',
-            'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name')
-            ->orderByDesc('a.id')
-            ->get();
-        $gate_in_data = DB::table('mbm_store_inventory.gate_in')
-        ->whereIn('import_master_id', $data->pluck('id'))
-        ->orderByDesc('id')
-        ->get();
-
-        $uom = uom_by_id();
-        collect($data)->map(function ($q) use ($gate_in_data, $uom) {
-            $q->pkg_uom = $uom[$q->pkg_uom_id]->measurement_short_name??null;
-            if ($q->lc_status == 'Local') {
-                $q->package = $q->fab_qty . (((isset($q->fab_qty) && $q->fab_qty != 0) && (isset($q->acc_qty) && $q->acc_qty != 0))  ? ',' : '') . $q->acc_qty;
-                $q->pkg_uom = ($uom[$q->fab_uom_id]->measurement_short_name ?? null) . (((isset($q->fab_qty) && $q->fab_qty != 0) && (isset($q->acc_qty) && $q->acc_qty != 0))  ? ',' : '') . ($uom[$q->acc_uom_id]->measurement_short_name ?? null);
-            }
-            $q->challan_no = null;
-            $q->gate_in_code = null;
-            $q->gate_in_id = null;
-            if ($q->store_receive_status == '3') {
-                $gi = $gate_in_data->where('import_master_id', $q->id)->last();
-                $q->challan_no = $gi->challan_no ?? null;
-                $q->gate_in_code = $gi->gate_in_code ?? null;
-                $q->gate_in_id = $gi->id ?? null;
-            }
-            return $q;
-
-        });*/
-
-        //        return view('store_inventory/gate_in', compact('data'));
         return view('store_inventory/gate_in');
     }
 
@@ -477,79 +435,6 @@ class GateInController extends Controller
         return view('store_inventory.gateIn.print', compact('data', 'columns'));
     }
 
-    // function list(Request $request) {
-
-    //     $query = DB::table('mbmcomm.import_master AS a')
-    //         ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
-    //         ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
-    //         ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
-    //         ->leftJoin('mr_port AS d', 'a.port_id', 'd.id')
-    //         ->join('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
-    //         ->leftjoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
-    //         ->leftjoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
-    //         ->leftJoin('mr_supplier as s', 'b.mr_supplier_id', 's.sup_id')
-    //         ->leftJoin('uom', 'a.pkg_uom_id', 'uom.id')
-    //         ->leftjoin('mbm_store_inventory.gate_in AS gi', 'a.id', 'gi.import_master_id')
-    //         ->where('a.delivery', '<>', null)
-    //         ->where('a.store_receive_status', '<>', 1)
-    //     // ->orderBy('gi.id', 'DESC')
-    //         ->groupBy('a.id')
-    //         ->distinct()
-    //         ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'gi.challan_no', 'gi.gate_in_code', 'gi.id as gate_in_id');
-    //     // dd($query->get());
-    //     return $this->commService->sortPaginate($query, $request);
-    // }
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(Request $request, $id)
     {
         $validator = Validator::make($request->all(), [
@@ -658,42 +543,20 @@ class GateInController extends Controller
             //packing info update
             if ($master_data->gi_type == '1') {
                 $cm_st_inspection_master = DB::table('mbmcomm.st_inspection_master')->where('import_master_id', $master_data->id)->first();
-                $cm_st_inspection_fabric_summery = DB::table('mbmcomm.gate_in_details_fabric_summary')->where('import_master_id', $master_data->id)->get();
+                // $cm_st_inspection_fabric_summery = DB::table('mbmcomm.gate_in_details_fabric_summary')->where('import_master_id', $master_data->id)->get();
                 $cm_st_inspection_fabric = DB::table('mbmcomm.st_inspection_fabric as fab')
                     ->leftJoin('mbmcomm.po_roll as pr', 'fab.id', 'pr.st_inspection_fabric_id')
                     ->select('fab.*', 'pr.po_id', 'pr.po_qty', 'pr.roll_qty')
                     ->where('fab.import_master_id', $master_data->id)->get();
-
-                //Inspection Master
-                $inspection_master = InspectionMaster::create(collect($cm_st_inspection_master)
+                if($cm_st_inspection_master && count($cm_st_inspection_fabric) > 0)
+                {
+                    //Inspection Master
+                    $inspection_master = InspectionMaster::create(collect($cm_st_inspection_master)
                     ->only(['qty', 'act_qty', 'uom', 'inspection_result', 'package_qty'])->merge(['gi_id' => $gate_in_id, 'gi_type' => 2,'type'=>1, 'inspection_date' => date('Y-m-d'), 'created_by' => $createdBy])->all());
 
-                //Fabric Summary
-                $fabric_summary = collect($cm_st_inspection_fabric_summery)->map(function ($item) use ($gate_in_id, $dateTime) {
-                    return collect($item)->except(['id', 'inspection_id', 'created_at', 'updated_at'])->merge(['gate_in_id' => $gate_in_id, 'created_at' => $dateTime])->all();
-                })->values()->all();
-                $inspection_summery = InspectionFabricSummary::insert($fabric_summary);
-
-                $cm_st_gate_in_details = collect(DB::table('mbmcomm.gate_in_details')->where('import_master_id', $master_data->id)->get())
-                ->map(function ($q) use ($cm_st_inspection_fabric, $inspection_master, $gate_in_id) {
-                    return collect($q)->merge(['fabric_rolls' => collect($cm_st_inspection_fabric)->where('gi_child_id', $q->id)->map(function ($r) use ($inspection_master) {
-                        return collect($r)->only([
-                            "sup_roll_no", "status", "inv_width", "lot_no", "inv_yds",
-                            "act_yds", "inspection_status", "clr_id", "total_point", "avg_point",
-                            "total_first_pt", "total_second_pt", "total_third_pt", "total_fourth_pt",
-                            "stl_id", "order_id", "po_id", "cutable_witdh", "inspection_entry_status",
-                            "clr_name", "reference_clr_id", "reference_clr_code",
-                            "po_qty", "roll_qty",
-                        ])->merge(['inspection_id' => $inspection_master->id])->all();
-                    })->values()->all(), 'gate_in_id' => $gate_in_id])->except(['id','inspection_id'])->all();
-                });
-
-                $po_rolls_data = [];
-                foreach ($cm_st_gate_in_details as $key => $gi_details) {
-                    $gi_child = GateInDetails::create(collect($gi_details)->except(['fabric_rolls'])->all());
-
-                    $chunk = collect($gi_details['fabric_rolls'])->chunk(20);
-
+                    //Inspection Fabric
+                    $count = 0;
+                    $chunk = collect($cm_st_inspection_fabric)->chunk(20);
                     foreach ($chunk as $key => $n) {
                         foreach (collect($n)->toArray() as $rollInfo) {
                             $rollMonthYear = date('ym');
@@ -702,26 +565,26 @@ class GateInController extends Controller
                                 ->max('roll_no_unique')) + 1;
 
                             $newRollNo = $rollMonthYear . str_pad($maxUniqueNumber, 6, 00, STR_PAD_LEFT);
-
-
-                            $po = collect($rollInfo)->only(["po_id", "po_qty", "roll_qty"]);
-                            $rollInfo = collect($rollInfo)->except(["po_id", "po_qty", "roll_qty"])->merge([
-                                'gi_child_id' => $gi_child->id,
+                            $rollInfo = collect($rollInfo)->except(["po_id", "po_qty", "roll_qty","import_master_id"])->merge([
+                                'inspection_id' => $inspection_master->id,
                                 'roll_no' => $newRollNo,
                                 'roll_no_year_month' => $rollMonthYear,
                                 'roll_no_unique' => $maxUniqueNumber,
-                                'created_by' => $createdBy
+                                'created_by' => $createdBy,
+                                'clr_group_id' => $rollInfo->reference_clr_id,
+                                'clr_group_name' => $rollInfo->clr_name,
+                                'clr_group_code' => $rollInfo->reference_clr_code,
                             ])->all();
                             $roll = InspectionFabric::create($rollInfo);
-                            $po_rolls_data[] = $po->merge(['st_inspection_fabric_id' => $roll->id, 'gate_in_id' => $gate_in_id, 'created_by' => $createdBy, 'created_at' => $dateTime])->all();
+                            if($roll)
+                            {
+                                $count++;
+                            }
                         }
                     }
-                }
-                if (count($po_rolls_data) > 0) {
-                    DB::table('mbm_store_inventory.po_roll')->insert($po_rolls_data);
+                    GateIn::findOrFail($gate_in_id)->update(['gi_type' => 2,'status' => 1,'package_status'=>0]);//gi_type = 2 package wise roll entry, status=1 inventory, package_status = 0 Initial Stage
                 }
 
-                GateIn::findOrFail($gate_in_id)->update(['gi_type' => 2, 'status' => 2]);
             }
 
             if ($master_data->gi_type == '2') {

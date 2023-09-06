@@ -20,7 +20,7 @@
                         <div class="row">
                             <div class="col-3 pb-0">
                                 <div class="form-group has-float-label has-required">
-                                    <input type="text" v-model="inputField.supplier_name" @input="getSupplierWisePi(1)"  @keyup.enter="getSupplierWisePi(2)" class="form-control" id="supplier"
+                                    <input type="text" v-model="inputField.supplier_name" @keyup.enter="getSupplierWisePi(2)" class="form-control" id="supplier"
                                         autocomplete="off" placeholder="Enter Supplier Name" />
                                     <label for="supplier">Supplier</label>
                                 </div>
@@ -362,6 +362,19 @@ export default {
                 });
             }
 
+
+            let found_uncheck_pi = false;
+            Object.values(filteredPi).forEach(function (val) {
+                if (val.check == false) {
+                    found_uncheck_pi = true;
+                }
+            });
+            if (found_uncheck_pi) {
+                this.check_all_pi = false;
+            } else {
+                this.check_all_pi = true;
+            }
+
             return filteredPi;
         },
     },
@@ -392,18 +405,18 @@ export default {
             if (this.check_all_pi) {
                 let total_pi_qty = 0;
                 let total_receive_qty = 0;
-                Object.values(this.inputField.pi).forEach(function (val) {
+                Object.values(this.filteredPiData).forEach(function (val) {
                     val.check = true;
                 });
             } else {
-                Object.values(this.inputField.pi).forEach(function (val) {
+                Object.values(this.filteredPiData).forEach(function (val) {
                     val.check = false;
                 });
             }
         },
         check_all_pi_data_are_select_or_not() {
             let found_uncheck_pi = false;
-            Object.values(this.inputField.pi).forEach(function (val) {
+            Object.values(this.filteredPiData).forEach(function (val) {
                 if (val.check == false) {
                     found_uncheck_pi = true;
                 }

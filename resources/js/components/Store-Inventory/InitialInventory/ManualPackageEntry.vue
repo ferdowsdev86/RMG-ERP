@@ -17,21 +17,42 @@
                     <div class="modal-content-result content-result" id="body_result_section">
                         <div class="panel">
                             <div class="panel-body p-0">
+                                <div class="col-md-12 py-0">
+                                    <div class="form-inline mb-0 px-4 pb-0 float-right">
+                                        <label><b>Send To</b></label>
+                                        <div class="custom-control custom-radio custom-control-inline ml-3">
+                                            <input type="radio" name="send_to" id="send_to_inspection" class="custom-control-input" v-model="fields.send_status" value="inspection"/>
+                                            <label class="custom-control-label cursor-pointer" for="send_to_inspection">Inspection</label>
+                                        </div>
+                                        <div class="custom-control custom-radio custom-control-inline">
+                                            <input type="radio" name="send_to" id="send_to_inventory" class="custom-control-input" v-model="fields.send_status" value="inventory" />
+                                            <label class="custom-control-label cursor-pointer" for="send_to_inventory">Inventory</label>
+                                        </div>
+                                    </div>
+                                </div>
                                 <div class="col-md-12">
                                     <table class="table table-sm table-bordered">
                                         <thead>
                                             <tr class="sticky-top">
-                                                <th scope="col" class="text-center bg-primary" style="white-space:nowrap;">SL</th>
-                                                <th scope="col" class="text-center bg-primary">Color Group</th>
-                                                <th scope="col" class="text-center bg-primary" style="white-space:nowrap;">Total Roll</th>
-                                                <th scope="col" class="text-center bg-primary" style="white-space:nowrap;">Total Qty</th>
-                                                <th scope="col" class="text-center bg-primary" style="width:180px;">Color <i class="fa fa-refresh refresh-btn" @click="refresh_color_list"></i></th>
-                                                <th scope="col" class="text-center bg-primary" style="width:180px;">Color Roll</th>
-                                                <th scope="col" class="text-center bg-primary" style="width:180px;">Color Qty</th>
-                                                <th scope="col" class="text-center bg-primary" style="width:200px;">Style</th>
-                                                <th scope="col" class="text-center bg-primary" style="white-space:nowrap;">Style Roll</th>
-                                                <th scope="col" class="text-center bg-primary" style="white-space:nowrap;">Style Qty</th>
-                                                <th scope="col" class="text-center bg-primary"></th>
+                                                <th scope="col" class="text-center bg-primary vam" rowspan="2" style="white-space:nowrap;">SL</th>
+                                                <th scope="col" class="text-center bg-primary vam" rowspan="2" style="white-space:nowrap;">Color Group</th>
+                                                <th scope="col" class="text-center bg-primary vam" rowspan="2" style="white-space:nowrap;">Total Roll</th>
+                                                <th scope="col" class="text-center bg-primary vam" colspan="2" style="white-space:nowrap;">Total Qty</th>
+                                                <th scope="col" class="text-center bg-primary vam" rowspan="2" style="width:180px;">Color <i class="fa fa-refresh refresh-btn" @click="refresh_color_list" title="Refresh Color List" style="cursor: pointer;"></i></th>
+                                                <th scope="col" class="text-center bg-primary vam" rowspan="2" style="width:180px;">Color Roll</th>
+                                                <th scope="col" class="text-center bg-primary vam" colspan="2" style="width:180px;">Color Qty</th>
+                                                <th scope="col" class="text-center bg-primary vam" rowspan="2" style="width:200px;">Style</th>
+                                                <th scope="col" class="text-center bg-primary vam" rowspan="2" style="white-space:nowrap;">Style Roll</th>
+                                                <th scope="col" class="text-center bg-primary vam" colspan="2" style="white-space:nowrap;">Style Qty</th>
+                                                <th scope="col" class="text-center bg-primary vam" rowspan="2"></th>
+                                            </tr>
+                                            <tr>
+                                                <th scope="col" class="text-center bg-primary vam">Yds.</th>
+                                                <th scope="col" class="text-center bg-primary vam">Mtr.</th>
+                                                <th scope="col" class="text-center bg-primary vam">Yds.</th>
+                                                <th scope="col" class="text-center bg-primary vam">Mtr.</th>
+                                                <th scope="col" class="text-center bg-primary vam">Yds.</th>
+                                                <th scope="col" class="text-center bg-primary vam">Mtr.</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -42,6 +63,7 @@
                                                     <td class="text-center" style="white-space:nowrap;" v-if="j === 0 && k === 0" :rowspan="color.colors.reduce((n, {row}) => parseInt(n) + parseInt(row), 0)">{{ color.clr_name }}</td>
                                                     <td class="text-center" style="white-space:nowrap;" v-if="j === 0 && k === 0" :rowspan="color.colors.reduce((n, {row}) => parseInt(n) + parseInt(row), 0)">{{ color.total_roll }}</td>
                                                     <td class="text-center" style="white-space:nowrap;" v-if="j === 0 && k === 0" :rowspan="color.colors.reduce((n, {row}) => parseInt(n) + parseInt(row), 0)">{{ color.total_roll_qty }}</td>
+                                                    <td class="text-center" style="white-space:nowrap;" v-if="j === 0 && k === 0" :rowspan="color.colors.reduce((n, {row}) => parseInt(n) + parseInt(row), 0)">{{ color.total_roll_qty_mtr }}</td>
                                                     <td v-if="k===0" style="position:relative;padding-left:25px;" :rowspan="roll_color.styles.length">
                                                         <a v-if="j === 0" data-toggle="tooltip" data-placement="top"
                                                         title="" data-original-title="Add More Color"
@@ -58,11 +80,14 @@
                                                         </v-select>
 
                                                     </td>
-                                                    <td v-if="k===0" style="text-align:center;padding-left:25px;" :rowspan="roll_color.styles.length">
+                                                    <td v-if="k===0" style="text-align:center;" :rowspan="roll_color.styles.length">
                                                         {{ roll_color.total_roll }}
                                                     </td>
-                                                    <td v-if="k===0" style="text-align:center;padding-left:25px;" :rowspan="roll_color.styles.length">
+                                                    <td v-if="k===0" style="text-align:center;" :rowspan="roll_color.styles.length">
                                                         {{ roll_color.receive_qty }}
+                                                    </td>
+                                                    <td v-if="k===0" style="text-align:center;" :rowspan="roll_color.styles.length">
+                                                        {{ roll_color.receive_qty > 0 ? parseFloat(roll_color.receive_qty * 0.9144).toFixed(2) : '' }}
                                                     </td>
                                                     <td style="position:relative;padding-left:25px;">
                                                         <a v-if="k === 0" data-toggle="tooltip" data-placement="top"
@@ -82,7 +107,10 @@
                                                     </td>
                                                     <td class="text-center" style="white-space:nowrap;">{{ style.total_roll }}</td>
                                                     <td class="text-center" style="white-space:nowrap;width: 100px;">
-                                                        <input type="number" min="0" class="form-control text-center" style="width: 100px;" :id="`item-style-${i}-${j}-${k}`" v-model="style.receive_qty">
+                                                        <input type="number" min="0" class="form-control text-center" readonly style="width: 100px;" :id="`item-style_yds-${i}-${j}-${k}`" v-model="style.receive_qty">
+                                                    </td>
+                                                    <td class="text-center" style="white-space:nowrap;width: 100px;">
+                                                        <input type="number" min="0" class="form-control text-center" readonly style="width: 100px;" :id="`item-style_mtr-${i}-${j}-${k}`" :value="style.receive_qty > 0 ? parseFloat(style.receive_qty * 0.9144).toFixed(2) : ''">
                                                     </td>
                                                     <td class="text-center">
                                                         <button type="button"
@@ -154,11 +182,15 @@
                                                 <input type="text" class="form-control bg-white text-dark" v-model.trim="btb_filter.sup_roll_no" placeholder="Supplier Roll No.">
                                             </th>
                                             <th scope="col" class="text-center bg-primary">
-                                                <input type="text" class="form-control bg-white text-dark" v-model.trim="btb_filter.inv_yds" placeholder="Supplier Length (Yds./Mtr.)">
+                                                <input type="text" class="form-control bg-white text-dark" v-model.trim="btb_filter.inv_yds" placeholder="Length Yds">
+                                            </th>
+                                            <th scope="col" class="text-center bg-primary">
+                                                <input type="text" class="form-control bg-white text-dark" v-model.trim="btb_filter.inv_mtr" placeholder="Length Mtr">
                                             </th>
                                             <th scope="col" class="text-center bg-primary">
                                                 <input type="text" class="form-control bg-white text-dark" v-model.trim="btb_filter.lot_no" placeholder="Lot No.">
                                             </th>
+                                            <th scope="col" class="text-center bg-primary">Barcode</th>
                                             <th scope="col" class="text-center bg-primary" style="padding-bottom: 0px;">
                                                 <input type="checkbox" id="check_all" v-model="isCheckAll" @click='checkAllManualRoll()' />
                                             </th>
@@ -168,12 +200,33 @@
                                         <tr v-for="(roll, i) in colorRollList" :key="i" :style="manual_color_checked_rolls.includes(roll.id) && !style_checked_rolls.includes(roll.id) ? 'background:#ffc3c3;' : ''">
                                             <td class="text-center">{{ i + 1 }}</td>
                                             <td class="text-center">{{ roll.roll_no ?? '' }}</td>
-                                            <td class="text-center">{{ roll.cutable_width }}</td>
-                                            <td class="text-center">{{ roll.inv_width }}</td>
-                                            <td class="text-center">{{ roll.act_width }}</td>
-                                            <td class="text-center">{{ roll.sup_roll_no }}</td>
-                                            <td class="text-center">{{ roll.inv_yds }}</td>
-                                            <td class="text-center">{{ roll.lot_no }}</td>
+                                            <td class="text-center">
+                                                <!-- <input type="text" v-model="roll.cutable_width" class="form-control text-center" :id="`cutable_width_${roll.id}`"> -->
+                                                {{ roll.cutable_width }}
+                                            </td>
+                                            <td class="text-center">
+                                                <input type="text" v-model="roll.inv_width" class="form-control text-center bg-white" :id="`inv_width_${roll.id}`">
+                                            </td>
+                                            <td class="text-center">
+                                                <input type="text" v-model="roll.act_width" class="form-control text-center bg-white" :id="`act_width_${roll.id}`">
+                                            </td>
+                                            <td class="text-center">
+                                                <input type="text" v-model="roll.sup_roll_no" class="form-control text-center bg-white" :id="`sup_roll_no_${roll.id}`">
+                                            </td>
+                                            <td class="text-center">
+                                                <input type="text" v-model="roll.inv_yds" @input="convertYdsToMtr(roll)" class="form-control text-center bg-white" :id="`inv_yds_${roll.id}`">
+                                            </td>
+                                            <td class="text-center">
+                                                <input type="text" v-model="roll.inv_mtr" @input="convertMtrToYds(roll)" class="form-control text-center bg-white" :id="`inv_mtr_${roll.id}`">
+                                            </td>
+                                            <td class="text-center">
+                                                <input type="text" v-model="roll.lot_no" class="form-control text-center bg-white" :id="`lot_no_${roll.id}`">
+                                            </td>
+                                            <td v-if="roll.roll_no" @click="printSlip(roll)" class="text-center">
+                                                <barcode :value="roll.roll_no" tag="svg"
+                                                    :options="{ height: 25, width: 0.8, displayValue: false, }">
+                                                </barcode>
+                                            </td>
                                             <td style="text-align: center;">
                                                 <input type="checkbox" :disabled="manual_color_checked_rolls.includes(roll.id) && !style_checked_rolls.includes(roll.id)" v-model="style_checked_rolls" :value="roll.id" @change="updateCheckAllManualRoll"
                                                     name="roll_no" :id="`roll_no_${roll.id}`" />
@@ -190,8 +243,10 @@
                                         <td width="70%"></td>
                                         <td width="30%">
                                             <div class="form-group has-float-label m-0" style="display: flex;justify-content: space-evenly;">
-                                                <label for="total_qty" >Total Qty</label>
+                                                <label for="total_qty" >Total Qty Yds.</label>
                                                 <input type="text" id="total_qty" style="width:120px;height: 30px;margin-right: 10px;" class="form-control text-right" v-model="total_roll_qty" autocomplete="off" readonly />
+                                                <label for="total_qty ml-2" >Total Qty Mtr.</label>
+                                                <input type="text" id="total_qty" style="width:120px;height: 30px;margin-right: 10px;" class="form-control text-right" :value="total_roll_qty > 0 ? parseFloat(total_roll_qty * 0.9144).toFixed(2) : ''" autocomplete="off" readonly />
                                                 <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
                                                     @click="manual_color_roll_dialog = false">
                                                     Close
@@ -230,12 +285,17 @@
                 </v-card-actions>
             </v-card>
         </v-dialog>
+        <slip_print :data="slip_data" v-if="printDialog" class="slippart" style="display: none;"></slip_print>
     </div>
 </template>
 
 <script>
+import slip_print from "./SlipPrint.vue";
 export default {
     name: "ManualPackageEntry",
+    components: {
+        slip_print,
+    },
     props: ['fields','color_list'],
     data() {
         return {
@@ -258,8 +318,11 @@ export default {
                 act_width:null,
                 sup_roll_no:null,
                 inv_yds:null,
+                inv_mtr:null,
                 lot_no:null,
-            }
+            },
+            slip_data:{},
+            printDialog: false,
         };
     },
     computed: {
@@ -319,6 +382,15 @@ export default {
                     );
                 });
             }
+            if (this.btb_filter.inv_mtr && this.btb_filter.inv_mtr.trim().length != 0) {
+                resultArray = resultArray.filter((item) => {
+                    return (
+                        item.inv_mtr
+                            ?.toLowerCase()
+                            .includes(this.btb_filter.inv_mtr.toLowerCase().trim())
+                    );
+                });
+            }
             if (this.btb_filter.lot_no && this.btb_filter.lot_no.trim().length != 0) {
                 resultArray = resultArray.filter((item) => {
                     return (
@@ -328,7 +400,6 @@ export default {
                     );
                 });
             }
-
             return resultArray;
         },
     },
@@ -403,18 +474,23 @@ export default {
             if(this.style_checked_rolls.length > 0)
             {
                 this.fields.manual_colors[this.manual_group_color_index].colors[this.manual_color_index].styles[this.manual_color_style_index].rolls = [];
-                Object.values(this.manual_color_rolls).forEach((roll) => {
-                    if((this.style_checked_rolls).includes(roll.id))
-                    {
-                        this.fields.manual_colors[this.manual_group_color_index].colors[this.manual_color_index].styles[this.manual_color_style_index].rolls.push(roll);
-                    }
-                });
+                this.updateColorStyleRolls();
                 this.manualAllCheckedRolls();
                 this.caclculateAllManualColorQty();
                 this.manual_color_roll_dialog = false;
             }else{
                 $.notify('Please check at least one roll','error');
             }
+        },
+        updateColorStyleRolls()
+        {
+            this.fields.manual_colors[this.manual_group_color_index].colors[this.manual_color_index].styles[this.manual_color_style_index].rolls = [];
+            Object.values(this.manual_color_rolls).forEach((roll) => {
+                if((this.style_checked_rolls).includes(roll.id))
+                {
+                    this.fields.manual_colors[this.manual_group_color_index].colors[this.manual_color_index].styles[this.manual_color_style_index].rolls.push(roll);
+                }
+            });
         },
         caclculateAllManualColorQty()
         {
@@ -433,9 +509,16 @@ export default {
             this.style_checked_rolls = [];
             if(this.isCheckAll)
             {
-                this.style_checked_rolls = this.manual_color_rolls.map(roll => roll.id);
+                Object.values(this.manual_color_rolls).forEach((roll) => {
+                    if(!(this.manual_color_checked_rolls).includes(roll.id))
+                    {
+                        this.style_checked_rolls.push(roll.id);
+                    }
+                });
             }
+            this.updateColorStyleRolls();
             this.calculateCheckedRollQty();
+            this.manualAllCheckedRolls();
         },
         updateCheckAllManualRoll()
         {
@@ -444,6 +527,16 @@ export default {
             }else{
                 this.isCheckAll = false;
             }
+            this.updateColorStyleRolls();
+            this.calculateCheckedRollQty();
+            this.manualAllCheckedRolls();
+        },
+        convertYdsToMtr(roll){
+            roll.inv_mtr = roll.inv_yds > 0 ? parseFloat(roll.inv_yds  * 0.9144).toFixed(2) : 0;
+            this.calculateCheckedRollQty();
+        },
+        convertMtrToYds(roll){
+            roll.inv_yds = roll.inv_mtr > 0 ? parseFloat(roll.inv_mtr * 1.093613).toFixed(2) : 0;
             this.calculateCheckedRollQty();
         },
         calculateCheckedRollQty()
@@ -481,6 +574,26 @@ export default {
                 .catch((err) => {
                     console.log(err);
                 });
+        },
+        printSlip(roll)
+        {
+            let color = this.fields.manual_colors[this.manual_group_color_index].colors[this.manual_color_index].clr_name;
+            this.printDialog = false;
+            setTimeout(() => {
+                this.slip_data.roll = roll;
+                this.slip_data.roll_no = roll.roll_no;
+                this.slip_data.inv_yds = roll.inv_yds;
+                this.slip_data.sup_roll_no = roll.sup_roll_no;
+                this.slip_data.article = '';
+                this.slip_data.color = color;
+                this.slip_data.gate_in_data = {
+                    hr_unit_short_name:this.fields.hr_unit_short_name,
+                    sup_name:this.fields.sup_name,
+                    inv_no:this.fields.inv_no,
+                    package:this.fields.package,
+                };
+                this.printDialog = true;
+            }, 10);
         }
     },
 }
@@ -512,5 +625,14 @@ export default {
 }
 .refresh-btn:active{
     box-shadow: none;
+}
+.sticky-head{
+    position:sticky;
+    top:0;
+    background: #fff;
+    z-index: 9999999;
+}
+.vam{
+    vertical-align: middle;
 }
 </style>

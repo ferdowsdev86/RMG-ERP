@@ -9,7 +9,7 @@ class DailyLineTargetSetupRequest extends BaseRequest
         return [
             "unit_id" => "required|integer|exists:hr_unit,hr_unit_id",
             "target_qty" => "required|numeric|min:1",
-            "hour" => "required|numeric|min:1",
+             "hour" => "required|numeric|min:1",
             "floor_id" => "required|integer|exists:hr_floor,hr_floor_id",
             "line_id" => "required|integer|exists:hr_line,hr_line_id",
             "production_date" => "required|date_format:Y-m-d",

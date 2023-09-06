@@ -1197,7 +1197,7 @@ class StyleController extends Controller
                         url("merch/style/edit/" . $data->stl_id) .
                         " class=\"dropdown-item btn btn-sm btn-dropdown-icon btn-secondary\" data-toggle=\"tooltip\" title=\"Edit Style\"><i class=\"ace-icon fa fa-pencil icon-color-edit bigger-120\"></i></a>";
                 }
-                if (isset($styleOrder[$data->stl_id]) && $style_copy) {
+                if ($style_copy) {
                     $return .= "<a class=\"dropdown-item btn btn-sm btn-dropdown-icon text-white\" data-toggle=\"tooltip\" title=\"Style Copy\" href='style_copy_search?style_no=$data->stl_id'><i class=\"ace-icon fa fa-copy bigger-120 icon-color-edit\"></i></a>";
                 }
 
@@ -1280,10 +1280,10 @@ class StyleController extends Controller
                 }
                 $copyClass = "";
                 $copyDisble = "";
-                if (!isset($styleOrder[$data->stl_id])) {
+                /*if (!isset($styleOrder[$data->stl_id])) {
                     $copyClass = "disabled-color";
                     $copyDisble = "disabled";
-                }
+                }*/
                 if ($style_copy) {
                     $return .=
                         '<a href="' .

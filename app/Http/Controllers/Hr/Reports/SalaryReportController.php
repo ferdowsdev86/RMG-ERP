@@ -43,7 +43,7 @@ class SalaryReportController extends Controller
     {
         $getSalary = $this->processSalary($request);
         if(isset($request->salary_type) && $request->salary_type == 'o-et'){
-            $getSalary = collect($getSalary)->where('ot_hour', '>', 0)->sortBy('serial');
+            $getSalary = collect($getSalary)->sortBy('serial');
             $requestCustom = $request->all();
             unset($requestCustom['salary_type']);
             // dd($requestCustom);
@@ -56,6 +56,7 @@ class SalaryReportController extends Controller
                     $q->old_ot_hour = $q->ot_hour;
                     $q->remain_ot_hour = $cusSalary->ot_hour;
                     $q->ot_hour = $q->ot_hour - $cusSalary->ot_hour;
+                    $q->others_adjust = $q->others_adjust - ($cusSalary->tiffin_adjust+$cusSalary->dinner_adjust);
                     $q->old_total_payable = $q->total_payable;
                     $q->remain_total_payable = $cusSalary->total_payable;
                     $q->total_payable = $q->total_payable - $cusSalary->total_payable;
@@ -64,6 +65,8 @@ class SalaryReportController extends Controller
                     $q->food_deduct = 0;
                     $q->others_deduct = 0;
                     $q->attendance_bonus = 0;
+                    $q->tds = 0;
+                    $q->stamp = 0;
                     $q->pay_type = '';
                     return $q;
                 }

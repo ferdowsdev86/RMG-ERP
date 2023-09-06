@@ -49,11 +49,11 @@ $segment5 = request()->segment(5);
                         <a href="{{ url('production/packing/entry') }}"><i class="las la-plus"></i>Entry</a>
                     </li>
                 @endif
-                @if($user->can('Production Packing Auto Upload'))
+                <!-- @if($user->can('Production Packing Auto Upload'))
                     <li class="@if($segment3 == 'upload-system' ) active @endif">
                         <a href="{{ url('production/packing/upload-system') }}"><i class="las la-plus"></i>Packing Upload</a>
                     </li>
-                @endif
+                @endif -->
                 @if($user->can('Production Packing List'))
                     <li class="@if($segment3 == 'list' ) active @endif">
                         <a href="{{ url('production/packing/list') }}"><i class="las la-list-ul"></i>List</a>
@@ -78,8 +78,14 @@ $segment5 = request()->segment(5);
                 <a href="{{ url('/production/challan/truck_receive') }}" class="iq-waves-effect"><i class="fa fa-bus" aria-hidden="true"></i><span>Vehicle Receive</span></a>
             </li>
         @endif
-
-         @if (auth()->user()->canany(['Daily Line Target']))
+        @if (auth()->user()->canany(['Line Loading Plan']))
+            <li class="{{ $segment2 == 'line-loading-plan' ? 'active' : '' }}">
+                <a href="{{ url('/production-tracking/line-loading-plan') }}" class="iq-waves-effect">
+                    <i class="las la-clipboard-list"></i><span>Line Loading Plan</span>
+                </a>
+            </li>
+        @endif
+        @if (auth()->user()->canany(['Daily Line Target']))
             <li class="{{ $segment2 == 'daily-line-target-setup' ? 'active' : '' }}">
                 <a href="{{ route('daily-line-target-setup.index') }}" class="iq-waves-effect">
                     <i class="las la-bullseye"></i><span>Daily Line Target </span>

@@ -42,8 +42,8 @@
    @php $user = auth()->user(); @endphp
    <div class="row">
       <div class="col-lg-4 row m-0 p-0">
-         <div class="col-sm-12 mb-3">
-            <div class="iq-card iq-card-block iq-card-stretch iq-card-height iq-user-profile-block" style="height: 75%;">
+         <div class="col-sm-12">
+            <div class="iq-card iq-card-block iq-card-stretch iq-card-height iq-user-profile-block mb-0 iq-user-height" style="height: auto;">
                <div class="iq-card-body">
                   <div class="user-details-block">
                      <div class="user-profile text-center">
@@ -956,6 +956,21 @@
                               <section id="features">
                                 <div class="container-fluid p-0 text-center">
                                     <div class="row">
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                        @php
+                                            $unit = auth()->user()->employee->as_unit_id??1;
+                                        @endphp
+                                          <a href="{{ url('production-tracking/hourly-production-status?unit_id='.$unit) }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-success d-block mauto">
+                                                <i class="las la-industry"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Production Dashboard</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
                                         @if($user->can('Cutting Production Report'))
                                         <div class="col-sm-25 ml-4 mr-0">
                                           <a href="{{ url('production-tracking/cutting_production_report') }}">

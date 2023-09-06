@@ -87,7 +87,7 @@
                  <td style="vertical-align: middle; text-align: center; border: 1px solid black; text-align: center;">{{$styleData->out_qty != 0 ? $styleData->out_qty??'':''}}</td>
                  <td style="vertical-align: middle; text-align: center; border: 1px solid black; text-align: center;">{{$styleData->totalOutQty??''}}</td>
                  @if($styleData->variation>=0)
-                 <td style="vertical-align: middle; text-align: center; border: 1px solid black; text-align: center; color:green;">{{$styleData->variation??''}}</td>
+                 <td style="vertical-align: middle; text-align: center; border: 1px solid black; text-align: center; color:black;">{{$styleData->variation??''}}</td>
                  @else
                  <td style="vertical-align: middle; text-align: center; border: 1px solid black; text-align: center; color:red;">{{$styleData->variation??''}}</td>
                  @endif 
@@ -107,7 +107,7 @@
                  <td style="vertical-align: middle; text-align: center; border: 1px solid black; text-align: center;"></td>
                  </tr>
                 @endforeach
-
+           @if($heading['floor_name']!='ALL FlOORS')
                 <tr>
                  <td style="border: 2px solid black; text-transform: uppercase; color: blue;" colspan="6"> <b style="text-transform: uppercase; color: blue;">{{$heading['floor_name']}} GRAND TOTAL</b> </td>
                  <td style="vertical-align: middle; text-align: center; border: 2px solid black; text-align: center; background-color: #ffff00;"><b>{{$totalInSummary}}</b></td>
@@ -116,7 +116,7 @@
                  <td style="vertical-align: middle; text-align: center; border: 2px solid black; text-align: center;"><b>{{$totalTillTodayOutSummary}}</b></td>
                  <td style="vertical-align: middle; text-align: center; border: 2px solid black; text-align: center;"><b>{{$totalVariationSummary}}</b></td>
                 </tr>
-          
+           @endif
             </tbody>
              @endforeach
         </table>

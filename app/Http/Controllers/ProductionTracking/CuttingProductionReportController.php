@@ -64,9 +64,14 @@ class CuttingProductionReportController extends Controller
             ->where('hr_unit_id',$request->unit_id)
             ->first()->hr_unit_name;
 
-           $floorName = DB::table('hr_floor')
-            ->where('hr_floor_id',$request->floor_id)
-            ->first()->hr_floor_name;
+            if($request->floor_id==null){
+                $floorName = 'ALL FlOORS';
+            }
+            else{
+                $floorName = DB::table('hr_floor')
+                ->where('hr_floor_id',$request->floor_id)
+                ->first()->hr_floor_name;
+            }
 
             $headerData =  ['unit_name'=>$unitName, 'production_date'=>date("d-M-Y", strtotime($request->production_date)),'floor_name'=>$floorName];      
         
@@ -81,7 +86,7 @@ class CuttingProductionReportController extends Controller
             ->leftJoin('mr_purchase_order as po','p.po_id', 'po.po_id')
             ->leftJoin('mr_material_color as mc','p.clr_id', 'mc.clr_id')
             ->leftJoin('mr_buyer as b','oe.mr_buyer_b_id', 'b.b_id')
-            ->select('p.*','b.b_shortname','oe.mr_buyer_b_id','s.stl_no','oe.order_code','po.po_no','mc.clr_name','op.opr_name','po.po_ex_fty')
+            ->select('p.*','b.b_shortname','oe.mr_buyer_b_id','s.stl_no','oe.order_code','po.po_no','mc.clr_name','op.opr_name','po.po_ex_fty',DB::raw("CONCAT_WS('-',p.stl_id,p.order_id,p.po_id,p.clr_id,p.clr_qty) as group_key"))
             ->when($request->unit_id, function($q) use ($request){
                 $q->where('p.prod_unit_id',$request->unit_id);
             })
@@ -94,11 +99,12 @@ class CuttingProductionReportController extends Controller
 
             ->where('pt.opr_id',1)
             ->where('p.status','Out')
-            ;
+            ->groupBy('group_key');
 
          
-            $dailyProductionAllData = DB::table('daily_productions')->get();
-    
+            $dailyProductionAllData = DB::table('daily_productions')
+                                    ->where('prod_unit_id',$request->unit_id)
+                                    ->get();
             $dailyProductionReportData = $dailyProductionReport->get()->map(function ($dailyProduction) use ($dailyProductionAllData) {
            
                 $dailyProductionQty = collect($dailyProductionAllData)
@@ -204,9 +210,14 @@ class CuttingProductionReportController extends Controller
             ->where('hr_unit_id',$request['unit_id'])
             ->first()->hr_unit_name;
 
-           $floorName = DB::table('hr_floor')
-            ->where('hr_floor_id',$request->floor_id)
-            ->first()->hr_floor_name;
+            if($request->floor_id==null){
+                $floorName = 'ALL FlOORS';
+            }
+            else{
+                $floorName = DB::table('hr_floor')
+                ->where('hr_floor_id',$request->floor_id)
+                ->first()->hr_floor_name;
+            }
 
             $headerData =  ['unit_name'=>$unitName, 'production_date'=>date("d-M-Y", strtotime($request->production_date)),'floor_name'=>$floorName];      
         
@@ -221,7 +232,7 @@ class CuttingProductionReportController extends Controller
             ->leftJoin('mr_purchase_order as po','p.po_id', 'po.po_id')
             ->leftJoin('mr_material_color as mc','p.clr_id', 'mc.clr_id')
             ->leftJoin('mr_buyer as b','oe.mr_buyer_b_id', 'b.b_id')
-            ->select('p.*','b.b_shortname','oe.mr_buyer_b_id','s.stl_no','oe.order_code','po.po_no','mc.clr_name','op.opr_name','po.po_ex_fty')
+            ->select('p.*','b.b_shortname','oe.mr_buyer_b_id','s.stl_no','oe.order_code','po.po_no','mc.clr_name','op.opr_name','po.po_ex_fty',DB::raw("CONCAT_WS('-',p.stl_id,p.order_id,p.po_id,p.clr_id,p.clr_qty) as group_key"))
             ->when($request['unit_id'], function($q) use ($request){
                 $q->where('p.prod_unit_id',$request['unit_id']);
             })
@@ -234,10 +245,12 @@ class CuttingProductionReportController extends Controller
 
             ->where('pt.opr_id',1)
             ->where('p.status','Out')
-            ;
+            ->groupBy('group_key');
 
          
-            $dailyProductionAllData = DB::table('daily_productions')->get();
+            $dailyProductionAllData = DB::table('daily_productions')
+                                        ->where('prod_unit_id',$request->unit_id)
+                                        ->get();
     
             $dailyProductionReportData = $dailyProductionReport->get()->map(function ($dailyProduction) use ($dailyProductionAllData) {
            

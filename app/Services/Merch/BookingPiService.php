@@ -555,7 +555,7 @@ class BookingPiService
                 "block_pi_id" => $input->block_pi_id ?? null,
                 "contract_id" => $input->contract_id ?? null,
                 'updated_by' => auth()->id()])->all());
-
+            
             $tt_approval_process = false;
             if($old_tt_foc_type < 1 && $input->tt_foc_type> 0){
                 $tt_approval_process = true;
@@ -563,7 +563,7 @@ class BookingPiService
             if($old_tt_foc_type > 0 && $pi_master->tt_approval_status == 2 && $input->tt_foc_type > 0){
                 $tt_approval_process = true;
             }
-
+            MrCommonApproval::where('subject_id', $input->id)->where('approval_name', 'pi_tt_payment')->delete();
             if($tt_approval_process)
             {
                 CmPiMaster::findOrFail($input->id)->update(['tt_approval_status' => 0]);
@@ -1100,6 +1100,7 @@ class BookingPiService
                 'remarks' => $input['remarks'],
                 'updated_by' => auth()->user()->id
             ]);
+            MrCommonApproval::where('subject_id', $pi_master_id)->where('approval_name', 'pi_tt_payment')->delete();
             if($input['tt_foc_type'] > 0){
                 $this->ttApprovalProcess($pi_master_id, $pi);
             }

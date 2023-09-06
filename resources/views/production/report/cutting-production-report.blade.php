@@ -200,7 +200,6 @@
                                     @if($loop->parent->parent->parent->index == 0 && $loop->parent->parent->index == 0  && $loop->parent->index == 0 && $loop->index == 0)
                                         <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey]['buyerWiseColSpan']}}">{{$buyerWiseKey}}</td>
                                     @endif
-                                    {{-- <td >{{ $styleWiseKey }}</td> --}}
                                     @if($loop->parent->parent->index == 0  && $loop->parent->index == 0 && $loop->index == 0)
                                         <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey]['styleWiseColSpan'] }}">{{ $styleWiseKey }}</td>
                                     @endif
@@ -212,20 +211,16 @@
                                     @if($loop->parent->index == 0 && $loop->index == 0)
                                         <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey]['orderWiseColSpan'] }}">{{ $orderWiseDataKey }}</td>
                                     @endif
-                                    {{-- <td >{{ $orderWiseDataKey }}</td> --}}
-                                 
-                                    {{-- <td>{{ $poWiseKey }}</td> --}}
-
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: right;">{{ $orderQty }}</td>
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: right;">{{ $planQty  }}</td>  
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $orderQty }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $planQty  }}</td>  
                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $planPercent }}%</td>
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{ $cuttingDay }}</td>
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{ $cuttingTotal }}</td>
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{ $cuttingTotalBalance }}</td>
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" class="cutting-bg">{{ $cuttingPercent }}%</td>
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{$dayInputSewing}}</td>
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{$dayInputTotalSewing}}</td>
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{$dayInputBalance}}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" >{{ $cuttingDay }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" >{{ $cuttingTotal }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" >{{ $cuttingTotalBalance }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" >{{ $cuttingPercent }}%</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" >{{$dayInputSewing}}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" >{{$dayInputTotalSewing}}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" >{{$dayInputBalance}}</td>
                              </tr>
                             @endforeach
                         @endforeach
@@ -235,18 +230,18 @@
 
             <tr class="font-bold ">
                 <td colspan="6" style="font-weight: bold; border: 1px solid black; vertical-align: middle; color:blue; text-transform:uppercase;">Grand Total ({{$headerData['floor_name']}})</td>
-                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: right;">{{ $totalOrderQty }}</td>
-                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: right;">{{ $totalPlanQty }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalOrderQty }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalPlanQty }}</td>
                 <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $planPercent }}%</td>
-                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{ $totalCuttingDayQty }}</td>
-                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{ $totalCuttingQty }}</td>
-                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{ $totalCuttingTotalBalance }}</td>
-                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;" class="cutting-bg">{{$noOfItem!=0? number_format((float)($totalCuttingQtyPercent / $noOfItem), 2, '.', ''):0}}
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalCuttingDayQty }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;" >{{ $totalCuttingQty }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;" >{{ $totalCuttingTotalBalance }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;" >{{$noOfItem!=0? number_format((float)($totalCuttingQtyPercent / $noOfItem), 2, '.', ''):0}}
                     %
                 </td>
-                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{$totalDayInputSewing}}</td>
-                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{$totalDayInputTotalSewing}}</td>
-                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{$totalDayInputBalance}}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;" >{{$totalDayInputSewing}}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;" >{{$totalDayInputTotalSewing}}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;" >{{$totalDayInputBalance}}</td>
             </tr>
             </tbody>
         </table>

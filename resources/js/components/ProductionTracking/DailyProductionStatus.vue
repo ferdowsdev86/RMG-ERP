@@ -78,52 +78,53 @@
                                     <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick">
                                         <thead>
                                             <tr>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">Floor Name</th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">Line</th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">Style Status</th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">Buyer</th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">Style</th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">MBM NO</th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">Color Code</th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">Color Qty</th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;"  width="6%">Floor Name</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Line</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Style Status</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Buyer</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Style</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">MBM NO</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">PO NO</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Color Code</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Color Qty</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">
                                                     Allocated <br />
                                                     Qty for <br />
                                                     Line
                                                 </th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">Day Plan <br/>Target</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Day Plan <br/>Target</th>
                                                 <!-- <th style="vertical-align: middle;" width="6%">Plan Target</th> -->
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">Day Input</th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">Floor Target</th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">Hrs</th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">Achieved</th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Day Input</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Floor Line Target</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Hrs</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Achieved</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">
                                                     Short / Excess<br />
                                                     from Plan Tgt
                                                 </th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">
                                                     Target <br>
                                                     Efficiency
                                                 </th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">
                                                     Achived <br />
                                                     Efficiency
                                                 </th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">
                                                     No. of days<br />
                                                     Running
                                                 </th>
                                                 <th style="vertical-align: middle; text-align: center;  background-color: white; border: none;" width="2%"></th>
-                                                <th style="vertical-align: middle; text-align: center;"  width="6%">
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;"  width="6%">
                                                     Total Plan <br />
                                                     Target till <br />
                                                     today
                                                 </th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">
                                                     Total Achv.<br />
                                                     till today
                                                 </th>
-                                                <th style="vertical-align: middle; text-align: center;" width="6%">Variation</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Variation</th>
                                             </tr>
                                         </thead>
                                         <template v-for="(floorData, key1) in tableData">
@@ -137,16 +138,25 @@
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.b_shortname }}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.stl_no}}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.order_code}}</td>
+                                                            <td style="vertical-align: middle; text-align: center;">{{styleData.po_no}}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.clr_name}}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.clr_qty}}</td>
-                                                            <td style="vertical-align: middle; text-align: center;" v-if=" key3==0" :rowspan="parseInt(lineData.row_count)+1">{{lineData.monthly_target }}</td>
-                                                            <td style="vertical-align: middle; text-align: center;" v-if=" key3==0" :rowspan="parseInt(lineData.row_count)+1">{{lineData.plan_target }}</td>
+                                                            <td style="vertical-align: middle; text-align: center;"> 
+                                                                <span v-if="styleData.line_loading_plan!=null">{{ styleData.line_loading_plan.allocated_qty }}</span>
+                                                            </td>
+                                                            <!-- <td style="vertical-align: middle; text-align: center;">
+                                                                <span>{{ styleData.total_plan_target }}</span>
+                                                            </td> -->
+                                                            <td style="vertical-align: middle; text-align: center;" v-if=" key3==0" :rowspan="parseInt(lineData.row_count)+1" v-html="floorPlan(lineData.value)"></td>
+
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.in_qty }}</td>
                                                             <td style="vertical-align: middle; text-align: center;" v-if=" key3==0" :rowspan="parseInt(lineData.row_count)+1">{{lineData.target_qty }}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.hour}}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.out_qty }}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.shortQty }}</td>
-                                                            <td style="vertical-align: middle; text-align: center;">{{styleData.targetEfficiency}}%</td>
+                                                            <td style="vertical-align: middle; text-align: center;">
+                                                                <span v-if="styleData.line_loading_plan!=null">{{ styleData.line_loading_plan.plan_eff }}</span>
+                                                            </td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.average}}%</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.countDay == 0 ? 1 : styleData.countDay}}</td>
                                                             <td style="vertical-align: middle; text-align: center;" v-if=" key3==0" :rowspan="lineData.row_count"></td>
@@ -173,9 +183,11 @@
                                                         <td></td>
                                                         <td></td>
                                                         <td></td>
+                                                        <td></td>
                                                     </tr>
                                                 </template>
                                                 <tr>
+                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
                                                     <td style="vertical-align: middle; background-color: #ceebee;"></td>
                                                     <td style="vertical-align: middle; background-color: #ceebee;"></td>
                                                     <td style="vertical-align: middle; background-color: #ceebee;"></td>
@@ -260,7 +272,8 @@
                 totalShortQtySummary: 0,
             };
         },
-        computed: {},
+        computed: {
+        },
         created() {
             this.fields.production_date = this.attributes.current_date;
         },
@@ -302,7 +315,10 @@
                         });
                 }
             },
-
+            floorPlan(data){
+                // console.log(data);
+                return Object.values(data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.total_plan_target) && value.total_plan_target != null && value.total_plan_target != "" ? value.total_plan_target : 0), 0);
+            },
             floorWiseTotalVariation(floorData) {
                 return Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.variation) && value.variation != null && value.variation != "" ? value.variation : 0), 0);
             },

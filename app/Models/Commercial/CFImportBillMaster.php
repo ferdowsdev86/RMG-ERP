@@ -21,6 +21,10 @@ class CFImportBillMaster extends Model
     {
         return $this->belongsTo(ImportMaster::class,'import_master_id','id');
     }
+    public function import_foc()
+    {
+        return $this->belongsTo(ImportFoc::class,'import_foc_id','id');
+    }
     public function cm_file()
     {
         return $this->belongsTo(CmFile::class,'file_id','id');

@@ -96,17 +96,17 @@
                                     <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick">
                                         <thead>
                                             <tr>
-                                                <th style="vertical-align: middle;" width="6%">Line</th>
-                                                <th style="vertical-align: middle;" width="6%">Buyer</th>
-                                                <th style="vertical-align: middle;" width="6%">Style</th>
-                                                <th style="vertical-align: middle;" width="6%">PO NO</th>
-                                                <th style="vertical-align: middle;" width="6%">Color</th>
-                                                <th style="vertical-align: middle;" width="6%">OR/Qty</th>
-                                                <th style="vertical-align: middle;" width="6%">D/INPUT</th>
-                                                <th style="vertical-align: middle;" width="6%">T/INPUT</th>
-                                                <th style="vertical-align: middle;" width="6%">D/OUTPUT</th>
-                                                <th style="vertical-align: middle;" width="6%">T/OUTPUT</th>
-                                                <th style="vertical-align: middle;" width="6%">WIP</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Line</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Buyer</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Style</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">PO NO</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Color</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">OR/Qty</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">D/INPUT</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">T/INPUT</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">D/OUTPUT</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">T/OUTPUT</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">WIP</th>
                                             </tr>
                                         </thead>
                                         <template v-for="(floorData, key) in tableData">
@@ -114,39 +114,40 @@
                                                 <template v-for="(lineData, key2) in floorData">
                                                     <template v-for="(styleData, key3) in lineData.value">
                                                         <tr>
-                                                            <td v-if=" key3==0" :rowspan="parseInt(lineData.row_count)" style="vertical-align: middle;">{{lineData.line_name}}</td>
-                                                            <td style="vertical-align: middle;">{{styleData.b_shortname }}</td>
-                                                            <td style="vertical-align: middle;">{{styleData.stl_no}}</td>
-                                                            <td style="vertical-align: middle;">{{styleData.po_no }}</td>
-                                                            <td style="vertical-align: middle;">{{styleData.clr_name}}</td>
-                                                            <td style="vertical-align: middle;">{{styleData.clr_qty}}</td>
-                                                            <td style="vertical-align: middle;">{{styleData.in_qty }}</td>
-                                                            <td style="vertical-align: middle;">{{styleData.totalInQty}}</td>
-                                                            <td style="vertical-align: middle;">{{styleData.out_qty }}</td>
-                                                            <td style="vertical-align: middle;">{{styleData.totalOutQty}}</td>
-                                                            <td style="vertical-align: middle; color: green;" v-if="styleData.variation>=0">{{styleData.variation}}</td>
-                                                            <td style="vertical-align: middle; color: red;" v-else>{{styleData.variation}}</td>
+                                                            <td v-if=" key3==0" :rowspan="parseInt(lineData.row_count)" style="vertical-align: middle; text-align: center;">{{lineData.line_name}}</td>
+                                                            <td style="vertical-align: middle; text-align: center;">{{styleData.b_shortname }}</td>
+                                                            <td style="vertical-align: middle; text-align: center;">{{styleData.stl_no}}</td>
+                                                            <td style="vertical-align: middle; text-align: center;">{{styleData.po_no }}</td>
+                                                            <td style="vertical-align: middle; text-align: center;">{{styleData.clr_name}}</td>
+                                                            <td style="vertical-align: middle; text-align: center;">{{styleData.clr_qty}}</td>
+                                                            <td style="vertical-align: middle; text-align: center;">{{styleData.in_qty }}</td>
+                                                            <td style="vertical-align: middle; text-align: center;">{{styleData.totalInQty}}</td>
+                                                            <td style="vertical-align: middle; text-align: center;">{{styleData.out_qty }}</td>
+                                                            <td style="vertical-align: middle; text-align: center;">{{styleData.totalOutQty}}</td>
+                                                            <td style="vertical-align: middle; text-align: center; color: green;" v-if="styleData.variation>=0">{{styleData.variation}}</td>
+                                                            <td style="vertical-align: middle; text-align: center; color: red;" v-else>{{styleData.variation}}</td>
                                                         </tr>
                                                     </template>
                                                     <tr>
                                                         <td style="vertical-align: middle; background-color: #f7f7f7;" :colspan="6"><b>Total</b></td>
-                                                        <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{lineData.in_qty}}</b></td>
-                                                        <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{lineData.total_in_qty}}</b></td>
-                                                        <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{lineData.out_qty}}</b></td>
-                                                        <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{lineData.total_out_qty}}</b></td>
-                                                        <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{lineData.variation}}</b></td>
+                                                        <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{lineData.in_qty}}</b></td>
+                                                        <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{lineData.total_in_qty}}</b></td>
+                                                        <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{lineData.out_qty}}</b></td>
+                                                        <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{lineData.total_out_qty}}</b></td>
+                                                        <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{lineData.variation}}</b></td>
                                                     </tr>
                                                 </template>
                                                 <tr>
                                                     <td style="vertical-align: middle; background-color: #ffffff;" :colspan="11"></td>
                                                 </tr>
-                                                <tr>
-                                                    <td style="vertical-align: middle; background-color: #f7f7f7; color: blue;" :colspan="6"><b>{{ headerData.floor_name}} GRAND TOTAL</b></td>
-                                                    <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{totalInSummary}}</b></td>
-                                                    <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{totalTillTodayInSummary}}</b></td>
-                                                    <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{totalOutSummary }}</b></td>
-                                                    <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{totalTillTodayOutSummary}}</b></td>
-                                                    <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{totalVariationSummary}}</b></td>
+                                             
+                                                <tr >
+                                                    <td style="vertical-align: middle; background-color: #f7f7f7; color: blue;" :colspan="6"><b>GRAND TOTAL ({{ headerData.floor_name}}) </b></td>
+                                                    <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{totalInSummary(floorData)}} </b></td>
+                                                    <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{totalTillTodayInSummary(floorData)}}</b></td>
+                                                    <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{totalOutSummary(floorData) }}</b></td>
+                                                    <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{totalTillTodayOutSummary(floorData)}}</b></td>
+                                                    <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{totalVariationSummary(floorData)}}</b></td>
                                                 </tr>
                                             </tbody>
                                         </template>
@@ -181,12 +182,12 @@
                 floors: [],
                 urldata: "",
                 floorWiseTotalVariationSum: 0,
-                totalVariationSummary: 0,
-                totalInSummary: 0,
-                totalOutSummary: 0,
-                totalTillTodayInSummary: 0,
-                totalTillTodayOutSummary: 0,
-                totalShortQtySummary: 0,
+                // totalVariationSummary: 0,
+                // totalInSummary: 0,
+                // totalOutSummary: 0,
+                // totalTillTodayInSummary: 0,
+                // totalTillTodayOutSummary: 0,
+                // totalShortQtySummary: 0,
             };
         },
         computed: {},
@@ -210,15 +211,15 @@
                             if (response.data.type === "success") {
                                 this.tableData = response.data.value;
                                 this.headerData = response.data.heading;
-                                this.totalVariationSummary = 0;
-                                this.totalInSummary = 0;
-                                this.totalOutSummary = 0;
-                                this.totalTillTodayInSummary = 0;
-                                this.totalTillTodayOutSummary = 0;
+                                // this.totalVariationSummary = 0;
+                                // this.totalInSummary = 0;
+                                // this.totalOutSummary = 0;
+                                // this.totalTillTodayInSummary = 0;
+                                // this.totalTillTodayOutSummary = 0;
                                 this.totalShortQtySummary = 0;
 
                                 if (Object.values(this.tableData).length > 0) {
-                                    this.floorWiseTotalDataCalculation(this.tableData);
+                                   this.floorWiseTotalDataCalculation(this.tableData);
                                 } else {
                                     $.notify("No Data Found", "error");
                                     this.po_loading = true;
@@ -265,14 +266,38 @@
                 }
             },
 
+            totalInSummary(floorData) {
+                var totalInSummarySum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.in_qty) && value.in_qty != null && value.in_qty != "" ? value.in_qty : 0), 0);
+                return totalInSummarySum;
+            },
+            totalOutSummary(floorData) {
+                var totalOutSummarySum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.out_qty) && value.out_qty != null && value.out_qty != "" ? value.out_qty : 0), 0);
+                return totalOutSummarySum;
+            },
+            totalTillTodayInSummary(floorData) {
+                var totalTillTodayInSummarySum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.total_in_qty) && value.total_in_qty != null && value.total_in_qty != "" ? value.total_in_qty : 0), 0);
+                return totalTillTodayInSummarySum;
+            },
+            totalTillTodayOutSummary(floorData) {
+                var totalOutSummarySum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.total_out_qty) && value.total_out_qty != null && value.total_out_qty != "" ? value.total_out_qty : 0), 0);
+                return totalOutSummarySum;
+            },
+            totalVariationSummary(floorData) {
+                var totalVariationSummarySum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.variation) && value.variation != null && value.variation != "" ? value.variation : 0), 0);
+                return totalVariationSummarySum;
+            },
+            
             floorWiseTotalDataCalculation(tableData) {
-                Object.values(tableData[this.fields.floor_id]).forEach((item) => {
-                    this.totalInSummary = this.totalInSummary + item.in_qty;
-                    this.totalOutSummary = this.totalOutSummary + item.out_qty;
-                    this.totalTillTodayInSummary = this.totalTillTodayInSummary + item.total_in_qty;
-                    this.totalTillTodayOutSummary = this.totalTillTodayOutSummary + item.total_out_qty;
-                    this.totalVariationSummary = this.totalVariationSummary + item.variation;
-                });
+                // if(this.fields.floor_id){
+                //     Object.values(tableData[0]).forEach((item) => {
+                //     this.totalInSummary = this.totalInSummary + item.in_qty;
+                //     this.totalOutSummary = this.totalOutSummary + item.out_qty;
+                //     this.totalTillTodayInSummary = this.totalTillTodayInSummary + item.total_in_qty;
+                //     this.totalTillTodayOutSummary = this.totalTillTodayOutSummary + item.total_out_qty;
+                //     this.totalVariationSummary = this.totalVariationSummary + item.variation;
+                // });
+                // }
+               
             },
         },
     };

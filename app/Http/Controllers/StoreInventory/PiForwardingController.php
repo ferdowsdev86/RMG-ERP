@@ -20,9 +20,9 @@ class PiForwardingController extends Controller
     public function index()
     {
         try {
+            $supplier = supplier_by_id();
             //sent merchandise to store
             $data1 = DB::table('cm_pi_master as a')
-                ->leftJoin('mr_supplier as b', 'a.mr_supplier_sup_id', 'b.sup_id')
                 ->leftJoin('mbmcomm.setup_shipping_mode as sm', 'a.ship_mode', '=', 'sm.id')
                 ->select([
                     'a.id',
@@ -35,7 +35,6 @@ class PiForwardingController extends Controller
                     'a.pi_date',
                     'a.pi_status',
                     'a.status',
-                    'b.sup_name as supplier'
                 ])
                 ->where('a.status', 3)
                 ->where('a.c_n_b_approval', 1)
@@ -43,7 +42,6 @@ class PiForwardingController extends Controller
                 ->get()->toArraY();
             //local pi which consignment delivery date in not given 
             $data2 = DB::table('cm_pi_master as a')
-                ->leftJoin('mr_supplier as b', 'a.mr_supplier_sup_id', 'b.sup_id')
                 ->leftJoin('mbmcomm.setup_shipping_mode as sm', 'a.ship_mode', '=', 'sm.id')
                 ->leftJoin('mbmcomm.import_child as ic', 'a.id', 'ic.cm_pi_master_id')
                 ->leftJoin('mbmcomm.import_master as im', 'ic.import_id', 'im.id')
@@ -58,19 +56,19 @@ class PiForwardingController extends Controller
                     'a.pi_date',
                     'a.pi_status',
                     'a.status',
-                    'b.sup_name as supplier'
                 ])
                 ->where('a.status', 1)
                 ->where('a.c_n_b_approval', 1)
                 ->where('a.pi_category', 'Local')
-                ->whereNull('ic.id')
-                ->whereNull('im.delivery')
+                ->where(function ($query) {
+                    $query->whereNull('ic.id')
+                        ->orWhereNull('im.delivery');
+                })
                 ->orderBy('a.id', 'DESC')
                 ->get()->toArraY();
             //already exist on direct gate in local pi
             $data3 = DB::table('cm_pi_master as a')
                 ->join('mbm_store_inventory.direct_gate_in_child as dgi', 'a.id', 'dgi.pi_id')
-                ->leftJoin('mr_supplier as b', 'a.mr_supplier_sup_id', 'b.sup_id')
                 ->leftJoin('mbmcomm.setup_shipping_mode as sm', 'a.ship_mode', '=', 'sm.id')
                 ->select([
                     'a.id',
@@ -83,7 +81,6 @@ class PiForwardingController extends Controller
                     'a.pi_date',
                     'a.pi_status',
                     'a.status',
-                    'b.sup_name as supplier'
                 ])
                 ->where('a.status', 1)
                 ->where('a.c_n_b_approval', 1)
@@ -133,8 +130,8 @@ class PiForwardingController extends Controller
 
             $btb_child_pi = DB::table('mbmcomm.btb_child_pi')->whereIn('cm_pi_master_id', $data->pluck('id'))->get()->keyBy('cm_pi_master_id');
 
-            $data = collect($data)->map(function ($q) use ($piFile, $order_ids, $sales_contract, $btb_child_pi) {
-
+            $data = collect($data)->map(function ($q) use ($piFile, $order_ids, $sales_contract, $btb_child_pi, $supplier) {
+                $q->supplier = $supplier[$q->mr_supplier_sup_id]->sup_name ?? null;
                 $q->file_exists = false;
                 if (isset($piFile[$q->id])) {
                     $q->file_exists = true;

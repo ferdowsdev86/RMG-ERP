@@ -13,6 +13,7 @@ class DirectInventoryRequest extends BaseRequest
             "receive_date" => "required|date",
             "challan_no" => "required",
             "grn" => "nullable",
+            "mrr" => "nullable",
             "hr_unit_id" => "required|exists:hr_unit,hr_unit_id",
             "mr_buyer_id" => "required|exists:mr_buyer,b_id",
             "mr_supplier_id" => "nullable",
@@ -46,7 +47,6 @@ class DirectInventoryRequest extends BaseRequest
         return [
             "category.required" => "Please select a category.",
             "challan_no.required" => "Please mention the challan no.",
-            "grn.required" => "Please mention GRN.",
             "category.in" => "Category can either be Fabrics or accessories.",
             "hr_unit_id.required" => "Please select an unit",
             "mr_buyer_id.exists" => "Buyer is not exists.",

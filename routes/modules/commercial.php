@@ -405,6 +405,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('edit/{id}', 'ExportEntry\ExportEntryController@edit');
         Route::put('update/{id}', 'ExportEntry\ExportEntryController@update');
         Route::get('show/{id}', 'ExportEntry\ExportEntryController@show');
+        Route::post('save-pci-details/{id}', 'ExportEntry\ExportEntryController@savePciDetails');
         Route::get('weight-list-report/{id}', 'ExportEntry\ExportEntryController@weight_list_report');
         Route::post('file-upload', 'ExportEntry\ExportEntryController@upload_file');
         Route::post('loding-advice-file-upload', 'ExportEntry\ExportEntryController@loding_advice_upload_file');

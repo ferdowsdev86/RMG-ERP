@@ -901,7 +901,12 @@ class OrderController extends Controller
             ->keyBy('order_id');
 
         $data = OrderEntry::getOrderListDelieryWithStyleResIdWise();
-
+        /*$data = DB::table('mr_order_entry as o')
+            ->select('o.*', 's.mr_brand_br_id', 's.stl_no', 's.mr_season_se_id', 's.stl_year', 's.prd_type_id')
+            ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+            ->whereIn('o.mr_buyer_b_id', auth()->user()->buyer_permissions())
+            ->orderBy('o.order_delivery_date', 'DESC')
+            ->get();*/
         $orderPoQty = PurchaseOrder::orderWisePoQty();
 
         $orderIds = collect($data)->pluck("order_id");

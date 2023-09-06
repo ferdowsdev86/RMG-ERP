@@ -66,6 +66,7 @@ class SalaryReportController extends Controller
                     $q->others_deduct = 0;
                     $q->attendance_bonus = 0;
                     $q->tds = 0;
+                    $q->stamp = 0;
                     $q->pay_type = '';
                     return $q;
                 }

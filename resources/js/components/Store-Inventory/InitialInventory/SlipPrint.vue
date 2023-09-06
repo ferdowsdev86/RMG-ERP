@@ -16,47 +16,51 @@
                     </td>
                 </tr>
                 <tr>
-                    <td class="w-50">
-                        <b>Supplier&nbsp;Roll:
-                        {{ data.sup_roll_no }}</b>
-                    </td>
+
                     <td class="w-50">
                         <b>Package QTY: {{ data.gate_in_data.package }}</b>
                     </td>
-                    
+                    <td class="w-50">
+                        <b>LOT NO:
+                        {{ data.roll.lot_no }}</b>
+                    </td>
                 </tr>
                 <tr>
                     <td colspan="2" class="text-left">
-                        <b>Style/Color: {{ data.roll.stl_no }}/{{ data.color }}</b>
+
+                        <b v-if="data.roll.stl_no && data.color">Style/Color: {{ data.roll.stl_no }}/{{ data.color }}</b>
+                        <b v-else-if="data.roll.stl_no && !data.color">Style: {{ data.roll.stl_no }}</b>
+                        <b v-else>Color: {{ data.color }}</b>
                     </td>
                 </tr>
                 <tr>
                     <td class="w-50">
-                        <b>Order&nbsp;No: 
+                        <b>Order&nbsp;No:
                         {{ data.roll.order_code }}</b>
                     </td>
                     <td class="w-50">
-                        <b>Order&nbsp;QTY: 
+                        <b>Order&nbsp;QTY:
                         {{ data.roll.order_qty }}</b>
                     </td>
                 </tr>
                 <tr>
                     <td class="w-50">
-                        <b>Actual&nbsp;Width: 
+                        <b>Actual&nbsp;Width:
                         {{ data.roll.act_width }}</b>
                     </td>
                     <td class="w-50">
-                        <b>Article: 
+                        <b>Article:
                         {{ data.article }}</b>
                     </td>
                 </tr>
                 <tr>
+
                     <td class="w-50">
-                        <b>LOT NO: 
-                        {{ data.roll.lot_no }}</b>
+                        <b>Supp. Roll:
+                        {{ data.sup_roll_no }}</b>
                     </td>
                     <td class="w-50">
-                        <b>Roll QTY: 
+                        <b>Roll QTY:
                         {{ data.roll.inv_yds }} </b>
                     </td>
                 </tr>

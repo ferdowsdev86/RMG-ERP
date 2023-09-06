@@ -275,7 +275,7 @@
 
                                                             <div class="input-group mb-3" v-if="pro.po_status === '0'">
 
-                                                                <input v-if="pro.line_plan_id !== '' && pro.line_loading_plan_target.length === 0" type="number" v-model="pro.in_qty" class="form-control" step="any" placeholder="0" aria-label="0" aria-describedby="out-qty1" readonly style="background:#f4f213;">
+                                                                <input v-if="pro.line_plan_id !== '' && fields.status == 'In' && fields.opr_id == 2 && pro.line_loading_plan_target.length === 0" type="number" v-model="pro.in_qty" class="form-control" step="any" placeholder="0" aria-label="0" aria-describedby="out-qty1" readonly style="background:#f4f213;">
                                                                 <input v-else type="number" v-model="pro.in_qty" class="form-control" step="any" placeholder="0" aria-label="0" aria-describedby="out-qty1" @input="sizeQtyStatus(prd_data, pro)">
                                                                 <span class="input-group-text" id="out-qty1">
                                                                     <button type="button"

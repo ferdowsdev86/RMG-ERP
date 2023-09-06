@@ -290,62 +290,72 @@ class DirectGateInController extends Controller
     public function getSupplierWisePiData(Request $request)
     {
         try {
+            $get_supplier = supplier_by_id();
+            $unit = unit_by_id();
+            $buyer = buyer_by_id();
+
+            $supplier_name = $request->supplier_name;
+            $filtered_supplier = collect($get_supplier)->filter(function ($item) use ($supplier_name) {
+                return false !== stripos($item->sup_name, $supplier_name);
+            });
+
             //sent merchandise to store
             $pi1 = DB::table('cm_pi_master as a')
-                ->leftJoin('mr_supplier as b', 'a.mr_supplier_sup_id', 'b.sup_id')
                 ->leftJoin('mr_booking_masters as c', 'a.booking_master_id', 'c.id')
                 ->leftJoin('mbmcomm.setup_shipping_mode as d', 'a.ship_mode', 'd.id')
                 ->leftJoin('users as e', 'a.sent_by', 'e.id')
-                ->select(['a.*', 'b.sup_id', 'b.sup_name', 'c.mr_booking_id as booking_no', 'd.shipping_mode_name', 'e.name as sender'])
+                ->select(['a.*', 'c.mr_booking_id as booking_no', 'd.shipping_mode_name', 'e.name as sender'])
                 ->whereIn('a.status', [3, 5])
                 ->where('a.c_n_b_approval', 1)
-                ->where('b.sup_name', "LIKE", "%{$request->supplier_name}%")
+                ->whereIn('a.mr_supplier_sup_id', $filtered_supplier->pluck('sup_id'))
                 ->orderBy('a.id', 'DESC')
                 ->get()->toArraY();
             //local pi which consignment delivery date in not given 
             $pi2 = DB::table('cm_pi_master as a')
-                ->leftJoin('mr_supplier as b', 'a.mr_supplier_sup_id', 'b.sup_id')
                 ->leftJoin('mr_booking_masters as c', 'a.booking_master_id', 'c.id')
                 ->leftJoin('mbmcomm.setup_shipping_mode as d', 'a.ship_mode', 'd.id')
                 ->leftJoin('mbmcomm.import_child as ic', 'a.id', 'ic.cm_pi_master_id')
                 ->leftJoin('mbmcomm.import_master as im', 'ic.import_id', 'im.id')
                 ->leftJoin('users as e', 'a.sent_by', 'e.id')
-                ->select(['a.*', 'b.sup_id', 'b.sup_name', 'c.mr_booking_id as booking_no', 'd.shipping_mode_name', 'e.name as sender'])
+                ->select(['a.*', 'c.mr_booking_id as booking_no', 'd.shipping_mode_name', 'e.name as sender'])
                 ->where('a.status', 1)
                 ->where('a.pi_category', 'Local')
-                ->whereNull('ic.id')
-                ->orWhereNull('im.delivery')
+                ->where(function ($query) {
+                    $query->whereNull('ic.id')
+                        ->orWhereNull('im.delivery');
+                })
                 ->where('a.c_n_b_approval', 1)
-                ->where('b.sup_name', "LIKE", "%{$request->supplier_name}%")
+                ->whereIn('a.mr_supplier_sup_id', $filtered_supplier->pluck('sup_id'))
                 ->orderBy('a.id', 'DESC')
                 ->get()->toArraY();
             //already exist on direct gate in local pi
             $pi3 = DB::table('cm_pi_master as a')
                 ->join('mbm_store_inventory.direct_gate_in_child as dgi', 'a.id', 'dgi.pi_id')
-                ->leftJoin('mr_supplier as b', 'a.mr_supplier_sup_id', 'b.sup_id')
                 ->leftJoin('mr_booking_masters as c', 'a.booking_master_id', 'c.id')
                 ->leftJoin('mbmcomm.setup_shipping_mode as d', 'a.ship_mode', 'd.id')
                 ->leftJoin('mbmcomm.import_child as ic', 'a.id', 'ic.cm_pi_master_id')
                 ->leftJoin('users as e', 'a.sent_by', 'e.id')
-                ->select(['a.*', 'b.sup_id', 'b.sup_name', 'c.mr_booking_id as booking_no', 'd.shipping_mode_name', 'e.name as sender'])
+                ->select(['a.*', 'c.mr_booking_id as booking_no', 'd.shipping_mode_name', 'e.name as sender'])
                 ->where('a.status', 1)
                 ->where('a.pi_category', 'Local')
                 ->where('a.c_n_b_approval', 1)
                 ->whereNotIn('a.id', collect($pi2)->pluck('id'))
-                ->where('b.sup_name', "LIKE", "%{$request->supplier_name}%")
+                ->whereIn('a.mr_supplier_sup_id', $filtered_supplier->pluck('sup_id'))
                 ->groupBy('a.id')
                 ->orderBy('a.id', 'DESC')
                 ->get()->toArraY();
 
-            $data['pi'] = collect(array_merge($pi1, $pi2, $pi3))->values();
-            $unit = unit_by_id();
-            $buyer = buyer_by_id();
-            collect($data['pi'])->map(function ($q) use ($unit, $buyer) {
+            $pi = collect(array_merge($pi1, $pi2, $pi3))->values();
+
+            $data['pi'] = collect($pi)->map(function ($q) use ($filtered_supplier, $unit, $buyer) {
                 $q->check = false;
                 $q->unit_name = $unit[$q->unit_id]['hr_unit_short_name'] ?? null;
                 $q->buyer_name = $buyer[$q->mr_buyer_b_id]->b_shortname ?? null;
+                $q->sup_id = $filtered_supplier[$q->mr_supplier_sup_id]->sup_id ?? null;
+                $q->sup_name = $filtered_supplier[$q->mr_supplier_sup_id]->sup_name ?? null;
                 return $q;
             });
+
             return $data;
         } catch (\Exception $e) {
             return [];

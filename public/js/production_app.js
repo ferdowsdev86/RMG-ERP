@@ -24387,7 +24387,7 @@ var render = function render() {
           }
         })])])]) : _vm._e(), _vm._v(" "), pro.po_status === "0" ? _c("div", {
           staticClass: "input-group mb-3"
-        }, [pro.line_plan_id !== "" && pro.line_loading_plan_target.length === 0 ? _c("input", {
+        }, [pro.line_plan_id !== "" && _vm.fields.status == "In" && _vm.fields.opr_id == 2 && pro.line_loading_plan_target.length === 0 ? _c("input", {
           directives: [{
             name: "model",
             rawName: "v-model",
@@ -156235,7 +156235,7 @@ Vue.component('finishing-production-report', __webpack_require__(/*! ../componen
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

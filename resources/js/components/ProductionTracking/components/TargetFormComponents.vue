@@ -81,6 +81,7 @@
                 <thead>
                     <tr>
                         <th>Serial</th>
+                        
                         <th>Line</th>
                         <th>Floor</th>
                        <th>Target Hour <small style="color: red">*</small></th>

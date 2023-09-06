@@ -565,7 +565,7 @@ class GateInController extends Controller
                                 ->max('roll_no_unique')) + 1;
 
                             $newRollNo = $rollMonthYear . str_pad($maxUniqueNumber, 6, 00, STR_PAD_LEFT);
-                            $rollInfo = collect($rollInfo)->except(["po_id", "po_qty", "roll_qty","import_master_id"])->merge([
+                            $rollInfo = collect($rollInfo)->except(["po_id", "po_qty", "roll_qty","import_master_id","id"])->merge([
                                 'inspection_id' => $inspection_master->id,
                                 'roll_no' => $newRollNo,
                                 'roll_no_year_month' => $rollMonthYear,

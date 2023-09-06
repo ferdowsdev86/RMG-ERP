@@ -89,6 +89,12 @@
                                                                             class="text-success fa fa-file-text bigger-120"></i>
                                                                         <span class="text-black">Bill Of Draft</span>
                                                                     </a>
+                                                                    <a type="button"
+                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="showBenificiaryAttestation(row.id)"><i
+                                                                            class="text-primary fa fa-file-text bigger-120"></i>
+                                                                        <span class="text-black">Beneficiary's Attestation</span>
+                                                                    </a>
                                                                 </div>
                                                             </div>
                                                             <!-- </center> -->
@@ -436,9 +442,9 @@ export default {
 
             if (conditions.length > 0) {
                 return this.tableData.filter((data) => {
-                return conditions.every((condition) => {
-                    return condition(data);
-                });
+                    return conditions.every((condition) => {
+                        return condition(data);
+                    });
                 });
             }
 
@@ -448,6 +454,20 @@ export default {
 
     methods: {
         //Start::DataTable
+
+        showBenificiaryAttestation(exportId) {
+            console.log(exportId);
+            axios.get(`${window.location.origin}/commercial/export/export-document/benisiciary-attestation/${exportId}`)
+                .then(response => {
+                    if (response.status == 200) {
+                        console.log(response.data);
+                    }
+                })
+                .error(error => {
+                    $.notify("Something went wrong!");
+                })
+        },
+
         async getListData(url) {
             this.options.loader = true;
             this.options.responseData = [];

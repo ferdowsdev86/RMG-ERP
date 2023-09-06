@@ -27,7 +27,20 @@ class ExportDocumentController extends Controller
         return view('commercial.export.export_document.index', compact('data'));
     }
 
-    public function dataTable(Request $request){
+    public function beneficiaryAttestation(int $id)
+    {
+        return DB::table('mbmcomm.export_master as e')
+            ->select('e.invoice_no', 'e.invoice_date', 'e.elc_no', 'e.elc_date', 'e.garment_description', 'e.total_invoice_qty', 'b.b_name', 'b.b_address', 'b.b_country', 'h.hs_code', 'po.po_no as order_no', 's.stl_no')
+            ->leftJoin('mr_buyer as b', 'b.b_id', 'e.buyer_id')
+            ->leftJoin('mbmcomm.export_child_po_info as p', 'p.export_master_id', 'e.id')
+            ->leftJoin('mbmcomm.garment_hs_code as h', 'p.hs_code_id', 'h.id')
+            ->leftJoin('mr_purchase_order as po', 'p.mr_purchase_order_id', '=', 'po.po_id')
+            ->leftJoin('mr_order_entry as oe', 'oe.order_id', 'p.mr_order_entry_order_id')
+            ->leftJoin('mr_style as s', 'oe.mr_style_stl_id', 's.stl_id')
+            ->where('id', $id)->get();
+    }
+
+    public function dataTable(Request $request) {
         $query = DB::table('mbmcomm.export_master as e')
             ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
             ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')

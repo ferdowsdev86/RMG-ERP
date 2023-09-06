@@ -29752,7 +29752,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         total_roll: 0,
         rolls: []
       }],
-      total_qty: 0,
+      total_yds: 0,
+      total_mtr: 0,
+      filter_supplier_roll_no: [],
+      filter_supplier_length_yds: [],
+      filter_supplier_length_mtr: [],
       tableData: [{
         column: 0,
         input_id_prefix: null
@@ -29770,6 +29774,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         input_id_prefix: 'inv-yds'
       }, {
         column: 5,
+        input_id_prefix: 'inv-mtr'
+      }, {
+        column: 6,
         input_id_prefix: 'lot-no'
       }]
     };
@@ -29798,38 +29805,64 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       return Object.values(item_colors).length > 0 ? item_colors.filter(function (item) {
         return !select_colors.includes(item.itcp);
       }) : [];
+    },
+    get_roll_item: function get_roll_item() {
+      var _this = this;
+      var filtered_rolls = this.colors[this.color_index].rolls;
+      if (filtered_rolls.length > 0) {
+        if (this.filter_supplier_roll_no[this.color_index] && this.filter_supplier_roll_no[this.color_index].trim().lenght != 0) {
+          filtered_rolls = filtered_rolls.filter(function (value) {
+            var _value$sup_roll_no;
+            return (_value$sup_roll_no = value.sup_roll_no) === null || _value$sup_roll_no === void 0 ? void 0 : _value$sup_roll_no.toLowerCase().includes(_this.filter_supplier_roll_no[_this.color_index].trim().toLowerCase().trim());
+          });
+        }
+        if (this.filter_supplier_length_yds[this.color_index] && this.filter_supplier_length_yds[this.color_index].trim().lenght != 0) {
+          filtered_rolls = filtered_rolls.filter(function (value) {
+            var _value$inv_yds;
+            return (_value$inv_yds = value.inv_yds) === null || _value$inv_yds === void 0 ? void 0 : _value$inv_yds.toLowerCase().includes(_this.filter_supplier_length_yds[_this.color_index].trim().toLowerCase().trim());
+          });
+        }
+        if (this.filter_supplier_length_mtr[this.color_index] && this.filter_supplier_length_mtr[this.color_index].trim().lenght != 0) {
+          filtered_rolls = filtered_rolls.filter(function (value) {
+            var _value$inv_mtr;
+            return (_value$inv_mtr = value.inv_mtr) === null || _value$inv_mtr === void 0 ? void 0 : _value$inv_mtr.toLowerCase().includes(_this.filter_supplier_length_mtr[_this.color_index].trim().toLowerCase().trim());
+          });
+        }
+      }
+      this.calculateTotalYds();
+      return filtered_rolls;
     }
   },
   methods: {
     get_packing_data: function get_packing_data() {
-      var _this = this;
+      var _this2 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) {
             switch (_context.prev = _context.next) {
               case 0:
-                _this.loader = true;
+                _this2.loader = true;
                 _context.next = 3;
                 return axios.get("/commercial/import/local_chalan/packing/create", {
                   params: {
-                    import_id: _this.data.id
+                    import_id: _this2.data.id
                   }
                 }).then(function (response) {
-                  _this.loader = false;
+                  _this2.loader = false;
                   if (response.data.type === "success") {
-                    _this.fields = response.data;
-                    _this.data_colors = Object.values(response.data.colors);
-                    _this.data = response.data.import_master;
+                    _this2.fields = response.data;
+                    _this2.data_colors = Object.values(response.data.colors);
+                    _this2.data = response.data.import_master;
                     // if(response.data.gate_in_detail_found)
                     // {
                     //     this.packageTabDisabled = true;
                     //     this.package_color = true;
                     //     this.package_data = response.data.package_data;
                     // }else{
-                    _this.package_roll_list();
+                    _this2.package_roll_list();
                     // }
                   } else {
-                    _this.fields = {};
+                    _this2.fields = {};
                   }
                 });
               case 3:
@@ -29841,7 +29874,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }))();
     },
     package_roll_list: function package_roll_list() {
-      var _this2 = this;
+      var _this3 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
           while (1) {
@@ -29850,16 +29883,16 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 _context2.next = 2;
                 return axios.get("/commercial/import/local_chalan/package_roll_list", {
                   params: {
-                    import_id: _this2.data.id
+                    import_id: _this3.data.id
                   }
                 }).then(function (response) {
                   if (response.data.length > 0) {
-                    _this2.colors = [];
-                    _this2.colors = response.data;
+                    _this3.colors = [];
+                    _this3.colors = response.data;
                   }
-                  _this2.color_index = 0;
-                  _this2.package_color = parseInt(_this2.data.gi_type) == 1 ? true : false;
-                  _this2.calculateTotalYds();
+                  _this3.color_index = 0;
+                  _this3.package_color = parseInt(_this3.data.gi_type) == 1 ? true : false;
+                  _this3.calculateTotalYds();
                 });
               case 2:
               case "end":
@@ -29931,16 +29964,16 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     setColorName: function setColorName() {
-      var _this3 = this;
+      var _this4 = this;
       this.colors[this.color_index].clr_name = this.data_colors.filter(function (clr) {
-        return parseInt(clr.clr_id) == parseInt(_this3.colors[_this3.color_index].clr_id);
+        return parseInt(clr.clr_id) == parseInt(_this4.colors[_this4.color_index].clr_id);
       })[0].clr_name;
     },
     setWidth: function setWidth() {
-      var _this4 = this;
+      var _this5 = this;
       Object.values(this.colors[this.color_index].rolls).forEach(function (roll) {
-        roll.cutable_width = _this4.colors[_this4.color_index].width;
-        roll.inv_width = _this4.colors[_this4.color_index].width;
+        roll.cutable_width = _this5.colors[_this5.color_index].width;
+        roll.inv_width = _this5.colors[_this5.color_index].width;
         // roll.act_width = this.colors[this.color_index].width;
       });
     },
@@ -29984,14 +30017,24 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.colors[this.color_index].total_roll = parseInt(this.colors[this.color_index].total_roll) - 1;
       this.calculateTotalYds();
     },
+    convertYdsToMtr: function convertYdsToMtr(roll) {
+      roll.inv_mtr = roll.inv_yds > 0 ? parseFloat(roll.inv_yds * 0.9144).toFixed(2) : 0;
+      this.calculateTotalYds();
+    },
+    convertMtrToYds: function convertMtrToYds(roll) {
+      roll.inv_yds = roll.inv_mtr > 0 ? parseFloat(roll.inv_mtr * 1.093613).toFixed(2) : 0;
+      this.calculateTotalYds();
+    },
     calculateTotalYds: function calculateTotalYds() {
       var total_yds = 0;
-      if (typeof this.colors[this.color_index] != "undefined") {
-        Object.values(this.colors[this.color_index].rolls).forEach(function (roll) {
-          total_yds += roll.inv_yds ? parseFloat(roll.inv_yds) : 0;
-        });
-      }
+      var total_mtr = 0;
+      Object.values(this.colors[this.color_index].rolls).forEach(function (roll) {
+        // roll.inv_mtr = !roll.inv_mtr || roll.inv_mtr < 0 ? (roll.inv_yds > 0 ? parseFloat(roll.inv_yds  * 0.9144).toFixed(2) : 0) : 0;
+        total_yds += roll.inv_yds ? parseFloat(roll.inv_yds) : 0;
+        total_mtr += roll.inv_mtr ? parseFloat(roll.inv_mtr) : 0;
+      });
       this.total_qty = parseFloat(total_yds).toFixed(2);
+      this.total_mtr = parseFloat(total_mtr).toFixed(2);
     },
     focusPrevious: function focusPrevious(event, roll, column) {
       var inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
@@ -30013,35 +30056,18 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     focusNext: function focusNext(event, roll, column) {
       var inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
       var index = inputs.indexOf(event.target);
-      if (column == '4') {
-        if (roll.roll_no && this.wantAllPrint === false) {
-          this.printSlip(roll.roll_no);
-        }
-      }
-
-      /*if (index < inputs.length) {
-          if (column == '3') {
-              inputs[index + 1].focus();
-            } else if (column == '4') {
-              inputs[index + 3].focus();
-          }
-      }*/
-
       if (index < inputs.length) {
-        if (column == '6') {
-          inputs[index + 6] ? inputs[index + 6].focus() : $.notify('No more roll are exist !', 'error');
+        var current_input = event.target.name;
+        var current_input_prefix = current_input.split('_')[0];
+        var current_input_sl = current_input.split('_')[1];
+        var new_input_sl = parseInt(current_input_sl) + 1;
+        var new_input = current_input_prefix + '_' + new_input_sl;
+        var focusInput = document.getElementsByName(new_input)[0];
+        console.log("inputs_length=".concat(inputs.length, "\nindex=").concat(index, "\ncurrent_input=").concat(current_input, "\ncurrent_input_prefix=").concat(current_input_prefix, "\ncurrent_input_sl=").concat(current_input_sl, "\nnew_input_sl=").concat(new_input_sl, "\nnew_input=").concat(new_input));
+        if (focusInput) {
+          focusInput.focus();
         } else {
-          var current_input = event.target.name;
-          var current_input_prefix = current_input.split('_')[0];
-          var current_input_sl = current_input.split('_')[1];
-          var new_input_sl = parseInt(current_input_sl) + 1;
-          var new_input = current_input_prefix + '_' + new_input_sl;
-          var focusInput = document.getElementsByName(new_input)[0];
-          if (focusInput) {
-            focusInput.focus();
-          } else {
-            $.notify('No more roll are exist !', 'error');
-          }
+          $.notify('No more roll are exist !', 'error');
         }
       }
     },
@@ -30090,7 +30116,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     saveRoll: function saveRoll(type) {
-      var _this5 = this;
+      var _this6 = this;
       var formData = new FormData();
       var inputs = {};
       inputs.type = type;
@@ -30102,11 +30128,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       if (type === 2) {
         this.draftBtnLoader = true;
         axios.post("/commercial/import/local_chalan/package_roll_draft", formData).then(function (response) {
-          _this5.draftBtnLoader = false;
+          _this6.draftBtnLoader = false;
           $.notify(response.data.message, response.data.type);
           if (response.data.type === "success") {
-            _this5.package_roll_list();
-            _this5.package_color = false;
+            _this6.package_roll_list();
+            _this6.package_color = false;
           }
         })["catch"](function (err) {
           console.log(err);
@@ -30114,14 +30140,14 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       } else {
         this.nextBtnLoader = true;
         axios.post("/commercial/import/local_chalan/package_roll_store", formData).then(function (response) {
-          _this5.nextBtnLoader = false;
+          _this6.nextBtnLoader = false;
           $.notify(response.data.message, response.data.type);
           if (response.data.type === "success") {
-            _this5.saveRollModal = false;
-            _this5.get_packing_data();
-            _this5.package_roll_list();
-            _this5.package_color = true;
-            _this5.packageTabDisabled = true;
+            _this6.saveRollModal = false;
+            _this6.get_packing_data();
+            _this6.package_roll_list();
+            _this6.package_color = true;
+            _this6.packageTabDisabled = true;
           }
         })["catch"](function (err) {
           console.log(err);
@@ -30129,7 +30155,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     savePkgBtn: function savePkgBtn() {
-      var _this6 = this;
+      var _this7 = this;
       this.draftBtnLoader = false;
       this.nextBtnLoader = false;
       this.btnLoader = true;
@@ -30141,11 +30167,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       formData.append("inputs", JSON.stringify(inputs));
       formData.append("colors", JSON.stringify(this.colors));
       axios.post("/commercial/import/local_chalan/packing", formData).then(function (response) {
-        _this6.btnLoader = false;
+        _this7.btnLoader = false;
         $.notify(response.data.message, response.data.type);
         if (response.data.type === "success") {
-          _this6.savePkgModal = false;
-          _this6.get_packing_data();
+          _this7.savePkgModal = false;
+          _this7.get_packing_data();
         }
       })["catch"](function (err) {
         console.log(err);
@@ -129233,46 +129259,143 @@ var render = function render() {
     }, [_c("thead", [_c("tr", {
       staticClass: "sticky-top3"
     }, [_c("th", {
-      staticClass: "text-center bg-primary",
+      staticClass: "text-center bg-primary vam",
       staticStyle: {
         width: "20px"
       },
       attrs: {
+        rowspan: "2",
         scope: "col"
       }
     }, [_vm._v("\n                                                                                Sl NO\n                                                                            ")]), _vm._v(" "), _c("th", {
-      staticClass: "text-center bg-primary",
+      staticClass: "text-center bg-primary vam",
       attrs: {
+        rowspan: "2",
         scope: "col"
       }
     }, [_vm._v("\n                                                                                Cutable Witdh\n                                                                            ")]), _vm._v(" "), _c("th", {
-      staticClass: "text-center bg-primary",
+      staticClass: "text-center bg-primary vam",
       attrs: {
+        rowspan: "2",
         scope: "col"
       }
     }, [_vm._v("\n                                                                                Supplier Width\n                                                                            ")]), _vm._v(" "), _c("th", {
-      staticClass: "text-center bg-primary",
+      staticClass: "text-center bg-primary vam",
       attrs: {
         scope: "col"
       }
     }, [_vm._v("\n                                                                                Supplier Roll No.\n                                                                            ")]), _vm._v(" "), _c("th", {
-      staticClass: "text-center bg-primary",
+      staticClass: "text-center bg-primary vam",
       attrs: {
+        colspan: "2",
         scope: "col"
       }
-    }, [_vm._v("\n                                                                                Supplier Length (Yds./Mtr.)\n                                                                            ")]), _vm._v(" "), _c("th", {
-      staticClass: "text-center bg-primary",
+    }, [_vm._v("\n                                                                                Supplier Length\n                                                                            ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary vam",
       attrs: {
+        rowspan: "2",
         scope: "col"
       }
     }, [_vm._v("\n                                                                                Lot No.\n                                                                            ")]), _vm._v(" "), parseInt(_vm.data.gi_type) != 1 ? _c("th", {
-      staticClass: "text-center bg-primary",
+      staticClass: "text-center bg-primary vam",
       attrs: {
-        scope: "col"
+        scope: "col",
+        rowspan: "2"
       }
     }, [_c("i", {
       staticClass: "ace-icon fa fa-trash"
-    })]) : _vm._e()])]), _vm._v(" "), _c("tbody", _vm._l(color.rolls, function (roll, i) {
+    })]) : _vm._e()]), _vm._v(" "), _c("tr", {
+      staticStyle: {
+        position: "sticky",
+        top: "232px"
+      }
+    }, [_c("th", {
+      staticClass: "text-center bg-primary vam",
+      attrs: {
+        scope: "col"
+      }
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.filter_supplier_roll_no[k],
+        expression: "filter_supplier_roll_no[k]"
+      }],
+      staticClass: "form-control bg-white",
+      attrs: {
+        type: "text",
+        name: "filter",
+        id: "filter_supplier_roll_no",
+        autocomplete: "off"
+      },
+      domProps: {
+        value: _vm.filter_supplier_roll_no[k]
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.filter_supplier_roll_no, k, $event.target.value);
+        }
+      }
+    })]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary vam",
+      attrs: {
+        scope: "col"
+      }
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.filter_supplier_length_yds[k],
+        expression: "filter_supplier_length_yds[k]"
+      }],
+      staticClass: "form-control bg-white",
+      attrs: {
+        type: "text",
+        name: "filter",
+        id: "filter_supplier_length_yds",
+        placeholder: "Yards",
+        autocomplete: "off"
+      },
+      domProps: {
+        value: _vm.filter_supplier_length_yds[k]
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.filter_supplier_length_yds, k, $event.target.value);
+        }
+      }
+    })]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary vam",
+      attrs: {
+        scope: "col"
+      }
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.filter_supplier_length_mtr[k],
+        expression: "filter_supplier_length_mtr[k]"
+      }],
+      staticClass: "form-control bg-white",
+      attrs: {
+        type: "text",
+        name: "filter",
+        id: "filter_supplier_length_mtr",
+        placeholder: "Meter",
+        autocomplete: "off"
+      },
+      domProps: {
+        value: _vm.filter_supplier_length_mtr[k]
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.filter_supplier_length_mtr, k, $event.target.value);
+        }
+      }
+    })])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.get_roll_item, function (roll, i) {
       return _c("tr", {
         key: color.clr_name + "_" + i
       }, [_c("td", {
@@ -129293,8 +129416,8 @@ var render = function render() {
         attrs: {
           type: "text",
           disabled: parseInt(_vm.data.gi_type) != 1 ? false : true,
-          id: "cut-width_".concat(k + 1).concat(i),
-          name: "cutWidth".concat(color.clr_id, "_").concat(k + 1).concat(i)
+          id: "cut-width_".concat(k + i),
+          name: "cutWidth".concat(color.clr_id, "_").concat(k + i)
         },
         domProps: {
           value: roll.cutable_width
@@ -129302,13 +129425,13 @@ var render = function render() {
         on: {
           keydown: [function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-            return _vm.focusNext($event, roll, "1");
+            return _vm.focusNext($event, roll, 1);
           }, function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-            return _vm.focusNext($event, roll, "1");
+            return _vm.focusNext($event, roll, 1);
           }, function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-            return _vm.focusPrevious($event, roll, "1");
+            return _vm.focusPrevious($event, roll, 1);
           }, function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
             if ("button" in $event && $event.button !== 2) return null;
@@ -129342,8 +129465,8 @@ var render = function render() {
         attrs: {
           type: "text",
           disabled: parseInt(_vm.data.gi_type) != 1 ? false : true,
-          id: "inv-width_".concat(k + 1).concat(i),
-          name: "invWidth".concat(color.clr_id, "_").concat(k + 1).concat(i)
+          id: "inv-width_".concat(k + i),
+          name: "invWidth".concat(color.clr_id, "_").concat(k + i)
         },
         domProps: {
           value: roll.inv_width
@@ -129351,13 +129474,13 @@ var render = function render() {
         on: {
           keydown: [function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-            return _vm.focusNext($event, roll, "2");
+            return _vm.focusNext($event, roll, 2);
           }, function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-            return _vm.focusNext($event, roll, "2");
+            return _vm.focusNext($event, roll, 2);
           }, function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-            return _vm.focusPrevious($event, roll, "2");
+            return _vm.focusPrevious($event, roll, 2);
           }, function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
             if ("button" in $event && $event.button !== 2) return null;
@@ -129391,8 +129514,8 @@ var render = function render() {
         attrs: {
           type: "text",
           disabled: parseInt(_vm.data.gi_type) != 1 ? false : true,
-          id: "sup-roll_".concat(k + 1).concat(i),
-          name: "supRoll".concat(color.clr_id, "_").concat(k + 1).concat(i)
+          id: "sup-roll_".concat(k + i),
+          name: "supRoll".concat(color.clr_id, "_").concat(k + i)
         },
         domProps: {
           value: roll.sup_roll_no
@@ -129400,13 +129523,13 @@ var render = function render() {
         on: {
           keydown: [function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-            return _vm.focusNext($event, roll, "3");
+            return _vm.focusNext($event, roll, 3);
           }, function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-            return _vm.focusNext($event, roll, "3");
+            return _vm.focusNext($event, roll, 3);
           }, function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-            return _vm.focusPrevious($event, roll, "3");
+            return _vm.focusPrevious($event, roll, 3);
           }, function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
             if ("button" in $event && $event.button !== 2) return null;
@@ -129440,8 +129563,8 @@ var render = function render() {
         attrs: {
           type: "text",
           disabled: parseInt(_vm.data.gi_type) != 1 ? false : true,
-          id: "inv-yds_".concat(k + 1).concat(i),
-          name: "invYds".concat(color.clr_id, "_").concat(k + 1).concat(i)
+          id: "inv-yds_".concat(k + i),
+          name: "invYds".concat(color.clr_id, "_").concat(k + i)
         },
         domProps: {
           value: roll.inv_yds
@@ -129450,16 +129573,18 @@ var render = function render() {
           input: [function ($event) {
             if ($event.target.composing) return;
             _vm.$set(roll, "inv_yds", $event.target.value.trim());
-          }, _vm.calculateTotalYds],
+          }, function ($event) {
+            return _vm.convertYdsToMtr(roll);
+          }],
           keydown: [function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-            return _vm.focusNext($event, roll, "4");
+            return _vm.focusNext($event, roll, 4);
           }, function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-            return _vm.focusNext($event, roll, "4");
+            return _vm.focusNext($event, roll, 4);
           }, function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-            return _vm.focusPrevious($event, roll, "4");
+            return _vm.focusPrevious($event, roll, 4);
           }, function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
             if ("button" in $event && $event.button !== 2) return null;
@@ -129468,6 +129593,57 @@ var render = function render() {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
             if ("button" in $event && $event.button !== 0) return null;
             return _vm.focusLeft($event, roll, 4);
+          }],
+          blur: function blur($event) {
+            return _vm.$forceUpdate();
+          }
+        }
+      })]), _vm._v(" "), _c("td", {
+        "class": roll.inv_mtr ? "table-warning" : "table-danger"
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model.trim",
+          value: roll.inv_mtr,
+          expression: "roll.inv_mtr",
+          modifiers: {
+            trim: true
+          }
+        }],
+        staticClass: "form-control text-center bg-white",
+        attrs: {
+          type: "text",
+          disabled: parseInt(_vm.data.gi_type) != 1 ? false : true,
+          id: "inv-mtr_".concat(k + i),
+          name: "invMtr".concat(color.clr_id, "_").concat(k + i)
+        },
+        domProps: {
+          value: roll.inv_mtr
+        },
+        on: {
+          input: [function ($event) {
+            if ($event.target.composing) return;
+            _vm.$set(roll, "inv_mtr", $event.target.value.trim());
+          }, function ($event) {
+            return _vm.convertMtrToYds(roll);
+          }],
+          keydown: [function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+            return _vm.focusNext($event, roll, 5);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
+            return _vm.focusNext($event, roll, 5);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
+            return _vm.focusPrevious($event, roll, 5);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
+            if ("button" in $event && $event.button !== 2) return null;
+            return _vm.focusRight($event, roll, 5);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
+            if ("button" in $event && $event.button !== 0) return null;
+            return _vm.focusLeft($event, roll, 5);
           }],
           blur: function blur($event) {
             return _vm.$forceUpdate();
@@ -129489,8 +129665,8 @@ var render = function render() {
         attrs: {
           type: "text",
           disabled: parseInt(_vm.data.gi_type) != 1 ? false : true,
-          id: "lot-no_".concat(k + 1).concat(i),
-          name: "lotNo".concat(color.clr_id, "_").concat(k + 1).concat(i)
+          id: "lot-no_".concat(k + i),
+          name: "lotNo".concat(color.clr_id, "_").concat(k + i)
         },
         domProps: {
           value: roll.lot_no
@@ -129498,21 +129674,21 @@ var render = function render() {
         on: {
           keydown: [function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-            return _vm.focusNext($event, roll, "5");
+            return _vm.focusNext($event, roll, 6);
           }, function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-            return _vm.focusNext($event, roll, "5");
+            return _vm.focusNext($event, roll, 6);
           }, function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-            return _vm.focusPrevious($event, roll, "5");
+            return _vm.focusPrevious($event, roll, 6);
           }, function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
             if ("button" in $event && $event.button !== 2) return null;
-            return _vm.focusRight($event, roll, 5);
+            return _vm.focusRight($event, roll, 6);
           }, function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
             if ("button" in $event && $event.button !== 0) return null;
-            return _vm.focusLeft($event, roll, 5);
+            return _vm.focusLeft($event, roll, 6);
           }],
           input: function input($event) {
             if ($event.target.composing) return;
@@ -129542,16 +129718,20 @@ var render = function render() {
     }), 0)])])])]);
   }), 0)])])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
-  }, [!_vm.package_color ? _c("div", {
-    staticClass: "col-md-1 col-sm-4 px-1 py-0 mr-5"
+  }, [_c("div", {
+    staticClass: "col-md-2 col-sm-4 px-1 py-0 mr-5",
+    staticStyle: {
+      display: "flex",
+      "justify-content": "space-between"
+    }
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label mb-0"
   }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.total_qty,
-      expression: "total_qty"
+      value: _vm.total_yds,
+      expression: "total_yds"
     }],
     staticClass: "form-control text-center",
     staticStyle: {
@@ -129564,19 +129744,51 @@ var render = function render() {
       placeholder: "0.00"
     },
     domProps: {
-      value: _vm.total_qty
+      value: _vm.total_yds
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
-        _vm.total_qty = $event.target.value;
+        _vm.total_yds = $event.target.value;
       }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
       "for": "total_inv_yds"
     }
-  }, [_vm._v("Total Qty")])])]) : _vm._e(), _vm._v(" "), _c("button", {
+  }, [_vm._v("Total Qty Yds")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-required has-float-label mb-0"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.total_mtr,
+      expression: "total_mtr"
+    }],
+    staticClass: "form-control text-center",
+    staticStyle: {
+      width: "100px"
+    },
+    attrs: {
+      type: "text",
+      id: "total_inv_mtr",
+      readonly: "",
+      placeholder: "0.00"
+    },
+    domProps: {
+      value: _vm.total_mtr
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.total_mtr = $event.target.value;
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "total_inv_mtr"
+    }
+  }, [_vm._v("Total Qty Mtr")])])]), _vm._v(" "), _c("button", {
     staticClass: "btn btn-danger btn-sm mr-2",
     attrs: {
       "data-toggle": "tooltip",
@@ -129588,8 +129800,8 @@ var render = function render() {
       }
     }
   }, [_c("i", {
-    staticClass: "las la-times"
-  }), _vm._v(" Close\n                ")]), _vm._v(" "), !_vm.packageTabDisabled ? [!_vm.package_color ? _c("button", {
+    staticClass: "fa fa-window-close"
+  }), _vm._v(" Close\n                ")]), _vm._v(" "), !_vm.package_color && !_vm.packageTabDisabled ? _c("button", {
     staticClass: "btb btn-sm btn-success mr-2",
     on: {
       click: function click($event) {
@@ -129599,12 +129811,12 @@ var render = function render() {
   }, [_vm.draftBtnLoader === true ? _c("i", {
     staticClass: "fa fa-spinner fa-spin"
   }) : _c("i", {
-    staticClass: "fa fa-floppy-o",
+    staticClass: "fa fa-folder",
     attrs: {
       "aria-hidden": "true"
     }
-  }), _vm._v(" Save As Draft\n                    ")]) : _vm._e(), _vm._v(" "), _c("button", {
-    staticClass: "btb btn-sm btn-info",
+  }), _vm._v(" Save As Draft\n                ")]) : _vm._e(), _vm._v(" "), !_vm.packageTabDisabled ? _c("button", {
+    staticClass: "btb btn-sm btn-primary",
     on: {
       click: function click($event) {
         _vm.saveRollModal = true;
@@ -129615,7 +129827,7 @@ var render = function render() {
     attrs: {
       "aria-hidden": "true"
     }
-  }), _vm._v("\n                        Save\n                    ")])] : _vm._e()], 2)])]), _vm._v(" "), _c("v-dialog", {
+  }), _vm._v("\n                    Save\n                ")]) : _vm._e()])])]), _vm._v(" "), _c("v-dialog", {
     attrs: {
       "max-width": "500px"
     },
@@ -176775,7 +176987,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.add-more-icon[data-v-d146de9e] {\r\n    position: absolute;\r\n    top: 35%;\r\n    left: 3px;\r\n    font-size: 20px;\n}\n.sticky-top1[data-v-d146de9e] {\r\n    position: sticky;\r\n    top: 55px;\r\n    z-index: 4;\r\n    background: white;\n}\n.sticky-top2[data-v-d146de9e] {\r\n    position: sticky;\r\n    top: 127px;\r\n    z-index: 3;\r\n    background: white;\n}\n.sticky-top3[data-v-d146de9e] {\r\n    position: sticky;\r\n    top: 200px;\r\n    z-index: 1;\n}\n.sticky-top4[data-v-d146de9e] {\r\n    position: sticky;\r\n    bottom: 0;\r\n    left: 0;\r\n    background: white;\r\n    width: 100%;\r\n    z-index: 2;\n}\n.modal-header[data-v-d146de9e] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-d146de9e] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-d146de9e] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-d146de9e] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\r\n", ""]);
+exports.push([module.i, "\n.add-more-icon[data-v-d146de9e] {\r\n    position: absolute;\r\n    top: 35%;\r\n    left: 3px;\r\n    font-size: 20px;\n}\n.sticky-top1[data-v-d146de9e] {\r\n    position: sticky;\r\n    top: 55px;\r\n    z-index: 4;\r\n    background: white;\n}\n.sticky-top2[data-v-d146de9e] {\r\n    position: sticky;\r\n    top: 127px;\r\n    z-index: 3;\r\n    background: white;\n}\n.sticky-top3[data-v-d146de9e] {\r\n    position: sticky;\r\n    top: 200px;\r\n    z-index: 1;\n}\n.sticky-top4[data-v-d146de9e] {\r\n    position: sticky;\r\n    bottom: 0;\r\n    left: 0;\r\n    background: white;\r\n    width: 100%;\r\n    z-index: 2;\n}\n.modal-header[data-v-d146de9e] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-d146de9e] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-d146de9e] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-d146de9e] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.vam[data-v-d146de9e]{\r\n    vertical-align: middle !important;\n}\r\n", ""]);
 
 // exports
 

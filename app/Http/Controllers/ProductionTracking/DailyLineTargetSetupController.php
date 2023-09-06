@@ -436,7 +436,7 @@ class DailyLineTargetSetupController extends Controller
                 return !is_null($line['target_hour']) && !is_null($line['plan_target']);
             });
 
-            if ($lines_for_target->count() == 0) {
+            if ($lines_for_target->count() == 0 && $request->has('opr_id')!=2) {
                 throw new \Exception("Please mention both target hour and plan target on alteast one line.");
             }
       
@@ -453,15 +453,15 @@ class DailyLineTargetSetupController extends Controller
                         'hr_floor_id' => $line['hr_floor_id'],
                         'hr_line_id' => $line['hr_line_id'],
                         'opr_id' => $request->opr_id,
-                        'hour' => $line['target_hour'],
+                        'hour' => $line['target_hour']??0,
                         'act_hour' => $line['actual_hour'],
                         'act_worker' => $line['actual_worker'],
                         'line_Style_smv' => $line['line_Style_smv']??0,
                         'production_date' => $request->prod_date,
                         'target_qty' => $line['floor_quantity'],
-                        'number_worker' => $line['total_worker'],
-                        'plan_target' => $line['plan_target'],
-                        'monthly_target' => $line['monthly_target'],
+                        'number_worker' => $line['total_worker']??0,
+                        'plan_target' => $line['plan_target']??0,
+                        'monthly_target' => $line['monthly_target']??0,
                         'updated_by' => auth()->id(),
                     ]);
                 } else {
@@ -470,15 +470,15 @@ class DailyLineTargetSetupController extends Controller
                         'hr_floor_id' => $line['hr_floor_id'],
                         'hr_line_id' => $line['hr_line_id'],
                         'opr_id' => $request->opr_id,
-                        'hour' => $line['target_hour'],
+                        'hour' => $line['target_hour']??0,
                         'act_hour' => $line['actual_hour'],
                         'act_worker' => $line['actual_worker'],
                         'line_Style_smv' => $line['line_Style_smv']??0,
                         'production_date' => $request->prod_date,
                         'target_qty' => $line['floor_quantity'],
-                        'number_worker' => $line['total_worker'],
-                        'plan_target' => $line['plan_target'],
-                        'monthly_target' => $line['monthly_target'],
+                        'number_worker' => $line['total_worker']??0,
+                        'plan_target' => $line['plan_target']??0,
+                        'monthly_target' => $line['monthly_target']??0,
                         'created_by' => auth()->id(),
                         'updated_by' => auth()->id(),
                     ]);

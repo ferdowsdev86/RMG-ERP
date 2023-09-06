@@ -3918,6 +3918,13 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "Create Date",
+        value: "created_at",
+        align: "center",
+        width: "100px",
+        filterable: true,
+        divider: true
+      }, {
         text: "Status",
         value: "status",
         align: "center",

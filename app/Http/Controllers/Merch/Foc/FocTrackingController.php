@@ -41,7 +41,8 @@ class FocTrackingController extends Controller
             ->orderBy('a.id', 'desc')
             ->get();
 
-            collect($data)->map(function ($q) use ($buyer, $unit, $supplier, $import_foc) {
+        collect($data)->map(function ($q) use ($buyer, $unit, $supplier, $import_foc) {
+            $q->created_at = isset($q->created_at) ? date('Y-m-d', strtotime($q->created_at)) : null;
             $q->buyer_name = $buyer[$q->buyer_id]->b_name ?? null;
             $q->unit_name = $unit[$q->unit_id]->hr_unit_short_name ?? null;
             $q->supplier_name = $supplier[$q->supplier_id]->sup_name ?? null;
@@ -660,8 +661,8 @@ class FocTrackingController extends Controller
     {
         try {
             $data['sales_contract'] = DB::table('cm_sales_contract')->where('mr_buyer_b_id', $request->buyer_id)
-            // ->where('hr_unit_id', $request->unit_id)
-            ->get();
+                // ->where('hr_unit_id', $request->unit_id)
+                ->get();
             if ($data['sales_contract']->count() == 0) {
                 $data['sales_contract'] = DB::table('cm_sales_contract')->get();
             }

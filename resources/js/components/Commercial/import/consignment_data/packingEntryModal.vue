@@ -763,7 +763,7 @@ export default {
                 total_yds += roll.inv_yds ? parseFloat(roll.inv_yds) : 0;
                 total_mtr += roll.inv_mtr ? parseFloat(roll.inv_mtr) : 0;
             });
-            this.total_qty = parseFloat(total_yds).toFixed(2);
+            this.total_yds = parseFloat(total_yds).toFixed(2);
             this.total_mtr = parseFloat(total_mtr).toFixed(2);
 
         },

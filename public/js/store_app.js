@@ -13713,7 +13713,7 @@ __webpack_require__.r(__webpack_exports__);
           total_qty += parseFloat(roll.inv_yds);
         }
       });
-      this.total_roll_qty = total_qty;
+      this.total_roll_qty = parseFloat(total_qty).toFixed(2);
     },
     manualAllCheckedRolls: function manualAllCheckedRolls() {
       var _this6 = this;
@@ -14002,7 +14002,7 @@ __webpack_require__.r(__webpack_exports__);
           total_qty += parseFloat(roll.inv_yds);
         }
       });
-      this.total_roll_qty = total_qty;
+      this.total_roll_qty = parseFloat(total_qty).toFixed(2);
     },
     manualAllCheckedRolls: function manualAllCheckedRolls() {
       var _this6 = this;

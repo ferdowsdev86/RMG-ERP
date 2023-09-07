@@ -4375,9 +4375,11 @@ __webpack_require__.r(__webpack_exports__);
       index: '',
       swift_ref_index: 0,
       total_invoice_value: 0,
-      isCheckAll: false
+      isCheckAll: false,
+      fbb: [] //From Bank Branch
     };
   },
+
   props: ["attributes"],
   watch: {
     options: {
@@ -4467,6 +4469,14 @@ __webpack_require__.r(__webpack_exports__);
           this.fields.to_bank_id = '';
           $.notify('From bank and to bank must be different!', 'error');
         }
+      }
+    },
+    setBranchList: function setBranchList() {
+      if (this.fields.from_bank_id) {
+        this.fields.fbb_id = '';
+        this.fbb = [];
+        this.fbb = this.attributes.bank_branches[this.fields.from_bank_id];
+        this.fields.fbb_id = this.fbb.length === 1 ? this.fbb[0].id : '';
       }
     },
     removeAttention: function removeAttention(i) {
@@ -4608,6 +4618,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fields = {
         id: "",
         from_bank_id: "",
+        fbb_id: "",
         from_bank_ac: "",
         to_bank_id: "",
         to_bank_ac: "",
@@ -4647,6 +4658,8 @@ __webpack_require__.r(__webpack_exports__);
       var _this9 = this;
       if (!this.fields.from_bank_id) {
         $.notify('From bank is required', 'error');
+      } else if (!this.fields.fbb_id) {
+        $.notify('From Bank Branch is required', 'error');
       } else if (!this.fields.to_bank_id) {
         $.notify('To Bank is required', 'error');
       } else if (!this.fields.from_bank_ac) {
@@ -4669,6 +4682,7 @@ __webpack_require__.r(__webpack_exports__);
               _this9.filteredData[_this9.editIndex].id = data.id;
               _this9.filteredData[_this9.editIndex].code = data.code;
               _this9.filteredData[_this9.editIndex].from_bank = data.from_bank;
+              _this9.filteredData[_this9.editIndex].fbb_id = data.fbb_id;
               _this9.filteredData[_this9.editIndex].to_bank = data.to_bank;
               _this9.filteredData[_this9.editIndex].total_amount = data.total_amount;
               _this9.filteredData[_this9.editIndex].date = data.date;
@@ -4687,12 +4701,16 @@ __webpack_require__.r(__webpack_exports__);
       this.loader = true;
       this.invoices = [];
       this.fields = {};
+      this.fbb = [];
       axios.get("/commercial/bank/rtgs/".concat(item.id, "/edit")).then(function (response) {
         if (response.data.type === 'success') {
           // const invoice_list = response.data.data;
+
+          _this10.fbb = _this10.attributes.bank_branches[item.from_bank_id];
           _this10.fields = {
             id: item.id,
             from_bank_id: item.from_bank_id,
+            fbb_id: item.fbb_id,
             from_bank_name: item.from_bank,
             from_bank_ac: item.from_bank_ac,
             to_bank_id: item.to_bank_id,
@@ -30033,7 +30051,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         total_yds += roll.inv_yds ? parseFloat(roll.inv_yds) : 0;
         total_mtr += roll.inv_mtr ? parseFloat(roll.inv_mtr) : 0;
       });
-      this.total_qty = parseFloat(total_yds).toFixed(2);
+      this.total_yds = parseFloat(total_yds).toFixed(2);
       this.total_mtr = parseFloat(total_mtr).toFixed(2);
     },
     focusPrevious: function focusPrevious(event, roll, column) {
@@ -48441,11 +48459,12 @@ var render = function render() {
         return from_bank.id;
       },
       id: "from_bank_id",
-      placeholder: "Type to search File No. ..."
+      placeholder: "Type to search bank ..."
     },
     on: {
       input: function input($event) {
-        return _vm.checkSameBank();
+        _vm.checkSameBank();
+        _vm.setBranchList();
       }
     },
     model: {
@@ -48493,7 +48512,34 @@ var render = function render() {
     attrs: {
       "for": "from_bank_name"
     }
-  }, [_vm._v("From Bank")])])]), _vm._v(" "), _vm.modalType === "Add" ? _c("div", {
+  }, [_vm._v("From Bank")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3 col-sm-4 px-1 py-0 pb-3"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.fbb,
+      label: "branch_name",
+      reduce: function reduce(bb) {
+        return bb.id;
+      },
+      id: "bank_branch_id",
+      placeholder: "Type to search bank branch ..."
+    },
+    model: {
+      value: _vm.fields.fbb_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "fbb_id", $$v);
+      },
+      expression: "fields.fbb_id"
+    }
+  }, [_c("template", {
+    slot: "no-options"
+  }, [_vm._v("\n                                                    Type to search bank branch ...\n                                                    ")])], 2), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "bank_branch_id"
+    }
+  }, [_vm._v("From Bank Branch")])], 1)]), _vm._v(" "), _vm.modalType === "Add" ? _c("div", {
     staticClass: "col-md-3 col-sm-4 px-1 py-0 pb-3"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
@@ -48505,7 +48551,7 @@ var render = function render() {
         return to_bank.id;
       },
       id: "to_bank_id",
-      placeholder: "Type to search File No. ..."
+      placeholder: "Type to search bank ..."
     },
     on: {
       input: function input($event) {

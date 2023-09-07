@@ -827,11 +827,11 @@ class FabricInspectionController extends Controller
                     ['f.reference_clr_code', $request->reference_clr_code], ['f.clr_name', $request->ref_clr_name]
                 ])
                 ->get();
-                // $data['shrinkageGroupData'] = collect($data['inspection_data']->groupBy(['shrinkage_group']))->map(function ($value,$key) {
-                //     $data = collect($value)->first();
-                //     $value->shrinkage_string = 'SG# '.$key.' : L= '.$data->min_length_percentage.' to '.$data->max_length_percentage.' %, '.'W= '.$data->min_width_percentage.' to '.$data->max_width_percentage.' %= '.count($value).' rl ' ;
-                //     return $value->shrinkage_string;
-                // });
+            // $data['shrinkageGroupData'] = collect($data['inspection_data']->groupBy(['shrinkage_group']))->map(function ($value,$key) {
+            //     $data = collect($value)->first();
+            //     $value->shrinkage_string = 'SG# '.$key.' : L= '.$data->min_length_percentage.' to '.$data->max_length_percentage.' %, '.'W= '.$data->min_width_percentage.' to '.$data->max_width_percentage.' %= '.count($value).' rl ' ;
+            //     return $value->shrinkage_string;
+            // });
 
             $st_inspection_fabric_child = DB::table('mbm_store_inventory.st_inspection_fabric_child')->whereIn('inspection_fabric_id', $data['inspection_data']->pluck('id'))->get();
             collect($data['inspection_data'])->map(function ($q) use ($st_inspection_fabric_child) {
@@ -901,12 +901,21 @@ class FabricInspectionController extends Controller
             $data['gate']->art_name = $data['inspection_data']->first()->art_name ?? null;
             $data['gate']->color = $request->ref_clr_name ?? null;
             $data['exp_type'] = $request->type;
-            $filename = 'Ins_PKG_'.$data['gate']->package.'_'.$data['gate']->color;
-            $filename .= '.xlsx';
+            $filename = 'Ins_PKG_' . $data['gate']->package . '_' . $data['gate']->color;
+            
 
-            if($request->type=='2'){
+            if ($request->type == '2') {
+                $filename .= '.xlsx';
                 return Excel::download(new ExportFabricInspectionMulti($data), $filename);
             }
+            if ($request->type == '3') {
+                $filename .= '.pdf';
+                $export = $data;
+                $export['pivot_data'] = $data['inspection_data']->groupBy(['shrinkage_group', 'shade', 'act_width']);
+                $pdf = PDF::loadView('store_inventory.inspection.fabric.fabric_inspection_export_type_two_pdf', compact('export'));
+                return $pdf->stream($filename);
+            }
+            $filename .= '.xlsx';
             return Excel::download(new ExportFabricInspection($data), $filename);
             $data['type'] = 'success';
             return $data;

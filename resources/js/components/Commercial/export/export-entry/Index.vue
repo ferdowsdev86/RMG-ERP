@@ -236,6 +236,31 @@
             </div>
         </div>
 
+        <div id="splTrack-modal" v-if="showUnlockPOConfirm" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+            class="modal fade show" style="
+                display: block;
+                padding-left: 0px;
+                background: rgba(0, 0, 0, 0.5);
+                overflow: scroll;z-index: 999999999;
+            " aria-modal="true" >
+            <div role="document" class="modal-dialog modal-lg">
+                <div class="modal-content text-center" style="width: 600px;margin: 150px auto;">
+                    <h5 class="delete_title font-weight-bold" style="margin:10px auto;width:590px !important;">
+                        Are you sure you want to unlock po no.
+                        {{ unlock_po_no }}?
+                    </h5>
+                    <div style="border-top: 1px solid #d7dbda;padding: 5px 30px;text-align: center; ">
+                        <button text @click="invoiceModal = false" class="btn btn-danger btn-sm text-white mr-5" style="width:100px;">
+                            <i class="fa fa-times-circle"></i> Cancel
+                        </button>
+                        <button text @click="unlockConfirm" class="btn btn-primary btn-sm text-white" style="width:100px;">
+                            <i class="fa fa-check-circle"></i>Yes
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div id="right_modal_item" v-if="dialog" role="dialog" aria-labelledby="right_modal_item"
             class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
             <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 95% !important;">
@@ -1294,26 +1319,7 @@
         </div>
         <!-- edit-modal -->
 
-        <v-dialog v-model="showUnlockPOConfirm" max-width="500px" :style="{'z-index':99999}">
-            <v-card>
-                <v-card-title class="font-weight-bold text-center">
-                    <h6 class="delete_title">
-                        Are you sure you want to unlock po no.
-                        {{ unlock_po_no }}?
-                    </h6>
-                </v-card-title>
-                <v-card-actions>
-                    <v-spacer></v-spacer>
-                    <button text @click="showUnlockPOConfirm = false" class="btn btn-danger btn-sm text-white mr-5">
-                        <i class="fa fa-times-circle"></i> Cancel
-                    </button>
-                    <button text @click="unlockConfirm" class="btn btn-primary btn-sm text-white">
-                        <i class="fa fa-check-circle"></i>Yes
-                    </button>
-                    <v-spacer></v-spacer>
-                </v-card-actions>
-            </v-card>
-        </v-dialog>
+
 
         <!-- Edit PO Table Row Data Modal -->
         <div id="splTrack-modal" v-if="editRowDataModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"

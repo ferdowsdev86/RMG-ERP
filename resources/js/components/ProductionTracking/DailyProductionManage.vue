@@ -94,7 +94,8 @@
                                                 <th style="vertical-align: middle;" width="10%">PO No</th>
                                                 <th style="vertical-align: middle;" width="10%">Clr Code</th>
                                                 <th style="vertical-align: middle;" width="10%">Clr Qty</th>
-                                                <th v-if="fields.status == 'In' && fields.opr_id == 2" style="vertical-align: middle;" width="8%">Target</th>
+                                                <th v-if="fields.status == 'In' && fields.opr_id == 2" style="vertical-align: middle;" width="8%">Floor Target</th>
+                                                <th v-if="fields.status == 'In' && fields.opr_id == 2" style="vertical-align: middle;" width="8%">Plan Target</th>
                                                 <th v-if="fields.status == 'Out' && fields.opr_id == 1" style="vertical-align: middle;" width="15%">Total Output Qty</th>
                                                 <th v-else style="vertical-align: middle;" width="15%">IN Qty</th>
                                                 <th style="vertical-align: middle;" width="15%">OUT Qty</th>
@@ -111,10 +112,10 @@
                                                 <tr class="type-active">
                                                     <td colspan="2">&nbsp;</td>
                                                     <td colspan="3">
-                                                        <!-- <h4 class="capilize">Floor: {{ attributes.floors[fk] }}</h4> -->
-                                                        <h4 class="capilize">Floor: {{ fk }}</h4>
+                                                        <h4 class="capilize">Floor: {{ attributes.floors[fk] }}</h4>
+                                                        <!-- <h4 class="capilize">Floor: {{ fk }}</h4> -->
                                                     </td>
-                                                    <td :colspan="(fields.status == 'In' && fields.opr_id == 2)?'3':'2'"> </td>
+                                                    <td :colspan="(fields.status == 'In' && fields.opr_id == 2)?'4':'2'"> </td>
                                                     <td v-if="show_out" colspan="3" class="text-left fwb">
                                                         {{ floorWiseTotalIn(tar_data) }}
                                                     </td>
@@ -133,7 +134,7 @@
 
                                                             {{ prd_data.line_name }}
                                                         </td>
-                                                        <td colspan="10" v-if="prd_data.value.length === 0"
+                                                        <td :colspan="(fields.status == 'In' && fields.opr_id == 2)?'12':'10'" v-if="prd_data.value.length === 0"
                                                             class="prod-relative1">
                                                             <button class="btn btn-xs add-new-line"
                                                                 @click="addNewPo(prd_data, fk, lk)"><i
@@ -179,6 +180,10 @@
                                                         <td>{{ pro.po_no }}</td>
                                                         <td>{{ pro.clr_name }}</td>
                                                         <td>{{ pro.clr_qty }}</td>
+                                                       
+                                                        <td v-if="fields.status == 'In' && fields.opr_id == 2">
+                                                            {{ prd_data.target_qty }}
+                                                        </td>
                                                         <td v-if="fields.status == 'In' && fields.opr_id == 2">
                                                             <a v-if="pro.line_plan_id !== ''" @click="checkLineLoading(pro, pro.po_id, pro.id, fk, lk, key)" style="color: #089bab; font-weight:bold">{{ pro.total_plan_target }}</a>
                                                             <a v-else> - </a>
@@ -490,7 +495,7 @@
                                                             <h5>{{ prd_data.target_qty }}</h5>
                                                         </td>
                                                         <td></td>
-                                                        <td v-if="fields.status == 'In' && fields.opr_id == 2"></td>
+                                                        <td v-if="fields.status == 'In' && fields.opr_id == 2" colspan="2"></td>
                                                         <td>
                                                             <h5 v-if="show_out">{{ prd_data.in_qty }}</h5>
                                                         </td>

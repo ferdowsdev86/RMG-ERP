@@ -175,6 +175,14 @@ export default {
                     divider: true,
                 },
                 {
+                    text: "Create Date",
+                    value: "created_at",
+                    align: "center",
+                    width: "100px",
+                    filterable: true,
+                    divider: true,
+                },
+                {
                     text: "Status",
                     value: "status",
                     align: "center",

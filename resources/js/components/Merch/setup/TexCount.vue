@@ -31,9 +31,9 @@
                                             <a class="btn btn-xs btn-info text-white"
                                                @click="editTexCount(item, tableData.indexOf(item))"><i
                                                 class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                            <a class="btn btn-xs btn-danger text-white"
+                                            <!-- <a class="btn btn-xs btn-danger text-white"
                                                @click="deleteTexCount(item, tableData.indexOf(item))"><i
-                                                class="fa fa-trash"></i></a>
+                                                class="fa fa-trash"></i></a> -->
                                         </template>
                                     </v-data-table>
                                 </div>

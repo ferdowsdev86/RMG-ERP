@@ -114,11 +114,11 @@
                     @input="$parent.errors.target_qty =[]"
                     required
                 />
-                <label for="target_qty">Floor Quantity <span class="text-danger">*</span></label>
+                <label for="target_qty">Floor Line Target <span class="text-danger">*</span></label>
                 <small v-if="$parent.errors.target_qty" class="text-danger">{{ $parent.errors.target_qty[0] }}</small>
             </div>
         </div>
-        <div class="col-sm-12 col-md-4 px-1">
+        <!-- <div class="col-sm-12 col-md-4 px-1">
             <div class="form-group m-0 has-float-label">
                 <input
                     type="number"
@@ -133,8 +133,8 @@
                 <label for="number_worker">Target Number of Worker <span class="text-danger">*</span></label>
                 <small v-if="$parent.errors.number_worker" class="text-danger">{{ $parent.errors.number_worker[0] }}</small>
             </div>
-        </div>
-        <div class="col-sm-12 col-md-4 px-1">
+        </div> -->
+        <!-- <div class="col-sm-12 col-md-4 px-1">
             <div class="form-group m-0 has-float-label">
                 <input
                     type="number"
@@ -149,8 +149,9 @@
                 <label for="plan_target">Plan Target<span class="text-danger">*</span></label>
                 <small v-if="$parent.errors.plan_target" class="text-danger">{{ $parent.errors.plan_target[0] }}</small>
             </div>
-        </div>
-        <div class="col-sm-12 col-md-4 px-1">
+        </div> -->
+
+        <!-- <div class="col-sm-12 col-md-4 px-1">
             <div class="form-group m-0 has-float-label">
                 <input
                     type="number"
@@ -167,7 +168,8 @@
                 <small v-if="$parent.errors.monthly_target"
                        class="text-danger">{{ $parent.errors.monthly_target[0] }}</small>
             </div>
-        </div>
+        </div> -->
+
         <!-- <div class="col-sm-12 col-md-4 px-1">
             <div class="form-group m-0 has-float-label">
                 <input

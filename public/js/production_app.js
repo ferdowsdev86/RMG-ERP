@@ -24068,7 +24068,14 @@ var render = function render() {
     attrs: {
       width: "8%"
     }
-  }, [_vm._v("Target")]) : _vm._e(), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id == 1 ? _c("th", {
+  }, [_vm._v("Floor Target")]) : _vm._e(), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "8%"
+    }
+  }, [_vm._v("Plan Target")]) : _vm._e(), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id == 1 ? _c("th", {
     staticStyle: {
       "vertical-align": "middle"
     },
@@ -24140,9 +24147,9 @@ var render = function render() {
       }
     }, [_c("h4", {
       staticClass: "capilize"
-    }, [_vm._v("Floor: " + _vm._s(fk))])]), _vm._v(" "), _c("td", {
+    }, [_vm._v("Floor: " + _vm._s(_vm.attributes.floors[fk]))])]), _vm._v(" "), _c("td", {
       attrs: {
-        colspan: _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? "3" : "2"
+        colspan: _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? "4" : "2"
       }
     }), _vm._v(" "), _vm.show_out ? _c("td", {
       staticClass: "text-left fwb",
@@ -24168,7 +24175,7 @@ var render = function render() {
       }, [_vm._v("\n\n                                                        " + _vm._s(prd_data.line_name) + "\n                                                    ")]), _vm._v(" "), prd_data.value.length === 0 ? _c("td", {
         staticClass: "prod-relative1",
         attrs: {
-          colspan: "10"
+          colspan: _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? "12" : "10"
         }
       }, [_c("button", {
         staticClass: "btn btn-xs add-new-line",
@@ -24259,7 +24266,7 @@ var render = function render() {
           attrs: {
             "aria-hidden": "true"
           }
-        })])]) : _vm._e()]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_qty))]), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? _c("td", [pro.line_plan_id !== "" ? _c("a", {
+        })])]) : _vm._e()]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_qty))]), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? _c("td", [_vm._v("\n                                                        " + _vm._s(prd_data.target_qty) + "\n                                                    ")]) : _vm._e(), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? _c("td", [pro.line_plan_id !== "" ? _c("a", {
           staticStyle: {
             color: "#089bab",
             "font-weight": "bold"
@@ -24745,7 +24752,11 @@ var render = function render() {
         attrs: {
           colspan: "2"
         }
-      }, [_vm._v(" ")]), _vm._v(" "), _vm._m(2, true), _vm._v(" "), _vm._m(3, true), _vm._v(" "), _c("td", [_c("h5", [_vm._v(_vm._s(prd_data.target_qty))])]), _vm._v(" "), _c("td"), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? _c("td") : _vm._e(), _vm._v(" "), _c("td", [_vm.show_out ? _c("h5", [_vm._v(_vm._s(prd_data.in_qty))]) : _vm._e()]), _vm._v(" "), _c("td", [_vm.show_in ? _c("h5", {
+      }, [_vm._v(" ")]), _vm._v(" "), _vm._m(2, true), _vm._v(" "), _vm._m(3, true), _vm._v(" "), _c("td", [_c("h5", [_vm._v(_vm._s(prd_data.target_qty))])]), _vm._v(" "), _c("td"), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? _c("td", {
+        attrs: {
+          colspan: "2"
+        }
+      }) : _vm._e(), _vm._v(" "), _c("td", [_vm.show_out ? _c("h5", [_vm._v(_vm._s(prd_data.in_qty))]) : _vm._e()]), _vm._v(" "), _c("td", [_vm.show_in ? _c("h5", {
         ref: "lineTotal_" + lk,
         refInFor: true,
         attrs: {
@@ -29553,102 +29564,6 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.$parent.fields.number_worker,
-      expression: "$parent.fields.number_worker"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      id: "number_worker",
-      step: "any",
-      min: "1",
-      required: ""
-    },
-    domProps: {
-      value: _vm.$parent.fields.number_worker
-    },
-    on: {
-      input: [function ($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.$parent.fields, "number_worker", $event.target.value);
-      }, function ($event) {
-        _vm.$parent.errors.number_worker = [];
-      }]
-    }
-  }), _vm._v(" "), _vm._m(7), _vm._v(" "), _vm.$parent.errors.number_worker ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.$parent.errors.number_worker[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-12 col-md-4 px-1"
-  }, [_c("div", {
-    staticClass: "form-group m-0 has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.$parent.fields.plan_target,
-      expression: "$parent.fields.plan_target"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      id: "plan_target",
-      step: "any",
-      min: "1",
-      required: ""
-    },
-    domProps: {
-      value: _vm.$parent.fields.plan_target
-    },
-    on: {
-      input: [function ($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.$parent.fields, "plan_target", $event.target.value);
-      }, function ($event) {
-        _vm.$parent.errors.plan_target = [];
-      }]
-    }
-  }), _vm._v(" "), _vm._m(8), _vm._v(" "), _vm.$parent.errors.plan_target ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.$parent.errors.plan_target[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-12 col-md-4 px-1"
-  }, [_c("div", {
-    staticClass: "form-group m-0 has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.$parent.fields.monthly_target,
-      expression: "$parent.fields.monthly_target"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      id: "monthly_target",
-      step: "any",
-      min: "1",
-      required: ""
-    },
-    domProps: {
-      value: _vm.$parent.fields.monthly_target
-    },
-    on: {
-      input: [function ($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.$parent.fields, "monthly_target", $event.target.value);
-      }, function ($event) {
-        _vm.$parent.errors.monthly_target = [];
-      }]
-    }
-  }), _vm._v(" "), _vm._m(9), _vm._v(" "), _vm.$parent.errors.monthly_target ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.$parent.errors.monthly_target[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-12 col-md-4 px-1"
-  }, [_c("div", {
-    staticClass: "form-group m-0 has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
       value: _vm.$parent.fields.act_hour,
       expression: "$parent.fields.act_hour"
     }],
@@ -29778,37 +29693,7 @@ var staticRenderFns = [function () {
     attrs: {
       "for": "target_qty"
     }
-  }, [_vm._v("Floor Quantity "), _c("span", {
-    staticClass: "text-danger"
-  }, [_vm._v("*")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("label", {
-    attrs: {
-      "for": "number_worker"
-    }
-  }, [_vm._v("Target Number of Worker "), _c("span", {
-    staticClass: "text-danger"
-  }, [_vm._v("*")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("label", {
-    attrs: {
-      "for": "plan_target"
-    }
-  }, [_vm._v("Plan Target"), _c("span", {
-    staticClass: "text-danger"
-  }, [_vm._v("*")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("label", {
-    attrs: {
-      "for": "monthly_target"
-    }
-  }, [_vm._v("Monthly Target"), _c("span", {
+  }, [_vm._v("Floor Line Target "), _c("span", {
     staticClass: "text-danger"
   }, [_vm._v("*")])]);
 }];
@@ -30346,48 +30231,6 @@ var render = function render() {
       directives: [{
         name: "model",
         rawName: "v-model",
-        value: _vm.$parent.fields.lines_for_target[k].plan_target,
-        expression: "$parent.fields.lines_for_target[k].plan_target"
-      }],
-      staticClass: "form-control",
-      domProps: {
-        value: _vm.$parent.fields.lines_for_target[k].plan_target
-      },
-      on: {
-        input: function input($event) {
-          if ($event.target.composing) return;
-          _vm.$set(_vm.$parent.fields.lines_for_target[k], "plan_target", $event.target.value);
-        }
-      }
-    })]), _vm._v(" "), _c("td", {
-      staticStyle: {
-        width: "200px"
-      }
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: _vm.$parent.fields.lines_for_target[k].total_worker,
-        expression: "$parent.fields.lines_for_target[k].total_worker"
-      }],
-      staticClass: "form-control",
-      domProps: {
-        value: _vm.$parent.fields.lines_for_target[k].total_worker
-      },
-      on: {
-        input: function input($event) {
-          if ($event.target.composing) return;
-          _vm.$set(_vm.$parent.fields.lines_for_target[k], "total_worker", $event.target.value);
-        }
-      }
-    })]), _vm._v(" "), _c("td", {
-      staticStyle: {
-        width: "200px"
-      }
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
         value: _vm.$parent.fields.lines_for_target[k].floor_quantity,
         expression: "$parent.fields.lines_for_target[k].floor_quantity"
       }],
@@ -30399,27 +30242,6 @@ var render = function render() {
         input: function input($event) {
           if ($event.target.composing) return;
           _vm.$set(_vm.$parent.fields.lines_for_target[k], "floor_quantity", $event.target.value);
-        }
-      }
-    })]), _vm._v(" "), _c("td", {
-      staticStyle: {
-        width: "200px"
-      }
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: _vm.$parent.fields.lines_for_target[k].monthly_target,
-        expression: "$parent.fields.lines_for_target[k].monthly_target"
-      }],
-      staticClass: "form-control",
-      domProps: {
-        value: _vm.$parent.fields.lines_for_target[k].monthly_target
-      },
-      on: {
-        input: function input($event) {
-          if ($event.target.composing) return;
-          _vm.$set(_vm.$parent.fields.lines_for_target[k], "monthly_target", $event.target.value);
         }
       }
     })]), _vm._v(" "), _c("td", {
@@ -30504,11 +30326,7 @@ var staticRenderFns = [function () {
     staticStyle: {
       color: "red"
     }
-  }, [_vm._v("*")])]), _vm._v(" "), _c("th", [_vm._v("Production Target "), _c("small", {
-    staticStyle: {
-      color: "red"
-    }
-  }, [_vm._v("*")])]), _vm._v(" "), _c("th", [_vm._v("Target Number of Worker")]), _vm._v(" "), _c("th", [_vm._v("Floor Quantity")]), _vm._v(" "), _c("th", [_vm._v("Monthly Target")]), _vm._v(" "), _c("th", [_vm._v("Actual Hour")]), _vm._v(" "), _c("th", [_vm._v("Actual Number of Worker")])])]);
+  }, [_vm._v("*")])]), _vm._v(" "), _c("th", [_vm._v("Floor Line Target")]), _vm._v(" "), _c("th", [_vm._v("Actual Hour")]), _vm._v(" "), _c("th", [_vm._v("Actual Number of Worker")])])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;

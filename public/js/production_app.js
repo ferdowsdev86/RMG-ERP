@@ -24156,7 +24156,7 @@ var render = function render() {
       }
     }, [_c("h4", {
       staticClass: "capilize"
-    }, [_vm._v("Floor: " + _vm._s(fk))])]), _vm._v(" "), _c("td", {
+    }, [_vm._v("Floor: " + _vm._s(_vm.attributes.floors[fk]))])]), _vm._v(" "), _c("td", {
       attrs: {
         colspan: _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? "3" : "2"
       }

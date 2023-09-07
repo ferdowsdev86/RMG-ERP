@@ -2826,6 +2826,13 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "Sent Commercial",
+        value: "lock_status",
+        align: "center",
+        width: "105px",
+        filterable: true,
+        divider: true
+      }, {
         text: "Actions",
         value: "actions",
         // width: "100px",
@@ -12219,9 +12226,18 @@ var render = function render() {
         }, [_vm._v(_vm._s(item.paths ? "Exist" : "Not Exist"))])];
       }
     }, {
-      key: "header.po_no",
+      key: "item.lock_status",
       fn: function fn(_ref3) {
-        var header = _ref3.header;
+        var item = _ref3.item;
+        return [_c("i", {
+          staticClass: "las f-25",
+          "class": item.lock_status ? "la-check-circle text-green" : "la-exclamation-triangle text-yellow"
+        })];
+      }
+    }, {
+      key: "header.po_no",
+      fn: function fn(_ref4) {
+        var header = _ref4.header;
         return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
           attrs: {
             "offset-y": "",
@@ -12229,9 +12245,9 @@ var render = function render() {
           },
           scopedSlots: _vm._u([{
             key: "activator",
-            fn: function fn(_ref4) {
-              var on = _ref4.on,
-                attrs = _ref4.attrs;
+            fn: function fn(_ref5) {
+              var on = _ref5.on,
+                attrs = _ref5.attrs;
               return [_c("v-btn", _vm._g(_vm._b({
                 attrs: {
                   icon: ""
@@ -12279,8 +12295,8 @@ var render = function render() {
       }
     }, {
       key: "item.actions",
-      fn: function fn(_ref5) {
-        var item = _ref5.item;
+      fn: function fn(_ref6) {
+        var item = _ref6.item;
         return [_c("div", {
           staticClass: "btn-group"
         }, [_c("a", {
@@ -12338,7 +12354,7 @@ var render = function render() {
           staticClass: "ace-icon fa fa-upload bigger-120"
         }), _vm._v(" "), _c("span", {
           staticClass: "text-black"
-        }, [_vm._v("Upload")])]), _vm._v(" "), _c("a", {
+        }, [_vm._v("Upload")])]), _vm._v(" "), item.lock_status == false ? _c("a", {
           staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
           attrs: {
             type: "button"
@@ -12352,7 +12368,7 @@ var render = function render() {
           staticClass: "ace-icon fa fa-paper-plane bigger-120"
         }), _vm._v(" "), _c("span", {
           staticClass: "text-black"
-        }, [_vm._v("Sent To\n                                                    Commercial")])]), _vm._v(" "), _vm.data.user.super_admin ? _c("a", {
+        }, [_vm._v("Sent To\n                                                    Commercial")])]) : _vm._e(), _vm._v(" "), _vm.data.user.super_admin ? _c("a", {
           staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
           on: {
             click: function click($event) {

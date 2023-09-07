@@ -932,7 +932,7 @@ class PackingController extends Controller
 
                 $total_packing_qty = $packing_data->sum('packing_qty') ?? 0;
                 $found_export_master_id = false;
-                if ($export_child_po_info_data) {
+                if (isset($export_child_po_info_data)) {
                     if ($export_child_po_info_data->lock_status == '1') {
                         continue;
                     }

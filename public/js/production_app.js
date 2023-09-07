@@ -24068,7 +24068,14 @@ var render = function render() {
     attrs: {
       width: "8%"
     }
-  }, [_vm._v("Target")]) : _vm._e(), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id == 1 ? _c("th", {
+  }, [_vm._v("Floor Target")]) : _vm._e(), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "8%"
+    }
+  }, [_vm._v("Plan Target")]) : _vm._e(), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id == 1 ? _c("th", {
     staticStyle: {
       "vertical-align": "middle"
     },
@@ -24142,7 +24149,7 @@ var render = function render() {
       staticClass: "capilize"
     }, [_vm._v("Floor: " + _vm._s(_vm.attributes.floors[fk]))])]), _vm._v(" "), _c("td", {
       attrs: {
-        colspan: _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? "3" : "2"
+        colspan: _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? "4" : "2"
       }
     }), _vm._v(" "), _vm.show_out ? _c("td", {
       staticClass: "text-left fwb",
@@ -24168,7 +24175,7 @@ var render = function render() {
       }, [_vm._v("\n\n                                                        " + _vm._s(prd_data.line_name) + "\n                                                    ")]), _vm._v(" "), prd_data.value.length === 0 ? _c("td", {
         staticClass: "prod-relative1",
         attrs: {
-          colspan: "10"
+          colspan: _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? "12" : "10"
         }
       }, [_c("button", {
         staticClass: "btn btn-xs add-new-line",
@@ -24259,7 +24266,7 @@ var render = function render() {
           attrs: {
             "aria-hidden": "true"
           }
-        })])]) : _vm._e()]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_qty))]), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? _c("td", [pro.line_plan_id !== "" ? _c("a", {
+        })])]) : _vm._e()]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_qty))]), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? _c("td", [_vm._v("\n                                                        " + _vm._s(prd_data.target_qty) + "\n                                                    ")]) : _vm._e(), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? _c("td", [pro.line_plan_id !== "" ? _c("a", {
           staticStyle: {
             color: "#089bab",
             "font-weight": "bold"
@@ -24745,7 +24752,11 @@ var render = function render() {
         attrs: {
           colspan: "2"
         }
-      }, [_vm._v(" ")]), _vm._v(" "), _vm._m(2, true), _vm._v(" "), _vm._m(3, true), _vm._v(" "), _c("td", [_c("h5", [_vm._v(_vm._s(prd_data.target_qty))])]), _vm._v(" "), _c("td"), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? _c("td") : _vm._e(), _vm._v(" "), _c("td", [_vm.show_out ? _c("h5", [_vm._v(_vm._s(prd_data.in_qty))]) : _vm._e()]), _vm._v(" "), _c("td", [_vm.show_in ? _c("h5", {
+      }, [_vm._v(" ")]), _vm._v(" "), _vm._m(2, true), _vm._v(" "), _vm._m(3, true), _vm._v(" "), _c("td", [_c("h5", [_vm._v(_vm._s(prd_data.target_qty))])]), _vm._v(" "), _c("td"), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? _c("td", {
+        attrs: {
+          colspan: "2"
+        }
+      }) : _vm._e(), _vm._v(" "), _c("td", [_vm.show_out ? _c("h5", [_vm._v(_vm._s(prd_data.in_qty))]) : _vm._e()]), _vm._v(" "), _c("td", [_vm.show_in ? _c("h5", {
         ref: "lineTotal_" + lk,
         refInFor: true,
         attrs: {

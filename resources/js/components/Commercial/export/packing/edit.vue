@@ -502,11 +502,12 @@
                                                 <th scope="col" style="width: 100px">
                                                     Packing Qty
                                                 </th>
-                                                <th v-if="buyer_id=='51'" scope="col" style="width: 100px">
-                                                    Gender 
-                                                </th>
-                                                <th v-if="buyer_id=='51'" scope="col" style="width: 100px">
-                                                    Kits
+                                                <td v-if="buyer_id=='51'" scope="col" style="width: 100px">
+                                                    <v-select @input="Select_common_gender(po_data[selected_po_index].po_size_qty)" class="select-data" id="Select_common_gender" :filterable="false" v-model="select_common_gender" :options="Object.values(data.gender)" label="name" :reduce="(gn) => gn.name" placeholder="Gender">
+                                                    </v-select>
+                                                </td>
+                                                <th v-if="buyer_id=='51'" scope="col" style="width: 100px" data-toggle="tooltip" data-placement="bottom" title="Press Enter for Execution">
+                                                    <input type="number" @keyup.enter="Select_common_kits(po_data[selected_po_index].po_size_qty)" v-model="select_common_kits" style="width: 100%;border: 1px solid cadetblue; border-radius: 5px; text-align: center;" placeholder="Kits" data-toggle="tooltip" data-placement="bottom" title="Press Enter for Execution"/>
                                                 </th>
                                             </tr>
                                         </thead>
@@ -592,6 +593,8 @@ export default {
     props: ["data"],
     data() {
         return {
+            select_common_gender: null,
+            select_common_kits: null,
             selected_po_index: null,
             dialog: false,
             all_dialog: false,
@@ -675,6 +678,8 @@ export default {
             this.selected_po_index = index;
             var Po_Total_Qty = 0;
             var Po_Packing_Qty = 0;
+            this.select_common_gender = null;
+            this.select_common_kits = null;
             Object.values(this.po_data[this.selected_po_index].po_size_qty).forEach(function (val) {
                 Po_Total_Qty += val.qty != null && val.qty != '' ? parseInt(val.qty) : 0;
                 Po_Packing_Qty += val.packing_qty != null && val.packing_qty != '' ? parseInt(val.packing_qty) : 0;
@@ -688,7 +693,15 @@ export default {
             // }
         },
         done() {
+            let cbm = this.po_data[this.selected_po_index].cbm; 
+            let gross_weight = this.po_data[this.selected_po_index].gross_weight; 
+            let net_weight = this.po_data[this.selected_po_index].net_weight; 
+            let lot_no = this.po_data[this.selected_po_index].lot_no; 
+            let self = this;
+
             let overed_qty = false;
+            let gender_null_found = false;
+            let kits_null_found = false;
             Object.values(
                 this.po_data[this.selected_po_index].po_size_qty
             ).forEach(function (val) {
@@ -698,9 +711,27 @@ export default {
                 ) {
                     overed_qty = true;
                 }
+                if(self.buyer_id=='51'&&(parseFloat(val.qty)>0)&&(val.gender==null||val.gender=='')){
+                    gender_null_found = true
+                }
+                if(self.buyer_id=='51'&&(parseFloat(val.qty)>0)&&(val.kits==null||val.kits=='')){
+                    kits_null_found = true
+                }
             });
 
-            if (overed_qty) {
+            if(this.buyer_id=='51'&&(isNaN(parseFloat(cbm))||parseFloat(cbm)==0)){
+                $.notify("CBM is required", "error");
+            }else if(this.buyer_id=='51'&&(isNaN(parseFloat(gross_weight))||parseFloat(gross_weight)==0)){
+                $.notify("Gross Weight is required", "error");
+            } else if(this.buyer_id=='51'&&(isNaN(parseFloat(net_weight))||parseFloat(net_weight)==0)){
+                $.notify("Net Weight is required", "error");
+            } else if(this.buyer_id=='51'&&(lot_no==null||lot_no.trim().length ==0)){
+                $.notify("Lot No is required", "error");
+            }else if(this.buyer_id=='51'&&gender_null_found){
+                $.notify("Gender is required", "error");
+            }else if(this.buyer_id=='51'&&kits_null_found){
+                $.notify("kits is required", "error");
+            }else if (overed_qty) {
                 $.notify("Maximum Shift Qty 5%", "error");
             } else {
                 let total_packing_qty = 0;
@@ -831,6 +862,18 @@ export default {
                         }, 50);
                     }
                 });
+        },
+        Select_common_gender(po_data) {
+            if (this.select_common_gender) {
+                Object.values(po_data).forEach(val => {
+                    val.gender = this.select_common_gender;
+                });
+            }
+        },
+        Select_common_kits(po_data) {           
+            Object.values(po_data).forEach(val => {
+                val.kits = this.select_common_kits;
+            });            
         },
     },
 };

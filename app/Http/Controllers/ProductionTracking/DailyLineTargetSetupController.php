@@ -498,23 +498,25 @@ class DailyLineTargetSetupController extends Controller
                     ->where('hr_line_unit_id', $request->unit_id)
                     ->where('opr_id', 9)->first();
 
-                DailyLineTarget::create([
-                    'hr_unit_id' => $request->unit_id,
-                    'hr_floor_id' => $washLine->hr_line_floor_id,
-                    'hr_line_id' => $washLine->hr_line_id,
-                    'opr_id' => 9,
-                    'hour' => 0,
-                    'act_hour' => 0,
-                    'act_worker' => 0,
-                    'line_Style_smv' => 0,
-                    'production_date' => $request->prod_date,
-                    'target_qty' => 0,
-                    'number_worker' => 0,
-                    'plan_target' => 0,
-                    'monthly_target' => 0,
-                    'created_by' => auth()->id(),
-                    'updated_by' => auth()->id(),
-                ]);
+                if (!is_null($washLine)) {
+                    DailyLineTarget::create([
+                        'hr_unit_id' => $request->unit_id,
+                        'hr_floor_id' => $washLine->hr_line_floor_id,
+                        'hr_line_id' => $washLine->hr_line_id,
+                        'opr_id' => 9,
+                        'hour' => 0,
+                        'act_hour' => 0,
+                        'act_worker' => 0,
+                        'line_Style_smv' => 0,
+                        'production_date' => $request->prod_date,
+                        'target_qty' => 0,
+                        'number_worker' => 0,
+                        'plan_target' => 0,
+                        'monthly_target' => 0,
+                        'created_by' => auth()->id(),
+                        'updated_by' => auth()->id(),
+                    ]);
+                }
             }
 
             DB::commit();

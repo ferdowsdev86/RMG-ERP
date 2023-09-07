@@ -29,15 +29,71 @@ class ExportDocumentController extends Controller
 
     public function beneficiaryAttestation(int $id)
     {
-        return DB::table('mbmcomm.export_master as e')
-            ->select('e.invoice_no', 'e.invoice_date', 'e.elc_no', 'e.elc_date', 'e.garment_description', 'e.total_invoice_qty', 'b.b_name', 'b.b_address', 'b.b_country', 'h.hs_code', 'po.po_no as order_no', 's.stl_no')
+        $exports = DB::table('mbmcomm.export_master as e')
+            ->select('e.invoice_no', 'e.invoice_date', 'e.elc_no', 'e.elc_date', 'e.garment_description', 'e.total_invoice_qty', 'b.b_name', 'ba.address', 'c.cnt_name', 'h.hs_code', 'po.po_no', 's.stl_no','p.carton_qty')
             ->leftJoin('mr_buyer as b', 'b.b_id', 'e.buyer_id')
+            ->leftJoin('buyer_addresses as ba', 'e.buyer_address_id', 'ba.id')
+            ->leftJoin('mr_country as c', 'c.cnt_id', 'ba.country_id')
             ->leftJoin('mbmcomm.export_child_po_info as p', 'p.export_master_id', 'e.id')
             ->leftJoin('mbmcomm.garment_hs_code as h', 'p.hs_code_id', 'h.id')
             ->leftJoin('mr_purchase_order as po', 'p.mr_purchase_order_id', '=', 'po.po_id')
             ->leftJoin('mr_order_entry as oe', 'oe.order_id', 'p.mr_order_entry_order_id')
             ->leftJoin('mr_style as s', 'oe.mr_style_stl_id', 's.stl_id')
-            ->where('id', $id)->get();
+            ->where('e.id', $id)->get();
+
+        $exportData = [];
+        $exports->map(function($export) use (&$exportData) {
+            $exportData['invoice_no'] = $export->invoice_no;
+            $exportData['invoice_date'] = $export->invoice_date;
+            $exportData['elc_no'] = $export->elc_no;
+            $exportData['elc_date'] = $export->elc_date;
+            $exportData['garment_description'] = $export->garment_description;
+            $exportData['total_invoice_qty'] = $export->total_invoice_qty;
+            $exportData['buyer_name'] = $export->b_name;
+            $exportData['buyer_address'] = $export->address;
+            $exportData['buyer_country'] = $export->cnt_name;
+            $exportData['origin_country'] = "Bangladesh";
+            if (!isset($exportData['hs_code'])) {
+                $exportData['hs_code'] = $export->hs_code;
+            } else {
+                $exportData['hs_code'] .= ', '.$export->hs_code;
+            }
+            $exportData['po_no'][] = $export->po_no;
+            $exportData['stl_no'][] = $export->stl_no;
+            if (!isset($exportData['total_carton_qty'])) {
+                $exportData['total_carton_qty'] = intval($export->carton_qty);
+            } else {
+                $exportData['total_carton_qty'] += intval($export->carton_qty);
+            }
+        });
+
+        return response()->json($exportData);
+    }
+
+    public function menaCoc(int $id)
+    {
+        $exports = DB::table('mbmcomm.export_master as e')
+            ->select('e.invoice_no', 'e.invoice_date', 'po.po_no', 'clr.clr_name', 'u.hr_unit_name', 'hr_unit_address', 'hr_unit_telephone', 'hr_unit_logo')
+            ->leftJoin('mbmcomm.export_child_po_info as p', 'p.export_master_id', 'e.id')
+            ->leftJoin('mr_purchase_order as po', 'p.mr_purchase_order_id', '=', 'po.po_id')
+            ->leftJoin('mr_material_color as clr', 'clr.clr_id', 'po.clr_id')
+            ->leftJoin('cm_file as f', 'f.id', 'e.file_id')
+            ->leftJoin('hr_unit as u', 'u.hr_unit_id', 'f.hr_unit')
+            ->where('e.id', $id)->get();
+
+        $exportData = [];
+        $exports->map(function($export) use (&$exportData) {
+            $exportData['invoice_no'] = $export->invoice_no;
+            $exportData['invoice_date'] = $export->invoice_date;
+            $exportData['unit_name'] = $export->hr_unit_name;
+            $exportData['unit_address'] = $export->hr_unit_address;
+            $exportData['unit_phone'] = $export->hr_unit_telephone;
+            $exportData['unit_logo'] = $export->hr_unit_logo;
+            $exportData['po_no'][] = $export->po_no;
+            $exportData['clr_name'][] = $export->clr_name;
+        });
+
+        return response()->json($exportData);
     }
 
     public function dataTable(Request $request) {

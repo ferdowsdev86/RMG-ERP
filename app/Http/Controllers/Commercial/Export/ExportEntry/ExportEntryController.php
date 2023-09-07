@@ -1195,11 +1195,10 @@ class ExportEntryController extends Controller
         } else {
             $export->files = $files;
         }
-
-        
+ 
         if($export->mr_buyer_b_id == 44)
         {
-            if (is_null($export->pci_details) || $export->pci_details == '') {
+            if (empty($export->pci_details) || $export->pci_details == '') {
                 $pci_details = [];
                 $pci_details['details'] = [];
                 $pci_details['total_ctn_qty'] = $export->total_ctn_qty;
@@ -1234,6 +1233,7 @@ class ExportEntryController extends Controller
                 $export->pci_details = unserialize($export->pci_details);
             }
         }
+        
   
         return response()->json($export);
     }

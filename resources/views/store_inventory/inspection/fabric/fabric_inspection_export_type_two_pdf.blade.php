@@ -82,6 +82,25 @@
                 {{-- <tr></tr>
                 <tr></tr> --}}
 
+                 @foreach ($export['shrinkageGroupData'] as $value )
+                    <tr>
+                        {{-- <td colspan = "13"> </td> --}}
+                        <td colspan="10" style=" font-weight: bold; border: 1px solid white; border-right: 1px solid black;">
+                        </td>
+                        @if ($no_of_wash==1)
+                        <td colspan="4" style=" font-weight: bold; border: 1px solid black;">
+                            {{$value}}
+                        </td>
+                        @else
+                        <td colspan="{{ (4*($no_of_wash-1)) }}"></td>
+                        <td colspan="4" style=" font-weight: bold; border: 1px solid black;">
+                            {{$value}}
+                        </td>
+                        @endif
+                       
+                   </tr>
+                 @endforeach
+
                 <tr>
                     <td>
                         <b>
@@ -478,12 +497,12 @@
             </tbody>
         </table>
         @php
-        // dd('❤️');
+        // dd('🤪');
         @endphp
     </div>
 </body>
 
 </html>
 @php
-// dd('❤️');
+// dd('🤪');
 @endphp

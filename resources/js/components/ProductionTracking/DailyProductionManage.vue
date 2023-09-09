@@ -1337,8 +1337,7 @@ export default {
         },
         outStatus(status,data) {
 
-         // console.log(data);
-         if (confirm("are you sure?"))
+         if (confirm("Are you sure?")) {
          var statusMode = this.fields.status;
          var opr_id = this.fields.opr_id;
        
@@ -1355,6 +1354,7 @@ export default {
                         }, 3000);
                     }
                 });
+            }
         },
         floorWiseTotalIn(tar_data) {
             return Object.values(tar_data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.in_qty) && value.in_qty != null && value.in_qty != "" ? value.in_qty : 0), 0);
@@ -1465,6 +1465,7 @@ export default {
                         }
 
                         this.hourlyOutputHeadingData.current_date = this.attributes.current_date;
+                        this.hourlyOutputHeadingData.production_date = this.fields.production_date;
                         this.hourlyOutputHeadingData.floor = floor;
                         this.hourlyOutputHeadingData.line = line.name;
                         this.hourlyOutputHeadingData.per_hour_target = this.hourlyTarget;

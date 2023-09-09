@@ -32,6 +32,9 @@
                                             }}</button>
 
                                     </template>
+                                    <template #item.lock_status="{ item }">
+                                        <i class="las  f-25" :class="item.lock_status ? 'la-check-circle text-green' : 'la-exclamation-triangle text-yellow'"></i>
+                                    </template>
                                     <template v-slot:header.po_no="{ header }">
                                         {{ header.text }}
                                         <v-menu offset-y :close-on-content-click="false">
@@ -86,7 +89,7 @@
                                                     "><i class="ace-icon fa fa-upload bigger-120"></i>
                                                     <span class="text-black">Upload</span>
                                                 </a>
-                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                <a v-if="item.lock_status == false" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     @click="
                                                         sentToCommercial(
                                                             item.packing_no
@@ -297,6 +300,14 @@ export default {
                 {
                     text: "File",
                     value: "paths",
+                    align: "center",
+                    width: "105px",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Sent Commercial",
+                    value: "lock_status",
                     align: "center",
                     width: "105px",
                     filterable: true,

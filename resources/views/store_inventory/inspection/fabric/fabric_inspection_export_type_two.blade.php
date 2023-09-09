@@ -55,16 +55,30 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td> </td>
             
         </tr>
-        <tr></tr>
-        <tr></tr>
-        {{-- @foreach ($export['shrinkageGroupData'] as $value )
-        <tr>
-                <td colspan = "13"> </td>
-                <td style="font-size: large; font-weight: bold; border: 1px solid black;">
-                    {{$value}}
-                </td>
-       </tr>
-        @endforeach --}}
+        {{-- <tr></tr>
+        <tr></tr> --}}
+        {{-- dd()  --}}
+    
+          @foreach ($export['shrinkageGroupData'] as $value )
+                    <tr>
+                        {{-- <td colspan = "13"> </td> --}}
+                        <td colspan="11" style=" font-weight: bold;">
+                        </td>
+                        @if ($no_of_wash==1)
+                        <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
+                            {{$value}}
+                        </td>
+                        
+                        @else
+                        <td colspan="{{ (4*($no_of_wash-1)) }}"></td>
+                        <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
+                            {{$value}}
+                        </td>
+                        @endif
+                       
+                   </tr>
+             @endforeach
+
         <tr>
             <td style="font-size: large;">
                 <b>
@@ -338,5 +352,5 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
     </tbody>
 </table>
 @php
-// dd('❤️');
+// dd('🤪');
 @endphp

@@ -2171,10 +2171,10 @@ module.exports = {
 /*!*****************************************!*\
   !*** ./node_modules/axios/package.json ***!
   \*****************************************/
-/*! exports provided: name, version, description, main, scripts, repository, keywords, author, license, bugs, homepage, devDependencies, browser, jsdelivr, unpkg, typings, dependencies, bundlesize, default */
+/*! exports provided: _args, _development, _from, _id, _inBundle, _integrity, _location, _phantomChildren, _requested, _requiredBy, _resolved, _spec, _where, author, browser, bugs, bundlesize, dependencies, description, devDependencies, homepage, jsdelivr, keywords, license, main, name, repository, scripts, typings, unpkg, version, default */
 /***/ (function(module) {
 
-module.exports = JSON.parse("{\"name\":\"axios\",\"version\":\"0.21.4\",\"description\":\"Promise based HTTP client for the browser and node.js\",\"main\":\"index.js\",\"scripts\":{\"test\":\"grunt test\",\"start\":\"node ./sandbox/server.js\",\"build\":\"NODE_ENV=production grunt build\",\"preversion\":\"npm test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\",\"postversion\":\"git push && git push --tags\",\"examples\":\"node ./examples/server.js\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"fix\":\"eslint --fix lib/**/*.js\"},\"repository\":{\"type\":\"git\",\"url\":\"https://github.com/axios/axios.git\"},\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"author\":\"Matt Zabriskie\",\"license\":\"MIT\",\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"homepage\":\"https://axios-http.com\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"jsdelivr\":\"dist/axios.min.js\",\"unpkg\":\"dist/axios.min.js\",\"typings\":\"./index.d.ts\",\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}]}");
+module.exports = JSON.parse("{\"_args\":[[\"axios@0.21.4\",\"D:\\\\fuad.fahim\\\\erpdev\"]],\"_development\":true,\"_from\":\"axios@0.21.4\",\"_id\":\"axios@0.21.4\",\"_inBundle\":false,\"_integrity\":\"sha512-ut5vewkiu8jjGBdqpM44XxjuCjq9LAKeHVmoVfHVzy8eHgxxq8SbAVQNovDA8mVi05kP0Ea/n/UzcSHcTJQfNg==\",\"_location\":\"/axios\",\"_phantomChildren\":{},\"_requested\":{\"type\":\"version\",\"registry\":true,\"raw\":\"axios@0.21.4\",\"name\":\"axios\",\"escapedName\":\"axios\",\"rawSpec\":\"0.21.4\",\"saveSpec\":null,\"fetchSpec\":\"0.21.4\"},\"_requiredBy\":[\"#DEV:/\"],\"_resolved\":\"https://registry.npmjs.org/axios/-/axios-0.21.4.tgz\",\"_spec\":\"0.21.4\",\"_where\":\"D:\\\\fuad.fahim\\\\erpdev\",\"author\":{\"name\":\"Matt Zabriskie\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}],\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"description\":\"Promise based HTTP client for the browser and node.js\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"homepage\":\"https://axios-http.com\",\"jsdelivr\":\"dist/axios.min.js\",\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"license\":\"MIT\",\"main\":\"index.js\",\"name\":\"axios\",\"repository\":{\"type\":\"git\",\"url\":\"git+https://github.com/axios/axios.git\"},\"scripts\":{\"build\":\"NODE_ENV=production grunt build\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"examples\":\"node ./examples/server.js\",\"fix\":\"eslint --fix lib/**/*.js\",\"postversion\":\"git push && git push --tags\",\"preversion\":\"npm test\",\"start\":\"node ./sandbox/server.js\",\"test\":\"grunt test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\"},\"typings\":\"./index.d.ts\",\"unpkg\":\"dist/axios.min.js\",\"version\":\"0.21.4\"}");
 
 /***/ }),
 
@@ -2197,6 +2197,8 @@ __webpack_require__.r(__webpack_exports__);
   props: ["data"],
   data: function data() {
     return {
+      select_common_gender: null,
+      select_common_kits: null,
       selected_po_index: null,
       dialog: false,
       all_dialog: false,
@@ -2274,6 +2276,8 @@ __webpack_require__.r(__webpack_exports__);
       this.selected_po_index = index;
       var Po_Total_Qty = 0;
       var Po_Packing_Qty = 0;
+      this.select_common_gender = null;
+      this.select_common_kits = null;
       Object.values(this.po_data[this.selected_po_index].po_size_qty).forEach(function (val) {
         Po_Total_Qty += val.qty != null && val.qty != '' ? parseInt(val.qty) : 0;
         Po_Packing_Qty += val.packing_qty != null && val.packing_qty != '' ? parseInt(val.packing_qty) : 0;
@@ -2287,13 +2291,38 @@ __webpack_require__.r(__webpack_exports__);
       // }
     },
     done: function done() {
+      var cbm = this.po_data[this.selected_po_index].cbm;
+      var gross_weight = this.po_data[this.selected_po_index].gross_weight;
+      var net_weight = this.po_data[this.selected_po_index].net_weight;
+      var lot_no = this.po_data[this.selected_po_index].lot_no;
+      var self = this;
       var overed_qty = false;
+      var gender_null_found = false;
+      var kits_null_found = false;
       Object.values(this.po_data[this.selected_po_index].po_size_qty).forEach(function (val) {
         if (val.packing_qty > parseFloat(val.qty) + parseFloat(val.qty) * 0.05) {
           overed_qty = true;
         }
+        if (self.buyer_id == '51' && parseFloat(val.qty) > 0 && (val.gender == null || val.gender == '')) {
+          gender_null_found = true;
+        }
+        if (self.buyer_id == '51' && parseFloat(val.qty) > 0 && (val.kits == null || val.kits == '')) {
+          kits_null_found = true;
+        }
       });
-      if (overed_qty) {
+      if (this.buyer_id == '51' && (isNaN(parseFloat(cbm)) || parseFloat(cbm) == 0)) {
+        $.notify("CBM is required", "error");
+      } else if (this.buyer_id == '51' && (isNaN(parseFloat(gross_weight)) || parseFloat(gross_weight) == 0)) {
+        $.notify("Gross Weight is required", "error");
+      } else if (this.buyer_id == '51' && (isNaN(parseFloat(net_weight)) || parseFloat(net_weight) == 0)) {
+        $.notify("Net Weight is required", "error");
+      } else if (this.buyer_id == '51' && (lot_no == null || lot_no.trim().length == 0)) {
+        $.notify("Lot No is required", "error");
+      } else if (this.buyer_id == '51' && gender_null_found) {
+        $.notify("Gender is required", "error");
+      } else if (this.buyer_id == '51' && kits_null_found) {
+        $.notify("kits is required", "error");
+      } else if (overed_qty) {
         $.notify("Maximum Shift Qty 5%", "error");
       } else {
         var total_packing_qty = 0;
@@ -2390,6 +2419,20 @@ __webpack_require__.r(__webpack_exports__);
           }, 50);
         }
       });
+    },
+    Select_common_gender: function Select_common_gender(po_data) {
+      var _this3 = this;
+      if (this.select_common_gender) {
+        Object.values(po_data).forEach(function (val) {
+          val.gender = _this3.select_common_gender;
+        });
+      }
+    },
+    Select_common_kits: function Select_common_kits(po_data) {
+      var _this4 = this;
+      Object.values(po_data).forEach(function (val) {
+        val.kits = _this4.select_common_kits;
+      });
     }
   }
 });
@@ -2409,6 +2452,8 @@ __webpack_require__.r(__webpack_exports__);
   name: "Packing_list",
   data: function data() {
     return {
+      select_common_gender: null,
+      select_common_kits: null,
       loader: false,
       selected_buyer_id: null,
       resultData: null,
@@ -2522,6 +2567,8 @@ __webpack_require__.r(__webpack_exports__);
       var _this3 = this;
       this.selected_po_id = po_id;
       this.selected_po_index = index;
+      this.select_common_gender = null;
+      this.select_common_kits = null;
       Object.values(this.po_data).find(function (value, index) {
         if (value.po_id == po_id) {
           _this3.selected_po_index = index;
@@ -2559,7 +2606,8 @@ __webpack_require__.r(__webpack_exports__);
               cbm: _this3.po_data[index].cbm,
               net_weight: _this3.po_data[index].net_weight,
               gross_weight: _this3.po_data[index].gross_weight,
-              net_net_weight: _this3.po_data[index].net_net_weight
+              net_net_weight: _this3.po_data[index].net_net_weight,
+              lot_no: _this3.po_data[index].lot_no
             };
             // if (this.selected_buyer_id == 68) {
             //     this.dialog = true;
@@ -2585,13 +2633,38 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     done: function done() {
+      var cbm = this.inputField.po_carton_info[this.selected_po_id].cbm;
+      var gross_weight = this.inputField.po_carton_info[this.selected_po_id].gross_weight;
+      var net_weight = this.inputField.po_carton_info[this.selected_po_id].net_weight;
+      var lot_no = this.inputField.po_carton_info[this.selected_po_id].lot_no;
+      var self = this;
       var overed_qty = false;
+      var gender_null_found = false;
+      var kits_null_found = false;
       Object.values(this.inputField.po_size_qty[this.selected_po_id]).forEach(function (val) {
         if (val.packing_qty > parseFloat(val.qty) + parseFloat(val.qty) * 0.05) {
           overed_qty = true;
         }
+        if (self.inputField.buyer == '51' && parseFloat(val.qty) > 0 && (val.gender == null || val.gender == '')) {
+          gender_null_found = true;
+        }
+        if (self.inputField.buyer == '51' && parseFloat(val.qty) > 0 && (val.kits == null || val.kits == '')) {
+          kits_null_found = true;
+        }
       });
-      if (overed_qty) {
+      if (this.inputField.buyer == '51' && (isNaN(parseFloat(cbm)) || parseFloat(cbm) == 0)) {
+        $.notify("CBM is required", "error");
+      } else if (this.inputField.buyer == '51' && (isNaN(parseFloat(gross_weight)) || parseFloat(gross_weight) == 0)) {
+        $.notify("Gross Weight is required", "error");
+      } else if (this.inputField.buyer == '51' && (isNaN(parseFloat(net_weight)) || parseFloat(net_weight) == 0)) {
+        $.notify("Net Weight is required", "error");
+      } else if (this.inputField.buyer == '51' && (lot_no == null || lot_no.trim().length == 0)) {
+        $.notify("Lot No is required", "error");
+      } else if (this.inputField.buyer == '51' && gender_null_found) {
+        $.notify("Gender is required", "error");
+      } else if (this.inputField.buyer == '51' && kits_null_found) {
+        $.notify("kits is required", "error");
+      } else if (overed_qty) {
         $.notify("Maximum Shift Qty 5%", "error");
       } else {
         this.inputField.final_size_qty_and_carton_info[this.selected_po_id] = {
@@ -2701,6 +2774,20 @@ __webpack_require__.r(__webpack_exports__);
       } catch (e) {
         console.log(e);
       }
+    },
+    Select_common_gender: function Select_common_gender(po_data) {
+      var _this4 = this;
+      if (this.select_common_gender) {
+        po_data.forEach(function (val) {
+          val.gender = _this4.select_common_gender;
+        });
+      }
+    },
+    Select_common_kits: function Select_common_kits(po_data) {
+      var _this5 = this;
+      po_data.forEach(function (val) {
+        val.kits = _this5.select_common_kits;
+      });
     }
   }
 });
@@ -2821,6 +2908,13 @@ __webpack_require__.r(__webpack_exports__);
       }, {
         text: "File",
         value: "paths",
+        align: "center",
+        width: "105px",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Sent Commercial",
+        value: "lock_status",
         align: "center",
         width: "105px",
         filterable: true,
@@ -10381,21 +10475,81 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                    Packing Qty\n                                                ")]), _vm._v(" "), _vm.buyer_id == "51" ? _c("th", {
+  }, [_vm._v("\n                                                    Packing Qty\n                                                ")]), _vm._v(" "), _vm.buyer_id == "51" ? _c("td", {
     staticStyle: {
       width: "100px"
     },
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                    Gender \n                                                ")]) : _vm._e(), _vm._v(" "), _vm.buyer_id == "51" ? _c("th", {
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "Select_common_gender",
+      filterable: false,
+      options: Object.values(_vm.data.gender),
+      label: "name",
+      reduce: function reduce(gn) {
+        return gn.name;
+      },
+      placeholder: "Gender"
+    },
+    on: {
+      input: function input($event) {
+        return _vm.Select_common_gender(_vm.po_data[_vm.selected_po_index].po_size_qty);
+      }
+    },
+    model: {
+      value: _vm.select_common_gender,
+      callback: function callback($$v) {
+        _vm.select_common_gender = $$v;
+      },
+      expression: "select_common_gender"
+    }
+  })], 1) : _vm._e(), _vm._v(" "), _vm.buyer_id == "51" ? _c("th", {
     staticStyle: {
       width: "100px"
     },
     attrs: {
-      scope: "col"
+      scope: "col",
+      "data-toggle": "tooltip",
+      "data-placement": "bottom",
+      title: "Press Enter for Execution"
     }
-  }, [_vm._v("\n                                                    Kits\n                                                ")]) : _vm._e()])]), _vm._v(" "), _c("tbody", _vm._l(_vm.po_data[_vm.selected_po_index].po_size_qty, function (item, key) {
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.select_common_kits,
+      expression: "select_common_kits"
+    }],
+    staticStyle: {
+      width: "100%",
+      border: "1px solid cadetblue",
+      "border-radius": "5px",
+      "text-align": "center"
+    },
+    attrs: {
+      type: "number",
+      placeholder: "Kits",
+      "data-toggle": "tooltip",
+      "data-placement": "bottom",
+      title: "Press Enter for Execution"
+    },
+    domProps: {
+      value: _vm.select_common_kits
+    },
+    on: {
+      keyup: function keyup($event) {
+        if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+        return _vm.Select_common_kits(_vm.po_data[_vm.selected_po_index].po_size_qty);
+      },
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.select_common_kits = $event.target.value;
+      }
+    }
+  })]) : _vm._e()])]), _vm._v(" "), _c("tbody", _vm._l(_vm.po_data[_vm.selected_po_index].po_size_qty, function (item, key) {
     return _c("tr", {
       key: key
     }, [_c("td", [_vm._v("\n                                                    " + _vm._s(item.mr_product_pallete_name) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.qty))]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(item.previous_packing_qty) + "\n                                                ")]), _vm._v(" "), _c("td", [_c("input", {
@@ -11153,7 +11307,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "number",
+      type: "text",
       autocomplete: "off"
     },
     domProps: {
@@ -11289,21 +11443,81 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                            Packing Qty\n                                        ")]), _vm._v(" "), _vm.inputField.buyer == "51" ? _c("th", {
+  }, [_vm._v("\n                                            Packing Qty\n                                        ")]), _vm._v(" "), _vm.inputField.buyer == "51" ? _c("td", {
     staticStyle: {
       width: "100px"
     },
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                            Gender\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.inputField.buyer == "51" ? _c("th", {
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "Select_common_gender",
+      filterable: false,
+      options: Object.values(_vm.resultData.gender),
+      label: "name",
+      reduce: function reduce(gn) {
+        return gn.name;
+      },
+      placeholder: "Gender"
+    },
+    on: {
+      input: function input($event) {
+        return _vm.Select_common_gender(_vm.inputField.po_size_qty[_vm.selected_po_id]);
+      }
+    },
+    model: {
+      value: _vm.select_common_gender,
+      callback: function callback($$v) {
+        _vm.select_common_gender = $$v;
+      },
+      expression: "select_common_gender"
+    }
+  })], 1) : _vm._e(), _vm._v(" "), _vm.inputField.buyer == "51" ? _c("th", {
     staticStyle: {
       width: "100px"
     },
     attrs: {
-      scope: "col"
+      scope: "col",
+      "data-toggle": "tooltip",
+      "data-placement": "bottom",
+      title: "Press Enter for Execution"
     }
-  }, [_vm._v("\n                                                Kits\n                                        ")]) : _vm._e()])]), _vm._v(" "), _c("tbody", _vm._l(_vm.inputField.po_size_qty[_vm.selected_po_id], function (item, key) {
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.select_common_kits,
+      expression: "select_common_kits"
+    }],
+    staticStyle: {
+      width: "100%",
+      border: "1px solid cadetblue",
+      "border-radius": "5px",
+      "text-align": "center"
+    },
+    attrs: {
+      type: "number",
+      placeholder: "Kits",
+      "data-toggle": "tooltip",
+      "data-placement": "bottom",
+      title: "Press Enter for Execution"
+    },
+    domProps: {
+      value: _vm.select_common_kits
+    },
+    on: {
+      keyup: function keyup($event) {
+        if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+        return _vm.Select_common_kits(_vm.inputField.po_size_qty[_vm.selected_po_id]);
+      },
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.select_common_kits = $event.target.value;
+      }
+    }
+  })]) : _vm._e()])]), _vm._v(" "), _c("tbody", _vm._l(_vm.inputField.po_size_qty[_vm.selected_po_id], function (item, key) {
     return _c("tr", {
       key: key
     }, [_c("td", [_vm._v("\n                                            " + _vm._s(item.mr_product_pallete_name) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.qty))]), _vm._v(" "), _vm.previous_packing_qty_column ? _c("td", [_vm._v("\n                                            " + _vm._s(item.previous_packing_qty) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _c("td", [_c("input", {
@@ -11336,7 +11550,6 @@ var render = function render() {
     })]), _vm._v(" "), _vm.inputField.buyer == "51" ? _c("td", [_c("v-select", {
       staticClass: "select-data",
       attrs: {
-        id: "gender",
         filterable: false,
         options: Object.values(_vm.resultData.gender),
         label: "name",
@@ -12219,9 +12432,18 @@ var render = function render() {
         }, [_vm._v(_vm._s(item.paths ? "Exist" : "Not Exist"))])];
       }
     }, {
-      key: "header.po_no",
+      key: "item.lock_status",
       fn: function fn(_ref3) {
-        var header = _ref3.header;
+        var item = _ref3.item;
+        return [_c("i", {
+          staticClass: "las f-25",
+          "class": item.lock_status ? "la-check-circle text-green" : "la-exclamation-triangle text-yellow"
+        })];
+      }
+    }, {
+      key: "header.po_no",
+      fn: function fn(_ref4) {
+        var header = _ref4.header;
         return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
           attrs: {
             "offset-y": "",
@@ -12229,9 +12451,9 @@ var render = function render() {
           },
           scopedSlots: _vm._u([{
             key: "activator",
-            fn: function fn(_ref4) {
-              var on = _ref4.on,
-                attrs = _ref4.attrs;
+            fn: function fn(_ref5) {
+              var on = _ref5.on,
+                attrs = _ref5.attrs;
               return [_c("v-btn", _vm._g(_vm._b({
                 attrs: {
                   icon: ""
@@ -12279,8 +12501,8 @@ var render = function render() {
       }
     }, {
       key: "item.actions",
-      fn: function fn(_ref5) {
-        var item = _ref5.item;
+      fn: function fn(_ref6) {
+        var item = _ref6.item;
         return [_c("div", {
           staticClass: "btn-group"
         }, [_c("a", {
@@ -12338,7 +12560,7 @@ var render = function render() {
           staticClass: "ace-icon fa fa-upload bigger-120"
         }), _vm._v(" "), _c("span", {
           staticClass: "text-black"
-        }, [_vm._v("Upload")])]), _vm._v(" "), _c("a", {
+        }, [_vm._v("Upload")])]), _vm._v(" "), item.lock_status == false ? _c("a", {
           staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
           attrs: {
             type: "button"
@@ -12352,7 +12574,7 @@ var render = function render() {
           staticClass: "ace-icon fa fa-paper-plane bigger-120"
         }), _vm._v(" "), _c("span", {
           staticClass: "text-black"
-        }, [_vm._v("Sent To\n                                                    Commercial")])]), _vm._v(" "), _vm.data.user.super_admin ? _c("a", {
+        }, [_vm._v("Sent To\n                                                    Commercial")])]) : _vm._e(), _vm._v(" "), _vm.data.user.super_admin ? _c("a", {
           staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
           on: {
             click: function click($event) {
@@ -156053,7 +156275,7 @@ Vue.component('finishing-production-report', __webpack_require__(/*! ../componen
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

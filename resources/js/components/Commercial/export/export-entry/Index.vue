@@ -8,7 +8,7 @@
                     </button>
                 </div>
 
-
+                <!-- Start :: DataTable -->
                 <div class="panel panel-info">
                     <div class="panel-body">
                         <div class="row">
@@ -211,9 +211,10 @@
                         </template>
                     </div>
                 </div>
+                 <!-- End :: DataTable -->
             </div>
         </div>
-        <!-- modal -->
+
 
 
         <div id="splTrack-modal" v-if="invoiceModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"

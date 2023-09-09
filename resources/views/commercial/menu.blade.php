@@ -200,7 +200,7 @@ $segment5 = request()->segment(5);
                 @endif
 				@if (auth()->user()->can('Commercial Bank Document Submission'))
                 <li class="@if ($segment2 == 'export' && $segment3 == 'bank_document_submission') active @endif">
-                    <a href="{{ url('commercial/export/bank_document_submission') }}"><i class="fa fa-university"></i>Bank Doc. Submission</a>
+                    <a href="{{ url('commercial/export/bank_document_submission') }}"><i class="fa fa-university"></i>Bank & Collection Doc. Submission</a>
                 </li>
                 @endif
                 @if (auth()->user()->can('B/L Surrender List'))
@@ -244,7 +244,7 @@ $segment5 = request()->segment(5);
         <li class="menu-level @if ($segment2 == 'bank') active @endif">
             <a href="#bank" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-university"></i><span>Bank</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="bank" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                
+
                 @if (auth()->user()->can('RTGS'))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'bank' && $segment3 == 'rtgs') active @endif">
                     <a href="{{ url('commercial/bank/rtgs') }}"> <i class="las la-folder-plus"></i>RTGS List </a>

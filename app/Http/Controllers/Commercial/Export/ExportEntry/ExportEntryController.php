@@ -146,6 +146,7 @@ class ExportEntryController extends Controller
 
         return new QueryBuilderBaseDataTableCollection($query);
     }
+
     protected function invoice_no($data)
     {
         $invoice = explode('-',$data->invoice_no);
@@ -956,7 +957,7 @@ class ExportEntryController extends Controller
                     'ps.packing_qty as qty',
                     'c.unit_price',
                     'c.fabric_description',
-                    DB::raw("CONCAT(ps.gender,' ',c.garment_description) as garment_description"),
+                    'c.garment_description',
                     DB::raw("(SELECT IFNULL(SUM(pp.kits),0) FROM mbm_production.pr_po_packing as pp WHERE pp.po_id = c.mr_purchase_order_id) as total_po_kits"),
                     'c.carton_qty',
                     'c.net_weight',
@@ -1549,8 +1550,7 @@ class ExportEntryController extends Controller
                     END)) as style"),
 
                     'c.fabric_description',
-                    DB::raw("CONCAT(ps.gender,' ',c.garment_description) as garment_description"),
-
+                    'c.garment_description',
                     'ps.gender',
                     DB::raw("CASE WHEN ps.gender = 'BABIES' THEN '0'
                     WHEN ps.gender = 'BOYS' THEN '1'

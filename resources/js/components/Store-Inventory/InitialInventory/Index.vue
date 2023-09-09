@@ -808,11 +808,11 @@
                                                                                         <tbody>
                                                                                             <template v-for="(color,i) in package_data">
                                                                                                 <tr v-for="(style,j) in color.styles" :key="i+'_'+j">
-                                                                                                    <td class="text-center" v-if="j==0" :rowspan="row">{{ i+1 }}</td>
-                                                                                                    <td class="text-center"  v-if="j==0" :rowspan="row">{{ color.reference_clr_name }}</td>
-                                                                                                    <td class="text-center" v-if="j==0" :rowspan="row">{{ color.roll_qty }}</td>
-                                                                                                    <td class="text-center" v-if="j==0" :rowspan="row">{{ color.act_qty }}</td>
-                                                                                                    <td class="text-center" v-if="j==0" :rowspan="row">{{ color.act_qty_mtr }}</td>
+                                                                                                    <td class="text-center" v-if="j==0" :rowspan="color.row">{{ i+1 }}</td>
+                                                                                                    <td class="text-center"  v-if="j==0" :rowspan="color.row">{{ color.reference_clr_name }}</td>
+                                                                                                    <td class="text-center" v-if="j==0" :rowspan="color.row">{{ color.roll_qty }}</td>
+                                                                                                    <td class="text-center" v-if="j==0" :rowspan="color.row">{{ color.act_qty }}</td>
+                                                                                                    <td class="text-center" v-if="j==0" :rowspan="color.row">{{ color.act_qty_mtr }}</td>
                                                                                                     <td class="text-center">{{ style.stl_no }}</td>
                                                                                                     <td class="text-center">{{ style.total_roll }}</td>
                                                                                                     <td class="text-center">{{ style.receive_qty }}</td>

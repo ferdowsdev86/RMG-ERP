@@ -254,7 +254,7 @@
                                         <label for="net_weight">Net Weight</label>
                                     </div>
                                     <div class="form-group has-float-label" v-if="inputField.buyer=='51'">
-                                        <input type="number" v-model="inputField.po_carton_info[selected_po_id].lot_no" class="form-control" autocomplete="off" />
+                                        <input type="text" v-model="inputField.po_carton_info[selected_po_id].lot_no" class="form-control" autocomplete="off" />
                                         <label for="lot_no">Lot No</label>
                                     </div>
                                 </div>
@@ -299,11 +299,12 @@
                                             <th scope="col" style="width: 100px">
                                                 Packing Qty
                                             </th>
-                                            <th v-if="inputField.buyer=='51'" scope="col" style="width: 100px">
-                                                Gender
-                                            </th>
-                                            <th v-if="inputField.buyer=='51'" scope="col" style="width: 100px">
-                                                    Kits
+                                            <td v-if="inputField.buyer=='51'" scope="col" style="width: 100px">
+                                                <v-select @input="Select_common_gender(inputField.po_size_qty[selected_po_id])" class="select-data" id="Select_common_gender" :filterable="false" v-model="select_common_gender" :options="Object.values(resultData.gender)" label="name" :reduce="(gn) => gn.name" placeholder="Gender">
+                                                </v-select>
+                                            </td>
+                                            <th v-if="inputField.buyer=='51'" scope="col" style="width: 100px" data-toggle="tooltip" data-placement="bottom" title="Press Enter for Execution">                                                    
+                                                <input type="number" @keyup.enter="Select_common_kits(inputField.po_size_qty[selected_po_id])" v-model="select_common_kits" style="width: 100%;border: 1px solid cadetblue; border-radius: 5px; text-align: center;" placeholder="Kits" data-toggle="tooltip" data-placement="bottom" title="Press Enter for Execution"/>
                                             </th>
                                         </tr>
                                     </thead>
@@ -328,13 +329,13 @@
                                                     style="width: 100%;border: 1px solid cadetblue; border-radius: 5px; text-align: center;" />
                                             </td>
                                             <td v-if="inputField.buyer=='51'">
-                                                <v-select class="select-data" id="gender" :filterable="false" v-model="item.gender" :options="Object.values(resultData.gender)" label="name" :reduce="(gn) => gn.name" placeholder="Choose Gender...">
+                                                <v-select class="select-data"  :filterable="false" v-model="item.gender" :options="Object.values(resultData.gender)" label="name" :reduce="(gn) => gn.name" placeholder="Choose Gender...">
                                                 </v-select>
                                             </td>
                                             <td v-if="inputField.buyer=='51'">
                                                 <input type="number" v-model="item.kits" style="width: 100%;border: 1px solid cadetblue; border-radius: 5px; text-align: center;" />
                                                    
-                                                </td>
+                                            </td>
                                         </tr>
                                     </tbody>
                                     <tfoot>
@@ -663,6 +664,8 @@ export default {
     name: "Packing_list",
     data() {
         return {
+            select_common_gender: null,
+            select_common_kits: null,
             loader: false,
             selected_buyer_id: null,
             resultData: null,
@@ -793,6 +796,8 @@ export default {
         getPoSizeqty(po_id, index, total_packing_qty) {
             this.selected_po_id = po_id;
             this.selected_po_index = index;
+            this.select_common_gender = null;
+            this.select_common_kits = null;
             Object.values(this.po_data).find((value, index) => {
                 if (value.po_id == po_id) {
                     this.selected_po_index = index;
@@ -842,6 +847,8 @@ export default {
                                 gross_weight: this.po_data[index].gross_weight,
                                 net_net_weight:
                                     this.po_data[index].net_net_weight,
+                                lot_no:
+                                    this.po_data[index].lot_no,
                             };
                             // if (this.selected_buyer_id == 68) {
                             //     this.dialog = true;
@@ -868,8 +875,16 @@ export default {
                 // }
             }
         },
-        done() {
+        done() { 
+            let cbm = this.inputField.po_carton_info[this.selected_po_id].cbm; 
+            let gross_weight = this.inputField.po_carton_info[this.selected_po_id].gross_weight; 
+            let net_weight = this.inputField.po_carton_info[this.selected_po_id].net_weight; 
+            let lot_no = this.inputField.po_carton_info[this.selected_po_id].lot_no; 
+            let self = this;
+
             let overed_qty = false;
+            let gender_null_found = false;
+            let kits_null_found = false;
             Object.values(
                 this.inputField.po_size_qty[this.selected_po_id]
             ).forEach(function (val) {
@@ -879,9 +894,28 @@ export default {
                 ) {
                     overed_qty = true;
                 }
+
+                if(self.inputField.buyer=='51'&&(parseFloat(val.qty)>0)&&(val.gender==null||val.gender=='')){
+                    gender_null_found = true
+                }
+                if(self.inputField.buyer=='51'&&(parseFloat(val.qty)>0)&&(val.kits==null||val.kits=='')){
+                    kits_null_found = true
+                }
             });
 
-            if (overed_qty) {
+            if(this.inputField.buyer=='51'&&(isNaN(parseFloat(cbm))||parseFloat(cbm)==0)){
+                $.notify("CBM is required", "error");
+            }else if(this.inputField.buyer=='51'&&(isNaN(parseFloat(gross_weight))||parseFloat(gross_weight)==0)){
+                $.notify("Gross Weight is required", "error");
+            } else if(this.inputField.buyer=='51'&&(isNaN(parseFloat(net_weight))||parseFloat(net_weight)==0)){
+                $.notify("Net Weight is required", "error");
+            } else if(this.inputField.buyer=='51'&&(lot_no==null||lot_no.trim().length ==0)){
+                $.notify("Lot No is required", "error");
+            }else if(this.inputField.buyer=='51'&&gender_null_found){
+                $.notify("Gender is required", "error");
+            }else if(this.inputField.buyer=='51'&&kits_null_found){
+                $.notify("kits is required", "error");
+            }else if (overed_qty) {
                 $.notify("Maximum Shift Qty 5%", "error");
             } else {
                 this.inputField.final_size_qty_and_carton_info[
@@ -1036,6 +1070,18 @@ export default {
             } catch (e) {
                 console.log(e);
             }
+        },
+        Select_common_gender(po_data) {
+            if (this.select_common_gender) {
+                po_data.forEach(val => {
+                    val.gender = this.select_common_gender;
+                });
+            }
+        },
+        Select_common_kits(po_data) {           
+            po_data.forEach(val => {
+                val.kits = this.select_common_kits;
+            });            
         },
     },
 };

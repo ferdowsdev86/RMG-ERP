@@ -3918,6 +3918,13 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "Create Date",
+        value: "created_at",
+        align: "center",
+        width: "100px",
+        filterable: true,
+        divider: true
+      }, {
         text: "Status",
         value: "status",
         align: "center",
@@ -86531,15 +86538,6 @@ var render = function render() {
           }
         }, [_c("i", {
           staticClass: "ace-icon fa fa-pencil bigger-120"
-        })]), _vm._v(" "), _c("a", {
-          staticClass: "btn btn-xs btn-danger text-white",
-          on: {
-            click: function click($event) {
-              _vm.deleteTexCount(item, _vm.tableData.indexOf(item));
-            }
-          }
-        }, [_c("i", {
-          staticClass: "fa fa-trash"
         })])];
       }
     }])

@@ -85,6 +85,12 @@ class ChallanController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
+    public function check_challan_no($new_chalan_no){
+        if(DB::table('mbm_production.pr_challan_master')->where('challan_no', 'like', "%{$new_chalan_no}%")->exists()){
+            $new_chalan_no = $this->check_challan_no($new_chalan_no+1);
+        }
+        return $new_chalan_no;
+    }
     public function create()
     {
         try {
@@ -101,7 +107,7 @@ class ChallanController extends Controller
                     $new_chalan_no = $year . $month . $day . sprintf("%03d", $generate_chalan_no);
                 }
             }
-
+            $new_chalan_no = $this->check_challan_no($new_chalan_no);
             $data['unit'] = unit_by_id();
             $data['buyer'] = buyer_by_id();
             $data['country'] = country_by_id();
@@ -130,11 +136,12 @@ class ChallanController extends Controller
         DB::beginTransaction();
         // dd($request->all());
         try {
+            $challan_no = $this->check_challan_no(substr($request->challan_no, -9));
             $pr_challan_master_id = DB::table('mbm_production.pr_challan_master')->insertGetId([
                 'unit_id' => $request->unit,
                 'mr_buyer_b_id' => $request->buyer,
                 'tracking_booking_id' => $request->tracking_id,
-                'challan_no' => $request->challan_no,
+                'challan_no' => substr($request->challan_no, 0, (strlen($request->challan_no)-9)).$challan_no,
                 'challan_date' => $request->challan_date,
                 'ship_mode_id' => $request->ship_mode,
                 'challan_type' => $request->challan_type,

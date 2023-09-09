@@ -22,10 +22,11 @@
 
                         <tr>
                             <td class="w-50">
-                                <b>Supplier&nbsp;Roll: {{ roll.sup_roll_no }}</b>
+                                <b>Package QTY: {{ gate_in_data.package }}</b>
                             </td>
                             <td class="w-50">
-                                <b>Package QTY: {{ gate_in_data.package }}</b>
+                                <b>LOT NO:
+                                    {{ roll.lot_no }}</b>
                             </td>
                         </tr>
 
@@ -74,9 +75,9 @@
 
                         <tr>
                             <td class="w-50">
-                                <b>LOT NO:
-                                    {{ roll.lot_no }}</b>
+                                <b>Supp. Roll: {{ roll.sup_roll_no }}</b>
                             </td>
+
                             <td class="w-50">
                                 <b>Roll QTY:
                                     {{ roll.inv_yds }}</b>
@@ -104,7 +105,7 @@
                         <p style="font-size:10px;text-align: center;">{{ roll.roll_no }}</p>
                     </div> -->
             </div>
-            <div style="break-after:page"></div>
+            <div style="break-after:page;"></div>
         </template>
         <!-- </template> -->
     </div>

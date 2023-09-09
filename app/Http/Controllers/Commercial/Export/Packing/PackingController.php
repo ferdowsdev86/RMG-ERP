@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Commercial\Export\Packing;
 
 use App\Http\Controllers\Controller;
+use App\Models\Commercial\ExportChildPOInfo;
 use DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -254,6 +255,8 @@ class PackingController extends Controller
                 ->select([
                     'a.*',
                     'b.mr_product_pallete_name',
+                    DB::raw("null AS gender"),
+                    DB::raw("null AS kits"),
                 ])
                 ->where('a.po_id', $id)
                 ->whereNotNull('a.qty')
@@ -606,6 +609,7 @@ class PackingController extends Controller
             collect($po)->map(function ($q, $k) use ($po_packing, $getColor, $getCountry) {
                 $q->pre_packing_qty = $po_packing->where('po_id', $q->po_id)->first()->total_packing_qty ?? 0;
                 // $q->total_packing_qty = $q->po_qty - $q->pre_packing_qty;
+                $q->lot_no = null;
                 $q->total_packing_qty = 0;
                 $q->po_delivery_country_name = $getCountry[$q->po_delivery_country] ?? null;
                 $q->color = $getColor[$q->clr_id] ?? null;
@@ -928,22 +932,23 @@ class PackingController extends Controller
             foreach ($po_wise_packing as $po_id => $packing_data) {
                 $po_data = $po->where('po_id', $po_id)->first();
                 $export_child_po_info_data = $export_child_po_info->where('mr_purchase_order_id', $po_id)->last() ?? null;
+
                 $export_child_po_info_id = null;
 
                 $total_packing_qty = $packing_data->sum('packing_qty') ?? 0;
                 $found_export_master_id = false;
-                if ($export_child_po_info_data) {
+                if (isset($export_child_po_info_data)) {
                     if ($export_child_po_info_data->lock_status == '1') {
                         continue;
                     }
                     $export_child_po_info_id = $export_child_po_info_data->id;
                     $update_data = [];
-                    if ($po_data->mr_buyer_b_id = '68') {
+
+                    if ($po_data->mr_buyer_b_id == '68') {
                         $update_data = [
                             'lock_status' => 1,
                         ];
                     } else {
-
                         $update_data = [
                             'cbm' => $po_data->cbm ?? null,
                             'net_weight' => $po_data->net_weight ?? null,
@@ -961,7 +966,7 @@ class PackingController extends Controller
                             'lock_status' => 1,
                         ];
                     }
-                    DB::table('mbmcomm.export_child_po_info')->where('id', $export_child_po_info_data->id)->update($update_data);
+                    ExportChildPOInfo::findOrFail($export_child_po_info_data->id)->update($update_data);
                     if (isset($export_child_po_info_data->export_master_id) && $export_child_po_info_data->export_master_id != '0') {
                         $found_export_master_id = true;
                         $export_master_ids[] = $export_child_po_info_data->export_master_id;

@@ -403,7 +403,7 @@ class DailyLineTargetSetupController extends Controller
             
             $result->target_hour = !is_null($existingLineTarget) && $existingLineTarget->hour ? $existingLineTarget->hour : null;
 
-            $result->floor_quantity = !is_null($existingLineTarget) && $existingLineTarget->target_qty ? $existingLineTarget->target_qty : 0;
+            $result->floor_quantity = !is_null($existingLineTarget) && $existingLineTarget->target_qty ? $existingLineTarget->target_qty : null;
 
             $result->total_worker = !is_null($existingLineTarget) && $existingLineTarget->number_worker ? $existingLineTarget->number_worker : 0;
             $result->plan_target = !is_null($existingLineTarget) && $existingLineTarget->plan_target ? $existingLineTarget->plan_target : null;
@@ -412,7 +412,7 @@ class DailyLineTargetSetupController extends Controller
             $result->actual_worker = !is_null($existingLineTarget) && $existingLineTarget->act_worker ? $existingLineTarget->act_worker : 0;
             return $result;
         });
-
+        
         return response()->json($lineResult);
     }
 
@@ -433,9 +433,10 @@ class DailyLineTargetSetupController extends Controller
             }
 
             $lines_for_target = collect($request->lines_for_target)->filter(function($line) {
-                return !is_null($line['target_hour']) && !is_null($line['plan_target']);
+                return !is_null($line['target_hour']) && !is_null($line['floor_quantity']);
             });
 
+            // dd($lines_for_target);
             if ($lines_for_target->count() == 0) {
                 throw new \Exception("Please mention both target hour and plan target on alteast one line.");
             }
@@ -453,15 +454,15 @@ class DailyLineTargetSetupController extends Controller
                         'hr_floor_id' => $line['hr_floor_id'],
                         'hr_line_id' => $line['hr_line_id'],
                         'opr_id' => $request->opr_id,
-                        'hour' => $line['target_hour'],
+                        'hour' => $line['target_hour']??0,
                         'act_hour' => $line['actual_hour'],
                         'act_worker' => $line['actual_worker'],
                         'line_Style_smv' => $line['line_Style_smv']??0,
                         'production_date' => $request->prod_date,
                         'target_qty' => $line['floor_quantity'],
-                        'number_worker' => $line['total_worker'],
-                        'plan_target' => $line['plan_target'],
-                        'monthly_target' => $line['monthly_target'],
+                        'number_worker' => $line['total_worker']??0,
+                        'plan_target' => $line['plan_target']??0,
+                        'monthly_target' => $line['monthly_target']??0,
                         'updated_by' => auth()->id(),
                     ]);
                 } else {
@@ -470,15 +471,15 @@ class DailyLineTargetSetupController extends Controller
                         'hr_floor_id' => $line['hr_floor_id'],
                         'hr_line_id' => $line['hr_line_id'],
                         'opr_id' => $request->opr_id,
-                        'hour' => $line['target_hour'],
+                        'hour' => $line['target_hour']??0,
                         'act_hour' => $line['actual_hour'],
                         'act_worker' => $line['actual_worker'],
                         'line_Style_smv' => $line['line_Style_smv']??0,
                         'production_date' => $request->prod_date,
                         'target_qty' => $line['floor_quantity'],
-                        'number_worker' => $line['total_worker'],
-                        'plan_target' => $line['plan_target'],
-                        'monthly_target' => $line['monthly_target'],
+                        'number_worker' => $line['total_worker']??0,
+                        'plan_target' => $line['plan_target']??0,
+                        'monthly_target' => $line['monthly_target']??0,
                         'created_by' => auth()->id(),
                         'updated_by' => auth()->id(),
                     ]);
@@ -497,23 +498,25 @@ class DailyLineTargetSetupController extends Controller
                     ->where('hr_line_unit_id', $request->unit_id)
                     ->where('opr_id', 9)->first();
 
-                DailyLineTarget::create([
-                    'hr_unit_id' => $request->unit_id,
-                    'hr_floor_id' => $washLine->hr_line_floor_id,
-                    'hr_line_id' => $washLine->hr_line_id,
-                    'opr_id' => 9,
-                    'hour' => 0,
-                    'act_hour' => 0,
-                    'act_worker' => 0,
-                    'line_Style_smv' => 0,
-                    'production_date' => $request->prod_date,
-                    'target_qty' => 0,
-                    'number_worker' => 0,
-                    'plan_target' => 0,
-                    'monthly_target' => 0,
-                    'created_by' => auth()->id(),
-                    'updated_by' => auth()->id(),
-                ]);
+                if (!is_null($washLine)) {
+                    DailyLineTarget::create([
+                        'hr_unit_id' => $request->unit_id,
+                        'hr_floor_id' => $washLine->hr_line_floor_id,
+                        'hr_line_id' => $washLine->hr_line_id,
+                        'opr_id' => 9,
+                        'hour' => 0,
+                        'act_hour' => 0,
+                        'act_worker' => 0,
+                        'line_Style_smv' => 0,
+                        'production_date' => $request->prod_date,
+                        'target_qty' => 0,
+                        'number_worker' => 0,
+                        'plan_target' => 0,
+                        'monthly_target' => 0,
+                        'created_by' => auth()->id(),
+                        'updated_by' => auth()->id(),
+                    ]);
+                }
             }
 
             DB::commit();

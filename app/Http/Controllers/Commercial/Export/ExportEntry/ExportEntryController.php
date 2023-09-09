@@ -1212,12 +1212,7 @@ class ExportEntryController extends Controller
         } else {
             $export->files = $files;
         }
-<<<<<<< HEAD
 
-
-=======
- 
->>>>>>> cf298dfc397e646d7407c7481cd7c2432f395c00
         if($export->mr_buyer_b_id == 44)
         {
             if (empty($export->pci_details) || $export->pci_details == '') {
@@ -1255,12 +1250,7 @@ class ExportEntryController extends Controller
                 $export->pci_details = unserialize($export->pci_details);
             }
         }
-<<<<<<< HEAD
 
-=======
-        
-  
->>>>>>> cf298dfc397e646d7407c7481cd7c2432f395c00
         return response()->json($export);
     }
 

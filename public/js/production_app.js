@@ -7240,29 +7240,30 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }, 0);
     },
     outStatus: function outStatus(status, data) {
-      // console.log(data);
-      if (confirm("are you sure?")) var statusMode = this.fields.status;
-      var opr_id = this.fields.opr_id;
-      axios.post(this.url + '/production-tracking/out-status-change', {
-        statusMode: statusMode,
-        opr_id: opr_id,
-        po_id: data.po_id,
-        clr_id: data.clr_id,
-        clr_qty: data.clr_qty,
-        stl_id: data.stl_id,
-        order_id: data.order_id,
-        hr_unit_id: data.hr_unit_id,
-        status: status
-      }).then(function (response) {
-        data.out_status = parseInt(status);
-      })["catch"](function (error) {
-        if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
-          $.notify("Your session has expired. Redirect to login in 3 second.", "error");
-          setTimeout(function () {
-            window.location.replace("".concat(window.location.origin, "/login"));
-          }, 3000);
-        }
-      });
+      if (confirm("Are you sure?")) {
+        var statusMode = this.fields.status;
+        var opr_id = this.fields.opr_id;
+        axios.post(this.url + '/production-tracking/out-status-change', {
+          statusMode: statusMode,
+          opr_id: opr_id,
+          po_id: data.po_id,
+          clr_id: data.clr_id,
+          clr_qty: data.clr_qty,
+          stl_id: data.stl_id,
+          order_id: data.order_id,
+          hr_unit_id: data.hr_unit_id,
+          status: status
+        }).then(function (response) {
+          data.out_status = parseInt(status);
+        })["catch"](function (error) {
+          if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
+            $.notify("Your session has expired. Redirect to login in 3 second.", "error");
+            setTimeout(function () {
+              window.location.replace("".concat(window.location.origin, "/login"));
+            }, 3000);
+          }
+        });
+      }
     },
     floorWiseTotalIn: function floorWiseTotalIn(tar_data) {
       return Object.values(tar_data).reduce(function (total, value) {
@@ -7372,6 +7373,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
             _this8.hourlyOutputHeadingData.operation = _this8.attributes.operation_types[operationIndex].opr_name;
           }
           _this8.hourlyOutputHeadingData.current_date = _this8.attributes.current_date;
+          _this8.hourlyOutputHeadingData.production_date = _this8.fields.production_date;
           _this8.hourlyOutputHeadingData.floor = floor;
           _this8.hourlyOutputHeadingData.line = line.name;
           _this8.hourlyOutputHeadingData.per_hour_target = _this8.hourlyTarget;
@@ -26920,7 +26922,6 @@ var render = function render() {
       reduce: function reduce(line) {
         return line.hr_line_id;
       },
-      filterable: false,
       options: _vm.lines,
       id: "unit_line",
       placeholder: "Type to search line..."
@@ -29964,7 +29965,7 @@ var render = function render() {
       margin: "4px 10px",
       "font-weight": "500"
     }
-  }, [_vm._v("\n                    Hourly '" + _vm._s(_vm.heading.operation) + "'' Operation Output for \"" + _vm._s(_vm.heading.unit) + '" '), _c("br"), _vm._v("\n                    Date : " + _vm._s(_vm.heading.current_date) + "\n                ")])])])]), _vm._v(" "), _c("table", {
+  }, [_vm._v("\n                    Hourly '" + _vm._s(_vm.heading.operation) + "'' Operation Output for \"" + _vm._s(_vm.heading.unit) + '" '), _c("br"), _vm._v("\n                    Current System Date : " + _vm._s(_vm.heading.current_date) + " | Production Date : " + _vm._s(_vm.heading.production_date) + "\n                ")])])])]), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered table-hover table-fixed table-head item-table-head table-quick"
   }, [_vm._m(1), _vm._v(" "), _c("tbody", [_c("td", [_vm._v(_vm._s(_vm.heading.floor))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.heading.line))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.heading.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.heading.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.heading.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.heading.clr_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.heading.per_hour_target))])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("h5", [_vm._v("Hour Table")]), _vm._v(" "), _c("div", {
     staticClass: "hourly-table"

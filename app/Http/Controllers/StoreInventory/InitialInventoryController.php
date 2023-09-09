@@ -821,14 +821,12 @@ class InitialInventoryController extends Controller
                                         'pkg_uom_id' => null,
                                         'pi_uom' => $unit_p->pluck('measurement_short_name')->unique()->first() ?? null,
                                         'pkg_uom' => null,
-                                        'article_name' => isset($unit_p->first()->article_id) ? $article_by_id[$unit_p->first()->article_id]->art_name : null,
+                                        'article_name' => isset($unit_p->first()->article_id) && $unit_p->first()->article_id != 0 ? $article_by_id[$unit_p->first()->article_id]->art_name : null,
                                         'article_id' => $unit_p->first()->article_id ?? null,
                                         'pi_date' => $unit_p->pluck('pi_date')->unique()->first() ?? null,
                                         'unit_price' => (string)$unit_p->avg('pi_unit_price') ?? null,
                                         'reference_clr_name' => $unit_p->first()->clr_name,
                                     ];
-
-
                                     $receive_data = collect($gate_in_details)->where('pi_id', $pi_id)->where('mr_cat_item_id', $item_id)
                                         ->where('clr_id', $clr_id);
                                     // if ($gate_in_data->mr_cat_id == "1") {
@@ -910,8 +908,6 @@ class InitialInventoryController extends Controller
                         // }
                     }
                 }
-
-
 
                 $pi_data = collect($pi_data);
             }

@@ -2,7 +2,7 @@
 	$buyerList= buyer_by_id();
 	$buyerList = collect($buyerList)->pluck('b_name','b_id');
     $prdtypList= product_type_by_id();
-  	$prdtypList = collect($prdtypList)->pluck('prd_type_name','prd_type_id');
+  	$prdtypList = collect($prdtypList)->where('status', 1)->pluck('prd_type_name','prd_type_id');
     $yearMonth = date('Y-m', strtotime('+1 months'));
 		
 @endphp

@@ -7,7 +7,7 @@
                     <h4 style="margin: 4px 10px; font-weight: bold; text-align: center; text-transform: capitalize;">Hourly Output <br /></h4>
                     <h5 style="text-align: center; margin: 4px 10px; font-weight: 500;">
                         Hourly '{{ heading.operation }}'' Operation Output for "{{ heading.unit }}" <br />
-                        Date : {{ heading.current_date }}
+                        Current System Date : {{ heading.current_date }} | Production Date : {{ heading.production_date }}
                     </h5>
                 </div>
             </div>

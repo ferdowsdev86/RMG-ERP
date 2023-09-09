@@ -58,7 +58,7 @@ class HourlyProductionStatusController extends Controller
     {
         $statusCode = 200;
         $data['type'] = 'error';
-        // dd($request->all());
+      
         if ($request->floor_id != 'all') {
             try {
                 $queryDailyLine = DailyLineTarget::select('id', 'hr_line_id', 'hour', 'target_qty')
@@ -157,9 +157,9 @@ class HourlyProductionStatusController extends Controller
                 $main = [];
                 $largestNthHour = 0;
                 collect($hourData)->groupBy(['hr_floor_id', 'hr_line_id', 'nth_hour'])->map(function($floorQ, $fk) use (&$main, $largestNthHour) {
-                    // $main[$fk] = [];
+                   
                     collect($floorQ)->map(function($lineQ, $lk) use (&$main, $fk, &$largestNthHour) {
-                        // $main[$fk][$lk] = [];
+                      
                         collect($lineQ)->map(function($hQ, $hk) use (&$main, $fk, $lk, &$largestNthHour) {
                             $main[$fk][$lk]['hours'][$hk] = $hQ->sum('prod_qty');
                             $main[$fk][$lk]['production_hours'] = (int)$hQ->first()->production_hrs;
@@ -210,20 +210,18 @@ class HourlyProductionStatusController extends Controller
                             } else {
                                 $main[$floorK][$lineK]['_hours'][$hk]['class'] = 'bg-danger text-warning font-weight-bold';
                             }
-                            // return $hrs;
+                         
                         });
-                        // return $lineQ;
+                       
                     });
-                    // return $floorQ;
+                    
                 });
-                // dd($main);
-                // dd($largestNthHour);
-                // 
+         
                 $head = [];
                 for ($i=0; $i <= $largestNthHour; $i++) { 
                     $head[$i] = $i;
                 }
-                // dd($head);
+     
                 $summary = [];
                 $summary['hours'] = collect($main)->map(function($q)use($head){
                     $qHour = array_column($q, 'hours');
@@ -257,73 +255,6 @@ class HourlyProductionStatusController extends Controller
                 $data['largest_nth_hour'] = intval($largestNthHour);
                 $data['type'] = 'success';
 
-                // dd($main);
-
-                // $prodData = [];
-                // $largestNthHour = [];
-                // $largest_nth_hour = 0;
-                // foreach($data['daily_target'] as $floor => $dailyTarget) {
-                //     $dailyTarget = $dailyTarget->toArray();
-                //     $lineId = collect($dailyTarget)->pluck('hr_line_id')->toArray();
-                    
-                //     $hourlyOutputs = DB::table('hourly_production_outputs as h')
-                //         ->select('h.*', 'dp.prod_qty as daily_production_qty', 'dp.status', 'dp.pt_daily_line_target_id', DB::raw("$floor as hr_floor_id"))
-                //         ->join('daily_productions as dp', 'h.daily_production_id', 'dp.id')
-                //         ->whereIn('h.hr_line_id', $lineId)
-                //         ->where('dp.prod_unit_id', $request->unit_id)
-                //         ->where('h.production_date', $request->production_date)
-                //         ->where('dp.status', 'Out')
-                //         ->get();
-
-                //     $hourlyOutputGrpByLineId = collect($hourlyOutputs)
-                //                                     ->keyBy('nth_hour')
-                //                                     ->groupBy('hr_line_id', true);
-                    
-                //     $prodData[$floor] = $hourlyOutputGrpByLineId;
-
-                //     $largestNthHour[$floor] = 0;
-
-                //     $t = collect($dailyTarget)->values()[0];
-                
-                //     if (intval($t['hour']) > $largestNthHour[$floor]) {
-                //         $largestNthHour[$floor] = $t['hour'];
-                //     }
-
-                //     if (intval($t['hour'] > $largest_nth_hour)) {
-                //         $largest_nth_hour = intval($t['hour']);
-                //     }
-
-                //     $totalProd = [];
-                //     $processedData = [];
-                // }
-                
-                // $totalProd = [];
-                
-                // foreach ($prodData as $floorId => $prod) {
-                //     $totalProd[$floorId] = [];
-                    
-                //     foreach($prod as $lineId => $hours) {
-                        
-                //         $totalProd[$floorId][$lineId] = 0;
-                //         foreach ($hours as $nthHrs => $hourly) {
-                //             $hourly = collect($hourly)->toArray();
-
-                //             if ($hourly['nth_hour'] > $largestNthHour[$floorId]) {
-                //                 $largestNthHour[$floorId] = $hourly['nth_hour'];
-                //             }
-        
-                //             $totalProd[$floorId][$lineId] += $hourly['prod_qty'];
-                            
-                //         }                    
-                //     }
-                // }
-
-                // $data['lines'] = collect(line_by_id())->pluck('hr_line_name', 'hr_line_id');
-                // $data['floors'] = collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id');
-                // $data['value'] = $prodData;
-                // $data['largest_nth_hour'] = $largest_nth_hour;
-                // $data['total_prod'] = $totalProd;
-                // $data['type'] = 'success';
             } catch (\Throwable $e) {
                 Log::debug($e->getMessage());
     

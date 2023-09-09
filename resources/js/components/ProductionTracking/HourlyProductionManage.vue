@@ -54,7 +54,6 @@
                                     v-model="fields.line_id"
                                     label="hr_line_name"
                                     :reduce="line => line.hr_line_id"
-                                    :filterable="false"
                                     :options="lines"
                                     id="unit_line"
                                     placeholder="Type to search line..."

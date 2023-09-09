@@ -15,7 +15,7 @@ class ReservationController extends Controller
     public function showForm(){
     	$unitList= Unit::whereIn('hr_unit_id', auth()->user()->unit_permissions())->pluck('hr_unit_name', 'hr_unit_id');
     	$buyerList= Buyer::whereIn('b_id', auth()->user()->buyer_permissions())->pluck('b_name', 'b_id');
-    	$prdtypList= ProductType::pluck('prd_type_name', 'prd_type_id');
+    	$prdtypList= ProductType::where('status', 1)->pluck('prd_type_name', 'prd_type_id');
     	return view('merch/reservation/reservation', compact('unitList', 'buyerList', 'prdtypList'));
     }
     //Store Capacity Reservation

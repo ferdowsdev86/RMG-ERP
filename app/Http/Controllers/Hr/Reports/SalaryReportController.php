@@ -544,7 +544,7 @@ class SalaryReportController extends Controller
         try {
             $getSalary = $this->processSalary($request);
             if($request->sheet == '-1'){
-                $getSalary = collect($getSalary)->where('ot_hour', '>', 0)->sortBy('serial');
+                $getSalary = collect($getSalary)->sortBy('serial');
                 $request->request->remove('salary_type');
                 $getCusSalary = $this->salary->getSalaryByMonth($request);
                 $getCusSalary = collect($getCusSalary)->keyBy('as_id');

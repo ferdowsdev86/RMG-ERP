@@ -58526,7 +58526,7 @@ var render = function render() {
   }, [_c("i", {
     staticClass: "fa fa-file-excel-o"
   })])]), _vm._v(" "), _c("div", {
-    staticClass: "pull-right mb-1"
+    staticClass: "pull-right mb-1 pl-1"
   }, [_c("a", {
     staticClass: "btn btn-sm btn-info hidden-print",
     attrs: {
@@ -58540,6 +58540,24 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-file-excel-o"
+  })])]), _vm._v(" "), _c("div", {
+    staticClass: "pull-right mb-1"
+  }, [_c("a", {
+    staticClass: "btn btn-sm btn-primary hidden-print",
+    attrs: {
+      href: "/store_inventory/inspection/fabric-inspection-excel?gate_in_id=" + _vm.item.gate_in_id + "&ref_clr_name=" + _vm.item.ref_clr_name + "&reference_clr_id=" + _vm.item.reference_clr_id + "&reference_clr_code=" + _vm.item.reference_clr_code + "&type=3",
+      target: "_blank",
+      id: "excel",
+      "data-toggle": "tooltip",
+      "data-placement": "bottom",
+      title: "MBM Shrinkage Report",
+      "data-original-title": "Excel Download"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-pdf-o",
+    attrs: {
+      "aria-hidden": "true"
+    }
   })])])])]) : _vm._e(), _vm._v(" "), _vm.loader ? _c("div", [_vm._m(0)]) : _c("div", {
     staticClass: "w-100 table-responsive",
     staticStyle: {
@@ -210843,7 +210861,7 @@ var app = new Vue({
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
 
 
 /***/ })

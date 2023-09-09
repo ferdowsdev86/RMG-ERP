@@ -89,6 +89,18 @@
                                                                             class="text-success fa fa-file-text bigger-120"></i>
                                                                         <span class="text-black">Bill Of Draft</span>
                                                                     </a>
+                                                                    <a type="button"
+                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="showBenificiaryAttestation(row.id)"><i
+                                                                            class="text-primary fa fa-file-text bigger-120"></i>
+                                                                        <span class="text-black">Beneficiary's Attestation</span>
+                                                                    </a>
+                                                                    <a type="button"
+                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="showMenaCoc(row.id)"><i
+                                                                            class="text-warning fa fa-file-text bigger-120"></i>
+                                                                        <span class="text-black">MENA COC</span>
+                                                                    </a>
                                                                 </div>
                                                             </div>
                                                             <!-- </center> -->
@@ -146,17 +158,23 @@
 
 <FormModal v-if="FormModal" :item="formData" @hideModal="FormModal = false"  @getData="setData"/>
 <BillOfDraftModal v-if="BillOfDraftModal" :item="billOfDraftData" @hideModal="BillOfDraftModal = false" />
+<BenificiaryAttestationModal v-if="benisiciaryAttestationData" :data="benisiciaryAttestationData" @hideModal="benisiciaryAttestationData = null" />
+<MenaCocModal v-if="menaCocData" :data="menaCocData" @hideModal="menaCocData = null" />
     </div><!-- /.page-content -->
 </template>
 
 <script>
 import FormModal from './FormModal';
 import BillOfDraftModal from './BIllOfDraftModal';
+import BenificiaryAttestationModal from './BenificiaryAttestationModal';
+import MenaCocModal from './MenaCocModal';
 export default {
     name: "CustomInfo",
     components: {
         FormModal,
-        BillOfDraftModal
+        BillOfDraftModal,
+        BenificiaryAttestationModal,
+        MenaCocModal
     },
     data() {
         return {
@@ -398,6 +416,8 @@ export default {
                 filter: {},
 
             },
+            benisiciaryAttestationData: null,
+            menaCocData: null,
         };
     },
     props: ['attributes'],
@@ -436,9 +456,9 @@ export default {
 
             if (conditions.length > 0) {
                 return this.tableData.filter((data) => {
-                return conditions.every((condition) => {
-                    return condition(data);
-                });
+                    return conditions.every((condition) => {
+                        return condition(data);
+                    });
                 });
             }
 
@@ -448,6 +468,31 @@ export default {
 
     methods: {
         //Start::DataTable
+
+        showBenificiaryAttestation(exportId) {
+            axios.get(`/commercial/export/export-document/benificiary-attestation/${exportId}`)
+                .then(response => {
+                    if (response.status == 200) {
+                        this.benisiciaryAttestationData = response.data;
+                    }
+                })
+                .catch(error => {
+                    $.notify("Something went wrong!");
+                })
+        },
+
+        showMenaCoc(exportId) {
+            axios.get(`/commercial/export/export-document/mena-coc/${exportId}`)
+                .then(response => {
+                    if (response.status == 200) {
+                        this.menaCocData = response.data;
+                    }
+                })
+                .catch(error => {
+                    $.notify("Something went wrong!");
+                })
+        },
+
         async getListData(url) {
             this.options.loader = true;
             this.options.responseData = [];

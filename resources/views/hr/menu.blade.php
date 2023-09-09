@@ -487,6 +487,9 @@
             @endif
             @if($user->hasRole('Super Admin') || $user->can('Salary Report'))
             <li class="@if($segment3 == 'salary-summary') active @endif"><a href="{{ url('hr/reports/salary-summary') }}"><i class="las la-dollar-sign"></i>Salary Summary</a></li>
+            
+            @endif
+            @if($user->canany(['Attendance Report']))
             <li class="@if($segment3 == 'builder') active @endif"><a href="{{ url('hr/reports/builder') }}"><i class="las la-file-alt"></i>Report Builder</a></li>
             @endif
             @if($user->can('Bill Announcement'))

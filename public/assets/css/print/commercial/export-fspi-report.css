@@ -41,32 +41,35 @@
         border-top: 1px solid #000;
         width: 137px !important;
     }
-  td{
-    padding:2 !important;
+    .custom-table td{
+    padding:2px;
+    font-size: 6pt !important;
   }
-  th{
-    padding:2 !important;
+  .custom-table th{
+    padding:2px;
+    font-size: 6pt !important;
+    vertical-align: top !important;
+  }
+  .custom-table td:nth-child(5){
+    white-space: nowrap !important;
   }
   span p {
     margin: 0 !important;
   }
-  .fixed-a4-height{
-    height:885px !important;
-    max-height:885px !important;
-    min-height:885px !important;
-    margin:5mm !important;
-    /* border: 1px solid black; */
-    }
+
     .bt-1 {
         border-top: 0.5px solid #000;
         width: 180px !important;
+    }
+    .custom-table tr{
+        page-break-inside: avoid;
+        page-break-after: auto;
     }
 
 }
 
 @page{
     size: auto;
-
-
+    margin: 10mm;
 }
 

@@ -307,6 +307,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
 //--EXPORT-Data Entry
 Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export\BankSubmission'], function () {
     Route::get('bank_document_submission', 'BankDocSubmissionController@index');
+    Route::get('bank_document_submission/list', 'BankDocSubmissionController@dataTable');
     Route::get('bank_document_submission/invoice_list/{search_text}', 'BankDocSubmissionController@invoice_list');
     Route::post('bank_document_submission/store', 'BankDocSubmissionController@store');
     Route::post('bank_document_submission/update', 'BankDocSubmissionController@update');

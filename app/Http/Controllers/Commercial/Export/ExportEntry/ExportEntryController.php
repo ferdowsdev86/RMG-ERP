@@ -146,6 +146,7 @@ class ExportEntryController extends Controller
 
         return new QueryBuilderBaseDataTableCollection($query);
     }
+
     protected function invoice_no($data)
     {
         $invoice = explode('-',$data->invoice_no);
@@ -956,7 +957,7 @@ class ExportEntryController extends Controller
                     'ps.packing_qty as qty',
                     'c.unit_price',
                     'c.fabric_description',
-                    DB::raw("CONCAT(ps.gender,' ',c.garment_description) as garment_description"),
+                    'c.garment_description',
                     DB::raw("(SELECT IFNULL(SUM(pp.kits),0) FROM mbm_production.pr_po_packing as pp WHERE pp.po_id = c.mr_purchase_order_id) as total_po_kits"),
                     'c.carton_qty',
                     'c.net_weight',
@@ -1212,7 +1213,7 @@ class ExportEntryController extends Controller
         } else {
             $export->files = $files;
         }
- 
+
         if($export->mr_buyer_b_id == 44)
         {
             if (empty($export->pci_details) || $export->pci_details == '') {
@@ -1223,7 +1224,7 @@ class ExportEntryController extends Controller
                     'name' => $export->currency_name,
                     'symbol' => $export->currency_symbol,
                 ];
-    
+
                 $pci_details['details'] = collect($export->po_info)->map(function ($po) {
                     return [
                         'buyer_contract' => $po->buyer_contract,
@@ -1239,19 +1240,18 @@ class ExportEntryController extends Controller
                         'details' => [
                             'garment_description' => '',
                             'hs_code' => '',
-                            'unit_price' => '', 
+                            'unit_price' => '',
                             'value' => '',
                         ]
                     ];
                 });
-                
+
                 $export->pci_details = $pci_details;
             } else {
                 $export->pci_details = unserialize($export->pci_details);
             }
         }
-        
-  
+
         return response()->json($export);
     }
 
@@ -1550,8 +1550,7 @@ class ExportEntryController extends Controller
                     END)) as style"),
 
                     'c.fabric_description',
-                    DB::raw("CONCAT(ps.gender,' ',c.garment_description) as garment_description"),
-
+                    'c.garment_description',
                     'ps.gender',
                     DB::raw("CASE WHEN ps.gender = 'BABIES' THEN '0'
                     WHEN ps.gender = 'BOYS' THEN '1'
@@ -2736,17 +2735,18 @@ class ExportEntryController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            $exp_child_po_unlocked = ExportChildPOInfo::findOrFail($exp_po_child_id)->update([
+            $exp_child_po = ExportChildPOInfo::findOrFail($exp_po_child_id);
+            $exp_child_po->update([
                 'lock_status' => 0,
                 'updated_by' => auth()->user()->id,
             ]);
-            $pr_po_packing_unlocked = DB::table('mbm_production.pr_po_packing')->where('export_child_po_info_id', $exp_po_child_id)->update([
+            $pr_po_packing_unlocked = DB::table('mbm_production.pr_po_packing')
+            ->where('po_id', $exp_child_po->mr_purchase_order_id)
+            ->update([
                 'lock_status' => 0,
             ]);
-
             $data['type'] = 'success';
             $data['message'] = 'PO Unlocked Successfully';
-
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

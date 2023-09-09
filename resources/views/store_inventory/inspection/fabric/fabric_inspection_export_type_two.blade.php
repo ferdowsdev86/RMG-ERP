@@ -68,6 +68,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
                         <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
                             {{$value}}
                         </td>
+                        
                         @else
                         <td colspan="{{ (4*($no_of_wash-1)) }}"></td>
                         <td colspan="3" style=" font-weight: bold; border: 1px solid black;">

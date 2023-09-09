@@ -144325,7 +144325,7 @@ var render = function render() {
         staticClass: "text-warning fa fa-pencil bigger-120"
       }), _c("span", {
         staticClass: "text-black"
-      }, [_vm._v(" " + _vm._s(row[column.key].revision.name))])]) : _vm._e(), _vm._v(" "), parseInt(row.tt_foc_type) !== 2 ? _c("a", {
+      }, [_vm._v(" " + _vm._s(row[column.key].revision.name))])]) : _vm._e(), _vm._v(" "), _c("a", {
         staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
         attrs: {
           href: row[column.key].download.url,
@@ -144337,7 +144337,7 @@ var render = function render() {
         "class": parseInt(row.total_file) > 0 ? "text-success" : "text-muted"
       }), _vm._v(" "), _c("span", {
         staticClass: "text-black"
-      }, [_vm._v(_vm._s(row[column.key].download.name))])]) : _vm._e(), _vm._v(" "), parseInt(row.btb_status) === 0 && parseInt(row.tt_foc_type) !== 2 ? _c("a", {
+      }, [_vm._v(_vm._s(row[column.key].download.name))])]), _vm._v(" "), parseInt(row.btb_status) === 0 && parseInt(row.tt_foc_type) !== 2 ? _c("a", {
         staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
         attrs: {
           disabled: parseInt(row.status) == 1 || parseInt(row.status) == 6 ? false : true

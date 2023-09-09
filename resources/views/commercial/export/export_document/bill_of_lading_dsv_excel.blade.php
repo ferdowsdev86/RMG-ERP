@@ -196,7 +196,7 @@
         </tr>
         <tr valign="middle">
             <td colspan="3" style=" font-size:12px;">
-                STYLE NO. {{$export['export']->po_info->pluck('remarks')->implode(',')}}
+                STYLE NO. {{$export['export']->po_info->pluck('remarks')->implode(', ')}}
             </td>
             <td colspan="9" style=" font-size:12px;">
                 {{$export['export']->total_carton??''}} CTNS
@@ -238,7 +238,7 @@
             <td colspan="3" style=" font-size:12px;">
                 MADE IN BANGLADESH
             </td>
-            <td colspan="9" style=" font-size:12px;">STYLE NO. {{$export['export']->po_info->pluck('remarks')->implode(',')}}
+            <td colspan="9" style=" font-size:12px;">STYLE NO. {{$export['export']->po_info->pluck('remarks')->implode(', ')}}
             </td>
             <td colspan="2" style=" font-size:12px;">
             </td>

@@ -991,6 +991,9 @@
                                                                                                             </th>
                                                                                                             <th scope="col" rowspan="2" class="text-center bg-primary vam">
                                                                                                                 <a class="btn btn-warning btn-sm" @click="printAllSlip"><i class="las la-print text-white"></i></a>
+                                                                                                                <a  :href="'/store_inventory/initial_inventory/head-cut/export/excel/' + color.gi_id + '/' + color.clr_id" class="btn btn-success btn-sm text-white">
+                                                                                                                    <i class="fa fa-file-excel-o" aria-hidden="true"></i>
+                                                                                                                </a>
                                                                                                             </th>
                                                                                                         </tr>
                                                                                                         <tr style="position: sticky;top: 88px;">

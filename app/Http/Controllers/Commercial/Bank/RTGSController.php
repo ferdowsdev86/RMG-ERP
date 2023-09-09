@@ -22,7 +22,8 @@ class RTGSController extends Controller
 
     public function index()
     {
-        $data['banks']        = DB::table('bank')->select('bank_name','id')->where('status',1)->get();
+        $data['banks']         = DB::table('bank')->select('bank_name','id')->where('status',1)->get();
+        $data['bank_branches'] = DB::table('bank_branch')->select('id','bank_id','branch_name')->where('status',1)->get()->groupBy('bank_id');
         $data['current_date'] = date('Y-m-d');
         return view('commercial.bank.rtgs', compact('data'));
     }
@@ -41,7 +42,7 @@ class RTGSController extends Controller
         DB::beginTransaction();
         try {
             $buyer = collect($request->invoice_list)->first()['invoices'][0]['buyer'];
-            $collection = collect($request->all())->only(['from_bank_id','from_bank_ac','to_bank_id','to_bank_ac','rtgs_amount','total_amount','description','date'])->merge([
+            $collection = collect($request->all())->only(['from_bank_id','fbb_id','from_bank_ac','to_bank_id','to_bank_ac','rtgs_amount','total_amount','description','date'])->merge([
                 'code' => date('ymdi').rand(111,999),'attention'=>json_encode($request->attention)]);
             $collection = empty($request->id) ? $collection->merge(['created_by' => auth()->user()->id]) : $collection->merge(['updated_by' => auth()->user()->id]);
 
@@ -180,7 +181,8 @@ class RTGSController extends Controller
             $rtgs_master =  DB::table('mbmcomm.rtgs_master AS a')
                     ->join('bank as fb','a.from_bank_id','=','fb.id')
                     ->join('bank as tb','a.to_bank_id','=','tb.id')
-                    ->select('a.*','fb.bank_name as from_bank','tb.bank_name as to_bank')
+                    ->leftJoin('bank_branch as bb','a.fbb_id','=','bb.id')
+                    ->select('a.*','fb.bank_name as from_bank','tb.bank_name as to_bank','bb.branch_name','bb.address')
                     ->where('a.id',$id)
                     ->first();
             $rtgs_master->date = date('d-M-Y',strtotime($rtgs_master->date));
@@ -190,7 +192,6 @@ class RTGSController extends Controller
                 ->leftJoin('mbmcomm.rtgs_child_ref as ref','i.rtgs_child_ref_id','ref.id')
                 ->leftJoin('mbmcomm.export_master as e','i.export_master_id','e.id')
                 ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
-
                 ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
                 ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
                 ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
@@ -208,8 +209,8 @@ class RTGSController extends Controller
                 ->where('i.rtgs_master_id',$id)
                 ->get();
 
-                $rtgs_master->bank_branch = collect($rtgs_ref_child)->first()->branch_name;
-                $rtgs_master->bank_branch_address = collect($rtgs_ref_child)->first()->bank_branch_address;
+                $rtgs_master->bank_branch = $rtgs_master->branch_name;
+                $rtgs_master->bank_branch_address = $rtgs_master->address;
                 $rtgs_master->rtgs_ref = collect($rtgs_ref_child)->groupBy('swift_ref')->map(function($q){
                     return (object)[
                         'swift_ref' => collect($q)->first()->swift_ref,

@@ -548,7 +548,7 @@ export default {
                     total_qty += parseFloat(roll.inv_yds);
                 }
             });
-            this.total_roll_qty = total_qty;
+            this.total_roll_qty = parseFloat(total_qty).toFixed(2);
         },
         manualAllCheckedRolls()
         {

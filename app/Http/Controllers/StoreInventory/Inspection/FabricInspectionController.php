@@ -647,7 +647,7 @@ class FabricInspectionController extends Controller
                 ->leftJoin('mr_style AS st', 'f.stl_id', 'st.stl_id')
                 ->leftJoin('mr_style AS gst', 'gid.stl_id', 'gst.stl_id')
                 ->leftJoin('mr_material_color AS clr', 'f.clr_id', 'clr.clr_id')
-                ->join('mbm_store_inventory.po_roll as pr', 'f.id', 'pr.st_inspection_fabric_id')
+                ->leftJoin('mbm_store_inventory.po_roll as pr', 'f.id', 'pr.st_inspection_fabric_id')
                 ->where([
                     ['gid.gate_in_id', $request->gate_in_id], ['f.reference_clr_id', $request->reference_clr_id],
                     ['f.reference_clr_code', $request->reference_clr_code], ['f.clr_name', $request->ref_clr_name],

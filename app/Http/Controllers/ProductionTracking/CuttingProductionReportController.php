@@ -96,7 +96,6 @@ class CuttingProductionReportController extends Controller
             ->when($request->floor_id, function($q) use ($request){
                 $q->where('pt.hr_floor_id',$request->floor_id);
             })
-
             ->where('pt.opr_id',1)
             ->where('p.status','Out')
             ->groupBy('group_key');
@@ -105,6 +104,7 @@ class CuttingProductionReportController extends Controller
             $dailyProductionAllData = DB::table('daily_productions')
                                     ->where('prod_unit_id',$request->unit_id)
                                     ->get();
+
             $dailyProductionReportData = $dailyProductionReport->get()->map(function ($dailyProduction) use ($dailyProductionAllData) {
            
                 $dailyProductionQty = collect($dailyProductionAllData)
@@ -142,7 +142,7 @@ class CuttingProductionReportController extends Controller
                         ->map(function ($order) {
                             return $order->groupBy('order_code')
                                 ->map(function ($po) {
-                                    return $po->groupBy('po_no')
+                                    return $po->groupBy('group_key')
                                         ->map(function ($type) {
                                             return $type->groupBy('clr_name')
                                                 ->map(function ($type) {
@@ -288,7 +288,7 @@ class CuttingProductionReportController extends Controller
                         ->map(function ($order) {
                             return $order->groupBy('order_code')
                                 ->map(function ($po) {
-                                    return $po->groupBy('po_no')
+                                    return $po->groupBy('group_key')
                                         ->map(function ($type) {
                                             return $type->groupBy('clr_name')
                                                 ->map(function ($type) {

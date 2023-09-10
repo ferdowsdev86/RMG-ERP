@@ -112,7 +112,7 @@
                                                 <tr class="type-active">
                                                     <td colspan="2">&nbsp;</td>
                                                     <td colspan="3">
-                                                        <h4 class="capilize">Floor: {{ attributes.floors[fk] }}</h4>
+                                                        <h4 class="capilize">Floor: {{tar_data[0].floor_name}}</h4>
                                                         <!-- <h4 class="capilize">Floor: {{ fk }}</h4> -->
                                                     </td>
                                                     <td :colspan="(fields.status == 'In' && fields.opr_id == 2)?'4':'2'"> </td>

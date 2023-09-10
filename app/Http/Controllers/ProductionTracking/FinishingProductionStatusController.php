@@ -138,7 +138,7 @@ class FinishingProductionStatusController extends Controller
                         ->map(function ($order) {
                             return $order->groupBy('order_code')
                                 ->map(function ($po) {
-                                    return $po->groupBy('po_no')
+                                    return $po->groupBy('group_key')
                                         ->map(function ($type) {
                                             return $type->groupBy('clr_name')
                                                 ->map(function ($type) {
@@ -279,7 +279,7 @@ class FinishingProductionStatusController extends Controller
                         ->map(function ($order) {
                             return $order->groupBy('order_code')
                                 ->map(function ($po) {
-                                    return $po->groupBy('po_no')
+                                    return $po->groupBy('group_key')
                                         ->map(function ($type) {
                                             return $type->groupBy('clr_name')
                                                 ->map(function ($type) {

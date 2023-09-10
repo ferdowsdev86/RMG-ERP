@@ -832,7 +832,7 @@ class FabricInspectionController extends Controller
 
 
             $shrinkage_group_id =  collect($data['inspection_data'])->unique('shrinkage_group')->whereNotNull('shrinkage_group')->pluck('shrinkage_group');
-
+          
             if(count($shrinkage_group_id)>0)
             {
             $data_shrinkage_group = DB::table('mbm_store_inventory.st_shrinkage_group')
@@ -841,10 +841,12 @@ class FabricInspectionController extends Controller
             ->get()
             ->keyBy('group');
 
+       
 
-
-            $data['shrinkageGroupData'] = collect($data['inspection_data']->groupBy(['shrinkage_group']))->map(function ($value,$key) use ($data_shrinkage_group) {
-                $data = collect($value)->first();
+            $data['shrinkageGroupData'] = collect($data['inspection_data']->unique('shrinkage_group')->whereNotNull('shrinkage_group')->groupBy(['shrinkage_group']))->map(function ($value,$key) use ($data_shrinkage_group) {
+              
+                $data = $value[0];
+            
                 $data_sg = $data_shrinkage_group[$data->shrinkage_group];
                 $value->shrinkage_string = 'SG# '.$key.' : L= '.$data_sg->min_length_percentage.' to '.$data_sg->max_length_percentage.' %, '.'W= '.$data_sg->min_width_percentage.' to '.$data_sg->max_width_percentage.' %= '.count($value).' rl ' ;
                 return $value->shrinkage_string;

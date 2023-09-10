@@ -293,7 +293,7 @@ class DailyProductionController extends Controller
                 return $p;
             });
             // dd($detailsProData, $getTarget);
-            $prodData = collect($getTarget)->groupBy('hr_floor_id', true)->map(function($f, $fk) use ($floor, $line, $detailsProData){
+            $prodData = collect($getTarget)->sortBy('line_name')->groupBy('hr_floor_id', true)->map(function($f, $fk) use ($floor, $line, $detailsProData){
                 return collect($f)->map(function($l) use ($floor, $line,$detailsProData) {
                     $l->value = collect($detailsProData)->where('pt_daily_line_target_id', $l->id)->values();
                     $l->floor_name = $floor[$l->hr_floor_id]['hr_floor_name'];
@@ -302,10 +302,9 @@ class DailyProductionController extends Controller
                     $l->out_qty = collect($l->value)->sum('out_qty') ?? 0;
                     $totalCount = count($l->value);
                     $l->row_count = $totalCount > 1 ? $totalCount + 2 : $totalCount + 1;
-
                     return $l;
-                });
-            });
+                })->values();
+            })->values();
             $data['value'] = $prodData;
             return response()->json($data);
         } catch (\Exception $e) {

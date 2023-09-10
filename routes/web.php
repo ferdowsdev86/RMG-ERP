@@ -84,9 +84,17 @@ Route::group(['middleware' => 'auth'], function(){
 	Route::get('notification-readable', 'UserDashboardController@notifyRead');
 
 	Route::post('xhr-get-users', 'XHRController@getUsers');
+	Route::post('xhr-get-pos', 'XHRController@getPos');
+	Route::post('xhr-get-atricles', 'XHRController@getArticles');
+	Route::post('xhr-get-colors', 'XHRController@getColors');
+	Route::post('xhr-get-colors', 'XHRController@getColors');
+	Route::post('xhr-get-files', 'XHRController@getFiles');
+	Route::post('xhr-get-items', 'XHRController@getItems');
+	Route::post('xhr-get-orders', 'XHRController@getOrders');
+	Route::post('xhr-get-shades', 'XHRController@getShades');
+	Route::post('xhr-get-styles', 'XHRController@getStyles');
+	Route::post('xhr-get-styles/{style}', 'XHRController@getSingleStyle');
 });
-
-
 
 Route::group(['middleware' => 'auth'], function(){
 	Route::get('/', 'HomeController@index');

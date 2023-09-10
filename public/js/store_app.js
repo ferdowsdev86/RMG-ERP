@@ -18644,7 +18644,8 @@ __webpack_require__.r(__webpack_exports__);
           gate_in_id: this.item.gate_in_id,
           ref_clr_name: this.item.ref_clr_name,
           reference_clr_id: this.item.reference_clr_id,
-          reference_clr_code: this.item.reference_clr_code
+          reference_clr_code: this.item.reference_clr_code,
+          stl_id: this.item.stl_id
         }
       }).then(function (response) {
         if (response.data.type === "success") {
@@ -18910,6 +18911,13 @@ __webpack_require__.r(__webpack_exports__);
         value: "package",
         align: "center",
         // width: "25%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Total Roll",
+        value: "total_roll",
+        align: "center",
+        // width: "105px",
         filterable: true,
         divider: true
       }, {
@@ -58515,7 +58523,7 @@ var render = function render() {
   }, [_c("a", {
     staticClass: "btn btn-sm btn-success hidden-print",
     attrs: {
-      href: "/store_inventory/inspection/fabric-inspection-excel?gate_in_id=" + _vm.item.gate_in_id + "&ref_clr_name=" + _vm.item.ref_clr_name + "&reference_clr_id=" + _vm.item.reference_clr_id + "&reference_clr_code=" + _vm.item.reference_clr_code + "&type=1",
+      href: "/store_inventory/inspection/fabric-inspection-excel?gate_in_id=" + _vm.item.gate_in_id + "&ref_clr_name=" + _vm.item.ref_clr_name + "&reference_clr_id=" + _vm.item.reference_clr_id + "&reference_clr_code=" + _vm.item.reference_clr_code + "&type=1" + "&stl_id=" + _vm.item.stl_id,
       target: "_blank",
       id: "excel",
       "data-toggle": "tooltip",
@@ -58530,7 +58538,7 @@ var render = function render() {
   }, [_c("a", {
     staticClass: "btn btn-sm btn-info hidden-print",
     attrs: {
-      href: "/store_inventory/inspection/fabric-inspection-excel?gate_in_id=" + _vm.item.gate_in_id + "&ref_clr_name=" + _vm.item.ref_clr_name + "&reference_clr_id=" + _vm.item.reference_clr_id + "&reference_clr_code=" + _vm.item.reference_clr_code + "&type=2",
+      href: "/store_inventory/inspection/fabric-inspection-excel?gate_in_id=" + _vm.item.gate_in_id + "&ref_clr_name=" + _vm.item.ref_clr_name + "&reference_clr_id=" + _vm.item.reference_clr_id + "&reference_clr_code=" + _vm.item.reference_clr_code + "&type=2" + "&stl_id=" + _vm.item.stl_id,
       target: "_blank",
       id: "excel",
       "data-toggle": "tooltip",
@@ -58545,7 +58553,7 @@ var render = function render() {
   }, [_c("a", {
     staticClass: "btn btn-sm btn-primary hidden-print",
     attrs: {
-      href: "/store_inventory/inspection/fabric-inspection-excel?gate_in_id=" + _vm.item.gate_in_id + "&ref_clr_name=" + _vm.item.ref_clr_name + "&reference_clr_id=" + _vm.item.reference_clr_id + "&reference_clr_code=" + _vm.item.reference_clr_code + "&type=3",
+      href: "/store_inventory/inspection/fabric-inspection-excel?gate_in_id=" + _vm.item.gate_in_id + "&ref_clr_name=" + _vm.item.ref_clr_name + "&reference_clr_id=" + _vm.item.reference_clr_id + "&reference_clr_code=" + _vm.item.reference_clr_code + "&type=3" + "&stl_id=" + _vm.item.stl_id,
       target: "_blank",
       id: "excel",
       "data-toggle": "tooltip",
@@ -210861,7 +210869,7 @@ var app = new Vue({
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
 
 
 /***/ })

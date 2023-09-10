@@ -24370,7 +24370,7 @@ var render = function render() {
       }
     }, [_c("h4", {
       staticClass: "capilize"
-    }, [_vm._v("Floor: " + _vm._s(_vm.attributes.floors[fk]))])]), _vm._v(" "), _c("td", {
+    }, [_vm._v("Floor: " + _vm._s(tar_data[0].floor_name))])]), _vm._v(" "), _c("td", {
       attrs: {
         colspan: _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? "4" : "2"
       }
@@ -156275,7 +156275,7 @@ Vue.component('finishing-production-report', __webpack_require__(/*! ../componen
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

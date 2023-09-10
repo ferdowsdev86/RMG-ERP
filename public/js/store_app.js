@@ -18644,7 +18644,8 @@ __webpack_require__.r(__webpack_exports__);
           gate_in_id: this.item.gate_in_id,
           ref_clr_name: this.item.ref_clr_name,
           reference_clr_id: this.item.reference_clr_id,
-          reference_clr_code: this.item.reference_clr_code
+          reference_clr_code: this.item.reference_clr_code,
+          stl_id: this.item.stl_id
         }
       }).then(function (response) {
         if (response.data.type === "success") {
@@ -18910,6 +18911,13 @@ __webpack_require__.r(__webpack_exports__);
         value: "package",
         align: "center",
         // width: "25%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Total Roll",
+        value: "total_roll",
+        align: "center",
+        // width: "105px",
         filterable: true,
         divider: true
       }, {
@@ -58515,7 +58523,7 @@ var render = function render() {
   }, [_c("a", {
     staticClass: "btn btn-sm btn-success hidden-print",
     attrs: {
-      href: "/store_inventory/inspection/fabric-inspection-excel?gate_in_id=" + _vm.item.gate_in_id + "&ref_clr_name=" + _vm.item.ref_clr_name + "&reference_clr_id=" + _vm.item.reference_clr_id + "&reference_clr_code=" + _vm.item.reference_clr_code + "&type=1",
+      href: "/store_inventory/inspection/fabric-inspection-excel?gate_in_id=" + _vm.item.gate_in_id + "&ref_clr_name=" + _vm.item.ref_clr_name + "&reference_clr_id=" + _vm.item.reference_clr_id + "&reference_clr_code=" + _vm.item.reference_clr_code + "&type=1" + "&stl_id=" + _vm.item.stl_id,
       target: "_blank",
       id: "excel",
       "data-toggle": "tooltip",
@@ -58530,7 +58538,7 @@ var render = function render() {
   }, [_c("a", {
     staticClass: "btn btn-sm btn-info hidden-print",
     attrs: {
-      href: "/store_inventory/inspection/fabric-inspection-excel?gate_in_id=" + _vm.item.gate_in_id + "&ref_clr_name=" + _vm.item.ref_clr_name + "&reference_clr_id=" + _vm.item.reference_clr_id + "&reference_clr_code=" + _vm.item.reference_clr_code + "&type=2",
+      href: "/store_inventory/inspection/fabric-inspection-excel?gate_in_id=" + _vm.item.gate_in_id + "&ref_clr_name=" + _vm.item.ref_clr_name + "&reference_clr_id=" + _vm.item.reference_clr_id + "&reference_clr_code=" + _vm.item.reference_clr_code + "&type=2" + "&stl_id=" + _vm.item.stl_id,
       target: "_blank",
       id: "excel",
       "data-toggle": "tooltip",
@@ -58545,7 +58553,7 @@ var render = function render() {
   }, [_c("a", {
     staticClass: "btn btn-sm btn-primary hidden-print",
     attrs: {
-      href: "/store_inventory/inspection/fabric-inspection-excel?gate_in_id=" + _vm.item.gate_in_id + "&ref_clr_name=" + _vm.item.ref_clr_name + "&reference_clr_id=" + _vm.item.reference_clr_id + "&reference_clr_code=" + _vm.item.reference_clr_code + "&type=3",
+      href: "/store_inventory/inspection/fabric-inspection-excel?gate_in_id=" + _vm.item.gate_in_id + "&ref_clr_name=" + _vm.item.ref_clr_name + "&reference_clr_id=" + _vm.item.reference_clr_id + "&reference_clr_code=" + _vm.item.reference_clr_code + "&type=3" + "&stl_id=" + _vm.item.stl_id,
       target: "_blank",
       id: "excel",
       "data-toggle": "tooltip",
@@ -78825,7 +78833,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.bt-1[data-v-79998db9] {\r\n    border-top: 1px solid #000;\r\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered>tbody>tr>td[data-v-79998db9] {\r\n    border: 1px solid #000;\n}\n.bb-2[data-v-79998db9] {\r\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-79998db9] {\r\n    border-bottom: 1px solid #000;\r\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-79998db9] {\r\n    margin-left: 10px !important;\r\n    font-family: \"Z003\";\r\n    font-size: 20px !important;\n}\n.br-2[data-v-79998db9] {\r\n    border-right: 3px solid #000;\r\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-79998db9] {\r\n    height: 800px !important;\r\n    min-height: 800px !important;\n}\n.modal-footer[data-v-79998db9] {\r\n    position: sticky;\r\n    bottom: 0;\r\n    background-color: inherit;\r\n    /* [1] */\r\n    z-index: 1055;\r\n    /* [2] */\n}\nspan[data-v-79998db9] {\r\n    font-size: 12px;\n}\n.roll_table tr>th[data-v-79998db9]:first-child,\r\ntr>td[data-v-79998db9]:first-child {\r\n    position: sticky;\r\n    left: 0;\r\n    z-index: 999;\r\n    background: white;\n}\n.roll_table tr>th[data-v-79998db9]:nth-child(2),\r\ntr>td[data-v-79998db9]:nth-child(2) {\r\n    position: sticky;\r\n    left: 42px;\r\n    z-index: 999;\r\n    background: white;\n}\n.roll_table tr>th[data-v-79998db9]:nth-child(3),\r\ntr>td[data-v-79998db9]:nth-child(3) {\r\n    position: sticky;\r\n    left: 136px;\r\n    z-index: 999;\r\n    background: white;\n}\n.roll_table tr>th[data-v-79998db9]:nth-child(4),\r\ntr>td[data-v-79998db9]:nth-child(4) {\r\n    position: sticky;\r\n    left: 217px;\r\n    z-index: 999;\r\n    background: white;\n}\n.roll_table tr:hover td[data-v-79998db9]:first-child,\r\n.roll_table tr:hover td[data-v-79998db9]:nth-child(2),\r\n.roll_table tr:hover td[data-v-79998db9]:nth-child(3),\r\n.roll_table tr:hover td[data-v-79998db9]:nth-child(4) {\r\n    background: #deefbc !important;\n}\r\n\r\n/* .roll_table tr:nth-child(odd) td {\r\n   background: white;\r\n}\r\n\r\n.roll_table tr:nth-child(even) td {\r\n   background: white;\r\n} */\r\n", ""]);
+exports.push([module.i, "\n.bt-1[data-v-79998db9] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered>tbody>tr>td[data-v-79998db9] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-79998db9] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-79998db9] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-79998db9] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-79998db9] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-79998db9] {\n    height: 800px !important;\n    min-height: 800px !important;\n}\n.modal-footer[data-v-79998db9] {\n    position: sticky;\n    bottom: 0;\n    background-color: inherit;\n    /* [1] */\n    z-index: 1055;\n    /* [2] */\n}\nspan[data-v-79998db9] {\n    font-size: 12px;\n}\n.roll_table tr>th[data-v-79998db9]:first-child,\ntr>td[data-v-79998db9]:first-child {\n    position: sticky;\n    left: 0;\n    z-index: 999;\n    background: white;\n}\n.roll_table tr>th[data-v-79998db9]:nth-child(2),\ntr>td[data-v-79998db9]:nth-child(2) {\n    position: sticky;\n    left: 42px;\n    z-index: 999;\n    background: white;\n}\n.roll_table tr>th[data-v-79998db9]:nth-child(3),\ntr>td[data-v-79998db9]:nth-child(3) {\n    position: sticky;\n    left: 136px;\n    z-index: 999;\n    background: white;\n}\n.roll_table tr>th[data-v-79998db9]:nth-child(4),\ntr>td[data-v-79998db9]:nth-child(4) {\n    position: sticky;\n    left: 217px;\n    z-index: 999;\n    background: white;\n}\n.roll_table tr:hover td[data-v-79998db9]:first-child,\n.roll_table tr:hover td[data-v-79998db9]:nth-child(2),\n.roll_table tr:hover td[data-v-79998db9]:nth-child(3),\n.roll_table tr:hover td[data-v-79998db9]:nth-child(4) {\n    background: #deefbc !important;\n}\n\n/* .roll_table tr:nth-child(odd) td {\n   background: white;\n}\n\n.roll_table tr:nth-child(even) td {\n   background: white;\n} */\n", ""]);
 
 // exports
 

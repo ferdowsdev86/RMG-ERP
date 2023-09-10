@@ -3264,8 +3264,25 @@ class InitialInventoryController extends Controller
                         $po->roll_ids = [];
                         $po_qty = $po->qty;
                         foreach ($pi['rolls'] as $roll) {
-                            if (($pkey + 1) != count($po_list)) {
-                                if (($po_qty >= ($roll['inv_yds'] * 0.4)) && !in_array($roll['id'], $po_roll_id)) {
+                            if(!in_array($roll['id'], $po_roll_id))
+                            {
+                                if (($pkey + 1) != count($po_list)) {
+                                    if (($po_qty >= ($roll['inv_yds'] * 0.4)) && !in_array($roll['id'], $po_roll_id)) {
+                                        $po_qty -= $roll['inv_yds'];
+                                        $po_roll_id[] = $roll['id'];
+                                        $po->inv_qty += $roll['inv_yds'];
+                                        $po_data[] = [
+                                            'gate_in_id' => $request->gi_id,
+                                            'po_id' => $po->po_id,
+                                            'st_inspection_fabric_id' => $roll['id'],
+                                            'po_qty' => $po->qty,
+                                            'roll_qty' => $roll['inv_yds'],
+                                            'created_by' => auth()->user()->id,
+                                            'created_at' => date('Y-m-d H:i:s')
+                                        ];
+                                    }
+                                }else{
+
                                     $po_qty -= $roll['inv_yds'];
                                     $po_roll_id[] = $roll['id'];
                                     $po->inv_qty += $roll['inv_yds'];
@@ -3279,21 +3296,7 @@ class InitialInventoryController extends Controller
                                         'created_at' => date('Y-m-d H:i:s')
                                     ];
                                 }
-                            }else{
-                                $po_qty -= $roll['inv_yds'];
-                                $po_roll_id[] = $roll['id'];
-                                $po->inv_qty += $roll['inv_yds'];
-                                $po_data[] = [
-                                    'gate_in_id' => $request->gi_id,
-                                    'po_id' => $po->po_id,
-                                    'st_inspection_fabric_id' => $roll['id'],
-                                    'po_qty' => $po->qty,
-                                    'roll_qty' => $roll['inv_yds'],
-                                    'created_by' => auth()->user()->id,
-                                    'created_at' => date('Y-m-d H:i:s')
-                                ];
                             }
-
 
                         }
                     }
@@ -3492,8 +3495,24 @@ class InitialInventoryController extends Controller
                         $po->roll_ids = [];
                         $po_qty = $po->qty;
                         foreach ($pi['rolls'] as $roll) {
-                            if (($pkey + 1) != count($po_list)) {
-                                if (($po_qty >= ($roll['inv_yds'] * 0.4)) && !in_array($roll['id'], $po_roll_id)) {
+                            if(!in_array($roll['id'], $po_roll_id))
+                            {
+                                if (($pkey + 1) != count($po_list)) {
+                                    if (($po_qty >= ($roll['inv_yds'] * 0.4)) && !in_array($roll['id'], $po_roll_id)) {
+                                        $po_qty -= $roll['inv_yds'];
+                                        $po_roll_id[] = $roll['id'];
+                                        $po->inv_qty += $roll['inv_yds'];
+                                        $po_data[] = [
+                                            'gate_in_id' => $request->gi_id,
+                                            'po_id' => $po->po_id,
+                                            'st_inspection_fabric_id' => $roll['id'],
+                                            'po_qty' => $po->qty,
+                                            'roll_qty' => $roll['inv_yds'],
+                                            'created_by' => auth()->user()->id,
+                                            'created_at' => date('Y-m-d H:i:s')
+                                        ];
+                                    }
+                                }else{
                                     $po_qty -= $roll['inv_yds'];
                                     $po_roll_id[] = $roll['id'];
                                     $po->inv_qty += $roll['inv_yds'];
@@ -3507,19 +3526,6 @@ class InitialInventoryController extends Controller
                                         'created_at' => date('Y-m-d H:i:s')
                                     ];
                                 }
-                            }else{
-                                $po_qty -= $roll['inv_yds'];
-                                $po_roll_id[] = $roll['id'];
-                                $po->inv_qty += $roll['inv_yds'];
-                                $po_data[] = [
-                                    'gate_in_id' => $request->gi_id,
-                                    'po_id' => $po->po_id,
-                                    'st_inspection_fabric_id' => $roll['id'],
-                                    'po_qty' => $po->qty,
-                                    'roll_qty' => $roll['inv_yds'],
-                                    'created_by' => auth()->user()->id,
-                                    'created_at' => date('Y-m-d H:i:s')
-                                ];
                             }
                         }
                     }

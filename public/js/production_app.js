@@ -15833,8 +15833,7 @@ var render = function render() {
     attrs: {
       type: "text",
       id: "transport_name",
-      autocomplete: "off",
-      readonly: "readonly"
+      autocomplete: "off"
     },
     domProps: {
       value: _vm.inputField.transport_name

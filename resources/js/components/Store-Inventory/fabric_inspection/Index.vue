@@ -117,6 +117,14 @@ export default {
                     divider: true,
                 },
                 {
+                    text: "Total Roll",
+                    value: "total_roll",
+                    align: "center",
+                    // width: "105px",
+                    filterable: true,
+                    divider: true,
+                },
+                {
                     text: "Total Inv Yds",
                     value: "total_inv_yds",
                     align: "center",

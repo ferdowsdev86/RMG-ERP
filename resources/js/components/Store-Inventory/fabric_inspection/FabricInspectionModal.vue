@@ -31,19 +31,19 @@
                     <div class="row" v-if="!loader">
                         <div class="col-sm-12">
                             <div class="pull-right mb-1 px-1">
-                                <a :href="'/store_inventory/inspection/fabric-inspection-excel?gate_in_id=' + item.gate_in_id + '&ref_clr_name=' + item.ref_clr_name + '&reference_clr_id=' + item.reference_clr_id + '&reference_clr_code=' + item.reference_clr_code + '&type=1'"
+                                <a :href="'/store_inventory/inspection/fabric-inspection-excel?gate_in_id=' + item.gate_in_id + '&ref_clr_name=' + item.ref_clr_name + '&reference_clr_id=' + item.reference_clr_id + '&reference_clr_code=' + item.reference_clr_code + '&type=1'+'&stl_id='+item.stl_id"
                                     target="_blank" class="btn btn-sm btn-success hidden-print" id="excel"
                                     data-toggle="tooltip" data-placement="bottom" title="Shrinkage Report"
                                     data-original-title="Excel Download"><i class="fa fa-file-excel-o"></i></a>
                             </div>
                             <div class="pull-right mb-1 pl-1">
-                                <a :href="'/store_inventory/inspection/fabric-inspection-excel?gate_in_id=' + item.gate_in_id + '&ref_clr_name=' + item.ref_clr_name + '&reference_clr_id=' + item.reference_clr_id + '&reference_clr_code=' + item.reference_clr_code + '&type=2'"
+                                <a :href="'/store_inventory/inspection/fabric-inspection-excel?gate_in_id=' + item.gate_in_id + '&ref_clr_name=' + item.ref_clr_name + '&reference_clr_id=' + item.reference_clr_id + '&reference_clr_code=' + item.reference_clr_code + '&type=2'+'&stl_id='+item.stl_id"
                                     target="_blank" class="btn btn-sm btn-info hidden-print" id="excel"
                                     data-toggle="tooltip" data-placement="bottom" title="MBM Shrinkage Report"
                                     data-original-title="Excel Download"><i class="fa fa-file-excel-o"></i></a>
                             </div>
                             <div class="pull-right mb-1">
-                                <a :href="'/store_inventory/inspection/fabric-inspection-excel?gate_in_id=' + item.gate_in_id + '&ref_clr_name=' + item.ref_clr_name + '&reference_clr_id=' + item.reference_clr_id + '&reference_clr_code=' + item.reference_clr_code + '&type=3'"
+                                <a :href="'/store_inventory/inspection/fabric-inspection-excel?gate_in_id=' + item.gate_in_id + '&ref_clr_name=' + item.ref_clr_name + '&reference_clr_id=' + item.reference_clr_id + '&reference_clr_code=' + item.reference_clr_code + '&type=3'+'&stl_id='+item.stl_id"
                                     target="_blank" class="btn btn-sm btn-primary hidden-print" id="excel"
                                     data-toggle="tooltip" data-placement="bottom" title="MBM Shrinkage Report"
                                     data-original-title="Excel Download">
@@ -745,6 +745,7 @@ export default {
                                 ref_clr_name: this.item.ref_clr_name,
                                 reference_clr_id: this.item.reference_clr_id,
                                 reference_clr_code: this.item.reference_clr_code,
+                                stl_id: this.item.stl_id,
                             },
                         }
                     )

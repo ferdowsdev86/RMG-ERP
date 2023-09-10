@@ -15833,8 +15833,7 @@ var render = function render() {
     attrs: {
       type: "text",
       id: "transport_name",
-      autocomplete: "off",
-      readonly: "readonly"
+      autocomplete: "off"
     },
     domProps: {
       value: _vm.inputField.transport_name
@@ -156276,7 +156275,7 @@ Vue.component('finishing-production-report', __webpack_require__(/*! ../componen
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

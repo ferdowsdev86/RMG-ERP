@@ -59,7 +59,7 @@
                                     </div>
                                     <div class="form-group has-float-label">
                                         <input type="text" id="transport_name" v-model="inputField.transport_name"
-                                            class="form-control" autocomplete="off" readonly="readonly" />
+                                            class="form-control" autocomplete="off" />
                                         <label for="transport_name">Transport Name</label>
                                     </div>
                                     <div class="form-group has-float-label" v-if="

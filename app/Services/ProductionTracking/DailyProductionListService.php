@@ -287,6 +287,18 @@ class DailyProductionListService extends BaseService
                     $val['created_by'] = auth()->user()->id;
                     $create[] = $val;
                 } else {
+                    DB::table('daily_production_target')->where('production_id', $valD)->delete();
+                    if(isset($val['line_loading_plan_target'])){
+                        foreach($val['line_loading_plan_target'] as $key3 => $val3) 
+                        {
+                            DB::table('daily_production_target')
+                                ->insert([
+                                    'production_id'=> $valD,
+                                    'target_id' => $val3['target_id'],
+                                    'created_by' => auth()->user()->id
+                                ]);
+                        } 
+                    }
                     unset($val['po_size']);
                     unset($val['line_loading_plan_target']);
                     $val['updated_by'] = auth()->user()->id;
@@ -370,8 +382,7 @@ class DailyProductionListService extends BaseService
              } else {
                 foreach($poSizeData as $key1 => $value) { 
             
-                    foreach($value as $key2 => $val) { 
-                   
+                    foreach($value as $key2 => $val) {
                         DailyProductionSize::updateOrCreate(
                             [
                             'production_id'=> $val['production_id'],

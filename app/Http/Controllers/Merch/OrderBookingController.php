@@ -632,7 +632,7 @@ class OrderBookingController extends Controller
                                     $bdetails = collect($booking_details)->where('booking_id', $bd->booking_id)->where('crl_id', $cns[0]->clr_id)->first();
                                     $cs->details_id = $bdetails ? $bdetails->id : '';
                                 }
-                                
+
                                 // dd($bd->booking_id,$cns[0]->clr_id,$cns[0]->po_id,$bdetails,$booking_details);
                                 $cs->po_delivery_country_name = $cns[0]->po_delivery_country_name;
                                 $cs->po_delivery_country_id = $cns[0]->po_delivery_country;
@@ -911,7 +911,7 @@ class OrderBookingController extends Controller
                             }else{
                                 $bd_data->total_book_value = number_format($bd_data->total_book_unit_price * $bd_data->total_book_req_qty, 2, '.', '');
                             }
-                            
+
                             if ($bd->uom == 'Gross' && in_array($bd->depends_on, [0])) {
                                 $bd_data->total_req_qty = number_format((float)$bd_data->total_req_qty / 144, 2, '.', '');
                                 $bd_data->total_book_req_qty = number_format((float)$bd_data->total_book_req_qty, 2, '.', '');
@@ -1588,6 +1588,7 @@ class OrderBookingController extends Controller
                     ->select('bd.clr_id', 'bd.shade_id', 'bd.type', 'bd.remarks', 'ss.shade_name')
                     ->leftJoin('mr_supplier_shades as ss', 'bd.shade_id', 'ss.id')
                     ->where('ss.supplier_id', $booking_supplier_id)
+                    ->whereNull('bd.deleted_at')
                     ->orderBy('bd.id', 'asc')->get();
 
                 $color_shades_texes = DB::table('thread_tex_consumption_child as bd')
@@ -1595,6 +1596,7 @@ class OrderBookingController extends Controller
                     ->leftJoin('thread_tex_consumption_master as m', 'bd.t_t_c_master_id', 'm.id')
                     ->leftJoin('mr_supplier_shades as ss', 'm.shade_id', 'ss.id')
                     ->where('ss.supplier_id', $booking_supplier_id)
+                    ->whereNull('bd.deleted_at')
                     ->get();
             }else{
                 $color_shades = collect([]);
@@ -1631,7 +1633,6 @@ class OrderBookingController extends Controller
                         return $shade;
                     })->values();
                 });
-
             }
             // dd($color_shades);
             $bookCategory = json_decode(json_encode($request->booking_category), FALSE);
@@ -2168,7 +2169,7 @@ class OrderBookingController extends Controller
                                         }
                                     }
 
-                                    // dd($cs->shades);
+                                    // dd($cs);
 
                                     $cs->texCount = $getTexCount[$supplier_id] ?? '';
                                     $cs->totalTexCount = isset($getTexCount[$supplier_id]) ? count($getTexCount[$supplier_id]) : 0;
@@ -2208,7 +2209,7 @@ class OrderBookingController extends Controller
                                 return $cs;
                             })->sortBy('size_name')->values();
                             // dd($bd_data);
-                            
+
                             if(in_array($bd->depends_on, [2,6]) && count($bd_data->poSize) > 0){
                                 $bd_data->total_garments = collect($bd_data->poSize)->sum('qty');
                                 $totalBookingConsumption = collect($bd_data->poSize)->sum('booking_consumption') ?? 0;
@@ -3100,7 +3101,7 @@ class OrderBookingController extends Controller
                         if(($orderPoFlag == 0 && $poSizeFlag == 0) && (int)$bookingdetail['depends_on'] > 0){
                             $bookingdetail['depends_on'] = 0;
                         }
-                        
+
                         if((int)$bookingdetail['depends_on'] == 0){
                             $booking_status = $bookingdetail['garments_qty'] < $bookingdetail['gmt_qty']?2:1;
                         }elseif(in_array((int)$bookingdetail['depends_on'], [1,4])){
@@ -3123,13 +3124,13 @@ class OrderBookingController extends Controller
                             if(isset($bookItemdetails['orderPo']) && count($bookItemdetails['orderPo']) > 0){
                                 $bookingSelect = collect($bookItemdetails['orderPo'])->where('po_booking_qty', '>', 0);
                                 $bookingPoSize = array_column($bookingSelect->toArray(), 'poSize');
-                                $bookingMerge = array(); 
-                                foreach ($bookingPoSize as $key => $value) { 
-                                    if (is_array($value)) { 
-                                        $bookingMerge = array_merge($bookingMerge, $value); 
-                                    } else { 
-                                        $bookingMerge[$key] = $value; 
-                                    } 
+                                $bookingMerge = array();
+                                foreach ($bookingPoSize as $key => $value) {
+                                    if (is_array($value)) {
+                                        $bookingMerge = array_merge($bookingMerge, $value);
+                                    } else {
+                                        $bookingMerge[$key] = $value;
+                                    }
                                 }
                                 $totalGmtQty = collect($bookingMerge)->where('booking_qty', '>', 0)->sum('qty')??0;
                                 $booking_status = $totalGmtQty < $bookingdetail['garments_qty']?2:1;
@@ -3391,13 +3392,13 @@ class OrderBookingController extends Controller
                                 if(isset($bookItemdetails['orderPo']) && count($bookItemdetails['orderPo']) > 0){
                                     $bookingSelect = collect($bookItemdetails['orderPo'])->where('size_wise_qty', '>', 0);
                                     $bookingPoSize = array_column($bookingSelect->toArray(), 'poSize');
-                                    $bookingMerge = array(); 
-                                    foreach ($bookingPoSize as $key => $value) { 
-                                        if (is_array($value)) { 
-                                            $bookingMerge = array_merge($bookingMerge, $value); 
-                                        } else { 
-                                            $bookingMerge[$key] = $value; 
-                                        } 
+                                    $bookingMerge = array();
+                                    foreach ($bookingPoSize as $key => $value) {
+                                        if (is_array($value)) {
+                                            $bookingMerge = array_merge($bookingMerge, $value);
+                                        } else {
+                                            $bookingMerge[$key] = $value;
+                                        }
                                     }
                                     $qty = collect($bookingMerge)->where('booking_qty', '>', 0)->sum('qty')??0;
                                     $booking_status = $qty < $bookingdetail['garments_qty']?2:1;
@@ -3920,6 +3921,7 @@ class OrderBookingController extends Controller
                     ->leftJoin('thread_tex_consumption_master as m', 'bd.t_t_c_master_id', 'm.id')
                     ->leftJoin('mr_supplier_shades as ss', 'm.shade_id', 'ss.id')
                     ->where(['clr_id' => $request->clr_id, 'shade_id' => $request->shade_id])
+                    ->whereNull('bd.deleted_at')
                     ->get();
                 foreach ($request->tex as $key => $tex) {
                     $thread = collect($texs)

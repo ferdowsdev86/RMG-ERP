@@ -45,7 +45,7 @@ class FabricInspectionController extends Controller
                 'g.challan_no',
                 'gid.gate_in_id',
                 // DB::raw('ROUND(sum(f.inv_yds),2) as total_inv_yds'),
-                DB::raw("CONCAT(gid.gate_in_id,'_',CONCAT(f.reference_clr_id,'_',CONCAT(REPLACE(f.clr_name,' ','_'),'_',f.reference_clr_code))) as ref_code"),
+                DB::raw("CONCAT(CONCAT(gid.gate_in_id,'_',CONCAT(f.reference_clr_id,'_',CONCAT(REPLACE(f.clr_name,' ','_'),'_',f.reference_clr_code))),'_',f.stl_id) as ref_code"),
                 'clr.clr_name',
                 'gid.art_id',
                 'art.art_name',
@@ -63,11 +63,14 @@ class FabricInspectionController extends Controller
             ->whereNotNull('f.clr_name')
             ->whereNotNull('f.reference_clr_code')
             ->orderBy('f.id', 'asc')
+            // ->where('g.challan_no','IP230810012')
             // ->groupBy(['g.challan_no', 'f.reference_clr_id',  'f.clr_name','f.reference_clr_code' ])
             ->get();
+        // dd(collect($tableData)->groupBy('ref_code'));
         $data['tableData'] = collect($tableData)->groupBy('ref_code')->map(function ($q) {
             $data = (object)[];
             $data = collect($q)->first();
+            $data->total_roll = collect($q)->count();
             $data->total_inv_yds = number_format(collect($q)->sum('inv_yds'), 2, '.', ',');
             return $data;
         })->values()->all();
@@ -647,7 +650,8 @@ class FabricInspectionController extends Controller
                 ->leftJoin('mbm_store_inventory.po_roll as pr', 'f.id', 'pr.st_inspection_fabric_id')
                 ->where([
                     ['gid.gate_in_id', $request->gate_in_id], ['f.reference_clr_id', $request->reference_clr_id],
-                    ['f.reference_clr_code', $request->reference_clr_code], ['f.clr_name', $request->ref_clr_name]
+                    ['f.reference_clr_code', $request->reference_clr_code], ['f.clr_name', $request->ref_clr_name],
+                    ['f.stl_id',$request->stl_id]
                 ])
                 ->get();
 
@@ -817,17 +821,18 @@ class FabricInspectionController extends Controller
                 ->leftJoin('mr_material_color AS clr', 'f.clr_id', 'clr.clr_id')
                 ->leftJoin('mbm_store_inventory.po_roll as pr', 'f.id', 'pr.st_inspection_fabric_id')
                 ->leftJoin('mr_article AS art', 'gid.art_id', 'art.id')
-              
+
                 ->where([
                     ['gid.gate_in_id', $request->gate_in_id], ['f.reference_clr_id', $request->reference_clr_id],
-                    ['f.reference_clr_code', $request->reference_clr_code], ['f.clr_name', $request->ref_clr_name]
+                    ['f.reference_clr_code', $request->reference_clr_code], ['f.clr_name', $request->ref_clr_name],
+                    ['f.stl_id',$request->stl_id]
                 ])
                 ->get();
 
-             
+
 
             $shrinkage_group_id =  collect($data['inspection_data'])->unique('shrinkage_group')->whereNotNull('shrinkage_group')->pluck('shrinkage_group');
-           
+
             if(count($shrinkage_group_id)>0)
             {
             $data_shrinkage_group = DB::table('mbm_store_inventory.st_shrinkage_group')
@@ -849,7 +854,7 @@ class FabricInspectionController extends Controller
             {
             $data['shrinkageGroupData'] = [];
             }
-   
+
 
             $st_inspection_fabric_child = DB::table('mbm_store_inventory.st_inspection_fabric_child')->whereIn('inspection_fabric_id', $data['inspection_data']->pluck('id'))->get();
             collect($data['inspection_data'])->map(function ($q) use ($st_inspection_fabric_child) {
@@ -920,7 +925,7 @@ class FabricInspectionController extends Controller
             $data['gate']->color = $request->ref_clr_name ?? null;
             $data['exp_type'] = $request->type;
             $filename = 'Ins_PKG_' . $data['gate']->package . '_' . $data['gate']->color;
-            
+
 
             if ($request->type == '2') {
                 $filename .= '.xlsx';

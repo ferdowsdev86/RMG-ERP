@@ -112,7 +112,7 @@
                                                                     class="text-warning fa fa-pencil bigger-120"></i><span
                                                                     class="text-black"> {{row[column.key].revision.name}}</span></a>
 
-                                                            <a v-if="parseInt(row.tt_foc_type) !== 2" :href="row[column.key].download.url" target="_blank"
+                                                            <a :href="row[column.key].download.url" target="_blank"
                                                             type="button"  class="dropdown-item btn btn-sm btn-secondary hidden-print">
                                                                 <i class="fa fa-download" :class="parseInt(row.total_file) > 0 ? 'text-success' : 'text-muted'"></i>
                                                                 <span class="text-black">{{ row[column.key].download.name }}</span>

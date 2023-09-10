@@ -128,8 +128,8 @@
                                             <div class="row">
                                                 <div class="col-md-3 col-sm-4 px-1 py-0 pb-3" v-if="modalType === 'Add'">
                                                     <div class="form-group has-required has-float-label">
-                                                        <v-select v-model="fields.from_bank_id" @input="checkSameBank()" :options="attributes.banks" label="bank_name"
-                                                            :reduce="from_bank=>from_bank.id" id="from_bank_id" placeholder="Type to search File No. ...">
+                                                        <v-select v-model="fields.from_bank_id" @input="checkSameBank();setBranchList();" :options="attributes.banks" label="bank_name"
+                                                            :reduce="from_bank=>from_bank.id" id="from_bank_id" placeholder="Type to search bank ...">
                                                         <template slot="no-options">
                                                         Type to search bank ...
                                                         </template>
@@ -144,10 +144,21 @@
                                                         <label for="from_bank_name" >From Bank</label>
                                                     </div>
                                                 </div>
+                                                <div class="col-md-3 col-sm-4 px-1 py-0 pb-3">
+                                                    <div class="form-group has-required has-float-label">
+                                                        <v-select v-model="fields.fbb_id" :options="fbb" label="branch_name"
+                                                            :reduce="bb=>bb.id" id="bank_branch_id" placeholder="Type to search bank branch ...">
+                                                        <template slot="no-options">
+                                                        Type to search bank branch ...
+                                                        </template>
+                                                        </v-select>
+                                                        <label for="bank_branch_id" >From Bank Branch</label>
+                                                    </div>
+                                                </div>
                                                 <div class="col-md-3 col-sm-4 px-1 py-0 pb-3" v-if="modalType === 'Add'">
                                                     <div class="form-group has-required has-float-label">
                                                         <v-select v-model="fields.to_bank_id" @input="checkSameBank();getFromBankInvoices()" :options="attributes.banks" label="bank_name"
-                                                            :reduce="to_bank=>to_bank.id" id="to_bank_id" placeholder="Type to search File No. ...">
+                                                            :reduce="to_bank=>to_bank.id" id="to_bank_id" placeholder="Type to search bank ...">
                                                         <template slot="no-options">
                                                         Type to search bank ...
                                                         </template>
@@ -515,7 +526,8 @@ export default {
             index:'',
             swift_ref_index:0,
             total_invoice_value:0,
-            isCheckAll:false
+            isCheckAll:false,
+            fbb:[],//From Bank Branch
         };
     },
     props: ["attributes"],
@@ -614,6 +626,16 @@ export default {
                     this.fields.to_bank_id = '';
                     $.notify('From bank and to bank must be different!','error');
                 }
+            }
+        },
+        setBranchList()
+        {
+            if(this.fields.from_bank_id)
+            {
+                this.fields.fbb_id = '';
+                this.fbb = [];
+                this.fbb = this.attributes.bank_branches[this.fields.from_bank_id];
+                this.fields.fbb_id = this.fbb.length === 1 ? this.fbb[0].id : '';
             }
         },
         removeAttention(i)
@@ -763,6 +785,7 @@ export default {
             this.fields = {
                 id: "",
                 from_bank_id:"",
+                fbb_id:"",
                 from_bank_ac:"",
                 to_bank_id:"",
                 to_bank_ac:"",
@@ -795,6 +818,8 @@ export default {
         save() {
             if(!this.fields.from_bank_id){
                 $.notify('From bank is required','error');
+            }else if(!this.fields.fbb_id){
+                 $.notify('From Bank Branch is required','error');
             }else if(!this.fields.to_bank_id){
                  $.notify('To Bank is required','error');
             }else if(!this.fields.from_bank_ac){
@@ -820,6 +845,7 @@ export default {
                             this.filteredData[this.editIndex].id = data.id;
                             this.filteredData[this.editIndex].code = data.code;
                             this.filteredData[this.editIndex].from_bank = data.from_bank;
+                            this.filteredData[this.editIndex].fbb_id = data.fbb_id;
                             this.filteredData[this.editIndex].to_bank = data.to_bank;
                             this.filteredData[this.editIndex].total_amount = data.total_amount;
                             this.filteredData[this.editIndex].date = data.date;
@@ -839,6 +865,7 @@ export default {
             this.loader = true;
             this.invoices = [];
             this.fields = {};
+            this.fbb = [];
             axios
                 .get(`/commercial/bank/rtgs/${item.id}/edit`)
                 .then((response) => {
@@ -846,9 +873,12 @@ export default {
                     if(response.data.type === 'success')
                     {
                         // const invoice_list = response.data.data;
+
+                        this.fbb = this.attributes.bank_branches[item.from_bank_id];
                         this.fields = {
                             id: item.id,
                             from_bank_id: item.from_bank_id,
+                            fbb_id: item.fbb_id,
                             from_bank_name: item.from_bank,
                             from_bank_ac: item.from_bank_ac,
                             to_bank_id: item.to_bank_id,

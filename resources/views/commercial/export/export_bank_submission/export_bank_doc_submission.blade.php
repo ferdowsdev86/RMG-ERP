@@ -1,5 +1,5 @@
 @extends('commercial.layout')
-@section('title', 'Bank Doc Submission')
+@section('title', 'Bank & Collection Doc Submission')
 @section('main-content')
 <div class="main-content">
     <div class="main-content-inner">
@@ -13,7 +13,7 @@
                 <li>
                     <a href="#"> Export </a>
                 </li>
-                <li class="active">Bank Doc Submission List</li>
+                <li class="active">Bank & Collection Doc Submission List</li>
             </ul><!-- /.breadcrumb -->
         </div>
 

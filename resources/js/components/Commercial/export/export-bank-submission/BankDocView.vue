@@ -26,7 +26,7 @@
                                         </div>
 
                                         <div class="row fixed-a4-height">
-                                            <div class="col">
+                                            <div class="col" v-if="parseInt(item.type) === 1">
                                                 <p>Inv no. {{item.invoice}}</p>
                                                 <p>DT. {{item.date}}</p>
                                                 <br />
@@ -51,8 +51,8 @@
                                                 <table class="table table-borderless subject">
                                                     <tbody>
                                                         <tr v-for="(heading,i) in JSON.parse(item.documents_headings)" :key="i">
-                                                            <td width="75%" style="padding:3px !important;">{{ i+1 }}. {{heading.name}}</td>
-                                                            <td width="25%" style="text-align: center !important;padding:3px !important;">{{heading.copies}}</td>
+                                                            <td width="60%" style="padding:3px !important;">{{ i+1 }}. {{heading.name}}</td>
+                                                            <td width="40%" style="text-align: center !important;padding:3px !important;">{{heading.copies}}</td>
                                                         </tr>
                                                     </tbody>
                                                 </table>
@@ -65,6 +65,59 @@
                                                 <p>Thanking you,</p>
                                                 <br>
                                                 <p>Yours truly,</p>
+                                                <p>
+                                                    For {{ item.hr_unit_name }}
+                                                </p>
+                                                <br />
+                                                <br />
+                                                <br />
+                                                <p class="bt-1">
+                                                    (Authorized Signature)
+                                                </p>
+                                            </div>
+                                            <div class="col" v-else>
+                                                <p><b>INVOICE NO.</b> {{item.invoice}}</p>
+                                                <p><b>DATE:</b> {{item.date}}</p>
+                                                <br />
+                                                <p>The Manager</p>
+                                                <p style="text-transform: uppercase;">{{item.bank_name}}</p>
+                                                <p v-html="item.bank_address"></p>
+                                                <br />
+                                                <p>Dear Sir,</p>
+                                                <table class="table table-borderless subject">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td width="50px;padding:0;vertical-align: top;">Subject:</td>
+                                                            <td style="vertical-align: top; text-decoration: underline;"><b>Submission of Documents against for collection payment against L/C NO. {{ item.elc_no }} Date {{ item.elc_date }}</b></td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                                <p style="margin-bottom: 10px;">
+                                                    We are submitting herewith the following documents against of our Inv. No. {{ item.invoice.replace(',',' &') }} for US$ {{ item.total_value }}.
+                                                </p>
+
+                                                <table class="table table-borderless subject">
+                                                    <tbody>
+                                                        <tr v-for="(heading,i) in JSON.parse(item.documents_headings)" :key="i">
+                                                            <td width="60%" style="padding:3px !important;">{{ i+1 }}. {{heading.name}}</td>
+                                                            <td width="40%" style="text-align: center !important;padding:3px !important;">{{heading.copies}}</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                                <p style="margin-top:10px;">
+                                                    <b style="text-decoration: underline;">Drawee:</b><br>
+                                                    <b v-html="item.buyer_address"></b>
+                                                </p>
+                                                <p style="margin-top:10px;">
+                                                    <b style="text-decoration: underline;">COllecting Bank Name &amp; Address:</b><br>
+                                                    <b v-html="item.buyer_bank"></b><br>
+                                                    <b v-html="item.buyer_bank_address"></b>
+                                                </p>
+                                                <br />
+                                                <br />
+                                                <p>Thanking you,</p>
+                                                <p>Yours truly,</p>
+                                                <br>
                                                 <p>
                                                     For {{ item.hr_unit_name }}
                                                 </p>

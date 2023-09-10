@@ -206,7 +206,7 @@ class DailyProductionController extends Controller
                     if(isset($lineLoading[$p->id])){
                         $p->line_loading_plan_target = collect($lineLoading[$p->id])->map(function($s){
                             return collect($s)->except(['production_id']);
-                        });
+                        })->values();
                     }else{
                         $p->line_loading_plan_target = [];
                     }

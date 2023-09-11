@@ -192,8 +192,10 @@ class SalaryRepository implements SalaryInterface
         $yearMonthExp = explode('-', $params['year_month']);
         $tableName = 'hr_monthly_salary';
         
-        if(isset($params['salary_type']) && $params['salary_type'] == 'o-et'){
-            $tableName = 'hr_salary_temp';
+        if(isset($params['salary_type'])){
+            if($params['salary_type'] == 'a-salary' || $params['salary_type'] == 'o-et'){
+                $tableName = 'hr_salary_temp';
+            }
         }
 
         /*if(in_array(7, auth()->user()->location_permissions()) && $params['year_month'] == '2023-07'){

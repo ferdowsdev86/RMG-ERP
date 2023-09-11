@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
+use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Validator, DataTables, Str;
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Packages\QueryExtra\QueryExtra;
 use App\Services\Finance\FinanceService;
@@ -99,7 +100,7 @@ class DirectIssueController extends Controller
     /**
      * Show the form for creating a new resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Response|\Illuminate\Contracts\View\Factory|\Illuminate\View\View
      */
     public function create(Request $request)
     {
@@ -108,12 +109,17 @@ class DirectIssueController extends Controller
         $data["buyer_list"] = DB::table("mr_buyer")
             ->select("b_id", "b_name")
             ->get();
+
         $data["uom_list"] = DB::table("uom")
             ->select("id", "measurement_name", "measurement_short_name")
             ->get();
+
         if(isset($request->issue_id)){
             $data['issue_id'] = $request->issue_id;
         }
+
+        $data['current_date'] = Carbon::now()->toDateString();
+
         return view("store_inventory.direct_issue.create", compact("data"));
     }
 
@@ -125,6 +131,7 @@ class DirectIssueController extends Controller
      */
     public function store(Request $request)
     {
+
         $data["type"] = "error";
         if(in_array($request->type, [1,2]) && (!isset($request->order['order_id']) || $request->order['order_id'] == '')){
             $data["message"][] = "Order Not Found!";

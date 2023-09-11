@@ -24,6 +24,6 @@ class ELC extends Model
     }
     public function elc_po_list()
     {
-        return $this->hasMany(PurchaseOrder::class,'elc_id','id')->orderBy('po_id','asc');
+        return $this->hasMany(ELCAmendPO::class,'elc_id','id')->orderBy('po_id','asc');
     }
 }

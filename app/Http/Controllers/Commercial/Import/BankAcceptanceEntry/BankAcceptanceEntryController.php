@@ -259,6 +259,7 @@ class BankAcceptanceEntryController extends Controller
                 'bank_id' => $cm_bank_acpt->bank_id??null,
                 'invoice_id' => $request->id,
                 'invoice_type'=>1,
+                'created_at' => date('Y-m-d H:i:s')
             ]);
             DB::table('mbmcomm.cm_bank_acceptance_imp')->where('id', $request->id)->update([
                 'dad_date'=>$request->date,
@@ -268,7 +269,8 @@ class BankAcceptanceEntryController extends Controller
                 'interest_amount'=>$request->interest_amount,
                 'dad_amount'=>$request->dad_amount,
                 'currency_id' => $request->currency_id,
-                'dad_status'=>1
+                'dad_status'=>1,
+                'updated_at' => date('Y-m-d H:i:s')
             ]);
             $exchange_rate = $this->financeService->current_exchange_rate('USD');
             $bank_coa =  $this->financeService->bank_coa($cm_bank_acpt->bank_id,$file_info->hr_unit);

@@ -7958,7 +7958,8 @@ __webpack_require__.r(__webpack_exports__);
     this.buyerList = this.attributes.buyer_list;
     this.uomList = this.attributes.uom_list;
     this.fields.unit_id = parseInt(this.attributes.select_unit);
-    this.fields.issue_date = this.currentDate();
+    // this.fields.issue_date = this.currentDate();
+    this.fields.issue_date = this.attributes.current_date;
     this.getFloors();
     // this.getEmployees();
   },
@@ -8233,6 +8234,7 @@ __webpack_require__.r(__webpack_exports__);
       var current = new Date();
       var month = ("0" + (current.getMonth() + 1)).slice(-2);
       var day = ("0" + (current.getDate() + 1)).slice(-2);
+      console.log(day);
       var date = current.getFullYear() + '-' + month + '-' + day;
       return date;
     }
@@ -10013,19 +10015,29 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     styleInputOnInputChange: function styleInputOnInputChange(text) {
+      var _this3 = this;
       if (text === '' || text === undefined) {
         return;
       }
-      var filteredData = this.$parent.passDataToForm.data.styles.filter(function (item) {
-        ;
-        if (item.label.length > 0) {
-          return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
-        }
-        return false;
+      axios.post('/xhr-get-styles', {
+        s: text
+      }).then(function (res) {
+        // this.$parent.passDataToForm.data.styles = res.data;
+        _this3.styles = [{
+          data: res.data
+        }];
+      })["catch"](function (err) {
+        console.log(err);
       });
-      this.styles = [{
-        data: filteredData
-      }];
+
+      // let filteredData = this.$parent.passDataToForm.data.styles.filter(item => {;
+      //     if (item.label.length > 0) {
+      //         return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+      //     }
+      //     return false;
+      // });
+
+      // this.styles = [{data: filteredData}];
     },
     getStyleValue: function getStyleValue(item) {
       return item.item.label;
@@ -10036,19 +10048,29 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     shadeInputOnInputChange: function shadeInputOnInputChange(text) {
+      var _this4 = this;
       if (text === '' || text === undefined) {
         return;
       }
-      var filteredData = this.$parent.passDataToForm.data.shades.filter(function (item) {
-        ;
-        if (item.label.length > 0) {
-          return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
-        }
-        return false;
+      axios.post('/xhr-get-shades', {
+        s: text
+      }).then(function (res) {
+        // this.$parent.passDataToForm.data.shades = res.data;
+        _this4.shades = [{
+          data: res.data
+        }];
+      })["catch"](function (err) {
+        console.log(err);
       });
-      this.shades = [{
-        data: filteredData
-      }];
+
+      // let filteredData = this.$parent.passDataToForm.data.shades.filter(item => {;
+      //     if (item.label.length > 0) {
+      //         return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+      //     }
+      //     return false;
+      // });
+
+      // this.shades = [{data: filteredData}];
     },
     getShadeValue: function getShadeValue(item) {
       return item.item.label;
@@ -10059,19 +10081,29 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     articleInputOnInputChange: function articleInputOnInputChange(text) {
+      var _this5 = this;
       if (text === '' || text === undefined) {
         return;
       }
-      var filteredData = this.$parent.passDataToForm.data.articles.filter(function (item) {
-        ;
-        if (item.label.length > 0) {
-          return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
-        }
-        return false;
+      axios.post('/xhr-get-atricles', {
+        s: text
+      }).then(function (res) {
+        // this.$parent.passDataToForm.data.articles = res.data;
+        _this5.articles = [{
+          data: res.data
+        }];
+      })["catch"](function (err) {
+        console.log(err);
       });
-      this.articles = [{
-        data: filteredData
-      }];
+
+      // let filteredData = this.$parent.passDataToForm.data.articles.filter(item => {;
+      //     if (item.label.length > 0) {
+      //         return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+      //     }
+      //     return false;
+      // });
+
+      // this.articles = [{data: filteredData}];
     },
     getArticleValue: function getArticleValue(item) {
       return item.item.label;
@@ -10082,48 +10114,79 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     colorInputOnInputChange: function colorInputOnInputChange(text) {
+      var _this6 = this;
       if (text === '' || text === undefined) {
         return;
       }
-      var filteredData = this.$parent.passDataToForm.data.colors.filter(function (item) {
-        ;
-        if (item.label.length > 0) {
-          return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
-        }
-        return false;
+      axios.post('/xhr-get-colors', {
+        s: text
+      }).then(function (res) {
+        // this.$parent.passDataToForm.data.colors = res.data;
+        _this6.colors = [{
+          data: res.data
+        }];
+      })["catch"](function (err) {
+        console.log(err);
       });
-      this.colors = [{
-        data: filteredData
-      }];
+
+      // let filteredData = this.$parent.passDataToForm.data.colors.filter(item => {;
+      //     if (item.label.length > 0) {
+      //         return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+      //     }
+      //     return false;
+      // });
+
+      // this.colors = [{data: filteredData}];
     },
     getColorValue: function getColorValue(item) {
       return item.item.label;
     },
     orderInputOnSelected: function orderInputOnSelected(item) {
+      var _this7 = this;
       var index = this.$parent.passDataToForm.data.styles.findIndex(function (style) {
         return style.value == item.item.stl_id;
       });
       if (index != -1) {
         this.$parent.passDataToForm.fields.mr_style_no = this.$parent.passDataToForm.data.styles[index].label;
+      } else {
+        axios.post("/xhr-get-styles/".concat(item.item.stl_id)).then(function (res) {
+          _this7.$parent.passDataToForm.data.styles.push(res.data);
+          var index = _this7.$parent.passDataToForm.data.styles.findIndex(function (style) {
+            return style.value == item.item.stl_id;
+          });
+          _this7.$parent.passDataToForm.fields.mr_style_no = _this7.$parent.passDataToForm.data.styles[index].label;
+        })["catch"](function (err) {
+          console.log(err);
+        });
       }
       if (item) {
         this.$parent.passDataToForm.fields.mr_order_no = item.item.label;
       }
     },
     orderInputOnInputChange: function orderInputOnInputChange(text) {
+      var _this8 = this;
       if (text === '' || text === undefined) {
         return;
       }
-      var filteredData = this.$parent.passDataToForm.data.orders.filter(function (item) {
-        ;
-        if (item.label.length > 0) {
-          return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
-        }
-        return false;
+      axios.post('/xhr-get-orders', {
+        s: text
+      }).then(function (res) {
+        // this.$parent.passDataToForm.data.orders = res.data;
+        _this8.orders = [{
+          data: res.data
+        }];
+      })["catch"](function (err) {
+        console.log(err);
       });
-      this.orders = [{
-        data: filteredData
-      }];
+
+      // let filteredData = this.$parent.passDataToForm.data.orders.filter(item => {;
+      //     if (item.label.length > 0) {
+      //         return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+      //     }
+      //     return false;
+      // });
+
+      // this.orders = [{data: filteredData}];
     },
     getOrderValue: function getOrderValue(item) {
       return item.item.label;
@@ -10134,19 +10197,29 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     itemInputOnInputChange: function itemInputOnInputChange(text) {
+      var _this9 = this;
       if (text === '' || text === undefined) {
         return;
       }
-      var filteredData = this.$parent.passDataToForm.data.items.filter(function (item) {
-        ;
-        if (item.label.length > 0) {
-          return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
-        }
-        return false;
+      axios.post('/xhr-get-items', {
+        s: text
+      }).then(function (res) {
+        // this.$parent.passDataToForm.data.items = res.data;
+        _this9.items = [{
+          data: res.data
+        }];
+      })["catch"](function (err) {
+        console.log(err);
       });
-      this.items = [{
-        data: filteredData
-      }];
+
+      // let filteredData = this.$parent.passDataToForm.data.items.filter(item => {;
+      //     if (item.label.length > 0) {
+      //         return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+      //     }
+      //     return false;
+      // });
+
+      // this.items = [{data: filteredData}];
     },
     getItemValue: function getItemValue(item) {
       return item.item.label;
@@ -10157,19 +10230,29 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     fileInputOnInputChange: function fileInputOnInputChange(text) {
+      var _this10 = this;
       if (text === '' || text === undefined) {
         return;
       }
-      var filteredData = this.$parent.passDataToForm.data.files.filter(function (item) {
-        ;
-        if (item.label.length > 0) {
-          return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
-        }
-        return false;
+      axios.post('/xhr-get-files', {
+        s: text
+      }).then(function (res) {
+        // this.$parent.passDataToForm.data.files = res.data;
+        _this10.files = [{
+          data: res.data
+        }];
+      })["catch"](function (err) {
+        console.log(err);
       });
-      this.files = [{
-        data: filteredData
-      }];
+
+      // let filteredData = this.$parent.passDataToForm.data.files.filter(item => {;
+      //     if (item.label.length > 0) {
+      //         return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+      //     }
+      //     return false;
+      // });
+
+      // this.files = [{data: filteredData}];
     },
     getFileValue: function getFileValue(item) {
       return item.item.label;
@@ -10180,19 +10263,29 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     poInputOnInputChange: function poInputOnInputChange(text) {
+      var _this11 = this;
       if (text === '' || text === undefined) {
         return;
       }
-      var filteredData = this.$parent.passDataToForm.data.pos.filter(function (item) {
-        ;
-        if (item.label.length > 0) {
-          return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
-        }
-        return false;
+      axios.post('/xhr-get-pos', {
+        s: text
+      }).then(function (res) {
+        // this.$parent.passDataToForm.data.pos = res.data;
+        _this11.pos = [{
+          data: res.data
+        }];
+      })["catch"](function (err) {
+        console.log(err);
       });
-      this.pos = [{
-        data: filteredData
-      }];
+
+      // let filteredData = this.$parent.passDataToForm.data.pos.filter(item => {;
+      //     if (item.label.length > 0) {
+      //         return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+      //     }
+      //     return false;
+      // });
+
+      // this.pos = [{data: filteredData}];
     },
     getPoValue: function getPoValue(item) {
       return item.item.label;
@@ -210869,7 +210962,7 @@ var app = new Vue({
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
 
 
 /***/ })

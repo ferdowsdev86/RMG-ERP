@@ -209,7 +209,7 @@
 
         <!-- Start :: ELC Amend -->
         <div id="right_modal_item" v-if="dialog" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5);">
-            <div class="modal-dialog modal-lg right-modal-width" role="document">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:95% !important;">
                 <div class="modal-content">
                     <div class="modal-header">
                         <a class="view prev_btn-job" @click="dialog = false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
@@ -403,7 +403,9 @@
                                                                                                 <tbody>
                                                                                                     <template v-if="Object.values(amend.items).length > 0">
                                                                                                         <tr v-for="(sc, k) in amend.items" :key="k">
-                                                                                                            <td class="text-center"><button type="button" @click="contractPOList(sc,k)" class="btn btn-sm btn-warning"><i class="fa fa-list-ol"></i></button></td>
+                                                                                                            <td class="text-center">
+                                                                                                                <button type="button" @click="contractPOList(sc,k)" :disabled="parseFloat(amend.total_value) > 0 ? false : true" class="btn btn-sm btn-warning"><i class="fa fa-list-ol"></i></button>
+                                                                                                            </td>
                                                                                                             <td class="text-center">{{ k+1 }}</td>
                                                                                                             <td class="text-center">{{ sc.sc_no }}</td>
                                                                                                             <td class="text-center">{{sc.sc_date}}</td>
@@ -486,7 +488,7 @@
         <!-- Start :: Sales Contract Modal -->
         <div v-if="contract_modal" id="right_modal_item" role="dialog" aria-labelledby="right_modal_item"
             class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
-            <div class="modal-dialog modal-lg right-modal-width" role="document">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:95% !important;">
                 <div class="modal-content">
                     <div class="modal-header">
                         <a class="view prev_btn-job" @click="contract_modal = false" data-toggle="tooltip"
@@ -587,7 +589,7 @@
         <!-- Start :: PO List Modal -->
         <div v-if="po_modal" id="right_modal_item" role="dialog" aria-labelledby="right_modal_item"
             class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
-            <div class="modal-dialog modal-lg right-modal-width" role="document">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:95% !important;">
                 <div class="modal-content">
                     <div class="modal-header">
                         <a class="view prev_btn-job" @click="po_modal = false" data-toggle="tooltip"
@@ -644,13 +646,10 @@
                                             <th class="bg-primary text-center">Delivery Date</th>
                                             <th class="bg-primary text-center">PO Qty</th>
                                             <th class="bg-primary text-center">Price</th>
-                                            <th class="bg-primary text-center">
-                                                <div class="custom-control custom-checkbox custom-control-inline move-checkbox" style="margin-left: 10px;">
-                                                    <input type="checkbox" class="custom-control-input" :id="'item-check-po'"
-                                                        v-model="isPOCheckAll" @click="selectAllPO()" />
-                                                    <label class="custom-control-label" :for="'item-check-po'"></label>
-                                                </div>
-                                            </th>
+                                            <th class="bg-primary text-center">ELC PO Qty</th>
+                                            <th class="bg-primary text-center">ELC PO Price</th>
+                                            <th class="bg-primary text-center">ELC PO Value</th>
+                                            <th class="bg-primary text-center"></th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -687,6 +686,15 @@
                                             <td class="text-right">
                                                 {{ po.upx }}
                                             </td>
+                                            <td style="width:100px;">
+                                                <input type="text" style="width:100px;" @input="calculatePoRow(po)" class="form-control text-center" :id="`elc_po_qty_${po.po_id}`" v-model="po.elc_po_qty" />
+                                            </td>
+                                            <td style="width:100px;">
+                                                <input type="text" style="width:100px;" @input="calculatePoRow(po)" class="form-control text-right" :id="`elc_po_price_${po.po_id}`" v-model="po.elc_po_price" />
+                                            </td>
+                                            <td class="text-right" style="width:100px;">
+                                                {{ po.elc_po_value }}
+                                            </td>
                                             <td class="text-center">
                                                 <div class="custom-control custom-checkbox custom-control-inline move-checkbox" style="margin-left: 10px;">
                                                     <input type="checkbox" class="custom-control-input" :id="`po_no_${po.po_id}`" v-model="amend_sc_po_list"
@@ -701,11 +709,30 @@
                         </div>
 
                         <div class="modal-footer">
+                            <div class="col-md-4 col-sm-6 px-1 py-0 mr-5"  style="display: flex;justify-content: space-between;">
+                                <div class="form-group has-required has-float-label mb-0">
+                                    <input type="text" v-model="fields.amends[amend_index].total_value" id="amend_value" style="width:135px;"
+                                        class="form-control text-right" readonly placeholder="0.00">
+                                    <label for="amend_value">Amend Value</label>
+                                </div>
+                                <div class="form-group has-required has-float-label mb-0">
+                                    <input type="text" v-model="total_selected_value" id="po_value" style="width:135px;"
+                                        class="form-control text-right" readonly placeholder="0.00">
+                                    <label for="po_value">PO Value</label>
+                                </div>
+                                <div class="form-group has-required has-float-label mb-0">
+                                    <input type="text" :value="(parseFloat(fields.amends[amend_index].total_value) - parseFloat(total_selected_value)).toFixed(2)" id="amend_value" style="width:135px;"
+                                        class="form-control text-right" readonly placeholder="0.00">
+                                    <label for="amend_value">Remaining Value</label>
+                                </div>
+
+                            </div>
                             <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
                                 @click="po_modal = false">
                                 <i class="las la-times"></i> Close
                             </button>
                             <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                            :disabled="(parseFloat(fields.amends[amend_index].total_value) - parseFloat(total_selected_value)) >= 0 ? false : true"
                                 @click="confirmSelectedPo()">
                                 <i class="las la-check"></i> Confirm
                             </button>
@@ -793,11 +820,12 @@
                                             <div class="card">
                                                 <div class="card-body bordered">
                                                     <h5 class="floating-title">ELC Amend List</h5>
+                                                    <h5 class="elc_value_title"><b>ELC Value: ${{ parseFloat(viewData.total_value).toLocaleString('en-US') }}</b></h5>
                                                     <div class="row">
                                                         <div class="col-md-11">
                                                             <ul class="nav nav-pills mb-2 mt-2" id="pills-tab" role="tablist">
                                                                 <li v-for="(item, k) in viewData.amends" :key="k" class="nav-item" style="position:relative;margin-right: 20px;">
-                                                                    <a @click="amend_index = k" data-toggle="tab" class="amend-active-tav nav-link" style="margin-bottom:5px;" role="tab" aria-controls="home" aria-selected="true"
+                                                                    <a @click="amend_index = k;view_po_list = []" data-toggle="tab" class="amend-active-tav nav-link" style="margin-bottom:5px;" role="tab" aria-controls="home" aria-selected="true"
                                                                         :href="'#tab_' + item.amend_no" :class="k === amend_index ? 'active' : ''">
                                                                         <i class="green ace-icon fa fa-list bigger-120"></i>
                                                                         Amend:
@@ -817,33 +845,51 @@
                                                                         <div class="panel">
                                                                             <div class="panel-body p-0">
                                                                                 <div class="row">
+                                                                                    <div class="col-md-3 offset-md-9">
+                                                                                        <div class="form-group has-required has-float-label">
+                                                                                            <label for="elc_value">Amend Value</label>
+                                                                                            <input type="text" id="elc_value" class="form-control text-right" readonly v-model="amend.total_value">
+                                                                                        </div>
+                                                                                    </div>
                                                                                     <div class="col-md-12 table-responsive">
                                                                                         <table class="table table-bordered table-striped c-table table-sm" cellpadding="0"
                                                                                                 cellspacing="0" border="0">
                                                                                                 <thead>
-                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Sl No.</th>
-                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Tracking Code</th>
-                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">SC No.</th>
-                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Qty</th>
-                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Value</th>
+                                                                                                    <th style="vertical-align: middle" class="text-center bg-primary"></th>
+                                                                                                    <th style="vertical-align: middle" class="text-center bg-primary">Sl No.</th>
+                                                                                                    <th style="vertical-align: middle" class="text-center bg-primary">SC No.</th>
+                                                                                                    <th style="vertical-align: middle" class="text-center bg-primary">SC Issue Date</th>
+                                                                                                    <th style="vertical-align: middle" class="text-center bg-primary">SC Expire Date</th>
+                                                                                                    <th style="vertical-align: middle" class="text-center bg-primary">SC Value</th>
+                                                                                                    <th style="vertical-align: middle" class="text-center bg-primary">Total PO</th>
+                                                                                                    <th style="vertical-align: middle" class="text-center bg-primary">Total PO Qty</th>
+                                                                                                    <th style="vertical-align: middle" class="text-center bg-primary">Total PO Value</th>
                                                                                                 </thead>
                                                                                                 <tbody>
                                                                                                     <template v-if="Object.values(amend.items).length > 0">
-                                                                                                        <tr v-for="(item, k) in amend.items" :key="k">
+                                                                                                        <tr v-for="(sc, k) in amend.items" :key="k">
+                                                                                                            <td class="text-center">
+                                                                                                                <button type="button" @click="showElcScPOList(amend.id,sc.sc_id)" :disabled="parseFloat(amend.total_value) > 0 ? false : true" class="btn btn-sm btn-warning"><i class="fa fa-list-ol"></i></button>
+                                                                                                            </td>
                                                                                                             <td class="text-center">{{ k+1 }}</td>
-                                                                                                            <td class="text-center">{{ item.code }}</td>
-                                                                                                            <td class="text-center">{{ item.sc_no }}</td>
-                                                                                                            <td class="text-center">{{item.qty}}</td>
-                                                                                                            <td class="text-right">{{item.value}}</td>
+                                                                                                            <td class="text-center">{{ sc.sc_no }}</td>
+                                                                                                            <td class="text-center">{{sc.sc_date}}</td>
+                                                                                                            <td class="text-center">{{sc.close_date}}</td>
+                                                                                                            <td class="text-right">${{parseFloat(sc.sc_value).toLocaleString('en-US')}}</td>
+                                                                                                            <td class="text-center">{{sc.sc_po.length}}</td>
+                                                                                                            <td class="text-center">{{sc.total_po_qty}}</td>
+                                                                                                            <td class="text-right">${{parseFloat(sc.total_po_value).toLocaleString('en-US')}}</td>
                                                                                                         </tr>
                                                                                                     </template>
                                                                                                     <template v-else>
-                                                                                                        <tr><td colspan="5" class="text-center text-danger">No Data Found</td></tr>
+                                                                                                        <tr><td colspan="9" class="text-center text-danger">No Data Found</td></tr>
                                                                                                     </template>
                                                                                                     <tr>
-                                                                                                        <td colspan="3"><b>Total</b></td>
+                                                                                                        <td colspan="5"><b>Total</b></td>
+                                                                                                        <td  class="text-right"><b>${{parseFloat(amend.total_sc_value).toLocaleString('en-US')}}</b></td>
+                                                                                                        <td class="text-center"><b>{{amend.total_po}}</b></td>
                                                                                                         <td class="text-center"><b>{{amend.total_qty}}</b></td>
-                                                                                                        <td  class="text-right"><b>{{amend.total_value}}</b></td>
+                                                                                                        <td class="text-right"><b>${{parseFloat(amend.total_po_value).toLocaleString('en-US')}}</b></td>
                                                                                                     </tr>
                                                                                                 </tbody>
                                                                                         </table>
@@ -859,6 +905,78 @@
                                                     </div>
                                                 </div>
 
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12 px-0 pt-2" v-if="Object.values(view_po_list).length > 0">
+                                            <div class="card">
+                                                <div class="card-body bordered">
+                                                    <h5 class="floating-title">PO List</h5>
+                                                    <div class="row">
+                                                        <div class="col-md-12 table-responsive" style="margin-bottom:100px;">
+                                                            <table class="table table-bordered m-0 c-table table-sm">
+                                                                <thead>
+                                                                    <tr class="sticky-head">
+                                                                        <th class="bg-primary text-center" width="25px">SL</th>
+                                                                        <th class="bg-primary text-center">PO No.</th>
+                                                                        <th class="bg-primary text-center">Order No.</th>
+                                                                        <th class="bg-primary text-center">Style No.</th>
+                                                                        <th class="bg-primary text-center">Country</th>
+                                                                        <th class="bg-primary text-center">Color</th>
+                                                                        <th class="bg-primary text-center">Delivery Date</th>
+                                                                        <th class="bg-primary text-center">PO Qty</th>
+                                                                        <th class="bg-primary text-center">Price</th>
+                                                                        <th class="bg-primary text-center">ELC PO Qty</th>
+                                                                        <th class="bg-primary text-center">ELC PO Price</th>
+                                                                        <th class="bg-primary text-center">ELC PO Value</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    <tr v-show="!Object.values(view_po_list).length">
+                                                                        <td colspan="9" class="text-center text-danger">
+                                                                            No Records Found
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr v-show="Object.values(view_po_list).length" v-for="(po, i) in Object.values(view_po_list)" :key="po.po_id">
+                                                                        <td class="text-center">{{ i + 1 }}</td>
+                                                                        <td class="text-left">
+                                                                            {{ po.po_no }}
+                                                                        </td>
+                                                                        <td class="text-left">
+                                                                            {{ po.order_code }}
+                                                                        </td>
+                                                                        <td class="text-left">
+                                                                            {{ po.stl_no }}
+                                                                        </td>
+                                                                        <td class="text-center">
+                                                                            {{ po.cnt_name }}
+                                                                        </td>
+                                                                        <td class="text-center">
+                                                                            {{ po.clr_name }}
+                                                                        </td>
+                                                                        <td class="text-center">
+                                                                            {{ po.fob_date }}
+                                                                        </td>
+                                                                        <td class="text-center">
+                                                                            {{ po.po_qty }}
+                                                                        </td>
+                                                                        <td class="text-right">
+                                                                            {{ po.upx }}
+                                                                        </td>
+                                                                        <td style="width:100px;">
+                                                                            {{ po.elc_po_qty }}
+                                                                        </td>
+                                                                        <td style="width:100px;">
+                                                                            {{ po.elc_po_price }}
+                                                                        </td>
+                                                                        <td class="text-right" style="width:100px;">
+                                                                            {{ po.elc_po_value }}
+                                                                        </td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -916,6 +1034,8 @@ export default {
             amend_sc_po_list:[],
             sc_po_list:[],
             elc_invoice_po_list:[],
+            total_selected_value:0,
+            view_po_list:[],
             top: "0px",
             left: "0px",
             defaultOrder: "",
@@ -979,7 +1099,7 @@ export default {
                         orderable: false,
                     },
                     {
-                        title: "Lean Bank",
+                        title: "Negotiating Bank",
                         type: "text",
                         key: "lean_bank",
                         isVisible: true,
@@ -1263,19 +1383,21 @@ export default {
             this.isPOCheckAll = false;
             this.po_modal = true;
             this.amend_sc_index = index;
+            this.total_selected_value = 0;
             axios.get(`/commercial/export/elc-contract-po-list?sc_id=${sc.sc_id}&&elc_id=${this.fields.id}&&elc_amend_id=${this.fields.amends[this.amend_index].id}`)
                 .then((response) => {
 
                     this.sc_po_list = Object.values(response.data);
-                    this.amend_sc_po_list = sc.sc_po;
+                    this.amend_sc_po_list = sc.sc_po.length > 0 ? sc.sc_po.map(po => po.po_id) : [];
                     if(sc.sc_po.length === 0)
                     {
-                        this.amend_sc_po_list = this.sc_po_list.filter(po => po.elc_id).map(po => po.po_id);
+                        this.amend_sc_po_list = this.sc_po_list.filter(po => parseInt(po.elc_status) === 1).map(po => po.po_id);
                     }
                     if (this.sc_po_list.length === this.amend_sc_po_list.length) {
                         this.isPOCheckAll = true;
                     }
                     this.po_loader = false;
+                    this.calculateSelectedPOValue();
                 })
                 .catch((error) => {
                     console.log(error);
@@ -1315,6 +1437,31 @@ export default {
             }else {
                 this.isCheckAll = false;
             }
+            this.calculateSelectedPOValue();
+        },
+        calculatePoRow(po)
+        {
+            if(parseInt(this.fields.buyer_id) === 51)
+            {
+                let elc_po_value = ((po.elc_po_qty > 0 ? parseFloat(po.elc_po_qty) : 0) * (po.elc_po_price > 0 ? parseFloat(po.elc_po_price) : 0));
+                po.elc_po_value = (elc_po_value - (elc_po_value * 0.07)).toFixed(2);
+            }else{
+                po.elc_po_value = ((po.elc_po_qty > 0 ? parseFloat(po.elc_po_qty) : 0) * (po.elc_po_price > 0 ? parseFloat(po.elc_po_price) : 0)).toFixed(2);
+            }
+            this.calculateSelectedPOValue();
+        },
+        calculateSelectedPOValue()
+        {
+            let total_value = 0;
+            if (this.amend_sc_po_list.length > 0) {
+                Object.values(this.poList).forEach((item) => {
+                    if(this.amend_sc_po_list.includes(item.po_id))
+                    {
+                        total_value += parseFloat(item.elc_po_value);
+                    }
+                });
+            }
+            this.total_selected_value = parseFloat(total_value).toFixed(2);
         },
         confirmSelectedSC() {
             let total_qty = 0;
@@ -1346,23 +1493,22 @@ export default {
         {
             let total_qty = 0;
             let total_value = 0;
+            this.fields.amends[this.amend_index].items[this.amend_sc_index].sc_po = [];
             if (this.amend_sc_po_list.length > 0) {
-                this.fields.amends[this.amend_index].items[this.amend_sc_index].sc_po = [];
-                Object.values(this.poList).forEach((item) => {
-                    if(this.amend_sc_po_list.includes(item.po_id))
+                Object.values(this.poList).forEach(({po_id,elc_po_qty,elc_po_price,elc_po_value,sc_id}) => {
+                    if(this.amend_sc_po_list.includes(po_id))
                     {
-                        this.fields.amends[this.amend_index].items[this.amend_sc_index].sc_po.push(item.po_id);
-                        total_qty += parseInt(item.po_qty);
-                        total_value += parseFloat(parseInt(item.po_qty) * parseFloat(item.upx));
+                        this.fields.amends[this.amend_index].items[this.amend_sc_index].sc_po.push({po_id,elc_po_qty,elc_po_price,elc_po_value,sc_id});
+                        total_qty += parseInt(elc_po_qty);
+                        total_value += parseFloat(elc_po_value);
                     }
                 });
-                this.fields.amends[this.amend_index].items[this.amend_sc_index].total_po_qty = parseInt(total_qty);
-                this.fields.amends[this.amend_index].items[this.amend_sc_index].total_po_value = parseFloat(total_value).toFixed(2);
-                this.po_modal = false;
-                this.calculate_amend_data();
-            }else{
-                $.notify('Please checked at least one data','error');
+
             }
+            this.fields.amends[this.amend_index].items[this.amend_sc_index].total_po_qty = parseInt(total_qty);
+            this.fields.amends[this.amend_index].items[this.amend_sc_index].total_po_value = parseFloat(total_value).toFixed(2);
+            this.po_modal = false;
+            this.calculate_amend_data();
         },
 
         bankToBranch(data,condition){
@@ -1413,6 +1559,8 @@ export default {
             this.files = [];
             this.amend_sc_list=[];
             this.isCheckAll=false;
+            this.viewData = {};
+            this.view_po_list = [];
             this.fields = {
                 id:"",
                 file_id: "",
@@ -1453,10 +1601,12 @@ export default {
             this.modalType = "Edit";
             this.modalTitle = `Edit ELC ${data.elc_no} Data`;
             this.errors = {};
+            this.viewData = {};
             this.editIndex = k;
             this.sc_list = [];
             this.files = [{id:data.file_id,file_no:data.file_no}];
             this.amend_sc_list=[];
+            this.view_po_list = [];
             this.isCheckAll=false;
             this.isPOCheckAll=false;
             this.buyer_bank_branches=[];
@@ -1504,11 +1654,15 @@ export default {
             this.modalType = "VIew";
             this.modalTitle = `ELC ${data.elc_no} Data`;
             this.viewData = {};
+            this.fields = {};
+            this.view_po_list = [];
             try {
                 axios.get("/commercial/export/elc/" + data.id).then((response) => {
-                    this.viewData = response.data;
-                    this.loader = false;
-
+                    if(response.data.type === 'success')
+                    {
+                        this.viewData = response.data.master;
+                        this.loader = false;
+                    }
                 });
             } catch (e) {
                 console.log(e);
@@ -1628,23 +1782,18 @@ export default {
                 }
             }
         },
-        lockUnlockContractPI(amend,index,item)
+        showElcScPOList(amend_id,sc_id)
         {
-            if (confirm(`Are you sure to unlock - ${item.code}?`)) {
-                try {
-                    axios
-                    .get(
-                        `/commercial/export/elc-change-lock-unlock-status?id=${item.id}`
-                    )
-                    .then((response) => {
-                        if (response.data.status === "success") {
-                            amend.items[index].lock_status = '0';
-                        }
-                        $.notify(response.data.message, response.data.status);
-                    });
-                } catch (e) {
-                    console.log(e);
-                }
+            this.view_po_list = [];
+            try {
+                axios.get(`/commercial/export/elc-amend-po-list?amend_id=${amend_id}&sc_id=${sc_id}`).then((response) => {
+                    if(response.data.status === 'success')
+                    {
+                        this.view_po_list = response.data.master;
+                    }
+                });
+            } catch (e) {
+                console.log(e);
             }
         }
     },
@@ -1974,7 +2123,7 @@ export default {
         white-space: nowrap;
     }
 
-    table tr th:last-child {
+    #app-table tr th:last-child {
         position: sticky;
         width: 10px !important;
         right: 0;
@@ -1982,7 +2131,7 @@ export default {
         /* background: #089bab; */
     }
 
-    table td:last-child {
+    #app-table td:last-child {
         position: sticky;
         width: 10px !important;
         right: 0;
@@ -2007,5 +2156,14 @@ export default {
     .custom-control-input:checked~.custom-control-label::before{
         border-color: #ff6a00 !important;
         background-color: #ff6a00 !important;
+    }
+    .elc_value_title{
+        position: absolute;
+        top: -13px;
+        right: 15px;
+        background: white;
+        padding: 0px 5px 5px 5px;
+        font-weight: 500;
+        border: 1px solid #eee;
     }
 </style>

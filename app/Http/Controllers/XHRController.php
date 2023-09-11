@@ -3,8 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\User;
+use App\Models\Merch\Style;
 use Illuminate\Http\Request;
+use App\Models\Commercial\CmFile;
+use App\Models\Inventory\MrArticle;
+use App\Models\Inventory\MrCatItem;
+use App\Models\Merch\MaterialColor;
+use App\Models\Merch\PurchaseOrder;
 use App\Http\Controllers\Controller;
+use App\Models\Merch\MrSupplierShade;
+use App\Models\Inventory\MrOrderEntry;
+use App\Exceptions\UserDisplayableException;
 
 class XHRController extends Controller
 {
@@ -29,5 +38,116 @@ class XHRController extends Controller
         });
 
         return response()->json($data);
+    }
+
+    public function getPos(Request $request)
+    {
+        $pos = PurchaseOrder::select('po_id as value', 'po_no as label')->where('status', 1);
+
+        if ($request->has('s') && $request->s != '') {
+            $pos = $pos->where('po_no', 'LIKE', '%'.$request->s.'%');
+        }
+
+        $pos = $pos->limit(10)->get();
+
+        return response()->json($pos);
+    }
+
+    public function getArticles(Request $request)
+    {
+        $articles = MrArticle::select('art_name as label')->distinct()->where('art_name', '<>', '');
+
+        if ($request->has('s') && $request->s != '') {
+            $articles = $articles->where('art_name', 'LIKE', '%'.$request->s.'%');
+        }
+
+        $articles = $articles->limit(10)->get();
+
+        return response()->json($articles);
+    }
+
+    public function getColors(Request $request)
+    {
+        $colors = MaterialColor::select('clr_name as label')->distinct()->where('status', 1);
+
+        if ($request->has('s') && $request->s != '') {
+            $colors = $colors->where('clr_name', 'LIKE', '%'.$request->s.'%');
+        }
+
+        $colors = $colors->limit(10)->get();
+
+        return response()->json($colors);
+    }
+
+    public function getFiles(Request $request)
+    {
+        $files = CmFile::select('file_no as label');
+
+        if ($request->has('s') && $request->s != '') {
+            $files = $files->where('file_no', 'LIKE', '%'.$request->s.'%');
+        }
+
+        $files = $files->limit(10)->get();
+
+        return response()->json($files);
+    }
+
+    public function getItems(Request $request)
+    {
+        $items = MrCatItem::select('id as value', 'item_name as label');
+
+        if ($request->has('s') && $request->s != '') {
+            $items = $items->where('item_name', 'LIKE', '%'.$request->s.'%');
+        }
+
+        $items = $items->limit(10)->get();
+
+        return response()->json($items);
+    }
+
+    public function getOrders(Request $request)
+    {
+        $orders = MrOrderEntry::select('order_id as value', 'order_code as label', 'mr_style_stl_id as stl_id')->where('order_status', 'Active');
+
+        if ($request->has('s') && $request->s != '') {
+            $orders = $orders->where('order_code', 'LIKE', '%'.$request->s.'%');
+        }
+
+        $orders = $orders->limit(10)->get();
+
+        return response()->json($orders);
+    }
+
+    public function getShades(Request $request)
+    {
+        $shades = MrSupplierShade::select('supplier_id', 'shade_name as label')->distinct();
+
+        if ($request->has('s') && $request->s != '') {
+            $orders = $shades->where('shade_name', 'LIKE', '%'.$request->s.'%');
+        }
+
+        $shades = $shades->limit(10)->get();
+
+        return response()->json($shades);
+    }
+
+    public function getStyles(Request $request)
+    {
+        $styles = Style::select('stl_id as value', 'stl_no as label')->distinct();
+
+        if ($request->has('s') && $request->s != '') {
+            $orders = $styles->where('stl_no', 'LIKE', '%'.$request->s.'%');
+        }
+
+        $styles = $styles->limit(10)->get();
+
+        return response()->json($styles);
+    }
+
+    public function getSingleStyle($style)
+    {
+        $style = Style::select('stl_id as value', 'stl_no as label')->where('stl_id', $style)->first();
+
+        return response()->json($style);
     }
 }

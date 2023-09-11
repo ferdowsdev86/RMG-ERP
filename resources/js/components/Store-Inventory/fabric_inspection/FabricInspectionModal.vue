@@ -800,8 +800,9 @@ export default {
                 const new_input_sl = (parseInt(current_input_sl) + 1)
                 const new_input = current_input_prefix + '_' + new_input_sl
                 let focusInput = document.getElementsByName(new_input)[0];
-                console.log(focusInput);
+     
                 if (focusInput) {
+                    focusInput.focus()
                 } else {
                     $.notify('No more row are exist !', 'error');
                 }

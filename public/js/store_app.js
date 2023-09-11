@@ -18782,8 +18782,9 @@ __webpack_require__.r(__webpack_exports__);
         var new_input_sl = parseInt(current_input_sl) + 1;
         var new_input = current_input_prefix + '_' + new_input_sl;
         var focusInput = document.getElementsByName(new_input)[0];
-        console.log(focusInput);
-        if (focusInput) {} else {
+        if (focusInput) {
+          focusInput.focus();
+        } else {
           $.notify('No more row are exist !', 'error');
         }
       }

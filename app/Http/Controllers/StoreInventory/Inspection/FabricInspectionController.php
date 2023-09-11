@@ -26,11 +26,6 @@ class FabricInspectionController extends Controller
         $this->commService = $commService;
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
         $tableData = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
@@ -595,8 +590,6 @@ class FabricInspectionController extends Controller
                 ->select('stl_no')
                 ->where('stl_id', $request->stl_id)
                 ->first();
-
-
             $inspectionFabric = InspectionFabric::findOrFail($id);
             $inspectionFabric->stl_id = $request->stl_id;
             $inspectionFabric->po_id = $request->po_id;
@@ -768,11 +761,9 @@ class FabricInspectionController extends Controller
                     );
                     $new_st_inspection_fabric_child_ids[] = $inspection_fabric_child->id;
                 }
-
                 DB::table('mbm_store_inventory.po_roll')->where('st_inspection_fabric_id', $inspection['id'])->update(["po_id" => $inspection['po_id'], 'gate_in_id' => $inspection['gate_in_id']]);
             }
             $removed_st_inspection_fabric_child_ids = array_diff($st_inspection_fabric_child_ids, $new_st_inspection_fabric_child_ids);
-
             DB::table('mbm_store_inventory.st_inspection_fabric_child')->whereIn('id', $removed_st_inspection_fabric_child_ids)->delete();
             $data['type'] = 'success';
             $data['message'] = 'Successfully Updated inspection';
@@ -780,7 +771,6 @@ class FabricInspectionController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
             $data['message'] = $e->getMessage();
-
         }
         return response()->json($data);
     }

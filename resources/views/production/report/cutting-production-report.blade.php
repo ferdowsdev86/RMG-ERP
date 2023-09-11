@@ -131,6 +131,7 @@
                                     $totalPlanQty += $planQty;
 
                                     $cuttingDay = !empty($cuttingInColor)  ? $cuttingInColor->prod_qty : 0;
+                                    $poNo = !empty($cuttingInColor)  ? $cuttingInColor->po_no : '';
                                     $cuttingTotal = !empty($cuttingInColor)  ? $cuttingInColor->totalProdQty : 0;
 
                                     $dayInputSewing = !empty($cuttingInColor)  ? $cuttingInColor->dayInputSewing : 0;
@@ -203,8 +204,9 @@
                                     @if($loop->parent->parent->index == 0  && $loop->parent->index == 0 && $loop->index == 0)
                                         <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey]['styleWiseColSpan'] }}">{{ $styleWiseKey }}</td>
                                     @endif
+                                  
                                     @if($loop->index == 0)
-                                        <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{  $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey][$poWiseKey]['poWiseColSpan'] }}">{{ $poWiseKey }}</td>
+                                        <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{  $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey][$poWiseKey]['poWiseColSpan'] }}">{{ $poNo }}</td>
                                     @endif
                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $colorWiseKey ?? '' }}</td>
                                      <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{$deliveryDate}}</td>

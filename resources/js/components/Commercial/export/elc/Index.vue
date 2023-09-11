@@ -1441,7 +1441,13 @@ export default {
         },
         calculatePoRow(po)
         {
-            po.elc_po_value = ((po.elc_po_qty > 0 ? parseFloat(po.elc_po_qty) : 0) * (po.elc_po_price > 0 ? parseFloat(po.elc_po_price) : 0)).toFixed(2);
+            if(parseInt(this.fields.buyer_id) === 51)
+            {
+                let elc_po_value = ((po.elc_po_qty > 0 ? parseFloat(po.elc_po_qty) : 0) * (po.elc_po_price > 0 ? parseFloat(po.elc_po_price) : 0));
+                po.elc_po_value = (elc_po_value - (elc_po_value * 0.07)).toFixed(2);
+            }else{
+                po.elc_po_value = ((po.elc_po_qty > 0 ? parseFloat(po.elc_po_qty) : 0) * (po.elc_po_price > 0 ? parseFloat(po.elc_po_price) : 0)).toFixed(2);
+            }
             this.calculateSelectedPOValue();
         },
         calculateSelectedPOValue()

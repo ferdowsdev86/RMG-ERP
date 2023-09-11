@@ -335,7 +335,7 @@ class ElcController extends Controller
                 'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', 'po.po_qty','po.export_qty', 'ord.order_code',
                 'c.cnt_name','st.stl_no','m.clr_name','o.cm_sales_contract_amend_id','po.material_group','po.elc_id',
                 'po.po_qty as elc_po_qty','po.selling_fob as elc_po_price',
-                DB::raw("REPLACE(FORMAT(po.po_qty * po.selling_fob,2),',','') as elc_po_value"),'sc.id as sc_id','po.elc_status'
+                DB::raw("REPLACE(FORMAT((CASE WHEN ord.mr_buyer_b_id = 51 THEN ((po.po_qty * po.selling_fob) - ((po.po_qty * po.selling_fob) * 0.07)) ELSE (po.po_qty * po.selling_fob) END),2),',','') as elc_po_value"),'sc.id as sc_id','po.elc_status'
             )
             ->orderBy('po.po_id')
             ->orderByDesc('o.cm_sales_contract_amend_id')

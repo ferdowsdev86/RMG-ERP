@@ -120,20 +120,6 @@
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
                                             Actual Width
                                         </th>
-                                        <th v-for="wash_index in number_of_wash" :key="wash_index" scope="col" colspan="12"
-                                            class="text-center " style="width: 110px;"
-                                            :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'">
-                                            Wash {{ wash_index }}
-                                        </th>
-                                        <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
-                                            After Color
-                                        </th>
-                                        <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
-                                            Avg. Shrinkage Length
-                                        </th>
-                                        <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
-                                            Avg. Shrinkage Width
-                                        </th>
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
                                             Shrinkage Group
                                             <input v-model="filter_shrinkage_group" type="text" name="filter"
@@ -148,6 +134,21 @@
                                                 :readonly="Object.keys(inspection_data).length == 0"
                                                 style="background: aliceblue;width: 100px;margin-left: auto; margin-right: auto; " />
                                         </th>
+                                        <th v-for="wash_index in number_of_wash" :key="wash_index" scope="col" colspan="12"
+                                            class="text-center " style="width: 110px;"
+                                            :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'">
+                                            Wash {{ wash_index }}
+                                        </th>
+                                        <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
+                                            After Color
+                                        </th>
+                                        <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
+                                            Avg. Shrinkage Length
+                                        </th>
+                                        <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
+                                            Avg. Shrinkage Width
+                                        </th>
+
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
                                             Remarks
                                         </th>
@@ -349,9 +350,30 @@
                                                 @keydown.up="focusPrevious($event, row, 1)"
                                                 @keydown.enter="focusNext($event, row, 1)"
                                                 @keydown.down="focusNext($event, row, 1)"
-                                                @keydown.right="focusRight($event, row, 1, '-0')"
+                                                @keydown.right="focusRight($event, row, 1)"
                                                 @keydown.left="focusLeft($event, row, 1)"
                                                 class="form-control text-center bg-white" v-model="row.act_width"
+                                                style="width: 110px;">
+                                        </td>
+                                        <td :class="row.shrinkage_group ? '' : 'table-danger'">
+                                            <input type="text" :id="`shrinkage-group_${index}`"
+                                                :name="`shrinkage-group_${index}`"
+                                                @keydown.up="focusPrevious($event, row, 2)"
+                                                @keydown.enter="focusNext($event, row, 2)"
+                                                @keydown.down="focusNext($event, row, 2)"
+                                                @keydown.right="focusRight($event, row, 2)"
+                                                @keydown.left="focusLeft($event, row, 2)"
+                                                class="form-control text-center bg-white" v-model="row.shrinkage_group"
+                                                style="width: 110px;">
+                                        </td>
+                                        <td :class="row.shade ? '' : 'table-danger'">
+                                            <input type="text" :id="`shade_${index}`" :name="`shade_${index}`"
+                                                @keydown.up="focusPrevious($event, row, 3)"
+                                                @keydown.enter="focusNext($event, row, 3)"
+                                                @keydown.down="focusNext($event, row, 3)"
+                                                @keydown.right="focusRight($event, row, 3, '-0')"
+                                                @keydown.left="focusLeft($event, row, 3)"
+                                                class="form-control text-center bg-white" v-model="row.shade"
                                                 style="width: 110px;">
                                         </td>
                                         <template v-for="(wash, w_i) in row.wash_data">
@@ -360,22 +382,22 @@
                                                 <input type="text" :id="`before-wash-length-${w_i}_${index}`"
                                                     @input="calculate_avg_length(row, w_i)"
                                                     :name="`before-wash-length-${w_i}_${index}`"
-                                                    @keydown.up="focusPrevious($event, row, 2)"
-                                                    @keydown.enter="focusNext($event, row, 2)"
-                                                    @keydown.down="focusNext($event, row, 2)"
-                                                    @keydown.right="focusRight($event, row, 2, '-' + w_i)"
-                                                    @keydown.left="focusLeft($event, row, 2)"
+                                                    @keydown.up="focusPrevious($event, row, 4)"
+                                                    @keydown.enter="focusNext($event, row, 4)"
+                                                    @keydown.down="focusNext($event, row, 4)"
+                                                    @keydown.right="focusRight($event, row, 4, '-' + w_i)"
+                                                    @keydown.left="focusLeft($event, row, 4)"
                                                     class="form-control text-center bg-white"
                                                     v-model="wash.before_wash_length" style="width: 150px;">
                                             </td>
                                             <td :class="wash.length_1 ? '' : 'table-danger'">
                                                 <input type="text" :id="`length-1-${w_i}_${index}`"
                                                     :name="`length-1-${w_i}_${index}`" @input="length_1_input(row, w_i)"
-                                                    @keydown.up="focusPrevious($event, row, 3)"
-                                                    @keydown.enter="focusNext($event, row, 3)"
-                                                    @keydown.down="focusNext($event, row, 3)"
-                                                    @keydown.right="focusRight($event, row, 3, '-' + w_i)"
-                                                    @keydown.left="focusLeft($event, row, 3, '-' + w_i)"
+                                                    @keydown.up="focusPrevious($event, row, 5)"
+                                                    @keydown.enter="focusNext($event, row, 5)"
+                                                    @keydown.down="focusNext($event, row, 5)"
+                                                    @keydown.right="focusRight($event, row, 5, '-' + w_i)"
+                                                    @keydown.left="focusLeft($event, row, 5, '-' + w_i)"
                                                     class="form-control text-center bg-white" v-model="wash.length_1"
                                                     style="width: 110px;">
                                             </td>
@@ -383,22 +405,22 @@
                                                 <input type="text" :id="`length-2-${w_i}_${index}`"
                                                     :name="`length-2-${w_i}_${index}`"
                                                     @input="calculate_avg_length(row, w_i)"
-                                                    @keydown.up="focusPrevious($event, row, 4)"
-                                                    @keydown.enter="focusNext($event, row, 4)"
-                                                    @keydown.down="focusNext($event, row, 4)"
-                                                    @keydown.right="focusRight($event, row, 4, '-' + w_i)"
-                                                    @keydown.left="focusLeft($event, row, 4, '-' + w_i)"
+                                                    @keydown.up="focusPrevious($event, row, 6)"
+                                                    @keydown.enter="focusNext($event, row, 6)"
+                                                    @keydown.down="focusNext($event, row, 6)"
+                                                    @keydown.right="focusRight($event, row, 6, '-' + w_i)"
+                                                    @keydown.left="focusLeft($event, row, 6, '-' + w_i)"
                                                     class="form-control text-center bg-white" v-model="wash.length_2"
                                                     style="width: 110px;">
                                             </td>
                                             <td :class="wash.length_3 ? '' : 'table-danger'">
                                                 <input type="text" :id="`length-3-${w_i}_${index}`"
                                                     :name="`length-3-${w_i}_${index}`"
-                                                    @keydown.up="focusPrevious($event, row, 5)"
-                                                    @keydown.enter="focusNext($event, row, 5)"
-                                                    @keydown.down="focusNext($event, row, 5)"
-                                                    @keydown.right="focusRight($event, row, 5, '-' + w_i)"
-                                                    @keydown.left="focusLeft($event, row, 5, '-' + w_i)"
+                                                    @keydown.up="focusPrevious($event, row, 7)"
+                                                    @keydown.enter="focusNext($event, row, 7)"
+                                                    @keydown.down="focusNext($event, row, 7)"
+                                                    @keydown.right="focusRight($event, row, 7, '-' + w_i)"
+                                                    @keydown.left="focusLeft($event, row, 7, '-' + w_i)"
                                                     @input="calculate_avg_length(row, w_i)"
                                                     class="form-control text-center bg-white" v-model="wash.length_3"
                                                     style="width: 110px;">
@@ -407,33 +429,33 @@
                                                 <input type="text" :id="`before-wash-width-${w_i}_${index}`"
                                                     @input="calculate_avg_width(row, w_i)"
                                                     :name="`before-wash-width-${w_i}_${index}`"
-                                                    @keydown.up="focusPrevious($event, row, 6)"
-                                                    @keydown.enter="focusNext($event, row, 6)"
-                                                    @keydown.down="focusNext($event, row, 6)"
-                                                    @keydown.right="focusRight($event, row, 6, '-' + w_i)"
-                                                    @keydown.left="focusLeft($event, row, 6, '-' + w_i)"
+                                                    @keydown.up="focusPrevious($event, row, 8)"
+                                                    @keydown.enter="focusNext($event, row, 8)"
+                                                    @keydown.down="focusNext($event, row, 8)"
+                                                    @keydown.right="focusRight($event, row, 8, '-' + w_i)"
+                                                    @keydown.left="focusLeft($event, row, 8, '-' + w_i)"
                                                     class="form-control text-center bg-white"
                                                     v-model="wash.before_wash_width" style="width: 150px;">
                                             </td>
                                             <td :class="wash.width_1 ? '' : 'table-danger'">
                                                 <input type="text" :id="`width-1-${w_i}_${index}`"
                                                     :name="`width-1-${w_i}_${index}`" @input="width_1_input(row, w_i)"
-                                                    @keydown.up="focusPrevious($event, row, 7)"
-                                                    @keydown.enter="focusNext($event, row, 7)"
-                                                    @keydown.down="focusNext($event, row, 7)"
-                                                    @keydown.right="focusRight($event, row, 7, '-' + w_i)"
-                                                    @keydown.left="focusLeft($event, row, 7, '-' + w_i)"
+                                                    @keydown.up="focusPrevious($event, row, 9)"
+                                                    @keydown.enter="focusNext($event, row, 9)"
+                                                    @keydown.down="focusNext($event, row, 9)"
+                                                    @keydown.right="focusRight($event, row, 9, '-' + w_i)"
+                                                    @keydown.left="focusLeft($event, row, 9, '-' + w_i)"
                                                     class="form-control text-center bg-white" v-model="wash.width_1"
                                                     style="width: 110px;">
                                             </td>
                                             <td :class="wash.width_2 ? '' : 'table-danger'">
                                                 <input type="text" :id="`width-2-${w_i}_${index}`"
                                                     :name="`width-2-${w_i}_${index}`"
-                                                    @keydown.up="focusPrevious($event, row, 8)"
-                                                    @keydown.enter="focusNext($event, row, 8)"
-                                                    @keydown.down="focusNext($event, row, 8)"
-                                                    @keydown.right="focusRight($event, row, 8, '-' + w_i)"
-                                                    @keydown.left="focusLeft($event, row, 8, '-' + w_i)"
+                                                    @keydown.up="focusPrevious($event, row, 10)"
+                                                    @keydown.enter="focusNext($event, row, 10)"
+                                                    @keydown.down="focusNext($event, row, 10)"
+                                                    @keydown.right="focusRight($event, row, 10, '-' + w_i)"
+                                                    @keydown.left="focusLeft($event, row, 10, '-' + w_i)"
                                                     @input="calculate_avg_width(row, w_i)"
                                                     class="form-control text-center bg-white" v-model="wash.width_2"
                                                     style="width: 110px;">
@@ -441,11 +463,11 @@
                                             <td :class="wash.width_3 ? '' : 'table-danger'">
                                                 <input type="text" :id="`width-3-${w_i}_${index}`"
                                                     :name="`width-3-${w_i}_${index}`"
-                                                    @keydown.up="focusPrevious($event, row, 9)"
-                                                    @keydown.enter="focusNext($event, row, 9)"
-                                                    @keydown.down="focusNext($event, row, 9)"
-                                                    @keydown.right="focusRight($event, row, 9, '-' + w_i)"
-                                                    @keydown.left="focusLeft($event, row, 9, '-' + w_i)"
+                                                    @keydown.up="focusPrevious($event, row, 11)"
+                                                    @keydown.enter="focusNext($event, row, 11)"
+                                                    @keydown.down="focusNext($event, row, 11)"
+                                                    @keydown.right="focusRight($event, row, 11, '-' + w_i)"
+                                                    @keydown.left="focusLeft($event, row, 11, '-' + w_i)"
                                                     @input="calculate_avg_width(row, w_i)"
                                                     class="form-control text-center bg-white" v-model="wash.width_3"
                                                     style="width: 110px;">
@@ -475,27 +497,7 @@
                                         <td class="text-center" :class="row.avg_shrinkage_width ? '' : 'table-danger'">
                                             {{ row.avg_shrinkage_width }}
                                         </td>
-                                        <td :class="row.shrinkage_group ? '' : 'table-danger'">
-                                            <input type="text" :id="`shrinkage-group_${index}`"
-                                                :name="`shrinkage-group_${index}`"
-                                                @keydown.up="focusPrevious($event, row, 10)"
-                                                @keydown.enter="focusNext($event, row, 10)"
-                                                @keydown.down="focusNext($event, row, 10)"
-                                                @keydown.right="focusRight($event, row, 10)"
-                                                @keydown.left="focusLeft($event, row, 10)"
-                                                class="form-control text-center bg-white" v-model="row.shrinkage_group"
-                                                style="width: 110px;">
-                                        </td>
-                                        <td :class="row.shade ? '' : 'table-danger'">
-                                            <input type="text" :id="`shade_${index}`" :name="`shade_${index}`"
-                                                @keydown.up="focusPrevious($event, row, 11)"
-                                                @keydown.enter="focusNext($event, row, 11)"
-                                                @keydown.down="focusNext($event, row, 11)"
-                                                @keydown.right="focusRight($event, row, 11)"
-                                                @keydown.left="focusLeft($event, row, 11)"
-                                                class="form-control text-center bg-white" v-model="row.shade"
-                                                style="width: 110px;">
-                                        </td>
+
                                         <td :class="row.remarks ? '' : 'table-danger'">
                                             <input type="text" :id="`remarks_${index}`" :name="`remarks_${index}`"
                                                 @keydown.up="focusPrevious($event, row, 12)"
@@ -559,44 +561,45 @@ export default {
                 },
                 {
                     column: 2,
-                    input_name_prefix: 'before-wash-length',
-                },
-                {
-                    column: 3,
-                    input_name_prefix: 'length-1',
-                },
-                {
-                    column: 4,
-                    input_name_prefix: 'length-2',
-                },
-                {
-                    column: 5,
-                    input_name_prefix: 'length-3',
-                },
-                {
-                    column: 6,
-                    input_name_prefix: 'before-wash-width',
-                },
-                {
-                    column: 7,
-                    input_name_prefix: 'width-1',
-                },
-                {
-                    column: 8,
-                    input_name_prefix: 'width-2',
-                },
-                {
-                    column: 9,
-                    input_name_prefix: 'width-3',
-                },
-                {
-                    column: 10,
                     input_name_prefix: 'shrinkage-group',
                 },
                 {
-                    column: 11,
+                    column: 3,
                     input_name_prefix: 'shade',
                 },
+                {
+                    column: 4,
+                    input_name_prefix: 'before-wash-length',
+                },
+                {
+                    column: 5,
+                    input_name_prefix: 'length-1',
+                },
+                {
+                    column: 6,
+                    input_name_prefix: 'length-2',
+                },
+                {
+                    column: 7,
+                    input_name_prefix: 'length-3',
+                },
+                {
+                    column: 8,
+                    input_name_prefix: 'before-wash-width',
+                },
+                {
+                    column: 9,
+                    input_name_prefix: 'width-1',
+                },
+                {
+                    column: 10,
+                    input_name_prefix: 'width-2',
+                },
+                {
+                    column: 11,
+                    input_name_prefix: 'width-3',
+                },
+
                 {
                     column: 12,
                     input_name_prefix: 'remarks',
@@ -797,8 +800,8 @@ export default {
                 const new_input_sl = (parseInt(current_input_sl) + 1)
                 const new_input = current_input_prefix + '_' + new_input_sl
                 let focusInput = document.getElementsByName(new_input)[0];
+                console.log(focusInput);
                 if (focusInput) {
-                    focusInput.focus()
                 } else {
                     $.notify('No more row are exist !', 'error');
                 }

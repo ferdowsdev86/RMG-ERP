@@ -481,14 +481,25 @@ export default {
                 return;
             }
 
-            let filteredData = this.$parent.passDataToForm.data.styles.filter(item => {;
-                if (item.label.length > 0) {
-                    return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
-                }
-                return false;
-            });
+            axios.post('/xhr-get-styles', {
+                    s: text
+                })
+                .then(res => {
+                    // this.$parent.passDataToForm.data.styles = res.data;
+                    this.styles = [{data: res.data}];
+                })
+                .catch(err => {
+                    console.log(err)
+                })
+
+            // let filteredData = this.$parent.passDataToForm.data.styles.filter(item => {;
+            //     if (item.label.length > 0) {
+            //         return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+            //     }
+            //     return false;
+            // });
             
-            this.styles = [{data: filteredData}];
+            // this.styles = [{data: filteredData}];
         },
         getStyleValue(item){
             return item.item.label;
@@ -503,14 +514,25 @@ export default {
                 return;
             }
 
-            let filteredData = this.$parent.passDataToForm.data.shades.filter(item => {;
-                if (item.label.length > 0) {
-                    return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
-                }
-                return false;
-            });
+            axios.post('/xhr-get-shades', {
+                    s: text
+                })
+                .then(res => {
+                    // this.$parent.passDataToForm.data.shades = res.data;
+                    this.shades = [{data: res.data}];
+                })
+                .catch(err => {
+                    console.log(err)
+                })
+
+            // let filteredData = this.$parent.passDataToForm.data.shades.filter(item => {;
+            //     if (item.label.length > 0) {
+            //         return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+            //     }
+            //     return false;
+            // });
             
-            this.shades = [{data: filteredData}];
+            // this.shades = [{data: filteredData}];
         },
         getShadeValue(item){
             return item.item.label;
@@ -525,14 +547,25 @@ export default {
                 return;
             }
 
-            let filteredData = this.$parent.passDataToForm.data.articles.filter(item => {;
-                if (item.label.length > 0) {
-                    return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
-                }
-                return false;
-            });
+            axios.post('/xhr-get-atricles', {
+                    s: text
+                })
+                .then(res => {
+                    // this.$parent.passDataToForm.data.articles = res.data;
+                    this.articles = [{data: res.data}];
+                })
+                .catch(err => {
+                    console.log(err)
+                })
+
+            // let filteredData = this.$parent.passDataToForm.data.articles.filter(item => {;
+            //     if (item.label.length > 0) {
+            //         return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+            //     }
+            //     return false;
+            // });
             
-            this.articles = [{data: filteredData}];
+            // this.articles = [{data: filteredData}];
         },
         getArticleValue(item){
             return item.item.label;
@@ -547,25 +580,51 @@ export default {
                 return;
             }
 
-            let filteredData = this.$parent.passDataToForm.data.colors.filter(item => {;
-                if (item.label.length > 0) {
-                    return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
-                }
-                return false;
-            });
+            axios.post('/xhr-get-colors', {
+                    s: text
+                })
+                .then(res => {
+                    // this.$parent.passDataToForm.data.colors = res.data;
+                    this.colors = [{data: res.data}];
+                })
+                .catch(err => {
+                    console.log(err)
+                })
+
+            // let filteredData = this.$parent.passDataToForm.data.colors.filter(item => {;
+            //     if (item.label.length > 0) {
+            //         return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+            //     }
+            //     return false;
+            // });
             
-            this.colors = [{data: filteredData}];
+            // this.colors = [{data: filteredData}];
         },
         getColorValue(item){
             return item.item.label;
         },
         orderInputOnSelected(item) {
+
             let index = this.$parent.passDataToForm.data.styles.findIndex(function(style) {
                 return style.value == item.item.stl_id
             });
             
             if (index != -1) {
                 this.$parent.passDataToForm.fields.mr_style_no = this.$parent.passDataToForm.data.styles[index].label;
+            } else {
+                axios.post(`/xhr-get-styles/${item.item.stl_id}`)
+                    .then(res => {
+                        this.$parent.passDataToForm.data.styles.push(res.data);
+                        
+                        let index = this.$parent.passDataToForm.data.styles.findIndex(function(style) {
+                            return style.value == item.item.stl_id
+                        });
+                        
+                        this.$parent.passDataToForm.fields.mr_style_no = this.$parent.passDataToForm.data.styles[index].label;
+                    })
+                    .catch(err => {
+                        console.log(err)
+                    });
             }
             
             if (item) {
@@ -577,14 +636,25 @@ export default {
                 return;
             }
 
-            let filteredData = this.$parent.passDataToForm.data.orders.filter(item => {;
-                if (item.label.length > 0) {
-                    return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
-                }
-                return false;
-            });
+            axios.post('/xhr-get-orders', {
+                    s: text
+                })
+                .then(res => {
+                    // this.$parent.passDataToForm.data.orders = res.data;
+                    this.orders = [{data: res.data}];
+                })
+                .catch(err => {
+                    console.log(err)
+                })
+
+            // let filteredData = this.$parent.passDataToForm.data.orders.filter(item => {;
+            //     if (item.label.length > 0) {
+            //         return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+            //     }
+            //     return false;
+            // });
             
-            this.orders = [{data: filteredData}];
+            // this.orders = [{data: filteredData}];
         },
         getOrderValue(item){
             return item.item.label;
@@ -599,14 +669,25 @@ export default {
                 return;
             }
 
-            let filteredData = this.$parent.passDataToForm.data.items.filter(item => {;
-                if (item.label.length > 0) {
-                    return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
-                }
-                return false;
-            });
+            axios.post('/xhr-get-items', {
+                    s: text
+                })
+                .then(res => {
+                    // this.$parent.passDataToForm.data.items = res.data;
+                    this.items = [{data: res.data}];
+                })
+                .catch(err => {
+                    console.log(err)
+                })
+
+            // let filteredData = this.$parent.passDataToForm.data.items.filter(item => {;
+            //     if (item.label.length > 0) {
+            //         return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+            //     }
+            //     return false;
+            // });
             
-            this.items = [{data: filteredData}];
+            // this.items = [{data: filteredData}];
         },
         getItemValue(item){
             return item.item.label;
@@ -621,14 +702,25 @@ export default {
                 return;
             }
 
-            let filteredData = this.$parent.passDataToForm.data.files.filter(item => {;
-                if (item.label.length > 0) {
-                    return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
-                }
-                return false;
-            });
+            axios.post('/xhr-get-files', {
+                    s: text
+                })
+                .then(res => {
+                    // this.$parent.passDataToForm.data.files = res.data;
+                    this.files = [{data: res.data}]
+                })
+                .catch(err => {
+                    console.log(err)
+                })
+
+            // let filteredData = this.$parent.passDataToForm.data.files.filter(item => {;
+            //     if (item.label.length > 0) {
+            //         return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+            //     }
+            //     return false;
+            // });
             
-            this.files = [{data: filteredData}];
+            // this.files = [{data: filteredData}];
         },
         getFileValue(item){
             return item.item.label;
@@ -643,14 +735,25 @@ export default {
                 return;
             }
 
-            let filteredData = this.$parent.passDataToForm.data.pos.filter(item => {;
-                if (item.label.length > 0) {
-                    return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
-                }
-                return false;
-            });
+            axios.post('/xhr-get-pos', {
+                    s: text
+                })
+                .then(res => {
+                    // this.$parent.passDataToForm.data.pos = res.data;
+                    this.pos = [{data: res.data}]
+                })
+                .catch(err => {
+                    console.log(err)
+                })
+
+            // let filteredData = this.$parent.passDataToForm.data.pos.filter(item => {;
+            //     if (item.label.length > 0) {
+            //         return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+            //     }
+            //     return false;
+            // });
             
-            this.pos = [{data: filteredData}];
+            // this.pos = [{data: filteredData}];
         },
         getPoValue(item){
             return item.item.label;

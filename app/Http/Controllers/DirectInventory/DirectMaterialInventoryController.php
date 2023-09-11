@@ -48,15 +48,15 @@ class DirectMaterialInventoryController extends Controller
             'hr_units' => Unit::query()->whereIn('hr_unit_id', explode(",", auth()->user()->unit_permissions))->select('hr_unit_id as value', 'hr_unit_short_name as label')->whereIn('hr_unit_id', [1, 2, 3, 8])->orderBy('hr_unit_name', 'desc')->whereNotIn('hr_unit_id', [4,5,9,16])->get(),
             'buyers' => Buyer::select('b_id as value', 'b_name as label')->orderBy('b_name', 'asc')->get(),
             'suppliers' => Supplier::select('sup_id as value', 'sup_name as label')->where('status', 1)->get(),
-            'files' => CmFile::select('file_no as label')->get(),
-            'articles' => MrArticle::select('art_name as label')->distinct()->where('art_name', '<>', '')->get(),
-            'styles' => Style::select('stl_id as value', 'stl_no as label')->distinct()->get(),
-            'shades' => MrSupplierShade::select('supplier_id', 'shade_name as label')->distinct()->get(),
-            'colors' => MaterialColor::select('clr_name as label')->distinct()->where('status', 1)->get(),
-            'orders' => MrOrderEntry::select('order_id as value', 'order_code as label', 'mr_style_stl_id as stl_id')->where('order_status', 'Active')->get(),
-            'pos' => PurchaseOrder::select('po_id as value', 'po_no as label')->where('status', 1)->get(),
+            'files' => CmFile::select('file_no as label')->limit(10)->get(),
+            'articles' => MrArticle::select('art_name as label')->distinct()->where('art_name', '<>', '')->limit(10)->get(),
+            'styles' => Style::select('stl_id as value', 'stl_no as label')->distinct()->limit(10)->get(),
+            'shades' => MrSupplierShade::select('supplier_id', 'shade_name as label')->distinct()->limit(10)->get(),
+            'colors' => MaterialColor::select('clr_name as label')->distinct()->where('status', 1)->limit(10)->get(),
+            'orders' => MrOrderEntry::select('order_id as value', 'order_code as label', 'mr_style_stl_id as stl_id')->where('order_status', 'Active')->limit(10)->get(),
+            'pos' => PurchaseOrder::select('po_id as value', 'po_no as label')->where('status', 1)->limit(10)->get(),
             'uoms' => DB::table('uom')->select('measurement_name as label')->get()->toArray(),
-            'items' => MrCatItem::select('id as value', 'item_name as label')->get()->toArray(),
+            'items' => MrCatItem::select('id as value', 'item_name as label')->limit(10)->get()->toArray(),
             'attributes' => [
                 'current_date' => now()->format('Y-m-d')
             ]

@@ -7958,7 +7958,8 @@ __webpack_require__.r(__webpack_exports__);
     this.buyerList = this.attributes.buyer_list;
     this.uomList = this.attributes.uom_list;
     this.fields.unit_id = parseInt(this.attributes.select_unit);
-    this.fields.issue_date = this.currentDate();
+    // this.fields.issue_date = this.currentDate();
+    this.fields.issue_date = this.attributes.current_date;
     this.getFloors();
     // this.getEmployees();
   },
@@ -8233,6 +8234,7 @@ __webpack_require__.r(__webpack_exports__);
       var current = new Date();
       var month = ("0" + (current.getMonth() + 1)).slice(-2);
       var day = ("0" + (current.getDate() + 1)).slice(-2);
+      console.log(day);
       var date = current.getFullYear() + '-' + month + '-' + day;
       return date;
     }
@@ -10013,19 +10015,29 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     styleInputOnInputChange: function styleInputOnInputChange(text) {
+      var _this3 = this;
       if (text === '' || text === undefined) {
         return;
       }
-      var filteredData = this.$parent.passDataToForm.data.styles.filter(function (item) {
-        ;
-        if (item.label.length > 0) {
-          return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
-        }
-        return false;
+      axios.post('/xhr-get-styles', {
+        s: text
+      }).then(function (res) {
+        // this.$parent.passDataToForm.data.styles = res.data;
+        _this3.styles = [{
+          data: res.data
+        }];
+      })["catch"](function (err) {
+        console.log(err);
       });
-      this.styles = [{
-        data: filteredData
-      }];
+
+      // let filteredData = this.$parent.passDataToForm.data.styles.filter(item => {;
+      //     if (item.label.length > 0) {
+      //         return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+      //     }
+      //     return false;
+      // });
+
+      // this.styles = [{data: filteredData}];
     },
     getStyleValue: function getStyleValue(item) {
       return item.item.label;
@@ -10036,19 +10048,29 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     shadeInputOnInputChange: function shadeInputOnInputChange(text) {
+      var _this4 = this;
       if (text === '' || text === undefined) {
         return;
       }
-      var filteredData = this.$parent.passDataToForm.data.shades.filter(function (item) {
-        ;
-        if (item.label.length > 0) {
-          return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
-        }
-        return false;
+      axios.post('/xhr-get-shades', {
+        s: text
+      }).then(function (res) {
+        // this.$parent.passDataToForm.data.shades = res.data;
+        _this4.shades = [{
+          data: res.data
+        }];
+      })["catch"](function (err) {
+        console.log(err);
       });
-      this.shades = [{
-        data: filteredData
-      }];
+
+      // let filteredData = this.$parent.passDataToForm.data.shades.filter(item => {;
+      //     if (item.label.length > 0) {
+      //         return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+      //     }
+      //     return false;
+      // });
+
+      // this.shades = [{data: filteredData}];
     },
     getShadeValue: function getShadeValue(item) {
       return item.item.label;
@@ -10059,19 +10081,29 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     articleInputOnInputChange: function articleInputOnInputChange(text) {
+      var _this5 = this;
       if (text === '' || text === undefined) {
         return;
       }
-      var filteredData = this.$parent.passDataToForm.data.articles.filter(function (item) {
-        ;
-        if (item.label.length > 0) {
-          return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
-        }
-        return false;
+      axios.post('/xhr-get-atricles', {
+        s: text
+      }).then(function (res) {
+        // this.$parent.passDataToForm.data.articles = res.data;
+        _this5.articles = [{
+          data: res.data
+        }];
+      })["catch"](function (err) {
+        console.log(err);
       });
-      this.articles = [{
-        data: filteredData
-      }];
+
+      // let filteredData = this.$parent.passDataToForm.data.articles.filter(item => {;
+      //     if (item.label.length > 0) {
+      //         return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+      //     }
+      //     return false;
+      // });
+
+      // this.articles = [{data: filteredData}];
     },
     getArticleValue: function getArticleValue(item) {
       return item.item.label;
@@ -10082,48 +10114,79 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     colorInputOnInputChange: function colorInputOnInputChange(text) {
+      var _this6 = this;
       if (text === '' || text === undefined) {
         return;
       }
-      var filteredData = this.$parent.passDataToForm.data.colors.filter(function (item) {
-        ;
-        if (item.label.length > 0) {
-          return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
-        }
-        return false;
+      axios.post('/xhr-get-colors', {
+        s: text
+      }).then(function (res) {
+        // this.$parent.passDataToForm.data.colors = res.data;
+        _this6.colors = [{
+          data: res.data
+        }];
+      })["catch"](function (err) {
+        console.log(err);
       });
-      this.colors = [{
-        data: filteredData
-      }];
+
+      // let filteredData = this.$parent.passDataToForm.data.colors.filter(item => {;
+      //     if (item.label.length > 0) {
+      //         return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+      //     }
+      //     return false;
+      // });
+
+      // this.colors = [{data: filteredData}];
     },
     getColorValue: function getColorValue(item) {
       return item.item.label;
     },
     orderInputOnSelected: function orderInputOnSelected(item) {
+      var _this7 = this;
       var index = this.$parent.passDataToForm.data.styles.findIndex(function (style) {
         return style.value == item.item.stl_id;
       });
       if (index != -1) {
         this.$parent.passDataToForm.fields.mr_style_no = this.$parent.passDataToForm.data.styles[index].label;
+      } else {
+        axios.post("/xhr-get-styles/".concat(item.item.stl_id)).then(function (res) {
+          _this7.$parent.passDataToForm.data.styles.push(res.data);
+          var index = _this7.$parent.passDataToForm.data.styles.findIndex(function (style) {
+            return style.value == item.item.stl_id;
+          });
+          _this7.$parent.passDataToForm.fields.mr_style_no = _this7.$parent.passDataToForm.data.styles[index].label;
+        })["catch"](function (err) {
+          console.log(err);
+        });
       }
       if (item) {
         this.$parent.passDataToForm.fields.mr_order_no = item.item.label;
       }
     },
     orderInputOnInputChange: function orderInputOnInputChange(text) {
+      var _this8 = this;
       if (text === '' || text === undefined) {
         return;
       }
-      var filteredData = this.$parent.passDataToForm.data.orders.filter(function (item) {
-        ;
-        if (item.label.length > 0) {
-          return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
-        }
-        return false;
+      axios.post('/xhr-get-orders', {
+        s: text
+      }).then(function (res) {
+        // this.$parent.passDataToForm.data.orders = res.data;
+        _this8.orders = [{
+          data: res.data
+        }];
+      })["catch"](function (err) {
+        console.log(err);
       });
-      this.orders = [{
-        data: filteredData
-      }];
+
+      // let filteredData = this.$parent.passDataToForm.data.orders.filter(item => {;
+      //     if (item.label.length > 0) {
+      //         return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+      //     }
+      //     return false;
+      // });
+
+      // this.orders = [{data: filteredData}];
     },
     getOrderValue: function getOrderValue(item) {
       return item.item.label;
@@ -10134,19 +10197,29 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     itemInputOnInputChange: function itemInputOnInputChange(text) {
+      var _this9 = this;
       if (text === '' || text === undefined) {
         return;
       }
-      var filteredData = this.$parent.passDataToForm.data.items.filter(function (item) {
-        ;
-        if (item.label.length > 0) {
-          return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
-        }
-        return false;
+      axios.post('/xhr-get-items', {
+        s: text
+      }).then(function (res) {
+        // this.$parent.passDataToForm.data.items = res.data;
+        _this9.items = [{
+          data: res.data
+        }];
+      })["catch"](function (err) {
+        console.log(err);
       });
-      this.items = [{
-        data: filteredData
-      }];
+
+      // let filteredData = this.$parent.passDataToForm.data.items.filter(item => {;
+      //     if (item.label.length > 0) {
+      //         return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+      //     }
+      //     return false;
+      // });
+
+      // this.items = [{data: filteredData}];
     },
     getItemValue: function getItemValue(item) {
       return item.item.label;
@@ -10157,19 +10230,29 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     fileInputOnInputChange: function fileInputOnInputChange(text) {
+      var _this10 = this;
       if (text === '' || text === undefined) {
         return;
       }
-      var filteredData = this.$parent.passDataToForm.data.files.filter(function (item) {
-        ;
-        if (item.label.length > 0) {
-          return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
-        }
-        return false;
+      axios.post('/xhr-get-files', {
+        s: text
+      }).then(function (res) {
+        // this.$parent.passDataToForm.data.files = res.data;
+        _this10.files = [{
+          data: res.data
+        }];
+      })["catch"](function (err) {
+        console.log(err);
       });
-      this.files = [{
-        data: filteredData
-      }];
+
+      // let filteredData = this.$parent.passDataToForm.data.files.filter(item => {;
+      //     if (item.label.length > 0) {
+      //         return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+      //     }
+      //     return false;
+      // });
+
+      // this.files = [{data: filteredData}];
     },
     getFileValue: function getFileValue(item) {
       return item.item.label;
@@ -10180,19 +10263,29 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     poInputOnInputChange: function poInputOnInputChange(text) {
+      var _this11 = this;
       if (text === '' || text === undefined) {
         return;
       }
-      var filteredData = this.$parent.passDataToForm.data.pos.filter(function (item) {
-        ;
-        if (item.label.length > 0) {
-          return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
-        }
-        return false;
+      axios.post('/xhr-get-pos', {
+        s: text
+      }).then(function (res) {
+        // this.$parent.passDataToForm.data.pos = res.data;
+        _this11.pos = [{
+          data: res.data
+        }];
+      })["catch"](function (err) {
+        console.log(err);
       });
-      this.pos = [{
-        data: filteredData
-      }];
+
+      // let filteredData = this.$parent.passDataToForm.data.pos.filter(item => {;
+      //     if (item.label.length > 0) {
+      //         return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+      //     }
+      //     return false;
+      // });
+
+      // this.pos = [{data: filteredData}];
     },
     getPoValue: function getPoValue(item) {
       return item.item.label;
@@ -14225,7 +14318,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       /*if (index < inputs.length) {
           if (column == '3') {
               inputs[index + 1].focus();
-            } else if (column == '4') {
+           } else if (column == '4') {
               inputs[index + 3].focus();
           }
       }*/
@@ -77959,7 +78052,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.sticky_head[data-v-0d29340b]{\r\n    position: sticky;\r\n    top: 0;\r\n    background: #0796a5;\r\n    color: white;\r\n    z-index: 99;\n}\n.modal-header[data-v-0d29340b] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 999;\n}\n.modal-header[data-v-0d29340b] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-0d29340b] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-0d29340b] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 999;\n}\n.heading-list[data-v-0d29340b]{\r\n    list-style:none;\r\n    margin:0;\r\n    padding:0;\n}\n.heading-list li[data-v-0d29340b]:first-child {\r\n    border-bottom:1px solid #dee2e6;\r\n    color:white;\r\n    font-weight:bold;\n}\n.heading-list li[data-v-0d29340b]{\r\n    color:white;\r\n    font-weight:bold;\n}\n.icon-input[data-v-0d29340b] {\r\n    position: relative;\n}\n.icon-input i[data-v-0d29340b] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.right-modal-width-100[data-v-0d29340b]{\r\n    width:83% !important;\n}\n@media screen\r\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-0d29340b]{\r\n        width:100% !important;\n}\n}\n.btn-gp[data-v-0d29340b]{\r\n    display:flex;\r\n    justify-content: center;\r\n    align-items: center;\n}\n.btn-gp span[data-v-0d29340b]{width:40px;}\n.border-bootom-grey[data-v-0d29340b]{\r\n    border-bottom:1px solid #dee2e6;\n}\n.border-grey[data-v-0d29340b]{\r\n    border:1px solid #dee2e6;\n}\r\n", ""]);
+exports.push([module.i, "\n.sticky_head[data-v-0d29340b]{\n    position: sticky;\n    top: 0;\n    background: #0796a5;\n    color: white;\n    z-index: 99;\n}\n.modal-header[data-v-0d29340b] {\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 999;\n}\n.modal-header[data-v-0d29340b] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-0d29340b] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-0d29340b] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n  z-index: 999;\n}\n.heading-list[data-v-0d29340b]{\n    list-style:none;\n    margin:0;\n    padding:0;\n}\n.heading-list li[data-v-0d29340b]:first-child {\n    border-bottom:1px solid #dee2e6;\n    color:white;\n    font-weight:bold;\n}\n.heading-list li[data-v-0d29340b]{\n    color:white;\n    font-weight:bold;\n}\n.icon-input[data-v-0d29340b] {\n    position: relative;\n}\n.icon-input i[data-v-0d29340b] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.right-modal-width-100[data-v-0d29340b]{\n    width:83% !important;\n}\n@media screen\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-0d29340b]{\n        width:100% !important;\n}\n}\n.btn-gp[data-v-0d29340b]{\n    display:flex;\n    justify-content: center;\n    align-items: center;\n}\n.btn-gp span[data-v-0d29340b]{width:40px;}\n.border-bootom-grey[data-v-0d29340b]{\n    border-bottom:1px solid #dee2e6;\n}\n.border-grey[data-v-0d29340b]{\n    border:1px solid #dee2e6;\n}\n", ""]);
 
 // exports
 
@@ -77978,7 +78071,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.sticky_head[data-v-3e988665]{\r\n    position: sticky;\r\n    top: 0;\r\n    background: #0796a5;\r\n    color: white;\r\n    z-index: 99;\n}\n.modal-header[data-v-3e988665] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 999;\n}\n.modal-header[data-v-3e988665] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-3e988665] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-3e988665] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 999;\n}\n.heading-list[data-v-3e988665]{\r\n    list-style:none;\r\n    margin:0;\r\n    padding:0;\n}\n.heading-list li[data-v-3e988665]:first-child {\r\n    border-bottom:1px solid #dee2e6;\r\n    color:white;\r\n    font-weight:bold;\n}\n.heading-list li[data-v-3e988665]{\r\n    color:white;\r\n    font-weight:bold;\n}\n.icon-input[data-v-3e988665] {\r\n    position: relative;\n}\n.icon-input i[data-v-3e988665] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.right-modal-width-100[data-v-3e988665]{\r\n    width:83% !important;\n}\n@media screen\r\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-3e988665]{\r\n        width:100% !important;\n}\n}\n.btn-gp[data-v-3e988665]{\r\n    display:flex;\r\n    justify-content: center;\r\n    align-items: center;\n}\n.btn-gp span[data-v-3e988665]{width:40px;}\n.chk_container[data-v-3e988665] {\r\n  display: block;\r\n  position: relative;\r\n  padding-left: 35px;\r\n  margin-bottom: 12px;\r\n  cursor: pointer;\r\n  font-size: 22px;\r\n  -webkit-user-select: none;\r\n  -moz-user-select: none;\r\n  user-select: none;\n}\r\n\r\n/* Hide the browser's default checkbox */\n.chk_container input[data-v-3e988665] {\r\n  position: absolute;\r\n  opacity: 0;\r\n  cursor: pointer;\r\n  height: 0;\r\n  width: 0;\n}\r\n\r\n", ""]);
+exports.push([module.i, "\n.sticky_head[data-v-3e988665]{\n    position: sticky;\n    top: 0;\n    background: #0796a5;\n    color: white;\n    z-index: 99;\n}\n.modal-header[data-v-3e988665] {\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 999;\n}\n.modal-header[data-v-3e988665] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-3e988665] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-3e988665] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n  z-index: 999;\n}\n.heading-list[data-v-3e988665]{\n    list-style:none;\n    margin:0;\n    padding:0;\n}\n.heading-list li[data-v-3e988665]:first-child {\n    border-bottom:1px solid #dee2e6;\n    color:white;\n    font-weight:bold;\n}\n.heading-list li[data-v-3e988665]{\n    color:white;\n    font-weight:bold;\n}\n.icon-input[data-v-3e988665] {\n    position: relative;\n}\n.icon-input i[data-v-3e988665] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.right-modal-width-100[data-v-3e988665]{\n    width:83% !important;\n}\n@media screen\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-3e988665]{\n        width:100% !important;\n}\n}\n.btn-gp[data-v-3e988665]{\n    display:flex;\n    justify-content: center;\n    align-items: center;\n}\n.btn-gp span[data-v-3e988665]{width:40px;}\n.chk_container[data-v-3e988665] {\n  display: block;\n  position: relative;\n  padding-left: 35px;\n  margin-bottom: 12px;\n  cursor: pointer;\n  font-size: 22px;\n  -webkit-user-select: none;\n  -moz-user-select: none;\n  user-select: none;\n}\n\n/* Hide the browser's default checkbox */\n.chk_container input[data-v-3e988665] {\n  position: absolute;\n  opacity: 0;\n  cursor: pointer;\n  height: 0;\n  width: 0;\n}\n\n", ""]);
 
 // exports
 
@@ -78339,7 +78432,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.sticky_head[data-v-6cab90f2]{\r\n    position: sticky;\r\n    top: 0;\r\n    background: #0796a5;\r\n    color: white;\r\n    z-index: 99;\n}\n.modal-header[data-v-6cab90f2] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 999;\n}\n.modal-header[data-v-6cab90f2] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-6cab90f2] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-6cab90f2] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 999;\n}\n.heading-list[data-v-6cab90f2]{\r\n    list-style:none;\r\n    margin:0;\r\n    padding:0;\n}\n.heading-list li[data-v-6cab90f2]:first-child {\r\n    border-bottom:1px solid #dee2e6;\r\n    color:white;\r\n    font-weight:bold;\n}\n.heading-list li[data-v-6cab90f2]{\r\n    color:white;\r\n    font-weight:bold;\n}\n.icon-input[data-v-6cab90f2] {\r\n    position: relative;\n}\n.icon-input i[data-v-6cab90f2] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.right-modal-width-100[data-v-6cab90f2]{\r\n    width:83% !important;\n}\n@media screen\r\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-6cab90f2]{\r\n        width:100% !important;\n}\n}\n.btn-gp[data-v-6cab90f2]{\r\n    display:flex;\r\n    justify-content: center;\r\n    align-items: center;\n}\n.btn-gp span[data-v-6cab90f2]{width:40px;}\r\n", ""]);
+exports.push([module.i, "\n.sticky_head[data-v-6cab90f2]{\n    position: sticky;\n    top: 0;\n    background: #0796a5;\n    color: white;\n    z-index: 99;\n}\n.modal-header[data-v-6cab90f2] {\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 999;\n}\n.modal-header[data-v-6cab90f2] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-6cab90f2] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-6cab90f2] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n  z-index: 999;\n}\n.heading-list[data-v-6cab90f2]{\n    list-style:none;\n    margin:0;\n    padding:0;\n}\n.heading-list li[data-v-6cab90f2]:first-child {\n    border-bottom:1px solid #dee2e6;\n    color:white;\n    font-weight:bold;\n}\n.heading-list li[data-v-6cab90f2]{\n    color:white;\n    font-weight:bold;\n}\n.icon-input[data-v-6cab90f2] {\n    position: relative;\n}\n.icon-input i[data-v-6cab90f2] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.right-modal-width-100[data-v-6cab90f2]{\n    width:83% !important;\n}\n@media screen\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-6cab90f2]{\n        width:100% !important;\n}\n}\n.btn-gp[data-v-6cab90f2]{\n    display:flex;\n    justify-content: center;\n    align-items: center;\n}\n.btn-gp span[data-v-6cab90f2]{width:40px;}\n", ""]);
 
 // exports
 
@@ -78396,7 +78489,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.pre-formatted[data-v-174c5bee] {\r\n    white-space: pre;\n}\n@media print {\n.pagebreak[data-v-174c5bee] {\r\n        page-break-before: always !important;\n}\n.pre-formatted[data-v-174c5bee] {\r\n        white-space: pre;\n}\n}\r\n", ""]);
+exports.push([module.i, "\n.pre-formatted[data-v-174c5bee] {\n    white-space: pre;\n}\n@media print {\n.pagebreak[data-v-174c5bee] {\n        page-break-before: always !important;\n}\n.pre-formatted[data-v-174c5bee] {\n        white-space: pre;\n}\n}\n", ""]);
 
 // exports
 
@@ -78434,7 +78527,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.icon-input[data-v-30f273bd] {\r\n    position: relative;\n}\n.icon-input i[data-v-30f273bd] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.refresh-btn[data-v-30f273bd]{\r\n    color: red;\r\n    background: white;\r\n    padding: 4px 5px;\r\n    border-radius: 50%;\r\n    box-shadow: 0 2px 3px rgba(0,0,0,0.5);\n}\n.refresh-btn[data-v-30f273bd]:active{\r\n    box-shadow: none;\n}\n.sticky-head[data-v-30f273bd]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\r\n    z-index: 9999999;\n}\r\n", ""]);
+exports.push([module.i, "\n.icon-input[data-v-30f273bd] {\n    position: relative;\n}\n.icon-input i[data-v-30f273bd] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.refresh-btn[data-v-30f273bd]{\n    color: red;\n    background: white;\n    padding: 4px 5px;\n    border-radius: 50%;\n    box-shadow: 0 2px 3px rgba(0,0,0,0.5);\n}\n.refresh-btn[data-v-30f273bd]:active{\n    box-shadow: none;\n}\n.sticky-head[data-v-30f273bd]{\n    position:sticky;\n    top:0;\n    background: #fff;\n    z-index: 9999999;\n}\n", ""]);
 
 // exports
 
@@ -78453,7 +78546,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.icon-input[data-v-42a2cd4f] {\r\n    position: relative;\n}\n.icon-input i[data-v-42a2cd4f] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.refresh-btn[data-v-42a2cd4f]{\r\n    color: red;\r\n    background: white;\r\n    padding: 4px 5px;\r\n    border-radius: 50%;\r\n    box-shadow: 0 2px 3px rgba(0,0,0,0.5);\n}\n.refresh-btn[data-v-42a2cd4f]:active{\r\n    box-shadow: none;\n}\n.sticky-head[data-v-42a2cd4f]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\r\n    z-index: 9999999;\n}\n.vam[data-v-42a2cd4f]{\r\n    vertical-align: middle;\n}\r\n", ""]);
+exports.push([module.i, "\n.icon-input[data-v-42a2cd4f] {\n    position: relative;\n}\n.icon-input i[data-v-42a2cd4f] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.refresh-btn[data-v-42a2cd4f]{\n    color: red;\n    background: white;\n    padding: 4px 5px;\n    border-radius: 50%;\n    box-shadow: 0 2px 3px rgba(0,0,0,0.5);\n}\n.refresh-btn[data-v-42a2cd4f]:active{\n    box-shadow: none;\n}\n.sticky-head[data-v-42a2cd4f]{\n    position:sticky;\n    top:0;\n    background: #fff;\n    z-index: 9999999;\n}\n.vam[data-v-42a2cd4f]{\n    vertical-align: middle;\n}\n", ""]);
 
 // exports
 
@@ -78472,7 +78565,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-1691dfd5] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-1691dfd5] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-1691dfd5] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-1691dfd5] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-tabs-slider-wrapper[data-v-1691dfd5] {\r\n    color: #0796a5 !important;\n}\n.v-tabs:not(.v-tabs--vertical) .v-tab[data-v-1691dfd5] {\r\n    white-space: nowrap !important;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-1691dfd5] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-1691dfd5] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-1691dfd5] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-1691dfd5] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-tabs-slider-wrapper[data-v-1691dfd5] {\n    color: #0796a5 !important;\n}\n.v-tabs:not(.v-tabs--vertical) .v-tab[data-v-1691dfd5] {\n    white-space: nowrap !important;\n}\n", ""]);
 
 // exports
 
@@ -78491,7 +78584,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.pre-formatted[data-v-69a95ac0] {\r\n    white-space: pre;\n}\n@media print {\n.pagebreak[data-v-69a95ac0] {\r\n        page-break-before: always !important;\n}\n.pre-formatted[data-v-69a95ac0] {\r\n        white-space: pre;\n}\n}\r\n", ""]);
+exports.push([module.i, "\n.pre-formatted[data-v-69a95ac0] {\n    white-space: pre;\n}\n@media print {\n.pagebreak[data-v-69a95ac0] {\n        page-break-before: always !important;\n}\n.pre-formatted[data-v-69a95ac0] {\n        white-space: pre;\n}\n}\n", ""]);
 
 // exports
 
@@ -78833,7 +78926,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.bt-1[data-v-79998db9] {\r\n    border-top: 1px solid #000;\r\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered>tbody>tr>td[data-v-79998db9] {\r\n    border: 1px solid #000;\n}\n.bb-2[data-v-79998db9] {\r\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-79998db9] {\r\n    border-bottom: 1px solid #000;\r\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-79998db9] {\r\n    margin-left: 10px !important;\r\n    font-family: \"Z003\";\r\n    font-size: 20px !important;\n}\n.br-2[data-v-79998db9] {\r\n    border-right: 3px solid #000;\r\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-79998db9] {\r\n    height: 800px !important;\r\n    min-height: 800px !important;\n}\n.modal-footer[data-v-79998db9] {\r\n    position: sticky;\r\n    bottom: 0;\r\n    background-color: inherit;\r\n    /* [1] */\r\n    z-index: 1055;\r\n    /* [2] */\n}\nspan[data-v-79998db9] {\r\n    font-size: 12px;\n}\n.roll_table tr>th[data-v-79998db9]:first-child,\r\ntr>td[data-v-79998db9]:first-child {\r\n    position: sticky;\r\n    left: 0;\r\n    z-index: 999;\r\n    background: white;\n}\n.roll_table tr>th[data-v-79998db9]:nth-child(2),\r\ntr>td[data-v-79998db9]:nth-child(2) {\r\n    position: sticky;\r\n    left: 42px;\r\n    z-index: 999;\r\n    background: white;\n}\n.roll_table tr>th[data-v-79998db9]:nth-child(3),\r\ntr>td[data-v-79998db9]:nth-child(3) {\r\n    position: sticky;\r\n    left: 136px;\r\n    z-index: 999;\r\n    background: white;\n}\n.roll_table tr>th[data-v-79998db9]:nth-child(4),\r\ntr>td[data-v-79998db9]:nth-child(4) {\r\n    position: sticky;\r\n    left: 217px;\r\n    z-index: 999;\r\n    background: white;\n}\n.roll_table tr:hover td[data-v-79998db9]:first-child,\r\n.roll_table tr:hover td[data-v-79998db9]:nth-child(2),\r\n.roll_table tr:hover td[data-v-79998db9]:nth-child(3),\r\n.roll_table tr:hover td[data-v-79998db9]:nth-child(4) {\r\n    background: #deefbc !important;\n}\r\n\r\n/* .roll_table tr:nth-child(odd) td {\r\n   background: white;\r\n}\r\n\r\n.roll_table tr:nth-child(even) td {\r\n   background: white;\r\n} */\r\n", ""]);
+exports.push([module.i, "\n.bt-1[data-v-79998db9] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered>tbody>tr>td[data-v-79998db9] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-79998db9] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-79998db9] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-79998db9] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-79998db9] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-79998db9] {\n    height: 800px !important;\n    min-height: 800px !important;\n}\n.modal-footer[data-v-79998db9] {\n    position: sticky;\n    bottom: 0;\n    background-color: inherit;\n    /* [1] */\n    z-index: 1055;\n    /* [2] */\n}\nspan[data-v-79998db9] {\n    font-size: 12px;\n}\n.roll_table tr>th[data-v-79998db9]:first-child,\ntr>td[data-v-79998db9]:first-child {\n    position: sticky;\n    left: 0;\n    z-index: 999;\n    background: white;\n}\n.roll_table tr>th[data-v-79998db9]:nth-child(2),\ntr>td[data-v-79998db9]:nth-child(2) {\n    position: sticky;\n    left: 42px;\n    z-index: 999;\n    background: white;\n}\n.roll_table tr>th[data-v-79998db9]:nth-child(3),\ntr>td[data-v-79998db9]:nth-child(3) {\n    position: sticky;\n    left: 136px;\n    z-index: 999;\n    background: white;\n}\n.roll_table tr>th[data-v-79998db9]:nth-child(4),\ntr>td[data-v-79998db9]:nth-child(4) {\n    position: sticky;\n    left: 217px;\n    z-index: 999;\n    background: white;\n}\n.roll_table tr:hover td[data-v-79998db9]:first-child,\n.roll_table tr:hover td[data-v-79998db9]:nth-child(2),\n.roll_table tr:hover td[data-v-79998db9]:nth-child(3),\n.roll_table tr:hover td[data-v-79998db9]:nth-child(4) {\n    background: #deefbc !important;\n}\n\n/* .roll_table tr:nth-child(odd) td {\n   background: white;\n}\n\n.roll_table tr:nth-child(even) td {\n   background: white;\n} */\n", ""]);
 
 // exports
 
@@ -78890,7 +78983,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.empty-cell[data-v-2dfcffee] {\r\n    border: none;\r\n    background: white;\n}\n.report-section-fixed[data-v-2dfcffee] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\n#report-section table thead tr th[data-v-2dfcffee] {\r\n    position: sticky;\r\n    top: 0;\r\n    border-bottom: 1px solid #ccc;\n}\n.sticky-head[data-v-2dfcffee] {\r\n    position: sticky;\r\n    top: 0;\r\n    background: white;\n}\n#printArea table thead tr th[data-v-2dfcffee] {\r\n    border-bottom: none !important;\n}\n.table-warning[data-v-2dfcffee] {\r\n    background-color: #fff271;\n}\n.table-danger[data-v-2dfcffee] {\r\n    background-color: #ff7775;\n}\n.table-success[data-v-2dfcffee] {\r\n    background-color: #4ac223;\n}\n.modal[data-v-2dfcffee] {\r\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.roll-table tr td[data-v-2dfcffee]{\r\n    height: 28px !important;padding:2px !important;font-size:10px;\n}\r\n", ""]);
+exports.push([module.i, "\n.empty-cell[data-v-2dfcffee] {\n    border: none;\n    background: white;\n}\n.report-section-fixed[data-v-2dfcffee] {\n    height: calc(100vh - 185px);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n#report-section table thead tr th[data-v-2dfcffee] {\n    position: sticky;\n    top: 0;\n    border-bottom: 1px solid #ccc;\n}\n.sticky-head[data-v-2dfcffee] {\n    position: sticky;\n    top: 0;\n    background: white;\n}\n#printArea table thead tr th[data-v-2dfcffee] {\n    border-bottom: none !important;\n}\n.table-warning[data-v-2dfcffee] {\n    background-color: #fff271;\n}\n.table-danger[data-v-2dfcffee] {\n    background-color: #ff7775;\n}\n.table-success[data-v-2dfcffee] {\n    background-color: #4ac223;\n}\n.modal[data-v-2dfcffee] {\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.roll-table tr td[data-v-2dfcffee]{\n    height: 28px !important;padding:2px !important;font-size:10px;\n}\n", ""]);
 
 // exports
 
@@ -210869,7 +210962,7 @@ var app = new Vue({
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
 
 
 /***/ })

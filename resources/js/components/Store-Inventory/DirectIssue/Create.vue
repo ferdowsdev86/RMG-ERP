@@ -323,7 +323,8 @@
             this.buyerList = this.attributes.buyer_list;
             this.uomList = this.attributes.uom_list;
             this.fields.unit_id = parseInt(this.attributes.select_unit);
-            this.fields.issue_date = this.currentDate();
+            // this.fields.issue_date = this.currentDate();
+            this.fields.issue_date = this.attributes.current_date;
             this.getFloors();
             // this.getEmployees();
         },
@@ -621,6 +622,7 @@
                 const current = new Date();
                 const month = ("0" + (current.getMonth()+1)).slice(-2);
                 const day = ("0" + (current.getDate()+1)).slice(-2);
+                console.log(day);
                 const date = current.getFullYear()+'-'+month+'-'+day;
                 return date;
             }

@@ -940,7 +940,7 @@ export default {
                     .then(function (response) {
                         $.notify(response.data.message, response.data.type);
                         self.btnLoader = false;
-                        self.$emit('hideModal');
+                        // self.$emit('hideModal');
                         // if (response.data.type === "success") {
                         //     setTimeout(function () {
                         //         window.location.href =

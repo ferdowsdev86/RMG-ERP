@@ -206,7 +206,7 @@ class DailyProductionController extends Controller
                     if(isset($lineLoading[$p->id])){
                         $p->line_loading_plan_target = collect($lineLoading[$p->id])->map(function($s){
                             return collect($s)->except(['production_id']);
-                        });
+                        })->values();
                     }else{
                         $p->line_loading_plan_target = [];
                     }
@@ -293,7 +293,7 @@ class DailyProductionController extends Controller
                 return $p;
             });
             // dd($detailsProData, $getTarget);
-            $prodData = collect($getTarget)->groupBy('hr_floor_id', true)->map(function($f, $fk) use ($floor, $line, $detailsProData){
+            $prodData = collect($getTarget)->sortBy('line_name')->groupBy('hr_floor_id', true)->map(function($f, $fk) use ($floor, $line, $detailsProData){
                 return collect($f)->map(function($l) use ($floor, $line,$detailsProData) {
                     $l->value = collect($detailsProData)->where('pt_daily_line_target_id', $l->id)->values();
                     $l->floor_name = $floor[$l->hr_floor_id]['hr_floor_name'];
@@ -302,10 +302,9 @@ class DailyProductionController extends Controller
                     $l->out_qty = collect($l->value)->sum('out_qty') ?? 0;
                     $totalCount = count($l->value);
                     $l->row_count = $totalCount > 1 ? $totalCount + 2 : $totalCount + 1;
-
                     return $l;
-                });
-            });
+                })->values();
+            })->values();
             $data['value'] = $prodData;
             return response()->json($data);
         } catch (\Exception $e) {
@@ -703,7 +702,7 @@ class DailyProductionController extends Controller
             ->where('stl_id',$request->stl_id)
             ->where('order_id',$request->order_id)
             ->where('hr_unit_id',$request->hr_unit_id)
-            ->where('status',$request->statusMode)
+            // ->where('status',$request->statusMode)
             ->where('mr_operation_type_id',$request->opr_id)
             ->update(['out_status' => $request->status]);
 

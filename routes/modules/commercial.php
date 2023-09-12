@@ -301,12 +301,13 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
     Route::get('elc-contract-list/{file_id}', 'ElcController@contract_list');
     Route::get('elc-contract-po-list', 'ElcController@contract_po_list');
     Route::post('elc-amend-contract-list', 'ElcController@amend_contract_pi_list');
-    Route::get('elc-change-lock-unlock-status', 'ElcController@lock_unlock_contract_pi');
+    Route::get('elc-amend-po-list', 'ElcController@elc_amend_po_list');
 });
 
 //--EXPORT-Data Entry
 Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export\BankSubmission'], function () {
     Route::get('bank_document_submission', 'BankDocSubmissionController@index');
+    Route::get('bank_document_submission/list', 'BankDocSubmissionController@dataTable');
     Route::get('bank_document_submission/invoice_list/{search_text}', 'BankDocSubmissionController@invoice_list');
     Route::post('bank_document_submission/store', 'BankDocSubmissionController@store');
     Route::post('bank_document_submission/update', 'BankDocSubmissionController@update');
@@ -437,6 +438,8 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
     // Route::resource('export-document', 'ExportDocument\ExportDocumentController');
     Route::group(['prefix' => 'export-document', 'namespace' => 'ExportDocument'], function () {
         Route::resource('/', 'ExportDocumentController');
+        Route::get('/benificiary-attestation/{id}', 'ExportDocumentController@beneficiaryAttestation');
+        Route::get('/mena-coc/{id}', 'ExportDocumentController@menaCoc');
         Route::get('/invoice-list', 'ExportDocumentController@dataTable');
         Route::get('/bill-of-lading/{id}', 'ExportDocumentController@billOfLading');
         Route::get('/bill-of-lading-dsv/{id}', 'ExportDocumentController@billOfLadingDsv');

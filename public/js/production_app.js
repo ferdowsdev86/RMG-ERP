@@ -28096,7 +28096,7 @@ var render = function render() {
       attrs: {
         colspan: 6
       }
-    }, [_c("b", [_vm._v("GRAND TOTAL (" + _vm._s(_vm.headerData.floor_name) + ") ")])]), _vm._v(" "), _c("td", {
+    }, [_c("b", [_vm._v("GRAND TOTAL (" + _vm._s(floorData[0].floor_name) + ") ")])]), _vm._v(" "), _c("td", {
       staticStyle: {
         "vertical-align": "middle",
         "background-color": "#f7f7f7",

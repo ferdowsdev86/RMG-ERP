@@ -4555,9 +4555,6 @@ table#app-table tr th {
     background: #2fa360 !important;
     color: #fff !important;
 }
-.c-table{
-
-}
 
 table.c-table thead th{
     white-space: nowrap !important;

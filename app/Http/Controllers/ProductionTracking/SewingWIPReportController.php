@@ -195,19 +195,18 @@ class SewingWIPReportController extends Controller
                                 DB::raw("'0' as in_qty"),
                                 DB::raw("'0' as out_qty")
                             )
-                            ->where('p.prod_date', $productionDate)
+                            ->where('p.prod_date', '<=', $productionDate)
                             ->where('p.out_status', '==', 0)
+                            ->where('p.mr_operation_type_id',2)
                             ->groupBy('group_key')
                             ->get();
 
-                        
-          
+               $productionData = $getProduction;
 
-            $productionData = $getProduction;
-
-            $detailsProData =  collect($getDailyProductionAllData)->map(function ($value) use ($productionData,$productionDate) {
+               $detailsProData =  collect($getDailyProductionAllData)->map(function ($value) use ($productionData,$productionDate) {
                 $value->in_qty = $productionData->where('hr_line_id',$value->hr_line_id)->where('po_id',$value->po_id)->where('clr_id',$value->clr_id)->where('clr_qty',$value->clr_qty)->where('status', 'In')->where('production_date', $productionDate)->pluck('prod_qty')->first()??0;
                 $value->out_qty = $productionData->where('hr_line_id',$value->hr_line_id)->where('po_id',$value->po_id)->where('clr_id',$value->clr_id)->where('clr_qty',$value->clr_qty)->where('status', 'Out')->where('production_date', $productionDate)->pluck('prod_qty')->first()??0;
+              
                 $value->variation = $value->totalInQty-$value->totalOutQty;
                  return $value;
             });
@@ -324,16 +323,13 @@ class SewingWIPReportController extends Controller
                                 DB::raw("'0' as in_qty"),
                                 DB::raw("'0' as out_qty")
                             )
-                            ->where('p.prod_date', $productionDate)
+                            ->where('p.prod_date', '<=', $productionDate)
                             ->where('p.out_status', '==', 0)
+                            ->where('p.mr_operation_type_id',2)
                             ->groupBy('group_key')
                             ->get();
           
-            $styleNullId = array_diff($targetId->all(), $getProductionId);
-            if(count($styleNullId)>0)
-            {
-              $getTarget = collect($getTarget)->whereNotIn('id', $styleNullId)->all();
-            }
+                        
 
             $productionData = $getProduction;
 

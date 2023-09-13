@@ -60,6 +60,7 @@
                  $short_qty = 0;
                  $total_in_qty = 0; 
                  $total_out_qty= 0; 
+             
                  foreach($floorData as $key=>$value) 
                  { 
                     $sum_row += $value->row_count;
@@ -71,6 +72,8 @@
                     $total_out_qty += $value->total_out_qty; 
                  } 
                  $floor_row_count =$sum_row+$additonalColumn;
+
+                  
                
                 $totalInSummary = 0;
                 $totalOutSummary = 0;
@@ -84,14 +87,14 @@
                  $totalShortQtySummary += $short_qty;
                  $totalTillTodayInSummary +=$total_in_qty; 
                  $totalTillTodayOutSummary += $total_out_qty;
-                 $totalVariationSummary += $total_out_qty; 
+                 $totalVariationSummary += $variation; 
 
                 $GrandTotalInSummary += $in_qty; 
                 $GrandTotalOutSummary += $out_qty; 
                 $GrandTotalShortQtySummary += $short_qty; 
                 $GrandTotalTillTodayInSummary +=$total_in_qty;
                 $GrandTotalTillTodayOutSummary += $total_out_qty; 
-                $GrandTotalVariationSummary += $total_out_qty;
+                $GrandTotalVariationSummary += $variation;
 
                  @endphp
                    @foreach($floorData as $key2 => $lineData) 

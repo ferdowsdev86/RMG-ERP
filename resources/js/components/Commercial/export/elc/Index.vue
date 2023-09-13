@@ -661,7 +661,7 @@
                                                 No Records Found
                                             </td>
                                         </tr>
-                                        <tr v-show="poList.length" v-for="(po, i) in poList" :key="po.po_id">
+                                        <tr v-show="poList.length" v-for="(po, i) in poList" :key="i">
                                             <td class="text-center">
                                                 {{ i + 1 }}
                                             </td>
@@ -939,7 +939,7 @@
                                                                             No Records Found
                                                                         </td>
                                                                     </tr>
-                                                                    <tr v-show="Object.values(view_po_list).length" v-for="(po, i) in Object.values(view_po_list)" :key="po.po_id">
+                                                                    <tr v-show="Object.values(view_po_list).length" v-for="(po, i) in Object.values(view_po_list)" :key="i">
                                                                         <td class="text-center">{{ i + 1 }}</td>
                                                                         <td class="text-left">
                                                                             {{ po.po_no }}

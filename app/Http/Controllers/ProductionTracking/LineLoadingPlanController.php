@@ -5,6 +5,7 @@ namespace App\Http\Controllers\ProductionTracking;
 use App\Http\Controllers\Controller;
 use App\Imports\Merch\PoFileImport;
 use App\Models\ProductionTracking\LineLoadingPlan;
+use App\Packages\QueryExtra\QueryExtra;
 use Illuminate\Http\Request;
 use Validator, Excel, DB;
 
@@ -292,34 +293,99 @@ class LineLoadingPlanController extends Controller
                 $result['message'] = 'Data not found!';
                 return $result;
             }
+            
             // 
             DB::beginTransaction();
-            $getDate = array_unique(array_column($values, 'input_date'));
+            /*$getDate = array_unique(array_column($values, 'input_date'));
             $getPrePlan = DB::table('line_loading_plan')->select('id', 'unit_id', 'line_id', 'po_id', 'input_date')->where('unit_id', $request->unit)->whereIn('input_date', $getDate)->get();
             $getPrePlanIds = array_column($getPrePlan->toArray(), 'id');
             // delete child info 
-            DB::table('line_loading_target')->whereIn('line_loading_id', $getPrePlanIds)->delete();
-
-            foreach ($values as $key => $value) {
-                $details = $value['details'];
-                unset($value['details']);
-                $planData = collect($value)->except(['unit_id', 'line_id', 'po_id', 'order_no'])->toArray();
+            DB::table('line_loading_target')->whereIn('line_loading_id', $getPrePlanIds)->delete();*/
+            $details_plan = [];
+            foreach ($values as $key => $value_plan) {
+                $details = $value_plan['details'];
+                unset($value_plan['details']);
+                $planData = collect($value_plan)->except(['unit_id', 'line_id', 'po_id', 'order_no'])->toArray();
                 $plan = LineLoadingPlan::updateOrCreate(
                     [
-                        'unit_id' => $value['unit_id'],
-                        'line_id' => $value['line_id'],
-                        'order_no' => $value['order_no'],
-                        'po_id' => $value['po_id'],
+                        'unit_id' => $value_plan['unit_id'],
+                        'line_id' => $value_plan['line_id'],
+                        'order_no' => $value_plan['order_no'],
+                        'po_id' => $value_plan['po_id'],
                     ],
                     $planData
                 );
                 $id = $plan->id;
-                $details_plan = [];
+                // $details_plan = [];
+                // dd($details);
                 foreach ($details as $key => $d) {
                     $d['line_loading_id'] = $id;
                     $details_plan[] = $d;
                 }
-                DB::table('line_loading_target')->insert($details_plan);
+                // DB::table('line_loading_target')->insert($details_plan);
+            }
+            if(count($details_plan) > 0){
+                // create, update, delete target
+                $getPlanIds = array_unique(array_column($details_plan, 'line_loading_id'));
+                $getTargetData = DB::table('line_loading_target')
+                    ->select('id', 'line_loading_id', 'plan_date', 'plan_target')
+                    ->whereIn('line_loading_id', $getPlanIds)
+                    ->get()
+                    ->groupBy('line_loading_id', true);
+                $getPlanWiseTarget = collect($details_plan)->groupBy('line_loading_id', true)->toArray();
+                $insert = [];
+                $update = [];
+                foreach ($getPlanWiseTarget as $key => $value) {
+                    $planTargetDate = array_values(array_column($value, 'plan_date'));
+                    $getTargetInfo = $getTargetData[$key]??[];
+                    // dd($getTargetInfo);
+                    if(count($getTargetInfo) > 0){
+                        $targetDate = array_values(array_column($getTargetInfo->toArray(), 'plan_date'));
+                        // delete part
+                        $deleteDiffDate = array_diff($targetDate, $planTargetDate);
+                        if(count($deleteDiffDate) > 0){
+                            DB::table('line_loading_target')->where('line_loading_id', $key)->whereIn('plan_date', $deleteDiffDate)->delete();
+                        }
+                        $targetDateKey = collect($getTargetInfo)->keyBy('plan_date');
+                        foreach ($value as $key => $val) {
+                            $checkTarget = $targetDateKey[$val['plan_date']]??'';
+                            if($checkTarget == ''){
+                                $insert[] = $val;
+                            }elseif($checkTarget->plan_target != $val['plan_target']){
+                                $p = [
+                                    'plan_target' => $val['plan_target']
+                                ];
+                                $update[] =
+                                [
+                                    'data' => $p,
+                                    'keyval' => $checkTarget->id
+                                ];
+                            }
+                        }
+                        
+                    }else{
+                        $insert = array_merge($insert, $value);
+                    }
+                }
+                // dd($insert, $update);
+                if (count($insert) > 0) {
+                    $chunkInsert = collect($insert)->chunk(100);
+                    foreach ($chunkInsert as $key => $n) {
+                        DB::table('line_loading_target')->insertOrIgnore(collect($n)->toArray());
+                    }
+                }
+                if(count($update) > 0){
+                    $chunkUpdate = array_chunk($update, 100);
+                    foreach ($chunkUpdate as $key => $u) {
+                        if(count($u) > 0){
+                            (new QueryExtra)
+                            ->table('line_loading_target')
+                            ->whereKey('id')
+                            ->bulkup($u);
+                        }
+                    }
+                }    
+                
             }
             DB::commit();
             $result['type'] = 'success';

@@ -495,7 +495,9 @@ class SupportController extends Controller
             return $data;
         }
         
-        /*$getBill = DB::table("hr_bill AS t")
+        
+        if($params['unit'] == 2){
+            /*DB::table("hr_bill AS t")
             ->select('t.*', 'b.as_designation_id', 'b.as_location', 'b.as_subsection_id', 'b.as_department_id', 'b.as_unit_id', 'b.associate_id')
             ->leftJoin('hr_as_basic_info AS b', function($q){
                 $q->on('b.as_id', 't.as_id');
@@ -504,7 +506,6 @@ class SupportController extends Controller
             ->where('b.as_unit_id', $params['unit'])
             ->where('t.bill_date', $in_date)
             ->delete();*/
-        if($params['unit'] == 2){
             $this->setTiffinBillCEIL($in_date, $params['bill_type']);
         }
 
@@ -696,7 +697,6 @@ class SupportController extends Controller
             ->where('b.as_subsection_id', '!=', 108)
             ->whereNotIn('b.as_department_id', [53,64])
             ->get()->groupBy('shift_time', true);
-        // dd($getatt);
         foreach ($getatt as $key => $att) {
             
             if($key == '06:00:00'){

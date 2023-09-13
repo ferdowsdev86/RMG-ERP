@@ -7041,7 +7041,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         // console.log(del.line_id == po.pt_daily_line_target_id)
         return del.po_id == po.po_id && del.line_id == po.pt_daily_line_target_id;
       });
-      console.log(index);
+      // console.log(index);
       if (index != -1) {
         this.deletable.splice(index, 1);
       } else {
@@ -7167,7 +7167,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         fk: fk,
         lk: lk
       };
-      console.log(this.prev_item);
+      // console.log(this.prev_item)
       this.po_data = [];
       this.selected_po = [];
       this.po_loading = true;
@@ -7177,7 +7177,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         input: this.fields
       }).then(function (response) {
         if (response.data.type === 'success') {
-          console.log(response.data.value);
+          // console.log(response.data.value);
           _this5.po_data = response.data.value;
           _this5.po_loading = false;
         } else {
@@ -7436,7 +7436,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.targetLineKey = outputUpdateKeyMap.line_key;
       this.firstOperandQty = prevQty;
       this.autoSaveFlag = false;
-      // console.log(data)
+      console.log('daily id:' + data.id);
       if (data.id === '') {
         this.autoSaveFlag = true;
       }
@@ -7496,11 +7496,13 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           input: this.fields
         });
       }
-      // console.log(dataToBeSent);
+      console.log('hourly data');
+      console.log(dataToBeSent);
       axios.post(this.url + '/production-tracking/hourly-production-outputs', dataToBeSent).then(function (response) {
         _this8.displayHourlyOutputTable = true;
         if (response.data.type == 'success') {
           _this8.hourlyModalData.daily_production_id = response.data.data.daily_production_id;
+          console.log('modal daily id:' + _this8.hourlyModalData.daily_production_id);
           _this8.hourlyOutputData = response.data.value.hourly_outputs;
           var hour = parseFloat(response.data.value.target.hour);
           var targetQty = parseFloat(response.data.value.target.target_qty);
@@ -9487,8 +9489,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         prod_qty: this.newOutputCount,
         nth_hour: this.hour
       });
-      // console.log(dataToBeSent);
-      console.log('request sent');
+      console.log('hourly request sent');
+      console.log(dataToBeSent);
       axios.post('/production-tracking/hourly-production-outputs/new', dataToBeSent).then(function (response) {
         $.notify(response.data.message, response.data.type);
         if (response.data.prev_data) {
@@ -9511,7 +9513,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       });
     },
     checkTotal: function checkTotal() {
-      console.log("checking start");
+      // console.log("checking start");
       var hourlyTotal = this.hourlyOutputs.reduce(function (a, b) {
         return a + parseFloat(b.prod_qty);
       }, 0);
@@ -9519,7 +9521,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       if (dailyTotal != hourlyTotal) {
         $.notify("Something went wrong! Please try again.", "error");
       }
-      console.log("checking end");
+      // console.log("checking end");
     }
   }
 });
@@ -25153,7 +25155,7 @@ var render = function render() {
   }), _c("div", {
     staticClass: "row"
   }, [_vm._m(0), _vm._v(" "), _c("div", {
-    staticClass: "col pb-0"
+    staticClass: "col-2 pb-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required select-search-group"
   }, [_c("v-select", {
@@ -25182,7 +25184,7 @@ var render = function render() {
       "for": "unit"
     }
   }, [_vm._v(" Unit")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col pb-0"
+    staticClass: "col-2 pb-0 pr-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required select-search-group"
   }, [_c("v-select", {
@@ -25211,10 +25213,10 @@ var render = function render() {
       "for": "operation-type"
     }
   }, [_vm._v(" Operation Type")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col pb-0"
+    staticClass: "col-3 pb-0 pr-0"
   }, [_c("div", {
     staticClass: "form-group d-flex my-auto pt-2"
-  }, [_c("label", [_vm._v("Status : ")]), _vm._v(" "), _c("div", {
+  }, [_c("div", {
     staticClass: "ml-3"
   }, [_c("div", {
     staticClass: "form-check form-check-inline"
@@ -25242,8 +25244,11 @@ var render = function render() {
       }
     }
   }), _vm._v(" "), _c("label", {
-    staticClass: "form-check-label"
-  }, [_vm._v("In")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-check-label",
+    attrs: {
+      "for": "In"
+    }
+  }, [_vm.fields.opr_id === "1" ? _c("strong", [_vm._v("Cutting ")]) : _vm.fields.opr_id === "2" ? _c("strong", [_vm._v("Sewing ")]) : _vm.fields.opr_id === "3" ? _c("strong", [_vm._v("Finishing ")]) : _vm.fields.opr_id === "9" ? _c("strong", [_vm._v("Wash ")]) : _vm._e(), _vm._v(" "), _c("strong", [_vm._v("In")])])]), _vm._v(" "), _c("div", {
     staticClass: "form-check form-check-inline"
   }, [_c("input", {
     directives: [{
@@ -25268,9 +25273,12 @@ var render = function render() {
       }
     }
   }), _vm._v(" "), _c("label", {
-    staticClass: "form-check-label"
-  }, [_vm._v("Out")])])])])]), _vm._v(" "), _c("div", {
-    staticClass: "col pb-0"
+    staticClass: "form-check-label",
+    attrs: {
+      "for": "Out"
+    }
+  }, [_vm.fields.opr_id === "1" ? _c("strong", [_vm._v("Cutting ")]) : _vm.fields.opr_id === "2" ? _c("strong", [_vm._v("Sewing ")]) : _vm.fields.opr_id === "3" ? _c("strong", [_vm._v("Finishing ")]) : _vm.fields.opr_id === "9" ? _c("strong", [_vm._v("Wash ")]) : _vm._e(), _vm._v(" "), _c("strong", [_vm._v("Production")])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-2 pb-0 pr-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
   }, [_c("input", {
@@ -25300,7 +25308,7 @@ var render = function render() {
       "for": "incentive-date"
     }
   }, [_vm._v("Production Date")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col pb-0"
+    staticClass: "col-1 pb-0 pl-0"
   }, [_c("div", {
     staticClass: "form-group text-center pull-right"
   }, [_c("button", {
@@ -25315,7 +25323,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-search"
-  }), _vm._v(" Generate")])])])]), _vm._v(" "), _c("p")])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+  })])])])]), _vm._v(" "), _c("p")])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "accordion-details"
   }, [_c("div", {
     staticClass: "panel"
@@ -25856,11 +25864,8 @@ var render = function render() {
             }
           }
         }, [_c("i", {
-          staticClass: "fa fa-plus",
-          attrs: {
-            "data-v-a40cb7ba": ""
-          }
-        }), _vm._v(" Set Hourly Output\n                                                            ")])] : [pro.po_status === "2" ? _c("div", {
+          staticClass: "fa fa-plus"
+        }), _vm._v(" Hourly\n                                                            ")])] : [pro.po_status === "2" ? _c("div", {
           staticClass: "input-group mb-3"
         }, [_c("input", {
           directives: [{
@@ -26727,7 +26732,7 @@ var staticRenderFns = [function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
-    staticClass: "col pb-0"
+    staticClass: "col-2 pb-0 pr-0"
   }, [_c("span", {
     staticClass: "header-title"
   }, [_vm._v(" Daily Production ")])]);

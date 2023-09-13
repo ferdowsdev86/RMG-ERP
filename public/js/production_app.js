@@ -8147,6 +8147,7 @@ __webpack_require__.r(__webpack_exports__);
         var resultArray = $.map(self.resultData, function (value, index) {
           return [value];
         });
+        // console.log(resultArray);
         $('.app-loader').hide();
         return resultArray.sort(function (a, b) {
           var modifier = 1;
@@ -8370,18 +8371,21 @@ __webpack_require__.r(__webpack_exports__);
               _this2.totalTotalProduction = response.data.summary.total_total_production;
               _this2.totalBalanceProduction = response.data.summary.total_balance_productions;
               _this2.totalTargetQty = response.data.summary.total_target_qty;
+              var total_daily_target = 0;
               responseDataValues.map(function (floor, floorK) {
                 var floorKey = responseDataKeys[floorK];
                 _this2.hourData[floorKey] = [];
                 var floorValues = Object.values(floor);
                 var floorKeys = Object.keys(floor);
                 var newNthClass = [];
+                var daily_target = 0;
                 floorValues.map(function (line, lineK) {
                   var lineKey = floorKeys[lineK];
                   _this2.hourData[floorKey][lineKey] = [];
                   var tableRow = {};
                   tableRow.line_no = _this2.lines[lineKey];
                   tableRow.daily_target = line.target_quantity;
+                  daily_target += line.target_quantity;
                   tableRow.average_target = line.average_target;
                   tableRow.current_target = line.current_target;
                   tableRow.total_prod = line.total_production;
@@ -8390,11 +8394,25 @@ __webpack_require__.r(__webpack_exports__);
                   for (var _i2 = 1; _i2 <= _this2.largestNthHour; _i2++) {
                     _this2.hourData[floorKey][lineKey][_i2] = line.hours[_i2] ? line.hours[_i2] : 0;
                     tableRow[_this2.ordinal_suffix_of(parseInt(_i2))] = line.hours[_i2] ? line.hours[_i2] : '-';
-                    if (line._hours[_i2]) {
-                      _newNthClass[_this2.ordinal_suffix_of(parseInt(_i2))] = line._hours[_i2]['class'];
+                    if (line.hours[_i2]) {
+                      var avgTrg = parseFloat(line.average_target);
+                      var percentageMeet = Math.round(100 / avgTrg * parseFloat(line.hours[_i2]));
+                      if (percentageMeet < 80) {
+                        _newNthClass[_this2.ordinal_suffix_of(parseInt(_i2))] = 'bg-danger text-default font-weight-bold';
+                      } else if (percentageMeet >= 80 && percentageMeet < 100) {
+                        _newNthClass[_this2.ordinal_suffix_of(parseInt(_i2))] = 'bg-warning text-danger font-weight-bold';
+                      } else {
+                        _newNthClass[_this2.ordinal_suffix_of(parseInt(_i2))] = 'table-success';
+                      }
                     } else {
                       _newNthClass[_this2.ordinal_suffix_of(parseInt(_i2))] = 'table-light';
                     }
+
+                    // if (line._hours[i]) {
+                    //     _newNthClass[this.ordinal_suffix_of(parseInt(i))] = line._hours[i]['class'];
+                    // } else {
+                    //     _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-light';
+                    // }
                   }
                   // newNthClass.push(_newNthClass);
                   // console.log(newNthClass);
@@ -8402,6 +8420,7 @@ __webpack_require__.r(__webpack_exports__);
                   _this2.nthClass.push(_newNthClass);
                   _this2.resultData.push(tableRow);
                 });
+                total_daily_target += daily_target;
                 // padding one row
                 var newClass = {};
                 _this2.columnSequence.map(function (col) {
@@ -8423,9 +8442,7 @@ __webpack_require__.r(__webpack_exports__);
                 // total row calculation
                 var tableRow = {};
                 tableRow.line_no = floorName;
-                tableRow.daily_target = Object.keys(_this2.daily_target[floorKey]).reduce(function (sum, key) {
-                  return sum + parseFloat(_this2.daily_target[floorKey][key].target_qty || 0);
-                }, 0);
+                tableRow.daily_target = daily_target; // Object.keys(this.daily_target[floorKey]).reduce((sum,key)=>sum+parseFloat(this.daily_target[floorKey][key].target_qty||0),0)
                 // console.log(this.hourSummary);
                 for (var _i3 = 1; _i3 <= _this2.largestNthHour; _i3++) {
                   tableRow[_this2.ordinal_suffix_of(parseInt(_i3))] = _this2.hourSummary[floorKey][_i3];
@@ -8525,7 +8542,7 @@ __webpack_require__.r(__webpack_exports__);
               var tableRow = {};
               // // console.log(floors[responseDataKeys[index]]);
               tableRow.line_no = 'All Floors';
-              tableRow.daily_target = _this2.totalTargetQty;
+              tableRow.daily_target = total_daily_target; // this.totalTargetQty;
               tableRow.total_prod = _this2.totalTotalProduction;
               tableRow.balance_prod = _this2.totalBalanceProduction;
               for (var _i4 = 1; _i4 <= _this2.largestNthHour; _i4++) {
@@ -8540,6 +8557,7 @@ __webpack_require__.r(__webpack_exports__);
               });
               _this2.nthClass.push(newClass);
             } else {
+              var daily_target = 0;
               responseDataValues.map(function (line, lineK) {
                 // console.log(line, lineK);
                 // console.log(this.lines)
@@ -8550,40 +8568,56 @@ __webpack_require__.r(__webpack_exports__);
                 var tableRow = {};
                 tableRow.line_no = _this2.lines[key];
                 tableRow.daily_target = line.target_quantity;
+                daily_target += parseInt(line.target_quantity); // sum all target quantity to display on total row
                 tableRow.average_target = line.average_target;
                 tableRow.current_target = line.current_target;
                 tableRow.total_prod = line.total_production;
                 tableRow.balance_prod = line.balance_production;
                 var newNthClass = [];
+                // console.log(this.largestNthHour);
                 for (var _i5 = 1; _i5 <= _this2.largestNthHour; _i5++) {
                   _this2.hourData[key][_i5] = line.hours[_i5] ? line.hours[_i5] : 0;
                   tableRow[_this2.ordinal_suffix_of(parseInt(_i5))] = line.hours[_i5] ? line.hours[_i5] : '-';
+
+                  // styling part start
                   if (line.hours[_i5]) {
-                    if (parseInt(line.hours[_i5]) < line.average_target) {
-                      newNthClass[_this2.ordinal_suffix_of(parseInt(_i5))] = 'bg-danger text-warning font-weight-bold';
+                    var avgTrg = parseFloat(line.average_target);
+                    var percentageMeet = Math.round(100 / avgTrg * parseFloat(line.hours[_i5]));
+                    // console.log(percentageMeet);
+                    // console.log('---')
+                    if (percentageMeet < 80) {
+                      newNthClass[_this2.ordinal_suffix_of(parseInt(_i5))] = 'bg-danger text-default font-weight-bold';
+                    } else if (percentageMeet >= 80 && percentageMeet < 100) {
+                      newNthClass[_this2.ordinal_suffix_of(parseInt(_i5))] = 'bg-warning text-danger font-weight-bold';
                     } else {
                       newNthClass[_this2.ordinal_suffix_of(parseInt(_i5))] = 'table-success';
                     }
+                    // if (parseInt(line.hours[i]) < line.average_target) {
+                    //     newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-danger text-default font-weight-bold';
+                    // } else {
+                    //     newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-success';
+                    // }
                   } else {
                     newNthClass[_this2.ordinal_suffix_of(parseInt(_i5))] = 'table-light';
                   }
+                  // styling part end
                 }
+                // console.log(tableRow)
                 _this2.nthClass.push(newNthClass);
                 _this2.resultData.push(tableRow);
               });
-
+              // console.log(daily_target)
               // total row calculation
               var _tableRow = {};
               _tableRow.line_no = _this2.attributes.floors[_this2.fields.floor_id];
-              _tableRow.daily_target = Object.keys(_this2.daily_target).reduce(function (sum, key) {
-                return sum + parseFloat(_this2.daily_target[key].target_qty || 0);
-              }, 0);
+              _tableRow.daily_target = daily_target;
+              // console.log(tableRow.daily_target)
               var _loop = function _loop(_i6) {
-                _tableRow[_this2.ordinal_suffix_of(parseInt(_i6 + 1))] = Object.keys(_this2.hourData).reduce(function (sum, key) {
+                _tableRow[_this2.ordinal_suffix_of(parseInt(_i6))] = Object.keys(_this2.hourData).reduce(function (sum, key) {
                   return sum + parseFloat(typeof _this2.hourData[key][_i6] != 'undefined' ? _this2.hourData[key][_i6] :  false || 0);
                 }, 0);
               };
-              for (var _i6 = 0; _i6 <= _this2.largestNthHour; _i6++) {
+              for (var _i6 = 1; _i6 <= _this2.largestNthHour; _i6++) {
                 _loop(_i6);
               }
               _tableRow.total_prod = Object.keys(_this2.tableData).reduce(function (sum, key) {
@@ -27557,7 +27591,7 @@ var render = function render() {
       }
     })]);
   }), 0)])])], 1)]), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("div", {
-    staticClass: "col-md-3 col-xs-6",
+    staticClass: "col-md-2 col-xs-6",
     staticStyle: {
       width: "25%",
       "float": "left"
@@ -27751,10 +27785,11 @@ var staticRenderFns = [function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
-    staticClass: "col-md-6 hidden-xs",
+    staticClass: "col-md-7 hidden-xs",
     staticStyle: {
       width: "50%",
-      "float": "left"
+      "float": "left",
+      display: "inline-flex"
     }
   }, [_c("h4", {
     staticClass: "h1 pb-2",
@@ -27762,9 +27797,38 @@ var staticRenderFns = [function () {
       margin: "4px 10px",
       "font-weight": "bold",
       "text-align": "center",
-      "text-transform": "capitalize"
+      "text-transform": "capitalize",
+      width: "max-content"
     }
-  }, [_vm._v("Hourly Production Report ")])]);
+  }, [_vm._v("Hourly Production Report ")]), _vm._v(" "), _c("table", {
+    staticClass: "table table-borderless",
+    staticStyle: {
+      width: "420px",
+      margin: "5px auto 0px",
+      display: "inline-flex"
+    }
+  }, [_c("tbody", [_c("tr", [_c("td", {
+    staticClass: "text-center table-success",
+    staticStyle: {
+      width: "140px",
+      "font-size": "25px",
+      padding: "0 2px"
+    }
+  }, [_vm._v(">= 100%")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center bg-warning text-danger font-weight-bold",
+    staticStyle: {
+      width: "140px",
+      "font-size": "25px",
+      padding: "0 2px"
+    }
+  }, [_vm._v(">80%")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center bg-danger text-default font-weight-bold",
+    staticStyle: {
+      width: "140px",
+      "font-size": "25px",
+      padding: "0 2px"
+    }
+  }, [_vm._v("<80%")])])])])]);
 }];
 render._withStripped = true;
 
@@ -35284,7 +35348,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.add-new-line[data-v-963d6480] {\n    padding-top: 4px !important;\n}\n.prod-relative[data-v-963d6480] {\n    position: relative;\n}\n.prod-relative button[data-v-963d6480] {\n    position: absolute;\n    left: -8px;\n    top: 7px;\n    color: #089bab;\n    cursor: pointer;\n}\n.table-quick thead tr th[data-v-963d6480] {\n    position: sticky;\n    top: 0;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n}\n.auto_fixed_sec[data-v-963d6480] {\n    position: sticky;\n    top: 45px;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n    background: #f9f9f9;\n    z-index: 1;\n    border-bottom: 1px solid #ccc;\n}\n.cost_making[data-v-963d6480] {\n    height: calc(100vh - 305px);\n    overflow: auto;\n}\n/* .report-section-fixed {\n    height: calc(100vh - 260px);\n} */\nth[data-v-963d6480], td[data-v-963d6480] {\n    white-space: wrap !important;\n}\ntable thead tr[data-v-963d6480], table tbody tr[data-v-963d6480] {\n    font-size: inherit;\n}\ntable[data-v-963d6480] {\n    font-size: 30px !important;\n}\n.display-on-board1[data-v-963d6480] {\n    font-size: 30px;\n}\n.display-on-board2[data-v-963d6480] {\n    font-size: 20px;\n}\n.panel-heading[data-v-963d6480] {\n    border-bottom: none;\n}\nspan.clock[data-v-963d6480] {\n    text-transform: uppercase;\n    /* font-family: 'Orbitron', sans-serif; */\n    font-size: 26px;\n}\n", ""]);
+exports.push([module.i, "\n.add-new-line[data-v-963d6480] {\n    padding-top: 4px !important;\n}\n.prod-relative[data-v-963d6480] {\n    position: relative;\n}\n.prod-relative button[data-v-963d6480] {\n    position: absolute;\n    left: -8px;\n    top: 7px;\n    color: #089bab;\n    cursor: pointer;\n}\n.table-quick thead tr th[data-v-963d6480] {\n    position: sticky;\n    top: 0;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n}\n.auto_fixed_sec[data-v-963d6480] {\n    position: sticky;\n    top: 45px;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n    background: #f9f9f9;\n    z-index: 1;\n    border-bottom: 1px solid #ccc;\n}\n.cost_making[data-v-963d6480] {\n    height: calc(100vh - 305px);\n    overflow: auto;\n}\n/* .report-section-fixed {\n    height: calc(100vh - 260px);\n} */\nth[data-v-963d6480], td[data-v-963d6480] {\n    white-space: wrap !important;\n}\ntable thead tr[data-v-963d6480], table tbody tr[data-v-963d6480] {\n    font-size: inherit;\n}\ntable[data-v-963d6480] {\n    font-size: 30px !important;\n}\n.display-on-board1[data-v-963d6480] {\n    font-size: 30px;\n}\n.display-on-board2[data-v-963d6480] {\n    font-size: 20px;\n}\n.panel-heading[data-v-963d6480] {\n    border-bottom: none;\n}\nspan.clock[data-v-963d6480] {\n    text-transform: uppercase;\n    /* font-family: 'Orbitron', sans-serif; */\n    font-size: 26px;\n}\ntable.table-head th[data-v-963d6480] {\n    background: #089aa9;\n    color: white;\n}\nth[data-v-963d6480] {\n    line-height: 18px;\n}\n.bg-danger[data-v-963d6480] {\n    background-color: crimson;\n    background: crimson;\n}\n.table-success[data-v-963d6480] {\n    background-color: #0ad061;\n    font-weight: 700;\n    color: white;\n}\n.bg-warning[data-v-963d6480] {\n    background-color: yellow !important;\n    background: yellow !important;\n}\n", ""]);
 
 // exports
 

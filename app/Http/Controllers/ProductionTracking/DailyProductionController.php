@@ -63,9 +63,11 @@ class DailyProductionController extends Controller
                 $getSize = size_by_id();
             }
             // $getDailyProductionAllData = DB::table('daily_productions')->get();
-            $getDailyProductionAllData = DB::table('daily_productions')
-                    ->select('id', 'hr_unit_id', 'stl_id', 'order_id', 'mr_operation_type_id', 'po_id', 'clr_id', 'prod_qty', 'status', DB::raw("CONCAT_WS('-', hr_unit_id, po_id, clr_id, mr_operation_type_id) as group_key"))
+            $getDailyProductionAllData = DB::table('daily_productions as p')
+            ->leftJoin('pt_sewing_daily_line_targets as t','p.pt_daily_line_target_id', 't.id')
+                    ->select('p.id', 'p.hr_unit_id', 'p.stl_id', 'p.order_id', 'p.mr_operation_type_id', 'p.po_id', 'p.clr_id', 'p.prod_qty', 'p.status', DB::raw("CONCAT_WS('-',t.hr_line_id, p.hr_unit_id, p.po_id, p.clr_id, p.mr_operation_type_id) as group_key"))
                     ->get();
+                  
             $groupProdSum = [];
             if($oprId == 1){
                 $groupProdSum['Out'] = collect($getDailyProductionAllData)->where('mr_operation_type_id',1)->where('status','Out')->groupBy('group_key', true)->map(function($q){
@@ -102,10 +104,11 @@ class DailyProductionController extends Controller
             // dd($getTarget);
             $targetId = collect($getTarget)->pluck('id');
             $prodQuery = DB::table('daily_productions as p')
-                            ->select('p.*', 's.stl_no', 'o.order_code', 'po.po_no')
+                            ->select('p.*', 's.stl_no', 'o.order_code', 'po.po_no','t.hr_line_id')
                             ->leftJoin('mr_style as s', 'p.stl_id', 's.stl_id')
                             ->leftJoin('mr_order_entry as o', 'p.order_id', 'o.order_id')
                             ->leftJoin('mr_purchase_order as po', 'p.po_id', 'po.po_id')
+                            ->leftJoin('pt_sewing_daily_line_targets as t','p.pt_daily_line_target_id', 't.id')
                             ->whereIn('p.pt_daily_line_target_id', $targetId)
                             ->where('p.mr_operation_type_id', $request->opr_id);
 
@@ -211,8 +214,8 @@ class DailyProductionController extends Controller
                         $p->line_loading_plan_target = [];
                     }
                 }
-               
-                $sum_key = $p->hr_unit_id.'-'.$p->po_id.'-'.$p->clr_id.'-'.$operationId;
+              
+                $sum_key = $p->hr_line_id.'-'.$p->hr_unit_id.'-'.$p->po_id.'-'.$p->clr_id.'-'.$operationId;
                 if($status === 'Out' && $operationId == 1 ) {
                     /*$poSumOut = collect($getDailyProductionAllData)
                     ->where('hr_unit_id',$p->hr_unit_id)

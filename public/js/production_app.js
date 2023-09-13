@@ -7436,7 +7436,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.targetLineKey = outputUpdateKeyMap.line_key;
       this.firstOperandQty = prevQty;
       this.autoSaveFlag = false;
-      console.log('daily id:' + data.id);
       if (data.id === '') {
         this.autoSaveFlag = true;
       }
@@ -7468,18 +7467,16 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
             var index = value.findIndex(function (v) {
               // console.log(v);
               // console.log(data);
-              return v.po_id == data.po_id;
-            });
-
-            // console.log(index)
-            dailyProduction = _objectSpread(_objectSpread({}, value[index]), {}, {
-              prod_qty: resDataVal[keys].out_qty,
-              pt_daily_line_target_id: resDataVal[keys].id,
-              status: _this8.fields.status,
-              prod_date: resDataVal[keys].production_date,
-              prod_unit_id: resDataVal[keys].hr_unit_id
+              return v.po_id == data.po_id && v.pt_daily_line_target_id == data.pt_daily_line_target_id;
             });
             if (index != -1) {
+              dailyProduction = _objectSpread(_objectSpread({}, value[index]), {}, {
+                prod_qty: resDataVal[keys].out_qty,
+                pt_daily_line_target_id: resDataVal[keys].id,
+                status: _this8.fields.status,
+                prod_date: resDataVal[keys].production_date,
+                prod_unit_id: resDataVal[keys].hr_unit_id
+              });
               mapTreminator = true;
             }
           }
@@ -7496,13 +7493,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           input: this.fields
         });
       }
-      console.log('hourly data');
-      console.log(dataToBeSent);
       axios.post(this.url + '/production-tracking/hourly-production-outputs', dataToBeSent).then(function (response) {
         _this8.displayHourlyOutputTable = true;
         if (response.data.type == 'success') {
           _this8.hourlyModalData.daily_production_id = response.data.data.daily_production_id;
-          console.log('modal daily id:' + _this8.hourlyModalData.daily_production_id);
           _this8.hourlyOutputData = response.data.value.hourly_outputs;
           var hour = parseFloat(response.data.value.target.hour);
           var targetQty = parseFloat(response.data.value.target.target_qty);
@@ -157417,7 +157411,7 @@ Vue.component('finishing-production-report', __webpack_require__(/*! ../componen
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

@@ -166,8 +166,8 @@ export default {
         saveRow()
         {
             let dataToBeSent = { ...this.hourlyModalData, prod_qty: this.newOutputCount, nth_hour: this.hour }
-            // console.log(dataToBeSent);
-            console.log('request sent');
+            console.log('hourly request sent');
+            console.log(dataToBeSent);
             axios.post('/production-tracking/hourly-production-outputs/new', dataToBeSent)
                 .then(response => {
                     $.notify(response.data.message, response.data.type);
@@ -194,14 +194,14 @@ export default {
                 })
         },
         checkTotal() {
-            console.log("checking start");
+            // console.log("checking start");
             let hourlyTotal = this.hourlyOutputs.reduce((a, b) => a + parseFloat(b.prod_qty), 0);
             let dailyTotal = parseFloat(this.daily_production_out_total);
 
             if (dailyTotal != hourlyTotal) {
                 $.notify("Something went wrong! Please try again.", "error");
             }
-            console.log("checking end");
+            // console.log("checking end");
         }
     }
 }

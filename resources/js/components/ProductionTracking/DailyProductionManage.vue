@@ -1381,7 +1381,6 @@ export default {
             this.firstOperandQty = prevQty
 
             this.autoSaveFlag = false;
-            console.log('daily id:'+data.id)
             if(data.id === ''){
                 this.autoSaveFlag = true;
             }
@@ -1414,19 +1413,18 @@ export default {
                         let index = value.findIndex(v => {
                             // console.log(v);
                             // console.log(data);
-                            return v.po_id == data.po_id;
+                            return v.po_id == data.po_id && v.pt_daily_line_target_id == data.pt_daily_line_target_id;
                         })
                         
-                        // console.log(index)
-                        dailyProduction = {
-                            ...value[index],
-                            prod_qty: resDataVal[keys].out_qty,
-                            pt_daily_line_target_id: resDataVal[keys].id,
-                            status: this.fields.status,
-                            prod_date: resDataVal[keys].production_date,
-                            prod_unit_id: resDataVal[keys].hr_unit_id,
-                        }
                         if (index != -1) {
+                            dailyProduction = {
+                                ...value[index],
+                                prod_qty: resDataVal[keys].out_qty,
+                                pt_daily_line_target_id: resDataVal[keys].id,
+                                status: this.fields.status,
+                                prod_date: resDataVal[keys].production_date,
+                                prod_unit_id: resDataVal[keys].hr_unit_id,
+                            }
                             mapTreminator = true;
                         }
                     }
@@ -1442,15 +1440,12 @@ export default {
                     input: this.fields
                 }
             }
-            console.log('hourly data')
-            console.log(dataToBeSent);
             axios
                 .post(this.url + '/production-tracking/hourly-production-outputs', dataToBeSent)
                 .then(response => {
                     this.displayHourlyOutputTable = true;
                     if (response.data.type=='success') {
                         this.hourlyModalData.daily_production_id = response.data.data.daily_production_id;
-                        console.log('modal daily id:'+this.hourlyModalData.daily_production_id)
                         this.hourlyOutputData = response.data.value.hourly_outputs;
                         let hour = parseFloat(response.data.value.target.hour);
                         let targetQty = parseFloat(response.data.value.target.target_qty);

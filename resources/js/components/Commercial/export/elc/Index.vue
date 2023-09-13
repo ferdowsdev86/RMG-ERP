@@ -399,6 +399,7 @@
                                                                                                     <th style="vertical-align: middle" class="text-center bg-primary">Total PO</th>
                                                                                                     <th style="vertical-align: middle" class="text-center bg-primary">Total PO Qty</th>
                                                                                                     <th style="vertical-align: middle" class="text-center bg-primary">Total PO Value</th>
+                                                                                                    <th style="vertical-align: middle" class="text-center bg-primary"><i class="fa fa-trash text-white"></i></th>
                                                                                                 </thead>
                                                                                                 <tbody>
                                                                                                     <template v-if="Object.values(amend.items).length > 0">
@@ -414,6 +415,7 @@
                                                                                                             <td class="text-center">{{sc.sc_po.length}}</td>
                                                                                                             <td class="text-center">{{sc.total_po_qty}}</td>
                                                                                                             <td class="text-right">{{sc.total_po_value}}</td>
+                                                                                                            <td class="text-center"><button type="button" class="btn btn-sm btn-danger" @click="removeSC(amend,k)"><i class="fa fa-trash text-white"></i></button></td>
                                                                                                         </tr>
                                                                                                     </template>
                                                                                                     <template v-else>
@@ -432,6 +434,7 @@
                                                                                                         <td class="text-center"><b>{{amend.total_po}}</b></td>
                                                                                                         <td class="text-center"><b>{{amend.total_qty}}</b></td>
                                                                                                         <td class="text-right"><b>{{amend.total_po_value}}</b></td>
+                                                                                                        <td></td>
                                                                                                     </tr>
                                                                                                 </tbody>
                                                                                         </table>
@@ -523,7 +526,7 @@
                             </div>
                         </div>
                         <div class="row mt-2" v-else>
-                            <div class="col-md-12 py-0">
+                            <div class="col-md-12 py-0 sticky-search">
                                 <div class="icon-input">
                                     <input class="form-control float-right bg-white" style="width: 250px;margin-bottom:0 !important;" type="text"
                                         v-model="searchValue" placeholder="Search..." />
@@ -604,7 +607,7 @@
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
-                    <div class="modal-body py-2" style="padding-top: 20px">
+                    <div class="modal-body pb-2" style="padding-top: 20px">
                         <div class="row" v-if="po_loader">
                             <div class="col">
                                 <div class="panel">
@@ -626,7 +629,7 @@
                             </div>
                         </div>
                         <div class="row mt-2" v-else>
-                            <div class="col-md-12 py-0">
+                            <div class="col-md-12 py-0 sticky-search">
                                 <div class="icon-input">
                                     <input class="form-control float-right bg-white" style="width: 250px;margin-bottom:0 !important;" type="text"
                                         v-model="poSearchValue" placeholder="Search..." />
@@ -636,20 +639,20 @@
                             <div class="col-md-12 table-responsive" style="margin-bottom:100px;">
                                 <table class="table table-bordered m-0 c-table table-sm">
                                     <thead>
-                                        <tr class="sticky-head">
-                                            <th class="bg-primary text-center" width="25px">SL</th>
-                                            <th class="bg-primary text-center">PO No.</th>
-                                            <th class="bg-primary text-center">Order No.</th>
-                                            <th class="bg-primary text-center">Style No.</th>
-                                            <th class="bg-primary text-center">Country</th>
-                                            <th class="bg-primary text-center">Color</th>
-                                            <th class="bg-primary text-center">Delivery Date</th>
-                                            <th class="bg-primary text-center">PO Qty</th>
-                                            <th class="bg-primary text-center">Price</th>
-                                            <th class="bg-primary text-center">ELC PO Qty</th>
-                                            <th class="bg-primary text-center">ELC PO Price</th>
-                                            <th class="bg-primary text-center">ELC PO Value</th>
-                                            <th class="bg-primary text-center"></th>
+                                        <tr>
+                                            <th class="table-head-sticky bg-primary text-center" width="25px">SL</th>
+                                            <th class="table-head-sticky bg-primary text-center">PO No.</th>
+                                            <th class="table-head-sticky bg-primary text-center">Order No.</th>
+                                            <th class="table-head-sticky bg-primary text-center">Style No.</th>
+                                            <th class="table-head-sticky bg-primary text-center">Country</th>
+                                            <th class="table-head-sticky bg-primary text-center">Color</th>
+                                            <th class="table-head-sticky bg-primary text-center">Delivery Date</th>
+                                            <th class="table-head-sticky bg-primary text-center">PO Qty</th>
+                                            <th class="table-head-sticky bg-primary text-center">Price</th>
+                                            <th class="table-head-sticky bg-primary text-center">ELC PO Qty</th>
+                                            <th class="table-head-sticky bg-primary text-center">ELC PO Price</th>
+                                            <th class="table-head-sticky bg-primary text-center">ELC PO Value</th>
+                                            <th class="table-head-sticky bg-primary text-center"></th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -658,7 +661,7 @@
                                                 No Records Found
                                             </td>
                                         </tr>
-                                        <tr v-show="poList.length" v-for="(po, i) in poList" :key="po.po_id">
+                                        <tr v-show="poList.length" v-for="(po, i) in poList" :key="i">
                                             <td class="text-center">
                                                 {{ i + 1 }}
                                             </td>
@@ -936,7 +939,7 @@
                                                                             No Records Found
                                                                         </td>
                                                                     </tr>
-                                                                    <tr v-show="Object.values(view_po_list).length" v-for="(po, i) in Object.values(view_po_list)" :key="po.po_id">
+                                                                    <tr v-show="Object.values(view_po_list).length" v-for="(po, i) in Object.values(view_po_list)" :key="i">
                                                                         <td class="text-center">{{ i + 1 }}</td>
                                                                         <td class="text-left">
                                                                             {{ po.po_no }}
@@ -1391,7 +1394,7 @@ export default {
                     this.amend_sc_po_list = sc.sc_po.length > 0 ? sc.sc_po.map(po => po.po_id) : [];
                     if(sc.sc_po.length === 0)
                     {
-                        this.amend_sc_po_list = this.sc_po_list.filter(po => parseInt(po.elc_status) === 1).map(po => po.po_id);
+                        this.amend_sc_po_list = this.sc_po_list.filter(po => parseInt(po.elc_id) === parseInt(this.fields.id) && parseInt(po.amend_id) === parseInt(this.fields.amends[this.amend_index].id)).map(po => po.po_id);
                     }
                     if (this.sc_po_list.length === this.amend_sc_po_list.length) {
                         this.isPOCheckAll = true;
@@ -1439,9 +1442,16 @@ export default {
             }
             this.calculateSelectedPOValue();
         },
+
         calculatePoRow(po)
         {
-            po.elc_po_value = ((po.elc_po_qty > 0 ? parseFloat(po.elc_po_qty) : 0) * (po.elc_po_price > 0 ? parseFloat(po.elc_po_price) : 0)).toFixed(2);
+            if(parseInt(this.fields.buyer_id) === 51)
+            {
+                let elc_po_value = ((po.elc_po_qty > 0 ? parseFloat(po.elc_po_qty) : 0) * (po.elc_po_price > 0 ? parseFloat(po.elc_po_price) : 0));
+                po.elc_po_value = (elc_po_value - (elc_po_value * 0.07)).toFixed(2);
+            }else{
+                po.elc_po_value = ((po.elc_po_qty > 0 ? parseFloat(po.elc_po_qty) : 0) * (po.elc_po_price > 0 ? parseFloat(po.elc_po_price) : 0)).toFixed(2);
+            }
             this.calculateSelectedPOValue();
         },
         calculateSelectedPOValue()
@@ -1481,6 +1491,12 @@ export default {
             this.fields.amends[this.amend_index].total_qty = parseFloat(this.fields.amends[this.amend_index].items.reduce((total, {total_po_qty}) => parseInt(total) + parseInt(total_po_qty), 0)).toFixed(2);
             this.fields.amends[this.amend_index].total_po_value = parseFloat(this.fields.amends[this.amend_index].items.reduce((total, {total_po_value}) => parseFloat(total) + parseFloat(total_po_value), 0)).toFixed(2);
             this.fields.amends[this.amend_index].total_po = parseInt(this.fields.amends[this.amend_index].items.reduce((total, sc) => parseInt(total) + parseInt(sc.sc_po.length), 0));
+        },
+
+        removeSC(amend,k)
+        {
+            amend.items.splice(k,1);
+            this.calculate_amend_data();
         },
 
         confirmSelectedPo()
@@ -2159,5 +2175,17 @@ export default {
         padding: 0px 5px 5px 5px;
         font-weight: 500;
         border: 1px solid #eee;
+    }
+    .table-head-sticky {
+        position: sticky;
+        top: 0px;
+        z-index: 10;
+        background: #089bab;
+    }
+    .sticky-search {
+        position: sticky;
+        top: 63px;
+        z-index: 15;
+        background:#fff;
     }
 </style>

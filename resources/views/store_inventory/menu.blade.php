@@ -127,7 +127,7 @@
             <ul id="inspection" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 @if($user->can('Store Inventory Fabric Inspection'))
                 <li class="@if($segment3 == 'fabric-inspection') active @endif">
-                    <a href="{{ url('store_inventory/inspection/fabric-inspection') }}"><i class="lab la-leanpub"></i>Fabric Inspection</a>
+                    <a href="{{ url('store_inventory/inspection/fabric-inspection') }}"><i class="lab la-leanpub"></i>Shade Shrinkage</a>
                 </li>
                 @endif
                 @if($user->can('Store Inventory Four Point Inspection'))
@@ -173,11 +173,11 @@
                 <i class="las la-angle-right iq-arrow-right"></i>
             </a>
             <ul id="direct-inventory" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                
+
                 <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'material-receives') active @endif">
                     <a href="{{ url('direct-inventory/material-receives') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Material Receives</a>
                 </li>
-             
+
                 <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'material-stocks') active @endif">
                     <a href="{{ url('direct-inventory/material-stocks') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Material Stocks</a>
                 </li>
@@ -185,7 +185,7 @@
                 <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'machinary-receives') active @endif">
                     <a href="{{ url('direct-inventory/machinary-receives') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Machinery Receives</a>
                 </li>
-             
+
                 <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'machinary-stocks') active @endif">
                     <a href="{{ url('direct-inventory/machinary-stocks') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Machinery Stocks</a>
                 </li>
@@ -197,7 +197,7 @@
                 <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'stationary-stocks') active @endif">
                     <a href="{{ url('direct-inventory/stationary-stocks') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Stationary Stocks</a>
                 </li>
-                
+
             </ul>
         </li>
         @endif
@@ -298,7 +298,7 @@
             </ul>
         </li>
         @endif
-        
-        
+
+
     </ul>
 </nav>

@@ -142,7 +142,7 @@
                                                 </tr>
                                              
                                                 <tr >
-                                                    <td style="vertical-align: middle; background-color: #f7f7f7; color: blue;" :colspan="6"><b>GRAND TOTAL ({{ headerData.floor_name}}) </b></td>
+                                                    <td style="vertical-align: middle; background-color: #f7f7f7; color: blue;" :colspan="6"><b>GRAND TOTAL ({{floorData[0].floor_name}}) </b></td>
                                                     <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{totalInSummary(floorData)}} </b></td>
                                                     <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{totalTillTodayInSummary(floorData)}}</b></td>
                                                     <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{totalOutSummary(floorData) }}</b></td>

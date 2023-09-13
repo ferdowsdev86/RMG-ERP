@@ -214,158 +214,260 @@
         </div>
         <v-app>
             <!-- size qty modal for all -->
-            <v-dialog v-model="all_dialog" persistent max-width="600px">
-                <v-card>
-                    <v-card-title class="modal-card-title">
-                        <h6 class="font-weight-bold modal-h4 text-center">
-                            Po Size Qty
-                        </h6>
-                    </v-card-title>
+            <div v-if="all_dialog"  id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+                <div class="modal-dialog modal-lg right-modal-width" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <a class="view prev_btn-job" @click="all_dialog = false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Po Size Qty">
+                                <i class="las la-chevron-right"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
+                                Po Size Qty
+                            </h5>
+                            <button type="button" class="btn btn-danger btn-sm" @click="all_dialog = false" data-dismiss="modal" aria-label="Close">
+                                <i class="fa fa-times" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <div class="modal-body py-2" style="padding-top: 20px;">
+                            <div class="container-fluid">
+                                <div class="row pt-3" v-if="
+                                    selected_po_id != null &&
+                                    inputField.po_carton_info[selected_po_id]
+                                ">
+                                    <div class="col-3 py-0">
+                                        <div class="form-group has-float-label">
+                                            <input type="number" v-model="
+                                                inputField.po_carton_info[
+                                                    selected_po_id
+                                                ].carton_qty
+                                            " class="form-control" autocomplete="off" />
+                                            <label for="carton_qty">Carton Qty</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-3 py-0">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" v-model="
+                                                inputField.po_carton_info[
+                                                    selected_po_id
+                                                ].carton_size
+                                            " class="form-control" autocomplete="off" />
+                                            <label for="carton_size">Carton Size</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-3 py-0">
+                                        <div class="form-group has-float-label">
+                                            <input type="number" v-model="
+                                                inputField.po_carton_info[
+                                                    selected_po_id
+                                                ].cbm
+                                            " class="form-control" autocomplete="off" />
+                                            <label for="cbm">CBM</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-3 py-0">
+                                        <div class="form-group has-float-label">
+                                            <input type="number" v-model="
+                                                inputField.po_carton_info[
+                                                    selected_po_id
+                                                ].gross_weight
+                                            " class="form-control" autocomplete="off" />
+                                            <label for="gross_weight">Gross Weight</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-3 py-0">
+                                        <div class="form-group has-float-label">
+                                            <input type="number" v-model="
+                                                inputField.po_carton_info[
+                                                    selected_po_id
+                                                ].net_weight
+                                            " class="form-control" autocomplete="off" />
+                                            <label for="net_weight">Net Weight</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-3 py-0">
+                                        <div class="form-group has-float-label">
+                                            <input type="number" v-model="
+                                                inputField.po_carton_info[
+                                                    selected_po_id
+                                                ].net_net_weight
+                                            " class="form-control" autocomplete="off" />
+                                            <label for="net_net_weight">Net Net Weight</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-3 py-0">
+                                        <div class="form-group has-float-label" v-if="inputField.buyer=='51'">
+                                            <input type="text" v-model="inputField.po_carton_info[selected_po_id].lot_no" class="form-control" autocomplete="off" />
+                                            <label for="lot_no">Lot No</label>
+                                        </div>
+                                    </div>
+                                    
+                                </div>
+                                <div class="row" style="padding-left: 15px;" v-if="inputField.buyer=='51'">
 
-                    <v-card-text class="card-padding">
-                        <v-container>
-                            <div class="row" v-if="
-                                selected_po_id != null &&
-                                inputField.po_carton_info[selected_po_id]
-                            ">
-                                <div class="col-6">
-                                    <div class="form-group has-float-label">
-                                        <input type="number" v-model="
-                                            inputField.po_carton_info[
-                                                selected_po_id
-                                            ].carton_qty
-                                        " class="form-control" autocomplete="off" />
-                                        <label for="carton_qty">Carton Qty</label>
-                                    </div>
-                                    <div class="form-group has-float-label">
-                                        <input type="number" v-model="
-                                            inputField.po_carton_info[
-                                                selected_po_id
-                                            ].cbm
-                                        " class="form-control" autocomplete="off" />
-                                        <label for="cbm">CBM</label>
-                                    </div>
-                                    <div class="form-group has-float-label">
-                                        <input type="number" v-model="
-                                            inputField.po_carton_info[
-                                                selected_po_id
-                                            ].net_weight
-                                        " class="form-control" autocomplete="off" />
-                                        <label for="net_weight">Net Weight</label>
-                                    </div>
-                                    <div class="form-group has-float-label" v-if="inputField.buyer=='51'">
-                                        <input type="text" v-model="inputField.po_carton_info[selected_po_id].lot_no" class="form-control" autocomplete="off" />
-                                        <label for="lot_no">Lot No</label>
+                                    <div class="d-flex" style="justify-content: space-evenly; margin-top: 5px; width: 230px;">
+                                        <div class="custom-control custom-radio">
+                                            <input @change="check_packing_type()"  name="packing_type" type="radio" id="assort" class="packing_type custom-control-input"
+                                                v-model="inputField.po_carton_info[selected_po_id].packing_type" value="assort" checked="true" />
+                                            <label class="custom-control-label cursor-pointer" for="assort">
+                                                <b>Assort</b>
+                                            </label>
+                                        </div>
+
+                                        <div class="custom-control custom-radio">
+                                            <input @change="check_packing_type()"  name="packing_type" type="radio" id="solid" class="packing_type custom-control-input"
+                                                v-model="inputField.po_carton_info[selected_po_id].packing_type" value="solid" />
+                                            <label class="custom-control-label cursor-pointer" for="solid">
+                                                Solid
+                                            </label>
+                                        </div>
+
+                                        <div class="custom-control custom-radio">
+                                            <input @change="check_packing_type()" name="packing_type" type="radio" id="combine" class="packing_type custom-control-input"
+                                                v-model="inputField.po_carton_info[selected_po_id].packing_type" value="combine" />
+                                            <label class="custom-control-label cursor-pointer" for="combine">
+                                                Combine
+                                            </label>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="col-6">
-                                    <div class="form-group has-float-label">
-                                        <input type="text" v-model="
-                                            inputField.po_carton_info[
-                                                selected_po_id
-                                            ].carton_size
-                                        " class="form-control" autocomplete="off" />
-                                        <label for="carton_size">Carton Size</label>
-                                    </div>
-                                    <div class="form-group has-float-label">
-                                        <input type="number" v-model="
-                                            inputField.po_carton_info[
-                                                selected_po_id
-                                            ].gross_weight
-                                        " class="form-control" autocomplete="off" />
-                                        <label for="gross_weight">Gross Weight</label>
-                                    </div>
-                                    <div class="form-group has-float-label">
-                                        <input type="number" v-model="
-                                            inputField.po_carton_info[
-                                                selected_po_id
-                                            ].net_net_weight
-                                        " class="form-control" autocomplete="off" />
-                                        <label for="net_net_weight">Net Net Weight</label>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="table-responsive" style="height: 245px">
-                                <table class="table table-sm table-bordered table-hover m-0" style="display: table">
-                                    <thead>
-                                        <tr class="sticky-top" style="background: aliceblue;">
-                                            <th scope="col">Size</th>
-                                            <th scope="col">Qty</th>
-                                            <th v-if="
-                                                previous_packing_qty_column
-                                            " scope="col" style="width: 82px">
-                                                Previous Packing Qty
-                                            </th>
-                                            <th scope="col" style="width: 100px">
-                                                Packing Qty
-                                            </th>
-                                            <td v-if="inputField.buyer=='51'" scope="col" style="width: 100px">
-                                                <v-select @input="Select_common_gender(inputField.po_size_qty[selected_po_id])" class="select-data" id="Select_common_gender" :filterable="false" v-model="select_common_gender" :options="Object.values(resultData.gender)" label="name" :reduce="(gn) => gn.name" placeholder="Gender">
-                                                </v-select>
-                                            </td>
-                                            <th v-if="inputField.buyer=='51'" scope="col" style="width: 100px" data-toggle="tooltip" data-placement="bottom" title="Press Enter for Execution">                                                    
-                                                <input type="number" @keyup.enter="Select_common_kits(inputField.po_size_qty[selected_po_id])" v-model="select_common_kits" style="width: 100%;border: 1px solid cadetblue; border-radius: 5px; text-align: center;" placeholder="Kits" data-toggle="tooltip" data-placement="bottom" title="Press Enter for Execution"/>
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr v-for="(item, key) in inputField
-                                        .po_size_qty[selected_po_id]" :key="key">
-                                            <td>
-                                                {{
-                                                    item.mr_product_pallete_name
-                                                }}
-                                            </td>
+                                <hr>
+                                <div class="table-responsive" style="height: calc(100vh - 275px);">
+                                    <table class="table table-sm table-bordered table-hover m-0" style="display: table; text-align: center;">
+                                        <thead>
+                                            <tr class="sticky-top" style="background: aliceblue;">
+                                                <th scope="col">Size</th>
+                                                <th scope="col">Qty</th>
+                                                <th v-if="previous_packing_qty_column" scope="col" style="width: 82px">
+                                                    Previous Packing Qty
+                                                </th>
+                                                <th scope="col" style="width: 100px">
+                                                    Packing Qty
+                                                </th>                                                
+                                                <th v-if="inputField.buyer=='51'&& kits_column" scope="col" style="width: 100px" data-toggle="tooltip" data-placement="bottom" title="Press Enter for Execution" class="p-0">                                                    
+                                                    <input type="number" @keyup.enter="Select_common_kits(inputField.po_size_qty[selected_po_id])" v-model="select_common_kits" style="width: 100%;border: 1px solid cadetblue; border-radius: 5px; text-align: center; background: white;" placeholder="Kits" data-toggle="tooltip" data-placement="bottom" title="Press Enter for Execution"/>
+                                                </th>
+                                                <th v-if="inputField.buyer=='51'" scope="col" class="p-0" style="width: 100px"> 
+                                                    <table style="width: 100%;">
+                                                        <tr>
+                                                            <td style="width: 36.4px;" class="p-0"></td>
+                                                            <td style="width: 100px;" class="p-0" data-toggle="tooltip" data-placement="bottom" title="xx/yy/zz">Carton Measurement</td>
+                                                            <td style="width: 100px;" class="p-0">Carton Qty</td>
+                                                            <td style="width: 100px;" class="p-0" v-if="cbm_column" scope="col">CBM</td>
+                                                            <td style="width: 100px;" class="p-0" v-if="net_weight_column">Net Weight</td>
+                                                            <td style="width: 100px;" class="p-0" v-if="gross_weight_column">Gross Weight</td>
+                                                        </tr>
+                                                    </table>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template v-for="(item, key) in inputField.po_size_qty[selected_po_id]">
+                                                <tr>
+                                                    <td>
+                                                        {{
+                                                            item.mr_product_pallete_name
+                                                        }}
+                                                    </td>
 
-                                            <td>{{ item.qty }}</td>
-                                            <td v-if="
-                                                previous_packing_qty_column
-                                            ">
-                                                {{ item.previous_packing_qty }}
-                                            </td>
-                                            <td>
-                                                <input type="number" v-model="item.packing_qty"
-                                                    @input="calculatePoPackingQty(inputField.po_size_qty[selected_po_id])"
-                                                    style="width: 100%;border: 1px solid cadetblue; border-radius: 5px; text-align: center;" />
-                                            </td>
-                                            <td v-if="inputField.buyer=='51'">
-                                                <v-select class="select-data"  :filterable="false" v-model="item.gender" :options="Object.values(resultData.gender)" label="name" :reduce="(gn) => gn.name" placeholder="Choose Gender...">
-                                                </v-select>
-                                            </td>
-                                            <td v-if="inputField.buyer=='51'">
-                                                <input type="number" v-model="item.kits" style="width: 100%;border: 1px solid cadetblue; border-radius: 5px; text-align: center;" />
-                                                   
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                    <tfoot>
-                                        <tr style="background: aliceblue;position: sticky;bottom: 0;">
-                                            <th scope="col">Total</th>
-                                            <th scope="col">{{ Po_Total_Qty }}</th>
-                                            <th v-if="previous_packing_qty_column" scope="col" style="width: 82px">
-                                            </th>
-                                            <th scope="col" style="width: 100px">
-                                                {{ Po_Packing_Qty }}
-                                            </th>
-                                            <th v-if="inputField.buyer=='51'"></th>
-                                            <th v-if="inputField.buyer=='51'"></th>
-                                        </tr>
-                                    </tfoot>
-                                </table>
+                                                    <td>{{ item.qty }}</td>
+                                                    <td v-if="previous_packing_qty_column">
+                                                        {{ item.previous_packing_qty }}
+                                                    </td>
+                                                    <td class="p-0">
+                                                        <input type="number" v-model="item.packing_qty" @input="calculatePoPackingQty(inputField.po_size_qty[selected_po_id])" style="width: 100%;border: 1px solid cadetblue; border-radius: 5px; text-align: center;height: 35px;" />
+                                                    </td>
+                                                    <td class="p-0" v-if="inputField.buyer=='51'&& kits_column">
+                                                        <input type="number" v-model="item.kits" style="width: 100%;border: 1px solid cadetblue; border-radius: 5px; text-align: center;height: 35px;" />
+                                                    </td>
+                                                    <td v-if="inputField.buyer=='51'" class="p-0" scope="col" style="width: 100px">                                                    
+                                                        <table >
+                                                            <tr v-for="(car, c_key) in item.carton_info" :key="c_key">
+                                                                <td style="width: 100px;" class="p-0">
+                                                                    <button type="button" class="btn btn-success btn-sm" @click="item.carton_info.push({carton_measurement: null,carton_qty: null, cbm: null, net_weight: null, gross_weight: null})" v-if="c_key==0">
+                                                                        <i class="fa fa-plus-circle" aria-hidden="true"></i>
+                                                                    </button>                                                                
+                                                                    <button type="button" class="btn btn-danger btn-sm" @click="item.carton_info.splice(c_key, 1); calculate_total_cbm(item);calculate_total_net_weight(item);calculate_total_gross_weight(item);" v-else>
+                                                                        <i class="fa fa-minus-circle" aria-hidden="true"></i>
+                                                                    </button>                                                                
+                                                                </td>
+                                                                <td style="width: 100px;" class="p-0">
+                                                                    <input type="text" v-model="car.carton_measurement" @input="calculate_cbm(item, c_key)" style="width: 100px;border: 1px solid cadetblue; border-radius: 5px;height: 35px; text-align: center;"/>
+                                                                </td>
+                                                                <td style="width: 100px;"  class="p-0">
+                                                                    <input type="number" v-model="car.carton_qty" @input="calculate_cbm(item, c_key)" style="width: 100px;border: 1px solid cadetblue; border-radius: 5px;height: 35px; text-align: center;"/>
+                                                                </td>
+                                                                <td style="width: 100px;"  class="p-0" v-if="cbm_column">
+                                                                    <input type="number" v-model="car.cbm" @input="calculate_total_cbm(item)" style="width: 100px;border: 1px solid cadetblue; border-radius: 5px;height: 35px; text-align: center;"/>
+                                                                </td>
+                                                                <td style="width: 100px;"  class="p-0" v-if="net_weight_column">
+                                                                    <input type="number" v-model="car.net_weight" @input="calculate_total_net_weight(item)" style="width: 100px;border: 1px solid cadetblue; border-radius: 5px;height: 35px; text-align: center;"/>
+                                                                </td>
+                                                                <td style="width: 100px;"  class="p-0" v-if="gross_weight_column">
+                                                                    <input type="number" v-model="car.gross_weight" @input="calculate_total_gross_weight(item)" style="width: 100px;border: 1px solid cadetblue; border-radius: 5px;height: 35px; text-align: center;"/>
+                                                                </td>
+                                                            </tr>
+                                                        </table> 
+                                                    </td>
+                                                </tr>
+                                                <tr v-if="inputField.buyer=='51'&&item.carton_info.length>1&&(cbm_column||net_weight_column||gross_weight_column)" style="background: #A2C579;">
+                                                    <th scope="col">Total</th>
+                                                    <th scope="col"></th>
+                                                    <th v-if="previous_packing_qty_column" scope="col" style="width: 82px">
+                                                    </th>
+                                                    <th scope="col" style="width: 100px">
+                                                    </th>
+                                                    <!-- <th v-if="inputField.buyer=='51'"></th> -->
+                                                    <th v-if="inputField.buyer=='51'&& kits_column"></th>
+                                                    <th v-if="inputField.buyer=='51'" class="p-0">
+                                                        <table style="width: 100%;height: 28.4px;">
+                                                            <tr>
+                                                                <td style="width: 36.4px;" class="p-0"></td>
+                                                                <td style="width: 100px;" class="p-0"></td>
+                                                                <td style="width: 100px;" class="p-0"></td>
+                                                                <td style="width: 100px;" class="p-0" v-if="cbm_column" scope="col">{{ item.cbm }}</td>
+                                                                <td style="width: 100px;" class="p-0" v-if="net_weight_column">{{ item.net_weight }}</td>
+                                                                <td style="width: 100px;" class="p-0" v-if="gross_weight_column">{{ item.gross_weight }}</td>
+                                                            </tr>
+                                                        </table>
+                                                    </th>
+                                                </tr>
+                                            </template>
+                                            
+                                        </tbody>
+                                        <tfoot>
+                                            <tr style="background: aliceblue;position: sticky;bottom: 0;">
+                                                <th scope="col">Total</th>
+                                                <th scope="col">{{ Po_Total_Qty }}</th>
+                                                <th v-if="previous_packing_qty_column" scope="col" style="width: 82px">
+                                                </th>
+                                                <th scope="col" style="width: 100px">
+                                                    {{ Po_Packing_Qty }}
+                                                </th>
+                                                <th v-if="inputField.buyer=='51'&& kits_column"></th>
+                                                <th v-if="inputField.buyer=='51'">
+                                                </th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+
                             </div>
-                        </v-container>
-                    </v-card-text>
-                    <v-card-actions>
-                        <v-spacer></v-spacer>
-                        <v-btn color="blue darken-1" text @click="all_dialog = false">
-                            Close
-                        </v-btn>
-                        <v-btn color="blue darken-1" @click="done" style="color: white">
-                            Done
-                        </v-btn>
-                    </v-card-actions>
-                </v-card>
-            </v-dialog>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="all_dialog = false">
+                                <i class="las la-times"></i> Close
+                            </button>
+                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="done">
+                                <i class="las la-check"></i> Done
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+
+            
             <!-- size qty modal for all -->
             <!-- size qty modal for Levies -->
             <v-dialog v-model="dialog" persistent max-width="900px">
@@ -664,6 +766,10 @@ export default {
     name: "Packing_list",
     data() {
         return {
+            kits_column: true,
+            cbm_column: false,
+            net_weight_column: false,
+            gross_weight_column: false,
             select_common_gender: null,
             select_common_kits: null,
             loader: false,
@@ -724,6 +830,61 @@ export default {
         },
     },
     methods: {
+        calculate_total_gross_weight(item) {
+            let total_gross_weight = 0;
+            item.carton_info.forEach(element => {
+                total_gross_weight += isNaN(element.gross_weight) || element.gross_weight == null || element.gross_weight == '' ? 0 : parseFloat(element.gross_weight);
+            });
+            item.gross_weight = total_gross_weight.toFixed(2);
+        },
+        calculate_total_net_weight(item) {
+            let total_net_weight = 0;
+            item.carton_info.forEach(element => {
+                total_net_weight += isNaN(element.net_weight) || element.net_weight == null || element.net_weight == '' ? 0 : parseFloat(element.net_weight);
+            });
+            item.net_weight = total_net_weight.toFixed(2);
+        },
+        calculate_total_cbm(item) {
+            let total_cbm = 0;
+            item.carton_info.forEach(element => {
+                total_cbm += isNaN(element.cbm) || element.cbm == null || element.cbm == '' ? 0 : parseFloat(element.cbm);
+            });
+            item.cbm = total_cbm.toFixed(2);
+        },
+        calculate_cbm(item, key) {
+            console.log();
+            let carton_measurement = item.carton_info[key].carton_measurement != null ? item.carton_info[key].carton_measurement.trim() : '';
+            let carton_qty = item.carton_info[key].carton_qty != null ? item.carton_info[key].carton_qty.trim() : '';
+            if (carton_measurement.length != 0 && carton_qty.length != 0) {
+                let measurement_array = carton_measurement.split("/");
+                if (measurement_array.length == 3) {
+                    if (isNaN(carton_qty)) {
+                        $.notify("Carton Qty must be a number", "error");
+                    } else if (isNaN(measurement_array[0]) || isNaN(measurement_array[1]) || isNaN(measurement_array[2])) {
+                        $.notify("Please Follow this pattern xx/yy/zz", "error");
+                    } else {
+                        item.carton_info[key].cbm = ((parseFloat(measurement_array[0]) / 100) * (parseFloat(measurement_array[1]) / 100) * (parseFloat(measurement_array[2])) * parseFloat(carton_qty)).toFixed(2);
+                        this.calculate_total_cbm(item);
+                    }
+                }
+            }
+        },
+        check_packing_type() {
+            this.kits_column = false;
+            this.cbm_column = false;
+            this.net_weight_column = false;
+            this.gross_weight_column = false;
+
+            if (this.inputField.po_carton_info[this.selected_po_id].packing_type == 'assort' || this.inputField.po_carton_info[this.selected_po_id].packing_type == 'combine') {
+                this.kits_column = true;
+            }
+
+            if (this.inputField.po_carton_info[this.selected_po_id].packing_type == 'solid' || this.inputField.po_carton_info[this.selected_po_id].packing_type == 'combine') {
+                this.cbm_column = true;
+                this.net_weight_column = true;
+                this.gross_weight_column = true;
+            }
+        },
         setFromDate() {
             if (this.inputField.from_date) {
                 this.inputField.to_date = this.inputField.from_date;
@@ -821,20 +982,15 @@ export default {
 
                             var Po_Total_Qty = 0;
                             var Po_Packing_Qty = 0;
-                            // if (this.selected_buyer_id == 68) {
                             Object.values(
                                 this.inputField.po_size_qty[po_id]
                             ).forEach(function (val) {
-                                // val.packing_qty = val.qty;
-                                // if (self.previous_packing_qty_column) {
                                 val.packing_qty = val.qty - val.previous_packing_qty;
                                 Po_Total_Qty += val.qty != null && val.qty != '' ? parseInt(val.qty) : 0;
                                 Po_Packing_Qty += val.packing_qty != null && val.packing_qty != '' ? parseInt(val.packing_qty) : 0;
-                                // }
                             });
                             this.Po_Total_Qty = Po_Total_Qty;
                             this.Po_Packing_Qty = Po_Packing_Qty;
-                            // }
                             this.selectedModel = Object.values(
                                 response.data.value
                             );
@@ -849,12 +1005,11 @@ export default {
                                     this.po_data[index].net_net_weight,
                                 lot_no:
                                     this.po_data[index].lot_no,
+                                packing_type:
+                                    this.po_data[index].packing_type,
                             };
-                            // if (this.selected_buyer_id == 68) {
-                            //     this.dialog = true;
-                            // } else {
+                            
                             this.all_dialog = true;
-                            // }
                         }
                     });
             } else {
@@ -868,23 +1023,24 @@ export default {
                 });
                 this.Po_Total_Qty = Po_Total_Qty;
                 this.Po_Packing_Qty = Po_Packing_Qty;
-                // if (this.selected_buyer_id == 68) {
-                //     this.dialog = true;
-                // } else {
                 this.all_dialog = true;
-                // }
             }
         },
-        done() { 
-            let cbm = this.inputField.po_carton_info[this.selected_po_id].cbm; 
-            let gross_weight = this.inputField.po_carton_info[this.selected_po_id].gross_weight; 
-            let net_weight = this.inputField.po_carton_info[this.selected_po_id].net_weight; 
-            let lot_no = this.inputField.po_carton_info[this.selected_po_id].lot_no; 
+        done() {
+            let cbm = this.inputField.po_carton_info[this.selected_po_id].cbm;
+            let gross_weight = this.inputField.po_carton_info[this.selected_po_id].gross_weight;
+            let net_weight = this.inputField.po_carton_info[this.selected_po_id].net_weight;
+            let lot_no = this.inputField.po_carton_info[this.selected_po_id].lot_no;
+            let packing_type = this.inputField.po_carton_info[this.selected_po_id].packing_type;
             let self = this;
 
             let overed_qty = false;
-            let gender_null_found = false;
             let kits_null_found = false;
+            let carton_measurement_null_found = false;
+            let carton_qty_null_found = false;
+            let cbm_null_found = false;
+            let net_weight_null_found = false;
+            let gross_weight_null_found = false;
             Object.values(
                 this.inputField.po_size_qty[this.selected_po_id]
             ).forEach(function (val) {
@@ -894,28 +1050,54 @@ export default {
                 ) {
                     overed_qty = true;
                 }
-
-                if(self.inputField.buyer=='51'&&(parseFloat(val.qty)>0)&&(val.gender==null||val.gender=='')){
-                    gender_null_found = true
-                }
-                if(self.inputField.buyer=='51'&&(parseFloat(val.qty)>0)&&(val.kits==null||val.kits=='')){
+                if (self.inputField.buyer == '51' && (parseFloat(val.qty) > 0) && (packing_type == 'assort' || packing_type == 'combine') && (val.kits == null || val.kits == '')) {
                     kits_null_found = true
+                }
+
+                if (self.inputField.buyer == '51' && (parseFloat(val.qty) > 0)) {
+                    Object.values(val.carton_info).forEach(function (car_val) {
+                        if ((car_val.carton_measurement == null || car_val.carton_measurement.trim().length == '')) {
+                            carton_measurement_null_found = true;
+                        }
+                        if ((car_val.carton_qty == null || car_val.carton_qty == '' || parseFloat(car_val.carton_qty) == 0)) {
+                            carton_qty_null_found = true;
+                        }
+                        if ((packing_type == 'solid' || packing_type == 'combine') && (car_val.cbm == null || car_val.cbm == '' || parseFloat(car_val.cbm) == 0)) {
+                            cbm_null_found = true
+                        }
+                        if ((packing_type == 'solid' || packing_type == 'combine') && (car_val.net_weight == null || car_val.net_weight == '' || parseFloat(car_val.net_weight) == 0)) {
+                            net_weight_null_found = true
+                        }
+                        if ((packing_type == 'solid' || packing_type == 'combine') && (car_val.gross_weight == null || car_val.gross_weight == '' || parseFloat(car_val.gross_weight) == 0)) {
+                            gross_weight_null_found = true
+                        }
+                    });
                 }
             });
 
-            if(this.inputField.buyer=='51'&&(isNaN(parseFloat(cbm))||parseFloat(cbm)==0)){
+            if (this.inputField.buyer == '51' && (isNaN(parseFloat(cbm)) || parseFloat(cbm) == 0)) {
                 $.notify("CBM is required", "error");
-            }else if(this.inputField.buyer=='51'&&(isNaN(parseFloat(gross_weight))||parseFloat(gross_weight)==0)){
+            } else if (this.inputField.buyer == '51' && (isNaN(parseFloat(gross_weight)) || parseFloat(gross_weight) == 0)) {
                 $.notify("Gross Weight is required", "error");
-            } else if(this.inputField.buyer=='51'&&(isNaN(parseFloat(net_weight))||parseFloat(net_weight)==0)){
+            } else if (this.inputField.buyer == '51' && (isNaN(parseFloat(net_weight)) || parseFloat(net_weight) == 0)) {
                 $.notify("Net Weight is required", "error");
-            } else if(this.inputField.buyer=='51'&&(lot_no==null||lot_no.trim().length ==0)){
+            } else if (this.inputField.buyer == '51' && (lot_no == null || lot_no.trim().length == 0)) {
                 $.notify("Lot No is required", "error");
-            }else if(this.inputField.buyer=='51'&&gender_null_found){
-                $.notify("Gender is required", "error");
-            }else if(this.inputField.buyer=='51'&&kits_null_found){
+            } else if (this.inputField.buyer == '51' && (packing_type == 'assort' || packing_type == 'combine') && kits_null_found) {
                 $.notify("kits is required", "error");
-            }else if (overed_qty) {
+            } else if (this.inputField.buyer == '51' && carton_measurement_null_found) {
+                $.notify("Size Wise Carton Measurement is required", "error");
+            } else if (this.inputField.buyer == '51' && carton_qty_null_found) {
+                $.notify("Size Wise Carton Quantity is required", "error");
+            } else if (this.inputField.buyer == '51' && cbm_null_found) {
+                $.notify("Size Wise CBM is required", "error");
+            } else if (this.inputField.buyer == '51' && net_weight_null_found) {
+                $.notify("Size Wise Net Weight is required", "error");
+            }
+            else if (this.inputField.buyer == '51' && gross_weight_null_found) {
+                $.notify("Size Wise Gross Weight is required", "error");
+            }
+            else if (overed_qty) {
                 $.notify("Maximum Shift Qty 5%", "error");
             } else {
                 this.inputField.final_size_qty_and_carton_info[
@@ -936,11 +1118,7 @@ export default {
                         }
                     }
                 );
-                // console.log(
-                //     total_packing_qty,
-                //     this.selected_po_index,
-                //     this.po_data[this.selected_po_index].total_packing_qty
-                // );
+
                 this.po_data[this.selected_po_index].total_packing_qty =
                     total_packing_qty;
 

@@ -110,6 +110,7 @@
                                     $orderQty = $colorWiseData->first()->first()->po_qty ?? 0;
                                     $deliveryDate = $colorWiseData->first()->first()->po_ex_fty ?? 0;
                                     $cutQty = $colorWiseData->first()->first()->cutQty ?? 0;
+                                    $poNo = $colorWiseData->first()->first()->po_no ?? '';
                                     $cutQtyPercentage = $colorWiseData->first()->first()->cutQtyPercentage ?? 0;
                                     $sendPrevDay = $colorWiseData->first()->first()->sendPrevDay ?? 0;
                                     $sendDay = $colorWiseData->first()->first()->sendDay ?? 0;
@@ -147,7 +148,7 @@
                                         <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey]['styleWiseColSpan'] }}">{{ $styleWiseKey }}</td>
                                     @endif
                                     @if($loop->index == 0)
-                                        <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{  $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey][$poWiseKey]['poWiseColSpan'] }}">{{ $poWiseKey }}</td>
+                                        <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{  $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey][$poWiseKey]['poWiseColSpan'] }}">{{ $poNo }}</td>
                                     @endif
                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $colorWiseKey ?? '' }}</td>
                                     @if($loop->parent->parent->index == 0  && $loop->parent->index == 0 && $loop->index == 0)

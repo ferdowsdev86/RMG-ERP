@@ -24,13 +24,10 @@ class FabricInspectionController extends Controller
     public function __construct(CommonService $commService)
     {
         $this->commService = $commService;
+        ini_set('zlib.output_compression', 1);
+        ini_set('max_execution_time', 800);
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
         $tableData = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
@@ -45,7 +42,7 @@ class FabricInspectionController extends Controller
                 'g.challan_no',
                 'gid.gate_in_id',
                 // DB::raw('ROUND(sum(f.inv_yds),2) as total_inv_yds'),
-                DB::raw("CONCAT(gid.gate_in_id,'_',CONCAT(f.reference_clr_id,'_',CONCAT(REPLACE(f.clr_name,' ','_'),'_',f.reference_clr_code))) as ref_code"),
+                DB::raw("CONCAT(CONCAT(gid.gate_in_id,'_',CONCAT(f.reference_clr_id,'_',CONCAT(REPLACE(f.clr_name,' ','_'),'_',f.reference_clr_code))),'_',f.stl_id) as ref_code"),
                 'clr.clr_name',
                 'gid.art_id',
                 'art.art_name',
@@ -63,11 +60,14 @@ class FabricInspectionController extends Controller
             ->whereNotNull('f.clr_name')
             ->whereNotNull('f.reference_clr_code')
             ->orderBy('f.id', 'asc')
+            // ->where('g.challan_no','IP230810012')
             // ->groupBy(['g.challan_no', 'f.reference_clr_id',  'f.clr_name','f.reference_clr_code' ])
             ->get();
+        // dd(collect($tableData)->groupBy('ref_code'));
         $data['tableData'] = collect($tableData)->groupBy('ref_code')->map(function ($q) {
             $data = (object)[];
             $data = collect($q)->first();
+            $data->total_roll = collect($q)->count();
             $data->total_inv_yds = number_format(collect($q)->sum('inv_yds'), 2, '.', ',');
             return $data;
         })->values()->all();
@@ -592,8 +592,6 @@ class FabricInspectionController extends Controller
                 ->select('stl_no')
                 ->where('stl_id', $request->stl_id)
                 ->first();
-
-
             $inspectionFabric = InspectionFabric::findOrFail($id);
             $inspectionFabric->stl_id = $request->stl_id;
             $inspectionFabric->po_id = $request->po_id;
@@ -615,44 +613,48 @@ class FabricInspectionController extends Controller
     {
         $data['type'] = 'error';
         try {
+            $roll_po = DB::table('mbm_store_inventory.po_roll')->where('gate_in_id',$request->gate_in_id)->pluck('po_id','st_inspection_fabric_id')->toArray();
+            $data['po_list'] = collect($roll_po)->count() > 0 ? DB::table('mr_purchase_order as po')->leftJoin('mr_material_color as m','po.clr_id','=','m.clr_id')->whereIn('po.po_id',array_values(array_unique($roll_po)))->selectRaw("po.po_id,CONCAT(po.po_no,' | ',m.clr_name) as po_no")->get() : [];
 
             $data['inspection_data'] = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
                 ->select(
-                    'f.*',
-                    DB::raw("COALESCE((CASE WHEN f.order_id = '0' THEN NULL ELSE f.order_id END),gid.order_id) as order_id"),
-                    DB::raw("COALESCE((CASE WHEN f.stl_id = '0' THEN NULL ELSE f.stl_id END),gid.stl_id) as stl_id"),
+                    "f.id","f.inspection_id","f.gi_child_id","f.sup_roll_no","f.status",
+                    "f.shrinkage_group","f.shade","f.roll_no","f.inv_width","f.act_width",
+                    "f.inv_yds","f.remarks","f.clr_id","f.po_id","f.after_clr_id","f.cutable_witdh",
+                    "f.avg_shrinkage_length","f.avg_shrinkage_width","f.stl_id","f.order_id",
                     DB::raw('IFNULL(f.before_wash_length, 50) AS before_wash_length'),
                     DB::raw('IFNULL(f.before_wash_width, 50) AS before_wash_width'),
-                    'im.imp_code',
-                    'im.inv_no',
-                    's.sup_name',
-                    'b.b_name',
-                    'b.b_id',
+                    // 'im.imp_code',
+                    // 'im.inv_no',
+                    // 's.sup_name',
+                    // 'b.b_name',
+                    'g.mr_buyer_b_id as b_id',
                     'g.package',
-                    DB::raw("COALESCE(st.stl_no,gst.stl_no) as stl_no"),
+                    // DB::raw("COALESCE(st.stl_no,gst.stl_no) as stl_no"),
                     'g.challan_no',
-                    'clr.clr_name',
+                    // 'clr.clr_name',
                     'f.clr_name as ref_clr_name',
-                    'gid.gate_in_id',
-                    'pr.po_id'
+                    'im.gi_id as gate_in_id',
+                    // 'pr.po_id'
                 )
-                ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
-                ->leftJoin('mbm_store_inventory.gate_in AS g', 'gid.gate_in_id', 'g.id')
-                ->leftJoin('mbmcomm.import_master AS im', 'gid.import_master_id', 'im.id')
-                ->leftJoin('mr_supplier AS s', 'g.mr_supplier_id', 's.sup_id')
-                ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
-                ->leftJoin('mr_style AS st', 'f.stl_id', 'st.stl_id')
-                ->leftJoin('mr_style AS gst', 'gid.stl_id', 'gst.stl_id')
-                ->leftJoin('mr_material_color AS clr', 'f.clr_id', 'clr.clr_id')
-                ->leftJoin('mbm_store_inventory.po_roll as pr', 'f.id', 'pr.st_inspection_fabric_id')
+                ->join('mbm_store_inventory.st_inspection_master AS im', 'f.inspection_id', 'im.id')
+                ->join('mbm_store_inventory.gate_in AS g', 'im.gi_id', 'g.id')
+                // ->leftJoin('mbmcomm.import_master AS im', 'gid.import_master_id', 'im.id')
+                // ->leftJoin('mr_supplier AS s', 'g.mr_supplier_id', 's.sup_id')
+                // ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
+                // ->leftJoin('mr_style AS st', 'f.stl_id', 'st.stl_id')
+                // ->leftJoin('mr_style AS gst', 'gid.stl_id', 'gst.stl_id')
+                // ->leftJoin('mr_material_color AS clr', 'f.clr_id', 'clr.clr_id')
+                // ->leftJoin('mbm_store_inventory.po_roll as pr', 'f.id', 'pr.st_inspection_fabric_id')
                 ->where([
-                    ['gid.gate_in_id', $request->gate_in_id], ['f.reference_clr_id', $request->reference_clr_id],
-                    ['f.reference_clr_code', $request->reference_clr_code], ['f.clr_name', $request->ref_clr_name]
+                    ['im.gi_id', $request->gate_in_id], ['f.reference_clr_id', $request->reference_clr_id],
+                    ['f.reference_clr_code', $request->reference_clr_code], ['f.clr_name', $request->ref_clr_name],
+                    ['f.stl_id',$request->stl_id]
                 ])
                 ->get();
 
             $st_inspection_fabric_child = DB::table('mbm_store_inventory.st_inspection_fabric_child')->whereIn('inspection_fabric_id', $data['inspection_data']->pluck('id'))->get();
-            collect($data['inspection_data'])->map(function ($q) use ($st_inspection_fabric_child) {
+            collect($data['inspection_data'])->map(function ($q) use ($st_inspection_fabric_child,$roll_po) {
                 $child = $st_inspection_fabric_child->where('inspection_fabric_id', $q->id)->sortBy('serial');
                 if ($child->count() == 0) {
                     $wash = [];
@@ -676,11 +678,12 @@ class FabricInspectionController extends Controller
                 } else {
                     $q->wash_data = $child->values();
                 }
-
+                $q->po_id = isset($roll_po[$q->id]) ? $roll_po[$q->id] : '';
                 return $q;
             });
 
             $shrinkage_group = DB::table('mbm_store_inventory.st_shrinkage_group');
+
             if (isset($data['inspection_data'][0]->b_id) && $data['inspection_data'][0]->b_id == '68') {
                 $shrinkage_group->where('buyer_id', 68);
             } else {
@@ -691,21 +694,18 @@ class FabricInspectionController extends Controller
             $color = material_color_by_id();
             $data['color'] = $color;
             $data['gate_id_details'] = DB::table('mbm_store_inventory.gate_in_details as gid')
-                ->leftJoin('cm_pi_details as cpd', 'gid.cm_pi_details_id', 'cpd.id')
-                ->leftJoin('cm_pi_master as cpm', 'cpd.pi_id', 'cpm.id')
-                ->leftJoin('mr_order_entry as o', 'gid.order_id', 'o.order_id')
-                ->leftJoin('mr_style AS gst', 'gid.stl_id', 'gst.stl_id')
+                ->join('cm_pi_details as cpd', 'gid.cm_pi_details_id', 'cpd.id')
+                ->join('cm_pi_master as cpm', 'cpd.pi_id', 'cpm.id')
+                ->join('mr_order_entry as o', 'gid.order_id', 'o.order_id')
+                ->join('mr_style AS gst', 'gid.stl_id', 'gst.stl_id')
                 ->leftJoin('mr_article as art', 'gid.art_id', 'art.id')
                 ->where('gid.gate_in_id', $request->gate_in_id)
-                ->select('gid.id', 'cpm.pi_no', 'gid.order_id', 'o.order_code', 'gid.stl_id', 'gst.stl_no', DB::raw("CONCAT(gst.stl_no,' | ',o.order_code) as style_order"), 'art.art_name')
+                ->select('gid.id', 'cpm.pi_no', 'gid.order_id',
+                 DB::raw("CONCAT(gst.stl_no,' | ',o.order_code) as style_order"), 'art.art_name')
                 ->get();
 
             $data['order_list'] = collect($data['gate_id_details'])->unique('order_id');
-            $data['po_list'] = DB::table('mr_purchase_order')->whereIn('po_id', collect($data['inspection_data'])->pluck('po_id')->unique()->all())->select('po_id', 'po_no', 'clr_id')->get();
-            collect($data['po_list'])->map(function ($q) use ($color) {
-                $q->po_no = $q->po_no . ' | ' . $color[$q->clr_id]->clr_name ?? null;
-                return $q;
-            });
+
             // $data['invoice_no'] = collect($data['inspection_data'])->first()->inv_no;
             // $data['clr_name'] = collect($data['inspection_data'])->first()->ref_clr_name;
 
@@ -720,65 +720,61 @@ class FabricInspectionController extends Controller
     public function inspectionBulkStore(Request $request)
     {
         $data['type'] = 'error';
+        DB::beginTransaction();
         try {
+
             $st_inspection_fabric_child_ids = DB::table('mbm_store_inventory.st_inspection_fabric_child')->whereIn('inspection_fabric_id', collect($request->inspection_data)->pluck('id'))->pluck('id')->toArray();
             $new_st_inspection_fabric_child_ids = [];
+            $counter = 0;
+            $inspectionData = collect($request->inspection_data)->chunk(50);
 
-            foreach ($request->inspection_data as $inspection) {
-                $inspection_fabric = InspectionFabric::findOrFail($inspection['id']);
+            foreach ($inspectionData as $inspection_data) {
+                foreach ($inspection_data as $inspection) {
+                    $inspection_fabric = InspectionFabric::findOrFail($inspection['id']);
+                    $inspection_fabric->update(collect($inspection)->only(['act_width','order_id','stl_id','po_id','gi_child_id','shrinkage_group','shade','remarks','after_clr_id','avg_shrinkage_length','avg_shrinkage_width'])->merge(['inspection_entry_status' => 1])->all());
 
-                $inspection_fabric->act_width = $inspection['act_width'];
-                $inspection_fabric->order_id = $inspection['order_id'];
-                $inspection_fabric->stl_id = $inspection['stl_id'];
-                $inspection_fabric->po_id = $inspection['po_id'];
-                $inspection_fabric->gi_child_id = $inspection['gi_child_id'];
-                $inspection_fabric->shrinkage_group = $inspection['shrinkage_group'];
-                $inspection_fabric->shade = $inspection['shade'];
-                $inspection_fabric->remarks = $inspection['remarks'];
-                $inspection_fabric->after_clr_id = $inspection['after_clr_id'];
-                $inspection_fabric->avg_shrinkage_length = $inspection['avg_shrinkage_length'] ?? null;
-                $inspection_fabric->avg_shrinkage_width = $inspection['avg_shrinkage_width'] ?? null;
-                $inspection_fabric->inspection_entry_status = 1;
-                $inspection_fabric->update();
-
-                foreach ($inspection['wash_data'] as $w_key => $wash_data) {
-                    $inspection_fabric_child = InspectionFabricChild::updateOrCreate(
-                        ['id' => $wash_data['id']],
-                        [
-                            'inspection_fabric_id' => $inspection_fabric->id ??  null,
-                            'inspection_id' => $inspection_fabric->inspection_id ??  null,
-                            'gi_child_id' => $inspection_fabric->gi_child_id ??  null,
-                            'before_wash_width' => $wash_data['before_wash_width'] ??  null,
-                            'before_wash_length' => $wash_data['before_wash_length'] ??  null,
-                            'length_1' => $wash_data['length_1'] ??  null,
-                            'length_2' => $wash_data['length_2'] ??  null,
-                            'length_3' => $wash_data['length_3'] ??  null,
-                            'width_1' => $wash_data['width_1'] ??  null,
-                            'width_2' => $wash_data['width_2'] ??  null,
-                            'width_3' => $wash_data['width_3'] ??  null,
-                            'avg_length' => $wash_data['avg_length'] ??  null,
-                            'avg_width' => $wash_data['avg_width'] ??  null,
-                            'shrinkage_length' => $wash_data['shrinkage_length'] ??  null,
-                            'shrinkage_width' => $wash_data['shrinkage_width'] ??  null,
-                            'serial' => $w_key + 1 ??  null,
-                            'updated_by' => auth()->user()->id
-                        ]
-                    );
-                    $new_st_inspection_fabric_child_ids[] = $inspection_fabric_child->id;
+                    foreach ($inspection['wash_data'] as $w_key => $wash_data) {
+                        $inspection_fabric_child = InspectionFabricChild::updateOrCreate(
+                            ['id' => $wash_data['id']],
+                            collect($wash_data)->only(['before_wash_width','before_wash_length',
+                            'length_1','length_2','length_3',
+                            'width_1','width_2','width_3',
+                            'avg_length','avg_width','shrinkage_length','shrinkage_width'])->merge([
+                                'inspection_fabric_id' => $inspection_fabric->id ??  null,
+                                'inspection_id' => $inspection_fabric->inspection_id ??  null,
+                                'gi_child_id' => $inspection_fabric->gi_child_id ??  null,
+                                'serial' => $w_key + 1 ??  null,
+                                'updated_by' => auth()->user()->id
+                            ])->all()
+                        );
+                        $new_st_inspection_fabric_child_ids[] = $inspection_fabric_child->id;
+                        if($inspection_fabric && $inspection_fabric_child)
+                        {
+                            $counter++;
+                        }
+                    }
+                    DB::table('mbm_store_inventory.po_roll')->where('st_inspection_fabric_id', $inspection['id'])->update(["po_id" => $inspection['po_id'], 'gate_in_id' => $inspection['gate_in_id']]);
                 }
-
-                DB::table('mbm_store_inventory.po_roll')->where('st_inspection_fabric_id', $inspection['id'])->update(["po_id" => $inspection['po_id'], 'gate_in_id' => $inspection['gate_in_id']]);
             }
             $removed_st_inspection_fabric_child_ids = array_diff($st_inspection_fabric_child_ids, $new_st_inspection_fabric_child_ids);
+            if(count($removed_st_inspection_fabric_child_ids) > 0)
+            {
+                DB::table('mbm_store_inventory.st_inspection_fabric_child')->whereIn('id', $removed_st_inspection_fabric_child_ids)->delete();
+            }
+            if($counter > 0)
+            {
+                $data['type'] = 'success';
+                $data['message'] = 'Successfully Updated inspection';
+            }else{
+                $data['message'] = 'Failed To Update';
+            }
 
-            DB::table('mbm_store_inventory.st_inspection_fabric_child')->whereIn('id', $removed_st_inspection_fabric_child_ids)->delete();
-            $data['type'] = 'success';
-            $data['message'] = 'Successfully Updated inspection';
-            return $data;
+            DB::commit();
         } catch (\Exception $e) {
+            DB::rollback();
             $data['message'] = $e->getMessage();
-            return $data;
         }
+        return response()->json($data);
     }
 
     public function inspectionExcel(Request $request)
@@ -817,17 +813,18 @@ class FabricInspectionController extends Controller
                 ->leftJoin('mr_material_color AS clr', 'f.clr_id', 'clr.clr_id')
                 ->leftJoin('mbm_store_inventory.po_roll as pr', 'f.id', 'pr.st_inspection_fabric_id')
                 ->leftJoin('mr_article AS art', 'gid.art_id', 'art.id')
-              
+
                 ->where([
                     ['gid.gate_in_id', $request->gate_in_id], ['f.reference_clr_id', $request->reference_clr_id],
-                    ['f.reference_clr_code', $request->reference_clr_code], ['f.clr_name', $request->ref_clr_name]
+                    ['f.reference_clr_code', $request->reference_clr_code], ['f.clr_name', $request->ref_clr_name],
+                    ['f.stl_id',$request->stl_id]
                 ])
                 ->get();
 
-             
+
 
             $shrinkage_group_id =  collect($data['inspection_data'])->unique('shrinkage_group')->whereNotNull('shrinkage_group')->pluck('shrinkage_group');
-           
+
             if(count($shrinkage_group_id)>0)
             {
             $data_shrinkage_group = DB::table('mbm_store_inventory.st_shrinkage_group')
@@ -838,8 +835,10 @@ class FabricInspectionController extends Controller
 
 
 
-            $data['shrinkageGroupData'] = collect($data['inspection_data']->groupBy(['shrinkage_group']))->map(function ($value,$key) use ($data_shrinkage_group) {
-                $data = collect($value)->first();
+            $data['shrinkageGroupData'] = collect($data['inspection_data']->unique('shrinkage_group')->whereNotNull('shrinkage_group')->groupBy(['shrinkage_group']))->map(function ($value,$key) use ($data_shrinkage_group) {
+
+                $data = $value[0];
+
                 $data_sg = $data_shrinkage_group[$data->shrinkage_group];
                 $value->shrinkage_string = 'SG# '.$key.' : L= '.$data_sg->min_length_percentage.' to '.$data_sg->max_length_percentage.' %, '.'W= '.$data_sg->min_width_percentage.' to '.$data_sg->max_width_percentage.' %= '.count($value).' rl ' ;
                 return $value->shrinkage_string;
@@ -849,7 +848,7 @@ class FabricInspectionController extends Controller
             {
             $data['shrinkageGroupData'] = [];
             }
-   
+
 
             $st_inspection_fabric_child = DB::table('mbm_store_inventory.st_inspection_fabric_child')->whereIn('inspection_fabric_id', $data['inspection_data']->pluck('id'))->get();
             collect($data['inspection_data'])->map(function ($q) use ($st_inspection_fabric_child) {
@@ -920,7 +919,7 @@ class FabricInspectionController extends Controller
             $data['gate']->color = $request->ref_clr_name ?? null;
             $data['exp_type'] = $request->type;
             $filename = 'Ins_PKG_' . $data['gate']->package . '_' . $data['gate']->color;
-            
+
 
             if ($request->type == '2') {
                 $filename .= '.xlsx';

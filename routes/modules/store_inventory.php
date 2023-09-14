@@ -79,6 +79,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::delete('/roll_delete/{id}', 'InitialInventoryController@roll_delete');
         Route::get('/store_grn_data/{gi_id}', 'InitialInventoryController@store_grn_data');
         Route::get('/color-list', 'InitialInventoryController@color_list');
+        Route::get('/head-cut/export/excel/{gi_id}/{clr_id}', 'InitialInventoryController@export_head_cut');
     });
 
     /* inspection */

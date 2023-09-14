@@ -34,7 +34,7 @@ class SupportController extends Controller
     {
         $data['type'] = $type;
         if($type == 'tiffin-dinner'){
-            $data['units'] = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [1,2,3])->sortBy('hr_unit_id')->pluck('hr_unit_name', 'hr_unit_id');
+            $data['units'] = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [1])->sortBy('hr_unit_id')->pluck('hr_unit_name', 'hr_unit_id');
             $data['bill_type'] = collect(bill_type_by_id());
             /*$data['units'] = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [1,2,3])->sortBy('hr_unit_id')->values();
             $data['from_date'] = date('Y-m-d');
@@ -495,7 +495,9 @@ class SupportController extends Controller
             return $data;
         }
         
-        /*$getBill = DB::table("hr_bill AS t")
+        
+        if($params['unit'] == 2){
+            /*DB::table("hr_bill AS t")
             ->select('t.*', 'b.as_designation_id', 'b.as_location', 'b.as_subsection_id', 'b.as_department_id', 'b.as_unit_id', 'b.associate_id')
             ->leftJoin('hr_as_basic_info AS b', function($q){
                 $q->on('b.as_id', 't.as_id');
@@ -504,7 +506,6 @@ class SupportController extends Controller
             ->where('b.as_unit_id', $params['unit'])
             ->where('t.bill_date', $in_date)
             ->delete();*/
-        if($params['unit'] == 2){
             $this->setTiffinBillCEIL($in_date, $params['bill_type']);
         }
 
@@ -681,7 +682,7 @@ class SupportController extends Controller
 
         $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($in_date)));
         $getatt = DB::table('hr_attendance_ceil AS m')
-            ->select('m.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.associate_id', 'b.as_emp_type_id', 'b.as_designation_id', 'b.as_section_id', DB::raw('TIME(shift_start) AS shift_time'), DB::raw('TIME(in_time) AS intime'))
+            ->select('m.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.associate_id', 'b.as_emp_type_id', 'b.as_designation_id', 'b.as_section_id', DB::raw('TIME(shift_start) AS shift_time'), DB::raw('TIME(in_time) AS intime'), DB::raw('TIME(out_time) AS outtime'))
             ->join('hr_as_basic_info AS b', function($q){
                 $q->on('b.as_id', 'm.as_id');
             })
@@ -696,17 +697,11 @@ class SupportController extends Controller
             ->where('b.as_subsection_id', '!=', 108)
             ->whereNotIn('b.as_department_id', [53,64])
             ->get()->groupBy('shift_time', true);
-        // dd($getatt);
         foreach ($getatt as $key => $att) {
             
             if($key == '06:00:00'){
-                dd("HI");
-                $att = collect($att)->where('intime','>', '18:59:59');
-                dd($att);
+                $att = collect($att)->where('outtime','>', '18:59:59');
                 foreach ($att as $key1 => $value) {
-                    if($value->out_time > '2023-08-01 19:00:00'){
-                        dd($value);
-                    }
                     $inDate = $value->in_date;
                     $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($inDate)));
                     $amount = 0;
@@ -725,7 +720,6 @@ class SupportController extends Controller
                         if($specialFlag == 1 && in_array($amount, [20, 30])){
                             $amount = $amount == 20?25:40;
                         }
-                        dd($value, $amount);
                         $insert[] = [
                             'as_id' => $value->as_id,
                             'bill_date' => $value->in_date,
@@ -736,8 +730,7 @@ class SupportController extends Controller
                     }
                 }
             }elseif($key == '07:00:00'){
-                $att = collect($att)->where('intime','>', '19:59:59');
-                dd($att);
+                $att = collect($att)->where('outtime','>', '19:59:59');
                 foreach ($att as $key1 => $value) {
                     $inDate = $value->in_date;
                     $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($inDate)));
@@ -753,7 +746,6 @@ class SupportController extends Controller
                         $amount = 70;
                     }
                     if($amount > 0){
-                        dd($value, $amount);
                         $specialFlag = $this->getCheckSpecialEmp($value);
                         if($specialFlag == 1 && in_array($amount, [20, 30])){
                             $amount = $amount == 20?25:40;
@@ -768,9 +760,7 @@ class SupportController extends Controller
                     }
                 }
             } elseif($key == '08:00:00'){
-                dd(strtotime(date('Y-m-d H:i:s', strtotime('2023-08-01 17:01:01'))), strtotime('2023-08-01 21:00:00'));
-                $att = collect($att)->where('intime','>', '20:59:59');
-                dd($att);
+                $att = collect($att)->where('outtime','>', '20:59:59');
                 foreach ($att as $key1 => $value) {
                     $inDate = $value->in_date;
                     $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($inDate)));

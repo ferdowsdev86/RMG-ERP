@@ -198,7 +198,7 @@
   <hr class="mt-2">
   <div class="form-group has-float-label select-search-group">
     <?php
-      $salaryType = ['salary'=>'Salary', 'o-et'=>'E-OT'];
+      $salaryType = ['salary'=>'Salary', 'o-et'=>'E-Payment', 'a-salary'=>'Temp'];
     ?>
     {{ Form::select('salary_type', $salaryType, 'salary', ['placeholder'=>'Select Sheet Type', 'class'=>'form-control capitalize select-search', 'id'=>'salaryType']) }}
     <label for="salaryType">Payment Sheet</label>

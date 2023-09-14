@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\StoreInventory\GateIn;
 use App\Services\Common\CommonService;
+use App\Exports\StoreInventory\HeadCut;
 use App\Models\PmsModels\Accounts\Entry;
 use App\Services\Finance\FinanceService;
 use App\Models\Commercial\ImportCfCharge;
@@ -820,14 +821,12 @@ class InitialInventoryController extends Controller
                                         'pkg_uom_id' => null,
                                         'pi_uom' => $unit_p->pluck('measurement_short_name')->unique()->first() ?? null,
                                         'pkg_uom' => null,
-                                        'article_name' => isset($unit_p->first()->article_id) ? $article_by_id[$unit_p->first()->article_id]->art_name : null,
+                                        'article_name' => isset($unit_p->first()->article_id) && $unit_p->first()->article_id != 0 ? $article_by_id[$unit_p->first()->article_id]->art_name : null,
                                         'article_id' => $unit_p->first()->article_id ?? null,
                                         'pi_date' => $unit_p->pluck('pi_date')->unique()->first() ?? null,
                                         'unit_price' => (string)$unit_p->avg('pi_unit_price') ?? null,
                                         'reference_clr_name' => $unit_p->first()->clr_name,
                                     ];
-
-
                                     $receive_data = collect($gate_in_details)->where('pi_id', $pi_id)->where('mr_cat_item_id', $item_id)
                                         ->where('clr_id', $clr_id);
                                     // if ($gate_in_data->mr_cat_id == "1") {
@@ -909,8 +908,6 @@ class InitialInventoryController extends Controller
                         // }
                     }
                 }
-
-
 
                 $pi_data = collect($pi_data);
             }
@@ -3268,8 +3265,25 @@ class InitialInventoryController extends Controller
                         $po->roll_ids = [];
                         $po_qty = $po->qty;
                         foreach ($pi['rolls'] as $roll) {
-                            if (($pkey + 1) != count($po_list)) {
-                                if (($po_qty >= ($roll['inv_yds'] * 0.4)) && !in_array($roll['id'], $po_roll_id)) {
+                            if(!in_array($roll['id'], $po_roll_id))
+                            {
+                                if (($pkey + 1) != count($po_list)) {
+                                    if (($po_qty >= ($roll['inv_yds'] * 0.4)) && !in_array($roll['id'], $po_roll_id)) {
+                                        $po_qty -= $roll['inv_yds'];
+                                        $po_roll_id[] = $roll['id'];
+                                        $po->inv_qty += $roll['inv_yds'];
+                                        $po_data[] = [
+                                            'gate_in_id' => $request->gi_id,
+                                            'po_id' => $po->po_id,
+                                            'st_inspection_fabric_id' => $roll['id'],
+                                            'po_qty' => $po->qty,
+                                            'roll_qty' => $roll['inv_yds'],
+                                            'created_by' => auth()->user()->id,
+                                            'created_at' => date('Y-m-d H:i:s')
+                                        ];
+                                    }
+                                }else{
+
                                     $po_qty -= $roll['inv_yds'];
                                     $po_roll_id[] = $roll['id'];
                                     $po->inv_qty += $roll['inv_yds'];
@@ -3283,21 +3297,7 @@ class InitialInventoryController extends Controller
                                         'created_at' => date('Y-m-d H:i:s')
                                     ];
                                 }
-                            }else{
-                                $po_qty -= $roll['inv_yds'];
-                                $po_roll_id[] = $roll['id'];
-                                $po->inv_qty += $roll['inv_yds'];
-                                $po_data[] = [
-                                    'gate_in_id' => $request->gi_id,
-                                    'po_id' => $po->po_id,
-                                    'st_inspection_fabric_id' => $roll['id'],
-                                    'po_qty' => $po->qty,
-                                    'roll_qty' => $roll['inv_yds'],
-                                    'created_by' => auth()->user()->id,
-                                    'created_at' => date('Y-m-d H:i:s')
-                                ];
                             }
-
 
                         }
                     }
@@ -3496,8 +3496,24 @@ class InitialInventoryController extends Controller
                         $po->roll_ids = [];
                         $po_qty = $po->qty;
                         foreach ($pi['rolls'] as $roll) {
-                            if (($pkey + 1) != count($po_list)) {
-                                if (($po_qty >= ($roll['inv_yds'] * 0.4)) && !in_array($roll['id'], $po_roll_id)) {
+                            if(!in_array($roll['id'], $po_roll_id))
+                            {
+                                if (($pkey + 1) != count($po_list)) {
+                                    if (($po_qty >= ($roll['inv_yds'] * 0.4)) && !in_array($roll['id'], $po_roll_id)) {
+                                        $po_qty -= $roll['inv_yds'];
+                                        $po_roll_id[] = $roll['id'];
+                                        $po->inv_qty += $roll['inv_yds'];
+                                        $po_data[] = [
+                                            'gate_in_id' => $request->gi_id,
+                                            'po_id' => $po->po_id,
+                                            'st_inspection_fabric_id' => $roll['id'],
+                                            'po_qty' => $po->qty,
+                                            'roll_qty' => $roll['inv_yds'],
+                                            'created_by' => auth()->user()->id,
+                                            'created_at' => date('Y-m-d H:i:s')
+                                        ];
+                                    }
+                                }else{
                                     $po_qty -= $roll['inv_yds'];
                                     $po_roll_id[] = $roll['id'];
                                     $po->inv_qty += $roll['inv_yds'];
@@ -3511,19 +3527,6 @@ class InitialInventoryController extends Controller
                                         'created_at' => date('Y-m-d H:i:s')
                                     ];
                                 }
-                            }else{
-                                $po_qty -= $roll['inv_yds'];
-                                $po_roll_id[] = $roll['id'];
-                                $po->inv_qty += $roll['inv_yds'];
-                                $po_data[] = [
-                                    'gate_in_id' => $request->gi_id,
-                                    'po_id' => $po->po_id,
-                                    'st_inspection_fabric_id' => $roll['id'],
-                                    'po_qty' => $po->qty,
-                                    'roll_qty' => $roll['inv_yds'],
-                                    'created_by' => auth()->user()->id,
-                                    'created_at' => date('Y-m-d H:i:s')
-                                ];
                             }
                         }
                     }
@@ -3974,5 +3977,26 @@ class InitialInventoryController extends Controller
         ->select('clr_id','clr_name')
         ->get();
         return response()->json($data);
+    }
+
+    public function export_head_cut($gi_id, $clr_id)
+    {
+        $rolls_data = DB::table('mbm_store_inventory.st_inspection_fabric as sti')
+            ->join('mbm_store_inventory.st_inspection_master as im', 'sti.inspection_id', 'im.id')
+            ->join('mbm_store_inventory.gate_in as gi', 'im.gi_id', 'gi.id')
+            ->leftJoin('mbmcomm.import_master as imp', 'gi.import_master_id', 'imp.id')
+            ->leftJoin('mbmcomm.btb_master as btb', 'imp.btb_master_id', 'btb.id')
+            ->leftJoin('cm_file as fl', 'btb.file_id', 'fl.id')
+            ->leftJoin('mr_supplier as sup', 'btb.mr_supplier_id', 'sup.sup_id')
+            ->leftJoin('mr_style as s', 'sti.stl_id', 's.stl_id')
+            ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', 'byr.b_id')
+            ->where('im.gi_id', $gi_id)
+            ->where('clr_group_id', $clr_id)
+            ->select('sti.*', 'im.gi_id', 'fl.file_no', 'byr.b_name', 'sup.sup_name', 'gi.inv_no', 'gi.package','gi.receive_date', 's.stl_no', DB::raw("CONCAT(REPLACE(sti.clr_group_name,' ','_'),'_',sti.clr_group_code) as ref_code"))
+            ->orderBy('sti.id', 'asc')->get();
+
+        $filename = 'Head_cut'.$rolls_data->first()->inv_no;
+        $filename .= '.xlsx';
+        return Excel::download(new HeadCut($rolls_data), $filename);
     }
 }

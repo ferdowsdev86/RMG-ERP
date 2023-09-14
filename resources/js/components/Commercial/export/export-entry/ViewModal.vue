@@ -626,8 +626,8 @@
                                         <td width="25%" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ item.vessel_sail }}</b></td>
                                     </tr>
                                     <tr>
-                                        <td width="25%" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>Vessel No.</b></td>
-                                        <td width="25%" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ item.feeder_vessel }}</b></td>
+                                        <td width="25%" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>Vessel Name & Voyage No.</b></td>
+                                        <td width="25%" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ item.feeder_vessel }} {{  item.feeder_voyage_no ? ', '+item.feeder_voyage_no : ''}}</b></td>
                                     </tr>
                                     <tr>
                                         <td colspan="2" style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">

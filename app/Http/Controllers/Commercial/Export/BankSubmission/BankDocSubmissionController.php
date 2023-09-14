@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\ExportMaster;
 use App\Models\Commercial\BankDocSubmission;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class BankDocSubmissionController extends Controller
 {
@@ -18,7 +19,7 @@ class BankDocSubmissionController extends Controller
         ->get()
         ->groupBy('bank_doc_sub_id');
 
-        $data['doc_submissions'] = collect(DB::table('mbmcomm.bank_doc_submission as a')
+        $data['doc_submissions'] =  collect(DB::table('mbmcomm.bank_doc_submission as a')
         ->leftJoin('bank as b','a.bank_id','=','b.id')
         ->leftJoin('mr_buyer_notify_parties as np', 'a.notify_party_id', '=', 'np.id')
         ->select('a.*','np.name as np_name','b.bank_name')
@@ -37,6 +38,37 @@ class BankDocSubmissionController extends Controller
         });
         $data['date'] = date('Y-m-d');
        return view('commercial.export.export_bank_submission.export_bank_doc_submission', compact('data'));
+    }
+
+    public function dataTable(Request $request)
+    {
+        $query = BankDocSubmission::with(['bank:id,bank_name','invoices:id,bank_doc_sub_id,invoice_no'])
+        ->when($request->filled('search'), function ($q) use ($request) {
+            $q->whereHas('bank',function($q)  use ($request){
+                $q->where('bank_name', 'LIKE', "%{$request->search}%");
+            })
+            ->orWhereHas('invoices',function($q)  use ($request){
+                $q->where('invoice_no', 'LIKE', "%{$request->search}%");
+            });
+        })
+        ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+        })
+        ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderByDesc('id');
+        });
+
+        if ($request->per_page == 'All' && $query->count() > 0) {
+            $per_page = $query->count();
+        } else if ($request->per_page == 'All' && $query->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $request->per_page;
+        }
+
+        $query = $query->paginate($per_page);
+
+        return new QueryBuilderBaseDataTableCollection($query);
     }
 
     public function store(Request $request)
@@ -64,6 +96,7 @@ class BankDocSubmissionController extends Controller
             $doc_submission = BankDocSubmission::create([
                 'code' => date('ymdHis'),
                 'date'=> $request->date,
+                'type'=> $request->type,
                 'bank_id' => $invoice['lc_open_bank_id'],
                 'hr_unit_id' => $invoice['unit_id'],
                 'bank_branch_id' => $invoice['bank_branch_id'],
@@ -125,6 +158,7 @@ class BankDocSubmissionController extends Controller
             $invoice = collect($request->invoices)->first();
             $doc_submission = BankDocSubmission::find($request->id)->update([
                 'date'=> $request->date,
+                'type'=> $request->type,
                 'bank_id' => $invoice['lc_open_bank_id'],
                 'hr_unit_id' => $invoice['unit_id'],
                 'bank_branch_id' => $invoice['bank_branch_id'],
@@ -209,8 +243,19 @@ class BankDocSubmissionController extends Controller
             ->first();
         $data->date = strtoupper($data->date);
         $exports = DB::table('mbmcomm.export_master as a')
+        ->leftJoin('buyer_addresses as bd', 'a.buyer_address_id', '=', 'bd.id')
+        ->leftJoin('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
+        ->leftJoin('bank as btb_bnk', 'b.btb_bank_id', '=', 'btb_bnk.id')
+        ->leftJoin('bank_branch as bbb', 'b.buyer_bank_branch_id', '=', 'bbb.id')
+        ->leftJoin('mbmcomm.elc as elc', 'a.elc_id', '=', 'elc.id')
+        ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
+        ->leftJoin('bank_branch as buyerbb', 'elc.buyer_bank_branch_id', '=', 'buyerbb.id')
         ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'a.ship_mode_id', '=', 'ssm.id')
         ->select('a.invoice_no',DB::raw('DATE_FORMAT(a.invoice_date,"%d-%b-%y") as invoice_date'),
+        'a.elc_no',DB::raw("DATE_FORMAT(a.elc_date,'%d-%m-%Y') as elc_date"),
+        'bd.address as buyer_address',
+        DB::raw("COALESCE(btb_bnk.bank_name,buyerb.bank_name) as buyer_bank"),
+        DB::raw("COALESCE(bbb.address,buyerbb.address) as buyer_bank_address"),
         'a.exp_no', DB::raw('DATE_FORMAT(a.exp_date,"%d-%b-%y") as exp_date'),'a.total_invoice_value','ssm.shipping_mode_name','a.ship_mode_id')
         ->where('a.bank_doc_sub_id',$id)
         ->get();
@@ -225,6 +270,34 @@ class BankDocSubmissionController extends Controller
         $data->exp_no = rtrim($exp_no,', ');
         $data->total_value = number_format($total_value,2,'.',',');
         $data->ship_mode = collect($exports)->first()->ship_mode_id;
+        $data->elc_no = collect($exports)->first()->elc_no;
+        $data->elc_date = collect($exports)->first()->elc_date;
+        $data->buyer_address = collect($exports)->first()->buyer_address;
+        $data->buyer_bank = collect($exports)->first()->buyer_bank;
+        $data->buyer_bank_address = collect($exports)->first()->buyer_bank_address;
+        if($data->type == 2)
+        {
+            $documents_headings = collect(json_decode($data->documents_headings))->map(function($q){
+                if($q->id == 18)
+                {
+                    $q->sort_no = 1;
+                }elseif ($q->id == 1) {
+                    $q->sort_no = 2;
+                }elseif ($q->id == 19) {
+                    $q->sort_no = 3;
+                }elseif ($q->id == 2) {
+                    $q->sort_no = 4;
+                }elseif ($q->id == 3) {
+                    $q->sort_no = 5;
+                }elseif ($q->id == 4) {
+                    $q->sort_no = 6;
+                }else{
+                    $q->sort_no = 7;
+                }
+                return $q;
+            })->sortBy('sort_no')->values();
+            $data->documents_headings = json_encode($documents_headings);
+        }
         return response()->json($data);
     }
 

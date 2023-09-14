@@ -19,6 +19,22 @@ Route::group(['middleware' => 'guest'], function(){
 	Route::get('/', 'HomeController@login');
 });
 
+Route::get('receive-code', function() {
+	$receives = \App\Models\StoreInventory\StoreDirectMatetialReceive::get();
+
+	foreach ($receives as $model) {
+		$model->save();
+	}
+});
+
+Route::get('direct-material-receive-mrr', function() {
+	$receives = \App\Models\StoreInventory\StoreDirectMatetialReceive::get();
+
+	$receives = $receives->groupBy('hr_unit_id', 'challan_no');
+
+	return response()->json($receives);
+});
+
 Auth::routes();
 
 // need to modify this routes

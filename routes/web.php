@@ -19,21 +19,15 @@ Route::group(['middleware' => 'guest'], function(){
 	Route::get('/', 'HomeController@login');
 });
 
-Route::get('receive-code', function() {
-	$receives = \App\Models\StoreInventory\StoreDirectMatetialReceive::get();
 
-	foreach ($receives as $model) {
-		$model->save();
-	}
-});
 
-Route::get('direct-material-receive-mrr', function() {
-	$receives = \App\Models\StoreInventory\StoreDirectMatetialReceive::get();
+// Route::get('direct-material-receive-mrr', function() {
+// 	$receives = \App\Models\StoreInventory\StoreDirectMatetialReceive::get();
 
-	$receives = $receives->groupBy('hr_unit_id', 'challan_no');
+// 	$receives = $receives->groupBy('hr_unit_id', 'challan_no');
 
-	return response()->json($receives);
-});
+// 	return response()->json($receives);
+// });
 
 Auth::routes();
 
@@ -43,6 +37,14 @@ Auth::routes();
 Route::get('hr/payroll/earn-leave-job', 'Hr\Payroll\BenefitsCalculationController@leaveJobs');
 
 Route::group(['middleware' => 'auth'], function(){
+
+	Route::get('receive-code', function() {
+		$receives = \App\Models\StoreInventory\StoreDirectMatetialReceive::get();
+	
+		foreach ($receives as $model) {
+			$model->save();
+		}
+	});
 
 	Route::get('/clear-cache', 'HomeController@clear');
 	Route::get('/mmr-report', 'Hr\ReportController@mmr');

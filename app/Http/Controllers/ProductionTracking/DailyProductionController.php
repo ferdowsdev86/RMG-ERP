@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\ProductionTracking;
 
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use App\Models\Merch\Operation;
 use App\Models\Merch\PoSizeQty;
@@ -66,6 +67,7 @@ class DailyProductionController extends Controller
             $getDailyProductionAllData = DB::table('daily_productions as p')
             ->leftJoin('pt_sewing_daily_line_targets as t','p.pt_daily_line_target_id', 't.id')
                     ->select('p.id', 'p.hr_unit_id', 'p.stl_id', 'p.order_id', 'p.mr_operation_type_id', 'p.po_id', 'p.clr_id', 'p.prod_qty', 'p.status', DB::raw("CONCAT_WS('-',t.hr_line_id, p.hr_unit_id, p.po_id, p.clr_id, p.mr_operation_type_id) as group_key"))
+                    ->where('p.prod_date', '<=', $request->production_date)
                     ->get();
                   
             $groupProdSum = [];

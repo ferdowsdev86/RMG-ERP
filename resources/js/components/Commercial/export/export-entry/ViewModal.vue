@@ -678,7 +678,7 @@
 
                                 </tbody>
                             </table>
-                            <table class="table table-bordered custom-table c-table" width="100%">
+                            <table class="table table-bordered custom-table" width="100%">
                                 <tbody>
                                     <template v-if="parseInt(item.packing_data_length) > 0">
                                         <tr>
@@ -697,12 +697,12 @@
                                             <template v-for="(head,j) in po.po_head_list">
                                                 <template v-for="(pitem,k) in head.list">
                                                     <tr :key="i+'_'+j+'_'+k">
-                                                        <td :rowspan="head.rowspan" v-if="k === 0" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}">{{head.style}}</td>
+                                                        <td :rowspan="head.rowspan" style="white-space:nowrap;" v-if="k === 0" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}">{{head.style}}</td>
                                                         <td style="text-align:center;" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}">{{pitem.description}}</td>
                                                         <td style="text-align:center;" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}" :rowspan="head.rowspan" v-if="k === 0">{{head.composition}}</td>
-                                                        <td style="text-align:right;" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}"><b>{{pitem.qty}} Pcs</b></td>
-                                                        <td style="text-align:right;" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}"><b>{{ item.currency_symbol }}{{number_format(pitem.unit_price)}}</b></td>
-                                                        <td style="text-align:right;" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}"><b>{{ item.currency_symbol }}{{number_format(pitem.value)}}</b></td>
+                                                        <td style="text-align:right;" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}">{{pitem.qty}} Pcs</td>
+                                                        <td style="text-align:right;" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}">{{ item.currency_symbol }}{{number_format(pitem.unit_price)}}</td>
+                                                        <td style="text-align:right;" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}">{{ item.currency_symbol }}{{number_format(pitem.value)}}</td>
                                                     </tr>
                                                 </template>
                                             </template>
@@ -775,13 +775,13 @@
                                     <template v-for="(po,i) in item.packing_data">
                                         <template v-for="(head,j) in po.po_list">
                                             <tr :key="i+'_'+j">
-                                                <td :rowspan="po.po_rowspan" v-if="j === 0"><b>{{po.po_no}}</b></td>
-                                                <td style="text-align:center;"><b>{{head.gender}}</b></td>
-                                                <td style="text-align:center;"><b>{{head.qty}} Pcs</b></td>
-                                                <td style="text-align:center;"><b>{{head.carton}} Ctn</b></td>
-                                                <td style="text-align:center;"><b>{{parseFloat(head.net_weight).toFixed(2)}} Kgs</b></td>
-                                                <td style="text-align:center;"><b>{{parseFloat(head.gross_weight).toFixed(2)}} Kgs</b></td>
-                                                <td style="text-align:center;"><b>{{parseFloat(head.cbm).toFixed(2)}} CBM</b></td>
+                                                <td :rowspan="po.po_rowspan" style="white-space:nowrap;" v-if="j === 0">{{po.po_no}}</td>
+                                                <td style="text-align:center;">{{head.gender}}</td>
+                                                <td style="text-align:center;">{{head.qty}} Pcs</td>
+                                                <td style="text-align:center;">{{head.carton}} Ctn</td>
+                                                <td style="text-align:center;">{{parseFloat(head.net_weight).toFixed(2)}} Kgs</td>
+                                                <td style="text-align:center;">{{parseFloat(head.gross_weight).toFixed(2)}} Kgs</td>
+                                                <td style="text-align:center;">{{parseFloat(head.cbm).toFixed(2)}} CBM</td>
                                             </tr>
                                         </template>
                                     </template>
@@ -1756,6 +1756,16 @@
                                                 </b>
                                             </p>
                                         </td>
+                                        <td style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;" width="50%" v-else-if="parseInt(item.country_id) === 30">
+                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;">Manufacturer:</b></p>
+                                            <p style="margin:0;">
+                                                <b>
+                                                    {{ item.hr_unit_name }} <br>
+                                                    {{ item.hr_unit_address }}<br>
+                                                    {{ item.hr_unit_telephone }}
+                                                </b>
+                                            </p>
+                                        </td>
                                         <td style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;" width="50%" v-else>
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;">{{ parseInt(item.mr_buyer_b_id) === 44 ? 'Shipper' : 'Shipper/Exporter' }}:</b></p>
                                             <p style="margin:0;">
@@ -1791,7 +1801,7 @@
                                             </table>
                                         </td>
                                     </tr>
-                                    <template v-if="parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.country_id) === 10">
+                                    <template v-if="parseInt(item.mr_buyer_b_id) === 68 && [10,30].includes(parseInt(item.country_id))">
                                         <tr>
                                             <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                 <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">CONSIGNEE:</b></p>
@@ -2172,7 +2182,8 @@
                                         <td width="25%" style="text-align:left;border-top:0px;text-transform:uppercase;padding:5px;"><b>Inco Term : {{ item.incoterm }}</b></td>
                                     </tr>
                                     <tr>
-                                        <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Final Destination : {{ item.destination }}</b></td>
+                                        <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;" v-if="parseInt(item.country_id) === 30"><b>Final Destination : ITAPEVI, {{ item.destination }}</b></td>
+                                        <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;" v-else><b>Final Destination : {{ item.destination }}</b></td>
                                         <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Port Of Discharge : {{ item.port_name }}</b></td>
                                         <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Feeder VSL : {{ item.feeder_vessel }} {{ item.feeder_voyage_no }}</b></td>
                                         <td style="text-align:left;text-transform:uppercase;padding:5px;"><b>Sailing On/Or About : {{ item.vessel_sail }}</b></td>
@@ -2436,7 +2447,6 @@
 
                             <table class="table table-bordered custom-table" width="100%">
                                 <tbody>
-
                                     <tr>
                                         <td width="20%" style="text-align:left;padding-top:5px;padding-left:5px;text-transform:uppercase;border-bottom:0px;border-right:0px;border-top:0px;"><b>Total Gross Weight</b></td>
                                         <td style="text-align:left;padding-top:5px;text-transform:uppercase;border-bottom:0px;border-left:0px;border-top:0px;"><b>: {{ parseFloat(item.total_gross_weight).toFixed(2) }} KG</b></td>

@@ -60,6 +60,7 @@
                                             <table class="table table-bordered">
                                                 <thead>
                                                     <tr>
+                                                        <th class="text-right">Sl#</th>
                                                         <th class="text-center" style="position: relative; min-width: 80px;">
                                                             <input
                                                                 type="text"
@@ -251,47 +252,48 @@
                                                             </td>
                                                         </tr>
                                                     </template>
-                                                        <template v-else>
-                                                            <template v-if="tableData.length > 0">
-                                                                <tr v-for="(row, index) in tableData" :key="index">
-                                                                    <td class="text-center" v-html="row.hr_unit_short_name"></td>
-                                                                    <td class="text-center" v-html="row.receive_date"></td>
-                                                                    <td class="text-center" v-html="row.challan_no"></td>
-                                                                    <td class="text-center">{{ !row.grn || row.grn == 'n/a' ?  '-' : row.grn  }}</td>
-                                                                    <td class="text-center text-wrap">{{ !row.category || row.category == 'n/a' ?  '-' : row.category  }}</td>
-                                                                    <td class="text-center text-wrap">{{ !row.b_name || row.b_name == 'n/a' ?  '-' : row.b_name  }}</td>
-                                                                    <td class="text-center text-wrap">{{ !row.sup_name || row.sup_name == 'n/a' ?  '-' : row.sup_name  }}</td>
-                                                                    <td class="text-center text-wrap">
-                                                                        <span>{{ row.item_name }}</span><br />
-                                                                        <small>{{ row.mr_item_description }}</small>
-                                                                    </td>
-                                                                    <td class="text-center text-wrap">{{ !row.cm_file_id || row.cm_file_id == 'n/a' ?  '-' : row.cm_file_id  }}</td>
-                                                                    <td class="text-center text-wrap" v-html="row.mr_style_no"></td>
-                                                                    <td class="text-center text-wrap">{{ !row.art_name || row.art_name == 'n/a' ?  '-' : row.art_name  }}</td>
-                                                                    <td class="text-center text-wrap">{{ !row.mr_order_no || row.mr_order_no == 'n/a' ?  '-' : row.mr_order_no  }}</td>
-                                                                    <td class="text-center text-wrap">{{ !row.clr_name || row.clr_name == 'n/a' ?  '-' : row.clr_name  }}</td>
-                                                                    <td class="text-center text-wrap">{{ !row.mr_po_no || row.mr_po_no == 'n/a' ?  '-' : row.mr_po_no  }}</td>
-                                                                    <td class="text-center text-wrap">{{ !row.shade || row.shade == 'n/a' ?  '-' : row.shade  }}</td>
-                                                                    <td class="text-center text-wrap">{{ !row.size || row.size == 'n/a' ?  '-' : row.size  }}</td>
-                                                                    <td class="text-center text-wrap">{{ !row.width || row.width == 'n/a' ?  '-' : row.width  }}</td>
-                                                                    <!-- <td class="text-center text-wrap" v-html="`${row.quantity} * ${row.unit_price} = ${row.value}`"></td> -->
-                                                                    <td class="text-center text-wrap">{{ !row.uom || row.uom == 'n/a' ?  '-' : row.uom  }}</td>
-                                                                    <td class="text-center text-wrap" v-html="row.quantity"></td>
-                                                                    <td class="text-center">{{ !row.mrr || row.mrr == '' ?  '-' : row.mrr  }}</td>
-                                                                    <td class="text-center text-wrap" v-html="row.unit_price"></td>
-                                                                    <td class="text-center text-wrap" v-html="row.value"></td>
-                                                                    <td class="text-center">
-                                                                        <button class="btn btn-info btn-sm" @click="edit(row)"><i class="las la-edit"></i></button>
-                                                                        <!-- <button class="btn btn-danger btn-sm"><i class="las la-trash-alt"></i></button> -->
-                                                                    </td>
-                                                                </tr>
-                                                            </template>
-                                                            <template v-else>
-                                                                <tr>
-                                                                    <td colspan="12" class="text-center">No record found!</td>
-                                                                </tr>
-                                                            </template>
+                                                    <template v-else>
+                                                        <template v-if="tableData.length > 0">
+                                                            <tr v-for="(row, index) in tableData" :key="index">
+                                                                <td class="text-right">{{ (parseInt(page) * parseInt(meta.per_page)) - parseInt(meta.per_page) + (index + 1) }}</td>
+                                                                <td class="text-center" v-html="row.hr_unit_short_name"></td>
+                                                                <td class="text-center" v-html="row.receive_date"></td>
+                                                                <td class="text-center" v-html="row.challan_no"></td>
+                                                                <td class="text-center">{{ !row.grn || row.grn == 'n/a' ?  '-' : row.grn  }}</td>
+                                                                <td class="text-center text-wrap">{{ !row.category || row.category == 'n/a' ?  '-' : row.category  }}</td>
+                                                                <td class="text-center text-wrap">{{ !row.b_name || row.b_name == 'n/a' ?  '-' : row.b_name  }}</td>
+                                                                <td class="text-center text-wrap">{{ !row.sup_name || row.sup_name == 'n/a' ?  '-' : row.sup_name  }}</td>
+                                                                <td class="text-center text-wrap">
+                                                                    <span>{{ row.item_name }}</span><br />
+                                                                    <small>{{ row.mr_item_description }}</small>
+                                                                </td>
+                                                                <td class="text-center text-wrap">{{ !row.cm_file_id || row.cm_file_id == 'n/a' ?  '-' : row.cm_file_id  }}</td>
+                                                                <td class="text-center text-wrap" v-html="row.mr_style_no"></td>
+                                                                <td class="text-center text-wrap">{{ !row.art_name || row.art_name == 'n/a' ?  '-' : row.art_name  }}</td>
+                                                                <td class="text-center text-wrap">{{ !row.mr_order_no || row.mr_order_no == 'n/a' ?  '-' : row.mr_order_no  }}</td>
+                                                                <td class="text-center text-wrap">{{ !row.clr_name || row.clr_name == 'n/a' ?  '-' : row.clr_name  }}</td>
+                                                                <td class="text-center text-wrap">{{ !row.mr_po_no || row.mr_po_no == 'n/a' ?  '-' : row.mr_po_no  }}</td>
+                                                                <td class="text-center text-wrap">{{ !row.shade || row.shade == 'n/a' ?  '-' : row.shade  }}</td>
+                                                                <td class="text-center text-wrap">{{ !row.size || row.size == 'n/a' ?  '-' : row.size  }}</td>
+                                                                <td class="text-center text-wrap">{{ !row.width || row.width == 'n/a' ?  '-' : row.width  }}</td>
+                                                                <!-- <td class="text-center text-wrap" v-html="`${row.quantity} * ${row.unit_price} = ${row.value}`"></td> -->
+                                                                <td class="text-center text-wrap">{{ !row.uom || row.uom == 'n/a' ?  '-' : row.uom  }}</td>
+                                                                <td class="text-center text-wrap" v-html="row.quantity"></td>
+                                                                <td class="text-center">{{ !row.mrr || row.mrr == '' ?  '-' : row.mrr  }}</td>
+                                                                <td class="text-center text-wrap" v-html="row.unit_price"></td>
+                                                                <td class="text-center text-wrap" v-html="row.value"></td>
+                                                                <td class="text-center">
+                                                                    <button class="btn btn-info btn-sm" @click="edit(row)"><i class="las la-edit"></i></button>
+                                                                    <!-- <button class="btn btn-danger btn-sm"><i class="las la-trash-alt"></i></button> -->
+                                                                </td>
+                                                            </tr>
                                                         </template>
+                                                        <template v-else>
+                                                            <tr>
+                                                                <td colspan="12" class="text-center">No record found!</td>
+                                                            </tr>
+                                                        </template>
+                                                    </template>
                                                         
                                                 </tbody>
                                             </table>
@@ -562,9 +564,10 @@ export default {
             await axios.post("/direct-inventory/material-receives/get-all-with-pagination", {
                 'filter': filter, 
                 'search': this.search,
-                params: {
-                    page: this.page
-                },
+                'page': this.page
+                // params: {
+                //     page: this.page
+                // },
             })
                 .then((response) => {
                     this.tableData = response.data.data;
@@ -697,7 +700,12 @@ export default {
                 filter.date_to = this.passDataToForm.date_to;
             }
             
-            await axios.post("/direct-inventory/material-receives/get-all-with-pagination", {'search': this.search, filter: filter, params: { page: this.page }})
+            await axios.post("/direct-inventory/material-receives/get-all-with-pagination", {
+                'search': this.search, 
+                'filter': filter, 
+                'page': this.page,
+                // params: { page: this.page }
+            })
                 .then((response) => {
                     this.tableData = response.data.data;
                     this.links = response.data.links;
@@ -724,9 +732,10 @@ export default {
             await axios.post("/direct-inventory/material-receives/get-all-with-pagination", {
                 'search': this.search, 
                 'filter': filter, 
-                params: { 
-                    page: this.page 
-                }
+                'page': this.page,
+                // params: { 
+                //     page: this.page 
+                // }
             })
                 .then((response) => {
                     this.tableData = response.data.data;

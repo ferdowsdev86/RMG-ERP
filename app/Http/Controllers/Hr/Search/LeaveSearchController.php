@@ -813,11 +813,12 @@ class LeaveSearchController extends Controller
                 }
 
 
-                $calendar = \Calendar::addEvents($events) //add an array with addEvents
+                /*$calendar = \Calendar::addEvents($events) //add an array with addEvents
                     ->setOptions([ //set fullcalendar options
                         'firstDay' => 1,
                         'defaultDate'=> $firstDayOfMonth
-                    ]);
+                    ]);*/
+                $calendar = [];
                 return view('hr.search.leave.leavesingleemp', compact('result','calendar'))->render();
             } else {
                 return 'No Employee Found';
@@ -830,7 +831,7 @@ class LeaveSearchController extends Controller
     public function getEvents($date,$title,$bgColor,$txtColor)
     {
         $event = [];
-        $event = \Calendar::event(
+        /*$event = \Calendar::event(
             $title, //event title
             true, //full day event?
             new \DateTime($date['start']), //start time (you can also use Carbon instead of DateTime)
@@ -840,7 +841,7 @@ class LeaveSearchController extends Controller
                 'color' => $bgColor,
                 'textColor' => $txtColor
             ] //optionally, you can specify an event ID
-        );
+        );*/
         return $event;
     }
 

@@ -125,7 +125,12 @@ class SewingWIPReportController extends Controller
             $line = line_by_id();
             $color = material_color_by_id();
             $getSize = size_by_id();
-          
+            // $unitName = DB::table('hr_unit as u')
+            //            ->leftJoin('hr_floor as f','f.hr_floor_unit_id', 'u.hr_unit_id')
+            //            ->select('u.hr_unit_name','f.hr_floor_name')
+            //            ->where('u.hr_unit_id',$request->unit_id)
+            //         ->where('f.hr_floor_id',$request->floor_id)
+            //           ->first();
 
             $unitName = DB::table('hr_unit')
             ->where('hr_unit_id',$request->unit_id)
@@ -188,40 +193,34 @@ class SewingWIPReportController extends Controller
                             ->leftJoin('pt_sewing_daily_line_targets as t','p.pt_daily_line_target_id','t.id')
                             ->leftJoin('mr_material_color as c','p.clr_id','c.clr_id')
                             ->select('p.*','t.hr_line_id','s.stl_no', 'o.order_code', 'po.po_no','buyer.b_shortname','t.production_date','c.clr_name',
+                                DB::raw("SUM(CASE WHEN p.status = 'Out' THEN p.prod_qty ELSE 0 END) as totalOutQty"),
+                                DB::raw("SUM(CASE WHEN p.status = 'In' THEN p.prod_qty ELSE 0 END) as totalInQty"),
                                 DB::raw("CONCAT_WS('-',p.stl_id,p.order_id,p.po_id,p.clr_id,p.clr_qty,t.hr_line_id,p.prod_unit_id,p.mr_operation_type_id) as group_key"),
                                 DB::raw("'0' as prod_qty"),
                                 DB::raw("'0' as in_qty"),
                                 DB::raw("'0' as out_qty")
                             )
-                            ->where('p.prod_date', $productionDate)
+                            ->where('p.prod_date', '<=', $productionDate)
                             ->where('p.out_status', '==', 0)
-                            ->where('p.mr_operation_type_id',2)
-                            ->where('p.prod_unit_id',2)
                             ->groupBy('group_key')
                             ->get();
+          
+            $styleNullId = array_diff($targetId->all(), $getProductionId);
+            if(count($styleNullId)>0)
+            {
+              $getTarget = collect($getTarget)->whereNotIn('id', $styleNullId)->all();
+            }
 
-            $getAllData = DB::table('daily_productions as p')
-                            ->leftJoin('pt_sewing_daily_line_targets as t','p.pt_daily_line_target_id','t.id')
-                            ->select('p.*','t.hr_line_id',DB::raw("SUM(CASE WHEN p.status = 'Out' THEN p.prod_qty ELSE 0 END) as totalOutQty"),DB::raw("SUM(CASE WHEN p.status = 'In' THEN p.prod_qty ELSE 0 END) as totalInQty"),DB::raw("CONCAT_WS('-',p.stl_id,p.order_id,p.po_id,p.clr_id,p.clr_qty,t.hr_line_id,p.prod_unit_id,p.mr_operation_type_id) as group_key") )
-                            ->where('p.mr_operation_type_id',2)
-                            ->where('p.prod_unit_id',2)
-                            ->groupBy('group_key')
-                            ->get(); 
+            $productionData = $getProduction;
 
-               $productionData = $getProduction;
-
-               $detailsProData =  collect($getDailyProductionAllData)->map(function ($value) use ($productionData,$productionDate, $getAllData) {
-                $sum_key = $value->stl_id.'-'.$value->order_id.'-'.$value->po_id.'-'.$value->clr_id.'-'.$value->clr_qty.'-'.$value->hr_line_id.'-'.$value->prod_unit_id.'-'.$value->mr_operation_type_id;
+            $detailsProData =  collect($getDailyProductionAllData)->map(function ($value) use ($productionData,$productionDate) {
                 $value->in_qty = $productionData->where('hr_line_id',$value->hr_line_id)->where('po_id',$value->po_id)->where('clr_id',$value->clr_id)->where('clr_qty',$value->clr_qty)->where('status', 'In')->where('production_date', $productionDate)->pluck('prod_qty')->first()??0;
                 $value->out_qty = $productionData->where('hr_line_id',$value->hr_line_id)->where('po_id',$value->po_id)->where('clr_id',$value->clr_id)->where('clr_qty',$value->clr_qty)->where('status', 'Out')->where('production_date', $productionDate)->pluck('prod_qty')->first()??0;
-                $value->totalOutQty = collect($getAllData)->where('group_key', $sum_key)->sum('totalOutQty');
-                $value->totalInQty = collect($getAllData)->where('group_key', $sum_key)->sum('totalInQty');
                 $value->variation = $value->totalInQty-$value->totalOutQty;
                  return $value;
+            })->reject(function ($value) {
+                return ($value->totalInQty < $value->totalOutQty) || ($value->totalInQty == $value->totalOutQty);
             });
-            // ->reject(function ($value) {
-            //     return ($value->totalInQty < $value->totalOutQty) || ($value->totalInQty == 0) || ($value->totalInQty == $value->totalOutQty);
-            // });
           
 
             $prodData = collect($getTarget)->sortBy('line_name')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData){
@@ -316,47 +315,41 @@ class SewingWIPReportController extends Controller
             $productionDate = $request->production_date;
 
             $getDailyProductionAllData = DB::table('daily_productions as p')
-            ->leftJoin('mr_style as s', 'p.stl_id', 's.stl_id')
-            ->leftJoin('mr_order_entry as o', 'p.order_id', 'o.order_id')
-            ->leftJoin('mr_purchase_order as po', 'p.po_id', 'po.po_id')
-            ->leftJoin('mr_buyer as buyer','s.mr_buyer_b_id', 'buyer.b_id')
-            ->leftJoin('pt_sewing_daily_line_targets as t','p.pt_daily_line_target_id','t.id')
-            ->leftJoin('mr_material_color as c','p.clr_id','c.clr_id')
-            ->select('p.*','t.hr_line_id','s.stl_no', 'o.order_code', 'po.po_no','buyer.b_shortname','t.production_date','c.clr_name',
-                DB::raw("CONCAT_WS('-',p.stl_id,p.order_id,p.po_id,p.clr_id,p.clr_qty,t.hr_line_id,p.prod_unit_id,p.mr_operation_type_id) as group_key"),
-                DB::raw("'0' as prod_qty"),
-                DB::raw("'0' as in_qty"),
-                DB::raw("'0' as out_qty")
-            )
-            ->where('p.prod_date', $productionDate)
-            ->where('p.out_status', '==', 0)
-            ->where('p.mr_operation_type_id',2)
-            ->where('p.prod_unit_id',2)
-            ->groupBy('group_key')
-            ->get();
-
-            $getAllData = DB::table('daily_productions as p')
-                        ->leftJoin('pt_sewing_daily_line_targets as t','p.pt_daily_line_target_id','t.id')
-                        ->select('p.*','t.hr_line_id',DB::raw("SUM(CASE WHEN p.status = 'Out' THEN p.prod_qty ELSE 0 END) as totalOutQty"),DB::raw("SUM(CASE WHEN p.status = 'In' THEN p.prod_qty ELSE 0 END) as totalInQty"),DB::raw("CONCAT_WS('-',p.stl_id,p.order_id,p.po_id,p.clr_id,p.clr_qty,t.hr_line_id,p.prod_unit_id,p.mr_operation_type_id) as group_key") )
-                        ->where('p.mr_operation_type_id',2)
-                        ->where('p.prod_unit_id',2)
-                        ->groupBy('group_key')
-                        ->get();   
+                            ->leftJoin('mr_style as s', 'p.stl_id', 's.stl_id')
+                            ->leftJoin('mr_order_entry as o', 'p.order_id', 'o.order_id')
+                            ->leftJoin('mr_purchase_order as po', 'p.po_id', 'po.po_id')
+                            ->leftJoin('mr_buyer as buyer','s.mr_buyer_b_id', 'buyer.b_id')
+                            ->leftJoin('pt_sewing_daily_line_targets as t','p.pt_daily_line_target_id','t.id')
+                            ->leftJoin('mr_material_color as c','p.clr_id','c.clr_id')
+                            ->select('p.*','t.hr_line_id','s.stl_no', 'o.order_code', 'po.po_no','buyer.b_shortname','t.production_date','c.clr_name',
+                                DB::raw("SUM(CASE WHEN p.status = 'Out' THEN p.prod_qty ELSE 0 END) as totalOutQty"),
+                                DB::raw("SUM(CASE WHEN p.status = 'In' THEN p.prod_qty ELSE 0 END) as totalInQty"),
+                                DB::raw("CONCAT_WS('-',p.stl_id,p.order_id,p.po_id,p.clr_id,p.clr_qty,t.hr_line_id,p.prod_unit_id,p.mr_operation_type_id) as group_key"),
+                                DB::raw("'0' as prod_qty"),
+                                DB::raw("'0' as in_qty"),
+                                DB::raw("'0' as out_qty")
+                            )
+                            ->where('p.prod_date', '<=', $productionDate)
+                            ->where('p.out_status', '==', 0)
+                            ->groupBy('group_key')
+                            ->get();
+          
+            $styleNullId = array_diff($targetId->all(), $getProductionId);
+            if(count($styleNullId)>0)
+            {
+              $getTarget = collect($getTarget)->whereNotIn('id', $styleNullId)->all();
+            }
 
             $productionData = $getProduction;
 
-            $detailsProData =  collect($getDailyProductionAllData)->map(function ($value) use ($productionData,$productionDate, $getAllData) {
-                $sum_key = $value->stl_id.'-'.$value->order_id.'-'.$value->po_id.'-'.$value->clr_id.'-'.$value->clr_qty.'-'.$value->hr_line_id.'-'.$value->prod_unit_id.'-'.$value->mr_operation_type_id;
+            $detailsProData =  collect($getDailyProductionAllData)->map(function ($value) use ($productionData,$productionDate) {
                 $value->in_qty = $productionData->where('hr_line_id',$value->hr_line_id)->where('po_id',$value->po_id)->where('clr_id',$value->clr_id)->where('clr_qty',$value->clr_qty)->where('status', 'In')->where('production_date', $productionDate)->pluck('prod_qty')->first()??0;
                 $value->out_qty = $productionData->where('hr_line_id',$value->hr_line_id)->where('po_id',$value->po_id)->where('clr_id',$value->clr_id)->where('clr_qty',$value->clr_qty)->where('status', 'Out')->where('production_date', $productionDate)->pluck('prod_qty')->first()??0;
-                $value->totalOutQty = collect($getAllData)->where('group_key', $sum_key)->sum('totalOutQty');
-                $value->totalInQty = collect($getAllData)->where('group_key', $sum_key)->sum('totalInQty');
                 $value->variation = $value->totalInQty-$value->totalOutQty;
                  return $value;
+            })->reject(function ($value) {
+                return ($value->totalInQty < $value->totalOutQty) || ($value->totalInQty == $value->totalOutQty);
             });
-            // ->reject(function ($value) {
-            //     return ($value->totalInQty < $value->totalOutQty) || ($value->totalInQty == 0) || ($value->totalInQty == $value->totalOutQty);
-            // });
           
 
             $dailyProductionStatusData = collect($getTarget)->sortBy('line_name')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData){

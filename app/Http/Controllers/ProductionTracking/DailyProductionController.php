@@ -261,8 +261,9 @@ class DailyProductionController extends Controller
                     if($status==='Out'){
                         $p->wpInQty = $groupProdSum['In'][$sum_key]??0;
                         $p->in_qty = $p->wpInQty;
-                        $p->wp = (int) $p->wpInQty -  $p->out_qty;
+                    
                         $p->totalQty = $groupProdSum['Out'][$sum_key]??0;
+                        $p->wp = (int) $p->wpInQty -  $p->totalQty;
                     }
                     // $p->totalQty = $poSumOut ?? 0;
                     $p->deletable = ($p->in_qty == 0 && $p->out_qty == 0) ? true : false;

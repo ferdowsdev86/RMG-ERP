@@ -193,7 +193,6 @@ class PackingController extends Controller
                     //     'packing_no' => $packing_no,
                     //     'created_by' => auth()->user()->id,
                     // ];
-
                     $pr_po_packing_id = DB::table('mbm_production.pr_po_packing')->insertGetId([
                         'po_id' => $size_info['po_id'],
                         // 'export_child_po_info_id' => $export_child_po_info_id,
@@ -203,9 +202,9 @@ class PackingController extends Controller
                         'packing_qty' => $size_info['packing_qty'] ?? null,
                         'balance' => $size_info['balance'] ?? null,
 
-                        'gross_weight' => ($mr_purchase_order->mr_buyer_b_id == "51" && isset($value['carton_information']['packing_type']) && ($value['carton_information']['packing_type'] == 'solid' || $value['carton_information']['packing_type'] == 'combine') && isset($size_info['gross_weight'])) ? $size_info['gross_weight'] : null,
+                        'gross_weight' => ($mr_purchase_order->mr_buyer_b_id == "51" && isset($size_info['gross_weight'])) ? $size_info['gross_weight'] : null,
 
-                        'net_weight' => ($mr_purchase_order->mr_buyer_b_id == "51" && isset($value['carton_information']['packing_type']) && ($value['carton_information']['packing_type'] == 'solid' || $value['carton_information']['packing_type'] == 'combine') && isset($size_info['net_weight'])) ? $size_info['net_weight'] : null,
+                        'net_weight' => ($mr_purchase_order->mr_buyer_b_id == "51" && isset($size_info['net_weight'])) ? $size_info['net_weight'] : null,
 
                         'net_net_weight' => $size_info['net_net_weight'] ?? null,
                         'total_weight' => $size_info['total_weight'] ?? null,
@@ -213,7 +212,9 @@ class PackingController extends Controller
                         // 'gender' => $size_info['gender'] ?? null,
                         'kits' => ($mr_purchase_order->mr_buyer_b_id == "51" && isset($value['carton_information']['packing_type']) && ($value['carton_information']['packing_type'] == 'assort' || $value['carton_information']['packing_type'] == 'combine') && isset($size_info['kits'])) ?  $size_info['kits'] : null,
 
-                        'cbm' => ($mr_purchase_order->mr_buyer_b_id == "51" && isset($value['carton_information']['packing_type']) && ($value['carton_information']['packing_type'] == 'solid' || $value['carton_information']['packing_type'] == 'combine') && isset($size_info['cbm'])) ?  $size_info['cbm'] : null,
+                        'cbm' => ($mr_purchase_order->mr_buyer_b_id == "51" && isset($size_info['cbm'])) ?  $size_info['cbm'] : null,
+
+                        'carton_qty' => ($mr_purchase_order->mr_buyer_b_id == "51" && isset($size_info['carton_qty'])) ?  $size_info['carton_qty'] : null,
 
                         'packing_date' => date("Y-m-d"),
                         'packing_no' => $packing_no,
@@ -226,12 +227,11 @@ class PackingController extends Controller
                                 'pr_po_packing_id' => $pr_po_packing_id,
                                 'carton_measurement' => $carton_info['carton_measurement'] ?? null,
                                 'carton_qty' => $carton_info['carton_qty'] ?? null,
-
-                                'cbm' => (isset($value['carton_information']['packing_type']) && ($value['carton_information']['packing_type'] == 'solid' || $value['carton_information']['packing_type'] == 'combine') && isset($carton_info['cbm'])) ?  $carton_info['cbm'] : null,
-
-                                'gross_weight' => (isset($value['carton_information']['packing_type']) && ($value['carton_information']['packing_type'] == 'solid' || $value['carton_information']['packing_type'] == 'combine') && isset($carton_info['gross_weight'])) ? $carton_info['gross_weight'] : null,
-
-                                'net_weight' => (isset($value['carton_information']['packing_type']) && ($value['carton_information']['packing_type'] == 'solid' || $value['carton_information']['packing_type'] == 'combine') && isset($carton_info['net_weight'])) ? $carton_info['net_weight'] : null,
+                                'cbm' => isset($carton_info['cbm']) ?  $carton_info['cbm'] : null,
+                                'per_ctn_gross_weight' => (isset($carton_info['per_ctn_gross_weight'])) ? $carton_info['per_ctn_gross_weight'] : null,
+                                'gross_weight' => isset($carton_info['gross_weight']) ? $carton_info['gross_weight'] : null,
+                                'per_ctn_net_weight' => isset($carton_info['per_ctn_net_weight']) ? $carton_info['per_ctn_net_weight'] : null,
+                                'net_weight' => (isset($carton_info['net_weight'])) ? $carton_info['net_weight'] : null,
 
                             ]);
                         }
@@ -311,6 +311,7 @@ class PackingController extends Controller
                     DB::raw("null AS cbm"),
                     DB::raw("null AS net_weight"),
                     DB::raw("null AS gross_weight"),
+                    DB::raw("null AS carton_qty"),
                 ])
                 ->where('a.po_id', $id)
                 ->whereNotNull('a.qty')
@@ -326,7 +327,7 @@ class PackingController extends Controller
                 $q->pcs_per_ctn = null;
                 $q->carton = null;
                 $q->gross_weight = null;
-                $q->carton_info = [['carton_measurement' => null, 'carton_qty' => null, 'cbm' => null, 'net_weight' => null, 'gross_weight' => null]];
+                $q->carton_info = [['carton_measurement' => null, 'carton_qty' => null, 'cbm' => null, 'net_weight' => null, 'gross_weight' => null, 'per_ctn_net_weight' => null, 'per_ctn_gross_weight' => null]];
                 return $q;
             });
             $data['value'] = $po_sixe_qty;
@@ -860,15 +861,16 @@ class PackingController extends Controller
                 $total_packing_qty = $po_packing->where('po_id', $q->po_id)->where('mr_product_size_id', $q->mr_product_size_id)->sum('packing_qty') ?? 0;
                 $packing_info = $po_packing->where('po_id', $q->po_id)->where('packing_no', $id)->where('mr_product_size_id', $q->mr_product_size_id);
                 if ($packing_info->count() == 0) {
-                    $q->carton_info = [['id' => null, 'carton_measurement' => null, 'carton_qty' => null, 'cbm' => null, 'net_weight' => null, 'gross_weight' => null]];
+                    $q->carton_info = [['id' => null, 'carton_measurement' => null, 'carton_qty' => null, 'cbm' => null, 'net_weight' => null, 'gross_weight' => null, 'per_ctn_net_weight' => null, 'per_ctn_gross_weight' => null]];
                 } elseif ($packing_info->count() > 0) {
-                    $q->carton_info = isset($po_packing_carton[$packing_info->values()[0]->id]) ? $po_packing_carton[$packing_info->values()[0]->id]->toArray() : [['id' => null, 'carton_measurement' => null, 'carton_qty' => null, 'cbm' => null, 'net_weight' => null, 'gross_weight' => null]];
+                    $q->carton_info = isset($po_packing_carton[$packing_info->values()[0]->id]) ? $po_packing_carton[$packing_info->values()[0]->id]->toArray() : [['id' => null, 'carton_measurement' => null, 'carton_qty' => null, 'cbm' => null, 'net_weight' => null, 'gross_weight' => null, 'per_ctn_net_weight' => null, 'per_ctn_gross_weight' => null]];
                 }
                 $q->pcs_per_ctn = $packing_info->sum('pcs_per_ctn') ?? 0;
                 $q->carton = $packing_info->sum('carton') ?? 0;
                 $q->packing_qty = $packing_info->sum('packing_qty') ?? 0;
                 $q->gender = $packing_info->first()->gender ?? '';
                 $q->kits = $packing_info->first()->kits ?? '';
+                $q->carton_qty = $packing_info->first()->carton_qty ?? '';
                 $q->cbm = $packing_info->sum('cbm') ?? 0;
                 $q->balance = $packing_info->sum('balance') ?? 0;
                 $q->gross_weight = $packing_info->sum('gross_weight') ?? 0;

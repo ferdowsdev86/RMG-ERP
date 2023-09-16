@@ -18,7 +18,8 @@ mix.js('resources/js/app.js', 'public/js')
     .js('resources/js/store_app.js', 'public/js')
     .js('resources/js/production_app.js', 'public/js')
     .js('resources/js/others_app.js', 'public/js')
-    .sass('resources/sass/app.scss', 'public/css');
+    .sass('resources/sass/app.scss', 'public/css')
+    .version();
 
 mix.styles([
     'public/assets/css/typography.css',

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\ProductionTracking;
 
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use App\Models\Merch\Operation;
 use App\Models\Merch\PoSizeQty;
@@ -66,6 +67,7 @@ class DailyProductionController extends Controller
             $getDailyProductionAllData = DB::table('daily_productions as p')
             ->leftJoin('pt_sewing_daily_line_targets as t','p.pt_daily_line_target_id', 't.id')
                     ->select('p.id', 'p.hr_unit_id', 'p.stl_id', 'p.order_id', 'p.mr_operation_type_id', 'p.po_id', 'p.clr_id', 'p.prod_qty', 'p.status', DB::raw("CONCAT_WS('-',t.hr_line_id, p.hr_unit_id, p.po_id, p.clr_id, p.mr_operation_type_id) as group_key"))
+                    ->where('p.prod_date', '<=', $request->production_date)
                     ->get();
                   
             $groupProdSum = [];
@@ -259,8 +261,9 @@ class DailyProductionController extends Controller
                     if($status==='Out'){
                         $p->wpInQty = $groupProdSum['In'][$sum_key]??0;
                         $p->in_qty = $p->wpInQty;
-                        $p->wp = (int) $p->wpInQty -  $p->out_qty;
+                    
                         $p->totalQty = $groupProdSum['Out'][$sum_key]??0;
+                        $p->wp = (int) $p->wpInQty -  $p->totalQty;
                     }
                     // $p->totalQty = $poSumOut ?? 0;
                     $p->deletable = ($p->in_qty == 0 && $p->out_qty == 0) ? true : false;

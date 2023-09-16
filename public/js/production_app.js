@@ -2171,10 +2171,10 @@ module.exports = {
 /*!*****************************************!*\
   !*** ./node_modules/axios/package.json ***!
   \*****************************************/
-/*! exports provided: _args, _development, _from, _id, _inBundle, _integrity, _location, _phantomChildren, _requested, _requiredBy, _resolved, _spec, _where, author, browser, bugs, bundlesize, dependencies, description, devDependencies, homepage, jsdelivr, keywords, license, main, name, repository, scripts, typings, unpkg, version, default */
+/*! exports provided: name, version, description, main, scripts, repository, keywords, author, license, bugs, homepage, devDependencies, browser, jsdelivr, unpkg, typings, dependencies, bundlesize, default */
 /***/ (function(module) {
 
-module.exports = JSON.parse("{\"_args\":[[\"axios@0.21.4\",\"D:\\\\fuad.fahim\\\\erpdev\"]],\"_development\":true,\"_from\":\"axios@0.21.4\",\"_id\":\"axios@0.21.4\",\"_inBundle\":false,\"_integrity\":\"sha512-ut5vewkiu8jjGBdqpM44XxjuCjq9LAKeHVmoVfHVzy8eHgxxq8SbAVQNovDA8mVi05kP0Ea/n/UzcSHcTJQfNg==\",\"_location\":\"/axios\",\"_phantomChildren\":{},\"_requested\":{\"type\":\"version\",\"registry\":true,\"raw\":\"axios@0.21.4\",\"name\":\"axios\",\"escapedName\":\"axios\",\"rawSpec\":\"0.21.4\",\"saveSpec\":null,\"fetchSpec\":\"0.21.4\"},\"_requiredBy\":[\"#DEV:/\"],\"_resolved\":\"https://registry.npmjs.org/axios/-/axios-0.21.4.tgz\",\"_spec\":\"0.21.4\",\"_where\":\"D:\\\\fuad.fahim\\\\erpdev\",\"author\":{\"name\":\"Matt Zabriskie\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}],\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"description\":\"Promise based HTTP client for the browser and node.js\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"homepage\":\"https://axios-http.com\",\"jsdelivr\":\"dist/axios.min.js\",\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"license\":\"MIT\",\"main\":\"index.js\",\"name\":\"axios\",\"repository\":{\"type\":\"git\",\"url\":\"git+https://github.com/axios/axios.git\"},\"scripts\":{\"build\":\"NODE_ENV=production grunt build\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"examples\":\"node ./examples/server.js\",\"fix\":\"eslint --fix lib/**/*.js\",\"postversion\":\"git push && git push --tags\",\"preversion\":\"npm test\",\"start\":\"node ./sandbox/server.js\",\"test\":\"grunt test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\"},\"typings\":\"./index.d.ts\",\"unpkg\":\"dist/axios.min.js\",\"version\":\"0.21.4\"}");
+module.exports = JSON.parse("{\"name\":\"axios\",\"version\":\"0.21.4\",\"description\":\"Promise based HTTP client for the browser and node.js\",\"main\":\"index.js\",\"scripts\":{\"test\":\"grunt test\",\"start\":\"node ./sandbox/server.js\",\"build\":\"NODE_ENV=production grunt build\",\"preversion\":\"npm test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\",\"postversion\":\"git push && git push --tags\",\"examples\":\"node ./examples/server.js\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"fix\":\"eslint --fix lib/**/*.js\"},\"repository\":{\"type\":\"git\",\"url\":\"https://github.com/axios/axios.git\"},\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"author\":\"Matt Zabriskie\",\"license\":\"MIT\",\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"homepage\":\"https://axios-http.com\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"jsdelivr\":\"dist/axios.min.js\",\"unpkg\":\"dist/axios.min.js\",\"typings\":\"./index.d.ts\",\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}]}");
 
 /***/ }),
 
@@ -7272,7 +7272,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         // console.log(del.line_id == po.pt_daily_line_target_id)
         return del.po_id == po.po_id && del.line_id == po.pt_daily_line_target_id;
       });
-      console.log(index);
+      // console.log(index);
       if (index != -1) {
         this.deletable.splice(index, 1);
       } else {
@@ -7398,7 +7398,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         fk: fk,
         lk: lk
       };
-      console.log(this.prev_item);
+      // console.log(this.prev_item)
       this.po_data = [];
       this.selected_po = [];
       this.po_loading = true;
@@ -7408,7 +7408,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         input: this.fields
       }).then(function (response) {
         if (response.data.type === 'success') {
-          console.log(response.data.value);
+          // console.log(response.data.value);
           _this5.po_data = response.data.value;
           _this5.po_loading = false;
         } else {
@@ -7667,7 +7667,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.targetLineKey = outputUpdateKeyMap.line_key;
       this.firstOperandQty = prevQty;
       this.autoSaveFlag = false;
-      // console.log(data)
       if (data.id === '') {
         this.autoSaveFlag = true;
       }
@@ -7699,18 +7698,16 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
             var index = value.findIndex(function (v) {
               // console.log(v);
               // console.log(data);
-              return v.po_id == data.po_id;
-            });
-
-            // console.log(index)
-            dailyProduction = _objectSpread(_objectSpread({}, value[index]), {}, {
-              prod_qty: resDataVal[keys].out_qty,
-              pt_daily_line_target_id: resDataVal[keys].id,
-              status: _this8.fields.status,
-              prod_date: resDataVal[keys].production_date,
-              prod_unit_id: resDataVal[keys].hr_unit_id
+              return v.po_id == data.po_id && v.pt_daily_line_target_id == data.pt_daily_line_target_id;
             });
             if (index != -1) {
+              dailyProduction = _objectSpread(_objectSpread({}, value[index]), {}, {
+                prod_qty: resDataVal[keys].out_qty,
+                pt_daily_line_target_id: resDataVal[keys].id,
+                status: _this8.fields.status,
+                prod_date: resDataVal[keys].production_date,
+                prod_unit_id: resDataVal[keys].hr_unit_id
+              });
               mapTreminator = true;
             }
           }
@@ -7727,7 +7724,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           input: this.fields
         });
       }
-      // console.log(dataToBeSent);
       axios.post(this.url + '/production-tracking/hourly-production-outputs', dataToBeSent).then(function (response) {
         _this8.displayHourlyOutputTable = true;
         if (response.data.type == 'success') {
@@ -9718,8 +9714,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         prod_qty: this.newOutputCount,
         nth_hour: this.hour
       });
-      // console.log(dataToBeSent);
-      console.log('request sent');
+      console.log('hourly request sent');
+      console.log(dataToBeSent);
       axios.post('/production-tracking/hourly-production-outputs/new', dataToBeSent).then(function (response) {
         $.notify(response.data.message, response.data.type);
         if (response.data.prev_data) {
@@ -9742,7 +9738,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       });
     },
     checkTotal: function checkTotal() {
-      console.log("checking start");
+      // console.log("checking start");
       var hourlyTotal = this.hourlyOutputs.reduce(function (a, b) {
         return a + parseFloat(b.prod_qty);
       }, 0);
@@ -9750,7 +9746,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       if (dailyTotal != hourlyTotal) {
         $.notify("Something went wrong! Please try again.", "error");
       }
-      console.log("checking end");
+      // console.log("checking end");
     }
   }
 });
@@ -25675,7 +25671,7 @@ var render = function render() {
   }), _c("div", {
     staticClass: "row"
   }, [_vm._m(0), _vm._v(" "), _c("div", {
-    staticClass: "col pb-0"
+    staticClass: "col-2 pb-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required select-search-group"
   }, [_c("v-select", {
@@ -25704,7 +25700,7 @@ var render = function render() {
       "for": "unit"
     }
   }, [_vm._v(" Unit")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col pb-0"
+    staticClass: "col-2 pb-0 pr-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required select-search-group"
   }, [_c("v-select", {
@@ -25733,10 +25729,10 @@ var render = function render() {
       "for": "operation-type"
     }
   }, [_vm._v(" Operation Type")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col pb-0"
+    staticClass: "col-3 pb-0 pr-0"
   }, [_c("div", {
     staticClass: "form-group d-flex my-auto pt-2"
-  }, [_c("label", [_vm._v("Status : ")]), _vm._v(" "), _c("div", {
+  }, [_c("div", {
     staticClass: "ml-3"
   }, [_c("div", {
     staticClass: "form-check form-check-inline"
@@ -25764,8 +25760,11 @@ var render = function render() {
       }
     }
   }), _vm._v(" "), _c("label", {
-    staticClass: "form-check-label"
-  }, [_vm._v("In")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-check-label",
+    attrs: {
+      "for": "In"
+    }
+  }, [_vm.fields.opr_id === "1" ? _c("strong", [_vm._v("Cutting ")]) : _vm.fields.opr_id === "2" ? _c("strong", [_vm._v("Sewing ")]) : _vm.fields.opr_id === "3" ? _c("strong", [_vm._v("Finishing ")]) : _vm.fields.opr_id === "9" ? _c("strong", [_vm._v("Wash ")]) : _vm._e(), _vm._v(" "), _c("strong", [_vm._v("In")])])]), _vm._v(" "), _c("div", {
     staticClass: "form-check form-check-inline"
   }, [_c("input", {
     directives: [{
@@ -25790,9 +25789,12 @@ var render = function render() {
       }
     }
   }), _vm._v(" "), _c("label", {
-    staticClass: "form-check-label"
-  }, [_vm._v("Out")])])])])]), _vm._v(" "), _c("div", {
-    staticClass: "col pb-0"
+    staticClass: "form-check-label",
+    attrs: {
+      "for": "Out"
+    }
+  }, [_vm.fields.opr_id === "1" ? _c("strong", [_vm._v("Cutting ")]) : _vm.fields.opr_id === "2" ? _c("strong", [_vm._v("Sewing ")]) : _vm.fields.opr_id === "3" ? _c("strong", [_vm._v("Finishing ")]) : _vm.fields.opr_id === "9" ? _c("strong", [_vm._v("Wash ")]) : _vm._e(), _vm._v(" "), _c("strong", [_vm._v("Production")])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-2 pb-0 pr-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
   }, [_c("input", {
@@ -25822,7 +25824,7 @@ var render = function render() {
       "for": "incentive-date"
     }
   }, [_vm._v("Production Date")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col pb-0"
+    staticClass: "col-1 pb-0 pl-0"
   }, [_c("div", {
     staticClass: "form-group text-center pull-right"
   }, [_c("button", {
@@ -25837,7 +25839,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-search"
-  }), _vm._v(" Generate")])])])]), _vm._v(" "), _c("p")])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+  })])])])]), _vm._v(" "), _c("p")])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "accordion-details"
   }, [_c("div", {
     staticClass: "panel"
@@ -26378,11 +26380,8 @@ var render = function render() {
             }
           }
         }, [_c("i", {
-          staticClass: "fa fa-plus",
-          attrs: {
-            "data-v-a40cb7ba": ""
-          }
-        }), _vm._v(" Set Hourly Output\n                                                            ")])] : [pro.po_status === "2" ? _c("div", {
+          staticClass: "fa fa-plus"
+        }), _vm._v(" Hourly\n                                                            ")])] : [pro.po_status === "2" ? _c("div", {
           staticClass: "input-group mb-3"
         }, [_c("input", {
           directives: [{
@@ -27249,7 +27248,7 @@ var staticRenderFns = [function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
-    staticClass: "col pb-0"
+    staticClass: "col-2 pb-0 pr-0"
   }, [_c("span", {
     staticClass: "header-title"
   }, [_vm._v(" Daily Production ")])]);
@@ -157934,7 +157933,7 @@ Vue.component('finishing-production-report', __webpack_require__(/*! ../componen
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

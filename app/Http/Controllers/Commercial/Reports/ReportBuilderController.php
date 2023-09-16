@@ -2120,6 +2120,8 @@ class ReportBuilderController extends Controller
             DB::raw("DATEDIFF('$current_date',e.vessel_sail) as xbd_days_count"),
             DB::raw("DATE_FORMAT(e.payment_inv_sd_date,'%d-%b-%y') as payment_inv_sd_date"),
             DB::raw("DATEDIFF('$current_date',e.payment_inv_sd_date) as sef_days_count"),
+            DB::raw("DATE_FORMAT(e.fr_dt,'%d-%b-%y') as fr_dt"),
+            DB::raw("DATEDIFF(e.fr_dt,e.payment_inv_sd_date) as psef_days_count"),
             DB::raw("DATE_FORMAT(e.bl_date,'%d-%b-%y') as bl_date"),
             DB::raw("DATEDIFF('$current_date',e.bl_date) as bld_days_count"),
             DB::raw("DATE_FORMAT(e.bank_sub_date,'%d-%b-%y') as bank_sub_date"),
@@ -2607,7 +2609,7 @@ class ReportBuilderController extends Controller
             }else{
                 $export_data = collect($exports)->whereBetween('rdt',[$start_date,$end_date])->values();
             }
-            
+
             $data['master_data'][] = [
                 'month' => date('F',strtotime($start)),
                 'year' => date('Y',strtotime($start)),

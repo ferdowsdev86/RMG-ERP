@@ -5,10 +5,10 @@
                 <div class="container-fluid">
                     <p class="accordion-title">
                     <div class="row">
-                        <div class="col pb-0">
+                        <div class="col-2 pb-0 pr-0">
                             <span class="header-title"> Daily Production </span>
                         </div>
-                        <div class="col pb-0">
+                        <div class="col-2 pb-0">
                             <div class="form-group has-float-label has-required select-search-group">
                                 <v-select v-model="fields.unit_id" label="hr_unit_short_name"
                                     :reduce="hr_unit_short_name => hr_unit_short_name.hr_unit_id" :filterable="false"
@@ -18,7 +18,7 @@
                                 <label for="unit"> Unit</label>
                             </div>
                         </div>
-                        <div class="col pb-0">
+                        <div class="col-2 pb-0 pr-0">
                             <div class="form-group has-float-label has-required select-search-group">
                                 <v-select v-model="fields.opr_id" label="opr_name" :reduce="opr_name => opr_name.opr_id"
                                     :filterable="false" :options="attributes.operation_types" @input="onSearch"
@@ -27,34 +27,46 @@
                                 <label for="operation-type"> Operation Type</label>
                             </div>
                         </div>
-                        <div class="col pb-0">
+                        <div class="col-3 pb-0 pr-0">
                             <div class="form-group d-flex my-auto pt-2">
-                                <label>Status : </label>
+                                <!-- <label>Status : </label> -->
                                 <div class="ml-3">
                                     <div class="form-check form-check-inline">
                                         <input v-model="fields.status" @input="onSearch" class="form-check-input"
                                             type="radio" id="In" :value="'In'" :disabled="in_disable">
-                                        <label class="form-check-label">In</label>
+                                        <label class="form-check-label" for="In">
+                                            <strong v-if="fields.opr_id === '1'">Cutting </strong> 
+                                            <strong v-else-if="fields.opr_id === '2'">Sewing </strong> 
+                                            <strong v-else-if="fields.opr_id === '3'">Finishing </strong> 
+                                            <strong v-else-if="fields.opr_id === '9'">Wash </strong> 
+                                            <strong>In</strong>
+                                        </label>
                                     </div>
                                     <div class="form-check form-check-inline">
                                         <input v-model="fields.status" @input="onSearch" class="form-check-input"
                                             type="radio" id="Out" :value="'Out'">
-                                        <label class="form-check-label">Out</label>
+                                        <label class="form-check-label" for="Out">
+                                            <strong v-if="fields.opr_id === '1'">Cutting </strong> 
+                                            <strong v-else-if="fields.opr_id === '2'">Sewing </strong> 
+                                            <strong v-else-if="fields.opr_id === '3'">Finishing </strong> 
+                                            <strong v-else-if="fields.opr_id === '9'">Wash </strong> 
+                                            <strong>Production</strong>
+                                        </label>
                                     </div>
 
                                 </div>
                             </div>
                         </div>
-                        <div class="col pb-0">
+                        <div class="col-2 pb-0 pr-0">
                             <div class="form-group has-float-label has-required">
                                 <input type="date" @input="onSearchDate" v-model="fields.production_date"
                                     class="form-control" id="incentive-date" required>
                                 <label for="incentive-date">Production Date</label>
                             </div>
                         </div>
-                        <div class="col pb-0">
+                        <div class="col-1 pb-0 pl-0">
                             <div class="form-group text-center pull-right">
-                                <button type="button" class="btn btn-success" @click="dailyProductionLoad()"><i class="fa fa-search"></i> Generate</button>
+                                <button type="button" class="btn btn-success" @click="dailyProductionLoad()"><i class="fa fa-search"></i> </button>
                             </div>
                         </div>
                     </div>
@@ -301,7 +313,7 @@
                                                             <template v-if="fields.opr_id == 2 || fields.opr_id == 3">
                                                                 <span v-text="pro.out_qty"></span>
                                                                 <a @click="showHourlyOutput(pro, attributes.floors[fk], {id: prd_data.hr_line_id, name: prd_data.line_name}, key === prd_data.value.length - 1, {floor_key: parseInt(fk), line_key: parseInt(lk), daily_production_key: key}, pro.out_qty)" href="javascript:void(0)" title="Hourly Output" class="btn btn-sm btn-primary">
-                                                                    <i data-v-a40cb7ba="" class="fa fa-plus"></i> Set Hourly Output
+                                                                    <i class="fa fa-plus"></i> Hourly
                                                                 </a>
                                                             </template>
                                                             
@@ -970,7 +982,7 @@ export default {
                 // console.log(del.line_id == po.pt_daily_line_target_id)
                 return del.po_id == po.po_id && del.line_id == po.pt_daily_line_target_id
             })
-            console.log(index);
+            // console.log(index);
             if (index != -1) {
                 this.deletable.splice(index, 1);
             } else {
@@ -1107,7 +1119,7 @@ export default {
                 fk: fk,
                 lk: lk
             };
-            console.log(this.prev_item)
+            // console.log(this.prev_item)
             this.po_data = [];
             this.selected_po = [];
             this.po_loading = true;
@@ -1116,7 +1128,7 @@ export default {
                 .post(this.url + '/production-tracking/daily-production-po', { data: data, input: this.fields })
                 .then(response => {
                     if (response.data.type === 'success') {
-                        console.log(response.data.value);
+                        // console.log(response.data.value);
                         this.po_data = response.data.value;
                         this.po_loading = false;
                     } else {
@@ -1369,7 +1381,6 @@ export default {
             this.firstOperandQty = prevQty
 
             this.autoSaveFlag = false;
-            // console.log(data)
             if(data.id === ''){
                 this.autoSaveFlag = true;
             }
@@ -1402,19 +1413,18 @@ export default {
                         let index = value.findIndex(v => {
                             // console.log(v);
                             // console.log(data);
-                            return v.po_id == data.po_id;
+                            return v.po_id == data.po_id && v.pt_daily_line_target_id == data.pt_daily_line_target_id;
                         })
                         
-                        // console.log(index)
-                        dailyProduction = {
-                            ...value[index],
-                            prod_qty: resDataVal[keys].out_qty,
-                            pt_daily_line_target_id: resDataVal[keys].id,
-                            status: this.fields.status,
-                            prod_date: resDataVal[keys].production_date,
-                            prod_unit_id: resDataVal[keys].hr_unit_id,
-                        }
                         if (index != -1) {
+                            dailyProduction = {
+                                ...value[index],
+                                prod_qty: resDataVal[keys].out_qty,
+                                pt_daily_line_target_id: resDataVal[keys].id,
+                                status: this.fields.status,
+                                prod_date: resDataVal[keys].production_date,
+                                prod_unit_id: resDataVal[keys].hr_unit_id,
+                            }
                             mapTreminator = true;
                         }
                     }
@@ -1430,7 +1440,6 @@ export default {
                     input: this.fields
                 }
             }
-            // console.log(dataToBeSent);
             axios
                 .post(this.url + '/production-tracking/hourly-production-outputs', dataToBeSent)
                 .then(response => {

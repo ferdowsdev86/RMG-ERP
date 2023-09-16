@@ -324,11 +324,16 @@
                                             </div> -->
                                             <div class="col-md-3 py-0">
                                                 <div class="form-group has-float-label">
-                                                    <input type="date" id="eta_feeder" v-model="inputField.eta_feeder"
-                                                        class="form-control" autocomplete="off" />
-                                                    <label for="eta_feeder">Eta. Feeder</label>
+                                                    <input type="date" id="fr_dt"
+                                                        placeholder="Payment sub. DT" class="form-control" v-model="
+                                                            inputField.fr_dt
+                                                        " autocomplete="off" required />
+                                                    <label for="fr_dt">
+                                                        Financing Request DT
+                                                    </label>
                                                 </div>
                                             </div>
+
                                             <!--4-->
                                             <div class="col-md-3 py-0">
                                                 <div class="form-group has-float-label">
@@ -363,15 +368,12 @@
                                             <!--19-->
                                             <div class="col-md-3 py-0">
                                                 <div class="form-group has-float-label">
-                                                    <input type="date" id="bl_surrender_date"
-                                                        placeholder="BL Surrender Date" class="form-control" v-model="
-                                                            inputField.bl_surrender_date
-                                                        " autocomplete="off" required />
-                                                    <label for="bl_surrender_date">
-                                                        BL Surrender Date
-                                                    </label>
+                                                    <input type="date" id="eta_feeder" v-model="inputField.eta_feeder"
+                                                        class="form-control" autocomplete="off" />
+                                                    <label for="eta_feeder">Eta. Feeder</label>
                                                 </div>
                                             </div>
+
                                             <!--5-->
                                             <div class="col-md-3 py-0">
                                                 <div class="form-group has-float-label">
@@ -404,7 +406,17 @@
                                                     </label>
                                                 </div>
                                             </div>
-
+                                            <div class="col-md-3 py-0">
+                                                <div class="form-group has-float-label">
+                                                    <input type="date" id="bl_surrender_date"
+                                                        placeholder="BL Surrender Date" class="form-control" v-model="
+                                                            inputField.bl_surrender_date
+                                                        " autocomplete="off" required />
+                                                    <label for="bl_surrender_date">
+                                                        BL Surrender Date
+                                                    </label>
+                                                </div>
+                                            </div>
 
 
 
@@ -539,7 +551,7 @@
 
                                                     <label for="mother_vessel">Mother Vessel</label>
                                                 </div>
-                                             
+
                                             </div>
                                             <div class="col-3">
                                                 <div class="form-group has-float-label">
@@ -549,7 +561,7 @@
                                                     <label for="etd_hub">Etd. Hub</label>
                                                 </div>
 
-                                               
+
 
                                             </div>
                                             <div class="col-3">
@@ -711,13 +723,11 @@ export default {
         this.inputField.bl_date = this.resultData.value.bl_date;
         this.inputField.insurance_date = this.resultData.value.insurance_date;
         this.inputField.insurance_no = this.resultData.value.insurance_no;
-        this.inputField.insurance_charge =
-            this.resultData.value.insurance_charge;
+        this.inputField.insurance_charge = this.resultData.value.insurance_charge;
         this.inputField.lc_receive_date = this.resultData.value.lc_receive_date;
-        this.inputField.doc_sub_buyer_date =
-            this.resultData.value.doc_sub_buyer_date;
-        this.inputField.payment_inv_sd_date =
-            this.resultData.value.payment_inv_sd_date;
+        this.inputField.doc_sub_buyer_date = this.resultData.value.doc_sub_buyer_date;
+        this.inputField.payment_inv_sd_date = this.resultData.value.payment_inv_sd_date;
+        this.inputField.fr_dt =this.resultData.value.fr_dt;
         // this.inputField.ship_co_bl_no = this.resultData.value.shipping_bill_no;
         // this.inputField.ship_co_bl_dt =
         //     this.resultData.value.shipping_bill_date;

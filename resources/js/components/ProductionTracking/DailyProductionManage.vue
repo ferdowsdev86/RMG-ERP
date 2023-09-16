@@ -1352,8 +1352,9 @@ export default {
          if (confirm("Are you sure?")) {
          var statusMode = this.fields.status;
          var opr_id = this.fields.opr_id;
+         var productionDate = this.fields.production_date;
        
-          axios.post(this.url + '/production-tracking/out-status-change', { statusMode:statusMode, opr_id:opr_id, po_id:data.po_id, clr_id:data.clr_id, clr_qty:data.clr_qty, stl_id:data.stl_id, order_id:data.order_id, hr_unit_id:data.hr_unit_id, status: status})
+          axios.post(this.url + '/production-tracking/out-status-change', { productionDate:productionDate,statusMode:statusMode, opr_id:opr_id, po_id:data.po_id, clr_id:data.clr_id, clr_qty:data.clr_qty, stl_id:data.stl_id, order_id:data.order_id, hr_unit_id:data.hr_unit_id, status: status})
                 .then(response => {
                     data.out_status = parseInt(status);
                 })

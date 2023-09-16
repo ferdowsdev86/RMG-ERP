@@ -327,25 +327,25 @@
                                                 <th scope="col" style="width: 100px">
                                                     Packing Qty
                                                 </th>                                                
-                                                <th v-if="inputField.buyer=='51'&& kits_column" scope="col" style="width: 100px" data-toggle="tooltip" data-placement="bottom" title="Press Enter for Execution" class="p-0">                                                    
+                                                <th v-if="inputField.buyer=='51'&& kits_column" scope="col" style="width: 100px" data-toggle="tooltip" data-placement="bottom" title="Press Enter for Execution" class="p-1">                                                    
                                                     <input type="number" @keyup.enter="Select_common_kits(inputField.po_size_qty[selected_po_id])" v-model="select_common_kits" style="width: 100%;border: 1px solid cadetblue; border-radius: 5px; text-align: center; background: white;" placeholder="Kits" data-toggle="tooltip" data-placement="bottom" title="Press Enter for Execution"/>
                                                 </th>
                                                 <th v-if="inputField.buyer=='51'" scope="col" class="p-0" style="width: 100px"> 
                                                     <table style="width: 100%;">
                                                         <tr>
                                                             <td style="width: 36.4px;" class="p-0"></td>
-                                                            <td style="width: 100px;" class="p-0" data-toggle="tooltip" data-placement="bottom" title="xx/yy/zz">
+                                                            <td style="width: 100px;" class="p-1" data-toggle="tooltip" data-placement="bottom" title="xx/yy/zz">
                                                                 <input type="text" @keyup.enter="Select_common_Measurement(inputField.po_size_qty[selected_po_id])" v-model="select_common_carton_measurement" style="width: 100%;border: 1px solid cadetblue; border-radius: 5px; text-align: center; background: white;" placeholder="Carton Measurement" data-toggle="tooltip" data-placement="bottom" title="Press Enter for Execution"/>
                                                             </td>
-                                                            <td style="width: 100px;" class="p-0">
+                                                            <td style="width: 100px;" class="p-1">
                                                                 <input type="number" @keyup.enter="Select_common_carton_qty(inputField.po_size_qty[selected_po_id])" v-model="select_common_carton_qty" style="width: 100%;border: 1px solid cadetblue; border-radius: 5px; text-align: center; background: white;" placeholder="Carton Qty" data-toggle="tooltip" data-placement="bottom" title="Press Enter for Execution"/>
                                                             </td>
                                                             <td style="width: 100px;" class="p-0" scope="col">CBM</td>
-                                                            <td style="width: 100px;" class="p-0">
+                                                            <td style="width: 100px;" class="p-1">
                                                                 <input type="number" @keyup.enter="Select_common_car_per_net_weight(inputField.po_size_qty[selected_po_id])" v-model="select_common_carton_per_net_weight" style="width: 100%;border: 1px solid cadetblue; border-radius: 5px; text-align: center; background: white;" placeholder="Per Ctn Net Weight" data-toggle="tooltip" data-placement="bottom" title="Press Enter for Execution"/>
                                                             </td>
                                                             <td style="width: 100px;" class="p-0">Net Weight</td>
-                                                            <td style="width: 100px;" class="p-0">
+                                                            <td style="width: 100px;" class="p-1">
                                                                 <input type="number" @keyup.enter="Select_common_car_per_gross_weight(inputField.po_size_qty[selected_po_id])" v-model="select_common_carton_per_gross_weight" style="width: 100%;border: 1px solid cadetblue; border-radius: 5px; text-align: center; background: white;" placeholder="per ctn Gross Weight" data-toggle="tooltip" data-placement="bottom" title="Press Enter for Execution"/>
                                                             </td>
                                                             <td style="width: 100px;" class="p-0">Gross Weight</td>
@@ -377,7 +377,6 @@
                                                         <table >
                                                             <tr v-for="(car, c_key) in item.carton_info" :key="c_key">
                                                                 <td style="width: 100px;" class="p-0">
-                                                                    <!-- calculate_size_wise_carton_qty(); calculate_size_wise_cbm(); -->
                                                                     <button type="button" class="btn btn-success btn-sm" @click="item.carton_info.push({ carton_measurement: null, carton_qty: null, cbm: null, net_weight: null, gross_weight: null, per_ctn_net_weight: null, per_ctn_gross_weight: null });" v-if="c_key==0">
                                                                         <i class="fa fa-plus-circle" aria-hidden="true"></i>
                                                                     </button>                                                                
@@ -418,7 +417,6 @@
                                                     </th>
                                                     <th scope="col" style="width: 100px">
                                                     </th>
-                                                    <!-- <th v-if="inputField.buyer=='51'"></th> -->
                                                     <th v-if="inputField.buyer=='51'&& kits_column"></th>
                                                     <th v-if="inputField.buyer=='51'" class="p-0">
                                                         <table style="width: 100%;height: 28.4px;">
@@ -1252,15 +1250,14 @@ export default {
                 }
             });
 
-            if (this.inputField.buyer == '51' && (isNaN(parseFloat(cbm)) || parseFloat(cbm) == 0)) {
-                $.notify("CBM is required", "error");
-            }
-            else if (this.inputField.buyer == '51' && (parseFloat(this.grand_total_cbm) != parseFloat(cbm))) {
-                $.notify("Total CBM and Size wise total CBM are not matched", "error");
-            } else if (this.inputField.buyer == '51' && (isNaN(parseFloat(carton_qty)) || parseFloat(carton_qty) == 0)) {
+            if (this.inputField.buyer == '51' && (isNaN(parseFloat(carton_qty)) || parseFloat(carton_qty) == 0)) {
                 $.notify("Carton Qty is required", "error");
             } else if (this.inputField.buyer == '51' && (parseFloat(this.grand_total_carton_qty) != parseFloat(carton_qty))) {
                 $.notify("Total Carton Qty and Size wise total Carton Qty are not matched", "error");
+            } else if (this.inputField.buyer == '51' && (isNaN(parseFloat(cbm)) || parseFloat(cbm) == 0)) {
+                $.notify("CBM is required", "error");
+            } else if (this.inputField.buyer == '51' && (parseFloat(this.grand_total_cbm) != parseFloat(cbm))) {
+                $.notify("Total CBM and Size wise total CBM are not matched", "error");
             } else if (this.inputField.buyer == '51' && (isNaN(parseFloat(gross_weight)) || parseFloat(gross_weight) == 0)) {
                 $.notify("Gross Weight is required", "error");
             } else if (this.inputField.buyer == '51' && (parseFloat(this.grand_total_gross_weight) != parseFloat(gross_weight))) {

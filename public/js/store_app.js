@@ -8801,9 +8801,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 _context2.next = 4;
                 return axios.post("/direct-inventory/machinary-receives/get-all-with-pagination", {
                   'search': _this3.search,
-                  params: {
-                    page: _this3.page
-                  }
+                  'page': _this3.page
+                  // params: {
+                  //     page: this.page
+                  // },
                 }).then(function (response) {
                   _this3.tableData = response.data.data;
                   _this3.links = response.data.links;
@@ -8906,9 +8907,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 _context3.next = 5;
                 return axios.post("/direct-inventory/machinary-receives/get-all-with-pagination", {
                   'search': _this4.search,
-                  params: {
-                    page: _this4.page
-                  }
+                  'page': _this4.page
+                  // params: { page: this.page }
                 }).then(function (response) {
                   _this4.tableData = response.data.data;
                   _this4.links = response.data.links;
@@ -9276,9 +9276,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 _context3.next = 5;
                 return axios.post("/direct-inventory/machinary-stocks", {
                   'search': _this3.search,
-                  params: {
-                    page: _this3.page
-                  }
+                  'page': _this3.page
+                  // params: { page: this.page }
                 }).then(function (response) {
                   _this3.tableData = response.data.data;
                   _this3.links = response.data.links;
@@ -9318,9 +9317,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 _context4.next = 4;
                 return axios.post("/direct-inventory/machinary-stocks", {
                   'search': _this4.search,
-                  params: {
-                    page: _this4.page
-                  }
+                  'page': _this4.page
+                  // params: {
+                  //     page: this.page
+                  // },
                 }).then(function (response) {
                   _this4.tableData = response.data.data;
                   _this4.links = response.data.links;
@@ -9559,9 +9559,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 return axios.post("/direct-inventory/material-receives/get-all-with-pagination", {
                   'filter': filter,
                   'search': _this3.search,
-                  params: {
-                    page: _this3.page
-                  }
+                  'page': _this3.page
+                  // params: {
+                  //     page: this.page
+                  // },
                 }).then(function (response) {
                   _this3.tableData = response.data.data;
                   _this3.links = response.data.links;
@@ -9729,10 +9730,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 _context5.next = 7;
                 return axios.post("/direct-inventory/material-receives/get-all-with-pagination", {
                   'search': _this6.search,
-                  filter: filter,
-                  params: {
-                    page: _this6.page
-                  }
+                  'filter': filter,
+                  'page': _this6.page
+                  // params: { page: this.page }
                 }).then(function (response) {
                   _this6.tableData = response.data.data;
                   _this6.links = response.data.links;
@@ -9771,9 +9771,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 return axios.post("/direct-inventory/material-receives/get-all-with-pagination", {
                   'search': _this7.search,
                   'filter': filter,
-                  params: {
-                    page: _this7.page
-                  }
+                  'page': _this7.page
+                  // params: { 
+                  //     page: this.page 
+                  // }
                 }).then(function (response) {
                   _this7.tableData = response.data.data;
                   _this7.links = response.data.links;
@@ -10459,9 +10460,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 _context3.next = 5;
                 return axios.post("/direct-inventory/material-stocks", {
                   'search': _this3.search,
-                  params: {
-                    page: _this3.page
-                  }
+                  'page': _this3.page
+                  // params: { page: this.page }
                 }).then(function (response) {
                   _this3.tableData = response.data.data;
                   _this3.links = response.data.links;
@@ -10503,9 +10503,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 _context4.next = 4;
                 return axios.post("/direct-inventory/material-stocks", {
                   'search': _this4.search,
-                  params: {
-                    page: _this4.page
-                  }
+                  'page': _this4.page
+                  // params: {
+                  //     page: this.page
+                  // },
                 }).then(function (response) {
                   _this4.tableData = response.data.data;
                   _this4.links = response.data.links;
@@ -10692,9 +10693,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 _context2.next = 5;
                 return axios.post("/direct-inventory/stationary-receives/get-all-with-pagination", {
                   'search': _this3.search,
-                  params: {
-                    page: _this3.page
-                  }
+                  'page': _this3.page
+                  // params: { page: this.page }
                 }).then(function (response) {
                   _this3.tableData = response.data.data;
                   _this3.links = response.data.links;
@@ -10837,9 +10837,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 _context6.next = 4;
                 return axios.post("/direct-inventory/stationary-receives/get-all-with-pagination", {
                   'search': _this8.search,
-                  params: {
-                    page: _this8.page
-                  }
+                  'page': _this8.page
+                  // params: {
+                  //     page: this.page
+                  // },
                 }).then(function (response) {
                   _this8.tableData = response.data.data;
                   _this8.links = response.data.links;
@@ -11138,9 +11139,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 _context3.next = 5;
                 return axios.post("/direct-inventory/stationary-stocks", {
                   'search': _this3.search,
-                  params: {
-                    page: _this3.page
-                  }
+                  'page': _this3.page
+                  // params: { page: this.page }
                 }).then(function (response) {
                   _this3.tableData = response.data.data;
                   _this3.links = response.data.links;
@@ -11177,9 +11177,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 _context4.next = 4;
                 return axios.post("/direct-inventory/stationary-stocks", {
                   'search': _this4.search,
-                  params: {
-                    page: _this4.page
-                  }
+                  'page': _this4.page
+                  // params: {
+                  //     page: this.page
+                  // },
                 }).then(function (response) {
                   _this4.tableData = response.data.data;
                   _this4.links = response.data.links;
@@ -33691,6 +33692,8 @@ var render = function render() {
   }, [_c("table", {
     staticClass: "table table-bordered"
   }, [_c("thead", [_c("tr", [_c("th", {
+    staticClass: "text-right"
+  }, [_vm._v("Sl#")]), _vm._v(" "), _c("th", {
     staticClass: "text-center",
     staticStyle: {
       position: "relative"
@@ -34099,6 +34102,8 @@ var render = function render() {
     return _c("tr", {
       key: index
     }, [_c("td", {
+      staticClass: "text-right"
+    }, [_vm._v(_vm._s(parseInt(_vm.page) * parseInt(_vm.meta.per_page) - parseInt(_vm.meta.per_page) + (index + 1)))]), _vm._v(" "), _c("td", {
       staticClass: "text-center",
       domProps: {
         innerHTML: _vm._s(row.hr_unit_short_name)
@@ -34982,6 +34987,8 @@ var render = function render() {
   }, [_c("table", {
     staticClass: "table table-bordered"
   }, [_c("thead", [_c("tr", [_c("th", {
+    staticClass: "text-right"
+  }, [_vm._v("Sl#")]), _vm._v(" "), _c("th", {
     staticClass: "text-center",
     staticStyle: {
       position: "relative"
@@ -35300,6 +35307,8 @@ var render = function render() {
     return _c("tr", {
       key: index
     }, [_c("td", {
+      staticClass: "text-right"
+    }, [_vm._v(_vm._s(parseInt(_vm.page) * parseInt(_vm.meta.per_page) - parseInt(_vm.meta.per_page) + (index + 1)))]), _vm._v(" "), _c("td", {
       staticClass: "text-center",
       domProps: {
         innerHTML: _vm._s(row.hr_unit_short_name)
@@ -35543,6 +35552,8 @@ var render = function render() {
   }, [_c("table", {
     staticClass: "table table-bordered"
   }, [_c("thead", [_c("tr", [_c("th", {
+    staticClass: "text-right"
+  }, [_vm._v("Sl#")]), _vm._v(" "), _c("th", {
     staticClass: "text-center",
     staticStyle: {
       position: "relative",
@@ -36294,6 +36305,8 @@ var render = function render() {
     return _c("tr", {
       key: index
     }, [_c("td", {
+      staticClass: "text-right"
+    }, [_vm._v(_vm._s(parseInt(_vm.page) * parseInt(_vm.meta.per_page) - parseInt(_vm.meta.per_page) + (index + 1)))]), _vm._v(" "), _c("td", {
       staticClass: "text-center",
       domProps: {
         innerHTML: _vm._s(row.hr_unit_short_name)
@@ -37570,6 +37583,8 @@ var render = function render() {
   }, [_c("table", {
     staticClass: "table table-bordered"
   }, [_c("thead", [_c("tr", [_c("th", {
+    staticClass: "text-right"
+  }, [_vm._v("Sl#")]), _vm._v(" "), _c("th", {
     staticClass: "text-center",
     staticStyle: {
       position: "relative"
@@ -38071,6 +38086,8 @@ var render = function render() {
     return _c("tr", {
       key: index
     }, [_c("td", {
+      staticClass: "text-right"
+    }, [_vm._v(_vm._s(parseInt(_vm.page) * parseInt(_vm.meta.per_page) - parseInt(_vm.meta.per_page) + (index + 1)))]), _vm._v(" "), _c("td", {
       staticClass: "text-center",
       domProps: {
         innerHTML: _vm._s(row.hr_unit_short_name)
@@ -38263,6 +38280,8 @@ var render = function render() {
   }, [_c("table", {
     staticClass: "table table-bordered"
   }, [_c("thead", [_c("tr", [_c("th", {
+    staticClass: "text-right"
+  }, [_vm._v("Sl#")]), _vm._v(" "), _c("th", {
     staticClass: "text-center",
     staticStyle: {
       position: "relative"
@@ -38595,6 +38614,8 @@ var render = function render() {
     return _c("tr", {
       key: index
     }, [_c("td", {
+      staticClass: "text-right"
+    }, [_vm._v(_vm._s(parseInt(_vm.page) * parseInt(_vm.meta.per_page) - parseInt(_vm.meta.per_page) + (index + 1)))]), _vm._v(" "), _c("td", {
       staticClass: "text-center",
       domProps: {
         innerHTML: _vm._s(row.hr_unit_short_name)
@@ -39380,6 +39401,8 @@ var render = function render() {
   }, [_c("table", {
     staticClass: "table table-bordered"
   }, [_c("thead", [_c("tr", [_c("th", {
+    staticClass: "text-right"
+  }, [_vm._v("Sl#")]), _vm._v(" "), _c("th", {
     staticClass: "text-center",
     staticStyle: {
       position: "relative"
@@ -39605,6 +39628,8 @@ var render = function render() {
     return _c("tr", {
       key: index
     }, [_c("td", {
+      staticClass: "text-right"
+    }, [_vm._v(_vm._s(parseInt(_vm.page) * parseInt(_vm.meta.per_page) - parseInt(_vm.meta.per_page) + (index + 1)))]), _vm._v(" "), _c("td", {
       staticClass: "text-center",
       domProps: {
         innerHTML: _vm._s(row.hr_unit_short_name)

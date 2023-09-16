@@ -219,7 +219,7 @@ class SewingWIPReportController extends Controller
                 $value->variation = $value->totalInQty-$value->totalOutQty;
                  return $value;
             })->reject(function ($value) {
-                return ($value->totalInQty < $value->totalOutQty) || ($value->totalInQty == $value->totalOutQty);
+                return  ($value->totalInQty == $value->totalOutQty);
             });
           
 
@@ -348,7 +348,7 @@ class SewingWIPReportController extends Controller
                 $value->variation = $value->totalInQty-$value->totalOutQty;
                  return $value;
             })->reject(function ($value) {
-                return ($value->totalInQty < $value->totalOutQty) || ($value->totalInQty == $value->totalOutQty);
+                return  ($value->totalInQty == $value->totalOutQty);
             });
           
 

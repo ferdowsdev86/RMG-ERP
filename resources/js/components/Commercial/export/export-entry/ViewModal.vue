@@ -2375,7 +2375,7 @@
                                             <td style="text-align:center;" class="pt-6">{{ po.carton_qty ? parseInt(po.carton_qty) : 0 }}</td>
                                             <td style="text-align:center;" class="pt-6">{{ parseInt(po.inv_qty) }}</td>
                                             <td style="text-align:center;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) === 47">{{ parseFloat(parseInt(po.inv_qty)/12).toFixed(2) }}</td>
-                                            <td style="text-align:right;padding-right:3px;" class="pt-6">{{ item.currency_symbol }} {{ parseFloat(po.unit_price).toFixed(2) }}</td>
+                                            <td style="text-align:right;padding-right:3px;" class="pt-6">{{ item.currency_symbol }} {{ parseInt(item.mr_buyer_b_id) === 110 ? po.unit_price : parseFloat(po.unit_price).toFixed(2) }}</td>
                                             <td style="text-align:right;padding-right:3px;" class="pt-6">{{ item.currency_symbol }} {{ parseFloat(po.value).toFixed(2) }}</td>
                                         </tr>
 

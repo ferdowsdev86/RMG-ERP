@@ -43,7 +43,6 @@ class DirectMaterialInventoryController extends Controller
      */
     public function index()
     {
-
         $data = [
             'hr_units' => Unit::query()->whereIn('hr_unit_id', explode(",", auth()->user()->unit_permissions))->select('hr_unit_id as value', 'hr_unit_short_name as label')->whereIn('hr_unit_id', [1, 2, 3, 8])->orderBy('hr_unit_name', 'desc')->whereNotIn('hr_unit_id', [4,5,9,16])->get(),
             'buyers' => Buyer::select('b_id as value', 'b_name as label')->orderBy('b_name', 'asc')->get(),
@@ -361,7 +360,8 @@ class DirectMaterialInventoryController extends Controller
         $receives->leftJoin('mr_material_category', 'mr_material_category.mcat_id', 'st_dir_material_rcv.category');
         $receives->leftJoin('mr_buyer', 'mr_buyer.b_id', 'st_dir_material_rcv.mr_buyer_id');
         $receives->leftJoin('mr_supplier', 'mr_supplier.sup_id', 'st_dir_material_rcv.mr_supplier_id');
-        $receives->whereIn('st_dir_material_rcv.hr_unit_id', [1,2,3,8]);
+        $receives->whereIn('st_dir_material_rcv.hr_unit_id', explode(",", auth()->user()->unit_permissions));
+        
 
         if ($request->has('filter') && isset($request->filter['date_from']) && isset($request->filter['date_to'])) {
             $receives->whereBetween('receive_date', [$request->filter['date_from'], $request->filter['date_to']]);
@@ -546,6 +546,7 @@ class DirectMaterialInventoryController extends Controller
             'hr_unit.hr_unit_short_name',
             'mr_buyer.b_name',
         );
+        $stocks->whereIn('st_dir_material_stocks.hr_unit_id', explode(",", auth()->user()->unit_permissions));
 
         // $stocks->join('mr_cat_item', 'mr_cat_item.id', 'st_dir_material_stocks.mr_item_id');
         $stocks->join('hr_unit', 'hr_unit.hr_unit_id', 'st_dir_material_stocks.hr_unit_id');

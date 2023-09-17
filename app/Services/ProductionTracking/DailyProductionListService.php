@@ -251,7 +251,7 @@ class DailyProductionListService extends BaseService
                             $poSizeData[] = $value['po_size'];
                         }
                         if(isset($value['line_loading_plan_target']) && is_array($value['line_loading_plan_target']) && count($value['line_loading_plan_target']) > 0){
-                            $line_loading_plan_target []=$value['line_loading_plan_target'];
+                            $line_loading_plan_target[]=$value['line_loading_plan_target'];
                         }
                         
                         // if($value['in_qty'] == 0 && $value['out_qty'] == 0){

@@ -486,12 +486,18 @@ class DirectIssueController extends Controller
     public function getGeneralItem($request)
     {
         $unit_id = $request->unit_id ?? "";
-        return DB::table('st_dir_stationary_stock')
+        $query = DB::table('st_dir_stationary_stock')
             ->select('id', 'category', 'hr_unit_id', 'unit_price', 'uom', 'item_name', 'stock_qty', DB::raw("CONCAT_WS(' - ', category, item_name) as item_description"), DB::raw("0 as issue_qty"))
-            ->where('hr_unit_id', $unit_id)
-            ->where('item_name', 'LIKE', $request->search_item.'%')
-            ->limit(50)
-            ->get();
+            ->where('hr_unit_id', $unit_id);
+        if($request->search_item != '' && isset($request->search_type) && $request->search_type == 'manual'){
+            $query->where('item_name', 'LIKE', '%'.$request->search_item.'%');
+        }else{
+            $query->where('item_name', 'LIKE', $request->search_item.'%')->limit(50);
+        }
+        // ->where('item_name', 'LIKE', $request->search_item.'%')
+        // ->limit(50)
+        $data = $query->get();
+        return $data;
 
     }
     public function getMaintenanceItem($request)
@@ -500,10 +506,16 @@ class DirectIssueController extends Controller
         return DB::table('st_dir_machinary_stock')
             ->select('id', 'category', 'hr_unit_id', 'unit_price', 'uom', 'item_name', 'stock_qty', DB::raw("CONCAT_WS(' - ', category, item_name) as item_description"), DB::raw("0 as issue_qty"))
             ->where('category', $request->category)
-            ->where('hr_unit_id', $unit_id)
-            ->where('item_name', 'LIKE', $request->search_item.'%')
-            ->limit(50)
-            ->get();
+            ->where('hr_unit_id', $unit_id);
+        if($request->search_item != '' && isset($request->search_type) && $request->search_type == 'manual'){
+            $query->where('item_name', 'LIKE', '%'.$request->search_item.'%');
+        }else{
+            $query->where('item_name', 'LIKE', $request->search_item.'%')->limit(50);
+        }
+        // ->where('item_name', 'LIKE', $request->search_item.'%')
+        // ->limit(50)
+        $data = $query->get();
+        return $data;
 
     }
     public function issueDetails($issueId, $request)

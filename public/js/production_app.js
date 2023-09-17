@@ -7735,6 +7735,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     },
     showHourlyOutput: function showHourlyOutput(data, floor, line, isLast, outputUpdateKeyMap, prevQty) {
       var _this8 = this;
+      // console.log(data);
       // console.log(outputUpdateKeyMap)
       this.targetFloorKey = outputUpdateKeyMap.floor_key;
       this.targetLineKey = outputUpdateKeyMap.line_key;
@@ -26160,14 +26161,14 @@ var render = function render() {
     attrs: {
       width: "10%"
     }
-  }, [_vm._v("Clr Qty")]), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? _c("th", {
+  }, [_vm._v("Clr Qty")]), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id == 2 ? _c("th", {
     staticStyle: {
       "vertical-align": "middle"
     },
     attrs: {
       width: "8%"
     }
-  }, [_vm._v("Floor Target")]) : _vm._e(), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? _c("th", {
+  }, [_vm._v("Floor Target")]) : _vm._e(), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id == 2 ? _c("th", {
     staticStyle: {
       "vertical-align": "middle"
     },
@@ -26248,7 +26249,7 @@ var render = function render() {
       staticClass: "capilize"
     }, [_vm._v("Floor: " + _vm._s(tar_data[0].floor_name))])]), _vm._v(" "), _c("td", {
       attrs: {
-        colspan: _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? "4" : "2"
+        colspan: _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? "2" : "4"
       }
     }), _vm._v(" "), _vm.show_out ? _c("td", {
       staticClass: "text-left fwb",
@@ -26274,7 +26275,7 @@ var render = function render() {
       }, [_vm._v("\n\n                                                        " + _vm._s(prd_data.line_name) + "\n                                                    ")]), _vm._v(" "), prd_data.value.length === 0 ? _c("td", {
         staticClass: "prod-relative1",
         attrs: {
-          colspan: _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? "12" : "10"
+          colspan: _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? "11" : "10"
         }
       }, [_c("button", {
         staticClass: "btn btn-xs add-new-line",
@@ -26365,7 +26366,7 @@ var render = function render() {
           attrs: {
             "aria-hidden": "true"
           }
-        })])]) : _vm._e()]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_qty))]), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? _c("td", [_vm._v("\n                                                        " + _vm._s(prd_data.target_qty) + "\n                                                    ")]) : _vm._e(), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? _c("td", [pro.line_plan_id !== "" ? _c("a", {
+        })])]) : _vm._e()]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_qty))]), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id == 2 ? _c("td", [_vm._v("\n                                                        " + _vm._s(prd_data.target_qty) + "\n                                                    ")]) : _vm._e(), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id == 2 ? _c("td", [pro.line_plan_id !== "" ? _c("a", {
           staticStyle: {
             color: "#089bab",
             "font-weight": "bold"
@@ -26493,35 +26494,7 @@ var render = function render() {
           }
         })])])]) : _vm._e(), _vm._v(" "), pro.po_status === "0" ? _c("div", {
           staticClass: "input-group mb-3"
-        }, [pro.line_plan_id !== "" && _vm.fields.status == "In" && _vm.fields.opr_id == 2 && pro.line_loading_plan_target.length === 0 ? _c("input", {
-          directives: [{
-            name: "model",
-            rawName: "v-model",
-            value: pro.in_qty,
-            expression: "pro.in_qty"
-          }],
-          staticClass: "form-control",
-          staticStyle: {
-            background: "#f4f213"
-          },
-          attrs: {
-            type: "number",
-            step: "any",
-            placeholder: "0",
-            "aria-label": "0",
-            "aria-describedby": "out-qty1",
-            readonly: ""
-          },
-          domProps: {
-            value: pro.in_qty
-          },
-          on: {
-            input: function input($event) {
-              if ($event.target.composing) return;
-              _vm.$set(pro, "in_qty", $event.target.value);
-            }
-          }
-        }) : _c("input", {
+        }, [_c("input", {
           directives: [{
             name: "model",
             rawName: "v-model",
@@ -26606,7 +26579,15 @@ var render = function render() {
           domProps: {
             textContent: _vm._s(pro.out_qty)
           }
-        }), _vm._v(" "), _c("a", {
+        }), _vm._v(" "), !isNaN(parseInt(pro.line_plan_id)) && _vm.fields.status == "Out" && _vm.fields.opr_id == 2 && pro.line_loading_plan_target.length === 0 && isNaN(parseInt(pro.id)) ? _c("a", {
+          staticClass: "text-danger",
+          attrs: {
+            "data-toggle": "tooltip",
+            "data-placement": "top",
+            title: "",
+            "data-original-title": "Please set Plan Target"
+          }
+        }, [_vm._v(" Set Plan Target ")]) : _c("a", {
           staticClass: "btn btn-sm btn-primary",
           attrs: {
             href: "javascript:void(0)",
@@ -26848,11 +26829,11 @@ var render = function render() {
         attrs: {
           colspan: "2"
         }
-      }, [_vm._v(" ")]), _vm._v(" "), _vm._m(2, true), _vm._v(" "), _vm._m(3, true), _vm._v(" "), _c("td", [_c("h5", [_vm._v(_vm._s(prd_data.target_qty))])]), _vm._v(" "), _c("td"), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? _c("td", {
+      }, [_vm._v(" ")]), _vm._v(" "), _vm._m(2, true), _vm._v(" "), _vm._m(3, true), _vm._v(" "), _c("td", [_c("h5", [_vm._v(_vm._s(prd_data.target_qty))])]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm.show_out ? _c("h5", [_vm._v(_vm._s(prd_data.in_qty))]) : _vm._e()]), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id == 2 ? _c("td", {
         attrs: {
           colspan: "2"
         }
-      }) : _vm._e(), _vm._v(" "), _c("td", [_vm.show_out ? _c("h5", [_vm._v(_vm._s(prd_data.in_qty))]) : _vm._e()]), _vm._v(" "), _c("td", [_vm.show_in ? _c("h5", {
+      }) : _vm._e(), _vm._v(" "), _c("td", [_vm.show_in ? _c("h5", {
         ref: "lineTotal_" + lk,
         refInFor: true,
         attrs: {

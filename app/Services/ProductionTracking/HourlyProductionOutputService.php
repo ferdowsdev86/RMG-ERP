@@ -139,6 +139,7 @@ class HourlyProductionOutputService extends BaseService
             'prod_unit_id' => $daily_production['prod_unit_id'],
             'po_status' => (int) $daily_production['po_status'],
             'washing_status' => $daily_production['washing_status'],
+            'total_plan_target' => $daily_production['total_plan_target']??0,
             'created_by' => auth()->user()->id
         ]);
 

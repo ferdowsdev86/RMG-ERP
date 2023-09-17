@@ -142,7 +142,7 @@
                                                 </tr>
                                              
                                                 <tr >
-                                                    <td style="vertical-align: middle; background-color: #f7f7f7; color: blue;" :colspan="6"><b>GRAND TOTAL ({{floorData[0].floor_name}}) </b></td>
+                                                    <td style="vertical-align: middle; background-color: #f7f7f7; color: blue;" :colspan="6"><b>TOTAL ({{floorData[0].floor_name}}) </b></td>
                                                     <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{totalInSummary(floorData)}} </b></td>
                                                     <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{totalTillTodayInSummary(floorData)}}</b></td>
                                                     <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{totalOutSummary(floorData) }}</b></td>
@@ -151,6 +151,21 @@
                                                 </tr>
                                             </tbody>
                                         </template>
+                                        <tbody>
+                                            <tr>
+                                                <td style="vertical-align: middle; background-color: #ffffff; color: blue;" :colspan="11"></td>
+                                                 
+                                            </tr>
+                                            <tr >
+                                                    <td style="vertical-align: middle; background-color: #f7f7f7; color: blue;" :colspan="6"><b>GRAND TOTAL </b></td>
+                                                    <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{grandTotalInSummary}} </b></td>
+                                                    <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{grandTotalTillTodayInSummary}}</b></td>
+                                                    <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{grandtotalOutSummary}}</b></td>
+                                                    <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{grandTotalTillTodayOutSummary}}</b></td>
+                                                    <td style="vertical-align: middle; background-color: #f7f7f7; text-align: center;"><b>{{grandTotalVariationSummary}}</b></td>
+                                                   
+                                             </tr>
+                                        </tbody>
                                     </table>
                                 </div>
                                 <hr />
@@ -182,12 +197,12 @@
                 floors: [],
                 urldata: "",
                 floorWiseTotalVariationSum: 0,
-                // totalVariationSummary: 0,
-                // totalInSummary: 0,
-                // totalOutSummary: 0,
-                // totalTillTodayInSummary: 0,
-                // totalTillTodayOutSummary: 0,
-                // totalShortQtySummary: 0,
+                 grandTotalVariationSummary: 0,
+                 grandTotalInSummary: 0,
+                 grandtotalOutSummary: 0,
+                 grandTotalTillTodayInSummary: 0,
+                 grandTotalTillTodayOutSummary: 0,
+                
             };
         },
         computed: {},
@@ -216,7 +231,12 @@
                                 // this.totalOutSummary = 0;
                                 // this.totalTillTodayInSummary = 0;
                                 // this.totalTillTodayOutSummary = 0;
-                                this.totalShortQtySummary = 0;
+                                this.grandTotalVariationSummary= 0;
+                                this.grandTotalInSummary= 0;
+                                this.grandtotalOutSummary= 0;
+                                this.grandTotalTillTodayInSummary= 0;
+                                this.grandTotalTillTodayOutSummary= 0;
+                            
 
                                 if (Object.values(this.tableData).length > 0) {
                                    this.floorWiseTotalDataCalculation(this.tableData);
@@ -268,35 +288,48 @@
 
             totalInSummary(floorData) {
                 var totalInSummarySum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.in_qty) && value.in_qty != null && value.in_qty != "" ? value.in_qty : 0), 0);
+             
                 return totalInSummarySum;
             },
             totalOutSummary(floorData) {
                 var totalOutSummarySum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.out_qty) && value.out_qty != null && value.out_qty != "" ? value.out_qty : 0), 0);
+           
                 return totalOutSummarySum;
             },
             totalTillTodayInSummary(floorData) {
                 var totalTillTodayInSummarySum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.total_in_qty) && value.total_in_qty != null && value.total_in_qty != "" ? value.total_in_qty : 0), 0);
+            
                 return totalTillTodayInSummarySum;
             },
             totalTillTodayOutSummary(floorData) {
-                var totalOutSummarySum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.total_out_qty) && value.total_out_qty != null && value.total_out_qty != "" ? value.total_out_qty : 0), 0);
-                return totalOutSummarySum;
+                var totalTillTodayOutSummarySum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.total_out_qty) && value.total_out_qty != null && value.total_out_qty != "" ? value.total_out_qty : 0), 0);
+            
+                return totalTillTodayOutSummarySum;
             },
             totalVariationSummary(floorData) {
                 var totalVariationSummarySum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.variation) && value.variation != null && value.variation != "" ? value.variation : 0), 0);
+       
                 return totalVariationSummarySum;
             },
             
             floorWiseTotalDataCalculation(tableData) {
-                // if(this.fields.floor_id){
-                //     Object.values(tableData[0]).forEach((item) => {
-                //     this.totalInSummary = this.totalInSummary + item.in_qty;
-                //     this.totalOutSummary = this.totalOutSummary + item.out_qty;
-                //     this.totalTillTodayInSummary = this.totalTillTodayInSummary + item.total_in_qty;
-                //     this.totalTillTodayOutSummary = this.totalTillTodayOutSummary + item.total_out_qty;
-                //     this.totalVariationSummary = this.totalVariationSummary + item.variation;
-                // });
-                // }
+              
+                    Object.values(tableData).forEach((item) => {
+
+                        var grandTotalInSummarySum = Object.values(item).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.in_qty) && value.in_qty != null && value.in_qty != "" ? value.in_qty : 0), 0);
+                        var grandTotalOutSummarySum  = Object.values(item).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.out_qty) && value.out_qty != null && value.out_qty != "" ? value.out_qty : 0), 0);
+                        var grandTotalTillTodayInSummarySum  = Object.values(item).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.total_in_qty) && value.total_in_qty != null && value.total_in_qty != "" ? value.total_in_qty : 0), 0);
+                        var grandTotalTillTodayOutSummarySum  = Object.values(item).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.total_out_qty) && value.total_out_qty != null && value.total_out_qty != "" ? value.total_out_qty : 0), 0);
+                        var grandTotalVariationSummarySum  = Object.values(item).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.variation) && value.variation != null && value.variation != "" ? value.variation : 0), 0);
+                        
+                        this.grandTotalVariationSummary = this.grandTotalVariationSummary + grandTotalVariationSummarySum;
+                        this.grandTotalInSummary = this.grandTotalInSummary + grandTotalInSummarySum;
+                        this.grandtotalOutSummary = this.grandtotalOutSummary + grandTotalOutSummarySum;
+                        this.grandTotalTillTodayInSummary = this.grandTotalTillTodayInSummary +  grandTotalTillTodayInSummarySum;
+                        this.grandTotalTillTodayOutSummary =  this.grandTotalTillTodayOutSummary + grandTotalTillTodayOutSummarySum;
+                  
+                });
+              
                
             },
         },

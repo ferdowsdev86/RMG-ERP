@@ -168,7 +168,7 @@ class DailyProductionController extends Controller
             } else {
                 $poSizeQty = [];
             }
-            if($request->status == 'In' && (intval($oprId) == 2)) {
+            if($request->status == 'Out' && (intval($oprId) == 2)) {
                 $productionIds = collect($getProduction)->pluck('id');
                 $lineLoading = DB::table('daily_production_target as pt')
                         ->select('t.id as target_id', 'p.line', 'p.order_no', 'p.po_no', 't.plan_date', 't.plan_target', 'pt.production_id')
@@ -207,7 +207,7 @@ class DailyProductionController extends Controller
               
                 $p->po_status = collect($getDailyProductionAllData)->where('status', $status)->where('id', $p->id)->count() != 0 ?$p->po_status:$p->po_status = '0';
                 // 
-                if($status === 'In' && $operationId == 2 ) {
+                if($status === 'Out' && $operationId == 2 ) {
                     if(isset($lineLoading[$p->id])){
                         $p->line_loading_plan_target = collect($lineLoading[$p->id])->map(function($s){
                             return collect($s)->except(['production_id']);
@@ -261,8 +261,9 @@ class DailyProductionController extends Controller
                     if($status==='Out'){
                         $p->wpInQty = $groupProdSum['In'][$sum_key]??0;
                         $p->in_qty = $p->wpInQty;
-                        $p->wp = (int) $p->wpInQty -  $p->out_qty;
+                    
                         $p->totalQty = $groupProdSum['Out'][$sum_key]??0;
+                        $p->wp = (int) $p->wpInQty -  $p->totalQty;
                     }
                     // $p->totalQty = $poSumOut ?? 0;
                     $p->deletable = ($p->in_qty == 0 && $p->out_qty == 0) ? true : false;
@@ -707,6 +708,7 @@ class DailyProductionController extends Controller
             ->where('stl_id',$request->stl_id)
             ->where('order_id',$request->order_id)
             ->where('hr_unit_id',$request->hr_unit_id)
+            ->where('prod_date',$request->productionDate)
             // ->where('status',$request->statusMode)
             ->where('mr_operation_type_id',$request->opr_id)
             ->update(['out_status' => $request->status]);

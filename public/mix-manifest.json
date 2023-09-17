@@ -1,12 +1,12 @@
 {
-    "/js/app.js": "/js/app.js",
-    "/css/app.css": "/css/app.css",
-    "/js/commercial_app.js": "/js/commercial_app.js",
-    "/js/hr_app.js": "/js/hr_app.js",
-    "/js/merchandising_app.js": "/js/merchandising_app.js",
-    "/js/others_app.js": "/js/others_app.js",
-    "/js/production_app.js": "/js/production_app.js",
-    "/js/store_app.js": "/js/store_app.js",
-    "/assets/css/all.css": "/assets/css/all.css",
-    "/assets/js/all.js": "/assets/js/all.js"
+    "/js/app.js": "/js/app.js?id=de85813abec7394d30c2",
+    "/css/app.css": "/css/app.css?id=cdc8203e813a7065af3f",
+    "/js/commercial_app.js": "/js/commercial_app.js?id=c7a50c652ddd8dbf4f87",
+    "/js/hr_app.js": "/js/hr_app.js?id=1349086485828efc5779",
+    "/js/merchandising_app.js": "/js/merchandising_app.js?id=6ba576d90924fd27847e",
+    "/js/others_app.js": "/js/others_app.js?id=234d70abfabde46b26e7",
+    "/js/production_app.js": "/js/production_app.js?id=908be96e2e431bf724e7",
+    "/js/store_app.js": "/js/store_app.js?id=6a443da1d9a9db73f90d",
+    "/assets/css/all.css": "/assets/css/all.css?id=77873c9645bb1052e071",
+    "/assets/js/all.js": "/assets/js/all.js?id=306495af786e7520a798"
 }

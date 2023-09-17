@@ -1308,7 +1308,8 @@ export default {
         'options.request.per_page': function () {
             this.getListData()
         },
-        'options.request.search': function () {
+        'options.request.search': function (value) {
+            this.options.request.search = String(value).replace(/,/g, "");
             localStorage.setItem('consignment_search', this.options.request.search)
             this.getListData()
         },

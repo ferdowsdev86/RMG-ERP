@@ -1033,6 +1033,9 @@ export default {
         "inputPaymentBillField.dad_amount": function (value) {
             this.inputPaymentBillField.dad_amount = parseFloat(String(value).replace(/,/g, ""));
         },
+        search(value) {
+            this.search = String(value).replace(/,/g, "");
+        },
     },
     computed: {
         filteredData() {

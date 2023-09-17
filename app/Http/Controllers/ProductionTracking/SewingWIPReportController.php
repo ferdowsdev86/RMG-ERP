@@ -125,13 +125,7 @@ class SewingWIPReportController extends Controller
             $line = line_by_id();
             $color = material_color_by_id();
             $getSize = size_by_id();
-            // $unitName = DB::table('hr_unit as u')
-            //            ->leftJoin('hr_floor as f','f.hr_floor_unit_id', 'u.hr_unit_id')
-            //            ->select('u.hr_unit_name','f.hr_floor_name')
-            //            ->where('u.hr_unit_id',$request->unit_id)
-            //         ->where('f.hr_floor_id',$request->floor_id)
-            //           ->first();
-
+          
             $unitName = DB::table('hr_unit')
             ->where('hr_unit_id',$request->unit_id)
             ->first()->hr_unit_name;
@@ -201,26 +195,44 @@ class SewingWIPReportController extends Controller
                                 DB::raw("'0' as out_qty")
                             )
                             ->where('p.prod_date', '<=', $productionDate)
-                            ->where('p.out_status', '==', 0)
                             ->groupBy('group_key')
                             ->get();
+            
+            $lockPo = DB::table('daily_productions')
+                ->select('po_id', 'prod_date', DB::raw("CONCAT_WS('-',po_id, pt_daily_line_target_id) as key_prod"))
+                ->where('prod_date', '<=', $productionDate)
+                ->where('out_status', 1)
+                ->get()
+                ->keyBy('key_prod');
           
-            $styleNullId = array_diff($targetId->all(), $getProductionId);
-            if(count($styleNullId)>0)
-            {
-              $getTarget = collect($getTarget)->whereNotIn('id', $styleNullId)->all();
-            }
+            // $styleNullId = array_diff($targetId->all(), $getProductionId);
+            // if(count($styleNullId)>0)
+            // {
+            //   $getTarget = collect($getTarget)->whereNotIn('id', $styleNullId)->all();
+            // }
 
             $productionData = $getProduction;
-
-            $detailsProData =  collect($getDailyProductionAllData)->map(function ($value) use ($productionData,$productionDate) {
-                $value->in_qty = $productionData->where('hr_line_id',$value->hr_line_id)->where('po_id',$value->po_id)->where('clr_id',$value->clr_id)->where('clr_qty',$value->clr_qty)->where('status', 'In')->where('production_date', $productionDate)->pluck('prod_qty')->first()??0;
-                $value->out_qty = $productionData->where('hr_line_id',$value->hr_line_id)->where('po_id',$value->po_id)->where('clr_id',$value->clr_id)->where('clr_qty',$value->clr_qty)->where('status', 'Out')->where('production_date', $productionDate)->pluck('prod_qty')->first()??0;
-                $value->variation = $value->totalInQty-$value->totalOutQty;
-                 return $value;
-            })->reject(function ($value) {
-                return  ($value->totalInQty == $value->totalOutQty);
-            });
+            // dd($getDailyProductionAllData);
+            $detailsProData =  collect($getDailyProductionAllData)->map(function ($value) use ($productionData,$productionDate, $lockPo) {
+                $lockData = $lockPo[$value->po_id.'-'.$value->pt_daily_line_target_id]??'';
+                if($lockData != '' && date('Y-m-d', strtotime($lockData->prod_date)) >= date('Y-m-d', strtotime($productionDate)) || $lockData == ''){
+                    $value->in_qty = $productionData->where('hr_line_id',$value->hr_line_id)->where('po_id',$value->po_id)->where('clr_id',$value->clr_id)->where('clr_qty',$value->clr_qty)->where('status', 'In')->where('production_date', $productionDate)->pluck('prod_qty')->first()??0;
+                    $value->out_qty = $productionData->where('hr_line_id',$value->hr_line_id)->where('po_id',$value->po_id)->where('clr_id',$value->clr_id)->where('clr_qty',$value->clr_qty)->where('status', 'Out')->where('production_date', $productionDate)->pluck('prod_qty')->first()??0;
+                    $value->variation = $value->totalInQty-$value->totalOutQty;
+                    if($value->totalInQty != 0 && $value->totalInQty != 0){
+                        return $value;
+                    }
+                }
+            })->filter()->values();
+            // dd($detailsProData);
+            // $detailsProData =  collect($getDailyProductionAllData)->map(function ($value) use ($productionData,$productionDate) {
+            //     $value->in_qty = $productionData->where('hr_line_id',$value->hr_line_id)->where('po_id',$value->po_id)->where('clr_id',$value->clr_id)->where('clr_qty',$value->clr_qty)->where('status', 'In')->where('production_date', $productionDate)->pluck('prod_qty')->first()??0;
+            //     $value->out_qty = $productionData->where('hr_line_id',$value->hr_line_id)->where('po_id',$value->po_id)->where('clr_id',$value->clr_id)->where('clr_qty',$value->clr_qty)->where('status', 'Out')->where('production_date', $productionDate)->pluck('prod_qty')->first()??0;
+            //     $value->variation = $value->totalInQty-$value->totalOutQty;
+            //      return $value;
+            // })->reject(function ($value) {
+            //     return  ($value->totalInQty == $value->totalOutQty);
+            // });
           
 
             $prodData = collect($getTarget)->sortBy('line_name')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData){
@@ -240,7 +252,6 @@ class SewingWIPReportController extends Controller
                     return $l;
                 })->values();
             })->values();
-           
             $data['value'] = $prodData;
             $data['type'] = 'success';
         } catch (\Throwable $th) {
@@ -330,26 +341,42 @@ class SewingWIPReportController extends Controller
                                 DB::raw("'0' as out_qty")
                             )
                             ->where('p.prod_date', '<=', $productionDate)
-                            ->where('p.out_status', '==', 0)
+                            // ->where('p.out_status', '==', 0)
                             ->groupBy('group_key')
                             ->get();
+            $lockPo = DB::table('daily_productions')
+                ->select('po_id', 'prod_date', DB::raw("CONCAT_WS('-',po_id, pt_daily_line_target_id) as key_prod"))
+                ->where('prod_date', '<=', $productionDate)
+                ->where('out_status', 1)
+                ->get()
+                ->keyBy('key_prod');
           
-            $styleNullId = array_diff($targetId->all(), $getProductionId);
+            /*$styleNullId = array_diff($targetId->all(), $getProductionId);
             if(count($styleNullId)>0)
             {
               $getTarget = collect($getTarget)->whereNotIn('id', $styleNullId)->all();
-            }
+            }*/
 
             $productionData = $getProduction;
-
-            $detailsProData =  collect($getDailyProductionAllData)->map(function ($value) use ($productionData,$productionDate) {
+            $detailsProData =  collect($getDailyProductionAllData)->map(function ($value) use ($productionData,$productionDate, $lockPo) {
+                $lockData = $lockPo[$value->po_id.'-'.$value->pt_daily_line_target_id]??'';
+                if($lockData != '' && date('Y-m-d', strtotime($lockData->prod_date)) >= date('Y-m-d', strtotime($productionDate)) || $lockData == ''){
+                    $value->in_qty = $productionData->where('hr_line_id',$value->hr_line_id)->where('po_id',$value->po_id)->where('clr_id',$value->clr_id)->where('clr_qty',$value->clr_qty)->where('status', 'In')->where('production_date', $productionDate)->pluck('prod_qty')->first()??0;
+                    $value->out_qty = $productionData->where('hr_line_id',$value->hr_line_id)->where('po_id',$value->po_id)->where('clr_id',$value->clr_id)->where('clr_qty',$value->clr_qty)->where('status', 'Out')->where('production_date', $productionDate)->pluck('prod_qty')->first()??0;
+                    $value->variation = $value->totalInQty-$value->totalOutQty;
+                    if($value->totalInQty != 0 && $value->totalInQty != 0){
+                        return $value;
+                    }
+                }
+            })->filter()->values();
+            /*$detailsProData =  collect($getDailyProductionAllData)->map(function ($value) use ($productionData,$productionDate) {
                 $value->in_qty = $productionData->where('hr_line_id',$value->hr_line_id)->where('po_id',$value->po_id)->where('clr_id',$value->clr_id)->where('clr_qty',$value->clr_qty)->where('status', 'In')->where('production_date', $productionDate)->pluck('prod_qty')->first()??0;
                 $value->out_qty = $productionData->where('hr_line_id',$value->hr_line_id)->where('po_id',$value->po_id)->where('clr_id',$value->clr_id)->where('clr_qty',$value->clr_qty)->where('status', 'Out')->where('production_date', $productionDate)->pluck('prod_qty')->first()??0;
                 $value->variation = $value->totalInQty-$value->totalOutQty;
                  return $value;
             })->reject(function ($value) {
                 return  ($value->totalInQty == $value->totalOutQty);
-            });
+            });*/
           
 
             $dailyProductionStatusData = collect($getTarget)->sortBy('line_name')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData){

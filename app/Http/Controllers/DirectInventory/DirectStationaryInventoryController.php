@@ -207,7 +207,7 @@ class DirectStationaryInventoryController extends Controller
         );
         
         $receives->join('hr_unit', 'hr_unit.hr_unit_id', 'st_dir_stationary_rcv.hr_unit_id');
-        $receives->whereIn('hr_unit.hr_unit_id', [1,2,3,8]);
+        $receives->whereIn('hr_unit.hr_unit_id', explode(",", auth()->user()->unit_permissions));
 
         if ($request->has('search')) {
             $searchParams = $request->search;
@@ -319,8 +319,8 @@ class DirectStationaryInventoryController extends Controller
             'hr_unit.hr_unit_short_name'
         );
 
+        $stocks->whereIn('hr_unit.hr_unit_id', explode(",", auth()->user()->unit_permissions));
         $stocks->join('hr_unit', 'hr_unit.hr_unit_id', 'st_dir_stationary_stock.hr_unit_id');
-
         if ($request->has('search')) {
             $searchParams = $request->search;
             // unit search

@@ -708,6 +708,7 @@ class DailyProductionController extends Controller
             ->where('stl_id',$request->stl_id)
             ->where('order_id',$request->order_id)
             ->where('hr_unit_id',$request->hr_unit_id)
+            ->where('prod_date',$request->productionDate)
             // ->where('status',$request->statusMode)
             ->where('mr_operation_type_id',$request->opr_id)
             ->update(['out_status' => $request->status]);

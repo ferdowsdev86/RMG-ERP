@@ -59,6 +59,7 @@ class StoreDirectMatetialReceive extends Model
 		$code[] = is_null($model->mr_buyer_id) || $model->mr_buyer_id == '' ? 'na' : $model->mr_buyer_id;
 		$code[] = is_null($model->item_name) || $model->item_name == '' ? 'na' : $model->item_name;
 		$code[] = is_null($model->mr_style_no) || $model->mr_style_no == '' ? 'na' : $model->mr_style_no;
+		$code[] = is_null($model->mr_order_no) || $model->mr_order_no == '' ? 'na' : $model->mr_order_no;
 		$code[] = is_null($model->clr_name) || $model->clr_name == '' ? 'na' : $model->clr_name;
 		$code[] = is_null($model->size) || $model->size == '' ? 'na' : $model->size;
 		$code[] = is_null($model->challan_no) || $model->challan_no == '' ? 'na' : $model->challan_no;

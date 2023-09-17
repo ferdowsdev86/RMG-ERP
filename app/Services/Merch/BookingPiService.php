@@ -1249,7 +1249,6 @@ class BookingPiService
         }else{
             $items = $this->bookingPiRepository->getOrderPoCostingList($input);
         }
-
         $getItems = $this->bomItemData($items);
 
         return $getItems;
@@ -1317,7 +1316,7 @@ class BookingPiService
             'b.qty as booking_gatments_qty', 'b.req_qty', 'b.booking_qty as booking_quantity','b.booking_value',
             'b.mr_supplier_sup_id', 'b.currency', 'b.booking_unit_price','b.order_id',
             'b.art_id', 'b.tex_count', 'b.booking_type', 'b.description', 'b.booking_consumption','c.*',
-            'o.order_code', 'o.mr_season_se_id', 'o.sales_contract_id','s.stl_no','b.mr_order_bom_costing_booking_id')
+            'o.order_code', 'o.mr_season_se_id', 'o.sales_contract_id', 'o.costing_status','s.stl_no','b.mr_order_bom_costing_booking_id')
             ->leftJoin('mr_order_bom_costing_booking AS c','b.mr_order_bom_costing_booking_id','=','c.id')
             ->leftJoin('mr_order_entry as o', 'c.order_id', 'o.order_id')
             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
@@ -1331,7 +1330,7 @@ class BookingPiService
             'b.qty as booking_gatments_qty', 'b.req_qty', 'b.booking_qty as booking_quantity', 'b.booking_value',
             'b.mr_supplier_sup_id', 'b.currency', 'b.booking_unit_price','b.order_id',
             'b.art_id', 'b.tex_count', 'b.booking_type', 'b.description', 'b.booking_consumption','c.*',
-            'o.order_code', 'o.mr_season_se_id','s.stl_no','b.mr_order_bom_costing_booking_id')
+            'o.order_code', 'o.costing_status', 'o.mr_season_se_id','s.stl_no','b.mr_order_bom_costing_booking_id')
             ->leftJoin('mr_po_bom_costing_booking AS c','b.mr_order_bom_costing_booking_id','=','c.id')
             ->leftJoin('mr_order_entry as o', 'c.order_id', 'o.order_id')
             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')

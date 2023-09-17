@@ -251,7 +251,16 @@ class OrderController extends Controller
             ) {
                 $bomNCosting = collect($q)->toArray();
                 $bomNCosting["stl_bom_id"] = $bomNCosting["id"];
-                $bomNCosting['precost_req_qty'] = $order_qty;
+                $extraPer = ($q->consumption * $bomNCosting['extra_percent'])??0;
+                if($extraPer > 0){
+                    $extraQty = ($extraPer/100)??0;
+                    $extra_qty = number_format((float)$extraQty, 4, '.', '');
+                }else{
+                    $extra_qty = 0;
+                }
+                $unit_consumption = number_format((float)$extra_qty + $bomNCosting['consumption'], 4, '.', '');
+                $bomNCosting['precost_req_qty'] = number_format((float)$unit_consumption * $order_qty, 4, '.', '');
+                $bomNCosting['garments_qty'] = $order_qty;
                 $bomNCosting["order_id"] = $orderId;
                 $bomNCosting["created_by"] = auth()->user()->id;
                 unset($bomNCosting["id"]);

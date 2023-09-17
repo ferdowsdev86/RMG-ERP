@@ -130,7 +130,7 @@
                     </div>
                     <div class="item_section">
                         <div v-for="(details, f) in getdata" :key="f">
-                            <div class="border-1 panel" :class="details.sales_contract_id ==='' || details.sales_contract_id === null?' panel-danger':''">
+                            <div class="border-1 panel" :class="details.sales_contract_id ==='' || details.sales_contract_id === null || details.costing_status != '1'?' panel-danger':''">
                                 <div class="panel-body pb-0"
                                      :class="(details.depends_on === '2' || details.depends_on === '6' || details.depends_on === '3' || details.depends_on === '5')?'fixed_making':''">
                                     <div class='row'>
@@ -141,7 +141,7 @@
                                                         <input type="text" class="form-control" id="style-no"
                                                                :value="detailSingle.orderBom.stl_no"
                                                                placeholder="Style No" autocomplete="off" readonly>
-                                                        <label for="style-no">Style No</label>
+                                                        <label for="style-no">Style No </label>
                                                     </div>
                                                 </div>
                                                 <div class='col-xs-12 col-sm-2 pr-0'>
@@ -640,15 +640,17 @@
                             </div>
                             <div class="row">
                                 <div class='col-xs-12 col-sm-12 pr0'>
-                                    <div v-if="sc_flag === 0" class="submit-invoice invoice-save-btn pull-right">
+                                    <div v-if="sc_flag === 0 && cost_flag === 0" class="submit-invoice invoice-save-btn pull-right">
                                         <h5 v-if="inputs.tt_foc_type > 0" class="text-danger text-right d-inline">This PI reviews top management, because the PI type is {{ inputs.tt_foc_type == '1'?'TT':'RTGS' }}.  </h5>
                                         <button type="button" class="btn btn-outline-success" @click="formSubmit()"><i class="fa fa-save"></i> Save</button>
                                     </div>
-                                    <div v-else>
-
+                                    <div v-else-if="sc_flag === 1">
                                         <h5 class="text-danger text-right">These orders ({{ sc_data }}) are not included in any sales contract</h5>
                                         <!-- <h5 class="text-danger"> Sales Contract Not Found ! </h5>
                                         <b class="text-danger">{{ sc_data }}</b> -->
+                                    </div>
+                                    <div v-if="cost_flag === 1">
+                                        <h5 class="text-danger text-right">These orders ({{ cost_data }}) Costing Not completed </h5>
                                     </div>
                                 </div>
                             </div>
@@ -674,7 +676,9 @@ export default {
             attachments: "",
             req_value: 0,
             sc_flag: 0,
+            cost_flag: 0,
             sc_data: '',
+            cost_data: '',
             cal_summary: {
                 qty: 0,
                 value: 0,
@@ -769,6 +773,8 @@ export default {
             let garmentQty = 0;
             let scFlag = 0; // sc = sales contract 
             let scData = '';
+            let cosFlag = 0; // cos = costing status 
+            let cosData = '';
             $.each(this.getdata, function (index, details) {
                 $.each(details.orderDetails, function (index1, orderDeta) {
                     if (parseInt(orderDeta.orderBom.depends_on) > 0) {
@@ -785,9 +791,15 @@ export default {
                     scFlag = 1;
                     scData = scData + details.order_code+', ';
                 }
+                if(details.costing_status != '1'){
+                    cosFlag = 1;
+                    cosData = scData + details.order_code+', ';
+                }
             });
             this.sc_data = scData;
             this.sc_flag = scFlag;
+            this.cost_data = cosData;
+            this.cost_flag = cosFlag;
             this.cal_summary.qty = parseFloat(totalQty);
             this.cal_summary.value = parseFloat(totalVa).toFixed(2);
             this.req_value = this.cal_summary.value;

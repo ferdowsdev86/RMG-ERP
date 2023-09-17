@@ -8060,7 +8060,7 @@ __webpack_require__.r(__webpack_exports__);
       this.displayOrderFieldCond();
       this.displayPOFieldCond();
     },
-    dataChange: function dataChange(stage) {
+    dataChange: function dataChange(stage, search_type) {
       var _this3 = this;
       this.displayOrderFieldCond();
       this.displayPOFieldCond();
@@ -8089,7 +8089,8 @@ __webpack_require__.r(__webpack_exports__);
             type: this.fields.type,
             category: this.fields.category,
             search_item: this.search_item,
-            stage: stage
+            stage: stage,
+            search_type: search_type
           }
         }).then(function (response) {
           _this3.loading = false;
@@ -8154,7 +8155,7 @@ __webpack_require__.r(__webpack_exports__);
     chooseItem: function chooseItem() {
       $("#itemsModal").modal('show');
       this.$refs.search_item.focus();
-      this.dataChange(2);
+      this.dataChange(2, 'auto');
     },
     previewSlip: function previewSlip(issueId) {
       $("#slipModal").modal('show');
@@ -32111,7 +32112,7 @@ var render = function render() {
     },
     on: {
       input: function input($event) {
-        return _vm.dataChange(1);
+        return _vm.dataChange(1, "auto");
       }
     },
     model: {
@@ -32228,9 +32229,9 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col"
+    staticClass: "col-3"
   }, [_vm._v("\n                                        Total : "), _c("b", [_vm._v(" " + _vm._s(_vm.selected_items.length))])]), _vm._v(" "), _c("div", {
-    staticClass: "col"
+    staticClass: "col-6"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -32243,21 +32244,25 @@ var render = function render() {
     attrs: {
       type: "text",
       autofocus: "",
-      placeholder: "search item..."
+      placeholder: "Type item name and press enter to search..."
     },
     domProps: {
       value: _vm.search_item
     },
     on: {
-      input: [function ($event) {
+      keypress: function keypress($event) {
+        if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+        return _vm.dataChange(2, "manual");
+      },
+      input: function input($event) {
         if ($event.target.composing) return;
         _vm.search_item = $event.target.value;
-      }, function ($event) {
-        return _vm.dataChange(2);
-      }]
+      }
     }
-  })]), _vm._v(" "), _c("div", {
-    staticClass: "col"
+  }), _vm._v(" "), _c("p", {
+    staticClass: "text-danger"
+  }, [_vm._v("Type item name and press enter to search...")])]), _vm._v(" "), _c("div", {
+    staticClass: "col-3"
   })])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "item_section quick-bom-table"
   }, [_c("table", {
@@ -32271,9 +32276,9 @@ var render = function render() {
   }, [_vm._m(4), _vm._v(" "), _vm.loading ? [_vm._m(5)] : _c("tbody", {
     staticClass: "xyz-body"
   }, [_vm._l(_vm.loadItems, function (item) {
-    return _c("tr", {
+    return _c("tr", [_c("td", [_vm._v(_vm._s(item.item_description))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_c("td", [_vm._v(_vm._s(item.item_description))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.stock_qty))]), _vm._v(" "), _c("td", [_c("div", {
+    }, [_vm._v(_vm._s(item.stock_qty))]), _vm._v(" "), _c("td", [_c("div", {
       staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
     }, [_c("input", {
       directives: [{
@@ -211054,7 +211059,7 @@ var app = new Vue({
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
 
 
 /***/ })

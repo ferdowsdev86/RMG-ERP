@@ -168,7 +168,7 @@ class DailyProductionController extends Controller
             } else {
                 $poSizeQty = [];
             }
-            if($request->status == 'In' && (intval($oprId) == 2)) {
+            if($request->status == 'Out' && (intval($oprId) == 2)) {
                 $productionIds = collect($getProduction)->pluck('id');
                 $lineLoading = DB::table('daily_production_target as pt')
                         ->select('t.id as target_id', 'p.line', 'p.order_no', 'p.po_no', 't.plan_date', 't.plan_target', 'pt.production_id')
@@ -207,7 +207,7 @@ class DailyProductionController extends Controller
               
                 $p->po_status = collect($getDailyProductionAllData)->where('status', $status)->where('id', $p->id)->count() != 0 ?$p->po_status:$p->po_status = '0';
                 // 
-                if($status === 'In' && $operationId == 2 ) {
+                if($status === 'Out' && $operationId == 2 ) {
                     if(isset($lineLoading[$p->id])){
                         $p->line_loading_plan_target = collect($lineLoading[$p->id])->map(function($s){
                             return collect($s)->except(['production_id']);

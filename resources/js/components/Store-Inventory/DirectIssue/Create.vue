@@ -61,7 +61,7 @@
                             </div>
                             <div class="col-md-2 pr-0" v-if="fields.type === 1 || fields.type === 2">
                                 <div class="form-group has-float-label">
-                                    <v-select v-model="fields.buyer_id" :options="buyerList" label="b_name" :reduce="(buyer) => buyer.b_id" @input="dataChange(1)" placeholder="Choose buyer..." id="buyer"></v-select>
+                                    <v-select v-model="fields.buyer_id" :options="buyerList" label="b_name" :reduce="(buyer) => buyer.b_id" @input="dataChange(1, 'auto')" placeholder="Choose buyer..." id="buyer"></v-select>
                                     <label for="buyer">Buyer</label>
                                 </div>
                             </div>
@@ -99,13 +99,14 @@
                             <div class="content-area p-4">
                                 <div class="search_box">
                                     <div class="row">
-                                        <div class="col">
+                                        <div class="col-3">
                                             Total : <b> {{ selected_items.length }}</b>
                                         </div>
-                                        <div class="col">
-                                            <input type="text" autofocus class="form-control" ref='search_item' v-model="search_item" placeholder="search item..."  @input="dataChange(2)">
+                                        <div class="col-6">
+                                            <input type="text" autofocus class="form-control" ref='search_item' v-model="search_item" placeholder="Type item name and press enter to search..." @keypress.enter="dataChange(2, 'manual')">
+                                            <p class="text-danger">Type item name and press enter to search...</p>
                                         </div>
-                                        <div class="col"></div>
+                                        <div class="col-3"></div>
                                     </div>
                                 </div>
                                 <hr>
@@ -127,9 +128,9 @@
                                             </tr>
                                         </template>
                                         <tbody v-else class="xyz-body">
-                                            <tr class="text-center" v-for="item in loadItems">
+                                            <tr v-for="item in loadItems">
                                                 <td>{{ item.item_description }}</td>
-                                                <td>{{ item.stock_qty }}</td>
+                                                <td class="text-center">{{ item.stock_qty }}</td>
                                                 <td>
                                                     <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
                                                         <input type="checkbox" class="custom-control-input" :id="'item-' + item.id" v-model="selected_items" :value="item" @change="itemOnChange(item, $event)">
@@ -429,7 +430,7 @@
                 this.displayOrderFieldCond();
                 this.displayPOFieldCond();
             },
-            dataChange(stage) {
+            dataChange(stage, search_type) {
                 this.displayOrderFieldCond();
                 this.displayPOFieldCond();
 
@@ -458,6 +459,7 @@
                             category: this.fields.category,
                             search_item: this.search_item,
                             stage: stage,
+                            search_type: search_type
                         },
                     })
                     .then((response) => {
@@ -534,7 +536,7 @@
             chooseItem(){
                 $("#itemsModal").modal('show');
                 this.$refs.search_item.focus();
-                this.dataChange(2)
+                this.dataChange(2, 'auto')
             },
             previewSlip(issueId){
                 $("#slipModal").modal('show');

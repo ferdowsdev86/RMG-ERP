@@ -200,6 +200,7 @@ class DailyProductionListService extends BaseService
         $data['type'] = 'success';
         DB::beginTransaction();
         $turnOfSize = false;
+        
         try {
             $oprId = $request['input']['opr_id'];
             $status = $request['input']['status'];

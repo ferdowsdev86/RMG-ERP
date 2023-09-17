@@ -36604,6 +36604,7 @@ var render = function render() {
       },
       id: "hr_unit",
       placeholder: "Type to search type ...",
+      disabled: _vm.data.fields.id ? true : false,
       required: ""
     },
     model: {

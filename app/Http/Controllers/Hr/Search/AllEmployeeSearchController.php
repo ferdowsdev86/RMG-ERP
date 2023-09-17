@@ -1052,11 +1052,12 @@ class AllEmployeeSearchController extends Controller
                         $events[] = $this->getEvents($i,'Leave','#E67E22','#fff');
                     }
                 }
-                $calendar = \Calendar::addEvents($events) //add an array with addEvents
+                /*$calendar = \Calendar::addEvents($events) //add an array with addEvents
                     ->setOptions([ //set fullcalendar options
                         'firstDay' => 1,
                         'defaultDate'=> $firstDayOfMonth
-                    ]);
+                    ]);*/
+                $calendar = [];
                 return view('hr.search.allemployee.attsingleemp', compact('result','calendar'))->render();
             } else {
                 return 'No Employee Found';

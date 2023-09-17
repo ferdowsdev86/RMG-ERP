@@ -261,8 +261,9 @@ class DailyProductionController extends Controller
                     if($status==='Out'){
                         $p->wpInQty = $groupProdSum['In'][$sum_key]??0;
                         $p->in_qty = $p->wpInQty;
-                        $p->wp = (int) $p->wpInQty -  $p->out_qty;
+                    
                         $p->totalQty = $groupProdSum['Out'][$sum_key]??0;
+                        $p->wp = (int) $p->wpInQty -  $p->totalQty;
                     }
                     // $p->totalQty = $poSumOut ?? 0;
                     $p->deletable = ($p->in_qty == 0 && $p->out_qty == 0) ? true : false;
@@ -707,6 +708,7 @@ class DailyProductionController extends Controller
             ->where('stl_id',$request->stl_id)
             ->where('order_id',$request->order_id)
             ->where('hr_unit_id',$request->hr_unit_id)
+            ->where('prod_date',$request->productionDate)
             // ->where('status',$request->statusMode)
             ->where('mr_operation_type_id',$request->opr_id)
             ->update(['out_status' => $request->status]);

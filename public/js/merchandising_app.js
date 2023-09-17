@@ -11421,7 +11421,9 @@ __webpack_require__.r(__webpack_exports__);
       attachments: "",
       req_value: 0,
       sc_flag: 0,
+      cost_flag: 0,
       sc_data: '',
+      cost_data: '',
       cal_summary: {
         qty: 0,
         value: 0,
@@ -11536,6 +11538,8 @@ __webpack_require__.r(__webpack_exports__);
       var garmentQty = 0;
       var scFlag = 0; // sc = sales contract 
       var scData = '';
+      var cosFlag = 0; // cos = costing status 
+      var cosData = '';
       $.each(this.getdata, function (index, details) {
         $.each(details.orderDetails, function (index1, orderDeta) {
           if (parseInt(orderDeta.orderBom.depends_on) > 0) {
@@ -11552,9 +11556,15 @@ __webpack_require__.r(__webpack_exports__);
           scFlag = 1;
           scData = scData + details.order_code + ', ';
         }
+        if (details.costing_status != '1') {
+          cosFlag = 1;
+          cosData = scData + details.order_code + ', ';
+        }
       });
       this.sc_data = scData;
       this.sc_flag = scFlag;
+      this.cost_data = cosData;
+      this.cost_flag = cosFlag;
       this.cal_summary.qty = parseFloat(totalQty);
       this.cal_summary.value = parseFloat(totalVa).toFixed(2);
       this.req_value = this.cal_summary.value;
@@ -53038,7 +53048,7 @@ var render = function render() {
       key: f
     }, [_c("div", {
       staticClass: "border-1 panel",
-      "class": details.sales_contract_id === "" || details.sales_contract_id === null ? " panel-danger" : ""
+      "class": details.sales_contract_id === "" || details.sales_contract_id === null || details.costing_status != "1" ? " panel-danger" : ""
     }, [_c("div", {
       staticClass: "panel-body pb-0",
       "class": details.depends_on === "2" || details.depends_on === "6" || details.depends_on === "3" || details.depends_on === "5" ? "fixed_making" : ""
@@ -53069,7 +53079,7 @@ var render = function render() {
         attrs: {
           "for": "style-no"
         }
-      }, [_vm._v("Style No")])])]), _vm._v(" "), _c("div", {
+      }, [_vm._v("Style No ")])])]), _vm._v(" "), _c("div", {
         staticClass: "col-xs-12 col-sm-2 pr-0"
       }, [_c("div", {
         staticClass: "form-group has-float-label"
@@ -54149,7 +54159,7 @@ var render = function render() {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-xs-12 col-sm-12 pr0"
-  }, [_vm.sc_flag === 0 ? _c("div", {
+  }, [_vm.sc_flag === 0 && _vm.cost_flag === 0 ? _c("div", {
     staticClass: "submit-invoice invoice-save-btn pull-right"
   }, [_vm.inputs.tt_foc_type > 0 ? _c("h5", {
     staticClass: "text-danger text-right d-inline"
@@ -54165,9 +54175,11 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-save"
-  }), _vm._v(" Save")])]) : _c("div", [_c("h5", {
+  }), _vm._v(" Save")])]) : _vm.sc_flag === 1 ? _c("div", [_c("h5", {
     staticClass: "text-danger text-right"
-  }, [_vm._v("These orders (" + _vm._s(_vm.sc_data) + ") are not included in any sales contract")])])])])])])])])])]);
+  }, [_vm._v("These orders (" + _vm._s(_vm.sc_data) + ") are not included in any sales contract")])]) : _vm._e(), _vm._v(" "), _vm.cost_flag === 1 ? _c("div", [_c("h5", {
+    staticClass: "text-danger text-right"
+  }, [_vm._v("These orders (" + _vm._s(_vm.cost_data) + ") Costing Not completed ")])]) : _vm._e()])])])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -61205,7 +61217,7 @@ var render = function render() {
       key: f
     }, [_c("td", {
       staticClass: "text-center",
-      "class": item.lc_contract_no == "" ? "bg-warning" : ""
+      "class": item.lc_contract_no == "" ? "bg-warning" : item.costing_status != "1" ? "bg-danger" : ""
     }, [item.item_name === "Thread" || item.item_name === "Zipper" || item.item_name === "Hidden Zipper" ? [item.item_name === "Thread" ? _c("div", {
       staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
     }, [_c("input", {
@@ -61217,7 +61229,7 @@ var render = function render() {
       }],
       staticClass: "custom-control-input",
       attrs: {
-        disabled: parseInt(item.depends_on) === 0 || item.lc_contract_no == "",
+        disabled: parseInt(item.depends_on) === 0 || item.lc_contract_no == "" || item.costing_status != "1",
         type: "checkbox",
         id: "item-" + item.id
       },
@@ -61261,7 +61273,7 @@ var render = function render() {
       }],
       staticClass: "custom-control-input",
       attrs: {
-        disabled: parseInt(item.depends_on) !== 3 || item.lc_contract_no == "",
+        disabled: parseInt(item.depends_on) !== 3 || item.lc_contract_no == "" || item.costing_status != "1",
         type: "checkbox",
         id: "item-" + item.id
       },
@@ -61306,7 +61318,7 @@ var render = function render() {
       staticClass: "custom-control-input",
       attrs: {
         type: "checkbox",
-        disabled: item.lc_contract_no == "",
+        disabled: item.lc_contract_no == "" || item.costing_status != "1",
         id: "item-" + item.id
       },
       domProps: {
@@ -61437,6 +61449,10 @@ var staticRenderFns = [function () {
   }, [_c("ul", {
     staticClass: "color-bar1 m-0 p-0"
   }, [_c("li", [_c("span", {
+    staticClass: "color-label bg-danger"
+  }), _c("span", {
+    staticClass: "lib-label"
+  }, [_vm._v(" Costing Not Completed ")])]), _vm._v(" "), _c("li", [_c("span", {
     staticClass: "color-label bg-warning"
   }), _c("span", {
     staticClass: "lib-label"

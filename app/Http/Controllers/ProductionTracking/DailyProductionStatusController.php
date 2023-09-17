@@ -181,7 +181,7 @@ class DailyProductionStatusController extends Controller
                $p->hour = $target->hour??'';
                $p->shortQty = $p->total_plan_target - $p->out_qty;
              
-               $stlSmv = $p->production_smv > 0?$p->production_smv:$target->line_Style_smv;
+               $stlSmv = $p->production_smv > 0?$p->production_smv:0;
                $p->stl_smv = $stlSmv;
                $p->average = $target->act_worker!=0 && $target->act_hour!=0 ? number_format((float)((((float)$stlSmv*(float)$p->out_qty)/((int)$target->act_worker*(float)$target->act_hour*60))*100), 2, '.', ''):0;
             
@@ -224,7 +224,7 @@ class DailyProductionStatusController extends Controller
                             $a->line_loading_plan = $a->line_loading_plan->first();
                             // $a->shortQty = $a->line_loading_plan->allocated_qty-$a->out_qty??0;
 
-                            $a->average = $a->line_loading_plan->manpower!=0 && $l->act_hour!=0 ? number_format((float)((((float)$a->stl_smv*(float)$a->out_qty)/((int)$a->line_loading_plan->manpower*(float)$l->act_hour*60))*100), 2, '.', ''):0;
+                            // $a->average = $a->line_loading_plan->manpower!=0 && $l->act_hour!=0 ? number_format((float)((((float)$a->stl_smv*(float)$a->out_qty)/((int)$a->line_loading_plan->manpower*(float)$l->act_hour*60))*100), 2, '.', ''):0;
                             $a->line_loading_target = $line_loading_target[$a->line_loading_plan->id]??null;
                             if(isset($a->line_loading_target)){
                                 $a->line_loading_target = $a->line_loading_target->first();

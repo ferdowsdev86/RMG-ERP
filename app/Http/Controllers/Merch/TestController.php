@@ -204,12 +204,13 @@ class TestController extends Controller
         $d = DB::table('mr_order_bom_costing_booking as c')
             ->select('c.*')
             ->leftJoin('mr_order_entry as o', 'c.order_id', 'o.order_id')
-            ->where('c.precost_req_qty', 0)
-            ->where('c.precost_unit_price', '>', 0)
-            ->where('c.consumption', '>', 0)
-            ->where('o.order_qty', '>', 0)
+            // ->where('c.precost_req_qty', 0)
+            // ->where('c.precost_unit_price', '>', 0)
+            // ->where('c.consumption', '>', 0)
+            // ->where('o.order_qty', '>', 0)
+            ->whereNull('c.garments_qty')
             ->get();
-        dd($d);
+        // dd($d[0]);
         /*$d = DB::table('mr_order_bom_costing_booking')
             ->where('precost_req_qty', 0)
             ->where('precost_value', 0)
@@ -250,6 +251,7 @@ class TestController extends Controller
             }
             
         }
+        // dd($update);
         $chunked = array_chunk($update, 300);
         foreach ($chunked as $key => $up) {
             if(count($up) > 0){

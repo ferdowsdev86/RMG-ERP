@@ -34,7 +34,7 @@ class DailyProductionStatusController extends Controller
     {
         try {
             $data = [
-                'units' => collect(unit_by_id())->whereIn('hr_unit_id', auth()->user()->unit_permissions())->sortByDesc('hr_unit_name')->values(),
+                'units' => collect(unit_by_id())->whereIn('hr_unit_id', auth()->user()->unit_permissions())->whereIn('hr_unit_id', [1,2,3])->sortByDesc('hr_unit_name')->values(),
                 'operation_types' => Operation::query()->select('opr_id', 'opr_name')->get(),
                 'status' => ['in'=>'In', 'out'=>'Out'],
                 'current_date' => date('Y-m-d', strtotime('-1 day')),
@@ -89,7 +89,7 @@ class DailyProductionStatusController extends Controller
            
                
             $getTarget = DB::table('pt_sewing_daily_line_targets')
-                ->select('id','hr_unit_id', 'hr_floor_id', 'hr_line_id', 'production_date', 'hour', 'target_qty', 'number_worker', 'plan_target', 'monthly_target', 'act_hour', 'act_worker', 'line_Style_smv')
+                ->select('id','hr_unit_id', 'hr_floor_id', 'hr_line_id', 'production_date', 'hour', 'target_qty', 'number_worker', 'plan_target', 'allocated_qty', 'monthly_target', 'act_hour', 'act_worker', 'line_Style_smv')
                 ->where(['hr_unit_id'=>$request->unit_id, 'production_date'=>$request->production_date])
                 ->where('opr_id', 2)
                 ->orderBy('id','asc')
@@ -241,7 +241,8 @@ class DailyProductionStatusController extends Controller
                     $l->count = collect($l->value)->sum('out_qty')??0;
                     $l->row_count = count($l->value);
                     $l->variation = collect($l->value)->sum('variation')??0;
-                    $l->short_qty = collect($l->value)->sum('shortQty')??0;
+                    // $l->short_qty = collect($l->value)->sum('shortQty')??0;
+                    $l->short_qty = ($l->plan_target - $l->out_qty)??0;
                     $l->total_in_qty = collect($l->value)->sum('totalInQty')??0;
                     $l->total_out_qty = collect($l->value)->sum('totalOutQty')??0;
                     return $l;
@@ -307,10 +308,8 @@ class DailyProductionStatusController extends Controller
                     ->first();
             $heading = ['unit_name'=>$unitName->hr_unit_name, 'production_date'=>date("d-m-Y", strtotime($request->production_date))];      
           
-
-               
             $getTarget = DB::table('pt_sewing_daily_line_targets')
-                ->select('id','hr_unit_id', 'hr_floor_id', 'hr_line_id', 'production_date', 'hour', 'target_qty', 'number_worker', 'plan_target', 'monthly_target', 'act_hour', 'act_worker', 'line_Style_smv')
+                ->select('id','hr_unit_id', 'hr_floor_id', 'hr_line_id', 'production_date', 'hour', 'target_qty', 'number_worker', 'plan_target', 'allocated_qty', 'monthly_target', 'act_hour', 'act_worker', 'line_Style_smv')
                 ->where(['hr_unit_id'=>$request->unit_id, 'production_date'=>$request->production_date])
                 ->where('opr_id', 2)
                 ->orderBy('id','asc')
@@ -471,7 +470,8 @@ class DailyProductionStatusController extends Controller
                     $l->count = collect($l->value)->sum('out_qty')??0;
                     $l->row_count = count($l->value);
                     $l->variation = collect($l->value)->sum('variation')??0;
-                    $l->short_qty = collect($l->value)->sum('shortQty')??0;
+                    // $l->short_qty = collect($l->value)->sum('shortQty')??0;
+                    $l->short_qty = ($l->plan_target - $l->out_qty)??0;
                     $l->total_in_qty = collect($l->value)->sum('totalInQty')??0;
                     $l->total_out_qty = collect($l->value)->sum('totalOutQty')??0;
                     return $l;

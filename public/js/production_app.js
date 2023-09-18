@@ -8052,7 +8052,11 @@ __webpack_require__.r(__webpack_exports__);
         return parseInt(total) + parseInt(!isNaN(value.short_qty) && value.short_qty != null && value.short_qty != "" ? value.short_qty : 0);
       }, 0);
       // this.totalShortQtySummary = parseInt(this.totalShortQtySummary) + parseInt(floorWiseTotalShortQtySum);
-      return floorWiseTotalShortQtySum;
+      var color = '#25874e';
+      if (floorWiseTotalShortQtySum > 0) {
+        color = 'red';
+      }
+      return '<b style="color:' + color + '">' + Math.abs(floorWiseTotalShortQtySum) + '</b>';
     }
   }
 });
@@ -24448,19 +24452,6 @@ var render = function render() {
     },
     on: {
       click: function click($event) {
-        return _vm.addNew(true);
-      }
-    }
-  }, [_c("i", {
-    staticClass: "fa fa-plus"
-  }), _vm._v(" Add New Daily Line Target\n                ")]), _vm._v(" "), _c("a", {
-    staticClass: "btn btn-sm btn-primary",
-    attrs: {
-      href: "javascript:void(0)",
-      title: "Add New Daily Line Target Setup"
-    },
-    on: {
-      click: function click($event) {
         return _vm.addDailyLineTarget(true);
       }
     }
@@ -27965,23 +27956,23 @@ var render = function render() {
             "vertical-align": "middle",
             "text-align": "center"
           }
-        }, [_vm._v(_vm._s(styleData.clr_qty))]), _vm._v(" "), _c("td", {
-          staticStyle: {
-            "vertical-align": "middle",
-            "text-align": "center"
-          }
-        }, [styleData.line_loading_plan != null ? _c("span", [_vm._v(_vm._s(styleData.line_loading_plan.allocated_qty))]) : _vm._e()]), _vm._v(" "), key3 == 0 ? _c("td", {
+        }, [_vm._v(_vm._s(styleData.clr_qty))]), _vm._v(" "), key3 == 0 ? _c("td", {
           staticStyle: {
             "vertical-align": "middle",
             "text-align": "center"
           },
           attrs: {
             rowspan: parseInt(lineData.row_count) + 1
-          },
-          domProps: {
-            innerHTML: _vm._s(_vm.floorPlan(lineData.value))
           }
-        }) : _vm._e(), _vm._v(" "), _c("td", {
+        }, [_vm._v(_vm._s(lineData.allocated_qty))]) : _vm._e(), _vm._v(" "), key3 == 0 ? _c("td", {
+          staticStyle: {
+            "vertical-align": "middle",
+            "text-align": "center"
+          },
+          attrs: {
+            rowspan: parseInt(lineData.row_count) + 1
+          }
+        }, [_vm._v(_vm._s(lineData.plan_target))]) : _vm._e(), _vm._v(" "), _c("td", {
           staticStyle: {
             "vertical-align": "middle",
             "text-align": "center"
@@ -28004,12 +27995,17 @@ var render = function render() {
             "vertical-align": "middle",
             "text-align": "center"
           }
-        }, [_vm._v(_vm._s(styleData.out_qty))]), _vm._v(" "), _c("td", {
+        }, [_vm._v(_vm._s(styleData.out_qty))]), _vm._v(" "), key3 == 0 ? _c("td", {
           staticStyle: {
             "vertical-align": "middle",
-            "text-align": "center"
+            "text-align": "center",
+            "font-weight": "bold"
+          },
+          style: lineData.short_qty > 0 ? "color:red;" : "color:#25874e;",
+          attrs: {
+            rowspan: parseInt(lineData.row_count) + 1
           }
-        }, [_vm._v(_vm._s(styleData.shortQty))]), _vm._v(" "), _c("td", {
+        }, [_vm._v(_vm._s(Math.abs(lineData.short_qty)))]) : _vm._e(), _vm._v(" "), _c("td", {
           staticStyle: {
             "vertical-align": "middle",
             "text-align": "center"
@@ -28136,8 +28132,11 @@ var render = function render() {
         "vertical-align": "middle",
         "text-align": "center",
         "background-color": "#ceebee"
+      },
+      domProps: {
+        innerHTML: _vm._s(_vm.floorWiseTotalShortQty(floorData))
       }
-    }, [_vm._v(_vm._s(_vm.floorWiseTotalShortQty(floorData)))]), _vm._v(" "), _c("td", {
+    }), _vm._v(" "), _c("td", {
       staticStyle: {
         "vertical-align": "middle",
         "background-color": "#ceebee"
@@ -28389,7 +28388,7 @@ var staticRenderFns = [function () {
     attrs: {
       width: "6%"
     }
-  }, [_vm._v("\n                                                Achived "), _c("br"), _vm._v("\n                                                Efficiency\n                                            ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                Achieved "), _c("br"), _vm._v("\n                                                Efficiency\n                                            ")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
       "text-align": "center",

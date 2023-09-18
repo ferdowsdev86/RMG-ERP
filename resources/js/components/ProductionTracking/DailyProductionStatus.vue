@@ -107,7 +107,7 @@
                                                     Efficiency
                                                 </th>
                                                 <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">
-                                                    Achived <br />
+                                                    Achieved <br />
                                                     Efficiency
                                                 </th>
                                                 <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">
@@ -141,19 +141,22 @@
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.po_no}}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.clr_name}}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.clr_qty}}</td>
-                                                            <td style="vertical-align: middle; text-align: center;"> 
+                                                            <td style="vertical-align: middle; text-align: center;" v-if=" key3==0" :rowspan="parseInt(lineData.row_count)+1" >{{ lineData.allocated_qty }}</td>
+                                                            <!-- <td style="vertical-align: middle; text-align: center;"> 
                                                                 <span v-if="styleData.line_loading_plan!=null">{{ styleData.line_loading_plan.allocated_qty }}</span>
-                                                            </td>
+                                                            </td> -->
                                                             <!-- <td style="vertical-align: middle; text-align: center;">
                                                                 <span>{{ styleData.total_plan_target }}</span>
                                                             </td> -->
-                                                            <td style="vertical-align: middle; text-align: center;" v-if=" key3==0" :rowspan="parseInt(lineData.row_count)+1" v-html="floorPlan(lineData.value)"></td>
+                                                            <!-- <td style="vertical-align: middle; text-align: center;" v-if=" key3==0" :rowspan="parseInt(lineData.row_count)+1" v-html="floorPlan(lineData.value)"></td> -->
+                                                            <td style="vertical-align: middle; text-align: center;" v-if=" key3==0" :rowspan="parseInt(lineData.row_count)+1" >{{ lineData.plan_target }}</td>
 
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.in_qty }}</td>
                                                             <td style="vertical-align: middle; text-align: center;" v-if=" key3==0" :rowspan="parseInt(lineData.row_count)+1">{{lineData.target_qty }}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.hour}}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.out_qty }}</td>
-                                                            <td style="vertical-align: middle; text-align: center;">{{styleData.shortQty }}</td>
+                                                            <!-- <td style="vertical-align: middle; text-align: center;">{{styleData.shortQty }}</td> -->
+                                                            <td style="vertical-align: middle; text-align: center; font-weight:bold;" :style="lineData.short_qty > 0?'color:red;':'color:#25874e;'" v-if=" key3==0" :rowspan="parseInt(lineData.row_count)+1" >{{ Math.abs(lineData.short_qty) }}</td>
                                                             <td style="vertical-align: middle; text-align: center;">
                                                                 <span v-if="styleData.line_loading_plan!=null">{{ styleData.line_loading_plan.plan_eff }}</span>
                                                             </td>
@@ -202,7 +205,7 @@
                                                     <td style="vertical-align: middle; background-color: #ceebee;"></td>
                                                     <td style="vertical-align: middle; background-color: #ceebee;"></td>
                                                     <td style="vertical-align: middle; text-align: center; background-color: #ceebee;">{{floorWiseTotalOut(floorData)}}</td>
-                                                    <td style="vertical-align: middle; text-align: center; background-color: #ceebee;">{{floorWiseTotalShortQty(floorData)}}</td>
+                                                    <td style="vertical-align: middle; text-align: center; background-color: #ceebee;" v-html="floorWiseTotalShortQty(floorData)"></td>
                                                     <td style="vertical-align: middle; background-color: #ceebee;"></td>
                                                     <td style="vertical-align: middle; background-color: #ceebee;"></td>
                                                     <td style="vertical-align: middle; background-color: #ceebee;"></td>
@@ -351,7 +354,11 @@
             floorWiseTotalShortQty(floorData) {
                 var floorWiseTotalShortQtySum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.short_qty) && value.short_qty != null && value.short_qty != "" ? value.short_qty : 0), 0);
                 // this.totalShortQtySummary = parseInt(this.totalShortQtySummary) + parseInt(floorWiseTotalShortQtySum);
-                return floorWiseTotalShortQtySum;
+                let color = '#25874e';
+                if(floorWiseTotalShortQtySum > 0){
+                    color = 'red';
+                }
+                return '<b style="color:'+color+'">'+Math.abs(floorWiseTotalShortQtySum)+'</b>';
             },
         },
     };

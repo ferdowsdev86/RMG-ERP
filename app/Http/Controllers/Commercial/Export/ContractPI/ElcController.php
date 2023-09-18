@@ -116,7 +116,7 @@ class ElcController extends Controller
                             }
                             if(count($amend_po_list) > 0)
                             {
-                                DB::table('mr_purchase_order')->whereIn('po_id',collect($amend_po_list)->pluck('po_id')->all())->update(['elc_status'=>1]);
+                                DB::table('mr_purchase_order')->whereIn('po_id',collect($amend_po_list)->pluck('po_id')->all())->update(['elc_id'=>$elc,'elc_status'=>1]);
                                 $elc_amend_po = [];
                                 foreach ($amend_po_list as $po) {
                                     $elc_amend_po[$po['po_id']] = collect($po)->except('po_id')->merge(['elc_id'=>$elc->id])->all();
@@ -187,7 +187,7 @@ class ElcController extends Controller
                             }
                             if(count($amend_po_list) > 0)
                             {
-                                DB::table('mr_purchase_order')->whereIn('po_id',collect($amend_po_list)->pluck('po_id')->all())->update(['elc_status'=>1]);
+                                DB::table('mr_purchase_order')->whereIn('po_id',collect($amend_po_list)->pluck('po_id')->all())->update(['elc_id'=>$elc,'elc_status'=>1]);
                                 $elc_amend_po = [];
                                 foreach ($amend_po_list as $po) {
                                     $elc_amend_po[$po['po_id']] = collect($po)->except('po_id')->merge(['elc_id'=>$elc->id])->all();
@@ -203,7 +203,7 @@ class ElcController extends Controller
 
                     if(count($elc_remove_po) > 0)
                     {
-                        DB::table('mr_purchase_order')->whereIn('po_id',$elc_remove_po)->update(['elc_status'=>0]);
+                        DB::table('mr_purchase_order')->whereIn('po_id',$elc_remove_po)->update(['elc_id'=>'','elc_status'=>0]);
                         ELCAmendPO::where('elc_id',$elc->id)->whereIn('po_id',$elc_remove_po)->delete();
                     }
                     if(count($elc_remove_child) > 0)

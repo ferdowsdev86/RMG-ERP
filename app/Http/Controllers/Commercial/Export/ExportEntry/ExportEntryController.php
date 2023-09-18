@@ -957,9 +957,9 @@ class ExportEntryController extends Controller
         $export->packing_hs_code = "";
         if ($export->mr_buyer_b_id == 51) {
             $packing_list = DB::table('mbmcomm.export_child_po_info as c')
-                ->join('mr_purchase_order as d', 'c.mr_purchase_order_id', 'd.po_id')
-                ->join('mbm_production.pr_po_packing as ps','c.mr_purchase_order_id', 'ps.po_id')
-                ->join('mr_country as cnt', 'd.po_delivery_country', 'cnt.cnt_id')
+                ->leftJoin('mr_purchase_order as d', 'c.mr_purchase_order_id', 'd.po_id')
+                ->leftJoin('mbm_production.pr_po_packing as ps','c.mr_purchase_order_id', 'ps.po_id')
+                ->leftJoin('mr_country as cnt', 'd.po_delivery_country', 'cnt.cnt_id')
                 ->select(
                     DB::raw("CASE WHEN cnt.cnt_code = 'ITALY' THEN 'OVS-IT'
                     WHEN cnt.cnt_code = 'WARM' THEN 'OVS-W'
@@ -981,11 +981,13 @@ class ExportEntryController extends Controller
                     WHEN cnt.cnt_code = 'USA' THEN 'OVS-USA'
                     END)) as style"),
                     'ps.packing_qty as qty',
+                    'c.inv_qty',
                     'c.unit_price',
                     'c.fabric_description',
                     'c.garment_description',
                     // DB::raw("(SELECT IFNULL(SUM(pp.kits),0) FROM mbm_production.pr_po_packing as pp WHERE pp.po_id = c.mr_purchase_order_id) as total_po_kits"),
                     'ps.carton_qty',
+                    'c.carton_qty as ctn_qty',
                     'ps.net_weight',
                     'ps.gross_weight',
                     'ps.cbm',
@@ -1020,7 +1022,7 @@ class ExportEntryController extends Controller
                 //     return $q;
                 // })->values();
 
-            if (!$packing_list->isEmpty()) {
+            if (!$packing_list->isEmpty() && collect($packing_list)->whereNotNull('gender')->count() > 0) {
                 $packing_data = collect($packing_list)->sortBy('headline_sorting')->groupBy('po_no')->map(function ($po, $key) {
                     $packing = (object) [];
                     $packing->po_no = $key;
@@ -1081,11 +1083,49 @@ class ExportEntryController extends Controller
                 $export->packing_cbm = collect($packing_data)->sum('cbm');
                 $export->total_packing_value_in_words = convert_number_to_words($export->packing_value, $export->currency_name ? $export->currency_name : 'USD') . ' ONLY';
                 $export->packing_data_length = count($packing_data);
+            }else{
+                $packing_data = collect($packing_list)->sortBy('headline_sorting')->groupBy('po_no')->map(function ($po, $key) {
+                    $packing = (object) [];
+                    $packing->po_no = $key;
+                    $packing->po_head_list = collect($po)->groupBy('style')->map(function ($p, $pk) {
+                        $packing_list = (object) [];
+                        $packing_list->style = $pk;
+                        $packing_list->qty           = collect($p)->sum('inv_qty');
+                        $packing_list->unit_price    = collect($p)->first()->unit_price;
+                        $packing_list->description   = collect($p)->first()->garment_description;
+                        $packing_list->composition   = collect($p)->first()->fabric_description;
+                        $packing_list->value         = number_format($packing_list->qty * $packing_list->unit_price, 2, '.', '');
+                        $packing_list->carton        = round(collect($p)->sum('ctn_qty'));
+                        $packing_list->net_weight    = collect($p)->sum('net_weight');
+                        $packing_list->gross_weight  = collect($p)->sum('gross_weight');
+                        $packing_list->cbm           = collect($p)->sum('cbm');
+                        return $packing_list;
+                    })->values();
+                    $packing->po_head_rowspan = collect($packing->po_head_list)->sum('rowspan');
+                    $packing->value = collect($packing->po_head_list)->sum('value');
+                    $packing->carton = collect($packing->po_head_list)->sum('carton');
+                    $packing->qty = collect($packing->po_head_list)->sum('qty');
+                    $packing->net_weight = collect($packing->po_head_list)->sum('net_weight');
+                    $packing->gross_weight = collect($packing->po_head_list)->sum('gross_weight');
+                    $packing->cbm = collect($packing->po_head_list)->sum('cbm');
+                    return $packing;
+                })->values();
+                $export->packing_data = $packing_data;
+                $export->packing_data_rowspan = collect($packing_data)->sum('po_head_rowspan');
+                $export->packing_value = collect($packing_data)->sum('value');
+                $export->packing_carton = collect($packing_data)->sum('carton');
+                $export->packing_qty = collect($packing_data)->sum('qty');
+                $export->packing_net_weight = collect($packing_data)->sum('net_weight');
+                $export->packing_gross_weight = collect($packing_data)->sum('gross_weight');
+                $export->packing_cbm = collect($packing_data)->sum('cbm');
+                $export->total_packing_value_in_words = convert_number_to_words($export->packing_value, $export->currency_name ? $export->currency_name : 'USD') . ' ONLY';
+                $export->packing_data_length = 0;
             }
         } else {
             $export->packing_data = $packing_data;
             $export->packing_data_length = count($packing_data);
         }
+        // dd($export->packing_data);
 
         $export_po = collect($exp_po)->map(function ($p) use ($export, $size_group) {
             $p->hs_code = "";

@@ -345,9 +345,6 @@ class DailyProductionStatusController extends Controller
             ->whereIn('dp.po_id',$dailyProductionId)
             ->get();
 
-
-
-
             $styleNullId = array_diff($targetId->all(), $getProductionId);
             if(count($styleNullId)>0)
             {
@@ -357,8 +354,6 @@ class DailyProductionStatusController extends Controller
             $poWiseProd = collect($getProduction)->where('status', 'Out')->groupBy('po_id', true)->map(function($q){
                 return $q->po_qty = collect($q)->sum('prod_qty')??0;
             });
-            
-        
            
             $productionDate = $request->production_date;
             $productionData = $getProduction;
@@ -376,7 +371,6 @@ class DailyProductionStatusController extends Controller
                $p->in_qty = $pro->where('status', 'In')->pluck('prod_qty')->first()??0;
                $p->out_qty = $pro->where('status', 'Out')->pluck('prod_qty')->first()??0;
 
-              
                $poSumIn = collect($getDailyProductionAllData)
                ->where('hr_unit_id',$p->hr_unit_id)
                ->where('stl_id',$p->stl_id)
@@ -407,12 +401,13 @@ class DailyProductionStatusController extends Controller
                $p->hour = $target->hour??'';
              
                $p->shortQty = $p->total_plan_target - $p->out_qty;
-               $p->average = $p->in_qty!=0?number_format((float)(($p->out_qty/$p->in_qty)*100), 2, '.', ''):0;
+               // $p->average = $p->in_qty!=0?number_format((float)(($p->out_qty/$p->in_qty)*100), 2, '.', ''):0;
          
-            $stlSmv = $p->production_smv > 0?$p->production_smv:$target->line_Style_smv;
+            $stlSmv = $p->production_smv > 0?$p->production_smv:0;
             $p->stl_smv = $stlSmv;
            
             $p->average = $target->act_worker!=0 && $target->act_hour!=0 ? number_format((float)((((float)$stlSmv*(float)$p->out_qty)/((int)$target->act_worker*(float)$target->act_hour*60))*100), 2, '.', ''):0;
+
         
             $p->countDay = count(collect($getDailyProductionAllData)
             ->where('mr_operation_type_id',2)
@@ -453,7 +448,7 @@ class DailyProductionStatusController extends Controller
                             $a->line_loading_plan = $a->line_loading_plan->first();
                           //  $a->shortQty = $a->line_loading_plan->allocated_qty-$a->out_qty??0;
                             
-                            $a->average = $a->line_loading_plan->manpower!=0 && $l->act_hour!=0 ? number_format((float)((((float)$a->stl_smv*(float)$a->out_qty)/((int)$a->line_loading_plan->manpower*(float)$l->act_hour*60))*100), 2, '.', ''):0;
+                            // $a->average = $a->line_loading_plan->manpower!=0 && $l->act_hour!=0 ? number_format((float)((((float)$a->stl_smv*(float)$a->out_qty)/((int)$a->line_loading_plan->manpower*(float)$l->act_hour*60))*100), 2, '.', ''):0;
                             $a->line_loading_target = $line_loading_target[$a->line_loading_plan->id]??null;
                             if(isset($a->line_loading_target)){
                                 $a->line_loading_target = $a->line_loading_target->first();

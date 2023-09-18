@@ -92,7 +92,7 @@ class StyleController extends Controller
         // }
         $data = [];
 
-       // return view('industrial_engineering/style/index', compact('data'));
+        // return view('industrial_engineering/style/index', compact('data'));
         return view('machine_inventory/style/index', compact('data'));
     }
 
@@ -257,10 +257,10 @@ class StyleController extends Controller
         } else {
             $per_page = $request->per_page;
         }
-        $data = $query->get();
+        $data = $query->paginate($per_page);
         $order = DB::table('mr_order_entry')->whereIn('mr_style_stl_id', $data->pluck('stl_id'))->get();
         $order = $order->groupBy('mr_style_stl_id');
-        $data = collect($data)->map(function ($q) use ($getBuyer, $getBrand, $getProductType, $getSeason, $order) {
+        $data->transform(function ($q) use ($getBuyer, $getBrand, $getProductType, $getSeason, $order) {
             $q->b_name = $getBuyer[$q->mr_buyer_b_id]->b_name ?? null;
             $q->b_shortname = $getBuyer[$q->mr_buyer_b_id]->b_shortname ?? null;
             $q->br_name = $getBrand[$q->mr_brand_br_id]->br_name ?? null;
@@ -297,9 +297,8 @@ class StyleController extends Controller
             }
             return $q;
         });
-
-
-        $data = $data->paginate($per_page);
+        // dd($data);
+        // $data = $data->paginate($per_page);
         return new QueryBuilderBaseDataTableCollection($data);
     }
 
@@ -482,6 +481,7 @@ class StyleController extends Controller
 
     public function get_operation_wise_smv(Request $request)
     {
+        DB::beginTransaction();
         try {
             $operation_and_cost = DB::table('mr_style_operation_n_cost as a')->leftJoin('mr_operation as b', 'a.mr_operation_opr_id', 'b.opr_id')->select('a.*', 'b.opr_name')->where('a.mr_style_stl_id', $request->style_id)->get();
             $style_operation_smv = DB::table('mr_style_operation_smv')->where('mr_style_stl_id', $request->style_id)->get();
@@ -491,6 +491,11 @@ class StyleController extends Controller
                 $q->opr_smv = $style_operation_smv->where('mr_operation_opr_id', $q->mr_operation_opr_id)->first()->operation_smv ?? null;
                 return $q;
             })->groupBy('opr_type');
+
+            $opr_sewing_found = false;
+
+            $total_opr_smv = 0;
+            // dd($operation);
             foreach ($operation as $key => $value) {
                 foreach ($value as $val) {
                     if ($key == 1 && $val->opr_name != 'Sewing') {
@@ -500,14 +505,42 @@ class StyleController extends Controller
                     if ($key == 2 && $val->opr_name == 'Wash') {
                         continue;
                     }
+                    if ($val->opr_name == "Sewing") {
+                        $opr_sewing_found = true;
+                    }
+                    $total_opr_smv += isset($val->opr_smv) ? $val->opr_smv : 0;
                     $opr[$val->opr_name] = $val;
                 }
             }
-
+            $style = DB::table('mr_style')->where('stl_id', $request->style_id)->first();
+            if ($style->stl_smv != $total_opr_smv) {
+                if (!$opr_sewing_found) {
+                    $style_op_id = DB::table('mr_style_operation_n_cost')->insertGetId([
+                        'mr_style_stl_id' => $request->style_id,
+                        'mr_operation_opr_id' => '2',
+                        'opr_type' => '1',
+                        'uom' => null,
+                        'unit_price' => null,
+                    ]);
+                    $opr['Sewing'] = (object)[
+                        'style_op_id' => $style_op_id,
+                        'mr_style_stl_id' => $request->style_id,
+                        'mr_operation_opr_id' => '2',
+                        'opr_type' => '1',
+                        'uom' => null,
+                        'unit_price' => null,
+                        'opr_name' => "Sewing",
+                        'opr_smv' => "0",
+                    ];
+                }
+                $opr['Sewing']->opr_smv = $opr['Sewing']->opr_smv + ($style->stl_smv - $total_opr_smv);
+            }
+            DB::commit();
             $data['value'] = $opr;
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {
+            DB::rollback();
             $data['value'] = [];
             $data['type'] = 'error';
             return $data;

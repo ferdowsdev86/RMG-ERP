@@ -58,7 +58,7 @@
             <tr>
                 <td
                     style="font-size:10px;text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;text-transform:uppercase;border:1px solid black;border-right:1px solid white;">
-                    <b>{{ $export->lc_type === 1 ? 'CONTRACT' : 'L/C' }} NO.</b></td>
+                    <b>{{ $export->lc_type === 2 ? 'L/C' : 'S/C' }} NO.</b></td>
                 <td colspan="3"
                     style="font-size:10px;text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;border:1px solid black;border-left:1px solid white;border-right:1px solid white;">
                     <b>: </b>{{ $export->elc_no }}</td>

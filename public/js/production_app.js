@@ -26375,17 +26375,7 @@ var render = function render() {
           attrs: {
             "aria-hidden": "true"
           }
-        })])]) : _vm._e()]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_qty))]), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id == 2 ? _c("td", [_vm._v("\n                                                        " + _vm._s(prd_data.target_qty) + "\n                                                    ")]) : _vm._e(), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id == 2 ? _c("td", [pro.line_plan_id !== "" ? _c("a", {
-          staticStyle: {
-            color: "#089bab",
-            "font-weight": "bold"
-          },
-          on: {
-            click: function click($event) {
-              return _vm.checkLineLoading(pro, pro.po_id, pro.id, fk, lk, key);
-            }
-          }
-        }, [_vm._v(_vm._s(pro.total_plan_target))]) : _c("a", [_vm._v(" - ")])]) : _vm._e(), _vm._v(" "), !_vm.show_in ? _c("td", [pro.po_status === "2" ? _c("div", {
+        })])]) : _vm._e()]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_qty))]), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id == 2 ? _c("td", [_vm._v("\n                                                        " + _vm._s(prd_data.target_qty) + "\n                                                    ")]) : _vm._e(), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id == 2 ? _c("td", [_vm._v("\n                                                        -\n                                                    ")]) : _vm._e(), _vm._v(" "), !_vm.show_in ? _c("td", [pro.po_status === "2" ? _c("div", {
           staticClass: "input-group mb-3"
         }, [_c("input", {
           directives: [{
@@ -26588,15 +26578,7 @@ var render = function render() {
           domProps: {
             textContent: _vm._s(pro.out_qty)
           }
-        }), _vm._v(" "), !isNaN(parseInt(pro.line_plan_id)) && _vm.fields.status == "Out" && _vm.fields.opr_id == 2 && pro.line_loading_plan_target.length === 0 && isNaN(parseInt(pro.id)) ? _c("a", {
-          staticClass: "text-danger",
-          attrs: {
-            "data-toggle": "tooltip",
-            "data-placement": "top",
-            title: "",
-            "data-original-title": "Please set Plan Target"
-          }
-        }, [_vm._v(" Set Plan Target ")]) : _c("a", {
+        }), _vm._v(" "), _c("a", {
           staticClass: "btn btn-sm btn-primary",
           attrs: {
             href: "javascript:void(0)",

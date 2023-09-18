@@ -104,10 +104,8 @@ class StyleController extends Controller
         $getBrand = brand_by_id();
         $getProductType = product_type_by_id();
         $getSeason = season_by_id();
-        // $getAgents = agents_by_id();
 
         $query = DB::table("mr_style as a")
-            // ->leftJoin('mr_order_entry as b', 'a.stl_id', 'b.mr_style_stl_id')
             ->leftJoin('users as u', 'a.created_by', 'u.id')
             ->leftJoin('mr_stl_bom_other_costing as boc', 'a.stl_id', 'boc.mr_style_stl_id')
             ->whereIn('a.mr_buyer_b_id', $buyer_permission)
@@ -130,7 +128,6 @@ class StyleController extends Controller
                 "a.costing_status",
                 "a.local_agent",
                 "a.production_smv",
-                // "b.order_id",
                 "u.name as created_by",
                 'boc.agent_fob',
             );
@@ -162,9 +159,6 @@ class StyleController extends Controller
             $filtered_getSeason = collect($getSeason)->filter(function ($item) use ($searchTerm) {
                 return false !== stripos($item->se_name, $searchTerm);
             });
-            // $filtered_getAgents = collect($getAgents)->filter(function ($item) use ($searchTerm) {
-            //     return false !== stripos($item->agent_name, $searchTerm);
-            // });
 
             $query->where(function ($q) use ($searchTerm, $filtered_getProductType, $filtered_getSeason, $filtered_getBuyer, $filtered_getBrand) {
                 $q->where('a.stl_no', 'like', "%{$searchTerm}%")
@@ -178,7 +172,6 @@ class StyleController extends Controller
                     ->orWhereIn('a.mr_season_se_id', $filtered_getSeason->pluck('se_id'))
                     ->orWhereIn('a.mr_buyer_b_id', $filtered_getBuyer->pluck('b_id'))
                     ->orWhereIn('a.mr_brand_br_id', $filtered_getBrand->pluck('br_id'));
-                // ->orWhereIn('a.local_agent', $filtered_getAgents->pluck('id'));
             });
         }
         if ($request->filled('prd_type_name')) {
@@ -266,7 +259,6 @@ class StyleController extends Controller
             $q->br_name = $getBrand[$q->mr_brand_br_id]->br_name ?? null;
             $q->prd_type_name = $getProductType[$q->prd_type_id]->prd_type_name ?? null;
             $q->se_name = $getSeason[$q->mr_season_se_id]->se_name . '-' . $q->stl_year ?? null;
-            // $q->agent_name = $getAgents[$q->local_agent]->agent_name ?? null;
             $q->order_exist = isset($order[$q->stl_id]) ? true : false;
 
             if (substr($q->stl_img_link, 0, 1) != '/') {
@@ -297,8 +289,6 @@ class StyleController extends Controller
             }
             return $q;
         });
-        // dd($data);
-        // $data = $data->paginate($per_page);
         return new QueryBuilderBaseDataTableCollection($data);
     }
 
@@ -513,6 +503,7 @@ class StyleController extends Controller
                 }
             }
             $style = DB::table('mr_style')->where('stl_id', $request->style_id)->first();
+            
             if ($style->stl_smv != $total_opr_smv) {
                 if (!$opr_sewing_found) {
                     $style_op_id = DB::table('mr_style_operation_n_cost')->insertGetId([
@@ -522,13 +513,6 @@ class StyleController extends Controller
                         'uom' => null,
                         'unit_price' => null,
                     ]);
-                    
-                    DB::table('mr_style_operation_smv')->updateOrInsert(
-                        ['mr_style_stl_id' => $request->style_id ?? null, 'mr_operation_opr_id' => 2],
-                        [
-                            'operation_smv' => ($style->stl_smv - $total_opr_smv),
-                        ]
-                    );
 
                     $opr['Sewing'] = (object)[
                         'style_op_id' => $style_op_id,
@@ -542,6 +526,12 @@ class StyleController extends Controller
                     ];
                 }
                 $opr['Sewing']->opr_smv = $opr['Sewing']->opr_smv + ($style->stl_smv - $total_opr_smv);
+                DB::table('mr_style_operation_smv')->updateOrInsert(
+                    ['mr_style_stl_id' => $request->style_id ?? null, 'mr_operation_opr_id' => 2],
+                    [
+                        'operation_smv' => $opr['Sewing']->opr_smv,
+                    ]
+                );
             }
             DB::commit();
             $data['value'] = $opr;

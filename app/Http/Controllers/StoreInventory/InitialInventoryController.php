@@ -3994,8 +3994,8 @@ class InitialInventoryController extends Controller
             ->where('clr_group_id', $clr_id)
             ->select('sti.*', 'im.gi_id', 'fl.file_no', 'byr.b_name', 'sup.sup_name', 'gi.inv_no', 'gi.package','gi.receive_date', 's.stl_no', DB::raw("CONCAT(REPLACE(sti.clr_group_name,' ','_'),'_',sti.clr_group_code) as ref_code"))
             ->orderBy('sti.id', 'asc')->get();
-
-        $filename = 'Head_cut'.$rolls_data->first()->inv_no;
+        $filename = 'Head_cut';
+        $filename .= $rolls_data->first()->package;
         $filename .= '.xlsx';
         return Excel::download(new HeadCut($rolls_data), $filename);
     }

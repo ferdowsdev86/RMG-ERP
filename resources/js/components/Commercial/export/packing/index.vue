@@ -804,6 +804,7 @@ export default {
             selected_buyer_id: null,
             resultData: null,
             filter_po_no: "",
+            packing_type_name:'assort',
             inputField: {
                 unit: null,
                 buyer: null,
@@ -983,15 +984,15 @@ export default {
             this.cbm_column = false;
             this.net_weight_column = false;
             this.gross_weight_column = false;
-
-            if (this.inputField.po_carton_info[this.selected_po_id].packing_type == 'assort' || this.inputField.po_carton_info[this.selected_po_id].packing_type == 'combine') {
+            this.packing_type_name=this.inputField.po_carton_info[this.selected_po_id].packing_type;
+            if (this.packing_type_name == 'assort' || this.packing_type_name == 'combine') {
                 this.kits_column = true;
                 this.cbm_column = true;
                 this.net_weight_column = true;
                 this.gross_weight_column = true;
             }
 
-            if (this.inputField.po_carton_info[this.selected_po_id].packing_type == 'solid' || this.inputField.po_carton_info[this.selected_po_id].packing_type == 'combine') {
+            if (this.packing_type_name == 'solid' || this.packing_type_name == 'combine') {
                 this.cbm_column = true;
                 this.net_weight_column = true;
                 this.gross_weight_column = true;

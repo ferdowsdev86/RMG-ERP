@@ -327,16 +327,86 @@
             }
         },
         methods: {
+            updateOnSocketResponse(e) {
+                let resultData = this.resultData;
+                let index = resultData.findIndex((res) => {
+                    return res.line_id == e.hr_line_id && res.production_date == e.production_date;
+                });
+                
+                let nthHr = parseInt(e.nth_hour);
+                let key = `${e.nth_hour}${nthHr == 1 ? 'st' : nthHr == 2 ? 'nd' : nthHr == 3? 'rd' : 'th'}`;
+                this.resultData[index][key] = parseInt(e.prod_qty) > 0 ? e.prod_qty : '-';
+                this.resultData[index].total_prod = e.daily_total;
+                let largestNthHour = parseInt(this.largestNthHour);
+                
+                let suffix = 'th';
+
+                let hKey = `${i}${suffix}`;
+                let totalProdQty = 0;
+                for(var i = 1; i <= largestNthHour; i++) {
+                    if (i == 1) suffix = 'st';
+                    if (i == 2) suffix = 'nd';
+                    if (i == 3) suffix = 'rd';
+                    if (i > 3) suffix = 'th';
+                    hKey = `${i}${suffix}`;
+
+                    let parsedHourlyQty = parseInt(this.resultData[index][hKey]);
+
+                    if (!isNaN(parsedHourlyQty)) {
+                        totalProdQty += parsedHourlyQty;
+                    }
+
+                    if (i == largestNthHour) break;
+                }
+
+                this.resultData[index].total_prod = totalProdQty;
+                this.resultData[index].balance_prod = parseInt(this.resultData[index].daily_target) - totalProdQty;
+                this.resultData[index].current_target = Math.abs(Math.round(parseInt(this.resultData[index].balance_prod) / (parseInt(e.nth_hour) - largestNthHour)))
+
+                /*****************************/
+                /*********** Color ***********/
+                /*****************************/
+                let _nthHr = parseInt(e.nth_hour);
+                if (_nthHr == 1) suffix = 'st';
+                if (_nthHr == 2) suffix = 'nd';
+                if (_nthHr == 3) suffix = 'rd';
+                if (_nthHr > 3) suffix = 'th';
+                _nthHr = `${_nthHr}${suffix}`;
+                let avgTrg = parseFloat(this.resultData[index].average_target);
+                let curHrOut = parseFloat(e.prod_qty);
+                let percentageMeet = Math.round((100/avgTrg) * curHrOut)
+
+                this.nthClass[index][_nthHr] = 'table-light'; // default
+                if (curHrOut > 0) {
+                    if (percentageMeet < 80) {
+                        this.nthClass[index][_nthHr] = 'bg-danger text-default font-weight-bold';
+                    } else if (percentageMeet >= 80 && percentageMeet < 100) {
+                        this.nthClass[index][_nthHr] = 'bg-warning text-danger font-weight-bold';
+                    } else {
+                        this.nthClass[index][_nthHr] = 'table-success';
+                    }
+                }
+            },
+            subscribeRealTime() {
+                Echo.channel(`hourly-production-update`)
+                    .listen('.update', (e) => {
+                        this.updateOnSocketResponse(e);
+                    })
+                    .listen('.specific-hour', (e) => {
+                        this.updateOnSocketResponse(e)
+                    });
+
+            },
             timerId () {
                 return setInterval(this.updateTime, 1000)
             },
             continuousCheckForUpdate() {
-                this.backgroundFetchInterval = setInterval(() => {
-                    // console.log('log');
-                    if (this.backgroundFetch) {
-                        this.filter();
-                    }
-                }, 5000);
+                // this.backgroundFetchInterval = setInterval(() => {
+                //     // console.log('log');
+                //     if (this.backgroundFetch) {
+                //         this.filter();
+                //     }
+                // }, 5000);
             },
             updateTime() {
                 var cd = new Date();
@@ -413,6 +483,8 @@
                             this.nthClass = [];
                             this.tableData = [];
                             if (response.data.type === "success") {
+                                this.subscribeRealTime();
+
                                 this.tableData = response.data.value;
                 
                                 this.nthClass = [];
@@ -688,6 +760,8 @@
                                         tableRow.current_target = line.current_target;
                                         tableRow.total_prod = line.total_production;
                                         tableRow.balance_prod = line.balance_production;
+                                        tableRow.line_id = responseDataKeys[lineK];
+                                        tableRow.production_date = this.fields.production_date;
                                         
                                         let newNthClass = [];
                                         // console.log(this.largestNthHour);
@@ -753,10 +827,10 @@
                                 this.loading = false;
                                 this.displayForm = false;
 
-                                if (!this.backgroundFetch) {
-                                    this.backgroundFetch = true;
-                                    this.continuousCheckForUpdate();
-                                }
+                                // if (!this.backgroundFetch) {
+                                //     this.backgroundFetch = true;
+                                //     this.continuousCheckForUpdate();
+                                // }
                                 this.displayBackFlag = true;
                             } else {
                                 $.notify(response.data.message, response.data.type);

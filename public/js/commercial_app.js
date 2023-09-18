@@ -26682,6 +26682,9 @@ __webpack_require__.r(__webpack_exports__);
     },
     "inputPaymentBillField.dad_amount": function inputPaymentBillFieldDad_amount(value) {
       this.inputPaymentBillField.dad_amount = parseFloat(String(value).replace(/,/g, ""));
+    },
+    search: function search(value) {
+      this.search = String(value).replace(/,/g, "");
     }
   },
   computed: {
@@ -28916,7 +28919,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     'options.request.per_page': function optionsRequestPer_page() {
       this.getListData();
     },
-    'options.request.search': function optionsRequestSearch() {
+    'options.request.search': function optionsRequestSearch(value) {
+      this.options.request.search = String(value).replace(/,/g, "");
       localStorage.setItem('consignment_search', this.options.request.search);
       this.getListData();
     },

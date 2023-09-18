@@ -522,6 +522,14 @@ class StyleController extends Controller
                         'uom' => null,
                         'unit_price' => null,
                     ]);
+                    
+                    DB::table('mr_style_operation_smv')->updateOrInsert(
+                        ['mr_style_stl_id' => $request->style_id ?? null, 'mr_operation_opr_id' => 2],
+                        [
+                            'operation_smv' => ($style->stl_smv - $total_opr_smv),
+                        ]
+                    );
+
                     $opr['Sewing'] = (object)[
                         'style_op_id' => $style_op_id,
                         'mr_style_stl_id' => $request->style_id,

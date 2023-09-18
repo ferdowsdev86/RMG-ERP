@@ -728,7 +728,7 @@ class SupplierController extends Controller
         $data['view'] = false;
         $data['status_edit'] = false;
         $data['supplier_name_edit'] = false;
-        if(auth()->user()->hasRole('Super Admin'))
+        if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer'))
         {
             $data['add'] = true;
             $data['edit'] = true;

@@ -121,8 +121,22 @@ class HourlyProductionController extends Controller
             if (is_null($request->daily_production_id)) { // as there is no production service create them first
                 $dailyProduction = $this->hourlyProductionService->createDailyProductionRow($request->daily_production);
                 $dailyProductionId = $dailyProduction->id;
+                // delete daily target 
+                DB::table('daily_production_target')->where('production_id', $dailyProductionId)->delete();
+                // insert daily target
+                if(isset($request->daily_production['line_loading_plan_target'])){
+                    foreach($request->daily_production['line_loading_plan_target'] as $key3 => $val3) 
+                    {
+                        DB::table('daily_production_target')
+                            ->insert([
+                                'production_id'=> $dailyProductionId,
+                                'target_id' => $val3['target_id'],
+                                'created_by' => auth()->user()->id
+                            ]);
+                    } 
+                }
             }
-        
+
             $hourlyProductionOutput = HourlyProductionOutput::where('daily_production_id', $dailyProductionId)->get();
 
             $dailyProduction = DailyProduction::find($dailyProductionId);

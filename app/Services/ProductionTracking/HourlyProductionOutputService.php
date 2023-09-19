@@ -390,7 +390,7 @@ class HourlyProductionOutputService extends BaseService
     public function getBoradcastableDataWithSpecificHour(int $hourlyProdId)
     {
         $hourData = DB::table('daily_productions as dp')
-                                ->select('h.production_date', 'dp.prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id', 'pt.hour as production_hrs', 'pt.target_qty', 'h.nth_hour', 'h.prod_qty', 'dp.prod_qty as daily_total')
+                                ->select('h.production_date', 'dp.prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id', DB::raw("CASE WHEN pt.hour = 0 THEN '10' ELSE pt.hour END as production_hrs"), DB::raw("CASE WHEN pt.target_qty = 0 THEN pt.temp_target_qty ELSE pt.target_qty END as target_qty"), 'h.nth_hour', 'h.prod_qty', 'dp.prod_qty as daily_total')
                                 ->join('hourly_production_outputs as h', 'h.daily_production_id', 'dp.id')
                                 ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
                                 ->where('h.id', $hourlyProdId)->first();
@@ -401,7 +401,7 @@ class HourlyProductionOutputService extends BaseService
     public function getBroadcastableData(int $dailyProductionId)
     {
         $hourData = DB::table('daily_productions as dp')
-                                ->select('h.production_date', 'dp.prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id', 'pt.hour as production_hrs', 'pt.target_qty', 'h.nth_hour', 'h.prod_qty', 'dp.prod_qty as daily_total')
+                                ->select('h.production_date', 'dp.prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id', DB::raw("CASE WHEN pt.hour = 0 THEN '10' ELSE pt.hour END as production_hrs"), DB::raw("CASE WHEN pt.target_qty = 0 THEN pt.temp_target_qty ELSE pt.target_qty END as target_qty"), 'h.nth_hour', 'h.prod_qty', 'dp.prod_qty as daily_total')
                                 ->join('hourly_production_outputs as h', 'h.daily_production_id', 'dp.id')
                                 ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
                                 ->where('dp.id', $dailyProductionId)->orderBy('h.updated_at', 'desc')->first();

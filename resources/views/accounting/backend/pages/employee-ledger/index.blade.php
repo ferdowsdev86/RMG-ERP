@@ -1,0 +1,246 @@
+@extends('accounting.backend.layouts.master-layout')
+
+@section('title', config('app.name', 'laravel'). ' | '.$title)
+
+@section('page-css')
+<style>
+    .dtable .btn-secondary{
+        background: #fba144 !important;
+        border: 1px solid #fba144 !important;
+    }
+    .dtable tr th:last-child {
+        position: sticky;
+        width: 10px !important;
+        right: 0;
+        z-index: 11;
+        /* background: #089bab; */
+    }
+
+    .dtable td:last-child {
+        position: sticky;
+        width: 10px !important;
+        right: 0;
+        z-index: 10;
+        background: #fff;
+    }
+
+    .dtable tr th {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: #089bab;
+    }
+    .dtable thead th {
+        vertical-align: middle !important;
+        border-bottom: 2px solid #0cb0c2 !important;
+    }
+    .dropdown-button-menu,.dropdown-item{
+        background: white !important;
+        font-size: 12px !important;
+        z-index: 99;
+    }
+</style>
+@endsection
+
+@section('main-content')
+<!-- WRAPPER CONTENT ----------------------------------------------------------------------------->
+<div class="main-content">
+    <div class="main-content-inner">
+        <div class="breadcrumbs ace-save-state" id="breadcrumbs">
+            <ul class="breadcrumb">
+                <li>
+                    <i class="ace-icon fa fa-home home-icon"></i>
+                    <a href="{{  url('accounting') }}">{{ __('Home') }}</a>
+                </li>
+                <li>
+                    <a href="#">Accounting</a>
+                </li>
+                <li class="active">{{__($title)}}</li>
+
+            </ul><!-- /.breadcrumb -->
+
+        </div>
+
+        <div class="page-content">
+            <div class="panel panel-info">
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group has-float-label has-required">
+                                <input type="date" name="from_date" id="from_date" value="{{ date('Y-m-d') }}" class="form-control">
+                                <label for="from_date">From Date</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group has-float-label has-required">
+                                <input type="date" name="to_date" id="to_date" value="{{ date('Y-m-t') }}" class="form-control">
+                                <label for="to_date">To Date</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group has-float-label has-required select-search-group">
+                                <select id="employee_id" name="employee_id" class="form-control">
+                                    <option value="">Select Please</option>
+                                    @if (!$users->isEmpty())
+                                        @foreach ($users as $user)
+                                            <option value="{{$user->id}}" data-name="{{$user->name}}" data-associate_id="{{$user->associate_id}}">{{$user->name.' | '.$user->associate_id}}</option>
+                                        @endforeach
+                                    @endif
+                                </select>
+                                <label for="employee_id">Employee</label>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <button type="button" class="btn btn-primary btn-md search-btn" onclick="generateReport()"><i class="fa fa-search"></i>Search</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 d-none" id="report_section" style="width:100%;">
+                            <table class="table table-borderless table-sm" style="width:100%;">
+                                <tbody>
+                                    <tr><td style="text-align: center;"><h4 style="font-weight: bold;text-transform:uppercase;">Employee Ledger</h4></td></tr>
+                                    <tr><td style="text-align: center;"><h6 id="employee_name" style="font-weight: bold;text-transform:uppercase;">Name:</h6></td></tr>
+                                    <tr><td style="text-align: center;"><h6 id="report_date" style="font-weight: bold;text-transform:uppercase;">Date:</h6></td></tr>
+                                </tbody>
+                            </table>
+                            <table class="table table-bordered table-sm" style="width:100%;">
+                                <tbody>
+                                    <tr><td style="text-align: right;" id="opening_balance"><b>Opening Balance: 0.00</b></td></tr>
+                                </tbody>
+                            </table>
+                            <table class="table table-bordered table-sm" id="ledger_data" style="width:100%;">
+                                <thead>
+                                    <tr>
+                                        <th class="bg-primary text-white" style="text-align: center;">SL.</th>
+                                        <th class="bg-primary text-white" style="text-align: center;">Date</th>
+                                        <th class="bg-primary text-white" style="text-align: center;">Payment Details</th>
+                                        <th class="bg-primary text-white" style="text-align: center;">Notes</th>
+                                        <th class="bg-primary text-white" style="text-align: center;white-space:nowrap;">Payment Type</th>
+                                        <th class="bg-primary text-white" style="text-align: center;">Debit</th>
+                                        <th class="bg-primary text-white" style="text-align: center;">Credit</th>
+                                        <th class="bg-primary text-white" style="text-align: center;">Balance</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="5" style="text-align: right;"><b>Total</b></td>
+                                        <td style="text-align: right;" id="total_debit"><b></b></td>
+                                        <td style="text-align: right;" id="total_credit"><b></b></td>
+                                        <td style="text-align: right;" id="total_balance"><b></b></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@endsection
+
+@section('page-script')
+<script>
+function generateReport()
+{
+    let from_date = document.getElementById('from_date').value;
+    let to_date = document.getElementById('to_date').value;
+    let employee_id = document.getElementById('employee_id').value;
+    let _token = "{{csrf_token()}}"
+    let flag = true;
+
+
+    if(!from_date)
+    {
+        $.notify('From date is required!','error');
+        flag = false;
+    }
+    if(!to_date)
+    {
+        $.notify('To date is required!','error');
+        flag = false;
+    }
+    if(!employee_id)
+    {
+        $.notify('Employee is required!','error');
+        flag = false;
+    }
+    if(flag)
+    {
+        let employee = {
+            name: $('#employee_id option:selected').data('name'),
+            associate_id: $('#employee_id option:selected').data('associate_id')
+        };
+        let balance = 0;
+        $.ajax({
+            url: "{{url('accounting/employee-ledger-data')}}",
+            type: "POST",
+            data: {from_date:from_date,to_date:to_date,employee_id:employee_id,_token:_token},
+            dataType: "JSON",
+            beforeSend: function(){
+                $('.search-btn i').removeClass('fa-search');
+                $('.search-btn i').addClass('fa-spinner fa-spin');
+                $('#report_section').addClass('d-none');
+            },
+            complete: function(){
+                $('.search-btn i').removeClass('fa-spinner fa-spin');
+                $('.search-btn i').addClass('fa-search');
+            },
+            success: function (data) {
+                if (data.status == 'success') {
+                    balance = parseFloat(data.opening_balance);
+                    let total_debit   = 0;
+                    let total_credit  = 0;
+                    let tbody = '';
+                    if(data.ledger_data.length > 0)
+                    {
+                        data.ledger_data.forEach((value,key) => {
+                            balance += value.debit > 0 ? parseFloat(value.debit) : 0;
+                            balance -= value.credit > 0 ? parseFloat(value.credit) : 0;
+
+                            total_debit += value.debit > 0 ? parseFloat(value.debit) : 0;
+                            total_credit += value.credit > 0 ? parseFloat(value.credit) : 0;
+                            tbody += `<tr>
+                                <td style="text-align:center;">${key + 1}</td>
+                                <td style="text-align:center;white-space:nowrap;">${value.date}</td>
+                                <td style="text-align:left;">${value.payment_details}</td>
+                                <td style="text-align:left;">${value.notes}</td>
+                                <td style="text-align:center;text-transform:capitalize;">${value.payment_type.replace('-',' ')}</td>
+                                <td style="text-align:right;">${parseFloat(value.debit).toLocaleString('en-US')}</td>
+                                <td style="text-align:right;">${parseFloat(value.credit).toLocaleString('en-US')}</td>
+                                <td style="text-align:right;">${parseFloat(balance).toLocaleString('en-US')}</td>
+                            </tr>`;
+                        });
+                    }else{
+                        tbody += '<tr><td style="text-align:center;" colspan="8">No Data Found</td></tr>';
+                    }
+                    $('#employee_name').text(`Name: ${employee.name} (${employee.associate_id})`);
+                    $('#report_date').text('Date: '+data.date);
+                    $('#opening_balance b').text('Opening Balance: '+parseFloat(data.opening_balance).toLocaleString('en-US'));
+                    $('#total_debit b').text(parseFloat(total_debit).toLocaleString('en-US'));
+                    $('#total_credit b').text(parseFloat(total_credit).toLocaleString('en-US'));
+                    $('#total_balance b').text(parseFloat(balance).toLocaleString('en-US'));
+                    $('#ledger_data tbody').empty().html(tbody);
+                    $('#report_section').removeClass('d-none');
+                }else{
+                    $.notify(data.message,data.status);
+                }
+            },
+            error: function (xhr, ajaxOption, thrownError) {
+                console.log(thrownError + '\r\n' + xhr.statusText + '\r\n' + xhr.responseText);
+            }
+        });
+    }
+}
+
+</script>
+@endsection
+

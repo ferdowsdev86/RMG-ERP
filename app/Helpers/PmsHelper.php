@@ -409,6 +409,7 @@ function primaryApprovals(){
 function uniqueCode($length,$prefix,$table,$field){
 	$prefix_length = strlen($prefix);
 	$max_id = DB::table($table)->max($field);
+
 	$new = (int)($max_id);
 	$new++;
 	$number_of_zero = $length-$prefix_length-strlen($new);

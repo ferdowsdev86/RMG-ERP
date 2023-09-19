@@ -74718,7 +74718,7 @@ var render = function render() {
         "font-size": "8pt !important",
         "text-align": "center !important"
       }
-    }, [inv.buyer_id == 51 ? _c("span", [_vm._v(_vm._s(inv.elc_no))]) : _c("span", [_vm._v(" " + _vm._s(inv.lc_contract_no))])])]);
+    }, [inv.buyer_id == 51 ? _c("span", [_vm._v(_vm._s(inv.elc_no))]) : _c("span", [_vm._v(" " + _vm._s(inv.elc_no))])])]);
   })], 2)]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(4), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticStyle: {
       "margin-top": "5px"
@@ -75393,7 +75393,64 @@ var render = function render() {
     staticClass: "col"
   }, [_vm._m(0), _vm._v(" "), _c("div", {
     staticClass: "row fixed-a4-height"
-  }, [_c("div", {
+  }, [parseInt(_vm.item[0].buyer_id) === 44 ? _c("div", {
+    staticClass: "col mt-3"
+  }, [_c("p", [_vm._v("Date: "), _c("span", {
+    staticStyle: {
+      "text-transform": "uppercase"
+    }
+  }, [_vm._v(_vm._s(_vm.item[0].submission_date))])]), _vm._v(" "), _c("h4", {
+    staticStyle: {
+      "text-decoration": "underline",
+      "font-size": "17px",
+      "text-align": "center",
+      "font-weight": "bold"
+    }
+  }, [_vm._v("TO WHOM IT MAY CONCERN")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-align": "justify"
+    }
+  }, [_vm._v("\n                                                This is to certify that We " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_name : "") + "\n                                                Address: " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_address : "") + " has exported\n                                                Readymade Garments per Cont. No: " + _vm._s(Array.from(new Set(_vm.item.map(function (el) {
+    return el.elc_no;
+  }))).toString()) + ". Carrier’s B/L No:\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
+    staticClass: "table table-bordered subject text-center",
+    staticStyle: {
+      padding: "2px !important",
+      "font-size": "8pt !important"
+    }
+  }, [_c("tbody", [_vm._m(1), _vm._v(" "), _vm._l(_vm.item, function (inv, i) {
+    return _c("tr", {
+      key: i
+    }, [_c("td", {
+      staticStyle: {
+        padding: "2px !important",
+        "font-size": "8pt !important",
+        "text-align": "center"
+      }
+    }, [_vm._v(_vm._s(inv.invoice_no))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        padding: "2px !important",
+        "font-size": "8pt !important",
+        "text-align": "center"
+      }
+    }, [_vm._v(_vm._s(inv.exp_no))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        padding: "2px !important",
+        "font-size": "8pt !important",
+        "text-align": "center"
+      }
+    }, [_vm._v(_vm._s(inv.bl_no))])]);
+  })], 2)]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-align": "justify"
+    }
+  }, [_vm._v("\n                                                We hereby confirm received full amount for the sales proceed for the said consignment.\n                                                We have no objection to release goods directly to the consignee as we have already got\n                                                the sales proceed. Carrier or its agent will be not liable or responsible to release goods\n                                                directly to the consignee / buyer as per our Bank’s instruction. We therefore, indemnify\n                                                the carrier and its agent from all the risks and responsibilities to follow our said instruction.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Sincerely Yours,")]), _vm._v(" "), _c("p", [_vm._v("Thanking You.")]), _vm._v(" "), _c("p", [_vm._v("\n                                                " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_name : "") + "\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticClass: "bt-1"
+  }, [_vm._v("\n                                                (Authorized Signature)\n                                            ")]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "margin-top": "10px"
+    }
+  }, [_vm._v("\n                                                " + _vm._s(_vm.item[0] ? _vm.item[0].user_name : "")), _c("br"), _vm._v("\n                                                " + _vm._s(_vm.item[0] ? _vm.item[0].designation_name : "") + ", Commercial\n                                            ")])]) : _c("div", {
     staticClass: "col mt-3"
   }, [_c("p", [_vm._v("Date: "), _c("span", {
     staticStyle: {
@@ -75411,17 +75468,17 @@ var render = function render() {
     domProps: {
       innerHTML: _vm._s(_vm.item[0].forwarded_address)
     }
-  }), _vm._v(" "), _vm._m(1), _vm._v(" "), _c("p", {
+  }), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("p", {
     staticStyle: {
       "margin-top": "10px"
     }
-  }, [_vm._v("\n                                                Dear Sir, "), _c("br"), _vm._v("\n                                                This is to certify that we have already received the Full payment against below shipment from c'nee "), _c("br"), _vm._v(" "), _c("b", [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].notify_party_name : ""))])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("table", {
+  }, [_vm._v("\n                                                Dear Sir, "), _c("br"), _vm._v("\n                                                This is to certify that we have already received the Full payment against below shipment from c'nee "), _c("br"), _vm._v(" "), _c("b", [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].notify_party_name : ""))])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered subject text-center",
     staticStyle: {
       padding: "2px !important",
       "font-size": "8pt !important"
     }
-  }, [_c("tbody", [_vm._m(3), _vm._v(" "), _vm._l(_vm.item, function (inv, i) {
+  }, [_c("tbody", [_vm._m(4), _vm._v(" "), _vm._l(_vm.item, function (inv, i) {
     return _c("tr", {
       key: i
     }, [_c("td", {
@@ -75489,6 +75546,28 @@ var staticRenderFns = [function () {
   }, [_c("div", {
     staticClass: "col"
   })]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      padding: "2px !important",
+      "font-size": "8pt !important",
+      "text-align": "center"
+    }
+  }, [_vm._v("INV NO.")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      padding: "2px !important",
+      "font-size": "8pt !important",
+      "text-align": "center"
+    }
+  }, [_vm._v("EXP NO")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      padding: "2px !important",
+      "font-size": "8pt !important",
+      "text-align": "center"
+    }
+  }, [_vm._v("B/L NO")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -177381,7 +177460,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.p[data-v-6743d027] {\n    text-align: justify !important;\n}\n.bt-1[data-v-6743d027] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-6743d027] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-6743d027] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-6743d027] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-6743d027] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-6743d027] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-6743d027] {\n    height: 800px !important;\n    min-height: 800px !important;\n}\n.modal-footer[data-v-6743d027] {\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-6743d027] {\n    font-size: 12px;\n}\ntable.subject td[data-v-6743d027] {\n    padding: 0px !important;\n}\n.download-table td[data-v-6743d027] {\n    border: 1px solid #dee2e6 !important;\n}\n.download-table th[data-v-6743d027] {\n    color: white !important;\n}\n.custom-table[data-v-6743d027] {\n    margin: 0 !important;\n    color: black !important;\n}\n.custom-table[data-v-6743d027] {\n    border: 0px !important;\n}\n.custom-table th[data-v-6743d027],\n.custom-table td[data-v-6743d027] {\n    border: 1px solid black;\n}\n.c-table td[data-v-6743d027] {\n    white-space: nowrap;\n}\n", ""]);
+exports.push([module.i, "\n.p[data-v-6743d027] {\n    text-align: justify !important;\n}\n.bt-1[data-v-6743d027] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-6743d027] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-6743d027] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-6743d027] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-6743d027] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-6743d027] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-6743d027] {\n    /* height: 800px !important;\n    min-height: 800px !important; */\n}\n.modal-footer[data-v-6743d027] {\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-6743d027] {\n    font-size: 12px;\n}\ntable.subject td[data-v-6743d027] {\n    padding: 0px !important;\n}\n.download-table td[data-v-6743d027] {\n    border: 1px solid #dee2e6 !important;\n}\n.download-table th[data-v-6743d027] {\n    color: white !important;\n}\n.custom-table[data-v-6743d027] {\n    margin: 0 !important;\n    color: black !important;\n}\n.custom-table[data-v-6743d027] {\n    border: 0px !important;\n}\n.custom-table th[data-v-6743d027],\n.custom-table td[data-v-6743d027] {\n    border: 1px solid black;\n}\n.c-table td[data-v-6743d027] {\n    white-space: nowrap;\n}\n", ""]);
 
 // exports
 
@@ -177400,7 +177479,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.p[data-v-f427c6e0] {\n    text-align: justify !important;\n}\n.bt-1[data-v-f427c6e0] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-f427c6e0] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-f427c6e0] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-f427c6e0] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-f427c6e0] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-f427c6e0] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-f427c6e0] {\n    height: 800px !important;\n    min-height: 800px !important;\n}\n.modal-footer[data-v-f427c6e0] {\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-f427c6e0] {\n    font-size: 12px;\n}\ntable.subject td[data-v-f427c6e0] {\n    padding: 0px !important;\n}\n.download-table td[data-v-f427c6e0] {\n    border: 1px solid #dee2e6 !important;\n}\n.download-table th[data-v-f427c6e0] {\n    color: white !important;\n}\n.custom-table[data-v-f427c6e0] {\n    margin: 0 !important;\n    color: black !important;\n}\n.custom-table[data-v-f427c6e0] {\n    border: 0px !important;\n}\n.custom-table th[data-v-f427c6e0],\n.custom-table td[data-v-f427c6e0] {\n    border: 1px solid black;\n}\n.c-table td[data-v-f427c6e0] {\n    white-space: nowrap;\n}\n", ""]);
+exports.push([module.i, "\n.p[data-v-f427c6e0] {\n    text-align: justify !important;\n}\n.bt-1[data-v-f427c6e0] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-f427c6e0] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-f427c6e0] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-f427c6e0] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-f427c6e0] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-f427c6e0] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-f427c6e0] {\n    /* height: 800px !important;\n    min-height: 800px !important; */\n}\n.modal-footer[data-v-f427c6e0] {\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-f427c6e0] {\n    font-size: 12px;\n}\ntable.subject td[data-v-f427c6e0] {\n    padding: 0px !important;\n}\n.download-table td[data-v-f427c6e0] {\n    border: 1px solid #dee2e6 !important;\n}\n.download-table th[data-v-f427c6e0] {\n    color: white !important;\n}\n.custom-table[data-v-f427c6e0] {\n    margin: 0 !important;\n    color: black !important;\n}\n.custom-table[data-v-f427c6e0] {\n    border: 0px !important;\n}\n.custom-table th[data-v-f427c6e0],\n.custom-table td[data-v-f427c6e0] {\n    border: 1px solid black;\n}\n.c-table td[data-v-f427c6e0] {\n    white-space: nowrap;\n}\n", ""]);
 
 // exports
 
@@ -177438,7 +177517,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.p[data-v-34555b48] {\n    text-align: justify !important;\n}\n.bt-1[data-v-34555b48] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-34555b48] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-34555b48] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-34555b48] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-34555b48] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-34555b48] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-34555b48] {\n    height: 800px !important;\n    min-height: 800px !important;\n}\n.modal-footer[data-v-34555b48] {\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-34555b48] {\n    font-size: 12px;\n}\ntable.subject td[data-v-34555b48] {\n    padding: 0px !important;\n}\n.download-table td[data-v-34555b48] {\n    border: 1px solid #dee2e6 !important;\n}\n.download-table th[data-v-34555b48] {\n    color: white !important;\n}\n.custom-table[data-v-34555b48] {\n    margin: 0 !important;\n    color: black !important;\n}\n.custom-table[data-v-34555b48] {\n    border: 0px !important;\n}\n.custom-table th[data-v-34555b48],\n.custom-table td[data-v-34555b48] {\n    border: 1px solid black;\n}\n.c-table td[data-v-34555b48] {\n    white-space: nowrap;\n}\n", ""]);
+exports.push([module.i, "\n.p[data-v-34555b48] {\n    text-align: justify !important;\n}\n.bt-1[data-v-34555b48] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-34555b48] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-34555b48] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-34555b48] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-34555b48] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-34555b48] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-34555b48] {\n    /* height: 800px !important;\n    min-height: 800px !important; */\n}\n.modal-footer[data-v-34555b48] {\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-34555b48] {\n    font-size: 12px;\n}\ntable.subject td[data-v-34555b48] {\n    padding: 0px !important;\n}\n.download-table td[data-v-34555b48] {\n    border: 1px solid #dee2e6 !important;\n}\n.download-table th[data-v-34555b48] {\n    color: white !important;\n}\n.custom-table[data-v-34555b48] {\n    margin: 0 !important;\n    color: black !important;\n}\n.custom-table[data-v-34555b48] {\n    border: 0px !important;\n}\n.custom-table th[data-v-34555b48],\n.custom-table td[data-v-34555b48] {\n    border: 1px solid black;\n}\n.c-table td[data-v-34555b48] {\n    white-space: nowrap;\n}\n", ""]);
 
 // exports
 

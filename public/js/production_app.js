@@ -8397,7 +8397,7 @@ __webpack_require__.r(__webpack_exports__);
         return parseFloat(total) + parseFloat(!isNaN(value.avg) && value.avg != null && value.avg != "" ? value.avg : 0);
       }, 0);
       var avgTotal = parseFloat(avg / floorData.length).toFixed(2);
-      console.log(avg, floorData.length);
+      // console.log(avg, floorData.length)
       return avgTotal;
     },
     floorWiseTotalTillTodayIn: function floorWiseTotalTillTodayIn(floorData) {

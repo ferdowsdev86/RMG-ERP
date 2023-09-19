@@ -74,6 +74,7 @@
              $totalInSummary = 0;
              $totalOutSummary = 0;
              $totalShortQtySummary = 0;
+             $totalAvgEffQtySummary = 0;
              $totalTillTodayInSummary = 0;
              $totalTillTodayOutSummary = 0; 
              $totalVariationSummary = 0;
@@ -87,18 +88,24 @@
                  $out_qty = 0;
                  $variation= 0;
                  $short_qty = 0;
+                 $avgEff = 0;
                  $total_in_qty = 0; 
                  $total_out_qty= 0; 
                  foreach($floorData as $key=>$value) 
                  { 
                     $sum_row += $value->row_count;
+                    $avgEff += $value->avg;
                     $in_qty += $value->in_qty;
                     $out_qty += $value->out_qty;
                     $variation += $value->variation; 
                     $short_qty += $value->short_qty; 
                     $total_in_qty += $value->total_in_qty; 
                     $total_out_qty += $value->total_out_qty; 
-                 } 
+                 }
+                 if($avgEff > 0){
+                    $avgEff = number_format($avgEff/count($floorData), 2, '.', '');
+                    $totalAvgEffQtySummary += $avgEff;
+                 }
                  $floor_row_count =$sum_row+$additonalColumn;
                  $totalInSummary += $in_qty; 
                  $totalOutSummary += $out_qty;
@@ -165,7 +172,7 @@
 
                     <td style="border: 1px solid black; text-align: center;">
                         @if (isset($styleData->line_loading_plan))
-                        {{ $styleData->line_loading_plan->plan_eff }}
+                        {{ $styleData->line_loading_plan->plan_eff }} %
                         @endif
                     </td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->average??''}}%</td>
@@ -217,7 +224,7 @@
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$out_qty}}</td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black; @if($short_qty > 0) color:red @else color: #25874e; @endif">{{ abs($short_qty) }}</td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
+                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">@if($avgEff > 0) {{ $avgEff }}% @endif</td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$total_in_qty}}</td>
@@ -229,6 +236,9 @@
                 </tr>
             </tbody>
             @endforeach
+            @php
+                $totalAvgEffQtySummary = number_format($totalAvgEffQtySummary/count($dailyProductionStatusData), 2, '.', '');
+            @endphp
             <tbody>
                 <tr>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
@@ -248,7 +258,7 @@
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$totalOutSummary}}</td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black; @if($totalShortQtySummary > 0) color:red @else color: #25874e; @endif">{{ abs($totalShortQtySummary) }}</td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
+                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">@if($totalAvgEffQtySummary > 0) {{ $totalAvgEffQtySummary }}% @endif</td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: top; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$totalTillTodayInSummary}}</td>

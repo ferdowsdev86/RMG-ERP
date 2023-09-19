@@ -72,8 +72,8 @@ class IOUController extends BaseController
                 $row[] = $value->iou_date;
                 $row[] = collect($value->ijo)->count() > 0 ? collect($value->ijo)->first()->total_ijo : 0;
                 $row[] = $value->total_amount;
-                $row[] = optional($value->receiver)->name.' ('.optional($value->receiver)->associate_id.')';
-                $row[] = optional($value->approver)->name.' ('.optional($value->approver)->associate_id.')';
+                $row[] = $value->payment_type ? optional($value->receiver)->name.' ('.optional($value->receiver)->associate_id.')' : '';
+                $row[] = $value->payment_type ? optional($value->approver)->name.' ('.optional($value->approver)->associate_id.')' : '';
                 $row[] = $value->approved_date ? date('d-M-Y',strtotime($value->approved_date)) : '';
                 $row[] = $value->payment_type ? ucfirst(str_replace('-',' ',$value->payment_type)) : '';
                 $row[] = $value->approval_status == 0 ? "<span class='btn btn-sm btn-warning'>Pending</span>" : ($value->approval_status == 1 ? "<span class='btn btn-sm btn-success'>Approved</span>" : "<span class='btn btn-sm btn-danger'>Rejected</span>");

@@ -296,12 +296,15 @@ class LineLoadingPlanController extends Controller
             
             // 
             DB::beginTransaction();
-            /*$getDate = array_unique(array_column($values, 'input_date'));
-            $getPrePlan = DB::table('line_loading_plan')->select('id', 'unit_id', 'line_id', 'po_id', 'input_date')->where('unit_id', $request->unit)->whereIn('input_date', $getDate)->get();
+            $getDate = array_unique(array_column($values, 'input_date'));
+            $toDate = date('Y-m-d');
+            // $toDate = date('Y-m-d', strtotime("2023-09-17"));
+            $getPrePlan = DB::table('line_loading_plan')->select('id', 'unit_id', 'line_id', 'po_id', 'input_date')->where('unit_id', $request->unit)->get();
             $getPrePlanIds = array_column($getPrePlan->toArray(), 'id');
             // delete child info 
-            DB::table('line_loading_target')->whereIn('line_loading_id', $getPrePlanIds)->delete();*/
+            DB::table('line_loading_target')->whereIn('line_loading_id', $getPrePlanIds)->where('plan_date', '>=', $toDate)->delete();
             $details_plan = [];
+            // dd($values);
             foreach ($values as $key => $value_plan) {
                 $details = $value_plan['details'];
                 unset($value_plan['details']);
@@ -324,9 +327,11 @@ class LineLoadingPlanController extends Controller
                 }
                 // DB::table('line_loading_target')->insert($details_plan);
             }
+            // dd($details_plan);
             if(count($details_plan) > 0){
                 // create, update, delete target
                 $getPlanIds = array_unique(array_column($details_plan, 'line_loading_id'));
+                
                 $getTargetData = DB::table('line_loading_target')
                     ->select('id', 'line_loading_id', 'plan_date', 'plan_target')
                     ->whereIn('line_loading_id', $getPlanIds)
@@ -342,10 +347,12 @@ class LineLoadingPlanController extends Controller
                     if(count($getTargetInfo) > 0){
                         $targetDate = array_values(array_column($getTargetInfo->toArray(), 'plan_date'));
                         // delete part
-                        $deleteDiffDate = array_diff($targetDate, $planTargetDate);
-                        if(count($deleteDiffDate) > 0){
+                        // $deleteDiffDate = array_diff($targetDate, $planTargetDate);
+                        // dd($deleteDiffDate);
+                        /*if(count($deleteDiffDate) > 0){
                             DB::table('line_loading_target')->where('line_loading_id', $key)->whereIn('plan_date', $deleteDiffDate)->delete();
-                        }
+                        }*/
+                        
                         $targetDateKey = collect($getTargetInfo)->keyBy('plan_date');
                         foreach ($value as $key => $val) {
                             $checkTarget = $targetDateKey[$val['plan_date']]??'';

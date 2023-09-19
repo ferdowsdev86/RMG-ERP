@@ -3,6 +3,7 @@
 namespace App\Console;
 
 use App\Console\Commands\AttDeviceToDataSyn;
+use App\Console\Commands\DailyProdTargetCreate;
 use App\Console\Commands\DailyStockReport;
 use App\Console\Commands\OraSynPo;
 use App\Console\Commands\OraSynStlOrd;
@@ -38,6 +39,7 @@ class Kernel extends ConsoleKernel
         Commands\OraSynStlOrd::class,
         Commands\SupplierLoan::class,
         Commands\UpasInterest::class,
+        Commands\DailyProdTargetCreate::class,
 
         // Commands\InsertProductStatusReportData::class,
         // Commands\FundPositionReport::class,
@@ -86,7 +88,9 @@ class Kernel extends ConsoleKernel
         $schedule->command('attendance:device_syn')
                 ->everyTwoMinutes();
 
-
+        $schedule->command('prod:target-create')
+            ->dailyAt('6:00');
+            
         // $schedule->command('oracle:import-production-infos')
         // ->everyThreeHours();
 

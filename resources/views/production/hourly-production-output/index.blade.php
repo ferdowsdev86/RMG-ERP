@@ -26,6 +26,7 @@
     </div>
 @endsection
 @push('js')
+<script src="{{ mix('/js/socket.js') }}"></script>
 <!-- <script src="{{ asset('assets/js/terminal.js') }}"></script> -->
 <script type="text/javascript">
 $(document).ready(function(){

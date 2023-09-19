@@ -128,7 +128,7 @@ $segment5 = request()->segment(5);
             </li>
             <li class="{{ $segment2 == 'hourly-production-status-real-time' ? 'active' : '' }}">
                 <a href="{{ url('/production-tracking/hourly-production-status-real-time') }}" class="iq-waves-effect">
-                    <i class="las la-calendar-day"></i><span>Production Dashboard New</span>
+                    <i class="las la-calendar-day"></i><span>Real Time Production</span>
                 </a>
             </li>
          @endif

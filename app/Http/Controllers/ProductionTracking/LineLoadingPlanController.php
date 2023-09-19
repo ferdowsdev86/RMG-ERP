@@ -308,7 +308,7 @@ class LineLoadingPlanController extends Controller
             foreach ($values as $key => $value_plan) {
                 $details = $value_plan['details'];
                 unset($value_plan['details']);
-                $planData = collect($value_plan)->except(['unit_id', 'line_id', 'po_id', 'order_no'])->toArray();
+                /*$planData = collect($value_plan)->except(['unit_id', 'line_id', 'po_id', 'order_no'])->toArray();
                 $plan = LineLoadingPlan::updateOrCreate(
                     [
                         'unit_id' => $value_plan['unit_id'],
@@ -317,7 +317,8 @@ class LineLoadingPlanController extends Controller
                         'po_id' => $value_plan['po_id'],
                     ],
                     $planData
-                );
+                );*/
+                $plan = LineLoadingPlan::create($value_plan);
                 $id = $plan->id;
                 // $details_plan = [];
                 // dd($details);

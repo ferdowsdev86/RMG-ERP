@@ -50951,8 +50951,7 @@ var render = function render() {
       options: _vm.getSupplier,
       label: "text",
       placeholder: "Choose...",
-      id: "item-update-supplier",
-      disabled: _vm.upItem.booking_status == "0" ? false : true
+      id: "item-update-supplier"
     },
     on: {
       input: function input($event) {
@@ -50988,8 +50987,7 @@ var render = function render() {
       options: _vm.getArticle,
       label: "text",
       placeholder: "Choose...",
-      id: "item-update-article",
-      disabled: _vm.upItem.booking_status == "0" ? false : true
+      id: "item-update-article"
     },
     scopedSlots: _vm._u([{
       key: "option.id",

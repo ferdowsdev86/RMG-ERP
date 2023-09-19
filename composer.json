@@ -21,6 +21,7 @@
         "laravel/tinker": "^2.0",
         "laravel/ui": "^2.1",
         "maatwebsite/excel": "^3.1",
+        "milon/barcode": "^10.0",
         "niklasravnsborg/laravel-pdf": "^4.0",
         "queueworker/sansdaemon": "^1.2",
         "rap2hpoutre/fast-excel": "^2.0",

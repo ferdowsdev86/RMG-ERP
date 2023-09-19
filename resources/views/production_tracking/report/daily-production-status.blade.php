@@ -136,15 +136,17 @@
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->po_no??''}}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->clr_name??''}}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->clr_qty??''}}</td>
-                    
-                    <td style="border: 1px solid black; text-align: center; vertical-align: middle;">
-                        @if (isset($styleData->line_loading_plan))
+                    @if($key3==0)
+                    <td rowspan="{{$lineData->row_count+1}}" style="border: 1px solid black; text-align: center; vertical-align: middle;">
+                        <!-- @if (isset($styleData->line_loading_plan))
                         {{ $styleData->line_loading_plan->allocated_qty }}
-                        @endif
+                        @endif -->
+                        {{ $lineData->allocated_qty }}
                     </td>
+                    @endif 
                     @if($key3==0)
                     <td style="border: 1px solid black; text-align: center; vertical-align: middle;" rowspan="{{$lineData->row_count+1}}">
-                            {{ $total_plan_target_sum }}
+                            {{ $lineData->plan_target }}
                     </td>
                     @endif
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->in_qty??'' }}</td>
@@ -153,7 +155,14 @@
                     @endif
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->hour??''}}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->out_qty??'' }}</td>
-                    <td style="border: 1px solid black; text-align: center;">{{$styleData->shortQty??'' }}</td>
+
+                    <!-- <td style="border: 1px solid black; text-align: center;">{{$styleData->shortQty??'' }}</td> -->
+                    @if($key3==0)
+                    <td style="border: 1px solid black; text-align: center; vertical-align: middle; font-weight:bold; @if($lineData->short_qty > 0) color: red; @else color: #25874e; @endif" rowspan="{{$lineData->row_count+1}}">
+                            {{ abs($lineData->short_qty) }}
+                    </td>
+                    @endif
+
                     <td style="border: 1px solid black; text-align: center;">
                         @if (isset($styleData->line_loading_plan))
                         {{ $styleData->line_loading_plan->plan_eff }}
@@ -206,7 +215,7 @@
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$out_qty}}</td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$short_qty}}</td>
+                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black; @if($short_qty > 0) color:red @else color: #25874e; @endif">{{ abs($short_qty) }}</td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
@@ -237,7 +246,7 @@
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$totalOutSummary}}</td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$totalShortQtySummary}}</td>
+                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black; @if($totalShortQtySummary > 0) color:red @else color: #25874e; @endif">{{ abs($totalShortQtySummary) }}</td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>

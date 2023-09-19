@@ -2633,6 +2633,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       selected_buyer_id: null,
       resultData: null,
       filter_po_no: "",
+      packing_type_name: 'assort',
       inputField: {
         unit: null,
         buyer: null,
@@ -2804,13 +2805,14 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       this.cbm_column = false;
       this.net_weight_column = false;
       this.gross_weight_column = false;
-      if (this.inputField.po_carton_info[this.selected_po_id].packing_type == 'assort' || this.inputField.po_carton_info[this.selected_po_id].packing_type == 'combine') {
+      this.packing_type_name = this.inputField.po_carton_info[this.selected_po_id].packing_type;
+      if (this.packing_type_name == 'assort' || this.packing_type_name == 'combine') {
         this.kits_column = true;
         this.cbm_column = true;
         this.net_weight_column = true;
         this.gross_weight_column = true;
       }
-      if (this.inputField.po_carton_info[this.selected_po_id].packing_type == 'solid' || this.inputField.po_carton_info[this.selected_po_id].packing_type == 'combine') {
+      if (this.packing_type_name == 'solid' || this.packing_type_name == 'combine') {
         this.cbm_column = true;
         this.net_weight_column = true;
         this.gross_weight_column = true;
@@ -7735,6 +7737,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     },
     showHourlyOutput: function showHourlyOutput(data, floor, line, isLast, outputUpdateKeyMap, prevQty) {
       var _this8 = this;
+      // console.log(data);
       // console.log(outputUpdateKeyMap)
       this.targetFloorKey = outputUpdateKeyMap.floor_key;
       this.targetLineKey = outputUpdateKeyMap.line_key;
@@ -8051,7 +8054,11 @@ __webpack_require__.r(__webpack_exports__);
         return parseInt(total) + parseInt(!isNaN(value.short_qty) && value.short_qty != null && value.short_qty != "" ? value.short_qty : 0);
       }, 0);
       // this.totalShortQtySummary = parseInt(this.totalShortQtySummary) + parseInt(floorWiseTotalShortQtySum);
-      return floorWiseTotalShortQtySum;
+      var color = '#25874e';
+      if (floorWiseTotalShortQtySum > 0) {
+        color = 'red';
+      }
+      return '<b style="color:' + color + '">' + Math.abs(floorWiseTotalShortQtySum) + '</b>';
     }
   }
 });
@@ -9220,16 +9227,14 @@ __webpack_require__.r(__webpack_exports__);
       headerData: [],
       floors: [],
       urldata: "",
-      floorWiseTotalVariationSum: 0
-      // totalVariationSummary: 0,
-      // totalInSummary: 0,
-      // totalOutSummary: 0,
-      // totalTillTodayInSummary: 0,
-      // totalTillTodayOutSummary: 0,
-      // totalShortQtySummary: 0,
+      floorWiseTotalVariationSum: 0,
+      grandTotalVariationSummary: 0,
+      grandTotalInSummary: 0,
+      grandtotalOutSummary: 0,
+      grandTotalTillTodayInSummary: 0,
+      grandTotalTillTodayOutSummary: 0
     };
   },
-
   computed: {},
   created: function created() {
     this.fields.production_date = this.attributes.current_date;
@@ -9254,7 +9259,11 @@ __webpack_require__.r(__webpack_exports__);
             // this.totalOutSummary = 0;
             // this.totalTillTodayInSummary = 0;
             // this.totalTillTodayOutSummary = 0;
-            _this.totalShortQtySummary = 0;
+            _this.grandTotalVariationSummary = 0;
+            _this.grandTotalInSummary = 0;
+            _this.grandtotalOutSummary = 0;
+            _this.grandTotalTillTodayInSummary = 0;
+            _this.grandTotalTillTodayOutSummary = 0;
             if (Object.values(_this.tableData).length > 0) {
               _this.floorWiseTotalDataCalculation(_this.tableData);
             } else {
@@ -9314,10 +9323,10 @@ __webpack_require__.r(__webpack_exports__);
       return totalTillTodayInSummarySum;
     },
     totalTillTodayOutSummary: function totalTillTodayOutSummary(floorData) {
-      var totalOutSummarySum = Object.values(floorData).reduce(function (total, value) {
+      var totalTillTodayOutSummarySum = Object.values(floorData).reduce(function (total, value) {
         return parseInt(total) + parseInt(!isNaN(value.total_out_qty) && value.total_out_qty != null && value.total_out_qty != "" ? value.total_out_qty : 0);
       }, 0);
-      return totalOutSummarySum;
+      return totalTillTodayOutSummarySum;
     },
     totalVariationSummary: function totalVariationSummary(floorData) {
       var totalVariationSummarySum = Object.values(floorData).reduce(function (total, value) {
@@ -9326,15 +9335,29 @@ __webpack_require__.r(__webpack_exports__);
       return totalVariationSummarySum;
     },
     floorWiseTotalDataCalculation: function floorWiseTotalDataCalculation(tableData) {
-      // if(this.fields.floor_id){
-      //     Object.values(tableData[0]).forEach((item) => {
-      //     this.totalInSummary = this.totalInSummary + item.in_qty;
-      //     this.totalOutSummary = this.totalOutSummary + item.out_qty;
-      //     this.totalTillTodayInSummary = this.totalTillTodayInSummary + item.total_in_qty;
-      //     this.totalTillTodayOutSummary = this.totalTillTodayOutSummary + item.total_out_qty;
-      //     this.totalVariationSummary = this.totalVariationSummary + item.variation;
-      // });
-      // }
+      var _this3 = this;
+      Object.values(tableData).forEach(function (item) {
+        var grandTotalInSummarySum = Object.values(item).reduce(function (total, value) {
+          return parseInt(total) + parseInt(!isNaN(value.in_qty) && value.in_qty != null && value.in_qty != "" ? value.in_qty : 0);
+        }, 0);
+        var grandTotalOutSummarySum = Object.values(item).reduce(function (total, value) {
+          return parseInt(total) + parseInt(!isNaN(value.out_qty) && value.out_qty != null && value.out_qty != "" ? value.out_qty : 0);
+        }, 0);
+        var grandTotalTillTodayInSummarySum = Object.values(item).reduce(function (total, value) {
+          return parseInt(total) + parseInt(!isNaN(value.total_in_qty) && value.total_in_qty != null && value.total_in_qty != "" ? value.total_in_qty : 0);
+        }, 0);
+        var grandTotalTillTodayOutSummarySum = Object.values(item).reduce(function (total, value) {
+          return parseInt(total) + parseInt(!isNaN(value.total_out_qty) && value.total_out_qty != null && value.total_out_qty != "" ? value.total_out_qty : 0);
+        }, 0);
+        var grandTotalVariationSummarySum = Object.values(item).reduce(function (total, value) {
+          return parseInt(total) + parseInt(!isNaN(value.variation) && value.variation != null && value.variation != "" ? value.variation : 0);
+        }, 0);
+        _this3.grandTotalVariationSummary = _this3.grandTotalVariationSummary + grandTotalVariationSummarySum;
+        _this3.grandTotalInSummary = _this3.grandTotalInSummary + grandTotalInSummarySum;
+        _this3.grandtotalOutSummary = _this3.grandtotalOutSummary + grandTotalOutSummarySum;
+        _this3.grandTotalTillTodayInSummary = _this3.grandTotalTillTodayInSummary + grandTotalTillTodayInSummarySum;
+        _this3.grandTotalTillTodayOutSummary = _this3.grandTotalTillTodayOutSummary + grandTotalTillTodayOutSummarySum;
+      });
     }
   }
 });
@@ -24431,19 +24454,6 @@ var render = function render() {
     },
     on: {
       click: function click($event) {
-        return _vm.addNew(true);
-      }
-    }
-  }, [_c("i", {
-    staticClass: "fa fa-plus"
-  }), _vm._v(" Add New Daily Line Target\n                ")]), _vm._v(" "), _c("a", {
-    staticClass: "btn btn-sm btn-primary",
-    attrs: {
-      href: "javascript:void(0)",
-      title: "Add New Daily Line Target Setup"
-    },
-    on: {
-      click: function click($event) {
         return _vm.addDailyLineTarget(true);
       }
     }
@@ -26160,14 +26170,14 @@ var render = function render() {
     attrs: {
       width: "10%"
     }
-  }, [_vm._v("Clr Qty")]), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? _c("th", {
+  }, [_vm._v("Clr Qty")]), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id == 2 ? _c("th", {
     staticStyle: {
       "vertical-align": "middle"
     },
     attrs: {
       width: "8%"
     }
-  }, [_vm._v("Floor Target")]) : _vm._e(), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? _c("th", {
+  }, [_vm._v("Floor Target")]) : _vm._e(), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id == 2 ? _c("th", {
     staticStyle: {
       "vertical-align": "middle"
     },
@@ -26248,7 +26258,7 @@ var render = function render() {
       staticClass: "capilize"
     }, [_vm._v("Floor: " + _vm._s(tar_data[0].floor_name))])]), _vm._v(" "), _c("td", {
       attrs: {
-        colspan: _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? "4" : "2"
+        colspan: _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? "2" : "4"
       }
     }), _vm._v(" "), _vm.show_out ? _c("td", {
       staticClass: "text-left fwb",
@@ -26274,7 +26284,7 @@ var render = function render() {
       }, [_vm._v("\n\n                                                        " + _vm._s(prd_data.line_name) + "\n                                                    ")]), _vm._v(" "), prd_data.value.length === 0 ? _c("td", {
         staticClass: "prod-relative1",
         attrs: {
-          colspan: _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? "12" : "10"
+          colspan: _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? "11" : "10"
         }
       }, [_c("button", {
         staticClass: "btn btn-xs add-new-line",
@@ -26365,17 +26375,7 @@ var render = function render() {
           attrs: {
             "aria-hidden": "true"
           }
-        })])]) : _vm._e()]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_qty))]), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? _c("td", [_vm._v("\n                                                        " + _vm._s(prd_data.target_qty) + "\n                                                    ")]) : _vm._e(), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? _c("td", [pro.line_plan_id !== "" ? _c("a", {
-          staticStyle: {
-            color: "#089bab",
-            "font-weight": "bold"
-          },
-          on: {
-            click: function click($event) {
-              return _vm.checkLineLoading(pro, pro.po_id, pro.id, fk, lk, key);
-            }
-          }
-        }, [_vm._v(_vm._s(pro.total_plan_target))]) : _c("a", [_vm._v(" - ")])]) : _vm._e(), _vm._v(" "), !_vm.show_in ? _c("td", [pro.po_status === "2" ? _c("div", {
+        })])]) : _vm._e()]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_qty))]), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id == 2 ? _c("td", [_vm._v("\n                                                        " + _vm._s(prd_data.target_qty) + "\n                                                    ")]) : _vm._e(), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id == 2 ? _c("td", [_vm._v("\n                                                        -\n                                                    ")]) : _vm._e(), _vm._v(" "), !_vm.show_in ? _c("td", [pro.po_status === "2" ? _c("div", {
           staticClass: "input-group mb-3"
         }, [_c("input", {
           directives: [{
@@ -26493,35 +26493,7 @@ var render = function render() {
           }
         })])])]) : _vm._e(), _vm._v(" "), pro.po_status === "0" ? _c("div", {
           staticClass: "input-group mb-3"
-        }, [pro.line_plan_id !== "" && _vm.fields.status == "In" && _vm.fields.opr_id == 2 && pro.line_loading_plan_target.length === 0 ? _c("input", {
-          directives: [{
-            name: "model",
-            rawName: "v-model",
-            value: pro.in_qty,
-            expression: "pro.in_qty"
-          }],
-          staticClass: "form-control",
-          staticStyle: {
-            background: "#f4f213"
-          },
-          attrs: {
-            type: "number",
-            step: "any",
-            placeholder: "0",
-            "aria-label": "0",
-            "aria-describedby": "out-qty1",
-            readonly: ""
-          },
-          domProps: {
-            value: pro.in_qty
-          },
-          on: {
-            input: function input($event) {
-              if ($event.target.composing) return;
-              _vm.$set(pro, "in_qty", $event.target.value);
-            }
-          }
-        }) : _c("input", {
+        }, [_c("input", {
           directives: [{
             name: "model",
             rawName: "v-model",
@@ -26848,11 +26820,11 @@ var render = function render() {
         attrs: {
           colspan: "2"
         }
-      }, [_vm._v(" ")]), _vm._v(" "), _vm._m(2, true), _vm._v(" "), _vm._m(3, true), _vm._v(" "), _c("td", [_c("h5", [_vm._v(_vm._s(prd_data.target_qty))])]), _vm._v(" "), _c("td"), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id == 2 ? _c("td", {
+      }, [_vm._v(" ")]), _vm._v(" "), _vm._m(2, true), _vm._v(" "), _vm._m(3, true), _vm._v(" "), _c("td", [_c("h5", [_vm._v(_vm._s(prd_data.target_qty))])]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm.show_out ? _c("h5", [_vm._v(_vm._s(prd_data.in_qty))]) : _vm._e()]), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id == 2 ? _c("td", {
         attrs: {
           colspan: "2"
         }
-      }) : _vm._e(), _vm._v(" "), _c("td", [_vm.show_out ? _c("h5", [_vm._v(_vm._s(prd_data.in_qty))]) : _vm._e()]), _vm._v(" "), _c("td", [_vm.show_in ? _c("h5", {
+      }) : _vm._e(), _vm._v(" "), _c("td", [_vm.show_in ? _c("h5", {
         ref: "lineTotal_" + lk,
         refInFor: true,
         attrs: {
@@ -27968,23 +27940,23 @@ var render = function render() {
             "vertical-align": "middle",
             "text-align": "center"
           }
-        }, [_vm._v(_vm._s(styleData.clr_qty))]), _vm._v(" "), _c("td", {
-          staticStyle: {
-            "vertical-align": "middle",
-            "text-align": "center"
-          }
-        }, [styleData.line_loading_plan != null ? _c("span", [_vm._v(_vm._s(styleData.line_loading_plan.allocated_qty))]) : _vm._e()]), _vm._v(" "), key3 == 0 ? _c("td", {
+        }, [_vm._v(_vm._s(styleData.clr_qty))]), _vm._v(" "), key3 == 0 ? _c("td", {
           staticStyle: {
             "vertical-align": "middle",
             "text-align": "center"
           },
           attrs: {
             rowspan: parseInt(lineData.row_count) + 1
-          },
-          domProps: {
-            innerHTML: _vm._s(_vm.floorPlan(lineData.value))
           }
-        }) : _vm._e(), _vm._v(" "), _c("td", {
+        }, [_vm._v(_vm._s(lineData.allocated_qty))]) : _vm._e(), _vm._v(" "), key3 == 0 ? _c("td", {
+          staticStyle: {
+            "vertical-align": "middle",
+            "text-align": "center"
+          },
+          attrs: {
+            rowspan: parseInt(lineData.row_count) + 1
+          }
+        }, [_vm._v(_vm._s(lineData.plan_target))]) : _vm._e(), _vm._v(" "), _c("td", {
           staticStyle: {
             "vertical-align": "middle",
             "text-align": "center"
@@ -28007,12 +27979,17 @@ var render = function render() {
             "vertical-align": "middle",
             "text-align": "center"
           }
-        }, [_vm._v(_vm._s(styleData.out_qty))]), _vm._v(" "), _c("td", {
+        }, [_vm._v(_vm._s(styleData.out_qty))]), _vm._v(" "), key3 == 0 ? _c("td", {
           staticStyle: {
             "vertical-align": "middle",
-            "text-align": "center"
+            "text-align": "center",
+            "font-weight": "bold"
+          },
+          style: lineData.short_qty > 0 ? "color:red;" : "color:#25874e;",
+          attrs: {
+            rowspan: parseInt(lineData.row_count) + 1
           }
-        }, [_vm._v(_vm._s(styleData.shortQty))]), _vm._v(" "), _c("td", {
+        }, [_vm._v(_vm._s(Math.abs(lineData.short_qty)))]) : _vm._e(), _vm._v(" "), _c("td", {
           staticStyle: {
             "vertical-align": "middle",
             "text-align": "center"
@@ -28139,8 +28116,11 @@ var render = function render() {
         "vertical-align": "middle",
         "text-align": "center",
         "background-color": "#ceebee"
+      },
+      domProps: {
+        innerHTML: _vm._s(_vm.floorWiseTotalShortQty(floorData))
       }
-    }, [_vm._v(_vm._s(_vm.floorWiseTotalShortQty(floorData)))]), _vm._v(" "), _c("td", {
+    }), _vm._v(" "), _c("td", {
       staticStyle: {
         "vertical-align": "middle",
         "background-color": "#ceebee"
@@ -28392,7 +28372,7 @@ var staticRenderFns = [function () {
     attrs: {
       width: "6%"
     }
-  }, [_vm._v("\n                                                Achived "), _c("br"), _vm._v("\n                                                Efficiency\n                                            ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                Achieved "), _c("br"), _vm._v("\n                                                Efficiency\n                                            ")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
       "text-align": "center",
@@ -29999,7 +29979,7 @@ var render = function render() {
       attrs: {
         colspan: 6
       }
-    }, [_c("b", [_vm._v("GRAND TOTAL (" + _vm._s(floorData[0].floor_name) + ") ")])]), _vm._v(" "), _c("td", {
+    }, [_c("b", [_vm._v("TOTAL (" + _vm._s(floorData[0].floor_name) + ") ")])]), _vm._v(" "), _c("td", {
       staticStyle: {
         "vertical-align": "middle",
         "background-color": "#f7f7f7",
@@ -30030,7 +30010,55 @@ var render = function render() {
         "text-align": "center"
       }
     }, [_c("b", [_vm._v(_vm._s(_vm.totalVariationSummary(floorData)))])])])], 2)];
-  })], 2)]), _vm._v(" "), _c("hr")])])])])])])]);
+  }), _vm._v(" "), _c("tbody", [_c("tr", [_c("td", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "background-color": "#ffffff",
+      color: "blue"
+    },
+    attrs: {
+      colspan: 11
+    }
+  })]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "background-color": "#f7f7f7",
+      color: "blue"
+    },
+    attrs: {
+      colspan: 6
+    }
+  }, [_c("b", [_vm._v("GRAND TOTAL ")])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "background-color": "#f7f7f7",
+      "text-align": "center"
+    }
+  }, [_c("b", [_vm._v(_vm._s(_vm.grandTotalInSummary) + " ")])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "background-color": "#f7f7f7",
+      "text-align": "center"
+    }
+  }, [_c("b", [_vm._v(_vm._s(_vm.grandTotalTillTodayInSummary))])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "background-color": "#f7f7f7",
+      "text-align": "center"
+    }
+  }, [_c("b", [_vm._v(_vm._s(_vm.grandtotalOutSummary))])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "background-color": "#f7f7f7",
+      "text-align": "center"
+    }
+  }, [_c("b", [_vm._v(_vm._s(_vm.grandTotalTillTodayOutSummary))])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "background-color": "#f7f7f7",
+      "text-align": "center"
+    }
+  }, [_c("b", [_vm._v(_vm._s(_vm.grandTotalVariationSummary))])])])])], 2)]), _vm._v(" "), _c("hr")])])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -158178,7 +158206,7 @@ Vue.component('finishing-production-report', __webpack_require__(/*! ../componen
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

@@ -31,6 +31,7 @@ class DailyLineTarget extends Model
         'number_worker',
         'plan_target',
         'monthly_target',
+        'allocated_qty',
         'created_by',
         'updated_by'
     ];

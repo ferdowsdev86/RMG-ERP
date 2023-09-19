@@ -168,7 +168,7 @@ class DailyProductionController extends Controller
             } else {
                 $poSizeQty = [];
             }
-            if($request->status == 'In' && (intval($oprId) == 2)) {
+            if($request->status == 'Out' && (intval($oprId) == 2)) {
                 $productionIds = collect($getProduction)->pluck('id');
                 $lineLoading = DB::table('daily_production_target as pt')
                         ->select('t.id as target_id', 'p.line', 'p.order_no', 'p.po_no', 't.plan_date', 't.plan_target', 'pt.production_id')
@@ -207,7 +207,7 @@ class DailyProductionController extends Controller
               
                 $p->po_status = collect($getDailyProductionAllData)->where('status', $status)->where('id', $p->id)->count() != 0 ?$p->po_status:$p->po_status = '0';
                 // 
-                if($status === 'In' && $operationId == 2 ) {
+                if($status === 'Out' && $operationId == 2 ) {
                     if(isset($lineLoading[$p->id])){
                         $p->line_loading_plan_target = collect($lineLoading[$p->id])->map(function($s){
                             return collect($s)->except(['production_id']);
@@ -434,8 +434,8 @@ class DailyProductionController extends Controller
                 $getDailyProductionAllData = collect($getDailyProductionAllData)->whereIn('mr_operation_type_id', [$oprId]);
                 $getPurchaseIds = array_unique(array_column($getDailyProdRec->toArray(), 'po_id'));
 
-                $lineLoadingPlan = DB::table('line_loading_plan')->select('id', 'po_id')->whereIn('po_id', $getPurchaseIds)->pluck('id', 'po_id');
-
+                /*$lineLoadingPlan = DB::table('line_loading_plan')->select('id', 'po_id')->whereIn('po_id', $getPurchaseIds)->pluck('id', 'po_id');*/
+                $lineLoadingPlan = [];
                 $getOrdIds = array_unique(array_column($getDailyProdRec->toArray(), 'order_id'));
                 $query = DB::table('mr_purchase_order as p')
                     ->select('p.po_id', 'p.mr_order_entry_order_id as order_id', 'p.po_no', 'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'p.po_ex_fty', 'p.remarks', 'p.created_at')

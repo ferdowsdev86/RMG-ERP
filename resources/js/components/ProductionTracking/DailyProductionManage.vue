@@ -106,8 +106,8 @@
                                                 <th style="vertical-align: middle;" width="10%">PO No</th>
                                                 <th style="vertical-align: middle;" width="10%">Clr Code</th>
                                                 <th style="vertical-align: middle;" width="10%">Clr Qty</th>
-                                                <th v-if="fields.status == 'In' && fields.opr_id == 2" style="vertical-align: middle;" width="8%">Floor Target</th>
-                                                <th v-if="fields.status == 'In' && fields.opr_id == 2" style="vertical-align: middle;" width="8%">Plan Target</th>
+                                                <th v-if="fields.status == 'Out' && fields.opr_id == 2" style="vertical-align: middle;" width="8%">Floor Target</th>
+                                                <th v-if="fields.status == 'Out' && fields.opr_id == 2" style="vertical-align: middle;" width="8%">Plan Target</th>
                                                 <th v-if="fields.status == 'Out' && fields.opr_id == 1" style="vertical-align: middle;" width="15%">Total Output Qty</th>
                                                 <th v-else style="vertical-align: middle;" width="15%">IN Qty</th>
                                                 <th style="vertical-align: middle;" width="15%">OUT Qty</th>
@@ -127,7 +127,7 @@
                                                         <h4 class="capilize">Floor: {{tar_data[0].floor_name}}</h4>
                                                         <!-- <h4 class="capilize">Floor: {{ fk }}</h4> -->
                                                     </td>
-                                                    <td :colspan="(fields.status == 'In' && fields.opr_id == 2)?'4':'2'"> </td>
+                                                    <td :colspan="(fields.status == 'In' && fields.opr_id == 2)?'2':'4'"> </td>
                                                     <td v-if="show_out" colspan="3" class="text-left fwb">
                                                         {{ floorWiseTotalIn(tar_data) }}
                                                     </td>
@@ -146,7 +146,7 @@
 
                                                             {{ prd_data.line_name }}
                                                         </td>
-                                                        <td :colspan="(fields.status == 'In' && fields.opr_id == 2)?'12':'10'" v-if="prd_data.value.length === 0"
+                                                        <td :colspan="(fields.status == 'In' && fields.opr_id == 2)?'11':'10'" v-if="prd_data.value.length === 0"
                                                             class="prod-relative1">
                                                             <button class="btn btn-xs add-new-line"
                                                                 @click="addNewPo(prd_data, fk, lk)"><i
@@ -193,12 +193,13 @@
                                                         <td>{{ pro.clr_name }}</td>
                                                         <td>{{ pro.clr_qty }}</td>
                                                        
-                                                        <td v-if="fields.status == 'In' && fields.opr_id == 2">
+                                                        <td v-if="fields.status == 'Out' && fields.opr_id == 2">
                                                             {{ prd_data.target_qty }}
                                                         </td>
-                                                        <td v-if="fields.status == 'In' && fields.opr_id == 2">
-                                                            <a v-if="pro.line_plan_id !== ''" @click="checkLineLoading(pro, pro.po_id, pro.id, fk, lk, key)" style="color: #089bab; font-weight:bold">{{ pro.total_plan_target }}</a>
-                                                            <a v-else> - </a>
+                                                        <td v-if="fields.status == 'Out' && fields.opr_id == 2">
+                                                            <!-- <a v-if="pro.line_plan_id !== ''" @click="checkLineLoading(pro, pro.po_id, pro.id, fk, lk, key)" style="color: #089bab; font-weight:bold">{{ pro.total_plan_target }}</a>
+                                                            <a v-else> - </a> -->
+                                                            -
                                                         </td>
 
                                                         <td v-if="!show_in">
@@ -292,8 +293,8 @@
 
                                                             <div class="input-group mb-3" v-if="pro.po_status === '0'">
 
-                                                                <input v-if="pro.line_plan_id !== '' && fields.status == 'In' && fields.opr_id == 2 && pro.line_loading_plan_target.length === 0" type="number" v-model="pro.in_qty" class="form-control" step="any" placeholder="0" aria-label="0" aria-describedby="out-qty1" readonly style="background:#f4f213;">
-                                                                <input v-else type="number" v-model="pro.in_qty" class="form-control" step="any" placeholder="0" aria-label="0" aria-describedby="out-qty1" @input="sizeQtyStatus(prd_data, pro)">
+                                                                <!-- <input v-if="pro.line_plan_id !== '' && fields.status == 'Out' && fields.opr_id == 2 && pro.line_loading_plan_target.length === 0" type="number" v-model="pro.in_qty" class="form-control" step="any" placeholder="0" aria-label="0" aria-describedby="out-qty1" readonly style="background:#f4f213;"> -->
+                                                                <input type="number" v-model="pro.in_qty" class="form-control" step="any" placeholder="0" aria-label="0" aria-describedby="out-qty1" @input="sizeQtyStatus(prd_data, pro)">
                                                                 <span class="input-group-text" id="out-qty1">
                                                                     <button type="button"
                                                                         style="padding: 0px; border: none; border-radius: none;"
@@ -312,6 +313,10 @@
                                                         <td v-if="show_in" class="flex-space-between">
                                                             <template v-if="fields.opr_id == 2 || fields.opr_id == 3">
                                                                 <span v-text="pro.out_qty"></span>
+                                                                <!-- <a v-if="!isNaN(parseInt(pro.line_plan_id)) && fields.status == 'Out' && fields.opr_id == 2 && pro.line_loading_plan_target.length === 0 && isNaN(parseInt(pro.id))" data-toggle="tooltip" data-placement="top" title="" data-original-title="Please set Plan Target" class="text-danger"> Set Plan Target </a>
+                                                                <a v-else @click="showHourlyOutput(pro, attributes.floors[fk], {id: prd_data.hr_line_id, name: prd_data.line_name}, key === prd_data.value.length - 1, {floor_key: parseInt(fk), line_key: parseInt(lk), daily_production_key: key}, pro.out_qty)" href="javascript:void(0)" title="Hourly Output" class="btn btn-sm btn-primary">
+                                                                    <i class="fa fa-plus"></i> Hourly
+                                                                </a> -->
                                                                 <a @click="showHourlyOutput(pro, attributes.floors[fk], {id: prd_data.hr_line_id, name: prd_data.line_name}, key === prd_data.value.length - 1, {floor_key: parseInt(fk), line_key: parseInt(lk), daily_production_key: key}, pro.out_qty)" href="javascript:void(0)" title="Hourly Output" class="btn btn-sm btn-primary">
                                                                     <i class="fa fa-plus"></i> Hourly
                                                                 </a>
@@ -507,10 +512,11 @@
                                                             <h5>{{ prd_data.target_qty }}</h5>
                                                         </td>
                                                         <td></td>
-                                                        <td v-if="fields.status == 'In' && fields.opr_id == 2" colspan="2"></td>
+                                                        <!-- <td v-if="fields.status == 'In' && fields.opr_id == 2"></td> -->
                                                         <td>
                                                             <h5 v-if="show_out">{{ prd_data.in_qty }}</h5>
                                                         </td>
+                                                        <td v-if="fields.status == 'Out' && fields.opr_id == 2" colspan="2"></td>
                                                         <td>
                                                             <h5 :ref="'lineTotal_' + lk" :data-ref-value="prd_data.out_qty" v-if="show_in">{{ prd_data.out_qty }}</h5>
                                                         </td>
@@ -1376,6 +1382,7 @@ export default {
             return Object.values(tar_data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.out_qty) && value.out_qty != null && value.out_qty != "" ? value.out_qty : 0), 0);
         },
         showHourlyOutput(data, floor, line, isLast, outputUpdateKeyMap, prevQty) {
+            // console.log(data);
             // console.log(outputUpdateKeyMap)
             this.targetFloorKey = outputUpdateKeyMap.floor_key
             this.targetLineKey = outputUpdateKeyMap.line_key

@@ -9003,6 +9003,7 @@ __webpack_require__.r(__webpack_exports__);
       }
       var nthHr = parseInt(e.nth_hour);
       var key = "".concat(e.nth_hour).concat(nthHr == 1 ? 'st' : nthHr == 2 ? 'nd' : nthHr == 3 ? 'rd' : 'th');
+      var preQty = this.resultData[index][key];
       this.resultData[index][key] = parseInt(e.prod_qty) > 0 ? e.prod_qty : '-';
       this.resultData[index].total_prod = e.daily_total;
       var largestNthHour = parseInt(this.largestNthHour);
@@ -9024,6 +9025,17 @@ __webpack_require__.r(__webpack_exports__);
       this.resultData[index].total_prod = totalProdQty;
       this.resultData[index].balance_prod = parseInt(this.resultData[index].daily_target) - totalProdQty;
       this.resultData[index].current_target = Math.abs(Math.round(parseInt(this.resultData[index].balance_prod) / (parseInt(e.nth_hour) - largestNthHour)));
+      if (!this.isAllReport) {
+        // Floor total Row Manupulation
+        var lastRowKey = this.resultData.length - 1;
+        this.resultData[lastRowKey][key] = parseInt(this.resultData[lastRowKey][key]) - parseInt(preQty) + parseInt(this.resultData[index][key]);
+        this.resultData[lastRowKey].total_prod = parseInt(this.resultData[lastRowKey].total_prod) - parseInt(preQty) + parseInt(this.resultData[index][key]);
+        this.resultData[lastRowKey].balance_prod = parseInt(this.resultData[lastRowKey].daily_target) - parseInt(this.resultData[lastRowKey].total_prod);
+        console.log(this.resultData[lastRowKey]);
+      }
+      if (this.isAllReport) {
+        // console.log(this.resultData[this.resultData.length - 1]);
+      }
 
       /*****************************/
       /*********** Color ***********/

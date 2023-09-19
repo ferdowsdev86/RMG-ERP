@@ -6384,7 +6384,7 @@ __webpack_require__.r(__webpack_exports__);
 window.Pusher = pusher_js__WEBPACK_IMPORTED_MODULE_1___default.a;
 window.Echo = new laravel_echo__WEBPACK_IMPORTED_MODULE_0__["default"]({
   broadcaster: 'pusher',
-  key: '4d8c19fde7475cb25a28',
+  key: '34e7ed62cc836ee5ad58',
   cluster: 'ap1',
   forceTLS: true
 });

@@ -68,7 +68,7 @@
                                                             <td style="padding: 2px !important; font-size: 8pt !important; text-align: center !important;">{{inv.cnt_name}}</td>
                                                             <td style="padding: 2px !important; font-size: 8pt !important; text-align: center !important;">{{inv.bl_no}}</td>
                                                             <td style="padding: 2px !important; font-size: 8pt !important; text-align: center !important;">
-                                                                <span v-if="inv.buyer_id==51">{{inv.elc_no}}</span><span v-else> {{inv.lc_contract_no}}</span>
+                                                                <span v-if="inv.buyer_id==51">{{inv.elc_no}}</span><span v-else> {{inv.elc_no}}</span>
                                                             </td>
                                                         </tr>
                                                     </tbody>
@@ -210,8 +210,8 @@
     }
 
     .fixed-a4-height {
-        height: 800px !important;
-        min-height: 800px !important;
+        /* height: 800px !important;
+        min-height: 800px !important; */
     }
 
     .modal-footer {

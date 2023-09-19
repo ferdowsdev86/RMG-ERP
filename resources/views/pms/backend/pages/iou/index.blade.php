@@ -4,9 +4,25 @@
 
 @section('page-css')
 <style>
-    .dtable .btn-secondary{
+     .dt-buttons .btn-secondary{
         background: #fba144 !important;
         border: 1px solid #fba144 !important;
+    }
+    .dt-buttons .buttons-csv {
+        background: green !important;
+        border: 1px solid green !important;
+    }
+    .dt-buttons .buttons-excel {
+        background: #089bab !important;
+        border: 1px solid #089bab !important;
+    }
+    .dt-buttons .buttons-pdf {
+        background: darkred !important;
+        border: 1px solid darkred !important;
+    }
+    .dt-buttons .buttons-print {
+        background: #555 !important;
+        border: 1px solid #555 !important;
     }
     .dtable tr th:last-child {
         position: sticky;
@@ -32,6 +48,7 @@
     }
     .dtable thead th {
         vertical-align: middle !important;
+        border-top: 2px solid #0cb0c2 !important;
         border-bottom: 2px solid #0cb0c2 !important;
     }
     .dropdown-button-menu,.dropdown-item{

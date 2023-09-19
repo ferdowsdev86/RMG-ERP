@@ -1,0 +1,17 @@
+@extends('production.layout')
+@section('title', 'Hourly Production Status')
+@section('main-content')
+    <div class="main-content">
+        <div class="main-content-inner">
+            <hourly-production-status-for-tv :attributes="{{ json_encode($data) }}"></hourly-production-status-for-tv>
+        </div>
+    </div>
+@endsection
+@push('js')
+<script src="{{ mix('/js/socket.js') }}"></script>
+<script type="text/javascript">
+$(document).ready(function(){
+    $('body').addClass('sidebar-main');
+});
+</script>
+@endpush

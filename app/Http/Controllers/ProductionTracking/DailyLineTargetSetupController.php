@@ -48,7 +48,7 @@ class DailyLineTargetSetupController extends Controller
     public function index()
     {
         try {
-
+            // return $this->services->defaultLineTargetSetup();
             // $allowedOperation = DB::table('mr_operation')->select('opr_id as value', 'opr_name as label')->whereIn('opr_name', ['Cutting', 'Sewing', 'Wash', 'Finishing'])->get();
             // $allowedOpr = [];
             // foreach($allowedOperation as $opr) {

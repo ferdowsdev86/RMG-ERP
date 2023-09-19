@@ -9,7 +9,6 @@
     "license": "MIT",
     "require": {
         "php": "^7.2.5|^8.0.0",
-        "acaronlex/laravel-calendar": "^1.1",
         "awobaz/compoships": "^2.0",
         "barryvdh/laravel-dompdf": "^1.0",
         "doctrine/dbal": "^3.1",
@@ -21,7 +20,10 @@
         "laravel/tinker": "^2.0",
         "laravel/ui": "^2.1",
         "maatwebsite/excel": "^3.1",
+        "milon/barcode": "^10.0",
         "niklasravnsborg/laravel-pdf": "^4.0",
+        "openspout/openspout": "^3.7",
+        "pusher/pusher-php-server": "^4.0",
         "queueworker/sansdaemon": "^1.2",
         "rap2hpoutre/fast-excel": "^2.0",
         "smalot/pdfparser": "^0.18",

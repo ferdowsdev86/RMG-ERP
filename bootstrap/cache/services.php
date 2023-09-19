@@ -57,10 +57,11 @@
     53 => 'App\\Providers\\AppServiceProvider',
     54 => 'App\\Providers\\AuthServiceProvider',
     55 => 'App\\Providers\\RepositoryServiceProvider',
-    56 => 'App\\Providers\\EventServiceProvider',
-    57 => 'App\\Providers\\RouteServiceProvider',
-    58 => 'Yoeunes\\Toastr\\ToastrServiceProvider',
-    59 => 'Maatwebsite\\Excel\\ExcelServiceProvider',
+    56 => 'App\\Providers\\BroadcastServiceProvider',
+    57 => 'App\\Providers\\EventServiceProvider',
+    58 => 'App\\Providers\\RouteServiceProvider',
+    59 => 'Yoeunes\\Toastr\\ToastrServiceProvider',
+    60 => 'Maatwebsite\\Excel\\ExcelServiceProvider',
   ),
   'eager' => 
   array (
@@ -104,10 +105,11 @@
     37 => 'App\\Providers\\AppServiceProvider',
     38 => 'App\\Providers\\AuthServiceProvider',
     39 => 'App\\Providers\\RepositoryServiceProvider',
-    40 => 'App\\Providers\\EventServiceProvider',
-    41 => 'App\\Providers\\RouteServiceProvider',
-    42 => 'Yoeunes\\Toastr\\ToastrServiceProvider',
-    43 => 'Maatwebsite\\Excel\\ExcelServiceProvider',
+    40 => 'App\\Providers\\BroadcastServiceProvider',
+    41 => 'App\\Providers\\EventServiceProvider',
+    42 => 'App\\Providers\\RouteServiceProvider',
+    43 => 'Yoeunes\\Toastr\\ToastrServiceProvider',
+    44 => 'Maatwebsite\\Excel\\ExcelServiceProvider',
   ),
   'deferred' => 
   array (

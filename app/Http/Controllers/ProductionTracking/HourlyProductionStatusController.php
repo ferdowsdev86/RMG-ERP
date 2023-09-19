@@ -96,7 +96,7 @@ class HourlyProductionStatusController extends Controller
 
                 $lineId = collect($dailyLineTarget)->pluck('hr_line_id');
                 $hourData = DB::table('hourly_production_outputs as h')
-                                ->select('h.production_date', 'dp.prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id', 'pt.hour as production_hrs', 'pt.target_qty', 'pt.temp_target_qty', 'h.nth_hour', 'h.prod_qty', 'dp.prod_qty as daily_total')
+                                ->select('h.production_date', 'dp.prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id', DB::raw("CASE WHEN pt.hour = 0 THEN '10' ELSE pt.hour END as production_hrs"), 'pt.target_qty', 'pt.temp_target_qty', 'h.nth_hour', 'h.prod_qty', 'dp.prod_qty as daily_total')
                                 ->join('daily_productions as dp', 'dp.id', 'h.daily_production_id')
                                 ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
                                 ->where("h.production_date", $request->production_date)
@@ -151,6 +151,7 @@ class HourlyProductionStatusController extends Controller
                 $data['largest_nth_hour'] = intval($largestNthHour);
                 $data['type'] = 'success';
             } catch (\Throwable $e) {
+                // dd($e->getMessage());
                 Log::debug($e->getMessage());
     
                 $data['message'] = "Something went worng while generating report. Please try later. Thank you.";
@@ -170,7 +171,7 @@ class HourlyProductionStatusController extends Controller
                 
                 $lineId = collect($dailyLineTarget)->pluck('hr_line_id');
                 $hourData = DB::table('hourly_production_outputs as h')
-                                ->select('h.production_date', 'dp.prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id', 'pt.hour as production_hrs', 'pt.target_qty', 'pt.temp_target_qty', 'h.nth_hour', 'h.prod_qty', 'dp.prod_qty as daily_total')
+                                ->select('h.production_date', 'dp.prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id', DB::raw("CASE WHEN pt.hour = 0 THEN '10' ELSE pt.hour END as production_hrs"), 'pt.target_qty', 'pt.temp_target_qty', 'h.nth_hour', 'h.prod_qty', 'dp.prod_qty as daily_total')
                                 ->join('daily_productions as dp', 'dp.id', 'h.daily_production_id')
                                 ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
                                 ->where("h.production_date", $request->production_date)

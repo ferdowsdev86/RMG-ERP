@@ -51,6 +51,7 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
 
     // hourly production report
     $router->get('hourly-production-status', 'HourlyProductionStatusController@index');
+    $router->get('hourly-production-status-real-time', 'HourlyProductionStatusController@indexForTV');
     $router->post('hourly-production-status', 'HourlyProductionStatusController@getHourlyProductionData');
 
     // daily production report

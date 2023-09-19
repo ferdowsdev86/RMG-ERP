@@ -5,7 +5,7 @@ window.Pusher = Pusher;
  
 window.Echo = new Echo({
     broadcaster: 'pusher',
-    key: '601c2e481e8396f16def',
+    key: '4d8c19fde7475cb25a28',
     cluster: 'ap1',
     forceTLS: true
 });

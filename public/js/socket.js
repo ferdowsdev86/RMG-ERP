@@ -6384,7 +6384,7 @@ __webpack_require__.r(__webpack_exports__);
 window.Pusher = pusher_js__WEBPACK_IMPORTED_MODULE_1___default.a;
 window.Echo = new laravel_echo__WEBPACK_IMPORTED_MODULE_0__["default"]({
   broadcaster: 'pusher',
-  key: '601c2e481e8396f16def',
+  key: '4d8c19fde7475cb25a28',
   cluster: 'ap1',
   forceTLS: true
 });
@@ -6398,7 +6398,7 @@ window.Echo = new laravel_echo__WEBPACK_IMPORTED_MODULE_0__["default"]({
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\socket.js */"./resources/js/socket.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\socket.js */"./resources/js/socket.js");
 
 
 /***/ })

@@ -96,7 +96,7 @@ class HourlyProductionStatusController extends Controller
 
                 $lineId = collect($dailyLineTarget)->pluck('hr_line_id');
                 $hourData = DB::table('hourly_production_outputs as h')
-                                ->select('h.production_date', 'dp.prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id', DB::raw("CASE WHEN pt.hour = 0 THEN '10' ELSE pt.hour END as production_hrs"), 'pt.target_qty', 'pt.temp_target_qty', 'h.nth_hour', 'h.prod_qty', 'dp.prod_qty as daily_total')
+                                ->select('h.production_date', 'dp.prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id', DB::raw("CASE WHEN pt.hour = 0 THEN '10' ELSE pt.hour END as production_hrs"), DB::raw("CASE WHEN pt.target_qty = 0 THEN pt.temp_target_qty ELSE pt.target_qty END as target_qty"), 'h.nth_hour', 'h.prod_qty', 'dp.prod_qty as daily_total')
                                 ->join('daily_productions as dp', 'dp.id', 'h.daily_production_id')
                                 ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
                                 ->where("h.production_date", $request->production_date)
@@ -113,7 +113,7 @@ class HourlyProductionStatusController extends Controller
                     collect($lineQ)->map(function($hQ, $hk) use (&$main, $lk, &$largestNthHour) {
                         $main[$lk]['hours'][$hk] = $hQ->sum('prod_qty');
                         $main[$lk]['production_hours'] = (int)$hQ->first()->production_hrs;
-                        $main[$lk]['target_quantity'] = (int)$hQ->first()->target_qty > 0 ? (int)$hQ->first()->target_qty: (int)$hQ->first()->temp_target_qty;
+                        $main[$lk]['target_quantity'] = (int)$hQ->first()->target_qty;
                         $maxNthHrOnThisItr = $hQ->max('nth_hour');
                         if ($largestNthHour < $maxNthHrOnThisItr) {
                             $largestNthHour = $maxNthHrOnThisItr;
@@ -171,7 +171,7 @@ class HourlyProductionStatusController extends Controller
                 
                 $lineId = collect($dailyLineTarget)->pluck('hr_line_id');
                 $hourData = DB::table('hourly_production_outputs as h')
-                                ->select('h.production_date', 'dp.prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id', DB::raw("CASE WHEN pt.hour = 0 THEN '10' ELSE pt.hour END as production_hrs"), 'pt.target_qty', 'pt.temp_target_qty', 'h.nth_hour', 'h.prod_qty', 'dp.prod_qty as daily_total')
+                                ->select('h.production_date', 'dp.prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id', DB::raw("CASE WHEN pt.hour = 0 THEN '10' ELSE pt.hour END as production_hrs"), DB::raw("CASE WHEN pt.target_qty = 0 THEN pt.temp_target_qty ELSE pt.target_qty END as target_qty"), 'h.nth_hour', 'h.prod_qty', 'dp.prod_qty as daily_total')
                                 ->join('daily_productions as dp', 'dp.id', 'h.daily_production_id')
                                 ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
                                 ->where("h.production_date", $request->production_date)
@@ -187,7 +187,7 @@ class HourlyProductionStatusController extends Controller
                             $main[$fk][$lk]['line_id'] = $lk;
                             $main[$fk][$lk]['hours'][$hk] = $hQ->sum('prod_qty');
                             $main[$fk][$lk]['production_hours'] = (int)$hQ->first()->production_hrs;
-                            $main[$fk][$lk]['target_quantity'] = (int)$hQ->first()->target_qty > 0 ? (int)$hQ->first()->target_qty : (int)$hQ->first()->temp_target_qty;
+                            $main[$fk][$lk]['target_quantity'] = (int)$hQ->first()->target_qty;
                             
                             $maxNthHrOnThisItr = $hQ->max('nth_hour');
                             if ($largestNthHour < $maxNthHrOnThisItr) {

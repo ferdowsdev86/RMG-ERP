@@ -15045,7 +15045,7 @@ var render = function render() {
           staticClass: "ace-icon fa fa-paper-plane bigger-120"
         }), _vm._v(" "), _c("span", {
           staticClass: "text-black"
-        }, [_vm._v("Sent To\n                                                    Commercial")])]) : _vm._e(), _vm._v(" "), _vm.data.user.super_admin ? _c("a", {
+        }, [_vm._v("Sent To\n                                                    Commercial")])]) : _vm._e(), _vm._v(" "), _vm.data.user.super_admin || _vm.data.user.developer ? _c("a", {
           staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
           on: {
             click: function click($event) {

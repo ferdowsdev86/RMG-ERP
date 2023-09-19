@@ -99,17 +99,9 @@
                                                         Commercial</span>
                                                 </a>
 
-                                                <a v-if="data.user.super_admin"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="
-                                                        deletePackingInfo(
-                                                            item.packing_no,
-                                                            tableData.indexOf(
-                                                                item
-                                                            ), item.lock_status
-                                                        )
-                                                    ">
-                                                    <i class="fa fa-lock text-danger" aria-hidden="true"
-                                                        v-if="item.lock_status"></i>
+                                                <a v-if="data.user.super_admin || data.user.developer"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="deletePackingInfo(item.packing_no, tableData.indexOf(item), item.lock_status)">
+                                                    <i class="fa fa-lock text-danger" aria-hidden="true" v-if="item.lock_status"></i>
                                                     <i class="fa fa-trash text-danger" v-else></i>
                                                     <span class="text-black">Delete</span>
 

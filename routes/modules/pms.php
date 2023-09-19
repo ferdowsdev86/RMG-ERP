@@ -13,6 +13,12 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
     Route::get('supplier/decline-list', 'SupplierController@showDeclineSuppliers')
     ->middleware('permission:supplier-list');
 
+    Route::resource('/iou', 'IOUController')
+    ->middleware('permission:iou-list|iou-create|iou-edit|iou-view');
+    Route::post('/iou-data', 'IOUController@dataTable');
+    Route::get('/iou-po-list', 'IOUController@ijo_list');
+    Route::get('/iou-send-finance/{id}', 'IOUController@send_to_finance');
+
     Route::resource('/supplier', 'SupplierController')
     ->middleware('permission:supplier-list|supplier-create|supplier-edit|supplier-delete');
 

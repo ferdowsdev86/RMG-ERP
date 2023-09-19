@@ -159,4 +159,13 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::resource('unrealized-currency-histories', 'Myaccounting\UnrealizedCurrencyHistoriesController')
     ->middleware('permission:unrealized-currency-event-histories');
     //unrealized currency Evaluation
+
+    Route::get('iou-list', 'Myaccounting\IOUController@index')->middleware('permission:finance-iou-list');
+    Route::get('iou/{id}', 'Myaccounting\IOUController@show')->middleware('permission:finance-iou-view');
+    Route::get('iou/{id}/edit', 'Myaccounting\IOUController@edit')->middleware('permission:finance-iou-edit');
+    Route::post('iou-data', 'Myaccounting\IOUController@dataTable');
+    Route::post('iou-update', 'Myaccounting\IOUController@update');
+
+    Route::get('employee-ledger', 'Myaccounting\EmployeeLedgerController@index')->middleware('permission:employee-ledger');
+    Route::post('employee-ledger-data', 'Myaccounting\EmployeeLedgerController@report_data');
 });

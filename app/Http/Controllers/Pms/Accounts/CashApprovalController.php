@@ -198,6 +198,7 @@ class CashApprovalController extends Controller
      */
     public function store(Request $request)
     {
+        dd($request->all());
         $is_send = ($request->cash_status=='pending' || $request->cash_status=='halt')?'no':'yes';
 
         $purchaseOrder = PurchaseOrder::whereHas('relQuotation',function ($query){

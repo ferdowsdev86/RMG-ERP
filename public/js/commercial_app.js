@@ -2600,10 +2600,10 @@ module.exports = {
 /*!*****************************************!*\
   !*** ./node_modules/axios/package.json ***!
   \*****************************************/
-/*! exports provided: _args, _development, _from, _id, _inBundle, _integrity, _location, _phantomChildren, _requested, _requiredBy, _resolved, _spec, _where, author, browser, bugs, bundlesize, dependencies, description, devDependencies, homepage, jsdelivr, keywords, license, main, name, repository, scripts, typings, unpkg, version, default */
+/*! exports provided: name, version, description, main, scripts, repository, keywords, author, license, bugs, homepage, devDependencies, browser, jsdelivr, unpkg, typings, dependencies, bundlesize, default */
 /***/ (function(module) {
 
-module.exports = JSON.parse("{\"_args\":[[\"axios@0.21.4\",\"D:\\\\fuad.fahim\\\\erpdev\"]],\"_development\":true,\"_from\":\"axios@0.21.4\",\"_id\":\"axios@0.21.4\",\"_inBundle\":false,\"_integrity\":\"sha512-ut5vewkiu8jjGBdqpM44XxjuCjq9LAKeHVmoVfHVzy8eHgxxq8SbAVQNovDA8mVi05kP0Ea/n/UzcSHcTJQfNg==\",\"_location\":\"/axios\",\"_phantomChildren\":{},\"_requested\":{\"type\":\"version\",\"registry\":true,\"raw\":\"axios@0.21.4\",\"name\":\"axios\",\"escapedName\":\"axios\",\"rawSpec\":\"0.21.4\",\"saveSpec\":null,\"fetchSpec\":\"0.21.4\"},\"_requiredBy\":[\"#DEV:/\"],\"_resolved\":\"https://registry.npmjs.org/axios/-/axios-0.21.4.tgz\",\"_spec\":\"0.21.4\",\"_where\":\"D:\\\\fuad.fahim\\\\erpdev\",\"author\":{\"name\":\"Matt Zabriskie\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}],\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"description\":\"Promise based HTTP client for the browser and node.js\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"homepage\":\"https://axios-http.com\",\"jsdelivr\":\"dist/axios.min.js\",\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"license\":\"MIT\",\"main\":\"index.js\",\"name\":\"axios\",\"repository\":{\"type\":\"git\",\"url\":\"git+https://github.com/axios/axios.git\"},\"scripts\":{\"build\":\"NODE_ENV=production grunt build\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"examples\":\"node ./examples/server.js\",\"fix\":\"eslint --fix lib/**/*.js\",\"postversion\":\"git push && git push --tags\",\"preversion\":\"npm test\",\"start\":\"node ./sandbox/server.js\",\"test\":\"grunt test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\"},\"typings\":\"./index.d.ts\",\"unpkg\":\"dist/axios.min.js\",\"version\":\"0.21.4\"}");
+module.exports = JSON.parse("{\"name\":\"axios\",\"version\":\"0.21.4\",\"description\":\"Promise based HTTP client for the browser and node.js\",\"main\":\"index.js\",\"scripts\":{\"test\":\"grunt test\",\"start\":\"node ./sandbox/server.js\",\"build\":\"NODE_ENV=production grunt build\",\"preversion\":\"npm test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\",\"postversion\":\"git push && git push --tags\",\"examples\":\"node ./examples/server.js\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"fix\":\"eslint --fix lib/**/*.js\"},\"repository\":{\"type\":\"git\",\"url\":\"https://github.com/axios/axios.git\"},\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"author\":\"Matt Zabriskie\",\"license\":\"MIT\",\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"homepage\":\"https://axios-http.com\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"jsdelivr\":\"dist/axios.min.js\",\"unpkg\":\"dist/axios.min.js\",\"typings\":\"./index.d.ts\",\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}]}");
 
 /***/ }),
 
@@ -74718,7 +74718,7 @@ var render = function render() {
         "font-size": "8pt !important",
         "text-align": "center !important"
       }
-    }, [inv.buyer_id == 51 ? _c("span", [_vm._v(_vm._s(inv.elc_no))]) : _c("span", [_vm._v(" " + _vm._s(inv.lc_contract_no))])])]);
+    }, [inv.buyer_id == 51 ? _c("span", [_vm._v(_vm._s(inv.elc_no))]) : _c("span", [_vm._v(" " + _vm._s(inv.elc_no))])])]);
   })], 2)]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(4), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticStyle: {
       "margin-top": "5px"
@@ -75393,7 +75393,64 @@ var render = function render() {
     staticClass: "col"
   }, [_vm._m(0), _vm._v(" "), _c("div", {
     staticClass: "row fixed-a4-height"
-  }, [_c("div", {
+  }, [parseInt(_vm.item[0].buyer_id) === 44 ? _c("div", {
+    staticClass: "col mt-3"
+  }, [_c("p", [_vm._v("Date: "), _c("span", {
+    staticStyle: {
+      "text-transform": "uppercase"
+    }
+  }, [_vm._v(_vm._s(_vm.item[0].submission_date))])]), _vm._v(" "), _c("h4", {
+    staticStyle: {
+      "text-decoration": "underline",
+      "font-size": "17px",
+      "text-align": "center",
+      "font-weight": "bold"
+    }
+  }, [_vm._v("TO WHOM IT MAY CONCERN")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-align": "justify"
+    }
+  }, [_vm._v("\n                                                This is to certify that We " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_name : "") + "\n                                                Address: " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_address : "") + " has exported\n                                                Readymade Garments per Cont. No: " + _vm._s(Array.from(new Set(_vm.item.map(function (el) {
+    return el.elc_no;
+  }))).toString()) + ". Carrier’s B/L No:\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
+    staticClass: "table table-bordered subject text-center",
+    staticStyle: {
+      padding: "2px !important",
+      "font-size": "8pt !important"
+    }
+  }, [_c("tbody", [_vm._m(1), _vm._v(" "), _vm._l(_vm.item, function (inv, i) {
+    return _c("tr", {
+      key: i
+    }, [_c("td", {
+      staticStyle: {
+        padding: "2px !important",
+        "font-size": "8pt !important",
+        "text-align": "center"
+      }
+    }, [_vm._v(_vm._s(inv.invoice_no))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        padding: "2px !important",
+        "font-size": "8pt !important",
+        "text-align": "center"
+      }
+    }, [_vm._v(_vm._s(inv.exp_no))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        padding: "2px !important",
+        "font-size": "8pt !important",
+        "text-align": "center"
+      }
+    }, [_vm._v(_vm._s(inv.bl_no))])]);
+  })], 2)]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-align": "justify"
+    }
+  }, [_vm._v("\n                                                We hereby confirm received full amount for the sales proceed for the said consignment.\n                                                We have no objection to release goods directly to the consignee as we have already got\n                                                the sales proceed. Carrier or its agent will be not liable or responsible to release goods\n                                                directly to the consignee / buyer as per our Bank’s instruction. We therefore, indemnify\n                                                the carrier and its agent from all the risks and responsibilities to follow our said instruction.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Sincerely Yours,")]), _vm._v(" "), _c("p", [_vm._v("Thanking You.")]), _vm._v(" "), _c("p", [_vm._v("\n                                                " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_name : "") + "\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticClass: "bt-1"
+  }, [_vm._v("\n                                                (Authorized Signature)\n                                            ")]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "margin-top": "10px"
+    }
+  }, [_vm._v("\n                                                " + _vm._s(_vm.item[0] ? _vm.item[0].user_name : "")), _c("br"), _vm._v("\n                                                " + _vm._s(_vm.item[0] ? _vm.item[0].designation_name : "") + ", Commercial\n                                            ")])]) : _c("div", {
     staticClass: "col mt-3"
   }, [_c("p", [_vm._v("Date: "), _c("span", {
     staticStyle: {
@@ -75411,17 +75468,17 @@ var render = function render() {
     domProps: {
       innerHTML: _vm._s(_vm.item[0].forwarded_address)
     }
-  }), _vm._v(" "), _vm._m(1), _vm._v(" "), _c("p", {
+  }), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("p", {
     staticStyle: {
       "margin-top": "10px"
     }
-  }, [_vm._v("\n                                                Dear Sir, "), _c("br"), _vm._v("\n                                                This is to certify that we have already received the Full payment against below shipment from c'nee "), _c("br"), _vm._v(" "), _c("b", [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].notify_party_name : ""))])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("table", {
+  }, [_vm._v("\n                                                Dear Sir, "), _c("br"), _vm._v("\n                                                This is to certify that we have already received the Full payment against below shipment from c'nee "), _c("br"), _vm._v(" "), _c("b", [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].notify_party_name : ""))])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered subject text-center",
     staticStyle: {
       padding: "2px !important",
       "font-size": "8pt !important"
     }
-  }, [_c("tbody", [_vm._m(3), _vm._v(" "), _vm._l(_vm.item, function (inv, i) {
+  }, [_c("tbody", [_vm._m(4), _vm._v(" "), _vm._l(_vm.item, function (inv, i) {
     return _c("tr", {
       key: i
     }, [_c("td", {
@@ -75489,6 +75546,28 @@ var staticRenderFns = [function () {
   }, [_c("div", {
     staticClass: "col"
   })]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      padding: "2px !important",
+      "font-size": "8pt !important",
+      "text-align": "center"
+    }
+  }, [_vm._v("INV NO.")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      padding: "2px !important",
+      "font-size": "8pt !important",
+      "text-align": "center"
+    }
+  }, [_vm._v("EXP NO")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      padding: "2px !important",
+      "font-size": "8pt !important",
+      "text-align": "center"
+    }
+  }, [_vm._v("B/L NO")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -177381,7 +177460,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.p[data-v-6743d027] {\n    text-align: justify !important;\n}\n.bt-1[data-v-6743d027] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-6743d027] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-6743d027] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-6743d027] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-6743d027] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-6743d027] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-6743d027] {\n    height: 800px !important;\n    min-height: 800px !important;\n}\n.modal-footer[data-v-6743d027] {\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-6743d027] {\n    font-size: 12px;\n}\ntable.subject td[data-v-6743d027] {\n    padding: 0px !important;\n}\n.download-table td[data-v-6743d027] {\n    border: 1px solid #dee2e6 !important;\n}\n.download-table th[data-v-6743d027] {\n    color: white !important;\n}\n.custom-table[data-v-6743d027] {\n    margin: 0 !important;\n    color: black !important;\n}\n.custom-table[data-v-6743d027] {\n    border: 0px !important;\n}\n.custom-table th[data-v-6743d027],\n.custom-table td[data-v-6743d027] {\n    border: 1px solid black;\n}\n.c-table td[data-v-6743d027] {\n    white-space: nowrap;\n}\n", ""]);
+exports.push([module.i, "\n.p[data-v-6743d027] {\n    text-align: justify !important;\n}\n.bt-1[data-v-6743d027] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-6743d027] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-6743d027] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-6743d027] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-6743d027] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-6743d027] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-6743d027] {\n    /* height: 800px !important;\n    min-height: 800px !important; */\n}\n.modal-footer[data-v-6743d027] {\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-6743d027] {\n    font-size: 12px;\n}\ntable.subject td[data-v-6743d027] {\n    padding: 0px !important;\n}\n.download-table td[data-v-6743d027] {\n    border: 1px solid #dee2e6 !important;\n}\n.download-table th[data-v-6743d027] {\n    color: white !important;\n}\n.custom-table[data-v-6743d027] {\n    margin: 0 !important;\n    color: black !important;\n}\n.custom-table[data-v-6743d027] {\n    border: 0px !important;\n}\n.custom-table th[data-v-6743d027],\n.custom-table td[data-v-6743d027] {\n    border: 1px solid black;\n}\n.c-table td[data-v-6743d027] {\n    white-space: nowrap;\n}\n", ""]);
 
 // exports
 
@@ -177400,7 +177479,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.p[data-v-f427c6e0] {\n    text-align: justify !important;\n}\n.bt-1[data-v-f427c6e0] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-f427c6e0] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-f427c6e0] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-f427c6e0] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-f427c6e0] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-f427c6e0] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-f427c6e0] {\n    height: 800px !important;\n    min-height: 800px !important;\n}\n.modal-footer[data-v-f427c6e0] {\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-f427c6e0] {\n    font-size: 12px;\n}\ntable.subject td[data-v-f427c6e0] {\n    padding: 0px !important;\n}\n.download-table td[data-v-f427c6e0] {\n    border: 1px solid #dee2e6 !important;\n}\n.download-table th[data-v-f427c6e0] {\n    color: white !important;\n}\n.custom-table[data-v-f427c6e0] {\n    margin: 0 !important;\n    color: black !important;\n}\n.custom-table[data-v-f427c6e0] {\n    border: 0px !important;\n}\n.custom-table th[data-v-f427c6e0],\n.custom-table td[data-v-f427c6e0] {\n    border: 1px solid black;\n}\n.c-table td[data-v-f427c6e0] {\n    white-space: nowrap;\n}\n", ""]);
+exports.push([module.i, "\n.p[data-v-f427c6e0] {\n    text-align: justify !important;\n}\n.bt-1[data-v-f427c6e0] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-f427c6e0] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-f427c6e0] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-f427c6e0] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-f427c6e0] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-f427c6e0] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-f427c6e0] {\n    /* height: 800px !important;\n    min-height: 800px !important; */\n}\n.modal-footer[data-v-f427c6e0] {\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-f427c6e0] {\n    font-size: 12px;\n}\ntable.subject td[data-v-f427c6e0] {\n    padding: 0px !important;\n}\n.download-table td[data-v-f427c6e0] {\n    border: 1px solid #dee2e6 !important;\n}\n.download-table th[data-v-f427c6e0] {\n    color: white !important;\n}\n.custom-table[data-v-f427c6e0] {\n    margin: 0 !important;\n    color: black !important;\n}\n.custom-table[data-v-f427c6e0] {\n    border: 0px !important;\n}\n.custom-table th[data-v-f427c6e0],\n.custom-table td[data-v-f427c6e0] {\n    border: 1px solid black;\n}\n.c-table td[data-v-f427c6e0] {\n    white-space: nowrap;\n}\n", ""]);
 
 // exports
 
@@ -177438,7 +177517,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.p[data-v-34555b48] {\n    text-align: justify !important;\n}\n.bt-1[data-v-34555b48] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-34555b48] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-34555b48] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-34555b48] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-34555b48] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-34555b48] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-34555b48] {\n    height: 800px !important;\n    min-height: 800px !important;\n}\n.modal-footer[data-v-34555b48] {\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-34555b48] {\n    font-size: 12px;\n}\ntable.subject td[data-v-34555b48] {\n    padding: 0px !important;\n}\n.download-table td[data-v-34555b48] {\n    border: 1px solid #dee2e6 !important;\n}\n.download-table th[data-v-34555b48] {\n    color: white !important;\n}\n.custom-table[data-v-34555b48] {\n    margin: 0 !important;\n    color: black !important;\n}\n.custom-table[data-v-34555b48] {\n    border: 0px !important;\n}\n.custom-table th[data-v-34555b48],\n.custom-table td[data-v-34555b48] {\n    border: 1px solid black;\n}\n.c-table td[data-v-34555b48] {\n    white-space: nowrap;\n}\n", ""]);
+exports.push([module.i, "\n.p[data-v-34555b48] {\n    text-align: justify !important;\n}\n.bt-1[data-v-34555b48] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-34555b48] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-34555b48] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-34555b48] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-34555b48] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-34555b48] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-34555b48] {\n    /* height: 800px !important;\n    min-height: 800px !important; */\n}\n.modal-footer[data-v-34555b48] {\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-34555b48] {\n    font-size: 12px;\n}\ntable.subject td[data-v-34555b48] {\n    padding: 0px !important;\n}\n.download-table td[data-v-34555b48] {\n    border: 1px solid #dee2e6 !important;\n}\n.download-table th[data-v-34555b48] {\n    color: white !important;\n}\n.custom-table[data-v-34555b48] {\n    margin: 0 !important;\n    color: black !important;\n}\n.custom-table[data-v-34555b48] {\n    border: 0px !important;\n}\n.custom-table th[data-v-34555b48],\n.custom-table td[data-v-34555b48] {\n    border: 1px solid black;\n}\n.c-table td[data-v-34555b48] {\n    white-space: nowrap;\n}\n", ""]);
 
 // exports
 
@@ -325370,7 +325449,7 @@ Vue.component('right-button-action', __webpack_require__(/*! ../components/Datat
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\commercial_app.js */"./resources/js/commercial_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\commercial_app.js */"./resources/js/commercial_app.js");
 
 
 /***/ })

@@ -8392,6 +8392,14 @@ __webpack_require__.r(__webpack_exports__);
       // this.totalOutSummary = parseInt(this.totalOutSummary) + parseInt(floorWiseTotalOutSum);
       return floorWiseTotalOutSum;
     },
+    floorWiseArchEff: function floorWiseArchEff(floorData) {
+      var avg = Object.values(floorData).reduce(function (total, value) {
+        return parseFloat(total) + parseFloat(!isNaN(value.avg) && value.avg != null && value.avg != "" ? value.avg : 0);
+      }, 0);
+      var avgTotal = parseFloat(avg / floorData.length).toFixed(2);
+      console.log(avg, floorData.length);
+      return avgTotal;
+    },
     floorWiseTotalTillTodayIn: function floorWiseTotalTillTodayIn(floorData) {
       var floorWiseTotalTillTodayInSum = Object.values(floorData).reduce(function (total, value) {
         return parseInt(total) + parseInt(!isNaN(value.total_in_qty) && value.total_in_qty != null && value.total_in_qty != "" ? value.total_in_qty : 0);
@@ -9003,6 +9011,7 @@ __webpack_require__.r(__webpack_exports__);
       }
       var nthHr = parseInt(e.nth_hour);
       var key = "".concat(e.nth_hour).concat(nthHr == 1 ? 'st' : nthHr == 2 ? 'nd' : nthHr == 3 ? 'rd' : 'th');
+      var preQty = this.resultData[index][key];
       this.resultData[index][key] = parseInt(e.prod_qty) > 0 ? e.prod_qty : '-';
       this.resultData[index].total_prod = e.daily_total;
       var largestNthHour = parseInt(this.largestNthHour);
@@ -9024,6 +9033,17 @@ __webpack_require__.r(__webpack_exports__);
       this.resultData[index].total_prod = totalProdQty;
       this.resultData[index].balance_prod = parseInt(this.resultData[index].daily_target) - totalProdQty;
       this.resultData[index].current_target = Math.abs(Math.round(parseInt(this.resultData[index].balance_prod) / (parseInt(e.nth_hour) - largestNthHour)));
+      if (!this.isAllReport) {
+        // Floor total Row Manupulation
+        var lastRowKey = this.resultData.length - 1;
+        this.resultData[lastRowKey][key] = parseInt(this.resultData[lastRowKey][key]) - parseInt(preQty) + parseInt(this.resultData[index][key]);
+        this.resultData[lastRowKey].total_prod = parseInt(this.resultData[lastRowKey].total_prod) - parseInt(preQty) + parseInt(this.resultData[index][key]);
+        this.resultData[lastRowKey].balance_prod = parseInt(this.resultData[lastRowKey].daily_target) - parseInt(this.resultData[lastRowKey].total_prod);
+        console.log(this.resultData[lastRowKey]);
+      }
+      if (this.isAllReport) {
+        // console.log(this.resultData[this.resultData.length - 1]);
+      }
 
       /*****************************/
       /*********** Color ***********/
@@ -14264,7 +14284,7 @@ var render = function render() {
           height: "35px",
           "text-align": "center"
         },
-        style: car.packing_type == "Assort" && _vm.packing_type_name == "combine" ? "background-color: #e9ecef; opacity: 1;" : "",
+        style: car.packing_type == "Assort" && _vm.packing_type_name == "combine" ? "background-color: #d4d4de; opacity: 1;" : "",
         attrs: {
           type: "text",
           readonly: car.packing_type == "Assort" && _vm.packing_type_name == "combine"
@@ -14368,7 +14388,7 @@ var render = function render() {
           height: "35px",
           "text-align": "center"
         },
-        style: car.packing_type == "Assort" && _vm.packing_type_name == "combine" ? "background-color: #e9ecef; opacity: 1;" : "",
+        style: car.packing_type == "Assort" && _vm.packing_type_name == "combine" ? "background-color: #d4d4de; opacity: 1;" : "",
         attrs: {
           type: "number",
           readonly: car.packing_type == "Assort" && _vm.packing_type_name == "combine"
@@ -14436,7 +14456,7 @@ var render = function render() {
           height: "35px",
           "text-align": "center"
         },
-        style: car.packing_type == "Assort" && _vm.packing_type_name == "combine" ? "background-color: #e9ecef; opacity: 1;" : "",
+        style: car.packing_type == "Assort" && _vm.packing_type_name == "combine" ? "background-color: #d4d4de; opacity: 1;" : "",
         attrs: {
           type: "number",
           readonly: car.packing_type == "Assort" && _vm.packing_type_name == "combine"
@@ -15620,7 +15640,7 @@ var render = function render() {
           staticClass: "ace-icon fa fa-paper-plane bigger-120"
         }), _vm._v(" "), _c("span", {
           staticClass: "text-black"
-        }, [_vm._v("Sent To\n                                                    Commercial")])]) : _vm._e(), _vm._v(" "), _vm.data.user.super_admin ? _c("a", {
+        }, [_vm._v("Sent To\n                                                    Commercial")])]) : _vm._e(), _vm._v(" "), _vm.data.user.super_admin || _vm.data.user.developer ? _c("a", {
           staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
           on: {
             click: function click($event) {
@@ -29145,7 +29165,7 @@ var render = function render() {
             "vertical-align": "middle",
             "text-align": "center"
           }
-        }, [styleData.line_loading_plan != null ? _c("span", [_vm._v(_vm._s(styleData.line_loading_plan.plan_eff))]) : _vm._e()]), _vm._v(" "), _c("td", {
+        }, [styleData.line_loading_plan != null ? _c("span", [_vm._v(_vm._s(styleData.line_loading_plan.plan_eff) + "%")]) : _vm._e()]), _vm._v(" "), _c("td", {
           staticStyle: {
             "vertical-align": "middle",
             "text-align": "center"
@@ -29180,11 +29200,18 @@ var render = function render() {
           }
         }, [_vm._v(_vm._s(styleData.variation))])])];
       }), _vm._v(" "), _c("tr", [_c("td", {
-        staticStyle: {
-          "vertical-align": "middle",
-          "text-align": "center"
-        }
-      }, [_vm._v("New")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td")])];
+        staticClass: "total-sub-td"
+      }, [_vm._v("Total")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
+        staticClass: "total-sub-td"
+      }, [_vm._v("\n                                                        " + _vm._s(lineData.clr_qty) + "\n                                                    ")]), _vm._v(" "), _c("td", {
+        staticClass: "total-sub-td"
+      }, [_vm._v("\n                                                        " + _vm._s(lineData.in_qty) + "\n                                                    ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
+        staticClass: "total-sub-td"
+      }, [_vm._v("\n                                                        " + _vm._s(lineData.out_qty) + "\n                                                    ")]), _vm._v(" "), _c("td", {
+        staticClass: "total-sub-td"
+      }), _vm._v(" "), _c("td", {
+        staticClass: "total-sub-td"
+      }, [_vm._v("\n                                                        " + _vm._s(lineData.avg) + " %\n                                                    ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td")])];
     }), _vm._v(" "), _c("tr", [_c("td", {
       staticStyle: {
         "vertical-align": "middle",
@@ -29279,9 +29306,11 @@ var render = function render() {
     }), _vm._v(" "), _c("td", {
       staticStyle: {
         "vertical-align": "middle",
-        "background-color": "#ceebee"
+        "text-align": "center",
+        "background-color": "#ceebee",
+        "font-weight": "bold"
       }
-    }), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(_vm.floorWiseArchEff(floorData)) + " %")]), _vm._v(" "), _c("td", {
       staticStyle: {
         "vertical-align": "middle",
         "background-color": "#ceebee"
@@ -38810,7 +38839,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.add-new-line[data-v-681bced0] {\n    padding-top: 4px !important;\n}\n.prod-relative[data-v-681bced0] {\n    position: relative;\n}\n.prod-relative button[data-v-681bced0] {\n    position: absolute;\n    left: -8px;\n    top: 7px;\n    color: #089bab;\n    cursor: pointer;\n}\n.table-quick thead tr th[data-v-681bced0] {\n    position: sticky;\n    top: 0;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n}\n.auto_fixed_sec[data-v-681bced0] {\n    position: sticky;\n    top: 45px;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n    background: #f9f9f9;\n    z-index: 1;\n    border-bottom: 1px solid #ccc;\n}\n.cost_making[data-v-681bced0] {\n    height: calc(100vh - 305px);\n    overflow: auto;\n}\nth[data-v-681bced0] {\n    white-space: nowrap !important;\n}\ntd[data-v-681bced0] {\n    white-space: nowrap !important;\n}\n", ""]);
+exports.push([module.i, "\n.add-new-line[data-v-681bced0] {\n    padding-top: 4px !important;\n}\n.prod-relative[data-v-681bced0] {\n    position: relative;\n}\n.prod-relative button[data-v-681bced0] {\n    position: absolute;\n    left: -8px;\n    top: 7px;\n    color: #089bab;\n    cursor: pointer;\n}\n.table-quick thead tr th[data-v-681bced0] {\n    position: sticky;\n    top: 0;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n}\n.auto_fixed_sec[data-v-681bced0] {\n    position: sticky;\n    top: 45px;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n    background: #f9f9f9;\n    z-index: 1;\n    border-bottom: 1px solid #ccc;\n}\n.cost_making[data-v-681bced0] {\n    height: calc(100vh - 305px);\n    overflow: auto;\n}\nth[data-v-681bced0] {\n    white-space: nowrap !important;\n}\ntd[data-v-681bced0] {\n    white-space: nowrap !important;\n}\n.total-sub-td[data-v-681bced0]{\n    vertical-align: middle; text-align: center; background-color: rgb(247, 247, 247);color: blue; font-weight:bold\n}\n", ""]);
 
 // exports
 
@@ -159995,7 +160024,7 @@ Vue.component('finishing-production-report', __webpack_require__(/*! ../componen
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

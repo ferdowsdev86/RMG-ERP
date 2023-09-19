@@ -620,13 +620,15 @@ class PackingController extends Controller
             $pr_po_packing_list = DB::table('mbm_production.pr_po_packing_list')->whereIn('packing_id', $previous_pr_po_packing->pluck('id'))->get();
 
             DB::table('mbm_production.pr_po_packing')->where('packing_no', $id)->delete();
-
+            DB::table('mbm_production.pr_po_packing_carton')->whereIn('pr_po_packing_id', $previous_pr_po_packing->pluck('id'))->delete();
             $pr_po_packing = DB::table('mbm_production.pr_po_packing')->whereIn('po_id', $po_ids)->get();
             if ($pr_po_packing->count() == 0) {
                 foreach ($po_ids as $po_id) {
                     DB::table('mr_purchase_order')
                         ->where('po_id', $po_id)
-                        ->update(['packing_status' => 0, 'export_status' => 3]);
+                        ->update(['packing_status' => 0, 
+                        // 'export_status' => 3
+                    ]);
                 }
             } else {
                 $po = DB::table('mr_purchase_order')
@@ -634,31 +636,33 @@ class PackingController extends Controller
                     ->get();
                 foreach ($po_ids as $po_id) {
                     $packing_status = 0;
-                    $export_status = 3;
+                    // $export_status = 3;
                     $total_packing_qty = $pr_po_packing->where('po_id', $po_id)->sum('packing_qty') ?? 0;
                     $po_qty = $po->where('po_id', $po_id)->first()->po_qty ?? null;
 
                     if ($total_packing_qty == $po_qty) {
                         $packing_status = 1;
-                        $export_status = 1;
+                        // $export_status = 1;
                     } elseif ($total_packing_qty < $po_qty) {
                         $packing_status = 2;
-                        $export_status = 2;
+                        // $export_status = 2;
                     } elseif ($total_packing_qty > $po_qty) {
-                        $export_status = 1;
+                        // $export_status = 1;
                         $packing_status = 3;
                     }
 
                     DB::table('mr_purchase_order')
                         ->where('po_id', $po_id)
-                        ->update(['packing_status' => $packing_status, 'export_status' => $export_status, 'export_qty' => $total_packing_qty]);
-
-                    DB::table('mbmcomm.export_child_po_info')
-                        ->where('mr_purchase_order_id', $po_id)
-                        ->update([
-                            'inv_qty' => $total_packing_qty,
-                            'lock_status' => 0,
+                        ->update(['packing_status' => $packing_status,
+                        //  'export_status' => $export_status, 'export_qty' => $total_packing_qty
                         ]);
+
+                    // DB::table('mbmcomm.export_child_po_info')
+                    //     ->where('mr_purchase_order_id', $po_id)
+                    //     ->update([
+                    //         'inv_qty' => $total_packing_qty,
+                    //         'lock_status' => 0,
+                    //     ]);
                 }
             }
 
@@ -749,6 +753,7 @@ class PackingController extends Controller
     {
         $data['user'] = auth()->user();
         $data['user']->super_admin = $data['user']->hasRole('Super Admin');
+        $data['user']->developer = $data['user']->hasRole('Developer');
         $data['value'] = DB::table('mbm_production.pr_po_packing as a')
             ->leftJoin('mr_purchase_order as b', 'a.po_id', 'b.po_id')
             ->leftJoin('mbm_production.pr_po_file as c', 'a.packing_no', 'c.packing_no')

@@ -217,11 +217,15 @@ class DailyProductionStatusController extends Controller
                         // $a->shortQty = 0;
                         if(isset($a->po_id)&&$a->po_id!=''){
                             $a->line_loading_plan = $line_loading_plan_l_p[$a->hr_line_id][$a->po_id]??null;
+                            if($a->line_loading_plan == null){
+                                $a->line_loading_plan = $line_loading_plan_l_o[$a->hr_line_id][$a->order_code]??null;
+                            }
                         }else{
                             $a->line_loading_plan = $line_loading_plan_l_o[$a->hr_line_id][$a->order_code]??null;
                         }
                         if(isset($a->line_loading_plan)){
                             $a->line_loading_plan = $a->line_loading_plan->first();
+
                             // $a->shortQty = $a->line_loading_plan->allocated_qty-$a->out_qty??0;
 
                             // $a->average = $a->line_loading_plan->manpower!=0 && $l->act_hour!=0 ? number_format((float)((((float)$a->stl_smv*(float)$a->out_qty)/((int)$a->line_loading_plan->manpower*(float)$l->act_hour*60))*100), 2, '.', ''):0;
@@ -230,14 +234,18 @@ class DailyProductionStatusController extends Controller
                                 $a->line_loading_target = $a->line_loading_target->first();
                             }
                         }
-
+                        $a->plan_eff = $a->line_loading_plan->plan_eff??0;
                         return $a;
                     });
 
                     $l->floor_name = $floor[$l->hr_floor_id]['hr_floor_name'];
                     $l->line_name = $line[$l->hr_line_id]['hr_line_name'];
+                    $l->clr_qty = collect($l->value)->sum('clr_qty')??0;
                     $l->in_qty = collect($l->value)->sum('in_qty')??0;
                     $l->out_qty = collect($l->value)->sum('out_qty')??0;
+                    $lAvg = collect($l->value)->sum('average')??0;
+                    $l->avg = number_format($lAvg, 2, '.', '');
+                    $l->plan_eff = collect($l->value)->sum('plan_eff')??0;
                     $l->count = collect($l->value)->sum('out_qty')??0;
                     $l->row_count = count($l->value);
                     $l->variation = collect($l->value)->sum('variation')??0;
@@ -247,7 +255,7 @@ class DailyProductionStatusController extends Controller
                     $l->total_out_qty = collect($l->value)->sum('totalOutQty')??0;
                     return $l;
                 })->values();
-
+                
             })->values();
             $data['value'] = $prodData;
             $data['type'] = 'success';

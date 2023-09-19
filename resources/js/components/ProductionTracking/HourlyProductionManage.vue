@@ -400,30 +400,6 @@
                 this.decrementable_index = index;
 
                 $("#decrement-concent-modal").modal('show');
-                // let yesIAm = confirm(`Are you sure you wants to decrement the output quantity by 1 for PO: ${dailyProduction.po_no}.`);
-                // if (yesIAm) {
-                //     axios.post(`${this.url}/production-tracking/hourly-production-outputs/decrement`, { daily_production_id: dailyProduction.daily_production_id, production_date: this.fields.production_date, line_id: this.fields.line_id })
-                //         .then(response => {
-                //             if (response.data.type && response.data.type == 'success') {
-                //                 this.summery.total_qty = (parseInt(this.summery.total_qty) - 1) < 0 ? 0 : parseInt(this.summery.total_qty) - 1 ;
-                //                 this.dailyData[index].prod_qty = (parseInt(this.dailyData[index].prod_qty) - 1) < 0 ? 0 : parseInt(this.dailyData[index].prod_qty) - 1;
-                            
-                //                 $.notify("Decrement operation successful!", "success");
-                                
-                                
-                //                 // console.log(response.data)
-                //             }
-                            
-                //         })
-                //         .catch(err => {
-                //             console.log(err)
-                //             if (err.response && err.response.status == 400) {
-                //                 $.notify(err.response.data.message, "error");
-                                
-                //                 // console.log("Decrement operation failed!")
-                //             }
-                //         })
-                // }
             },
 
             cancelDecrement() {
@@ -456,7 +432,9 @@
                             
                         })
                         .catch(err => {
-                            console.log(err)
+                            // console.log(err)
+                            $(".app-loader").hide();
+
                             if (err.response && err.response.status == 400) {
                                 this.decrementable_id = null;
 

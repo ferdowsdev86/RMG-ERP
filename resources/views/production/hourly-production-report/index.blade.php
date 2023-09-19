@@ -8,6 +8,7 @@
     </div>
 @endsection
 @push('js')
+<script src="{{ mix('/js/socket.js') }}"></script>
 <script type="text/javascript">
 $(document).ready(function(){
     $('body').addClass('sidebar-main');

@@ -1,15 +1,4 @@
 <?php return array (
-  'acaronlex/laravel-calendar' => 
-  array (
-    'providers' => 
-    array (
-      0 => 'Acaronlex\\LaravelCalendar\\ServiceProvider',
-    ),
-    'aliases' => 
-    array (
-      'Calendar' => 'Acaronlex\\LaravelCalendar\\Facades\\Calendar',
-    ),
-  ),
   'barryvdh/laravel-debugbar' => 
   array (
     'providers' => 
@@ -103,6 +92,18 @@
     'aliases' => 
     array (
       'Excel' => 'Maatwebsite\\Excel\\Facades\\Excel',
+    ),
+  ),
+  'milon/barcode' => 
+  array (
+    'providers' => 
+    array (
+      0 => 'Milon\\Barcode\\BarcodeServiceProvider',
+    ),
+    'aliases' => 
+    array (
+      'DNS1D' => 'Milon\\Barcode\\Facades\\DNS1DFacade',
+      'DNS2D' => 'Milon\\Barcode\\Facades\\DNS2DFacade',
     ),
   ),
   'nesbot/carbon' => 

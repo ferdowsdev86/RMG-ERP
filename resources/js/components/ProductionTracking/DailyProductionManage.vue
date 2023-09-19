@@ -197,8 +197,9 @@
                                                             {{ prd_data.target_qty }}
                                                         </td>
                                                         <td v-if="fields.status == 'Out' && fields.opr_id == 2">
-                                                            <a v-if="pro.line_plan_id !== ''" @click="checkLineLoading(pro, pro.po_id, pro.id, fk, lk, key)" style="color: #089bab; font-weight:bold">{{ pro.total_plan_target }}</a>
-                                                            <a v-else> - </a>
+                                                            <!-- <a v-if="pro.line_plan_id !== ''" @click="checkLineLoading(pro, pro.po_id, pro.id, fk, lk, key)" style="color: #089bab; font-weight:bold">{{ pro.total_plan_target }}</a>
+                                                            <a v-else> - </a> -->
+                                                            -
                                                         </td>
 
                                                         <td v-if="!show_in">
@@ -312,8 +313,11 @@
                                                         <td v-if="show_in" class="flex-space-between">
                                                             <template v-if="fields.opr_id == 2 || fields.opr_id == 3">
                                                                 <span v-text="pro.out_qty"></span>
-                                                                <a v-if="!isNaN(parseInt(pro.line_plan_id)) && fields.status == 'Out' && fields.opr_id == 2 && pro.line_loading_plan_target.length === 0 && isNaN(parseInt(pro.id))" data-toggle="tooltip" data-placement="top" title="" data-original-title="Please set Plan Target" class="text-danger"> Set Plan Target </a>
+                                                                <!-- <a v-if="!isNaN(parseInt(pro.line_plan_id)) && fields.status == 'Out' && fields.opr_id == 2 && pro.line_loading_plan_target.length === 0 && isNaN(parseInt(pro.id))" data-toggle="tooltip" data-placement="top" title="" data-original-title="Please set Plan Target" class="text-danger"> Set Plan Target </a>
                                                                 <a v-else @click="showHourlyOutput(pro, attributes.floors[fk], {id: prd_data.hr_line_id, name: prd_data.line_name}, key === prd_data.value.length - 1, {floor_key: parseInt(fk), line_key: parseInt(lk), daily_production_key: key}, pro.out_qty)" href="javascript:void(0)" title="Hourly Output" class="btn btn-sm btn-primary">
+                                                                    <i class="fa fa-plus"></i> Hourly
+                                                                </a> -->
+                                                                <a @click="showHourlyOutput(pro, attributes.floors[fk], {id: prd_data.hr_line_id, name: prd_data.line_name}, key === prd_data.value.length - 1, {floor_key: parseInt(fk), line_key: parseInt(lk), daily_production_key: key}, pro.out_qty)" href="javascript:void(0)" title="Hourly Output" class="btn btn-sm btn-primary">
                                                                     <i class="fa fa-plus"></i> Hourly
                                                                 </a>
                                                             </template>

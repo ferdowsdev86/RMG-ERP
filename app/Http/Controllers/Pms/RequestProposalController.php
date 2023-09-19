@@ -1053,8 +1053,6 @@ class RequestProposalController extends Controller
         $req = Requisition::find($req_id);
         $title = 'Estimate Prepartion';
         $prefix = 'RP-'.date('y', strtotime(date('Y-m-d'))).'-'.$req->relUsersList->employee->unit->hr_unit_short_name.'-';
-        $refNo = uniqueCode(14,$prefix,'pms.request_proposals','id');
-
         try {
 
             $requisitionIds = getMergedRequisisionID([
@@ -1106,7 +1104,7 @@ class RequestProposalController extends Controller
             $supplier = Suppliers::where('deletable', 'no')->first();
 
             if ($requisition->count() > 0) {
-                return view('pms.backend.pages.store.store-inventory-purchase', compact('title','requisition','req_id','supplierList','refNo','requisitionIds', 'currencyTypes', 'supplier'));
+                return view('pms.backend.pages.store.store-inventory-purchase', compact('title','requisition','req_id','supplierList','prefix','requisitionIds', 'currencyTypes', 'supplier'));
             }else{
                 return $this->backWithError('Already purchase this requisition.');
             }
@@ -1123,9 +1121,10 @@ class RequestProposalController extends Controller
     * @return \Illuminate\Http\Response
     */
     public function sendToPurchaseSubmit(Request $request){
+
         $this->validate($request, [
             'request_date' => ['required', 'date'],
-            'reference_no' => ['required','max:15','unique:pms.request_proposals'],
+            // 'reference_no' => ['required','max:15','unique:pms.request_proposals'],
             'supplier_id' => ['required'],
             "supplier_id.*"  => "exists:pms.suppliers,id",
             "product_id"    => "required|min:1",
@@ -1135,6 +1134,15 @@ class RequestProposalController extends Controller
         // Transaction Start Here
         DB::beginTransaction();
         try {
+            $prefix = $request->prefix;
+
+            $refNo = uniqueCode(14,$prefix,'pms.request_proposals','id');
+            if(RequestProposal::where('reference_no',$refNo)->exists())
+            {
+                $ref_no = explode('-',$refNo);
+                $refNo = $ref_no[0].'-'.$ref_no[1].'-'.$ref_no[2].'-'.($ref_no+1);
+            }
+
             //update requistion id
             $requisition = Requisition::where(['id'=>$request->requisition_id,'status'=>1,'approved_id'=>1,'is_send_to_rfp'=>'yes','delivery_status'=>'processing'])
             ->update(['delivery_status'=>'rfp','updated_by'=>\Auth::user()->id,
@@ -1144,7 +1152,7 @@ class RequestProposalController extends Controller
 
             $requestProposal = RequestProposal::create([
                 'type' => 'direct-purchase',
-                'reference_no'=>$request->reference_no,
+                'reference_no'=>$refNo,
                 'request_date'=>date('Y-m-d',strtotime($request->request_date)),
             ]);
 
@@ -1182,10 +1190,10 @@ class RequestProposalController extends Controller
                     'unit_price'=>$request->unit_price[$product_id],
                     'qty'=>$request->qty[$product_id],
                     'sub_total_price'=>$request->sub_total_price[$product_id],
-                    'discount'=>$request->item_discount_percent[$product_id],
-                    'discount_amount'=>$request->item_discount_amount[$product_id],
-                    'vat_percentage'=>$request->product_vat[$product_id],
-                    'vat'=>$request->sub_total_vat_price[$product_id],
+                    'discount'=>isset($request->item_discount_percent[$product_id]) ? $request->item_discount_percent[$product_id] : 0,
+                    'discount_amount'=>isset($request->item_discount_amount[$product_id]) ? $request->item_discount_amount[$product_id] : 0,
+                    'vat_percentage'=>isset($request->product_vat[$product_id]) ? $request->product_vat[$product_id] : 0,
+                    'vat'=>isset($request->sub_total_vat_price[$product_id]) ? $request->sub_total_vat_price[$product_id] : 0,
                     'total_price'=>($request->sub_total_price[$product_id]-$request->item_discount_amount[$product_id])+$request->sub_total_vat_price[$product_id],
                     'created_at'=>date('Y-m-d h:i'),
                 ];
@@ -1238,7 +1246,7 @@ class RequestProposalController extends Controller
 
             DB::commit();
 
-            return $this->redirectBackWithSuccess('Successfully send to purchase department!!','pms.estimate.index');
+            return $this->redirectBackWithSuccess($refNo.' Successfully send to purchase department!!','pms.estimate.index');
 
         }catch (\Throwable $th){
             //If there are any exceptions, rollback the transaction`

@@ -48,7 +48,7 @@ class DailyLineTargetSetupController extends Controller
     public function index()
     {
         try {
-
+            // return $this->services->defaultLineTargetSetup();
             // $allowedOperation = DB::table('mr_operation')->select('opr_id as value', 'opr_name as label')->whereIn('opr_name', ['Cutting', 'Sewing', 'Wash', 'Finishing'])->get();
             // $allowedOpr = [];
             // foreach($allowedOperation as $opr) {
@@ -418,6 +418,7 @@ class DailyLineTargetSetupController extends Controller
 
     public function generateAvailableLinesForTarget(Request $request)
     {
+        // dd($request->all());
         DB::beginTransaction();
         try {
             if (!$request->has('unit_id') || intval($request->unit_id) == 0) {
@@ -438,15 +439,48 @@ class DailyLineTargetSetupController extends Controller
 
             // dd($lines_for_target);
             if ($lines_for_target->count() == 0) {
-                throw new \Exception("Please mention both target hour and plan target on alteast one line.");
+                throw new \Exception("Please mention both target hour and plan target on at least one line.");
             }
-      
-            $lines_for_target->map(function($line) use ($request) {
+            $getLineIds = array_column($lines_for_target->toArray(), 'hr_line_id');
+            $getLineIds = array_merge($getLineIds, ["630", "631", "632", '633']);
+            // line replace 461=24 - 632, 633, 451 = 11 - 630, 631
+            // get line loading plan
+            if($request->opr_id == 2){
+                $getLinePlan = DB::table('line_loading_plan as p')
+                    ->select('t.id as target_id', 'p.allocated_qty', 'p.manpower', 'p.line', 'p.order_no', 'p.po_no', 't.plan_date', 't.plan_target',
+                        DB::raw("CASE
+                                WHEN line_id = 632 THEN 461
+                                WHEN line_id = 633 THEN 461
+                                WHEN line_id = 630 THEN 451
+                                WHEN line_id = 631 THEN 451
+                                ELSE line_id END AS line_id")
+                    )
+                    ->join('line_loading_target as t', 'p.id', 't.line_loading_id')
+                    ->where('p.unit_id', $request->unit_id)
+                    ->whereIn('p.line_id', $getLineIds)
+                    ->where('t.plan_date', $request->prod_date)
+                    ->orderBy('p.line', 'asc')
+                    ->get();
+                $lineWisePlan = collect($getLinePlan)->groupBy('line_id', true)->map(function($q){
+                    $p = (object)[];
+                    $p->manpower = $q->where('manpower', '>', 0)->pluck('manpower')->first()??0;
+                    $p->plan_target = $q->sum('plan_target')??0;
+                    $p->allocated_qty = $q->sum('allocated_qty')??0;
+                    return $p;
+                });
+            }else{
+                $lineWisePlan = [];
+            }
+
+            $lines_for_target->map(function($line) use ($request, $lineWisePlan) {
+                $allocated_qty = $lineWisePlan[$line['hr_line_id']]->allocated_qty??0;
+                $plan_target = $lineWisePlan[$line['hr_line_id']]->plan_target??0;
+                $manpower = $lineWisePlan[$line['hr_line_id']]->manpower??0;
                 $dailyLineTarget = DailyLineTarget::where('hr_unit_id', $request->unit_id)
-                                                    ->where('hr_floor_id', $line['hr_floor_id'])
-                                                    ->where('hr_line_id', $line['hr_line_id'])
-                                                    ->where('opr_id', $request['opr_id'])
-                                                    ->where('production_date', $request->prod_date);
+                                    ->where('hr_floor_id', $line['hr_floor_id'])
+                                    ->where('hr_line_id', $line['hr_line_id'])
+                                    ->where('opr_id', $request['opr_id'])
+                                    ->where('production_date', $request->prod_date);
 
                 if ($dailyLineTarget->exists()) {
                     $dailyLineTarget->update([
@@ -460,8 +494,9 @@ class DailyLineTargetSetupController extends Controller
                         'line_Style_smv' => $line['line_Style_smv']??0,
                         'production_date' => $request->prod_date,
                         'target_qty' => $line['floor_quantity'],
-                        'number_worker' => $line['total_worker']??0,
-                        'plan_target' => $line['plan_target']??0,
+                        'number_worker' => $manpower,
+                        'plan_target' => $plan_target,
+                        'allocated_qty' => $allocated_qty,
                         'monthly_target' => $line['monthly_target']??0,
                         'updated_by' => auth()->id(),
                     ]);
@@ -477,8 +512,9 @@ class DailyLineTargetSetupController extends Controller
                         'line_Style_smv' => $line['line_Style_smv']??0,
                         'production_date' => $request->prod_date,
                         'target_qty' => $line['floor_quantity'],
-                        'number_worker' => $line['total_worker']??0,
-                        'plan_target' => $line['plan_target']??0,
+                        'number_worker' => $manpower,
+                        'plan_target' => $plan_target,
+                        'allocated_qty' => $allocated_qty,
                         'monthly_target' => $line['monthly_target']??0,
                         'created_by' => auth()->id(),
                         'updated_by' => auth()->id(),
@@ -492,7 +528,7 @@ class DailyLineTargetSetupController extends Controller
                                                     ->where('production_date', $request->prod_date);
 
             if (!$dailyLineWashTarget->exists()) {
-                // retrive wash line
+                // retrieve wash line
                 $washLine = DB::table('hr_line')
                     ->select('hr_line_floor_id', 'hr_line_id')
                     ->where('hr_line_unit_id', $request->unit_id)

@@ -503,7 +503,7 @@ class DirectIssueController extends Controller
     public function getMaintenanceItem($request)
     {
         $unit_id = $request->unit_id ?? "";
-        return DB::table('st_dir_machinary_stock')
+        $query = DB::table('st_dir_machinary_stock')
             ->select('id', 'category', 'hr_unit_id', 'unit_price', 'uom', 'item_name', 'stock_qty', DB::raw("CONCAT_WS(' - ', category, item_name) as item_description"), DB::raw("0 as issue_qty"))
             ->where('category', $request->category)
             ->where('hr_unit_id', $unit_id);

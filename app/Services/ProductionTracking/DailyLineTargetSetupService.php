@@ -131,8 +131,8 @@ class DailyLineTargetSetupService extends BaseService
                 'line_Style_smv' => $request->line_Style_smv??0,
                 'production_date' => $request->production_date,
                 'target_qty' => $request->target_qty,
-                'number_worker' => $request->number_worker??0,
-                'plan_target' => $request->plan_target??0,
+                // 'number_worker' => $request->number_worker??0,
+                // 'plan_target' => $request->plan_target??0,
                 'monthly_target' => $request->monthly_target??0,
                 'created_by' => auth()->id(),
                 'updated_by' => auth()->id(),
@@ -201,8 +201,8 @@ class DailyLineTargetSetupService extends BaseService
                 'line_Style_smv' => $request->line_Style_smv??0,
                 'production_date' => $request->production_date,
                 'target_qty' => $request->target_qty,
-                'number_worker' => $request->number_worker??0,
-                'plan_target' => $request->plan_target??0,
+                // 'number_worker' => $request->number_worker??0,
+                // 'plan_target' => $request->plan_target??0,
                 'monthly_target' => $request->monthly_target??0,
                 'updated_by' => auth()->id(),
             ]);
@@ -246,6 +246,96 @@ class DailyLineTargetSetupService extends BaseService
             'dailyLineTarget' => $dailyLineTarget->first(),
             'target_details' => $targetDetails
         ];
+    }
+
+    public function defaultLineTargetSetup()
+    {
+        try {
+            $production_date = date('Y-m-d');
+            $opr_id = 2;
+            foreach ([1,2] as $key => $unit_id) {
+                $lineQuery = DB::table('hr_line as l')
+                    ->select('l.hr_line_id', 'l.hr_line_name', 'f.hr_floor_name', 'f.hr_floor_id')
+                    ->join('hr_floor as f', 'f.hr_floor_id', 'l.hr_line_floor_id')
+                    ->where('l.hr_line_unit_id', $unit_id)
+                    ->where('l.opr_id', '<>', NULL)
+                    ->Where('l.opr_id', '<>', '');
+                $lineResult = $lineQuery->where('l.opr_id', $opr_id)
+                        ->get();
+                $getLineIds = array_column($lineResult->toArray(), 'hr_line_id');
+
+                $getLineIds = array_merge($getLineIds, ["630", "631", "632", '633']);
+                // dd($getLineIds);
+                $getLinePlan = DB::table('line_loading_plan as p')
+                    ->select('t.id as target_id', 'p.allocated_qty', 'p.manpower', 'p.line', 'p.order_no', 'p.po_no', 't.plan_date', 't.plan_target',
+                        DB::raw("CASE
+                                WHEN line_id = 632 THEN 461
+                                WHEN line_id = 633 THEN 461
+                                WHEN line_id = 630 THEN 451
+                                WHEN line_id = 631 THEN 451
+                                ELSE line_id END AS line_id")
+                    )
+                    ->join('line_loading_target as t', 'p.id', 't.line_loading_id')
+                    ->where('p.unit_id', $unit_id)
+                    ->whereIn('p.line_id', $getLineIds)
+                    ->where('t.plan_date', $production_date)
+                    ->orderBy('p.line', 'asc')
+                    ->get();
+                $lineWisePlan = collect($getLinePlan)->groupBy('line_id', true)->map(function($q){
+                    $p = (object)[];
+                    $p->manpower = $q->where('manpower', '>', 0)->pluck('manpower')->first()??0;
+                    $p->plan_target = $q->sum('plan_target')??0;
+                    $p->allocated_qty = $q->sum('allocated_qty')??0;
+                    return $p;
+                });
+                $dailyLineTarget = DB::table('pt_sewing_daily_line_targets')
+                    ->where('hr_unit_id', $unit_id)
+                    ->where('opr_id', $opr_id)
+                    ->where('production_date', $production_date)
+                    ->pluck('id', 'hr_line_id');
+                // dd($dailyLineTarget, $lineWisePlan, $lineResult);
+                $insert = [];
+                foreach ($lineResult as $key => $line) {
+                    if(!isset($dailyLineTarget[$line->hr_line_id])){
+                        $allocated_qty = $lineWisePlan[$line->hr_line_id]->allocated_qty??0;
+                        $plan_target = $lineWisePlan[$line->hr_line_id]->plan_target??0;
+                        $floorTarget = 0;
+                        if($plan_target > 0){
+                            $floorTarget = round(($plan_target * .1)+$plan_target);
+                            $floorTarget = ceil($floorTarget * 0.1)/0.1;
+                        }
+                        $manpower = $lineWisePlan[$line->hr_line_id]->manpower??0;
+                        $insert[] = [
+                            'hr_unit_id' => $unit_id,
+                            'hr_floor_id' => $line->hr_floor_id,
+                            'hr_line_id' => $line->hr_line_id,
+                            'production_date' => $production_date,
+                            'opr_id' => $opr_id,
+                            'hour' => 0,
+                            'act_hour' => 0,
+                            'act_worker' => 0,
+                            'number_worker' => $manpower,
+                            'target_qty' => 0,
+                            'temp_target_qty' => $floorTarget??0,
+                            'plan_target' => $plan_target,
+                            'allocated_qty' => $allocated_qty,
+                            'line_Style_smv' => 0,
+                            'monthly_target' => 0
+                        ];
+                    }
+                }
+                // dd($insert);
+                // insert
+                if(count($insert) > 0){
+                    DB::table('pt_sewing_daily_line_targets')->insertOrIgnore($insert);
+                }
+            }
+
+            return 'success';
+
+        } catch (\Exception $e) {
+            DB::table('error')->insert(['msg'=> 'auto production target not insert '.date('Y-m-d H:i:s').'-'.$e->getMessage()]);
+        }
     }
 
 }

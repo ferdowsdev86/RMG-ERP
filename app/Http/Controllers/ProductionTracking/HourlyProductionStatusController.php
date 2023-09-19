@@ -54,6 +54,28 @@ class HourlyProductionStatusController extends Controller
         }
     }
 
+    public function indexForTV(Request $request)
+    {
+        try {
+            $data = [
+                'units' => collect(unit_by_id())->whereIn('hr_unit_id', auth()->user()->unit_permissions())->whereIn('hr_unit_id', [1,2,3,8])->sortByDesc('hr_unit_name')->values(),
+                'operation_types' => Operation::query()->select('opr_id', 'opr_name')->get(),
+                'status' => ['in' => 'In', 'out' => 'Out'],
+                'current_date' => now()->format('Y-m-d'),
+                'floors' => collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id')
+            ];
+            if(isset($request->unit_id)){
+                $data['unit_id'] = $request->unit_id??1;
+            }
+        
+            return view('production.hourly-production-report.index-for-tv', compact('data'));
+        } catch (\Exception $exception) {
+
+            toastr()->error($exception->getMessage());
+            return redirect()->back();
+        }
+    }
+
     public function getHourlyProductionData(Request $request)
     {
         $statusCode = 200;
@@ -161,6 +183,7 @@ class HourlyProductionStatusController extends Controller
                     collect($floorQ)->map(function($lineQ, $lk) use (&$main, $fk, &$largestNthHour) {
                       
                         collect($lineQ)->map(function($hQ, $hk) use (&$main, $fk, $lk, &$largestNthHour) {
+                            $main[$fk][$lk]['line_id'] = $lk;
                             $main[$fk][$lk]['hours'][$hk] = $hQ->sum('prod_qty');
                             $main[$fk][$lk]['production_hours'] = (int)$hQ->first()->production_hrs;
                             $main[$fk][$lk]['target_quantity'] = (int)$hQ->first()->target_qty;
@@ -252,6 +275,7 @@ class HourlyProductionStatusController extends Controller
                 $data['lines'] = collect(line_by_id())->pluck('hr_line_name', 'hr_line_id');
                 $data['summary'] = $summary;
                 $data['value'] = $main;
+                // dd($main);
                 $data['largest_nth_hour'] = intval($largestNthHour);
                 $data['type'] = 'success';
 

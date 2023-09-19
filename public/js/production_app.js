@@ -14276,7 +14276,7 @@ var render = function render() {
           height: "35px",
           "text-align": "center"
         },
-        style: car.packing_type == "Assort" && _vm.packing_type_name == "combine" ? "background-color: #e9ecef; opacity: 1;" : "",
+        style: car.packing_type == "Assort" && _vm.packing_type_name == "combine" ? "background-color: #d4d4de; opacity: 1;" : "",
         attrs: {
           type: "text",
           readonly: car.packing_type == "Assort" && _vm.packing_type_name == "combine"
@@ -14380,7 +14380,7 @@ var render = function render() {
           height: "35px",
           "text-align": "center"
         },
-        style: car.packing_type == "Assort" && _vm.packing_type_name == "combine" ? "background-color: #e9ecef; opacity: 1;" : "",
+        style: car.packing_type == "Assort" && _vm.packing_type_name == "combine" ? "background-color: #d4d4de; opacity: 1;" : "",
         attrs: {
           type: "number",
           readonly: car.packing_type == "Assort" && _vm.packing_type_name == "combine"
@@ -14448,7 +14448,7 @@ var render = function render() {
           height: "35px",
           "text-align": "center"
         },
-        style: car.packing_type == "Assort" && _vm.packing_type_name == "combine" ? "background-color: #e9ecef; opacity: 1;" : "",
+        style: car.packing_type == "Assort" && _vm.packing_type_name == "combine" ? "background-color: #d4d4de; opacity: 1;" : "",
         attrs: {
           type: "number",
           readonly: car.packing_type == "Assort" && _vm.packing_type_name == "combine"

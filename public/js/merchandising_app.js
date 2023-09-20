@@ -90599,16 +90599,6 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "iq-card"
   }, [_c("div", {
-    staticClass: "iq-card-header d-flex m-0 customize-header"
-  }, [_c("div", {
-    staticClass: "iq-header-title w-100"
-  }, [_c("a", {
-    on: {
-      click: _vm.styleInfo
-    }
-  }, [_c("h4", {
-    staticClass: "card-title capitalize inline"
-  }, [_vm._v("\n\t                        " + _vm._s(_vm.params.style.stl_no) + " - Style Costing\n\t                    ")])])])]), _vm._v(" "), _c("div", {
     staticClass: "iq-card-body"
   }, [_c("div", {
     staticClass: "row"
@@ -91213,7 +91203,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-save"
-  }), _vm._v(" Save for Draft")]), _vm._v(" "), _c("button", {
+  }), _vm._v(" Save for Draft")]), _vm._v(" "), parseFloat(_vm.params.style.stl_smv) > 0 ? _c("button", {
     staticClass: "btn btn-outline-success pull-right",
     attrs: {
       type: "button"
@@ -91223,7 +91213,9 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-save"
-  }), _vm._v(" Save For Approval")])]) : _vm.params.style.costing_status === "2" ? _c("div", [_c("h5", {
+  }), _vm._v(" Save For Approval")]) : _c("span", {
+    staticClass: "text-danger pull-right f-16"
+  }, [_vm._v("IE Incomplete")])]) : _vm.params.style.costing_status === "2" ? _c("div", [_c("h5", {
     staticClass: "text-yellow"
   }, [_vm._v("Pending approval of this style costing, please contact " + _vm._s(_vm.params.style.costing_history.notified_users) + ".")])]) : _vm._e(), _vm._v(" "), _vm.params.style.costing_status === "3" ? _c("div", [_c("br"), _vm._v(" "), _c("h5", {
     staticClass: "text-danger"

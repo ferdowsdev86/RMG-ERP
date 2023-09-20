@@ -451,7 +451,7 @@ class DailyLineTargetSetupController extends Controller
             // get line loading plan
             if($request->opr_id == 2){
                 $getLinePlan = DB::table('line_loading_plan as p')
-                    ->select('t.id as target_id', 'p.allocated_qty', 'p.manpower', 'p.line', 'p.order_no', 'p.po_no', 't.plan_date', 't.plan_target',
+                    ->select('p.allocated_qty', 'p.manpower', 'p.line', 'p.order_no', 'p.po_no',
                         DB::raw("CASE
                                 WHEN line_id = 632 THEN 461
                                 WHEN line_id = 633 THEN 461
@@ -459,23 +459,39 @@ class DailyLineTargetSetupController extends Controller
                                 WHEN line_id = 631 THEN 451
                                 ELSE line_id END AS line_id")
                     )
-                    ->join('line_loading_target as t', 'p.id', 't.line_loading_id')
+                    ->where('p.unit_id', $request->unit_id)
+                    ->whereIn('p.line_id', $getLineIds)
+                    ->orderBy('p.line', 'asc')
+                    ->get();
+                $getLineTarget = DB::table('line_loading_plan as p')
+                    ->select(DB::raw("SUM(t.plan_target) as plan_target"),
+                        DB::raw("CASE
+                                WHEN line_id = 632 THEN 461
+                                WHEN line_id = 633 THEN 461
+                                WHEN line_id = 630 THEN 451
+                                WHEN line_id = 631 THEN 451
+                                ELSE line_id END AS line_id")
+                    )
+                    ->leftJoin('line_loading_target as t', 'p.id', 't.line_loading_id')
                     ->where('p.unit_id', $request->unit_id)
                     ->whereIn('p.line_id', $getLineIds)
                     ->where('t.plan_date', $request->prod_date)
                     ->orderBy('p.line', 'asc')
-                    ->get();
-                $lineWisePlan = collect($getLinePlan)->groupBy('line_id', true)->map(function($q){
+                    ->groupBy('p.line_id')
+                    ->get()
+                    ->keyBy('line_id');
+                
+                $lineWisePlan = collect($getLinePlan)->groupBy('line_id', true)->map(function($q, $lk)use($getLineTarget){
                     $p = (object)[];
                     $p->manpower = $q->where('manpower', '>', 0)->pluck('manpower')->first()??0;
-                    $p->plan_target = $q->sum('plan_target')??0;
+                    $p->plan_target = $getLineTarget[$lk]->plan_target??0;
                     $p->allocated_qty = $q->sum('allocated_qty')??0;
                     return $p;
                 });
             }else{
                 $lineWisePlan = [];
             }
-
+            // dd($lineWisePlan);
             $pt_ids = [];
             $lines_for_target->map(function($line) use ($request, $lineWisePlan, &$pt_ids) {
                 $allocated_qty = $lineWisePlan[$line['hr_line_id']]->allocated_qty??0;

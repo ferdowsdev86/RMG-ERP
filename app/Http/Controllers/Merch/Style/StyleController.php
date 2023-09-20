@@ -592,8 +592,7 @@ class StyleController extends Controller
             if (count($washCategoryList) > 0) {
                 foreach ($washCategoryList as $key => $value) {
                     $data .=
-                        "<label class='col-sm-3' style='padding:0px;'>
-          <span class='lbl'> " .
+                        "<label class='col-sm-3' style='padding:0px;'> <span class='lbl'> " .
                         $value->category_name .
                         "</span>";
                     if (count($value->mr_wash_type) > 0) {
@@ -1006,7 +1005,8 @@ class StyleController extends Controller
                 }
                 toastr()->success($data['message']);
                 $stlId = $data['stl_id'];
-                return redirect("merch/style/style_list");
+                // return redirect("merch/style/style_list");
+                return redirect("merch/style-costing/$stlId");
             } else {
                 toastr()->error($data["message"]);
                 return back()->withInput();
@@ -1096,7 +1096,7 @@ class StyleController extends Controller
             })
 
             ->editColumn("b_name", function ($data) use ($getBuyer) {
-                return $getBuyer[$data->mr_buyer_b_id]->b_name ?? "";
+                return $getBuyer[$data->mr_buyer_b_id]->b_shortname ?? "";
             })
             ->editColumn("br_name", function ($data) use ($getBrand) {
                 return $getBrand[$data->mr_brand_br_id]->br_name ?? "";
@@ -1315,7 +1315,7 @@ class StyleController extends Controller
                 }
                 $costClass = "disabled-color";
                 $costDisble = "disabled";
-                if ($style_costing && $data->stl_smv > 0) {
+                if ($style_costing) {
                     $costClass = "";
                     $costDisble = "";
                 }

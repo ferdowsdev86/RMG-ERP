@@ -10,13 +10,13 @@
           </div>
           <div v-else class="price-quotation-section" id="price-quotation">
             <div class="iq-card">
-                <div class="iq-card-header d-flex m-0 customize-header">
+                <!-- <div class="iq-card-header d-flex m-0 customize-header">
                    <div class="iq-header-title w-100">
                       	<a @click="styleInfo"><h4 class="card-title capitalize inline">
 	                        {{ params.style.stl_no }} - Style Costing
 	                    </h4></a>
                    </div>
-                </div>
+                </div> -->
                 <div class="iq-card-body">
                 	<div class="row" >
                     	<div class="col-8 br-1">
@@ -266,7 +266,8 @@
                     			
                     			<div v-if="params.style.costing_status === '0' || params.style.costing_status === '3'" class="submit-invoice invoice-save-btn">
                                     <button type="button" class="btn btn-outline-primary" @click="saveCosting"> <i class="fa fa-save"></i> Save for Draft</button> 
-                                    <button type="button" class="btn btn-outline-success pull-right" @click="saveAppCosting"> <i class="fa fa-save"></i> Save For Approval</button> 
+                                    <button v-if="parseFloat(params.style.stl_smv) > 0" type="button" class="btn btn-outline-success pull-right" @click="saveAppCosting"> <i class="fa fa-save"></i> Save For Approval</button>
+                                    <span v-else class="text-danger pull-right f-16">IE Incomplete</span>
                                 </div>
                                 <div v-else-if="params.style.costing_status === '2'">
                                 	<h5 class="text-yellow">Pending approval of this style costing, please contact {{ params.style.costing_history.notified_users }}.</h5>

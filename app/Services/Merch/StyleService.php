@@ -721,7 +721,7 @@ class StyleService
             $data['message'] = "Costing Approved.";
             $style->update(['costing_status' => 1]);
             // this style all not approval order costing update
-            $this->styleWiseOrderCostingUpdate($style->stl_id);
+            // $this->styleWiseOrderCostingUpdate($style->stl_id);
         }
         $this->styleRepository->tnaCostingStore($style->stl_id);
 

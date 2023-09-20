@@ -32,6 +32,10 @@
                         <div class="col pb-0">
                             <div class="form-group text-center pull-right">
                                 <button type="button" class="btn btn-success" @click="filter()"><i class="fa fa-search"></i> Generate</button>
+                                &nbsp;&nbsp; &nbsp;&nbsp; 
+                                <a v-if="tableData.length > 0" :href="urldata" target="_blank" class="btn btn-primary hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                                    <i class="fa fa-file-excel-o"></i>
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -40,7 +44,7 @@
             <hr />
             <div class="accordion-details">
                 <div class="panel">
-                    <div class="panel-body">
+                    <div class="panel-body pt-0">
                         <div v-if="fields.unit_id === null">
                             <h4 v-if="fields.unit_id === null" class="text-center text-red">Please Select Unit</h4>
                         </div>
@@ -58,17 +62,28 @@
                             </div>
                             <div v-else class="">
                                 <div class="headline">
-                                    <div class="row">
-                                        <div class="col-sm-3" style="width: 25%; float: left;">
-                                            <a :href="urldata" target="_blank" class="btn btn-xs btn-success hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                                    <h4 style="margin: 4px 10px; font-weight: bold; text-align: center; text-transform: capitalize;">{{ headerData.unit_name }} </h4>
+                                    <div class="row" v-if="tableData.length > 0">
+                                        <div class="col-sm-3 pb-0" style="width: 25%; float: left;">
+                                            <!-- <a :href="urldata" target="_blank" class="btn btn-xs btn-success hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                                                 <i class="fa fa-file-excel-o"></i>
-                                            </a>
+                                            </a> -->
+                                            <h5 style="text-align: left; ">
+                                                Day Input: <strong>{{ summary.in_qty }}</strong> <br />
+                                                Achieved : <strong>{{ summary.out_qty }}</strong>
+                                            </h5>
                                         </div>
-                                        <div class="col-sm-6" style="width: 50%; float: left;">
-                                            <h4 style="margin: 4px 10px; font-weight: bold; text-align: center; text-transform: capitalize;">{{ headerData.unit_name }} <br /></h4>
+                                        <div class="col-sm-6 pb-0" style="width: 50%; float: left;">
+                                            
                                             <h5 style="text-align: center; margin: 4px 10px; font-weight: 500;">
                                                 Daily Production Status <br />
                                                 Date : {{ headerData.production_date }}
+                                            </h5>
+                                        </div>
+                                        <div class="col-sm-3 pb-0" style="width: 25%; float: left;">
+                                            <h5 style="text-align: left; ">
+                                                Short / Excess Qty: <strong :class="parseInt(summary.short_qty > 0)?'text-danger':'text-success'">{{ Math.abs(summary.short_qty) }}</strong> <br />
+                                                Target Efficiency : <strong>{{ summary.avg }} %</strong>
                                             </h5>
                                         </div>
                                     </div>
@@ -89,8 +104,8 @@
                                                 <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Color Qty</th>
                                                 <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">
                                                     Allocated <br />
-                                                    Qty for <br />
-                                                    Line
+                                                    Qty for Line
+                                                    
                                                 </th>
                                                 <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Day Plan <br/>Target</th>
                                                 <!-- <th style="vertical-align: middle;" width="6%">Plan Target</th> -->
@@ -116,9 +131,11 @@
                                                 </th>
                                                 <th style="vertical-align: middle; text-align: center;  background-color: white; border: none;" width="2%"></th>
                                                 <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;"  width="6%">
-                                                    Total Plan <br />
+                                                    <!-- Total Plan <br />
                                                     Target till <br />
-                                                    today
+                                                    today -->
+                                                    Plan Target<br />
+                                                     till today
                                                 </th>
                                                 <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">
                                                     Total Achv.<br />
@@ -278,6 +295,7 @@
                     unit_id: null,
                     production_date: "",
                 },
+                summary:{},
                 tableData: [],
                 headerData: [],
                 urldata: "",
@@ -308,6 +326,7 @@
                         .then((response) => {
                             if (response.data.type === "success") {
                                 this.tableData = response.data.value;
+                                this.summary = response.data.summary;
                                 this.headerData = response.data.heading;
                                 (this.totalVariationSummary = 0),
                                     (this.totalInSummary = 0),
@@ -315,7 +334,7 @@
                                     (this.totalTillTodayInSummary = 0),
                                     (this.totalTillTodayOutSummary = 0),
                                     (this.totalShortQtySummary = 0),
-                                    console.log(this.tableData);
+                                    // console.log(this.tableData);
                                 this.loading = false;
                                 this.urldata = this.url + "/production-tracking/daily-production-status/report-data-excel?&" + query;
                                 //   setTimeout(function(){

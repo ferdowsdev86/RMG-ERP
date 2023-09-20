@@ -1537,11 +1537,12 @@ export default {
                     { sl: 6, name: "file_no" },
                     { sl: 7, name: "stl_no" },
                     { sl: 8, name: "order_code" },
-                    { sl: 9, name: "item_name" },
-                    { sl: 10, name: "pi_qty" },
-                    { sl: 11, name: "pi_value" },
-                    { sl: 12, name: "garments_qty" },
-                    { sl: 13, name: "uom" },
+                    { sl: 9, name: "item_category" },
+                    { sl: 10, name: "item_name" },
+                    { sl: 11, name: "pi_qty" },
+                    { sl: 12, name: "pi_value" },
+                    { sl: 13, name: "garments_qty" },
+                    { sl: 14, name: "uom" },
                 ];
             } else if (this.fields.report_type === "shipment_schedule") {
                 this.brandSection = true;

@@ -1525,6 +1525,7 @@ class ReportBuilderController extends Controller
             $q->supplier = $supplier[$q->mr_supplier_sup_id]->sup_name;
             $q->sales_contract = isset($sales_contract[$q->order_id]->lc_contract_no) ? $sales_contract[$q->order_id]->lc_contract_no : '';
             $q->file_no = isset($sales_contract[$q->order_id]->file_no) ? $sales_contract[$q->order_id]->file_no : '';
+            $q->item_category = $item[$q->mr_cat_item_id]->mcat_id == 1?'Fabric':'Trims';
             $q->item_name = $item[$q->mr_cat_item_id]->item_name;
             return $q;
         });

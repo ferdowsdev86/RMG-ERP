@@ -609,12 +609,13 @@ class InitialInventoryController extends Controller
                 }
 
                 if ($request->mr_cat_id != '1') {
+                    $acc_code = $this->generate_acc_code();
                     DB::table('mbm_store_inventory.st_accessories_inspection')->updateOrInsert(
                         ['gi_child_id' => $st_child_data->id],
                         [
                             'inspection_id' => $insId,
                             'received_qty' => $details->receive_qty ?? 0,
-                            'acc_code' => substr(number_format(time() * rand(), 0, '', ''), 0, 3) . date('ymd'),
+                            'acc_code' => $acc_code
                         ]
                     );
                 }
@@ -638,6 +639,17 @@ class InitialInventoryController extends Controller
             $data['type'] = 'error';
             $data['message'] = $e->getMessage();
             return $data;
+        }
+    }
+
+    protected function generate_acc_code()
+    {
+        $acc_code = substr(number_format(time() * rand(), 0, '', ''), 0, 3) . date('ymd');
+        if(DB::table('mbm_store_inventory.st_accessories_inspection')->where('acc_code',$acc_code)->exists())
+        {
+            return $this->generate_acc_code();
+        }else{
+            return $acc_code;
         }
     }
 

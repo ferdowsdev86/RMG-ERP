@@ -2171,10 +2171,10 @@ module.exports = {
 /*!*****************************************!*\
   !*** ./node_modules/axios/package.json ***!
   \*****************************************/
-/*! exports provided: _args, _development, _from, _id, _inBundle, _integrity, _location, _phantomChildren, _requested, _requiredBy, _resolved, _spec, _where, author, browser, bugs, bundlesize, dependencies, description, devDependencies, homepage, jsdelivr, keywords, license, main, name, repository, scripts, typings, unpkg, version, default */
+/*! exports provided: name, version, description, main, scripts, repository, keywords, author, license, bugs, homepage, devDependencies, browser, jsdelivr, unpkg, typings, dependencies, bundlesize, default */
 /***/ (function(module) {
 
-module.exports = JSON.parse("{\"_args\":[[\"axios@0.21.4\",\"D:\\\\fuad.fahim\\\\erpdev\"]],\"_development\":true,\"_from\":\"axios@0.21.4\",\"_id\":\"axios@0.21.4\",\"_inBundle\":false,\"_integrity\":\"sha512-ut5vewkiu8jjGBdqpM44XxjuCjq9LAKeHVmoVfHVzy8eHgxxq8SbAVQNovDA8mVi05kP0Ea/n/UzcSHcTJQfNg==\",\"_location\":\"/axios\",\"_phantomChildren\":{},\"_requested\":{\"type\":\"version\",\"registry\":true,\"raw\":\"axios@0.21.4\",\"name\":\"axios\",\"escapedName\":\"axios\",\"rawSpec\":\"0.21.4\",\"saveSpec\":null,\"fetchSpec\":\"0.21.4\"},\"_requiredBy\":[\"#DEV:/\"],\"_resolved\":\"https://registry.npmjs.org/axios/-/axios-0.21.4.tgz\",\"_spec\":\"0.21.4\",\"_where\":\"D:\\\\fuad.fahim\\\\erpdev\",\"author\":{\"name\":\"Matt Zabriskie\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}],\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"description\":\"Promise based HTTP client for the browser and node.js\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"homepage\":\"https://axios-http.com\",\"jsdelivr\":\"dist/axios.min.js\",\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"license\":\"MIT\",\"main\":\"index.js\",\"name\":\"axios\",\"repository\":{\"type\":\"git\",\"url\":\"git+https://github.com/axios/axios.git\"},\"scripts\":{\"build\":\"NODE_ENV=production grunt build\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"examples\":\"node ./examples/server.js\",\"fix\":\"eslint --fix lib/**/*.js\",\"postversion\":\"git push && git push --tags\",\"preversion\":\"npm test\",\"start\":\"node ./sandbox/server.js\",\"test\":\"grunt test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\"},\"typings\":\"./index.d.ts\",\"unpkg\":\"dist/axios.min.js\",\"version\":\"0.21.4\"}");
+module.exports = JSON.parse("{\"name\":\"axios\",\"version\":\"0.21.4\",\"description\":\"Promise based HTTP client for the browser and node.js\",\"main\":\"index.js\",\"scripts\":{\"test\":\"grunt test\",\"start\":\"node ./sandbox/server.js\",\"build\":\"NODE_ENV=production grunt build\",\"preversion\":\"npm test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\",\"postversion\":\"git push && git push --tags\",\"examples\":\"node ./examples/server.js\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"fix\":\"eslint --fix lib/**/*.js\"},\"repository\":{\"type\":\"git\",\"url\":\"https://github.com/axios/axios.git\"},\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"author\":\"Matt Zabriskie\",\"license\":\"MIT\",\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"homepage\":\"https://axios-http.com\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"jsdelivr\":\"dist/axios.min.js\",\"unpkg\":\"dist/axios.min.js\",\"typings\":\"./index.d.ts\",\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}]}");
 
 /***/ }),
 
@@ -8392,6 +8392,14 @@ __webpack_require__.r(__webpack_exports__);
       // this.totalOutSummary = parseInt(this.totalOutSummary) + parseInt(floorWiseTotalOutSum);
       return floorWiseTotalOutSum;
     },
+    floorWiseArchEff: function floorWiseArchEff(floorData) {
+      var avg = Object.values(floorData).reduce(function (total, value) {
+        return parseFloat(total) + parseFloat(!isNaN(value.avg) && value.avg != null && value.avg != "" ? value.avg : 0);
+      }, 0);
+      var avgTotal = parseFloat(avg / floorData.length).toFixed(2);
+      // console.log(avg, floorData.length)
+      return avgTotal;
+    },
     floorWiseTotalTillTodayIn: function floorWiseTotalTillTodayIn(floorData) {
       var floorWiseTotalTillTodayInSum = Object.values(floorData).reduce(function (total, value) {
         return parseInt(total) + parseInt(!isNaN(value.total_in_qty) && value.total_in_qty != null && value.total_in_qty != "" ? value.total_in_qty : 0);
@@ -8994,6 +9002,8 @@ __webpack_require__.r(__webpack_exports__);
   },
   methods: {
     updateOnSocketResponse: function updateOnSocketResponse(e) {
+      var _this$resultData$inde;
+      if (e.hr_line_id == undefined) return;
       var resultData = this.resultData;
       var index = resultData.findIndex(function (res) {
         return res.line_id == e.hr_line_id && res.production_date == e.production_date;
@@ -9001,12 +9011,15 @@ __webpack_require__.r(__webpack_exports__);
       if (index == -1) {
         return;
       }
+      var floorIndex = resultData.findIndex(function (res) {
+        return res.isFloor && parseInt(res.floorId) == e.hr_floor_id;
+      });
       var nthHr = parseInt(e.nth_hour);
       var key = "".concat(e.nth_hour).concat(nthHr == 1 ? 'st' : nthHr == 2 ? 'nd' : nthHr == 3 ? 'rd' : 'th');
       var preQty = this.resultData[index][key];
       this.resultData[index][key] = parseInt(e.prod_qty) > 0 ? e.prod_qty : '-';
       this.resultData[index].total_prod = e.daily_total;
-      var largestNthHour = parseInt(this.largestNthHour);
+      var largestNthHour = parseInt(e.production_hrs);
       var suffix = 'th';
       var hKey = "".concat(i).concat(suffix);
       var totalProdQty = 0;
@@ -9022,19 +9035,56 @@ __webpack_require__.r(__webpack_exports__);
         }
         if (i == largestNthHour) break;
       }
+
+      // console.log(index)
+
+      var prevDailyTarget = parseInt((_this$resultData$inde = this.resultData[index].daily_target) !== null && _this$resultData$inde !== void 0 ? _this$resultData$inde : 0);
+      this.resultData[index].daily_target = parseInt(e.target_qty);
       this.resultData[index].total_prod = totalProdQty;
       this.resultData[index].balance_prod = parseInt(this.resultData[index].daily_target) - totalProdQty;
       this.resultData[index].current_target = Math.abs(Math.round(parseInt(this.resultData[index].balance_prod) / (parseInt(e.nth_hour) - largestNthHour)));
       if (!this.isAllReport) {
+        var _this$resultData$last;
         // Floor total Row Manupulation
         var lastRowKey = this.resultData.length - 1;
+        // console.log(lastRowKey)
+        // console.log(this.resultData[lastRowKey].daily_target);
+        this.resultData[lastRowKey].daily_target = parseInt((_this$resultData$last = this.resultData[lastRowKey].daily_target) !== null && _this$resultData$last !== void 0 ? _this$resultData$last : 0) - prevDailyTarget + parseInt(e.target_qty);
         this.resultData[lastRowKey][key] = parseInt(this.resultData[lastRowKey][key]) - parseInt(preQty) + parseInt(this.resultData[index][key]);
         this.resultData[lastRowKey].total_prod = parseInt(this.resultData[lastRowKey].total_prod) - parseInt(preQty) + parseInt(this.resultData[index][key]);
         this.resultData[lastRowKey].balance_prod = parseInt(this.resultData[lastRowKey].daily_target) - parseInt(this.resultData[lastRowKey].total_prod);
-        console.log(this.resultData[lastRowKey]);
+        // console.log(this.resultData[lastRowKey]);
       }
+
       if (this.isAllReport) {
-        // console.log(this.resultData[this.resultData.length - 1]);
+        if (floorIndex != -1) {
+          var _this$resultData$floo;
+          this.resultData[floorIndex].daily_target = parseInt((_this$resultData$floo = this.resultData[floorIndex].daily_target) !== null && _this$resultData$floo !== void 0 ? _this$resultData$floo : 0) - prevDailyTarget + parseInt(e.target_qty);
+          this.resultData[floorIndex][key] = parseInt(this.resultData[floorIndex][key]) - parseInt(preQty) + parseInt(this.resultData[index][key]);
+          this.resultData[floorIndex].total_prod = parseInt(this.resultData[floorIndex].total_prod) - parseInt(preQty) + parseInt(this.resultData[index][key]);
+          this.resultData[floorIndex].balance_prod = parseInt(this.resultData[floorIndex].daily_target) - parseInt(this.resultData[floorIndex].total_prod);
+        }
+
+        // all floor total
+        var onlyFloorTotal = this.resultData.filter(function (res) {
+          return res.isFloor;
+        });
+
+        // console.log(onlyFloorTotal);
+
+        var _lastRowKey = this.resultData.length - 1;
+        this.resultData[_lastRowKey].daily_target = onlyFloorTotal.reduce(function (sum, key) {
+          return sum + parseFloat(key.daily_target);
+        }, 0);
+        this.resultData[_lastRowKey][key] = onlyFloorTotal.reduce(function (sum, k) {
+          return sum + parseFloat(k[key]);
+        }, 0);
+        this.resultData[_lastRowKey].total_prod = onlyFloorTotal.reduce(function (sum, k) {
+          return sum + parseFloat(k.total_prod);
+        }, 0);
+        this.resultData[_lastRowKey].balance_prod = onlyFloorTotal.reduce(function (sum, k) {
+          return sum + parseFloat(k.balance_prod);
+        }, 0);
       }
 
       /*****************************/
@@ -9257,6 +9307,7 @@ __webpack_require__.r(__webpack_exports__);
                   tableRow.balance_prod = line.balance_production;
                   tableRow.line_id = line.line_id;
                   tableRow.production_date = _this2.fields.production_date;
+                  tableRow.isFloor = false;
                   var _newNthClass = [];
                   for (var _i2 = 1; _i2 <= _this2.largestNthHour; _i2++) {
                     _this2.hourData[floorKey][lineKey][_i2] = line.hours[_i2] ? line.hours[_i2] : 0;
@@ -9296,6 +9347,8 @@ __webpack_require__.r(__webpack_exports__);
                 // total row calculation
                 var tableRow = {};
                 tableRow.line_no = floorName;
+                tableRow.isFloor = true;
+                tableRow.floorId = floorKey;
                 tableRow.daily_target = daily_target; // Object.keys(this.daily_target[floorKey]).reduce((sum,key)=>sum+parseFloat(this.daily_target[floorKey][key].target_qty||0),0)
 
                 for (var _i3 = 1; _i3 <= _this2.largestNthHour; _i3++) {
@@ -9664,6 +9717,8 @@ __webpack_require__.r(__webpack_exports__);
   },
   methods: {
     updateOnSocketResponse: function updateOnSocketResponse(e) {
+      var _this$resultData$inde;
+      if (e.hr_line_id == undefined) return;
       var resultData = this.resultData;
       var index = resultData.findIndex(function (res) {
         return res.line_id == e.hr_line_id && res.production_date == e.production_date;
@@ -9671,11 +9726,15 @@ __webpack_require__.r(__webpack_exports__);
       if (index == -1) {
         return;
       }
+      var floorIndex = resultData.findIndex(function (res) {
+        return res.isFloor && parseInt(res.floorId) == e.hr_floor_id;
+      });
       var nthHr = parseInt(e.nth_hour);
       var key = "".concat(e.nth_hour).concat(nthHr == 1 ? 'st' : nthHr == 2 ? 'nd' : nthHr == 3 ? 'rd' : 'th');
+      var preQty = this.resultData[index][key];
       this.resultData[index][key] = parseInt(e.prod_qty) > 0 ? e.prod_qty : '-';
       this.resultData[index].total_prod = e.daily_total;
-      var largestNthHour = parseInt(this.largestNthHour);
+      var largestNthHour = parseInt(e.production_hrs);
       var suffix = 'th';
       var hKey = "".concat(i).concat(suffix);
       var totalProdQty = 0;
@@ -9691,9 +9750,52 @@ __webpack_require__.r(__webpack_exports__);
         }
         if (i == largestNthHour) break;
       }
+      var prevDailyTarget = parseInt((_this$resultData$inde = this.resultData[index].daily_target) !== null && _this$resultData$inde !== void 0 ? _this$resultData$inde : 0);
+      this.resultData[index].daily_target = parseInt(e.target_qty);
       this.resultData[index].total_prod = totalProdQty;
       this.resultData[index].balance_prod = parseInt(this.resultData[index].daily_target) - totalProdQty;
       this.resultData[index].current_target = Math.abs(Math.round(parseInt(this.resultData[index].balance_prod) / (parseInt(e.nth_hour) - largestNthHour)));
+      if (!this.isAllReport) {
+        var _this$resultData$last;
+        // Floor total Row Manupulation
+        var lastRowKey = this.resultData.length - 1;
+        this.resultData[lastRowKey].daily_target = parseInt((_this$resultData$last = this.resultData[lastRowKey].daily_target) !== null && _this$resultData$last !== void 0 ? _this$resultData$last : 0) - prevDailyTarget + parseInt(e.target_qty);
+        this.resultData[lastRowKey][key] = parseInt(this.resultData[lastRowKey][key]) - parseInt(preQty) + parseInt(this.resultData[index][key]);
+        this.resultData[lastRowKey].total_prod = parseInt(this.resultData[lastRowKey].total_prod) - parseInt(preQty) + parseInt(this.resultData[index][key]);
+        this.resultData[lastRowKey].balance_prod = parseInt(this.resultData[lastRowKey].daily_target) - parseInt(this.resultData[lastRowKey].total_prod);
+        // console.log(this.resultData[lastRowKey]);
+      }
+
+      if (this.isAllReport) {
+        if (floorIndex != -1) {
+          var _this$resultData$floo;
+          this.resultData[floorIndex].daily_target = parseInt((_this$resultData$floo = this.resultData[floorIndex].daily_target) !== null && _this$resultData$floo !== void 0 ? _this$resultData$floo : 0) - prevDailyTarget + parseInt(e.target_qty);
+          this.resultData[floorIndex][key] = parseInt(this.resultData[floorIndex][key]) - parseInt(preQty) + parseInt(this.resultData[index][key]);
+          this.resultData[floorIndex].total_prod = parseInt(this.resultData[floorIndex].total_prod) - parseInt(preQty) + parseInt(this.resultData[index][key]);
+          this.resultData[floorIndex].balance_prod = parseInt(this.resultData[floorIndex].daily_target) - parseInt(this.resultData[floorIndex].total_prod);
+        }
+
+        // all floor total
+        var onlyFloorTotal = this.resultData.filter(function (res) {
+          return res.isFloor;
+        });
+
+        // console.log(onlyFloorTotal);
+
+        var _lastRowKey = this.resultData.length - 1;
+        this.resultData[_lastRowKey].daily_target = onlyFloorTotal.reduce(function (sum, key) {
+          return sum + parseFloat(key.daily_target);
+        }, 0);
+        this.resultData[_lastRowKey][key] = onlyFloorTotal.reduce(function (sum, k) {
+          return sum + parseFloat(k[key]);
+        }, 0);
+        this.resultData[_lastRowKey].total_prod = onlyFloorTotal.reduce(function (sum, k) {
+          return sum + parseFloat(k.total_prod);
+        }, 0);
+        this.resultData[_lastRowKey].balance_prod = onlyFloorTotal.reduce(function (sum, k) {
+          return sum + parseFloat(k.balance_prod);
+        }, 0);
+      }
 
       /*****************************/
       /*********** Color ***********/
@@ -9915,6 +10017,7 @@ __webpack_require__.r(__webpack_exports__);
                   tableRow.balance_prod = line.balance_production;
                   tableRow.line_id = line.line_id;
                   tableRow.production_date = _this2.fields.production_date;
+                  tableRow.isFloor = false;
                   var _newNthClass = [];
                   for (var _i2 = 1; _i2 <= _this2.largestNthHour; _i2++) {
                     _this2.hourData[floorKey][lineKey][_i2] = line.hours[_i2] ? line.hours[_i2] : 0;
@@ -9954,6 +10057,8 @@ __webpack_require__.r(__webpack_exports__);
                 // total row calculation
                 var tableRow = {};
                 tableRow.line_no = floorName;
+                tableRow.isFloor = true;
+                tableRow.floorId = floorKey;
                 tableRow.daily_target = daily_target; // Object.keys(this.daily_target[floorKey]).reduce((sum,key)=>sum+parseFloat(this.daily_target[floorKey][key].target_qty||0),0)
 
                 for (var _i3 = 1; _i3 <= _this2.largestNthHour; _i3++) {
@@ -29157,7 +29262,7 @@ var render = function render() {
             "vertical-align": "middle",
             "text-align": "center"
           }
-        }, [styleData.line_loading_plan != null ? _c("span", [_vm._v(_vm._s(styleData.line_loading_plan.plan_eff))]) : _vm._e()]), _vm._v(" "), _c("td", {
+        }, [styleData.line_loading_plan != null ? _c("span", [_vm._v(_vm._s(styleData.line_loading_plan.plan_eff) + "%")]) : _vm._e()]), _vm._v(" "), _c("td", {
           staticStyle: {
             "vertical-align": "middle",
             "text-align": "center"
@@ -29192,11 +29297,18 @@ var render = function render() {
           }
         }, [_vm._v(_vm._s(styleData.variation))])])];
       }), _vm._v(" "), _c("tr", [_c("td", {
-        staticStyle: {
-          "vertical-align": "middle",
-          "text-align": "center"
-        }
-      }, [_vm._v("New")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td")])];
+        staticClass: "total-sub-td"
+      }, [_vm._v("Total")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
+        staticClass: "total-sub-td"
+      }, [_vm._v("\n                                                        " + _vm._s(lineData.clr_qty) + "\n                                                    ")]), _vm._v(" "), _c("td", {
+        staticClass: "total-sub-td"
+      }, [_vm._v("\n                                                        " + _vm._s(lineData.in_qty) + "\n                                                    ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
+        staticClass: "total-sub-td"
+      }, [_vm._v("\n                                                        " + _vm._s(lineData.out_qty) + "\n                                                    ")]), _vm._v(" "), _c("td", {
+        staticClass: "total-sub-td"
+      }), _vm._v(" "), _c("td", {
+        staticClass: "total-sub-td"
+      }, [_vm._v("\n                                                        " + _vm._s(lineData.avg) + " %\n                                                    ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td")])];
     }), _vm._v(" "), _c("tr", [_c("td", {
       staticStyle: {
         "vertical-align": "middle",
@@ -29291,9 +29403,11 @@ var render = function render() {
     }), _vm._v(" "), _c("td", {
       staticStyle: {
         "vertical-align": "middle",
-        "background-color": "#ceebee"
+        "text-align": "center",
+        "background-color": "#ceebee",
+        "font-weight": "bold"
       }
-    }), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(_vm.floorWiseArchEff(floorData)) + " %")]), _vm._v(" "), _c("td", {
       staticStyle: {
         "vertical-align": "middle",
         "background-color": "#ceebee"
@@ -30832,7 +30946,10 @@ var render = function render() {
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", [_vm.displayForm ? _c("div", {
-    staticClass: "iq-card iq-accordion-block accordion-active"
+    staticClass: "iq-card iq-accordion-block accordion-active",
+    staticStyle: {
+      "margin-top": "-50px"
+    }
   }, [_c("div", {
     staticClass: "active-mat clearfix"
   }, [_c("div", {
@@ -30946,7 +31063,10 @@ var render = function render() {
       id: "report-section-container"
     }
   }, [_vm._m(2)]) : _vm._e(), _vm._v(" "), !_vm.displayForm ? _c("div", {
-    staticClass: "row"
+    staticClass: "row",
+    staticStyle: {
+      "margin-top": "-50px"
+    }
   }, [_c("div", {
     staticClass: "col-sm-12"
   }, [_c("div", {
@@ -31092,6 +31212,9 @@ var render = function render() {
     }
   })])])])]), _vm._v(" "), _c("div", {
     staticClass: "report-section-fixed table-responsive",
+    staticStyle: {
+      "margin-bottom": "40px"
+    },
     on: {
       scroll: _vm.onScroll
     }
@@ -38822,7 +38945,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.add-new-line[data-v-681bced0] {\n    padding-top: 4px !important;\n}\n.prod-relative[data-v-681bced0] {\n    position: relative;\n}\n.prod-relative button[data-v-681bced0] {\n    position: absolute;\n    left: -8px;\n    top: 7px;\n    color: #089bab;\n    cursor: pointer;\n}\n.table-quick thead tr th[data-v-681bced0] {\n    position: sticky;\n    top: 0;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n}\n.auto_fixed_sec[data-v-681bced0] {\n    position: sticky;\n    top: 45px;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n    background: #f9f9f9;\n    z-index: 1;\n    border-bottom: 1px solid #ccc;\n}\n.cost_making[data-v-681bced0] {\n    height: calc(100vh - 305px);\n    overflow: auto;\n}\nth[data-v-681bced0] {\n    white-space: nowrap !important;\n}\ntd[data-v-681bced0] {\n    white-space: nowrap !important;\n}\n", ""]);
+exports.push([module.i, "\n.add-new-line[data-v-681bced0] {\n    padding-top: 4px !important;\n}\n.prod-relative[data-v-681bced0] {\n    position: relative;\n}\n.prod-relative button[data-v-681bced0] {\n    position: absolute;\n    left: -8px;\n    top: 7px;\n    color: #089bab;\n    cursor: pointer;\n}\n.table-quick thead tr th[data-v-681bced0] {\n    position: sticky;\n    top: 0;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n}\n.auto_fixed_sec[data-v-681bced0] {\n    position: sticky;\n    top: 45px;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n    background: #f9f9f9;\n    z-index: 1;\n    border-bottom: 1px solid #ccc;\n}\n.cost_making[data-v-681bced0] {\n    height: calc(100vh - 305px);\n    overflow: auto;\n}\nth[data-v-681bced0] {\n    white-space: nowrap !important;\n}\ntd[data-v-681bced0] {\n    white-space: nowrap !important;\n}\n.total-sub-td[data-v-681bced0]{\n    vertical-align: middle; text-align: center; background-color: rgb(247, 247, 247);color: blue; font-weight:bold\n}\n", ""]);
 
 // exports
 
@@ -160007,7 +160130,7 @@ Vue.component('finishing-production-report', __webpack_require__(/*! ../componen
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

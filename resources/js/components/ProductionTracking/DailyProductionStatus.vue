@@ -158,7 +158,7 @@
                                                             <!-- <td style="vertical-align: middle; text-align: center;">{{styleData.shortQty }}</td> -->
                                                             <td style="vertical-align: middle; text-align: center; font-weight:bold;" :style="lineData.short_qty > 0?'color:red;':'color:#25874e;'" v-if=" key3==0" :rowspan="parseInt(lineData.row_count)+1" >{{ Math.abs(lineData.short_qty) }}</td>
                                                             <td style="vertical-align: middle; text-align: center;">
-                                                                <span v-if="styleData.line_loading_plan!=null">{{ styleData.line_loading_plan.plan_eff }}</span>
+                                                                <span v-if="styleData.line_loading_plan!=null">{{ styleData.line_loading_plan.plan_eff }}%</span>
                                                             </td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.average}}%</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.countDay == 0 ? 1 : styleData.countDay}}</td>
@@ -169,18 +169,33 @@
                                                         </tr>
                                                     </template>
                                                     <tr>
-                                                        <td style="vertical-align: middle; text-align: center;">New</td>
+                                                        <td class="total-sub-td">Total</td>
                                                         <td></td>
                                                         <td></td>
                                                         <td></td>
                                                         <td></td>
                                                         <td></td>
+                                                        <td class="total-sub-td">
+                                                            <!-- clr qty -->
+                                                            {{ lineData.clr_qty }}
+                                                        </td>
+                                                        <td class="total-sub-td">
+                                                            <!-- day input -->
+                                                            {{ lineData.in_qty }}
+                                                        </td>
                                                         <td></td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td></td>
+                                                        <td class="total-sub-td">
+                                                            <!-- achieved qty -->
+                                                            {{ lineData.out_qty }}
+                                                        </td>
+                                                        <td class="total-sub-td">
+                                                            <!-- Target efficiency -->
+                                                            <!-- {{ lineData.plan_eff }} % -->
+                                                        </td>
+                                                        <td class="total-sub-td">
+                                                            <!-- Achieved efficiency -->
+                                                            {{ lineData.avg }} %
+                                                        </td>
                                                         <td></td>
                                                         <td></td>
                                                         <td></td>
@@ -207,7 +222,7 @@
                                                     <td style="vertical-align: middle; text-align: center; background-color: #ceebee;">{{floorWiseTotalOut(floorData)}}</td>
                                                     <td style="vertical-align: middle; text-align: center; background-color: #ceebee;" v-html="floorWiseTotalShortQty(floorData)"></td>
                                                     <td style="vertical-align: middle; background-color: #ceebee;"></td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
+                                                    <td style="vertical-align: middle; text-align: center; background-color: #ceebee;font-weight:bold">{{floorWiseArchEff(floorData)}} %</td>
                                                     <td style="vertical-align: middle; background-color: #ceebee;"></td>
                                                     <td style="vertical-align: middle; background-color: #ceebee;"></td>
                                                     <td style="vertical-align: middle; text-align: center; background-color: #ceebee;">{{floorWiseTotalTillTodayIn(floorData)}}</td>
@@ -335,6 +350,15 @@
                 // this.totalOutSummary = parseInt(this.totalOutSummary) + parseInt(floorWiseTotalOutSum);
                 return floorWiseTotalOutSum;
             },
+            floorWiseArchEff(floorData) {
+                var avg = Object.values(floorData).reduce(
+                    (total, value) => parseFloat(total) + parseFloat(!isNaN(value.avg) && value.avg != null && value.avg != "" ? value.avg : 0),
+                    0
+                );
+                var avgTotal = parseFloat(avg/floorData.length).toFixed(2);
+                // console.log(avg, floorData.length)
+                return avgTotal;
+            },
             floorWiseTotalTillTodayIn(floorData) {
                 var floorWiseTotalTillTodayInSum = Object.values(floorData).reduce(
                     (total, value) => parseInt(total) + parseInt(!isNaN(value.total_in_qty) && value.total_in_qty != null && value.total_in_qty != "" ? value.total_in_qty : 0),
@@ -360,6 +384,7 @@
                 }
                 return '<b style="color:'+color+'">'+Math.abs(floorWiseTotalShortQtySum)+'</b>';
             },
+            
         },
     };
 </script>
@@ -402,5 +427,8 @@
     }
     td {
         white-space: nowrap !important;
+    }
+    .total-sub-td{
+        vertical-align: middle; text-align: center; background-color: rgb(247, 247, 247);color: blue; font-weight:bold
     }
 </style>

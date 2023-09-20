@@ -63,16 +63,19 @@ class IOUController extends BaseController
                     $action .= ' <a class="dropdown-item btn btn-sm" href="'.url("accounting/iou/$value->id/edit").'"><i class="fa fa-edit text-primary mr-2"></i> Edit</a>';
                 }
                 if(auth()->user()->canany(['finance-iou-view'])){
-                    $action .= ' <a class="dropdown-item btn btn-sm" data-id="'.$value->id.'"><i class="fa fa-eye text-warning mr-2"></i> View</a>';
+                    $action .= ' <a class="dropdown-item btn btn-sm view_item" href="javascript:void(0);" data-id="'.$value->id.'" data-code="'.$value->iou_code.'"><i class="fa fa-eye text-warning mr-2"></i> View</a>';
+                }
+                if(auth()->user()->canany(['finance-iou-edit']) && $value->approval_status == 0){
+                    $action .= ' <a class="dropdown-item btn btn-sm reject_item" href="javascript:void(0);" data-id="'.$value->id.'" data-code="'.$value->iou_code.'" ><i class="fa fa-undo text-danger mr-2"></i> Reject</a>';
                 }
                 $no++;
                 $row = [];
                 $row[] = $no;
-                $row[] = $value->iou_code;
+                $row[] = '<a class="view_item" href="javascript:void(0);" data-code="'.$value->iou_code.'" data-id="'.$value->id.'">'.$value->iou_code.'</a>';
                 $row[] = $value->iou_date;
                 $row[] = collect($value->ijo)->count() > 0 ? collect($value->ijo)->first()->total_ijo : 0;
                 $row[] = $value->total_amount;
-                $row[] = $value->payment_type ? optional($value->receiver)->name.' ('.optional($value->receiver)->associate_id.')' : '';
+                $row[] = optional($value->receiver)->name.' ('.optional($value->receiver)->associate_id.')';
                 $row[] = $value->payment_type ? optional($value->approver)->name.' ('.optional($value->approver)->associate_id.')' : '';
                 $row[] = $value->approved_date ? date('d-M-Y',strtotime($value->approved_date)) : '';
                 $row[] = $value->payment_type ? ucfirst(str_replace('-',' ',$value->payment_type)) : '';
@@ -114,6 +117,7 @@ class IOUController extends BaseController
             return $this->backWithError($th->getMessage());
         }
     }
+
 
     public function update(Request $request)
     {
@@ -195,12 +199,32 @@ class IOUController extends BaseController
     {
         $data['status'] = 'error';
         try {
-            $iou_data = IOU::with('po')->find($id);
-
+            $data['iou'] = IOU::with('po','receiver','approver','debit_coa','credit_coa')->findOrFail($id);
+            if($data['iou'])
+            {
+                $data['status'] = 'success';
+            }
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
         }
         return response()->json($data);
     }
 
+    public function reject_iou(int $id)
+    {
+        $data['status'] = 'error';
+        try {
+            $status_update = IOU::find($id)->update(['approval_status'=>'2']);
+            if($status_update)
+            {
+                $data['status'] = 'success';
+                $data['message'] = 'Rejected successfully';
+            }else{
+                $data['message'] = 'Failed to reject!';
+            }
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
 }

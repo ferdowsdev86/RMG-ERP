@@ -11,6 +11,7 @@
 <script src="{{ mix('/js/socket.js') }}"></script>
 <script type="text/javascript">
 $(document).ready(function(){
+    document.getElementsByClassName("iq-top-navbar")[0].style.display = 'none';
     $('body').addClass('sidebar-main');
 });
 </script>

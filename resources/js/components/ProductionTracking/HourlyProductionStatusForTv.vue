@@ -74,7 +74,7 @@
                 </div>
             </div>
         </div>
-        <div v-if="!displayForm" class="row" style="margin-top: -50px;">
+        <div v-if="!displayForm" class="row" style="margin-top: -70px;">
             <div class="col-sm-12">
                 <div class="panel">
                     <div class="panel-body" id="report-section">
@@ -212,6 +212,7 @@
                 largestNthHour: 0,
                 totalProd: 0,
                 lines: [],
+                sortedLine: [],
                 daily_target: [],
                 headerData: [],
                 urldata: "",
@@ -285,25 +286,101 @@
                 });
                 try {
                     let resultArray = $.map(self.resultData, function(value, index) { return [value]; });
-                    
+                    // return resultArray;
                     $('.app-loader').hide();
-                    return resultArray.sort((a,b) => {
-                        let modifier = 1;
-                        if(self.sort.desc) modifier = -1;
-                        if(self.sort.format === 'digit'){
-                            if(self.sort.desc){
-                                return a[field] - b[field];
-                            }else{
-                                return b[field] - a[field];
+                    
+                    let resultDataArray = [];
+                    let _resultDataArray = [];
+                    let _r = [];
+                    if (!this.isAllReport) {
+                        // run sort on only line rows
+                        let resArray = resultArray.filter(res => {
+                            return !res.isItTotal;
+                        })
+                        resultDataArray = resArray.sort((a, b) => {
+                            let firstOperand = parseInt(a.line_no);
+                            let secondOperand = parseInt(b.line_no);
+                            let modifier = 1;
+
+                            if (a.isItTotal) return 0;
+                            
+                            if (isNaN(firstOperand) || isNaN(secondOperand)) { // as digit
+                                if(a.line_no < b.line_no) return -1 * modifier;
+                                if(a.line_no > b.line_no) return 1 * modifier;
+                            } else { // as text
+                                if(firstOperand < secondOperand) return -1 * modifier;
+                                if(firstOperand > secondOperand) return 1 * modifier;
                             }
                             
-                        }else{
-                            if(a[field] < b[field]) return -1 * modifier;
-                            if(a[field] > b[field]) return 1 * modifier;
                             return 0;
-                        }
-                    });
+                        })
 
+                        resArray = resultArray.filter(res => {
+                            return res.isItTotal;
+                        })
+                        resultDataArray = resultDataArray.concat(resArray);
+
+                        return resultDataArray;
+                    } else {
+                        let allFloorTotalRow = resultArray.filter(res => res.floorId == undefined);
+                        
+                        let allRowsWithoutAllFloorTotal = resultArray.filter(res => res.floorId != undefined);
+                        
+                        let allRowsWithoutAllFloorTotalGrp = allRowsWithoutAllFloorTotal.reduce((acc, obj) => {
+                            const key = obj.floorId;
+                            if (!acc[key]) {
+                                acc[key] = [];
+                            }
+
+                            acc[key].push(obj);
+
+                            return acc;
+                        }, {});
+
+                        let grpKeys = Object.keys(allRowsWithoutAllFloorTotalGrp);
+
+                        grpKeys.forEach(key => {
+                            let item = allRowsWithoutAllFloorTotalGrp[key];
+                            let resArray = item.filter(res => {
+                                return !res.isItTotal;
+                            })
+
+                            _resultDataArray = resArray.sort((a, b) => {
+                                let firstOperand = parseInt(a.line_no);
+                                let secondOperand = parseInt(b.line_no);
+                                let modifier = 1;
+
+                                if (a.isItTotal) return 0;
+                                
+                                if (isNaN(firstOperand) || isNaN(secondOperand)) { // as digit
+                                    if(a.line_no < b.line_no) return -1 * modifier;
+                                    if(a.line_no > b.line_no) return 1 * modifier;
+                                } else { // as text
+                                    if(firstOperand < secondOperand) return -1 * modifier;
+                                    if(firstOperand > secondOperand) return 1 * modifier;
+                                }
+                                
+                                return 0;
+                            })
+
+                            resArray = item.filter(res => {
+                                return res.isItTotal;
+                            })
+
+                            _resultDataArray = _resultDataArray.concat(resArray);
+                            _r.push(_resultDataArray);
+                        })
+                        
+                        _r.map(_y => {
+                            _y.map(p => {
+                                resultDataArray.push(p)
+                            })
+                        })
+                        
+                        resultDataArray.push(allFloorTotalRow[0]);
+
+                        return resultDataArray;
+                    }
                 } catch (error) {
                     console.log(error)
                 }
@@ -444,7 +521,6 @@
                     .listen('.specific-hour', (e) => {
                         this.updateOnSocketResponse(e)
                     });
-
             },
             timerId () {
                 return setInterval(this.updateTime, 1000)
@@ -570,6 +646,7 @@
 
                                 this.totalProd = response.data.total_prod;
                                 this.lines = response.data.lines;
+                                
                                 let floors = response.data.floors;
                                 this.daily_target = response.data.daily_target;
                                 let responseDataValues = Object.values(this.tableData);
@@ -616,6 +693,7 @@
                                             tableRow.total_prod = line.total_production;
                                             tableRow.balance_prod = line.balance_production;
                                             tableRow.line_id = line.line_id
+                                            tableRow.floorId = floorKey
                                             tableRow.production_date = this.fields.production_date;
                                             tableRow.isFloor = false;
 
@@ -665,6 +743,7 @@
                                         
                                         // total row calculation
                                         let tableRow = {};
+                                        tableRow.isItTotal = true;
                                         tableRow.line_no = floorName;
                                         tableRow.isFloor = true;
                                         tableRow.floorId = floorKey;
@@ -681,7 +760,7 @@
                                     });
 
                                     let tableRow = {};
-                                    
+                                    tableRow.isItTotal = true;
                                     tableRow.line_no = 'All Floors';
                                     tableRow.daily_target = total_daily_target;// this.totalTargetQty;
                                     tableRow.total_prod = this.totalTotalProduction;
@@ -714,6 +793,7 @@
                                         tableRow.balance_prod = line.balance_production;
                                         tableRow.line_id = responseDataKeys[lineK];
                                         tableRow.production_date = this.fields.production_date;
+                                        tableRow.isItTotal = false;
                                         
                                         let newNthClass = [];
                                         
@@ -746,6 +826,7 @@
                                     
                                     // total row calculation
                                     let tableRow = {};
+                                    tableRow.isItTotal = true;
                                     tableRow.line_no = this.attributes.floors[this.fields.floor_id]
                                     tableRow.daily_target = daily_target
                                     

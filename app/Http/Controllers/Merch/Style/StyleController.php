@@ -1096,7 +1096,7 @@ class StyleController extends Controller
             })
 
             ->editColumn("b_name", function ($data) use ($getBuyer) {
-                return $getBuyer[$data->mr_buyer_b_id]->b_name ?? "";
+                return $getBuyer[$data->mr_buyer_b_id]->b_shortname ?? "";
             })
             ->editColumn("br_name", function ($data) use ($getBrand) {
                 return $getBrand[$data->mr_brand_br_id]->br_name ?? "";

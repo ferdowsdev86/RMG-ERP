@@ -106,7 +106,7 @@ class IOUController extends BaseController
             }
             if($iou_data)
             {
-                $iou_po_old_list = collect($iou_data->po)->pluck('po_id')->all();
+                $iou_po_old_list = collect($iou_data->po)->pluck('id')->all();
                 $iou_po_new_list = collect($request->form_data)->pluck('po_id')->all();
                 $iou_po_removed_list = array_diff($iou_po_old_list,$iou_po_new_list);
                 if($request->has('form_data') && count($request->form_data) > 0)

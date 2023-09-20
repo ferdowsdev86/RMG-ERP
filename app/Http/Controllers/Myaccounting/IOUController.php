@@ -7,14 +7,16 @@ use App\Models\PmsModels\IOU;
 use App\Models\PmsModels\Suppliers;
 use App\Models\PmsModels\Accounts\Tag;
 use App\Http\Controllers\BaseController;
+use App\Models\PmsModels\EmployeeLedger;
 use App\Services\Finance\FinanceService;
+use App\Models\PmsModels\SupplierPayment;
 use App\Models\PmsModels\Accounts\Company;
 use App\Models\PmsModels\Accounts\CostCentre;
+use App\Models\PmsModels\Accounts\BankAccount;
 use App\Models\PmsModels\Accounts\CurrencyType;
+use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\PmsModels\Accounts\AdvanceCategory;
-use App\Models\PmsModels\Accounts\BankAccount;
-use App\Models\PmsModels\EmployeeLedger;
 
 class IOUController extends BaseController
 {
@@ -130,7 +132,18 @@ class IOUController extends BaseController
 
             if($iou_data)
             {
-                $iou = IOU::with(['employee','fiscalYear','cost_center','currency','debit_coa','credit_coa'])->findOrFail($request->update_id);
+                $iou = IOU::with(['employee','po','fiscalYear','cost_center','currency','debit_coa','credit_coa'])->findOrFail($request->update_id);
+                PurchaseOrder::whereIn('id',collect($iou->po)->pluck('id')->all())->update([
+                    'is_send'     =>   'yes',
+                    'cash_status' => "approved",
+                ]);
+
+                SupplierPayment::where('purchase_order_id',collect($iou->po)->pluck('id')->all())
+                    ->where('bill_type', "po-advance")
+                    ->update([
+                        'status' =>"audited",
+                    ]);
+
 
                 $rate = getExchangeRates($request->pcr_id, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
                 $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;

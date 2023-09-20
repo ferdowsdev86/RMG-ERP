@@ -130,6 +130,7 @@ class StyleCostingController extends Controller
         $input = $request->all();
         try {
             $id = $request->stl_id;
+            $parent_stl_id = $request->parent_stl_id??$request->stl_id;
             $getSupplier = supplier_by_id();
             $getArticle = article_by_id();
             $getUom = uom_by_id();
@@ -185,7 +186,7 @@ class StyleCostingController extends Controller
                 
                 $value['fabrics'] = collect($getStyleBom)->where('mcat_id', 1)->values();
                 $value['trims'] = collect($getStyleBom)->whereNotIn('mcat_id', [1])->values();
-                $spOperations = OperationCost::getStyleIdWiseSpOperationInfo($id, 2);
+                $spOperations = OperationCost::getStyleIdWiseSpOperationInfo($parent_stl_id, 2);
 
                 $otherCosting = BomOtherCosting::getStyleIdWiseStyleOtherCosting($id);
                 $commission['buyer_comission_percent'] = $otherCosting->buyer_comission_percent??0;

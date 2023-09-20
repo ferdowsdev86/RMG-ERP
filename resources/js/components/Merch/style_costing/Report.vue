@@ -10,13 +10,13 @@
           </div>
           <div v-else class="price-quotation-section" id="price-quotation">
             <div class="iq-card">
-                <!-- <div class="iq-card-header d-flex m-0 customize-header">
+                <div class="iq-card-header d-flex m-0 customize-header">
                    <div class="iq-header-title w-100">
                       	<a @click="styleInfo"><h4 class="card-title capitalize inline">
 	                        {{ params.style.stl_no }} - Style Costing
 	                    </h4></a>
                    </div>
-                </div> -->
+                </div>
                 <div class="iq-card-body">
                 	<div class="row" >
                     	<div class="col-8 br-1">
@@ -790,6 +790,7 @@
         		let stlFlag = 0;
         		let stlStatus = 'ref';
               	if(typeof this.params.type_value.stl_id === 'undefined' || this.params.type_value.stl_id === ''){
+
               		this.params.type_value = {
               			stl_id: this.$attrs.stl_id,
               			type: 'style'
@@ -797,7 +798,7 @@
               		stlFlag = 1;
               		stlStatus = 'owner';
               	}
-              	
+              	// console.log(stlStatus)
               	this.fields.stl_id = this.params.style.stl_id??'';
               	let sId = this.params.type_value.stl_id??'';
               	let showUrl = this.url+'/merch/style-costing-by-single-style';
@@ -809,7 +810,8 @@
               	axios.get(showUrl, {
                   params: {
                     stl_id: sId,
-                    stl_status: stlStatus
+                    stl_status: stlStatus,
+                    parent_stl_id: this.$attrs.stl_id
                   }
               	})
               	.then(response => {

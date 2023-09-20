@@ -83,7 +83,7 @@ class HourlyProductionStatusController extends Controller
       
         if ($request->floor_id != 'all') {
             try {
-                $queryDailyLine = DailyLineTarget::select('id', 'hr_line_id', 'hour', 'target_qty')
+                $queryDailyLine = DailyLineTarget::select('id', 'hr_line_id', 'hour', 'target_qty', 'temp_target_qty')
                     ->where('production_date', $request->production_date)->where('hr_unit_id', $request->unit_id);
                 if($request->floor_id != 'all') {
                     $queryDailyLine->where('hr_floor_id', $request->floor_id);
@@ -96,7 +96,7 @@ class HourlyProductionStatusController extends Controller
 
                 $lineId = collect($dailyLineTarget)->pluck('hr_line_id');
                 $hourData = DB::table('hourly_production_outputs as h')
-                                ->select('h.production_date', 'dp.prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id', 'pt.hour as production_hrs', 'pt.target_qty', 'h.nth_hour', 'h.prod_qty', 'dp.prod_qty as daily_total')
+                                ->select('h.production_date', 'dp.prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id', DB::raw("CASE WHEN pt.hour = 0 THEN '10' ELSE pt.hour END as production_hrs"), DB::raw("CASE WHEN pt.target_qty = 0 THEN pt.temp_target_qty ELSE pt.target_qty END as target_qty"), 'h.nth_hour', 'h.prod_qty', 'dp.prod_qty as daily_total')
                                 ->join('daily_productions as dp', 'dp.id', 'h.daily_production_id')
                                 ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
                                 ->where("h.production_date", $request->production_date)
@@ -151,13 +151,14 @@ class HourlyProductionStatusController extends Controller
                 $data['largest_nth_hour'] = intval($largestNthHour);
                 $data['type'] = 'success';
             } catch (\Throwable $e) {
+                // dd($e->getMessage());
                 Log::debug($e->getMessage());
     
                 $data['message'] = "Something went worng while generating report. Please try later. Thank you.";
             }
         } else {
             try {
-                $queryDailyLine = DailyLineTarget::select('id', 'hr_line_id', 'hour', 'target_qty', 'hr_floor_id')
+                $queryDailyLine = DailyLineTarget::select('id', 'hr_line_id', 'hour', 'target_qty', 'temp_target_qty', 'hr_floor_id')
                         ->where('production_date', $request->production_date)->where('hr_unit_id', $request->unit_id);
 
                 if($request->floor_id != 'all') {
@@ -170,7 +171,7 @@ class HourlyProductionStatusController extends Controller
                 
                 $lineId = collect($dailyLineTarget)->pluck('hr_line_id');
                 $hourData = DB::table('hourly_production_outputs as h')
-                                ->select('h.production_date', 'dp.prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id', 'pt.hour as production_hrs', 'pt.target_qty', 'h.nth_hour', 'h.prod_qty', 'dp.prod_qty as daily_total')
+                                ->select('h.production_date', 'dp.prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id', DB::raw("CASE WHEN pt.hour = 0 THEN '10' ELSE pt.hour END as production_hrs"), DB::raw("CASE WHEN pt.target_qty = 0 THEN pt.temp_target_qty ELSE pt.target_qty END as target_qty"), 'h.nth_hour', 'h.prod_qty', 'dp.prod_qty as daily_total')
                                 ->join('daily_productions as dp', 'dp.id', 'h.daily_production_id')
                                 ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
                                 ->where("h.production_date", $request->production_date)
@@ -233,11 +234,8 @@ class HourlyProductionStatusController extends Controller
                             } else {
                                 $main[$floorK][$lineK]['_hours'][$hk]['class'] = 'bg-danger text-warning font-weight-bold';
                             }
-                         
                         });
-                       
                     });
-                    
                 });
          
                 $head = [];

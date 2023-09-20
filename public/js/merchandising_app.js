@@ -28147,6 +28147,7 @@ __webpack_require__.r(__webpack_exports__);
         stlFlag = 1;
         stlStatus = 'owner';
       }
+      // console.log(stlStatus)
       this.fields.stl_id = (_this$params$style$st = this.params.style.stl_id) !== null && _this$params$style$st !== void 0 ? _this$params$style$st : '';
       var sId = (_this$params$type_val = this.params.type_value.stl_id) !== null && _this$params$type_val !== void 0 ? _this$params$type_val : '';
       var showUrl = this.url + '/merch/style-costing-by-single-style';
@@ -28157,7 +28158,8 @@ __webpack_require__.r(__webpack_exports__);
       axios.get(showUrl, {
         params: {
           stl_id: sId,
-          stl_status: stlStatus
+          stl_status: stlStatus,
+          parent_stl_id: this.$attrs.stl_id
         }
       }).then(function (response) {
         // console.log(response.data);
@@ -50951,8 +50953,7 @@ var render = function render() {
       options: _vm.getSupplier,
       label: "text",
       placeholder: "Choose...",
-      id: "item-update-supplier",
-      disabled: _vm.upItem.booking_status == "0" ? false : true
+      id: "item-update-supplier"
     },
     on: {
       input: function input($event) {
@@ -50988,8 +50989,7 @@ var render = function render() {
       options: _vm.getArticle,
       label: "text",
       placeholder: "Choose...",
-      id: "item-update-article",
-      disabled: _vm.upItem.booking_status == "0" ? false : true
+      id: "item-update-article"
     },
     scopedSlots: _vm._u([{
       key: "option.id",
@@ -91215,7 +91215,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-save"
-  }), _vm._v(" Save for Draft")]), _vm._v(" "), _c("button", {
+  }), _vm._v(" Save for Draft")]), _vm._v(" "), parseFloat(_vm.params.style.stl_smv) > 0 ? _c("button", {
     staticClass: "btn btn-outline-success pull-right",
     attrs: {
       type: "button"
@@ -91225,7 +91225,9 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-save"
-  }), _vm._v(" Save For Approval")])]) : _vm.params.style.costing_status === "2" ? _c("div", [_c("h5", {
+  }), _vm._v(" Save For Approval")]) : _c("span", {
+    staticClass: "text-danger pull-right f-16"
+  }, [_vm._v("IE Incomplete")])]) : _vm.params.style.costing_status === "2" ? _c("div", [_c("h5", {
     staticClass: "text-yellow"
   }, [_vm._v("Pending approval of this style costing, please contact " + _vm._s(_vm.params.style.costing_history.notified_users) + ".")])]) : _vm._e(), _vm._v(" "), _vm.params.style.costing_status === "3" ? _c("div", [_c("br"), _vm._v(" "), _c("h5", {
     staticClass: "text-danger"

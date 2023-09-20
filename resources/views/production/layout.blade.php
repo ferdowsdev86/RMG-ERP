@@ -14,8 +14,8 @@
 
    <link href="{{ asset('css/vuetify.min.css') }}" rel="stylesheet">
    <!-- Styles -->
-   <link href="{{ asset('css/app.css') }}" rel="stylesheet" media='screen,print'>
-   <link rel="stylesheet" href="{{ asset('assets/css/all.css') }}" media='screen,print'>
+   <link href="{{ mix('css/app.css') }}" rel="stylesheet" media='screen,print'>
+   <link rel="stylesheet" href="{{ mix('assets/css/all.css') }}" media='screen,print'>
    @stack('css')
    {{-- Custom CSS --}}
    <link rel="stylesheet" href="{{ asset('assets/css/custom.css') }}" media='screen,print'>
@@ -209,8 +209,8 @@
 
       </div>
    </div>
-   <script src="{{ asset('js/production_app.js') }}"></script>
-   <script src="{{asset('assets/js/all.js')}}"></script>
+   <script src="{{ mix('js/production_app.js') }}"></script>
+   <script src="{{ mix('assets/js/all.js') }}"></script>
    <script>
       var count = 0;
         var refreshIntervalId =setInterval(function(){ 

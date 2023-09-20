@@ -102,7 +102,7 @@ __webpack_require__.r(__webpack_exports__);
 window.Pusher = !(function webpackMissingModule() { var e = new Error("Cannot find module 'pusher-js'"); e.code = 'MODULE_NOT_FOUND'; throw e; }());
 window.Echo = new !(function webpackMissingModule() { var e = new Error("Cannot find module 'laravel-echo'"); e.code = 'MODULE_NOT_FOUND'; throw e; }())({
   broadcaster: 'pusher',
-  key: '4d8c19fde7475cb25a28',
+  key: '34e7ed62cc836ee5ad58',
   cluster: 'ap1',
   forceTLS: true
 });

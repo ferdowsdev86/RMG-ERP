@@ -1,6 +1,6 @@
 <template>
     <div>
-        <div class="iq-card iq-accordion-block accordion-active" v-if="displayForm" style="margin-top: -50px;">
+        <div class="iq-card iq-accordion-block accordion-active" v-if="displayForm">
             <div class="active-mat clearfix">
                 <div class="container-fluid">
                     <div class="row">
@@ -74,7 +74,7 @@
                 </div>
             </div>
         </div>
-        <div v-if="!displayForm" class="row" style="margin-top: -70px;">
+        <div v-if="!displayForm" class="row">
             <div class="col-sm-12">
                 <div class="panel">
                     <div class="panel-body" id="report-section">

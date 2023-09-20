@@ -21026,18 +21026,21 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "order_code"
         }, {
           sl: 9,
-          name: "item_name"
+          name: "item_category"
         }, {
           sl: 10,
-          name: "pi_qty"
+          name: "item_name"
         }, {
           sl: 11,
-          name: "pi_value"
+          name: "pi_qty"
         }, {
           sl: 12,
-          name: "garments_qty"
+          name: "pi_value"
         }, {
           sl: 13,
+          name: "garments_qty"
+        }, {
+          sl: 14,
           name: "uom"
         }];
       } else if (this.fields.report_type === "shipment_schedule") {

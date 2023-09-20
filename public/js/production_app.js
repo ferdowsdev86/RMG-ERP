@@ -8322,6 +8322,7 @@ __webpack_require__.r(__webpack_exports__);
         unit_id: null,
         production_date: ""
       },
+      summary: {},
       tableData: [],
       headerData: [],
       urldata: "",
@@ -8349,8 +8350,10 @@ __webpack_require__.r(__webpack_exports__);
         axios.post(this.url + "/production-tracking/daily-production-status", this.fields).then(function (response) {
           if (response.data.type === "success") {
             _this.tableData = response.data.value;
+            _this.summary = response.data.summary;
             _this.headerData = response.data.heading;
-            _this.totalVariationSummary = 0, _this.totalInSummary = 0, _this.totalOutSummary = 0, _this.totalTillTodayInSummary = 0, _this.totalTillTodayOutSummary = 0, _this.totalShortQtySummary = 0, console.log(_this.tableData);
+            _this.totalVariationSummary = 0, _this.totalInSummary = 0, _this.totalOutSummary = 0, _this.totalTillTodayInSummary = 0, _this.totalTillTodayOutSummary = 0, _this.totalShortQtySummary = 0,
+            // console.log(this.tableData);
             _this.loading = false;
             _this.urldata = _this.url + "/production-tracking/daily-production-status/report-data-excel?&" + query;
             //   setTimeout(function(){
@@ -29215,12 +29218,25 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-search"
-  }), _vm._v(" Generate")])])])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+  }), _vm._v(" Generate")]), _vm._v("\n                                  \n                            "), _vm.tableData.length > 0 ? _c("a", {
+    staticClass: "btn btn-primary hidden-print",
+    attrs: {
+      href: _vm.urldata,
+      target: "_blank",
+      id: "excel",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Excel Download"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o"
+  })]) : _vm._e()])])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "accordion-details"
   }, [_c("div", {
     staticClass: "panel"
   }, [_c("div", {
-    staticClass: "panel-body"
+    staticClass: "panel-body pt-0"
   }, [_vm.fields.unit_id === null ? _c("div", [_vm.fields.unit_id === null ? _c("h4", {
     staticClass: "text-center text-red"
   }, [_vm._v("Please Select Unit")]) : _vm._e()]) : _c("div", [_vm.loading ? _c("div", {
@@ -29246,33 +29262,6 @@ var render = function render() {
     }
   })]) : _c("div", {}, [_c("div", {
     staticClass: "headline"
-  }, [_c("div", {
-    staticClass: "row"
-  }, [_c("div", {
-    staticClass: "col-sm-3",
-    staticStyle: {
-      width: "25%",
-      "float": "left"
-    }
-  }, [_c("a", {
-    staticClass: "btn btn-xs btn-success hidden-print",
-    attrs: {
-      href: _vm.urldata,
-      target: "_blank",
-      id: "excel",
-      "data-toggle": "tooltip",
-      "data-placement": "top",
-      title: "",
-      "data-original-title": "Excel Download"
-    }
-  }, [_c("i", {
-    staticClass: "fa fa-file-excel-o"
-  })])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-6",
-    staticStyle: {
-      width: "50%",
-      "float": "left"
-    }
   }, [_c("h4", {
     staticStyle: {
       margin: "4px 10px",
@@ -29280,13 +29269,43 @@ var render = function render() {
       "text-align": "center",
       "text-transform": "capitalize"
     }
-  }, [_vm._v(_vm._s(_vm.headerData.unit_name) + " "), _c("br")]), _vm._v(" "), _c("h5", {
+  }, [_vm._v(_vm._s(_vm.headerData.unit_name) + " ")]), _vm._v(" "), _vm.tableData.length > 0 ? _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-sm-3 pb-0",
+    staticStyle: {
+      width: "25%",
+      "float": "left"
+    }
+  }, [_c("h5", {
+    staticStyle: {
+      "text-align": "left"
+    }
+  }, [_vm._v("\n                                            Day Input: "), _c("strong", [_vm._v(_vm._s(_vm.summary.in_qty))]), _vm._v(" "), _c("br"), _vm._v("\n                                            Achieved : "), _c("strong", [_vm._v(_vm._s(_vm.summary.out_qty))])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-6 pb-0",
+    staticStyle: {
+      width: "50%",
+      "float": "left"
+    }
+  }, [_c("h5", {
     staticStyle: {
       "text-align": "center",
       margin: "4px 10px",
       "font-weight": "500"
     }
-  }, [_vm._v("\n                                            Daily Production Status "), _c("br"), _vm._v("\n                                            Date : " + _vm._s(_vm.headerData.production_date) + "\n                                        ")])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                            Daily Production Status "), _c("br"), _vm._v("\n                                            Date : " + _vm._s(_vm.headerData.production_date) + "\n                                        ")])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-3 pb-0",
+    staticStyle: {
+      width: "25%",
+      "float": "left"
+    }
+  }, [_c("h5", {
+    staticStyle: {
+      "text-align": "left"
+    }
+  }, [_vm._v("\n                                            Short / Excess Qty: "), _c("strong", {
+    "class": parseInt(_vm.summary.short_qty > 0) ? "text-danger" : "text-success"
+  }, [_vm._v(_vm._s(Math.abs(_vm.summary.short_qty)))]), _vm._v(" "), _c("br"), _vm._v("\n                                            Target Efficiency : "), _c("strong", [_vm._v(_vm._s(_vm.summary.avg) + " %")])])])]) : _vm._e()]), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
     staticClass: "cost_making"
   }, [_c("table", {
     staticClass: "table table-bordered table-hover table-fixed table-head item-table-head table-quick"
@@ -29708,7 +29727,7 @@ var staticRenderFns = [function () {
     attrs: {
       width: "6%"
     }
-  }, [_vm._v("\n                                                Allocated "), _c("br"), _vm._v("\n                                                Qty for "), _c("br"), _vm._v("\n                                                Line\n                                            ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                Allocated "), _c("br"), _vm._v("\n                                                Qty for Line\n                                                \n                                            ")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
       "text-align": "center",
@@ -29818,7 +29837,7 @@ var staticRenderFns = [function () {
     attrs: {
       width: "6%"
     }
-  }, [_vm._v("\n                                                Total Plan "), _c("br"), _vm._v("\n                                                Target till "), _c("br"), _vm._v("\n                                                today\n                                            ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                Plan Target"), _c("br"), _vm._v("\n                                                 till today\n                                            ")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
       "text-align": "center",
@@ -160269,7 +160288,7 @@ Vue.component('finishing-production-report', __webpack_require__(/*! ../componen
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

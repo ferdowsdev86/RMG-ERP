@@ -233,11 +233,7 @@
                                 <div class="row pt-3" v-if="inputField.po_carton_info[selected_po_id]">
                                     <div class="col-3 py-0">
                                         <div class="form-group has-float-label">
-                                            <input type="text" v-model="
-                                                inputField.po_carton_info[
-                                                    selected_po_id
-                                                ].carton_size
-                                            " class="form-control" autocomplete="off" />
+                                            <input type="text" v-model="inputField.po_carton_info[selected_po_id].carton_size" class="form-control" autocomplete="off" />
                                             <label for="carton_size">Carton Size</label>
                                         </div>
                                     </div>

@@ -13353,7 +13353,7 @@ var render = function render() {
       name: "model",
       rawName: "v-model",
       value: _vm.inputField.po_carton_info[_vm.selected_po_id].carton_size,
-      expression: "\n                                            inputField.po_carton_info[\n                                                selected_po_id\n                                            ].carton_size\n                                        "
+      expression: "inputField.po_carton_info[selected_po_id].carton_size"
     }],
     staticClass: "form-control",
     attrs: {

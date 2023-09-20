@@ -298,7 +298,7 @@ class DailyLineTargetSetupService extends BaseService
                                 WHEN line_id = 631 THEN 451
                                 ELSE line_id END AS line_id")
                     )
-                    ->where('p.unit_id', $request->unit_id)
+                    ->where('p.unit_id', $unit_id)
                     ->whereIn('p.line_id', $getLineIds)
                     ->orderBy('p.line', 'asc')
                     ->get();
@@ -312,9 +312,9 @@ class DailyLineTargetSetupService extends BaseService
                                 ELSE line_id END AS line_id")
                     )
                     ->leftJoin('line_loading_target as t', 'p.id', 't.line_loading_id')
-                    ->where('p.unit_id', $request->unit_id)
+                    ->where('p.unit_id', $unit_id)
                     ->whereIn('p.line_id', $getLineIds)
-                    ->where('t.plan_date', $request->prod_date)
+                    ->where('t.plan_date', $production_date)
                     ->orderBy('p.line', 'asc')
                     ->groupBy('p.line_id')
                     ->get()

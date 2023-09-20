@@ -203,7 +203,7 @@ class DailyProductionStatusController extends Controller
                 return $p;
             });
             $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', $request->unit_id)->whereIn('line_id', collect($getTarget)->pluck('hr_line_id'))->get();
-            $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_id']);
+            $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_no']);
             $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
             $line_loading_target = DB::table('line_loading_target')->where('plan_date', $request->production_date)->whereIn('line_loading_id', $line_loading_plan->pluck('id'))->get();
             $line_loading_target = $line_loading_target->groupBy('line_loading_id');
@@ -216,7 +216,7 @@ class DailyProductionStatusController extends Controller
                     $l->value->map(function($a)use($l,$line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target){
                         // $a->shortQty = 0;
                         if(isset($a->po_id)&&$a->po_id!=''){
-                            $a->line_loading_plan = $line_loading_plan_l_p[$a->hr_line_id][$a->po_id]??null;
+                            $a->line_loading_plan = $line_loading_plan_l_p[$a->hr_line_id][$a->po_no]??null;
                             if($a->line_loading_plan == null){
                                 $a->line_loading_plan = $line_loading_plan_l_o[$a->hr_line_id][$a->order_code]??null;
                             }
@@ -257,7 +257,29 @@ class DailyProductionStatusController extends Controller
                 })->values();
                 
             })->values();
+            $summary['in_qty'] = 0;
+            $summary['out_qty'] = 0;
+            $summary['short_qty'] = 0;
+            $summary['avg'] = 0;
+            $summary['total_in_qty'] = 0;
+            $summary['total_out_qty'] = 0;
+            $summary['variation'] = 0;
+            // dd($prodData);   
+            foreach($prodData as $prod){
+                // day input, Achieved, Short / Excess from Plan target, Achieved Efficiency, Total Plan Target till today, Total Achv. till today, Variation
+                $summary['in_qty'] += collect($prod)->sum('in_qty')??0;
+                $summary['out_qty'] += collect($prod)->sum('out_qty')??0;
+                $summary['short_qty'] += collect($prod)->sum('short_qty')??0;
+                $summary['avg'] += collect($prod)->avg('avg')??0;
+                $summary['total_in_qty'] += collect($prod)->sum('total_in_qty')??0;
+                $summary['total_out_qty'] += collect($prod)->sum('total_out_qty')??0;
+                $summary['variation'] += collect($prod)->sum('variation')??0;
+            }
+            if($summary['avg'] > 0 && count($prodData) > 0){
+                $summary['avg'] = number_format($summary['avg'] / count($prodData), 2, '.', '');
+            }
             $data['value'] = $prodData;
+            $data['summary'] = $summary;
             $data['type'] = 'success';
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();

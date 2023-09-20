@@ -28147,6 +28147,7 @@ __webpack_require__.r(__webpack_exports__);
         stlFlag = 1;
         stlStatus = 'owner';
       }
+      // console.log(stlStatus)
       this.fields.stl_id = (_this$params$style$st = this.params.style.stl_id) !== null && _this$params$style$st !== void 0 ? _this$params$style$st : '';
       var sId = (_this$params$type_val = this.params.type_value.stl_id) !== null && _this$params$type_val !== void 0 ? _this$params$type_val : '';
       var showUrl = this.url + '/merch/style-costing-by-single-style';
@@ -28157,7 +28158,8 @@ __webpack_require__.r(__webpack_exports__);
       axios.get(showUrl, {
         params: {
           stl_id: sId,
-          stl_status: stlStatus
+          stl_status: stlStatus,
+          parent_stl_id: this.$attrs.stl_id
         }
       }).then(function (response) {
         // console.log(response.data);
@@ -90599,6 +90601,16 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "iq-card"
   }, [_c("div", {
+    staticClass: "iq-card-header d-flex m-0 customize-header"
+  }, [_c("div", {
+    staticClass: "iq-header-title w-100"
+  }, [_c("a", {
+    on: {
+      click: _vm.styleInfo
+    }
+  }, [_c("h4", {
+    staticClass: "card-title capitalize inline"
+  }, [_vm._v("\n\t                        " + _vm._s(_vm.params.style.stl_no) + " - Style Costing\n\t                    ")])])])]), _vm._v(" "), _c("div", {
     staticClass: "iq-card-body"
   }, [_c("div", {
     staticClass: "row"

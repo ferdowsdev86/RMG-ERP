@@ -56482,7 +56482,22 @@ var render = function render() {
     }
   }, [_vm._v("Page Break Before Signature")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 text-right"
-  }, [_c("button", {
+  }, [_c("a", {
+    staticClass: "btn btn-sm btn-success hidden-print mr-3",
+    staticStyle: {
+      "font-size": "14px"
+    },
+    attrs: {
+      href: "/commercial/cash-incentive/download-excel?id=".concat(_vm.item.id, "&&type=3"),
+      target: "_blank",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Excel Download"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o"
+  })]), _vm._v(" "), _c("button", {
     staticClass: "btn btn-sm btn-primary hidden-print",
     staticStyle: {
       "font-size": "14px"

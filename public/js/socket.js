@@ -6382,9 +6382,11 @@ __webpack_require__.r(__webpack_exports__);
 
 
 window.Pusher = pusher_js__WEBPACK_IMPORTED_MODULE_1___default.a;
+var pusherKey = '601c2e481e8396f16def';
+if (false) {}
 window.Echo = new laravel_echo__WEBPACK_IMPORTED_MODULE_0__["default"]({
   broadcaster: 'pusher',
-  key: '34e7ed62cc836ee5ad58',
+  key: pusherKey,
   cluster: 'ap1',
   forceTLS: true
 });

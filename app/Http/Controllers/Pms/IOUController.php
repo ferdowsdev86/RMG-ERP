@@ -46,11 +46,11 @@ class IOUController extends BaseController
             $no = $request->input('start');
             foreach ($list as $value) {
                 $action = '';
-                if(auth()->user()->canany(['iou-edit'])){
-                    $action .= ' <a class="dropdown-item btn btn-sm" href="'.url("pms/iou/$value->id").'"><i class="fa fa-edit text-primary mr-2"></i> Edit</a>';
+                if(auth()->user()->canany(['iou-edit']) && $value->approval_status == 0){
+                    $action .= ' <a class="dropdown-item btn btn-sm edit_item" href="javascript:void(0);" data-id="'.$value->id.'"><i class="fa fa-edit text-primary mr-2"></i> Edit</a>';
                 }
                 if(auth()->user()->canany(['iou-view'])){
-                    $action .= ' <a class="dropdown-item btn btn-sm" href="'.url("pms/iou/$value->id").'"><i class="fa fa-eye text-warning mr-2"></i> View</a>';
+                    $action .= ' <a class="dropdown-item btn btn-sm view_item" href="javascript:void(0);" data-code="'.$value->iou_code.'" data-id="'.$value->id.'"><i class="fa fa-eye text-warning mr-2"></i> View</a>';
                 }
                 if(auth()->user()->canany(['iou-edit']) && $value->status == 0){
                     $action .= ' <a class="dropdown-item btn btn-sm send_finance" href="javascript:void(0);" data-code="'.$value->iou_code.'" data-id="'.$value->id.'"><i class="fa fa-share-square-o text-success mr-2"></i> Send To Finance</a>';
@@ -58,7 +58,7 @@ class IOUController extends BaseController
                 $no++;
                 $row = [];
                 $row[] = $no;
-                $row[] = $value->iou_code;
+                $row[] = '<a class="view_item" href="javascript:void(0);" data-code="'.$value->iou_code.'" data-id="'.$value->id.'">'.$value->iou_code.'</a>';
                 $row[] = $value->iou_date;
                 $row[] = collect($value->ijo)->count() > 0 ? collect($value->ijo)->first()->total_ijo : 0;
                 $row[] = $value->total_amount;
@@ -75,10 +75,10 @@ class IOUController extends BaseController
     private function generateIOUNO()
     {
         $iou = DB::table('pms.iou')->orderByDesc('id')->first();
-        $iou_no = 'IOU-'.date('y').'-0001';
+        $iou_no = 'IOU-'.date('y').'-01';
         if($iou)
         {
-            $iou_no = 'IOU-'.date('y').'-'.($iou->id+1);
+            $iou_no = 'IOU-'.date('y').'-'.sprintf("%02d", $iou->id+1);
         }
         if(DB::table('pms.iou')->where('iou_code',$iou_no)->exists())
         {
@@ -94,6 +94,7 @@ class IOUController extends BaseController
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
+
             if(empty($request->update_id))
             {
                 $iou_code = $this->generateIOUNO();
@@ -105,7 +106,7 @@ class IOUController extends BaseController
             }
             if($iou_data)
             {
-                $iou_po_old_list = collect($iou->po)->pluck('po_id')->all();
+                $iou_po_old_list = collect($iou_data->po)->pluck('id')->all();
                 $iou_po_new_list = collect($request->form_data)->pluck('po_id')->all();
                 $iou_po_removed_list = array_diff($iou_po_old_list,$iou_po_new_list);
                 if($request->has('form_data') && count($request->form_data) > 0)
@@ -135,6 +136,21 @@ class IOUController extends BaseController
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function show(int $id)
+    {
+        $data['status'] = 'error';
+        try {
+            $data['iou'] = IOU::with('po','receiver','approver')->findOrFail($id);
+            if($data['iou'])
+            {
+                $data['status'] = 'success';
+            }
+        } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
         }
         return response()->json($data);

@@ -19,9 +19,12 @@
     #example th:nth-child(4) input{
       width: 90% !important;
     }
-    #example th:nth-child(6) select{
-      width: 90% !important;
+    #example th:nth-child(6) input{
+      width: 80px !important;
     }
+    /*#example th:nth-child(12) select{
+      width: 120px !important;
+    }*/
     #example th:nth-child(7) input{
       width: 90% !important;
     }
@@ -89,7 +92,7 @@
                                     <th width="8%">Style Reference 2</th>
                                     <th width="2%">SMV</th>
                                     <th width="5%">FOB</th>
-                                    <th width="8%">Local Agent</th>
+                                    <th width="8%">Agent</th>
                                     <th width="17%">Style Status</th>
                                     <th width="2%">Action</th>
                                   </tr>

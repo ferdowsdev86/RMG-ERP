@@ -7,14 +7,16 @@ use App\Models\PmsModels\IOU;
 use App\Models\PmsModels\Suppliers;
 use App\Models\PmsModels\Accounts\Tag;
 use App\Http\Controllers\BaseController;
+use App\Models\PmsModels\EmployeeLedger;
 use App\Services\Finance\FinanceService;
+use App\Models\PmsModels\SupplierPayment;
 use App\Models\PmsModels\Accounts\Company;
 use App\Models\PmsModels\Accounts\CostCentre;
+use App\Models\PmsModels\Accounts\BankAccount;
 use App\Models\PmsModels\Accounts\CurrencyType;
+use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\PmsModels\Accounts\AdvanceCategory;
-use App\Models\PmsModels\Accounts\BankAccount;
-use App\Models\PmsModels\EmployeeLedger;
 
 class IOUController extends BaseController
 {
@@ -63,16 +65,19 @@ class IOUController extends BaseController
                     $action .= ' <a class="dropdown-item btn btn-sm" href="'.url("accounting/iou/$value->id/edit").'"><i class="fa fa-edit text-primary mr-2"></i> Edit</a>';
                 }
                 if(auth()->user()->canany(['finance-iou-view'])){
-                    $action .= ' <a class="dropdown-item btn btn-sm" data-id="'.$value->id.'"><i class="fa fa-eye text-warning mr-2"></i> View</a>';
+                    $action .= ' <a class="dropdown-item btn btn-sm view_item" href="javascript:void(0);" data-id="'.$value->id.'" data-code="'.$value->iou_code.'"><i class="fa fa-eye text-warning mr-2"></i> View</a>';
+                }
+                if(auth()->user()->canany(['finance-iou-edit']) && $value->approval_status == 0){
+                    $action .= ' <a class="dropdown-item btn btn-sm reject_item" href="javascript:void(0);" data-id="'.$value->id.'" data-code="'.$value->iou_code.'" ><i class="fa fa-undo text-danger mr-2"></i> Reject</a>';
                 }
                 $no++;
                 $row = [];
                 $row[] = $no;
-                $row[] = $value->iou_code;
+                $row[] = '<a class="view_item" href="javascript:void(0);" data-code="'.$value->iou_code.'" data-id="'.$value->id.'">'.$value->iou_code.'</a>';
                 $row[] = $value->iou_date;
                 $row[] = collect($value->ijo)->count() > 0 ? collect($value->ijo)->first()->total_ijo : 0;
                 $row[] = $value->total_amount;
-                $row[] = $value->payment_type ? optional($value->receiver)->name.' ('.optional($value->receiver)->associate_id.')' : '';
+                $row[] = optional($value->receiver)->name.' ('.optional($value->receiver)->associate_id.')';
                 $row[] = $value->payment_type ? optional($value->approver)->name.' ('.optional($value->approver)->associate_id.')' : '';
                 $row[] = $value->approved_date ? date('d-M-Y',strtotime($value->approved_date)) : '';
                 $row[] = $value->payment_type ? ucfirst(str_replace('-',' ',$value->payment_type)) : '';
@@ -115,6 +120,7 @@ class IOUController extends BaseController
         }
     }
 
+
     public function update(Request $request)
     {
         $data['status'] = 'error';
@@ -126,7 +132,18 @@ class IOUController extends BaseController
 
             if($iou_data)
             {
-                $iou = IOU::with(['employee','fiscalYear','cost_center','currency','debit_coa','credit_coa'])->findOrFail($request->update_id);
+                $iou = IOU::with(['employee','po','fiscalYear','cost_center','currency','debit_coa','credit_coa'])->findOrFail($request->update_id);
+                PurchaseOrder::whereIn('id',collect($iou->po)->pluck('id')->all())->update([
+                    'is_send'     =>   'yes',
+                    'cash_status' => "approved",
+                ]);
+
+                SupplierPayment::where('purchase_order_id',collect($iou->po)->pluck('id')->all())
+                    ->where('bill_type', "po-advance")
+                    ->update([
+                        'status' =>"audited",
+                    ]);
+
 
                 $rate = getExchangeRates($request->pcr_id, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
                 $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
@@ -195,12 +212,32 @@ class IOUController extends BaseController
     {
         $data['status'] = 'error';
         try {
-            $iou_data = IOU::with('po')->find($id);
-
+            $data['iou'] = IOU::with('po','receiver','approver','debit_coa','credit_coa')->findOrFail($id);
+            if($data['iou'])
+            {
+                $data['status'] = 'success';
+            }
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
         }
         return response()->json($data);
     }
 
+    public function reject_iou(int $id)
+    {
+        $data['status'] = 'error';
+        try {
+            $status_update = IOU::find($id)->update(['approval_status'=>'2']);
+            if($status_update)
+            {
+                $data['status'] = 'success';
+                $data['message'] = 'Rejected successfully';
+            }else{
+                $data['message'] = 'Failed to reject!';
+            }
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
 }

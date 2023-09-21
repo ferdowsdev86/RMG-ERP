@@ -302,14 +302,16 @@ class LineLoadingPlanController extends Controller
             $getPrePlan = DB::table('line_loading_plan')->select('id', 'unit_id', 'line_id', 'po_id', 'input_date')->where('unit_id', $request->unit)->get();
             $getPrePlanIds = array_column($getPrePlan->toArray(), 'id');
             // delete child info 
-            DB::table('line_loading_target')->whereIn('line_loading_id', $getPrePlanIds)->where('plan_date', '>=', $toDate)->delete();
+            DB::table('line_loading_target')->whereIn('line_loading_id', $getPrePlanIds)->delete();
+            // DB::table('line_loading_target')->whereIn('line_loading_id', $getPrePlanIds)->where('plan_date', '>=', $toDate)->delete();
+            DB::table('line_loading_plan')->where('unit_id', $request->unit)->delete();
             $details_plan = [];
             // dd($values);
             foreach ($values as $key => $value_plan) {
                 $details = $value_plan['details'];
                 unset($value_plan['details']);
-                $planData = collect($value_plan)->except(['unit_id', 'line_id', 'order_no', 'style_no', 'po_no', 'color_name'])->toArray();
-                $plan = LineLoadingPlan::updateOrCreate(
+                /*$planData = collect($value_plan)->except(['unit_id', 'line_id', 'order_no', 'style_no', 'po_no', 'color_name'])->toArray();
+                $plan = LineLoadingPlan::firstOrNew(
                     [
                         'unit_id' => $value_plan['unit_id'],
                         'line_id' => $value_plan['line_id'],
@@ -320,7 +322,8 @@ class LineLoadingPlanController extends Controller
                     ],
                     $planData
                 );
-                // $plan = LineLoadingPlan::create($value_plan);
+                $plan->save();*/
+                $plan = LineLoadingPlan::create($value_plan);
                 $id = $plan->id;
                 // $details_plan = [];
                 // dd($details);
@@ -394,9 +397,94 @@ class LineLoadingPlanController extends Controller
                             ->bulkup($u);
                         }
                     }
-                }    
-                
+                }
             }
+
+            // update last pt sewing daily line target
+            $dates = [date('Y-m-d', strtotime('-1 days')), date('Y-m-d')];
+            // dd($dates);
+            $ptUpdate = [];
+            foreach ($dates as $key => $date) {
+                $getSewing = DB::table('pt_sewing_daily_line_targets')
+                    ->select('id', 'hr_line_id')
+                    ->where('hr_unit_id', $request->unit)
+                    ->where('production_date', $date)
+                    ->where('opr_id', 2)
+                    ->get();
+                    
+                if(count($getSewing) > 0){
+                    $getLineIds = array_column($getSewing->toArray(), 'hr_line_id');
+                    $getLinePlan = DB::table('line_loading_plan as p')
+                        ->select('p.allocated_qty', 'p.manpower', 'p.line', 'p.order_no', 'p.po_no',
+                            DB::raw("CASE
+                                    WHEN line_id = 632 THEN 461
+                                    WHEN line_id = 633 THEN 461
+                                    WHEN line_id = 630 THEN 451
+                                    WHEN line_id = 631 THEN 451
+                                    ELSE line_id END AS line_id")
+                        )
+                        ->where('p.unit_id', $request->unit)
+                        ->whereIn('p.line_id', $getLineIds)
+                        ->orderBy('p.line', 'asc')
+                        ->get();
+                    $getLineTarget = DB::table('line_loading_plan as p')
+                        ->select(DB::raw("SUM(t.plan_target) as plan_target"),
+                            DB::raw("CASE
+                                    WHEN line_id = 632 THEN 461
+                                    WHEN line_id = 633 THEN 461
+                                    WHEN line_id = 630 THEN 451
+                                    WHEN line_id = 631 THEN 451
+                                    ELSE line_id END AS line_id")
+                        )
+                        ->leftJoin('line_loading_target as t', 'p.id', 't.line_loading_id')
+                        ->where('p.unit_id', $request->unit)
+                        ->whereIn('p.line_id', $getLineIds)
+                        ->where('t.plan_date', $date)
+                        ->orderBy('p.line', 'asc')
+                        ->groupBy('p.line_id')
+                        ->get()
+                        ->keyBy('line_id');
+                    
+                    $lineWisePlan = collect($getLinePlan)->groupBy('line_id', true)->map(function($q, $lk)use($getLineTarget){
+                        $p = (object)[];
+                        $p->manpower = $q->where('manpower', '>', 0)->pluck('manpower')->first()??0;
+                        $p->plan_target = $getLineTarget[$lk]->plan_target??0;
+                        $p->allocated_qty = $q->sum('allocated_qty')??0;
+                        return $p;
+                    });
+                    foreach ($getSewing as $key => $ptSew) {
+                        if(isset($lineWisePlan[$ptSew->hr_line_id])){
+                            $allocated_qty = $lineWisePlan[$ptSew->hr_line_id]->allocated_qty??0;
+                            $plan_target = $lineWisePlan[$ptSew->hr_line_id]->plan_target??0;
+                            $manpower = $lineWisePlan[$ptSew->hr_line_id]->manpower??0;
+
+                            $p = [
+                                'number_worker' => $manpower,
+                                'plan_target' => $plan_target,
+                                'allocated_qty' => $allocated_qty
+                            ];
+                            $ptUpdate[] =
+                            [
+                                'data' => $p,
+                                'keyval' => $ptSew->id
+                            ];
+                        }
+                    }
+                }
+            }
+
+            if(count($ptUpdate) > 0){
+                $ptChunkUpdate = array_chunk($ptUpdate, 100);
+                foreach ($ptChunkUpdate as $key => $u) {
+                    if(count($u) > 0){
+                        (new QueryExtra)
+                        ->table('pt_sewing_daily_line_targets')
+                        ->whereKey('id')
+                        ->bulkup($u);
+                    }
+                }
+            }
+
             DB::commit();
             $result['type'] = 'success';
             $result['message'] = 'Successfully upload';

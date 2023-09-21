@@ -21026,18 +21026,21 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "order_code"
         }, {
           sl: 9,
-          name: "item_name"
+          name: "item_category"
         }, {
           sl: 10,
-          name: "pi_qty"
+          name: "item_name"
         }, {
           sl: 11,
-          name: "pi_value"
+          name: "pi_qty"
         }, {
           sl: 12,
-          name: "garments_qty"
+          name: "pi_value"
         }, {
           sl: 13,
+          name: "garments_qty"
+        }, {
+          sl: 14,
           name: "uom"
         }];
       } else if (this.fields.report_type === "shipment_schedule") {
@@ -28147,6 +28150,7 @@ __webpack_require__.r(__webpack_exports__);
         stlFlag = 1;
         stlStatus = 'owner';
       }
+      // console.log(stlStatus)
       this.fields.stl_id = (_this$params$style$st = this.params.style.stl_id) !== null && _this$params$style$st !== void 0 ? _this$params$style$st : '';
       var sId = (_this$params$type_val = this.params.type_value.stl_id) !== null && _this$params$type_val !== void 0 ? _this$params$type_val : '';
       var showUrl = this.url + '/merch/style-costing-by-single-style';
@@ -28157,7 +28161,8 @@ __webpack_require__.r(__webpack_exports__);
       axios.get(showUrl, {
         params: {
           stl_id: sId,
-          stl_status: stlStatus
+          stl_status: stlStatus,
+          parent_stl_id: this.$attrs.stl_id
         }
       }).then(function (response) {
         // console.log(response.data);
@@ -90599,6 +90604,16 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "iq-card"
   }, [_c("div", {
+    staticClass: "iq-card-header d-flex m-0 customize-header"
+  }, [_c("div", {
+    staticClass: "iq-header-title w-100"
+  }, [_c("a", {
+    on: {
+      click: _vm.styleInfo
+    }
+  }, [_c("h4", {
+    staticClass: "card-title capitalize inline"
+  }, [_vm._v("\n\t                        " + _vm._s(_vm.params.style.stl_no) + " - Style Costing\n\t                    ")])])])]), _vm._v(" "), _c("div", {
     staticClass: "iq-card-body"
   }, [_c("div", {
     staticClass: "row"

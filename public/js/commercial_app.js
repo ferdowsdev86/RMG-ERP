@@ -2626,6 +2626,7 @@ __webpack_require__.r(__webpack_exports__);
   data: function data() {
     return {
       loader: true,
+      btnLoader: false,
       viewModal: false,
       isCheckAll: false,
       modalType: "Add",
@@ -2967,7 +2968,9 @@ __webpack_require__.r(__webpack_exports__);
       } else if (!this.invoice_list.length) {
         $.notify('Please checked at least one invoice!', 'error');
       } else {
+        this.btnLoader = true;
         axios.post("/commercial/bank/bank-advice", this.fields).then(function (res) {
+          _this12.btnLoader = false;
           if (res.data.type === 'success') {
             _this12.filteredData.unshift(res.data.value);
             _this12.dialog = false;
@@ -44615,7 +44618,9 @@ var render = function render() {
         _vm.modalType === "Add" ? _vm.save() : _vm.update();
       }
     }
-  }, [_c("i", {
+  }, [_vm.btnLoader ? _c("i", {
+    staticClass: "fa fa-spinner fa-spin"
+  }) : _c("i", {
     staticClass: "las la-check"
   }), _vm._v("\n                                " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update") + "\n                            ")])])])])])])]) : _vm._e(), _vm._v(" "), _vm.viewModal ? _c("ViewModal", {
     attrs: {
@@ -56477,7 +56482,22 @@ var render = function render() {
     }
   }, [_vm._v("Page Break Before Signature")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 text-right"
-  }, [_c("button", {
+  }, [_c("a", {
+    staticClass: "btn btn-sm btn-success hidden-print mr-3",
+    staticStyle: {
+      "font-size": "14px"
+    },
+    attrs: {
+      href: "/commercial/cash-incentive/download-excel?id=".concat(_vm.item.id, "&&type=3"),
+      target: "_blank",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Excel Download"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o"
+  })]), _vm._v(" "), _c("button", {
     staticClass: "btn btn-sm btn-primary hidden-print",
     staticStyle: {
       "font-size": "14px"

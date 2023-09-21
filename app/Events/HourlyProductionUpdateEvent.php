@@ -25,8 +25,6 @@ class HourlyProductionUpdateEvent implements ShouldBroadcastNow
     public function __construct(array $productionData)
     {
         $this->productionData = $productionData;
-        
-        DB::table('error')->insert(['msg'=> 'broadcasting time-'.date('Y-m-d H:i:s')]);
     }
 
     /**

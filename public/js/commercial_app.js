@@ -2626,6 +2626,7 @@ __webpack_require__.r(__webpack_exports__);
   data: function data() {
     return {
       loader: true,
+      btnLoader: false,
       viewModal: false,
       isCheckAll: false,
       modalType: "Add",
@@ -2967,7 +2968,9 @@ __webpack_require__.r(__webpack_exports__);
       } else if (!this.invoice_list.length) {
         $.notify('Please checked at least one invoice!', 'error');
       } else {
+        this.btnLoader = true;
         axios.post("/commercial/bank/bank-advice", this.fields).then(function (res) {
+          _this12.btnLoader = false;
           if (res.data.type === 'success') {
             _this12.filteredData.unshift(res.data.value);
             _this12.dialog = false;
@@ -44615,7 +44618,9 @@ var render = function render() {
         _vm.modalType === "Add" ? _vm.save() : _vm.update();
       }
     }
-  }, [_c("i", {
+  }, [_vm.btnLoader ? _c("i", {
+    staticClass: "fa fa-spinner fa-spin"
+  }) : _c("i", {
     staticClass: "las la-check"
   }), _vm._v("\n                                " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update") + "\n                            ")])])])])])])]) : _vm._e(), _vm._v(" "), _vm.viewModal ? _c("ViewModal", {
     attrs: {

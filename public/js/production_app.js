@@ -8322,6 +8322,7 @@ __webpack_require__.r(__webpack_exports__);
         unit_id: null,
         production_date: ""
       },
+      summary: {},
       tableData: [],
       headerData: [],
       urldata: "",
@@ -8349,8 +8350,10 @@ __webpack_require__.r(__webpack_exports__);
         axios.post(this.url + "/production-tracking/daily-production-status", this.fields).then(function (response) {
           if (response.data.type === "success") {
             _this.tableData = response.data.value;
+            _this.summary = response.data.summary;
             _this.headerData = response.data.heading;
-            _this.totalVariationSummary = 0, _this.totalInSummary = 0, _this.totalOutSummary = 0, _this.totalTillTodayInSummary = 0, _this.totalTillTodayOutSummary = 0, _this.totalShortQtySummary = 0, console.log(_this.tableData);
+            _this.totalVariationSummary = 0, _this.totalInSummary = 0, _this.totalOutSummary = 0, _this.totalTillTodayInSummary = 0, _this.totalTillTodayOutSummary = 0, _this.totalShortQtySummary = 0,
+            // console.log(this.tableData);
             _this.loading = false;
             _this.urldata = _this.url + "/production-tracking/daily-production-status/report-data-excel?&" + query;
             //   setTimeout(function(){
@@ -8871,6 +8874,7 @@ __webpack_require__.r(__webpack_exports__);
       largestNthHour: 0,
       totalProd: 0,
       lines: [],
+      sortedLine: [],
       daily_target: [],
       headerData: [],
       urldata: "",
@@ -8951,22 +8955,88 @@ __webpack_require__.r(__webpack_exports__);
         var resultArray = $.map(self.resultData, function (value, index) {
           return [value];
         });
+        // return resultArray;
         $('.app-loader').hide();
-        return resultArray.sort(function (a, b) {
-          var modifier = 1;
-          if (self.sort.desc) modifier = -1;
-          if (self.sort.format === 'digit') {
-            if (self.sort.desc) {
-              return a[field] - b[field];
+        var resultDataArray = [];
+        var _resultDataArray = [];
+        var _r = [];
+        if (!this.isAllReport) {
+          // run sort on only line rows
+          var resArray = resultArray.filter(function (res) {
+            return !res.isItTotal;
+          });
+          resultDataArray = resArray.sort(function (a, b) {
+            var firstOperand = parseInt(a.line_no);
+            var secondOperand = parseInt(b.line_no);
+            var modifier = 1;
+            if (a.isItTotal) return 0;
+            if (isNaN(firstOperand) || isNaN(secondOperand)) {
+              // as digit
+              if (a.line_no < b.line_no) return -1 * modifier;
+              if (a.line_no > b.line_no) return 1 * modifier;
             } else {
-              return b[field] - a[field];
+              // as text
+              if (firstOperand < secondOperand) return -1 * modifier;
+              if (firstOperand > secondOperand) return 1 * modifier;
             }
-          } else {
-            if (a[field] < b[field]) return -1 * modifier;
-            if (a[field] > b[field]) return 1 * modifier;
             return 0;
-          }
-        });
+          });
+          resArray = resultArray.filter(function (res) {
+            return res.isItTotal;
+          });
+          resultDataArray = resultDataArray.concat(resArray);
+          return resultDataArray;
+        } else {
+          var allFloorTotalRow = resultArray.filter(function (res) {
+            return res.floorId == undefined;
+          });
+          var allRowsWithoutAllFloorTotal = resultArray.filter(function (res) {
+            return res.floorId != undefined;
+          });
+          var allRowsWithoutAllFloorTotalGrp = allRowsWithoutAllFloorTotal.reduce(function (acc, obj) {
+            var key = obj.floorId;
+            if (!acc[key]) {
+              acc[key] = [];
+            }
+            acc[key].push(obj);
+            return acc;
+          }, {});
+          var grpKeys = Object.keys(allRowsWithoutAllFloorTotalGrp);
+          grpKeys.forEach(function (key) {
+            var item = allRowsWithoutAllFloorTotalGrp[key];
+            var resArray = item.filter(function (res) {
+              return !res.isItTotal;
+            });
+            _resultDataArray = resArray.sort(function (a, b) {
+              var firstOperand = parseInt(a.line_no);
+              var secondOperand = parseInt(b.line_no);
+              var modifier = 1;
+              if (a.isItTotal) return 0;
+              if (isNaN(firstOperand) || isNaN(secondOperand)) {
+                // as digit
+                if (a.line_no < b.line_no) return -1 * modifier;
+                if (a.line_no > b.line_no) return 1 * modifier;
+              } else {
+                // as text
+                if (firstOperand < secondOperand) return -1 * modifier;
+                if (firstOperand > secondOperand) return 1 * modifier;
+              }
+              return 0;
+            });
+            resArray = item.filter(function (res) {
+              return res.isItTotal;
+            });
+            _resultDataArray = _resultDataArray.concat(resArray);
+            _r.push(_resultDataArray);
+          });
+          _r.map(function (_y) {
+            _y.map(function (p) {
+              resultDataArray.push(p);
+            });
+          });
+          resultDataArray.push(allFloorTotalRow[0]);
+          return resultDataArray;
+        }
       } catch (error) {
         console.log(error);
       }
@@ -9035,9 +9105,6 @@ __webpack_require__.r(__webpack_exports__);
         }
         if (i == largestNthHour) break;
       }
-
-      // console.log(index)
-
       var prevDailyTarget = parseInt((_this$resultData$inde = this.resultData[index].daily_target) !== null && _this$resultData$inde !== void 0 ? _this$resultData$inde : 0);
       this.resultData[index].daily_target = parseInt(e.target_qty);
       this.resultData[index].total_prod = totalProdQty;
@@ -9047,8 +9114,6 @@ __webpack_require__.r(__webpack_exports__);
         var _this$resultData$last;
         // Floor total Row Manupulation
         var lastRowKey = this.resultData.length - 1;
-        // console.log(lastRowKey)
-        // console.log(this.resultData[lastRowKey].daily_target);
         this.resultData[lastRowKey].daily_target = parseInt((_this$resultData$last = this.resultData[lastRowKey].daily_target) !== null && _this$resultData$last !== void 0 ? _this$resultData$last : 0) - prevDailyTarget + parseInt(e.target_qty);
         this.resultData[lastRowKey][key] = parseInt(this.resultData[lastRowKey][key]) - parseInt(preQty) + parseInt(this.resultData[index][key]);
         this.resultData[lastRowKey].total_prod = parseInt(this.resultData[lastRowKey].total_prod) - parseInt(preQty) + parseInt(this.resultData[index][key]);
@@ -9306,6 +9371,7 @@ __webpack_require__.r(__webpack_exports__);
                   tableRow.total_prod = line.total_production;
                   tableRow.balance_prod = line.balance_production;
                   tableRow.line_id = line.line_id;
+                  tableRow.floorId = floorKey;
                   tableRow.production_date = _this2.fields.production_date;
                   tableRow.isFloor = false;
                   var _newNthClass = [];
@@ -9346,6 +9412,7 @@ __webpack_require__.r(__webpack_exports__);
 
                 // total row calculation
                 var tableRow = {};
+                tableRow.isItTotal = true;
                 tableRow.line_no = floorName;
                 tableRow.isFloor = true;
                 tableRow.floorId = floorKey;
@@ -9359,6 +9426,7 @@ __webpack_require__.r(__webpack_exports__);
                 _this2.resultData.push(tableRow);
               });
               var tableRow = {};
+              tableRow.isItTotal = true;
               tableRow.line_no = 'All Floors';
               tableRow.daily_target = total_daily_target; // this.totalTargetQty;
               tableRow.total_prod = _this2.totalTotalProduction;
@@ -9387,6 +9455,7 @@ __webpack_require__.r(__webpack_exports__);
                 tableRow.balance_prod = line.balance_production;
                 tableRow.line_id = responseDataKeys[lineK];
                 tableRow.production_date = _this2.fields.production_date;
+                tableRow.isItTotal = false;
                 var newNthClass = [];
                 for (var _i5 = 1; _i5 <= _this2.largestNthHour; _i5++) {
                   _this2.hourData[key][_i5] = line.hours[_i5] ? line.hours[_i5] : 0;
@@ -9415,6 +9484,7 @@ __webpack_require__.r(__webpack_exports__);
 
               // total row calculation
               var _tableRow = {};
+              _tableRow.isItTotal = true;
               _tableRow.line_no = _this2.attributes.floors[_this2.fields.floor_id];
               _tableRow.daily_target = daily_target;
               var _loop = function _loop(_i6) {
@@ -9586,6 +9656,7 @@ __webpack_require__.r(__webpack_exports__);
       largestNthHour: 0,
       totalProd: 0,
       lines: [],
+      sortedLine: [],
       daily_target: [],
       headerData: [],
       urldata: "",
@@ -9666,22 +9737,88 @@ __webpack_require__.r(__webpack_exports__);
         var resultArray = $.map(self.resultData, function (value, index) {
           return [value];
         });
+        // return resultArray;
         $('.app-loader').hide();
-        return resultArray.sort(function (a, b) {
-          var modifier = 1;
-          if (self.sort.desc) modifier = -1;
-          if (self.sort.format === 'digit') {
-            if (self.sort.desc) {
-              return a[field] - b[field];
+        var resultDataArray = [];
+        var _resultDataArray = [];
+        var _r = [];
+        if (!this.isAllReport) {
+          // run sort on only line rows
+          var resArray = resultArray.filter(function (res) {
+            return !res.isItTotal;
+          });
+          resultDataArray = resArray.sort(function (a, b) {
+            var firstOperand = parseInt(a.line_no);
+            var secondOperand = parseInt(b.line_no);
+            var modifier = 1;
+            if (a.isItTotal) return 0;
+            if (isNaN(firstOperand) || isNaN(secondOperand)) {
+              // as digit
+              if (a.line_no < b.line_no) return -1 * modifier;
+              if (a.line_no > b.line_no) return 1 * modifier;
             } else {
-              return b[field] - a[field];
+              // as text
+              if (firstOperand < secondOperand) return -1 * modifier;
+              if (firstOperand > secondOperand) return 1 * modifier;
             }
-          } else {
-            if (a[field] < b[field]) return -1 * modifier;
-            if (a[field] > b[field]) return 1 * modifier;
             return 0;
-          }
-        });
+          });
+          resArray = resultArray.filter(function (res) {
+            return res.isItTotal;
+          });
+          resultDataArray = resultDataArray.concat(resArray);
+          return resultDataArray;
+        } else {
+          var allFloorTotalRow = resultArray.filter(function (res) {
+            return res.floorId == undefined;
+          });
+          var allRowsWithoutAllFloorTotal = resultArray.filter(function (res) {
+            return res.floorId != undefined;
+          });
+          var allRowsWithoutAllFloorTotalGrp = allRowsWithoutAllFloorTotal.reduce(function (acc, obj) {
+            var key = obj.floorId;
+            if (!acc[key]) {
+              acc[key] = [];
+            }
+            acc[key].push(obj);
+            return acc;
+          }, {});
+          var grpKeys = Object.keys(allRowsWithoutAllFloorTotalGrp);
+          grpKeys.forEach(function (key) {
+            var item = allRowsWithoutAllFloorTotalGrp[key];
+            var resArray = item.filter(function (res) {
+              return !res.isItTotal;
+            });
+            _resultDataArray = resArray.sort(function (a, b) {
+              var firstOperand = parseInt(a.line_no);
+              var secondOperand = parseInt(b.line_no);
+              var modifier = 1;
+              if (a.isItTotal) return 0;
+              if (isNaN(firstOperand) || isNaN(secondOperand)) {
+                // as digit
+                if (a.line_no < b.line_no) return -1 * modifier;
+                if (a.line_no > b.line_no) return 1 * modifier;
+              } else {
+                // as text
+                if (firstOperand < secondOperand) return -1 * modifier;
+                if (firstOperand > secondOperand) return 1 * modifier;
+              }
+              return 0;
+            });
+            resArray = item.filter(function (res) {
+              return res.isItTotal;
+            });
+            _resultDataArray = _resultDataArray.concat(resArray);
+            _r.push(_resultDataArray);
+          });
+          _r.map(function (_y) {
+            _y.map(function (p) {
+              resultDataArray.push(p);
+            });
+          });
+          resultDataArray.push(allFloorTotalRow[0]);
+          return resultDataArray;
+        }
       } catch (error) {
         console.log(error);
       }
@@ -10016,6 +10153,7 @@ __webpack_require__.r(__webpack_exports__);
                   tableRow.total_prod = line.total_production;
                   tableRow.balance_prod = line.balance_production;
                   tableRow.line_id = line.line_id;
+                  tableRow.floorId = floorKey;
                   tableRow.production_date = _this2.fields.production_date;
                   tableRow.isFloor = false;
                   var _newNthClass = [];
@@ -10056,6 +10194,7 @@ __webpack_require__.r(__webpack_exports__);
 
                 // total row calculation
                 var tableRow = {};
+                tableRow.isItTotal = true;
                 tableRow.line_no = floorName;
                 tableRow.isFloor = true;
                 tableRow.floorId = floorKey;
@@ -10069,6 +10208,7 @@ __webpack_require__.r(__webpack_exports__);
                 _this2.resultData.push(tableRow);
               });
               var tableRow = {};
+              tableRow.isItTotal = true;
               tableRow.line_no = 'All Floors';
               tableRow.daily_target = total_daily_target; // this.totalTargetQty;
               tableRow.total_prod = _this2.totalTotalProduction;
@@ -10097,6 +10237,7 @@ __webpack_require__.r(__webpack_exports__);
                 tableRow.balance_prod = line.balance_production;
                 tableRow.line_id = responseDataKeys[lineK];
                 tableRow.production_date = _this2.fields.production_date;
+                tableRow.isItTotal = false;
                 var newNthClass = [];
                 for (var _i5 = 1; _i5 <= _this2.largestNthHour; _i5++) {
                   _this2.hourData[key][_i5] = line.hours[_i5] ? line.hours[_i5] : 0;
@@ -10125,6 +10266,7 @@ __webpack_require__.r(__webpack_exports__);
 
               // total row calculation
               var _tableRow = {};
+              _tableRow.isItTotal = true;
               _tableRow.line_no = _this2.attributes.floors[_this2.fields.floor_id];
               _tableRow.daily_target = daily_target;
               var _loop = function _loop(_i6) {
@@ -29076,12 +29218,25 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-search"
-  }), _vm._v(" Generate")])])])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+  }), _vm._v(" Generate")]), _vm._v("\n                                  \n                            "), _vm.tableData.length > 0 ? _c("a", {
+    staticClass: "btn btn-primary hidden-print",
+    attrs: {
+      href: _vm.urldata,
+      target: "_blank",
+      id: "excel",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Excel Download"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o"
+  })]) : _vm._e()])])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "accordion-details"
   }, [_c("div", {
     staticClass: "panel"
   }, [_c("div", {
-    staticClass: "panel-body"
+    staticClass: "panel-body pt-0"
   }, [_vm.fields.unit_id === null ? _c("div", [_vm.fields.unit_id === null ? _c("h4", {
     staticClass: "text-center text-red"
   }, [_vm._v("Please Select Unit")]) : _vm._e()]) : _c("div", [_vm.loading ? _c("div", {
@@ -29107,33 +29262,6 @@ var render = function render() {
     }
   })]) : _c("div", {}, [_c("div", {
     staticClass: "headline"
-  }, [_c("div", {
-    staticClass: "row"
-  }, [_c("div", {
-    staticClass: "col-sm-3",
-    staticStyle: {
-      width: "25%",
-      "float": "left"
-    }
-  }, [_c("a", {
-    staticClass: "btn btn-xs btn-success hidden-print",
-    attrs: {
-      href: _vm.urldata,
-      target: "_blank",
-      id: "excel",
-      "data-toggle": "tooltip",
-      "data-placement": "top",
-      title: "",
-      "data-original-title": "Excel Download"
-    }
-  }, [_c("i", {
-    staticClass: "fa fa-file-excel-o"
-  })])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-6",
-    staticStyle: {
-      width: "50%",
-      "float": "left"
-    }
   }, [_c("h4", {
     staticStyle: {
       margin: "4px 10px",
@@ -29141,13 +29269,43 @@ var render = function render() {
       "text-align": "center",
       "text-transform": "capitalize"
     }
-  }, [_vm._v(_vm._s(_vm.headerData.unit_name) + " "), _c("br")]), _vm._v(" "), _c("h5", {
+  }, [_vm._v(_vm._s(_vm.headerData.unit_name) + " ")]), _vm._v(" "), _vm.tableData.length > 0 ? _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-sm-3 pb-0",
+    staticStyle: {
+      width: "25%",
+      "float": "left"
+    }
+  }, [_c("h5", {
+    staticStyle: {
+      "text-align": "left"
+    }
+  }, [_vm._v("\n                                            Day Input: "), _c("strong", [_vm._v(_vm._s(_vm.summary.in_qty))]), _vm._v(" "), _c("br"), _vm._v("\n                                            Achieved : "), _c("strong", [_vm._v(_vm._s(_vm.summary.out_qty))])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-6 pb-0",
+    staticStyle: {
+      width: "50%",
+      "float": "left"
+    }
+  }, [_c("h5", {
     staticStyle: {
       "text-align": "center",
       margin: "4px 10px",
       "font-weight": "500"
     }
-  }, [_vm._v("\n                                            Daily Production Status "), _c("br"), _vm._v("\n                                            Date : " + _vm._s(_vm.headerData.production_date) + "\n                                        ")])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                            Daily Production Status "), _c("br"), _vm._v("\n                                            Date : " + _vm._s(_vm.headerData.production_date) + "\n                                        ")])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-3 pb-0",
+    staticStyle: {
+      width: "25%",
+      "float": "left"
+    }
+  }, [_c("h5", {
+    staticStyle: {
+      "text-align": "left"
+    }
+  }, [_vm._v("\n                                            Short / Excess Qty: "), _c("strong", {
+    "class": parseInt(_vm.summary.short_qty > 0) ? "text-danger" : "text-success"
+  }, [_vm._v(_vm._s(Math.abs(_vm.summary.short_qty)))]), _vm._v(" "), _c("br"), _vm._v("\n                                            Target Efficiency : "), _c("strong", [_vm._v(_vm._s(_vm.summary.avg) + " %")])])])]) : _vm._e()]), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
     staticClass: "cost_making"
   }, [_c("table", {
     staticClass: "table table-bordered table-hover table-fixed table-head item-table-head table-quick"
@@ -29569,7 +29727,7 @@ var staticRenderFns = [function () {
     attrs: {
       width: "6%"
     }
-  }, [_vm._v("\n                                                Allocated "), _c("br"), _vm._v("\n                                                Qty for "), _c("br"), _vm._v("\n                                                Line\n                                            ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                Allocated "), _c("br"), _vm._v("\n                                                Qty for Line\n                                                \n                                            ")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
       "text-align": "center",
@@ -29679,7 +29837,7 @@ var staticRenderFns = [function () {
     attrs: {
       width: "6%"
     }
-  }, [_vm._v("\n                                                Total Plan "), _c("br"), _vm._v("\n                                                Target till "), _c("br"), _vm._v("\n                                                today\n                                            ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                Plan Target"), _c("br"), _vm._v("\n                                                 till today\n                                            ")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
       "text-align": "center",
@@ -31065,7 +31223,7 @@ var render = function render() {
   }, [_vm._m(2)]) : _vm._e(), _vm._v(" "), !_vm.displayForm ? _c("div", {
     staticClass: "row",
     staticStyle: {
-      "margin-top": "-50px"
+      "margin-top": "-70px"
     }
   }, [_c("div", {
     staticClass: "col-sm-12"

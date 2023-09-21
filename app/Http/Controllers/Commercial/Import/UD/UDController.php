@@ -581,7 +581,7 @@ class UDController extends Controller
                 ->select(
                     'a.id as import_foc_item_id',
                     'mfi.order_id','o.order_code',
-                    'a.qty as garments_qty',
+                    'a.garments_qty',
                     'b.invoice_no',
                     'mfc.foc_no',
                     'a.qty as imp_qty',

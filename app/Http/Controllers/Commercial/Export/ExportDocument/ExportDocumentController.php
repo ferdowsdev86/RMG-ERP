@@ -742,7 +742,8 @@ class ExportDocumentController extends Controller
                 'c.booking_no',
                 'a.sl_no',
                 'c.line_booking_no',
-                'c.line_status'
+                'c.line_status',
+                'a.sl_no'
             )
             ->where('a.export_master_id', $id)
             ->whereNotNull('b.po_no')
@@ -752,31 +753,36 @@ class ExportDocumentController extends Controller
 
             foreach ($export_po as $key=>$value)
              {
+
                if($value->line_status==1)
                {
 
-                foreach (json_decode($value->line_booking_no) as $key1=>$value1)
-                {
-                           $export_po_info[] =
-                           [
-                            'carton_qty' => $value->carton_qty,
-                            'gross_weight' =>$value->gross_weight,
-                            'po_no' =>$value->po_no.'-'.$value1->key,
-                            'booking_no' =>$value1->value,
-                            'sl_no' =>$value->sl_no
-                           ];
-                }
+                    foreach (json_decode($value->line_booking_no) as $key1=>$value1)
+                    {
+                        if($value->sl_no == $value1->key)
+                        {
+                            $export_po_info[] =
+                            [
+                                'carton_qty' => $value->carton_qty,
+                                'gross_weight' =>$value->gross_weight,
+                                'po_no' =>$value->po_no,
+                                'booking_no' =>$value1->value,
+                                'sl_no' =>$value->sl_no
+                            ];
+                        }
+
+                    }
                }
                else
                {
-                            $export_po_info[] =
-                            [
-                            'carton_qty' => $value->carton_qty,
-                            'gross_weight' =>$value->gross_weight,
-                            'po_no' =>$value->po_no,
-                            'booking_no' =>$value->booking_no,
-                            'sl_no' =>$value->sl_no
-                            ];
+                    $export_po_info[] =
+                    [
+                        'carton_qty' => $value->carton_qty,
+                        'gross_weight' =>$value->gross_weight,
+                        'po_no' =>$value->po_no,
+                        'booking_no' =>$value->booking_no,
+                        'sl_no' =>$value->sl_no
+                    ];
                }
              }
 

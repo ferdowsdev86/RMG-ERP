@@ -18,6 +18,16 @@
                                     </div>
                                 </div>
                               <div class="col-md-2 text-right">
+                                    <a :href="`/commercial/cash-incentive/download-excel?id=${item.id}&&type=3`" target="_blank"
+                                      class="btn btn-sm btn-success hidden-print mr-3"
+                                        data-toggle="tooltip"
+                                        data-placement="top"
+                                        title=""
+                                        data-original-title="Excel Download"
+                                        style="font-size: 14px"
+                                    >
+                                        <i class="fa fa-file-excel-o"></i>
+                                    </a>
                                    <button
                                       type="button"
                                       class="btn btn-sm btn-primary hidden-print"

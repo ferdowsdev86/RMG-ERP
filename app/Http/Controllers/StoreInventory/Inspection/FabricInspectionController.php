@@ -2,20 +2,21 @@
 
 namespace App\Http\Controllers\StoreInventory\Inspection;
 
-use App\Exports\StoreInventory\FebricInspectionExport;
-use App\Http\Resources\StoreInventory\FabricInspectionRollDataTableCollection;
-use Barryvdh\DomPDF\Facade\Pdf;
 use DB, DataTables;
 use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
 use App\Helpers\PaginationHelper;
 use App\Http\Controllers\Controller;
+use Maatwebsite\Excel\Facades\Excel;
 use App\Services\Common\CommonService;
-use App\Http\Resources\StoreInventory\FabricInspectionResource;
 use App\Models\StoreInventory\InspectionFabric;
 use App\Models\StoreInventory\InspectionFabricChild;
-use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\StoreInventory\ExportFabricInspection;
+use App\Exports\StoreInventory\FebricInspectionExport;
 use App\Exports\StoreInventory\ExportFabricInspectionMulti;
+use App\Exports\StoreInventory\ExportFabricInspectionCutMulti;
+use App\Http\Resources\StoreInventory\FabricInspectionResource;
+use App\Http\Resources\StoreInventory\FabricInspectionRollDataTableCollection;
 
 class FabricInspectionController extends Controller
 {
@@ -909,7 +910,9 @@ class FabricInspectionController extends Controller
             });
 
             $data['gate'] = DB::table('mbm_store_inventory.gate_in')->where('id', $request->gate_in_id)->first();
-            $data['gate']->unit_name = unit_by_id()[$data['gate']->unit_id]['hr_unit_name'] ?? null;
+            $unit_data = unit_by_id()[$data['gate']->unit_id] ?? null;
+            $data['gate']->unit_name = $unit_data['hr_unit_name'] ?? null;
+            $data['gate']->hr_unit_logo = $unit_data['hr_unit_logo'] ?? null;
             $data['gate']->pkg_uom_name = uom_by_id()[$data['gate']->pkg_uom_id]->measurement_name ?? null;
             $data['gate']->current_date = date('d-M-y');
             $data['gate']->buyer_name = buyer_by_id()[$data['gate']->mr_buyer_b_id]->b_shortname ?? null;
@@ -920,7 +923,11 @@ class FabricInspectionController extends Controller
             $data['exp_type'] = $request->type;
             $filename = 'Ins_PKG_' . $data['gate']->package . '_' . $data['gate']->color;
 
-
+            
+            if ($request->type == '4') {
+                $filename .= '.xlsx';
+                return Excel::download(new ExportFabricInspectionCutMulti($data), $filename);
+            }
             if ($request->type == '2') {
                 $filename .= '.xlsx';
                 return Excel::download(new ExportFabricInspectionMulti($data), $filename);

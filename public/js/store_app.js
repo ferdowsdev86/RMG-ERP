@@ -58658,7 +58658,25 @@ var render = function render() {
       "padding-right": "35px"
     }
   }, [_c("div", {
-    staticClass: "pull-right mb-1 px-1"
+    staticClass: "pull-right mb-1 pl-1"
+  }, [_c("a", {
+    staticClass: "btn btn-sm btn-warning hidden-print",
+    attrs: {
+      href: "/store_inventory/inspection/fabric-inspection-excel?gate_in_id=" + _vm.item.gate_in_id + "&ref_clr_name=" + _vm.item.ref_clr_name + "&reference_clr_id=" + _vm.item.reference_clr_id + "&reference_clr_code=" + _vm.item.reference_clr_code + "&type=4" + "&stl_id=" + _vm.item.stl_id,
+      target: "_blank",
+      id: "excel",
+      "data-toggle": "tooltip",
+      "data-placement": "bottom",
+      title: "Cutting Edge Shrinkage Report",
+      "data-original-title": "Cutting Edge Shrinkage Excel Download"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o",
+    attrs: {
+      "aria-hidden": "true"
+    }
+  })])]), _vm._v(" "), _c("div", {
+    staticClass: "pull-right mb-1 pl-1"
   }, [_c("a", {
     staticClass: "btn btn-sm btn-success hidden-print",
     attrs: {

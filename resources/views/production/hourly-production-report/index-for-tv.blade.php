@@ -12,6 +12,7 @@
 <script type="text/javascript">
 $(document).ready(function(){
     document.getElementsByClassName("iq-top-navbar")[0].style.display = 'none';
+    document.getElementById("content-page").style.paddingTop = '20px';
     $('body').addClass('sidebar-main');
 });
 </script>

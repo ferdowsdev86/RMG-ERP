@@ -33,7 +33,15 @@
                             </div>
                         </div>
                         <div class="col-sm-2" style="padding-right:35px;">
-                            <div class="pull-right mb-1 px-1">
+                            <div class="pull-right mb-1 pl-1">
+                                <a :href="'/store_inventory/inspection/fabric-inspection-excel?gate_in_id=' + item.gate_in_id + '&ref_clr_name=' + item.ref_clr_name + '&reference_clr_id=' + item.reference_clr_id + '&reference_clr_code=' + item.reference_clr_code + '&type=4'+'&stl_id='+item.stl_id"
+                                    target="_blank" class="btn btn-sm btn-warning hidden-print" id="excel"
+                                    data-toggle="tooltip" data-placement="bottom" title="Cutting Edge Shrinkage Report"
+                                    data-original-title="Cutting Edge Shrinkage Excel Download">
+                                    <i class="fa fa-file-excel-o" aria-hidden="true"></i>
+                                </a>
+                            </div>
+                            <div class="pull-right mb-1 pl-1">
                                 <a :href="'/store_inventory/inspection/fabric-inspection-excel?gate_in_id=' + item.gate_in_id + '&ref_clr_name=' + item.ref_clr_name + '&reference_clr_id=' + item.reference_clr_id + '&reference_clr_code=' + item.reference_clr_code + '&type=1'+'&stl_id='+item.stl_id"
                                     target="_blank" class="btn btn-sm btn-success hidden-print" id="excel"
                                     data-toggle="tooltip" data-placement="bottom" title="Shrinkage Report"
@@ -52,7 +60,7 @@
                                     data-original-title="Excel Download">
                                     <i class="fa fa-file-pdf-o" aria-hidden="true"></i>
                                 </a>
-                            </div>
+                            </div>                            
                         </div>
                         <div class="col-md-2 text-right">
                             <a class="prev_btn btn btn-danger btn-sm mr-3" data-toggle="tooltip" data-dismiss="modal"

@@ -34,12 +34,12 @@ class PoRepository implements PoInterface
             ->where('order_id', $params['summery']['order_id'])
             ->first();
         $buyerId = $getOrd->mr_buyer_b_id;
-        $getPo = PurchaseOrder::getPOCheckOrderUniqueWiseExists($params['summery']);
-        // if((int)$buyerId == 49){
-        //     $getPo = PurchaseOrder::getPOCheckOrderUniqueWiseExists($params['summery']);
-        // }else{
-        //     $getPo = PurchaseOrder::getPOCheckUniqueWise($params['summery']);
-        // }
+        // $getPo = PurchaseOrder::getPOCheckOrderUniqueWiseExists($params['summery']);
+        if((int)$buyerId == 68){
+            $getPo = PurchaseOrder::getPOCheckUniqueWise($params['summery']);
+        }else{
+            $getPo = PurchaseOrder::getPOCheckOrderUniqueWiseExists($params['summery']);
+        }
         $remark = $params['summery']['remarks']??'';
         if ($getPo != null) {
             if(in_array((int)$buyerId, [68, 49, 159])){

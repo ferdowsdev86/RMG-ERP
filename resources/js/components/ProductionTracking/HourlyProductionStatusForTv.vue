@@ -1,6 +1,6 @@
 <template>
     <div>
-        <div class="iq-card iq-accordion-block accordion-active" v-if="displayForm" style="margin-top: -50px;">
+        <div class="iq-card iq-accordion-block accordion-active" v-if="displayForm">
             <div class="active-mat clearfix">
                 <div class="container-fluid">
                     <div class="row">
@@ -74,7 +74,7 @@
                 </div>
             </div>
         </div>
-        <div v-if="!displayForm" class="row" style="margin-top: -70px;">
+        <div v-if="!displayForm" class="row">
             <div class="col-sm-12">
                 <div class="panel">
                     <div class="panel-body" id="report-section">
@@ -320,23 +320,89 @@
                         })
                         resultDataArray = resultDataArray.concat(resArray);
 
+                        /***************************************/
+                        /******* work on color profile *********/
+                        /***************************************/
+                        this.nthClass = [];
+                        resultDataArray.map(item => {
+                            if (item.isItTotal) {
+                                let newClass = {};
+                                this.columnSequence.map(col => {
+                                    newClass[col.name] = 'table-info';
+                                })
+                                this.nthClass.push(newClass);
+                            } else {
+                                let avgTrg = parseFloat(item.average_target);
+                                let _newNthClass = [];
+                                for (let i = 1; i <= this.largestNthHour; i++) {
+                                    let suffix = 'th';
+                                    if (i == 1) suffix = 'st';
+                                    if (i == 2) suffix = 'nd';
+                                    if (i == 3) suffix = 'rd';
+                                    if (i > 3) suffix = 'th';
+                                    let hKey = `${i}${suffix}`;
+                                    
+                                    let percentageMeet = Math.round((100/avgTrg) * parseFloat(item[hKey]));
+                                                            
+                                    if (percentageMeet < 80) {
+                                        _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-danger text-default font-weight-bold';
+                                    } else if (percentageMeet >= 80 && percentageMeet < 100) {
+                                        _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-warning text-danger font-weight-bold';
+                                    } else if (percentageMeet >= 100) {
+                                        _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-success';
+                                    } else {
+                                        _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-light';
+                                    }
+                                }
+
+                                this.nthClass.push(_newNthClass);
+                            }
+                        });
+                        /***************************************/
+                        /********* end color profile ***********/
+                        /***************************************/
+
                         return resultDataArray;
                     } else {
                         let allFloorTotalRow = resultArray.filter(res => res.floorId == undefined);
                         
                         let allRowsWithoutAllFloorTotal = resultArray.filter(res => res.floorId != undefined);
                         
-                        let allRowsWithoutAllFloorTotalGrp = allRowsWithoutAllFloorTotal.reduce((acc, obj) => {
-                            const key = obj.floorId;
-                            if (!acc[key]) {
-                                acc[key] = [];
+                        allRowsWithoutAllFloorTotal =  allRowsWithoutAllFloorTotal.sort((a,b) => {
+                            let modifier = 1;
+                            let firstOperand = parseInt(a.line_no);
+                            let secondOperand = parseInt(b.line_no);
+                            // if (a.isItTotal) return 0;
+                            if (isNaN(firstOperand) || isNaN(secondOperand)) { // as digit
+                                if(a.line_no < b.line_no) return -1 * modifier;
+                                if(a.line_no > b.line_no) return 1 * modifier;
+                            } else { // as text
+                                if(firstOperand < secondOperand) return -1 * modifier;
+                                if(firstOperand > secondOperand) return 1 * modifier;
                             }
+                            return 0;
+                        });
+                        
+                        let onlyFloorTotalRow = allRowsWithoutAllFloorTotal.filter(row => {
+                            return row.isItTotal && row.isFloor
+                        })
+                        
+                        let allRowsWithoutAllFloorTotalGrp = allRowsWithoutAllFloorTotal.filter(res => {
+                            return !res.isItTotal;
+                        }).reduce((acc, obj) => {
+                            
+                            if(obj._floorName === undefined)  return ;
+
+                            const key = obj._floorName;
+
+                            if (!acc[key]) acc[key] = [];
 
                             acc[key].push(obj);
 
                             return acc;
+                            
                         }, {});
-
+                        
                         let grpKeys = Object.keys(allRowsWithoutAllFloorTotalGrp);
 
                         grpKeys.forEach(key => {
@@ -376,10 +442,77 @@
                                 resultDataArray.push(p)
                             })
                         })
-                        
-                        resultDataArray.push(allFloorTotalRow[0]);
 
-                        return resultDataArray;
+                        let finalResultArray = [];
+                        let legacy = null;
+                        
+                        resultDataArray.map(item => {
+                            if (legacy != null && legacy != item._floorName) {
+                                let floorTotalIndex = onlyFloorTotalRow.findIndex(i => i.line_no == legacy);
+                                
+                                finalResultArray.push(onlyFloorTotalRow[floorTotalIndex]);
+                            }
+
+                            finalResultArray.push(item);
+
+                            legacy = item._floorName;
+                        })
+
+                        let floorTotalIndex = onlyFloorTotalRow.findIndex(i => i.line_no == legacy);
+                        
+                        finalResultArray.push(onlyFloorTotalRow[floorTotalIndex]);
+
+                        finalResultArray.push(allFloorTotalRow[0]);
+
+                        /***************************************/
+                        /******* work on color profile *********/
+                        /***************************************/
+                        this.nthClass = [];
+                        finalResultArray.map(item => {
+                            if (item.isFloor && item.isItTotal) {
+                                let newClass = {};
+                                this.columnSequence.map(col => {
+                                    newClass[col.name] = 'table-info';
+                                })
+                                this.nthClass.push(newClass);
+                            } else if (item.isFloor == undefined && item.isItTotal) {
+                                let newClass = {};
+                                this.columnSequence.map(col => {
+                                    newClass[col.name] = 'table-dark';
+                                })
+                                this.nthClass.push(newClass);
+                            } else {
+                                let avgTrg = parseFloat(item.average_target);
+                                let _newNthClass = [];
+                                for (let i = 1; i <= this.largestNthHour; i++) {
+                                    let suffix = 'th';
+                                    if (i == 1) suffix = 'st';
+                                    if (i == 2) suffix = 'nd';
+                                    if (i == 3) suffix = 'rd';
+                                    if (i > 3) suffix = 'th';
+                                    let hKey = `${i}${suffix}`;
+                                    
+                                    let percentageMeet = Math.round((100/avgTrg) * parseFloat(item[hKey]));
+                                                            
+                                    if (percentageMeet < 80) {
+                                        _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-danger text-default font-weight-bold';
+                                    } else if (percentageMeet >= 80 && percentageMeet < 100) {
+                                        _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-warning text-danger font-weight-bold';
+                                    } else if (percentageMeet >= 100) {
+                                        _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-success';
+                                    } else {
+                                        _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-light';
+                                    }
+                                }
+
+                                this.nthClass.push(_newNthClass);
+                            }
+                        });
+                        /***************************************/
+                        /********* end color profile ***********/
+                        /***************************************/
+
+                        return finalResultArray;
                     }
                 } catch (error) {
                     console.log(error)
@@ -693,44 +826,50 @@
                                             tableRow.total_prod = line.total_production;
                                             tableRow.balance_prod = line.balance_production;
                                             tableRow.line_id = line.line_id
+
+                                            let floorIndex = this.floors.findIndex(floor => {
+                                                return parseInt(floor.hr_floor_id) == parseInt(floorKey)
+                                            })
+
+                                            tableRow._floorName = this.floors[floorIndex].hr_floor_name;
                                             tableRow.floorId = floorKey
                                             tableRow.production_date = this.fields.production_date;
                                             tableRow.isFloor = false;
 
-                                            let _newNthClass = [];
+                                            // let _newNthClass = [];
                                             for (let i = 1; i <= this.largestNthHour; i++) {
 
                                                 this.hourData[floorKey][lineKey][i] = line.hours[i] ? line.hours[i] : 0;
                                                 tableRow[this.ordinal_suffix_of(parseInt(i))] = line.hours[i] ? line.hours[i] : '-';
                                                 
-                                                if (line.hours[i]) {
-                                                    let avgTrg = parseFloat(line.average_target);
-                                                    let percentageMeet = Math.round((100/avgTrg) * parseFloat(line.hours[i]));
+                                                // if (line.hours[i]) {
+                                                //     let avgTrg = parseFloat(line.average_target);
+                                                //     let percentageMeet = Math.round((100/avgTrg) * parseFloat(line.hours[i]));
                                                     
-                                                    if (percentageMeet < 80) {
-                                                        _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-danger text-default font-weight-bold';
-                                                    } else if (percentageMeet >= 80 && percentageMeet < 100) {
-                                                        _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-warning text-danger font-weight-bold';
-                                                    } else {
-                                                        _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-success';
-                                                    }
-                                                } else {
-                                                    _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-light';
-                                                }
+                                                //     if (percentageMeet < 80) {
+                                                //         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-danger text-default font-weight-bold';
+                                                //     } else if (percentageMeet >= 80 && percentageMeet < 100) {
+                                                //         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-warning text-danger font-weight-bold';
+                                                //     } else {
+                                                //         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-success';
+                                                //     }
+                                                // } else {
+                                                //     _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-light';
+                                                // }
                                             }
 
-                                            this.nthClass.push(_newNthClass);
+                                            // this.nthClass.push(_newNthClass);
 
                                             this.resultData.push(tableRow);
                                         });
 
                                         total_daily_target += daily_target;
                                         // padding one row
-                                        let newClass = {};
-                                        this.columnSequence.map(col => {
-                                            newClass[col.name] = 'table-info';
-                                        })
-                                        this.nthClass.push(newClass);
+                                        // let newClass = {};
+                                        // this.columnSequence.map(col => {
+                                        //     newClass[col.name] = 'table-info';
+                                        // })
+                                        // this.nthClass.push(newClass);
                                         
                                         let ind = this.floors.findIndex(f => {
                                             return f.hr_floor_id == floorKey
@@ -771,11 +910,11 @@
                                     
                                     this.resultData.push(tableRow);
 
-                                    let newClass = {};
-                                    this.columnSequence.map(col => {
-                                        newClass[col.name] = 'table-dark';
-                                    })
-                                    this.nthClass.push(newClass);
+                                    // let newClass = {};
+                                    // this.columnSequence.map(col => {
+                                    //     newClass[col.name] = 'table-dark';
+                                    // })
+                                    // this.nthClass.push(newClass);
                                 } else {
                                     let daily_target = 0;
                                     responseDataValues.map((line, lineK) => {
@@ -795,31 +934,31 @@
                                         tableRow.production_date = this.fields.production_date;
                                         tableRow.isItTotal = false;
                                         
-                                        let newNthClass = [];
+                                        // let newNthClass = [];
                                         
                                         for (let i = 1; i <= this.largestNthHour; i++) {
                                             this.hourData[key][i] = line.hours[i] ? line.hours[i] : 0;
                                             tableRow[this.ordinal_suffix_of(parseInt(i))] = line.hours[i] ? line.hours[i] : '-';   
                                             
                                             // styling part start
-                                            if (line.hours[i]) {
-                                                let avgTrg = parseFloat(line.average_target);
-                                                let percentageMeet = Math.round((100/avgTrg) * parseFloat(line.hours[i]));
+                                            // if (line.hours[i]) {
+                                            //     let avgTrg = parseFloat(line.average_target);
+                                            //     let percentageMeet = Math.round((100/avgTrg) * parseFloat(line.hours[i]));
                                                 
-                                                if (percentageMeet < 80) {
-                                                    newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-danger text-default font-weight-bold';
-                                                } else if (percentageMeet >= 80 && percentageMeet < 100) {
-                                                    newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-warning text-danger font-weight-bold';
-                                                } else {
-                                                    newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-success';
-                                                }
-                                            } else {
-                                                newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-light';
-                                            }
+                                            //     if (percentageMeet < 80) {
+                                            //         newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-danger text-default font-weight-bold';
+                                            //     } else if (percentageMeet >= 80 && percentageMeet < 100) {
+                                            //         newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-warning text-danger font-weight-bold';
+                                            //     } else {
+                                            //         newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-success';
+                                            //     }
+                                            // } else {
+                                            //     newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-light';
+                                            // }
                                             // styling part end
                                         }
                                         
-                                        this.nthClass.push(newNthClass);
+                                        // this.nthClass.push(newNthClass);
 
                                         this.resultData.push(tableRow);
                                     });
@@ -839,18 +978,16 @@
                                     
                                     this.resultData.push(tableRow);
 
-                                    let newNthClass = [];
+                                    // let newNthClass = [];
                                     // nth row
                                     
-                                    for (let i = 0; i <= this.availableColumn.length -1; i++) {
-                                        newNthClass[this.availableColumn[i].name] = 'table-info';
-                                    }
+                                    // for (let i = 0; i <= this.availableColumn.length -1; i++) {
+                                    //     newNthClass[this.availableColumn[i].name] = 'table-info';
+                                    // }
                                     
-                                    this.nthClass.push(newNthClass);
+                                    // this.nthClass.push(newNthClass);
                                 }
 
-                                
-                            
                                 this.loading = false;
                                 this.displayForm = false;
 

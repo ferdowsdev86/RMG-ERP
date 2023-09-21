@@ -2171,10 +2171,10 @@ module.exports = {
 /*!*****************************************!*\
   !*** ./node_modules/axios/package.json ***!
   \*****************************************/
-/*! exports provided: name, version, description, main, scripts, repository, keywords, author, license, bugs, homepage, devDependencies, browser, jsdelivr, unpkg, typings, dependencies, bundlesize, default */
+/*! exports provided: _args, _development, _from, _id, _inBundle, _integrity, _location, _phantomChildren, _requested, _requiredBy, _resolved, _spec, _where, author, browser, bugs, bundlesize, dependencies, description, devDependencies, homepage, jsdelivr, keywords, license, main, name, repository, scripts, typings, unpkg, version, default */
 /***/ (function(module) {
 
-module.exports = JSON.parse("{\"name\":\"axios\",\"version\":\"0.21.4\",\"description\":\"Promise based HTTP client for the browser and node.js\",\"main\":\"index.js\",\"scripts\":{\"test\":\"grunt test\",\"start\":\"node ./sandbox/server.js\",\"build\":\"NODE_ENV=production grunt build\",\"preversion\":\"npm test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\",\"postversion\":\"git push && git push --tags\",\"examples\":\"node ./examples/server.js\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"fix\":\"eslint --fix lib/**/*.js\"},\"repository\":{\"type\":\"git\",\"url\":\"https://github.com/axios/axios.git\"},\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"author\":\"Matt Zabriskie\",\"license\":\"MIT\",\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"homepage\":\"https://axios-http.com\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"jsdelivr\":\"dist/axios.min.js\",\"unpkg\":\"dist/axios.min.js\",\"typings\":\"./index.d.ts\",\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}]}");
+module.exports = JSON.parse("{\"_args\":[[\"axios@0.21.4\",\"D:\\\\fuad.fahim\\\\erpdev\"]],\"_development\":true,\"_from\":\"axios@0.21.4\",\"_id\":\"axios@0.21.4\",\"_inBundle\":false,\"_integrity\":\"sha512-ut5vewkiu8jjGBdqpM44XxjuCjq9LAKeHVmoVfHVzy8eHgxxq8SbAVQNovDA8mVi05kP0Ea/n/UzcSHcTJQfNg==\",\"_location\":\"/axios\",\"_phantomChildren\":{},\"_requested\":{\"type\":\"version\",\"registry\":true,\"raw\":\"axios@0.21.4\",\"name\":\"axios\",\"escapedName\":\"axios\",\"rawSpec\":\"0.21.4\",\"saveSpec\":null,\"fetchSpec\":\"0.21.4\"},\"_requiredBy\":[\"#DEV:/\"],\"_resolved\":\"https://registry.npmjs.org/axios/-/axios-0.21.4.tgz\",\"_spec\":\"0.21.4\",\"_where\":\"D:\\\\fuad.fahim\\\\erpdev\",\"author\":{\"name\":\"Matt Zabriskie\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}],\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"description\":\"Promise based HTTP client for the browser and node.js\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"homepage\":\"https://axios-http.com\",\"jsdelivr\":\"dist/axios.min.js\",\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"license\":\"MIT\",\"main\":\"index.js\",\"name\":\"axios\",\"repository\":{\"type\":\"git\",\"url\":\"git+https://github.com/axios/axios.git\"},\"scripts\":{\"build\":\"NODE_ENV=production grunt build\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"examples\":\"node ./examples/server.js\",\"fix\":\"eslint --fix lib/**/*.js\",\"postversion\":\"git push && git push --tags\",\"preversion\":\"npm test\",\"start\":\"node ./sandbox/server.js\",\"test\":\"grunt test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\"},\"typings\":\"./index.d.ts\",\"unpkg\":\"dist/axios.min.js\",\"version\":\"0.21.4\"}");
 
 /***/ }),
 
@@ -9727,6 +9727,7 @@ __webpack_require__.r(__webpack_exports__);
       return _.orderBy(this.fields.columns, 'sl', 'asc');
     },
     sortedData: function sortedData() {
+      var _this = this;
       var self = this;
       var field = self.sort.field;
       $('.app-loader').hide();
@@ -9767,6 +9768,46 @@ __webpack_require__.r(__webpack_exports__);
             return res.isItTotal;
           });
           resultDataArray = resultDataArray.concat(resArray);
+
+          /***************************************/
+          /******* work on color profile *********/
+          /***************************************/
+          this.nthClass = [];
+          resultDataArray.map(function (item) {
+            if (item.isItTotal) {
+              var newClass = {};
+              _this.columnSequence.map(function (col) {
+                newClass[col.name] = 'table-info';
+              });
+              _this.nthClass.push(newClass);
+            } else {
+              var avgTrg = parseFloat(item.average_target);
+              var _newNthClass = [];
+              for (var i = 1; i <= _this.largestNthHour; i++) {
+                var suffix = 'th';
+                if (i == 1) suffix = 'st';
+                if (i == 2) suffix = 'nd';
+                if (i == 3) suffix = 'rd';
+                if (i > 3) suffix = 'th';
+                var hKey = "".concat(i).concat(suffix);
+                var percentageMeet = Math.round(100 / avgTrg * parseFloat(item[hKey]));
+                if (percentageMeet < 80) {
+                  _newNthClass[_this.ordinal_suffix_of(parseInt(i))] = 'bg-danger text-default font-weight-bold';
+                } else if (percentageMeet >= 80 && percentageMeet < 100) {
+                  _newNthClass[_this.ordinal_suffix_of(parseInt(i))] = 'bg-warning text-danger font-weight-bold';
+                } else if (percentageMeet >= 100) {
+                  _newNthClass[_this.ordinal_suffix_of(parseInt(i))] = 'table-success';
+                } else {
+                  _newNthClass[_this.ordinal_suffix_of(parseInt(i))] = 'table-light';
+                }
+              }
+              _this.nthClass.push(_newNthClass);
+            }
+          });
+          /***************************************/
+          /********* end color profile ***********/
+          /***************************************/
+
           return resultDataArray;
         } else {
           var allFloorTotalRow = resultArray.filter(function (res) {
@@ -9775,11 +9816,31 @@ __webpack_require__.r(__webpack_exports__);
           var allRowsWithoutAllFloorTotal = resultArray.filter(function (res) {
             return res.floorId != undefined;
           });
-          var allRowsWithoutAllFloorTotalGrp = allRowsWithoutAllFloorTotal.reduce(function (acc, obj) {
-            var key = obj.floorId;
-            if (!acc[key]) {
-              acc[key] = [];
+          allRowsWithoutAllFloorTotal = allRowsWithoutAllFloorTotal.sort(function (a, b) {
+            var modifier = 1;
+            var firstOperand = parseInt(a.line_no);
+            var secondOperand = parseInt(b.line_no);
+            // if (a.isItTotal) return 0;
+            if (isNaN(firstOperand) || isNaN(secondOperand)) {
+              // as digit
+              if (a.line_no < b.line_no) return -1 * modifier;
+              if (a.line_no > b.line_no) return 1 * modifier;
+            } else {
+              // as text
+              if (firstOperand < secondOperand) return -1 * modifier;
+              if (firstOperand > secondOperand) return 1 * modifier;
             }
+            return 0;
+          });
+          var onlyFloorTotalRow = allRowsWithoutAllFloorTotal.filter(function (row) {
+            return row.isItTotal && row.isFloor;
+          });
+          var allRowsWithoutAllFloorTotalGrp = allRowsWithoutAllFloorTotal.filter(function (res) {
+            return !res.isItTotal;
+          }).reduce(function (acc, obj) {
+            if (obj._floorName === undefined) return;
+            var key = obj._floorName;
+            if (!acc[key]) acc[key] = [];
             acc[key].push(obj);
             return acc;
           }, {});
@@ -9816,8 +9877,70 @@ __webpack_require__.r(__webpack_exports__);
               resultDataArray.push(p);
             });
           });
-          resultDataArray.push(allFloorTotalRow[0]);
-          return resultDataArray;
+          var finalResultArray = [];
+          var legacy = null;
+          resultDataArray.map(function (item) {
+            if (legacy != null && legacy != item._floorName) {
+              var _floorTotalIndex = onlyFloorTotalRow.findIndex(function (i) {
+                return i.line_no == legacy;
+              });
+              finalResultArray.push(onlyFloorTotalRow[_floorTotalIndex]);
+            }
+            finalResultArray.push(item);
+            legacy = item._floorName;
+          });
+          var floorTotalIndex = onlyFloorTotalRow.findIndex(function (i) {
+            return i.line_no == legacy;
+          });
+          finalResultArray.push(onlyFloorTotalRow[floorTotalIndex]);
+          finalResultArray.push(allFloorTotalRow[0]);
+
+          /***************************************/
+          /******* work on color profile *********/
+          /***************************************/
+          this.nthClass = [];
+          finalResultArray.map(function (item) {
+            if (item.isFloor && item.isItTotal) {
+              var newClass = {};
+              _this.columnSequence.map(function (col) {
+                newClass[col.name] = 'table-info';
+              });
+              _this.nthClass.push(newClass);
+            } else if (item.isFloor == undefined && item.isItTotal) {
+              var _newClass = {};
+              _this.columnSequence.map(function (col) {
+                _newClass[col.name] = 'table-dark';
+              });
+              _this.nthClass.push(_newClass);
+            } else {
+              var avgTrg = parseFloat(item.average_target);
+              var _newNthClass = [];
+              for (var i = 1; i <= _this.largestNthHour; i++) {
+                var suffix = 'th';
+                if (i == 1) suffix = 'st';
+                if (i == 2) suffix = 'nd';
+                if (i == 3) suffix = 'rd';
+                if (i > 3) suffix = 'th';
+                var hKey = "".concat(i).concat(suffix);
+                var percentageMeet = Math.round(100 / avgTrg * parseFloat(item[hKey]));
+                if (percentageMeet < 80) {
+                  _newNthClass[_this.ordinal_suffix_of(parseInt(i))] = 'bg-danger text-default font-weight-bold';
+                } else if (percentageMeet >= 80 && percentageMeet < 100) {
+                  _newNthClass[_this.ordinal_suffix_of(parseInt(i))] = 'bg-warning text-danger font-weight-bold';
+                } else if (percentageMeet >= 100) {
+                  _newNthClass[_this.ordinal_suffix_of(parseInt(i))] = 'table-success';
+                } else {
+                  _newNthClass[_this.ordinal_suffix_of(parseInt(i))] = 'table-light';
+                }
+              }
+              _this.nthClass.push(_newNthClass);
+            }
+          });
+          /***************************************/
+          /********* end color profile ***********/
+          /***************************************/
+
+          return finalResultArray;
         }
       } catch (error) {
         console.log(error);
@@ -9958,11 +10081,11 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     subscribeRealTime: function subscribeRealTime() {
-      var _this = this;
+      var _this2 = this;
       Echo.channel("hourly-production-update").listen('.update', function (e) {
-        _this.updateOnSocketResponse(e);
+        _this2.updateOnSocketResponse(e);
       }).listen('.specific-hour', function (e) {
-        _this.updateOnSocketResponse(e);
+        _this2.updateOnSocketResponse(e);
       });
     },
     timerId: function timerId() {
@@ -10023,7 +10146,7 @@ __webpack_require__.r(__webpack_exports__);
       return i + "th";
     },
     filter: function filter() {
-      var _this2 = this;
+      var _this3 = this;
       this.isAllReport = null;
       this.displayBackFlag = false;
       if (!this.backgroundFetch) {
@@ -10036,18 +10159,18 @@ __webpack_require__.r(__webpack_exports__);
         $.notify("Please Select Floor", "error");
       } else {
         axios.post(this.url + "/production-tracking/hourly-production-status", this.fields).then(function (response) {
-          _this2.isAllReport = _this2.fields.floor_id == 'all' ? true : false;
-          _this2.hourSummary = response.data.summary && response.data.summary.hours ? response.data.summary.hours : [];
-          _this2.hourData = [];
-          _this2.nthClass = [];
-          _this2.tableData = [];
+          _this3.isAllReport = _this3.fields.floor_id == 'all' ? true : false;
+          _this3.hourSummary = response.data.summary && response.data.summary.hours ? response.data.summary.hours : [];
+          _this3.hourData = [];
+          _this3.nthClass = [];
+          _this3.tableData = [];
           if (response.data.type === "success") {
-            _this2.subscribeRealTime();
-            _this2.tableData = response.data.value;
-            _this2.nthClass = [];
-            if (!_this2.backgroundFetch) {
+            _this3.subscribeRealTime();
+            _this3.tableData = response.data.value;
+            _this3.nthClass = [];
+            if (!_this3.backgroundFetch) {
               // do the following operation in case of initial request and ignore in case of background fetch
-              _this2.largestNthHour = response.data.largest_nth_hour;
+              _this3.largestNthHour = response.data.largest_nth_hour;
               var pushAt = 5;
               var columns = [{
                 'sl': 1,
@@ -10087,65 +10210,65 @@ __webpack_require__.r(__webpack_exports__);
                 'sl': 30,
                 'name': 'balance_prod'
               }];
-              _this2.nthColumns = [];
+              _this3.nthColumns = [];
 
               // push the dynamic ordinal column till largest nth hour entry
-              for (var i = 1; i <= _this2.largestNthHour; i++) {
+              for (var i = 1; i <= _this3.largestNthHour; i++) {
                 columns.push({
                   'sl': pushAt,
-                  'name': _this2.ordinal_suffix_of(parseInt(i))
+                  'name': _this3.ordinal_suffix_of(parseInt(i))
                 });
-                _this2.nthColumns.push(_this2.ordinal_suffix_of(parseInt(i)));
+                _this3.nthColumns.push(_this3.ordinal_suffix_of(parseInt(i)));
                 pushAt++;
               }
               pushAt = 5;
               // only first ten hour will be active
-              for (var _i = 1; _i <= _this2.largestNthHour; _i++) {
+              for (var _i = 1; _i <= _this3.largestNthHour; _i++) {
                 if (_i > 10) break;
                 columnsForFields.push({
                   'sl': pushAt,
-                  'name': _this2.ordinal_suffix_of(parseInt(_i))
+                  'name': _this3.ordinal_suffix_of(parseInt(_i))
                 });
                 pushAt++;
               }
-              _this2.fields.columns = columnsForFields;
-              _this2.availcolumn = columns;
-              _this2.availableColumn = columns;
+              _this3.fields.columns = columnsForFields;
+              _this3.availcolumn = columns;
+              _this3.availableColumn = columns;
             }
-            _this2.totalProd = response.data.total_prod;
-            _this2.lines = response.data.lines;
+            _this3.totalProd = response.data.total_prod;
+            _this3.lines = response.data.lines;
             var floors = response.data.floors;
-            _this2.daily_target = response.data.daily_target;
-            var responseDataValues = Object.values(_this2.tableData);
-            var responseDataKeys = Object.keys(_this2.tableData);
-            _this2.resultData = [];
+            _this3.daily_target = response.data.daily_target;
+            var responseDataValues = Object.values(_this3.tableData);
+            var responseDataKeys = Object.keys(_this3.tableData);
+            _this3.resultData = [];
             var dailyTargetAllFloor = 0;
             var totalProductionAllFloor = 0;
             var balanceProductionAllFloor = 0;
             var dailyTargetFloorWise = [];
             var totalProductionFloorWise = [];
             var balanceProductionFloorWise = [];
-            if (_this2.isAllReport == true) {
-              _this2.hourSummary = response.data.summary.hours;
-              _this2.totalProductionSummary = response.data.summary.total_production;
-              _this2.balanceProductionSummary = response.data.summary.balance_production;
-              _this2.totalHourSummary = response.data.summary.total_hours;
-              _this2.totalTotalProduction = response.data.summary.total_total_production;
-              _this2.totalBalanceProduction = response.data.summary.total_balance_productions;
-              _this2.totalTargetQty = response.data.summary.total_target_qty;
+            if (_this3.isAllReport == true) {
+              _this3.hourSummary = response.data.summary.hours;
+              _this3.totalProductionSummary = response.data.summary.total_production;
+              _this3.balanceProductionSummary = response.data.summary.balance_production;
+              _this3.totalHourSummary = response.data.summary.total_hours;
+              _this3.totalTotalProduction = response.data.summary.total_total_production;
+              _this3.totalBalanceProduction = response.data.summary.total_balance_productions;
+              _this3.totalTargetQty = response.data.summary.total_target_qty;
               var total_daily_target = 0;
               responseDataValues.map(function (floor, floorK) {
                 var floorKey = responseDataKeys[floorK];
-                _this2.hourData[floorKey] = [];
+                _this3.hourData[floorKey] = [];
                 var floorValues = Object.values(floor);
                 var floorKeys = Object.keys(floor);
                 var newNthClass = [];
                 var daily_target = 0;
                 floorValues.map(function (line, lineK) {
                   var lineKey = floorKeys[lineK];
-                  _this2.hourData[floorKey][lineKey] = [];
+                  _this3.hourData[floorKey][lineKey] = [];
                   var tableRow = {};
-                  tableRow.line_no = _this2.lines[lineKey];
+                  tableRow.line_no = _this3.lines[lineKey];
                   tableRow.daily_target = line.target_quantity;
                   daily_target += line.target_quantity;
                   tableRow.average_target = line.average_target;
@@ -10153,43 +10276,53 @@ __webpack_require__.r(__webpack_exports__);
                   tableRow.total_prod = line.total_production;
                   tableRow.balance_prod = line.balance_production;
                   tableRow.line_id = line.line_id;
+                  var floorIndex = _this3.floors.findIndex(function (floor) {
+                    return parseInt(floor.hr_floor_id) == parseInt(floorKey);
+                  });
+                  tableRow._floorName = _this3.floors[floorIndex].hr_floor_name;
                   tableRow.floorId = floorKey;
-                  tableRow.production_date = _this2.fields.production_date;
+                  tableRow.production_date = _this3.fields.production_date;
                   tableRow.isFloor = false;
-                  var _newNthClass = [];
-                  for (var _i2 = 1; _i2 <= _this2.largestNthHour; _i2++) {
-                    _this2.hourData[floorKey][lineKey][_i2] = line.hours[_i2] ? line.hours[_i2] : 0;
-                    tableRow[_this2.ordinal_suffix_of(parseInt(_i2))] = line.hours[_i2] ? line.hours[_i2] : '-';
-                    if (line.hours[_i2]) {
-                      var avgTrg = parseFloat(line.average_target);
-                      var percentageMeet = Math.round(100 / avgTrg * parseFloat(line.hours[_i2]));
-                      if (percentageMeet < 80) {
-                        _newNthClass[_this2.ordinal_suffix_of(parseInt(_i2))] = 'bg-danger text-default font-weight-bold';
-                      } else if (percentageMeet >= 80 && percentageMeet < 100) {
-                        _newNthClass[_this2.ordinal_suffix_of(parseInt(_i2))] = 'bg-warning text-danger font-weight-bold';
-                      } else {
-                        _newNthClass[_this2.ordinal_suffix_of(parseInt(_i2))] = 'table-success';
-                      }
-                    } else {
-                      _newNthClass[_this2.ordinal_suffix_of(parseInt(_i2))] = 'table-light';
-                    }
+
+                  // let _newNthClass = [];
+                  for (var _i2 = 1; _i2 <= _this3.largestNthHour; _i2++) {
+                    _this3.hourData[floorKey][lineKey][_i2] = line.hours[_i2] ? line.hours[_i2] : 0;
+                    tableRow[_this3.ordinal_suffix_of(parseInt(_i2))] = line.hours[_i2] ? line.hours[_i2] : '-';
+
+                    // if (line.hours[i]) {
+                    //     let avgTrg = parseFloat(line.average_target);
+                    //     let percentageMeet = Math.round((100/avgTrg) * parseFloat(line.hours[i]));
+
+                    //     if (percentageMeet < 80) {
+                    //         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-danger text-default font-weight-bold';
+                    //     } else if (percentageMeet >= 80 && percentageMeet < 100) {
+                    //         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-warning text-danger font-weight-bold';
+                    //     } else {
+                    //         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-success';
+                    //     }
+                    // } else {
+                    //     _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-light';
+                    // }
                   }
-                  _this2.nthClass.push(_newNthClass);
-                  _this2.resultData.push(tableRow);
+
+                  // this.nthClass.push(_newNthClass);
+
+                  _this3.resultData.push(tableRow);
                 });
                 total_daily_target += daily_target;
                 // padding one row
-                var newClass = {};
-                _this2.columnSequence.map(function (col) {
-                  newClass[col.name] = 'table-info';
-                });
-                _this2.nthClass.push(newClass);
-                var ind = _this2.floors.findIndex(function (f) {
+                // let newClass = {};
+                // this.columnSequence.map(col => {
+                //     newClass[col.name] = 'table-info';
+                // })
+                // this.nthClass.push(newClass);
+
+                var ind = _this3.floors.findIndex(function (f) {
                   return f.hr_floor_id == floorKey;
                 });
                 var floorName = '';
                 if (ind != -1) {
-                  floorName = _this2.floors[ind].hr_floor_name;
+                  floorName = _this3.floors[ind].hr_floor_name;
                 }
 
                 // total row calculation
@@ -10200,35 +10333,36 @@ __webpack_require__.r(__webpack_exports__);
                 tableRow.floorId = floorKey;
                 tableRow.daily_target = daily_target; // Object.keys(this.daily_target[floorKey]).reduce((sum,key)=>sum+parseFloat(this.daily_target[floorKey][key].target_qty||0),0)
 
-                for (var _i3 = 1; _i3 <= _this2.largestNthHour; _i3++) {
-                  tableRow[_this2.ordinal_suffix_of(parseInt(_i3))] = _this2.hourSummary[floorKey][_i3];
+                for (var _i3 = 1; _i3 <= _this3.largestNthHour; _i3++) {
+                  tableRow[_this3.ordinal_suffix_of(parseInt(_i3))] = _this3.hourSummary[floorKey][_i3];
                 }
-                tableRow.total_prod = _this2.totalProductionSummary[floorKey];
-                tableRow.balance_prod = _this2.balanceProductionSummary[floorKey];
-                _this2.resultData.push(tableRow);
+                tableRow.total_prod = _this3.totalProductionSummary[floorKey];
+                tableRow.balance_prod = _this3.balanceProductionSummary[floorKey];
+                _this3.resultData.push(tableRow);
               });
               var tableRow = {};
               tableRow.isItTotal = true;
               tableRow.line_no = 'All Floors';
               tableRow.daily_target = total_daily_target; // this.totalTargetQty;
-              tableRow.total_prod = _this2.totalTotalProduction;
-              tableRow.balance_prod = _this2.totalBalanceProduction;
-              for (var _i4 = 1; _i4 <= _this2.largestNthHour; _i4++) {
-                tableRow[_this2.ordinal_suffix_of(parseInt(_i4))] = _this2.totalHourSummary[_i4];
+              tableRow.total_prod = _this3.totalTotalProduction;
+              tableRow.balance_prod = _this3.totalBalanceProduction;
+              for (var _i4 = 1; _i4 <= _this3.largestNthHour; _i4++) {
+                tableRow[_this3.ordinal_suffix_of(parseInt(_i4))] = _this3.totalHourSummary[_i4];
               }
-              _this2.resultData.push(tableRow);
-              var newClass = {};
-              _this2.columnSequence.map(function (col) {
-                newClass[col.name] = 'table-dark';
-              });
-              _this2.nthClass.push(newClass);
+              _this3.resultData.push(tableRow);
+
+              // let newClass = {};
+              // this.columnSequence.map(col => {
+              //     newClass[col.name] = 'table-dark';
+              // })
+              // this.nthClass.push(newClass);
             } else {
               var daily_target = 0;
               responseDataValues.map(function (line, lineK) {
                 var key = responseDataKeys[lineK];
-                _this2.hourData[key] = [];
+                _this3.hourData[key] = [];
                 var tableRow = {};
-                tableRow.line_no = _this2.lines[key];
+                tableRow.line_no = _this3.lines[key];
                 tableRow.daily_target = line.target_quantity;
                 daily_target += parseInt(line.target_quantity); // sum all target quantity to display on total row
                 tableRow.average_target = line.average_target;
@@ -10236,65 +10370,72 @@ __webpack_require__.r(__webpack_exports__);
                 tableRow.total_prod = line.total_production;
                 tableRow.balance_prod = line.balance_production;
                 tableRow.line_id = responseDataKeys[lineK];
-                tableRow.production_date = _this2.fields.production_date;
+                tableRow.production_date = _this3.fields.production_date;
                 tableRow.isItTotal = false;
-                var newNthClass = [];
-                for (var _i5 = 1; _i5 <= _this2.largestNthHour; _i5++) {
-                  _this2.hourData[key][_i5] = line.hours[_i5] ? line.hours[_i5] : 0;
-                  tableRow[_this2.ordinal_suffix_of(parseInt(_i5))] = line.hours[_i5] ? line.hours[_i5] : '-';
+
+                // let newNthClass = [];
+
+                for (var _i5 = 1; _i5 <= _this3.largestNthHour; _i5++) {
+                  _this3.hourData[key][_i5] = line.hours[_i5] ? line.hours[_i5] : 0;
+                  tableRow[_this3.ordinal_suffix_of(parseInt(_i5))] = line.hours[_i5] ? line.hours[_i5] : '-';
 
                   // styling part start
-                  if (line.hours[_i5]) {
-                    var avgTrg = parseFloat(line.average_target);
-                    var percentageMeet = Math.round(100 / avgTrg * parseFloat(line.hours[_i5]));
-                    if (percentageMeet < 80) {
-                      newNthClass[_this2.ordinal_suffix_of(parseInt(_i5))] = 'bg-danger text-default font-weight-bold';
-                    } else if (percentageMeet >= 80 && percentageMeet < 100) {
-                      newNthClass[_this2.ordinal_suffix_of(parseInt(_i5))] = 'bg-warning text-danger font-weight-bold';
-                    } else {
-                      newNthClass[_this2.ordinal_suffix_of(parseInt(_i5))] = 'table-success';
-                    }
-                  } else {
-                    newNthClass[_this2.ordinal_suffix_of(parseInt(_i5))] = 'table-light';
-                  }
+                  // if (line.hours[i]) {
+                  //     let avgTrg = parseFloat(line.average_target);
+                  //     let percentageMeet = Math.round((100/avgTrg) * parseFloat(line.hours[i]));
+
+                  //     if (percentageMeet < 80) {
+                  //         newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-danger text-default font-weight-bold';
+                  //     } else if (percentageMeet >= 80 && percentageMeet < 100) {
+                  //         newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-warning text-danger font-weight-bold';
+                  //     } else {
+                  //         newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-success';
+                  //     }
+                  // } else {
+                  //     newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-light';
+                  // }
                   // styling part end
                 }
 
-                _this2.nthClass.push(newNthClass);
-                _this2.resultData.push(tableRow);
+                // this.nthClass.push(newNthClass);
+
+                _this3.resultData.push(tableRow);
               });
 
               // total row calculation
               var _tableRow = {};
               _tableRow.isItTotal = true;
-              _tableRow.line_no = _this2.attributes.floors[_this2.fields.floor_id];
+              _tableRow.line_no = _this3.attributes.floors[_this3.fields.floor_id];
               _tableRow.daily_target = daily_target;
               var _loop = function _loop(_i6) {
-                _tableRow[_this2.ordinal_suffix_of(parseInt(_i6))] = Object.keys(_this2.hourData).reduce(function (sum, key) {
-                  return sum + parseFloat(typeof _this2.hourData[key][_i6] != 'undefined' ? _this2.hourData[key][_i6] :  false || 0);
+                _tableRow[_this3.ordinal_suffix_of(parseInt(_i6))] = Object.keys(_this3.hourData).reduce(function (sum, key) {
+                  return sum + parseFloat(typeof _this3.hourData[key][_i6] != 'undefined' ? _this3.hourData[key][_i6] :  false || 0);
                 }, 0);
               };
-              for (var _i6 = 1; _i6 <= _this2.largestNthHour; _i6++) {
+              for (var _i6 = 1; _i6 <= _this3.largestNthHour; _i6++) {
                 _loop(_i6);
               }
-              _tableRow.total_prod = Object.keys(_this2.tableData).reduce(function (sum, key) {
-                return sum + parseFloat(_this2.tableData[key]['total_production'] || 0);
+              _tableRow.total_prod = Object.keys(_this3.tableData).reduce(function (sum, key) {
+                return sum + parseFloat(_this3.tableData[key]['total_production'] || 0);
               }, 0);
-              _tableRow.balance_prod = Object.keys(_this2.tableData).reduce(function (sum, key) {
-                return sum + parseFloat(_this2.tableData[key]['balance_production'] || 0);
+              _tableRow.balance_prod = Object.keys(_this3.tableData).reduce(function (sum, key) {
+                return sum + parseFloat(_this3.tableData[key]['balance_production'] || 0);
               }, 0);
-              _this2.resultData.push(_tableRow);
-              var newNthClass = [];
+              _this3.resultData.push(_tableRow);
+
+              // let newNthClass = [];
               // nth row
 
-              for (var _i7 = 0; _i7 <= _this2.availableColumn.length - 1; _i7++) {
-                newNthClass[_this2.availableColumn[_i7].name] = 'table-info';
-              }
-              _this2.nthClass.push(newNthClass);
+              // for (let i = 0; i <= this.availableColumn.length -1; i++) {
+              //     newNthClass[this.availableColumn[i].name] = 'table-info';
+              // }
+
+              // this.nthClass.push(newNthClass);
             }
-            _this2.loading = false;
-            _this2.displayForm = false;
-            _this2.displayBackFlag = true;
+
+            _this3.loading = false;
+            _this3.displayForm = false;
+            _this3.displayBackFlag = true;
           } else {
             $.notify(response.data.message, response.data.type);
           }
@@ -10305,12 +10446,12 @@ __webpack_require__.r(__webpack_exports__);
           if (error && error.response && error.response.status == 500) {
             $.notify(error.response.data.message, error.response.data.error);
           }
-          _this2.errors = true;
+          _this3.errors = true;
         });
       }
     },
     getFloors: function getFloors() {
-      var _this3 = this;
+      var _this4 = this;
       this.floors = [];
       this.fields.floor_id = null;
       var unit_id = this.fields.unit_id;
@@ -10319,17 +10460,17 @@ __webpack_require__.r(__webpack_exports__);
       // this.loading = true;
       if (unit_id !== null && production_date !== null) {
         axios.get(this.url + "/production-tracking/date-wise-floors?unit_id=" + unit_id + "&production_date=" + production_date + "&operation=2").then(function (response) {
-          _this3.floors = response.data;
-          _this3.floors.unshift({
+          _this4.floors = response.data;
+          _this4.floors.unshift({
             hr_floor_id: 'all',
             hr_floor_name: 'All Floors'
           });
-          if (_this3.floors.length == 0) {
+          if (_this4.floors.length == 0) {
             $.notify("Floor Data Empty", "error");
           } else {
-            if (typeof _this3.attributes.unit_id !== 'undefined' && _this3.attributes.unit_id !== '') {
-              _this3.fields.floor_id = "all";
-              _this3.filter();
+            if (typeof _this4.attributes.unit_id !== 'undefined' && _this4.attributes.unit_id !== '') {
+              _this4.fields.floor_id = "all";
+              _this4.filter();
             }
           }
         })["catch"](function (err) {
@@ -13600,7 +13741,7 @@ var render = function render() {
       name: "model",
       rawName: "v-model",
       value: _vm.inputField.po_carton_info[_vm.selected_po_id].carton_size,
-      expression: "\n                                            inputField.po_carton_info[\n                                                selected_po_id\n                                            ].carton_size\n                                        "
+      expression: "inputField.po_carton_info[selected_po_id].carton_size"
     }],
     staticClass: "form-control",
     attrs: {
@@ -31104,10 +31245,7 @@ var render = function render() {
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", [_vm.displayForm ? _c("div", {
-    staticClass: "iq-card iq-accordion-block accordion-active",
-    staticStyle: {
-      "margin-top": "-50px"
-    }
+    staticClass: "iq-card iq-accordion-block accordion-active"
   }, [_c("div", {
     staticClass: "active-mat clearfix"
   }, [_c("div", {
@@ -31221,10 +31359,7 @@ var render = function render() {
       id: "report-section-container"
     }
   }, [_vm._m(2)]) : _vm._e(), _vm._v(" "), !_vm.displayForm ? _c("div", {
-    staticClass: "row",
-    staticStyle: {
-      "margin-top": "-70px"
-    }
+    staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-12"
   }, [_c("div", {
@@ -160288,7 +160423,7 @@ Vue.component('finishing-production-report', __webpack_require__(/*! ../componen
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

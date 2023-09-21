@@ -100,6 +100,7 @@
 			                    <th style="font-weight: bold;" >Floor</th>
 			                    <th style="font-weight: bold;" >Line</th>
 			                    <th style="font-weight: bold;" >Days</th>
+			                    <th style="font-weight: bold;" >OT Hour</th>
 			                    <th style="font-weight: bold;" >Working Hour</th>
 			                </tr>
 			            </thead>
@@ -129,6 +130,7 @@
 				            	<td>{{ $floor[$employee->as_floor_id]['hr_floor_name']??'' }}</td>
 				            	<td>{{ $line[$employee->as_line_id]['hr_line_name']??'' }}</td>
 				            	<td style="text-align: center;">{{$employee->days}}</td>
+				            	<td>{{ numberToTimeClockFormat($employee->ot_hour) }}</td>
 				            	<td>{{ number_format($hourDuration,2, '.', '') }}</td>
 				            	<td style="text-align: right;"></td>
 				            

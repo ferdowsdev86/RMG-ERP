@@ -178,6 +178,7 @@
                                                         <th scope="col">Description</th>
                                                         <th scope="col">Color</th>
                                                         <th scope="col">Article</th>
+                                                        <th scope="col">Garment's Qty</th>
                                                         <th scope="col">Unit Price <span style="color: red;">*</span></th>
                                                         <th scope="col">Material Qty <span style="color: red;">*</span></th>
                                                         <th scope="col">UOM</th>
@@ -222,9 +223,12 @@
                                                             </v-select>
                                                         </td>
                                                         <td>
+                                                            <input type="number" v-model="item.garments_qty" class="p-0 form-control" style="text-align: center;" autocomplete="off" />
+                                                        </td>
+                                                        <td>
                                                             <input type="number" v-model="item.unit_price"
                                                                 @input="calculateItemValue(item)" class="p-0 form-control"
-                                                                style="    text-align: center;" autocomplete="off" />
+                                                                style="text-align: center;" autocomplete="off" />
                                                         </td>
                                                         <td>
                                                             <input type="number" v-model="item.qty"
@@ -298,6 +302,7 @@ export default {
                         article_id: null,
                         unit_price: null,
                         qty: null,
+                        garments_qty: null,
                         uom_id: null,
                         value: null,
                         description: null,
@@ -309,6 +314,7 @@ export default {
                     article_id: null,
                     unit_price: null,
                     qty: null,
+                    garments_qty: null,
                     uom_id: null,
                     value: null,
                     description: null,
@@ -464,6 +470,7 @@ export default {
                 article_id: null,
                 unit_price: null,
                 qty: null,
+                garments_qty: null,
                 uom_id: null,
                 value: null,
                 description: null,
@@ -505,6 +512,7 @@ export default {
                     article_id: null,
                     unit_price: null,
                     qty: null,
+                    garments_qty: null,
                     uom_id: null,
                     value: null,
                     description: null,

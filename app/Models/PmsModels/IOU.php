@@ -28,7 +28,7 @@ class IOU extends BaseModel
     public function po()
     {
         return $this->belongsToMany(PurchaseOrder::class,'pms.iou_po','iou_id','po_id','id','id')
-        ->withPivot('id', 'qty', 'amount')
+        ->withPivot('id', 'qty', 'amount','aj_status','aj_amount')
         ->withTimestamps();
     }
 

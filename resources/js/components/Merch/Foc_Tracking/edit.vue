@@ -180,6 +180,7 @@
                                                         <th scope="col">Description</th>
                                                         <th scope="col">Color</th>
                                                         <th scope="col">Article</th>
+                                                        <th scope="col">Garment's Qty</th>
                                                         <th scope="col">Unit Price <span style="color: red;">*</span></th>
                                                         <th scope="col">Material Qty <span style="color: red;">*</span></th>
                                                         <th scope="col">UOM</th>
@@ -222,6 +223,10 @@
                                                                 :reduce="(art) => art.id" placeholder="Article..."
                                                                 autocomplete="off" style="text-align: center;">
                                                             </v-select>
+                                                        </td>
+                                                        <td>
+                                                            <input type="number" v-model="item.garments_qty" readonly class="p-0 form-control"
+                                                                style="    text-align: center;" autocomplete="off" />
                                                         </td>
                                                         <td>
                                                             <input type="number" v-model="item.unit_price" readonly
@@ -459,6 +464,7 @@ export default {
                 color_id: null,
                 article_id: null,
                 unit_price: null,
+                garments_qty: null,
                 qty: null,
                 uom_id: null,
                 value: null,
@@ -499,6 +505,7 @@ export default {
                     item_id: null,
                     color_id: null,
                     article_id: null,
+                    garments_qty: null,
                     unit_price: null,
                     qty: null,
                     uom_id: null,

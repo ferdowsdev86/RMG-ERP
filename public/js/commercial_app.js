@@ -135909,10 +135909,10 @@ var render = function render() {
       "text-align": "center"
     },
     attrs: {
-      colspan: "9"
+      colspan: "10"
     }
   }, [_vm._v("\n                                        No Foc Data Found\n                                    ")])]) : _vm._e(), _vm._v(" "), _vm._l(_vm.fields.foc_data, function (foc_d, foc_i) {
-    return foc_d.check ? _c("tr", [_c("td", [_vm._v("\n                                        " + _vm._s(foc_d.stl_no) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.item_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.description) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.color_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.article_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.unit_price) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.qty) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.uom_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.value) + "\n                                    ")])]) : _vm._e();
+    return foc_d.check ? _c("tr", [_c("td", [_vm._v("\n                                        " + _vm._s(foc_d.stl_no) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.item_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.description) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.color_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.article_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.garments_qty) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.unit_price) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.qty) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.uom_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.value) + "\n                                    ")])]) : _vm._e();
   })], 2)])]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
@@ -136447,6 +136447,10 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
+  }, [_vm._v("Garment's Qty")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
   }, [_vm._v("Unit Price")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
@@ -136464,7 +136468,7 @@ var render = function render() {
       "text-align": "center"
     },
     attrs: {
-      colspan: "10"
+      colspan: "11"
     }
   }, [_vm._v("\n                                        No Booking Data Found\n                                    ")])]) : _vm._e(), _vm._v(" "), _vm._l(_vm.fields.foc_data, function (foc_d, foc_i) {
     return _c("tr", [_c("td", {
@@ -136504,7 +136508,7 @@ var render = function render() {
           return _vm.calculateFocInfo(foc_d);
         }]
       }
-    })]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.stl_no) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.item_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.description) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.color_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.article_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.unit_price) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.qty) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.uom_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.value) + "\n                                    ")])]);
+    })]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.stl_no) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.item_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.description) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.color_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.article_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.garments_qty) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.unit_price) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.qty) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.uom_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.value) + "\n                                    ")])]);
   })], 2)])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
     attrs: {
       color: "blue darken-1",
@@ -136741,6 +136745,10 @@ var staticRenderFns = [function () {
       scope: "col"
     }
   }, [_vm._v("Article")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Garment's Qty")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
@@ -138302,10 +138310,10 @@ var render = function render() {
       "text-align": "center"
     },
     attrs: {
-      colspan: "9"
+      colspan: "10"
     }
   }, [_vm._v("\n                                    No Foc Data Found\n                                ")])]) : _vm._e(), _vm._v(" "), _vm._l(_vm.fields.foc_data, function (foc_d, foc_i) {
-    return foc_d.check ? _c("tr", [_c("td", [_vm._v("\n                                    " + _vm._s(foc_d.stl_no) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(foc_d.item_name) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(foc_d.description) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(foc_d.color_name) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(foc_d.article_name) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(foc_d.unit_price) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(foc_d.qty) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(foc_d.uom_name) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(foc_d.value) + "\n                                ")])]) : _vm._e();
+    return foc_d.check ? _c("tr", [_c("td", [_vm._v("\n                                    " + _vm._s(foc_d.stl_no) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(foc_d.item_name) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(foc_d.description) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(foc_d.color_name) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(foc_d.article_name) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(foc_d.garments_qty) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(foc_d.unit_price) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(foc_d.qty) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(foc_d.uom_name) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(foc_d.value) + "\n                                ")])]) : _vm._e();
   })], 2)])]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("a", {
@@ -138839,6 +138847,10 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
+  }, [_vm._v("Garment's Qty")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
   }, [_vm._v("Unit Price")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
@@ -138856,7 +138868,7 @@ var render = function render() {
       "text-align": "center"
     },
     attrs: {
-      colspan: "10"
+      colspan: "11"
     }
   }, [_vm._v("\n                                        No Booking Data Found\n                                    ")])]) : _vm._e(), _vm._v(" "), _vm._l(_vm.fields.foc_data, function (foc_d, foc_i) {
     return _c("tr", [_c("td", {
@@ -138896,7 +138908,7 @@ var render = function render() {
           return _vm.calculateFocInfo(foc_d);
         }]
       }
-    })]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.stl_no) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.item_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.description) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.color_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.article_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.unit_price) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.qty) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.uom_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.value) + "\n                                    ")])]);
+    })]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.stl_no) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.item_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.description) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.color_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.article_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.garments_qty) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.unit_price) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.qty) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.uom_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.value) + "\n                                    ")])]);
   })], 2)])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
     attrs: {
       color: "blue darken-1",
@@ -139069,6 +139081,10 @@ var staticRenderFns = [function () {
       scope: "col"
     }
   }, [_vm._v("Article")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Garment's Qty")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }

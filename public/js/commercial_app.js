@@ -131415,8 +131415,8 @@ var render = function render() {
         attrs: {
           type: "text",
           disabled: parseInt(_vm.data.gi_type) != 1 ? false : true,
-          id: "cut-width_".concat(k + i),
-          name: "cutWidth".concat(color.clr_id, "_").concat(k + i)
+          id: "cut-width_".concat(k + 1).concat(i),
+          name: "cutWidth".concat(color.clr_id, "_").concat(k + 1).concat(i)
         },
         domProps: {
           value: roll.cutable_width
@@ -131464,8 +131464,8 @@ var render = function render() {
         attrs: {
           type: "text",
           disabled: parseInt(_vm.data.gi_type) != 1 ? false : true,
-          id: "inv-width_".concat(k + i),
-          name: "invWidth".concat(color.clr_id, "_").concat(k + i)
+          id: "inv-width_".concat(k + 1).concat(i),
+          name: "invWidth".concat(color.clr_id, "_").concat(k + 1).concat(i)
         },
         domProps: {
           value: roll.inv_width
@@ -131513,8 +131513,8 @@ var render = function render() {
         attrs: {
           type: "text",
           disabled: parseInt(_vm.data.gi_type) != 1 ? false : true,
-          id: "sup-roll_".concat(k + i),
-          name: "supRoll".concat(color.clr_id, "_").concat(k + i)
+          id: "sup-roll_".concat(k + 1).concat(i),
+          name: "supRoll".concat(color.clr_id, "_").concat(k + 1).concat(i)
         },
         domProps: {
           value: roll.sup_roll_no
@@ -131562,8 +131562,8 @@ var render = function render() {
         attrs: {
           type: "text",
           disabled: parseInt(_vm.data.gi_type) != 1 ? false : true,
-          id: "inv-yds_".concat(k + i),
-          name: "invYds".concat(color.clr_id, "_").concat(k + i)
+          id: "inv-yds_".concat(k + 1).concat(i),
+          name: "invYds".concat(color.clr_id, "_").concat(k + 1).concat(i)
         },
         domProps: {
           value: roll.inv_yds
@@ -131613,8 +131613,8 @@ var render = function render() {
         attrs: {
           type: "text",
           disabled: parseInt(_vm.data.gi_type) != 1 ? false : true,
-          id: "inv-mtr_".concat(k + i),
-          name: "invMtr".concat(color.clr_id, "_").concat(k + i)
+          id: "inv-mtr_".concat(k + 1).concat(i),
+          name: "invMtr".concat(color.clr_id, "_").concat(k + 1).concat(i)
         },
         domProps: {
           value: roll.inv_mtr
@@ -131664,8 +131664,8 @@ var render = function render() {
         attrs: {
           type: "text",
           disabled: parseInt(_vm.data.gi_type) != 1 ? false : true,
-          id: "lot-no_".concat(k + i),
-          name: "lotNo".concat(color.clr_id, "_").concat(k + i)
+          id: "lot-no_".concat(k + 1).concat(i),
+          name: "lotNo".concat(color.clr_id, "_").concat(k + 1).concat(i)
         },
         domProps: {
           value: roll.lot_no

@@ -215,6 +215,8 @@
                 </li>
                 <li class="active">Style Create</li>
                 <li class="top-nav-btn">
+                    <!-- <a class="btn btn-sm btn-outline-success style-tech-pack" data-toggle="tooltip" data-placement="top" title="" data-original-title=" Upload Tech-pack"><i class="las la-folder-plus"></i> Upload Tech-pack</a> -->
+
                     <a class="btn btn-sm btn-primary" data-toggle="tooltip" data-placement="top" title=""
                         data-original-title="Style List" href="{{ url('merch/style/style_list') }}"><i
                             class="las la-list"></i></a>
@@ -773,7 +775,50 @@
         </div>
     </div>
 </div>
-
+{{-- modal --}}
+<div class="modal fade apps-modal" id="file-details" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" style="max-height: 265px;width: 400px;left: 25%;top: 0px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;">
+            
+            <div class="panel">
+                <div class="panel-heading">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                    <h4 class="font-weight-bold text-left mt-2">Create Style & BOM</h4>
+                </div>
+                <div class="panel-body">
+                    <form class="form-horizontal needs-validation form" id="fileProcess" method="post" enctype="multipart/form-data" novalidate="novalidate"> 
+                        {{ csrf_field() }}
+                        <div class="alert alert-danger alert-dismissible" role="alert" id="alert-section" style="display:none;"><button type="button" class="close text-black" data-dismiss="alert" aria-label="Close" style="top:0"><span aria-hidden="true">&times;</span></button> <p id="alert-message"></p></div>
+                        <div class="row justify-content-center">
+                            <div class="col">
+                                <!-- <div class="form-group has-float-label select-search-group has-required">
+                                    {{ Form::select('b_id', $buyer, 49, ['placeholder'=>'Select buyer name', 'id'=>'byr_id', 'class'=> 'form-control', 'required'=>'required', 'disable']) }}  
+                                    <label for="byr_id"> Buyer Name </label>
+                                    <div class="invalid-feedback">
+                                      Please select buyer!
+                                   </div>
+                                </div> -->
+                                <div class="form-group has-required file-zone">
+                                    <label  for="file"> File </label>
+                                    <input type="file" name="file" class="file-type-validation" data-file-allow='["csv", "txt", "xlsx", "xls"]' autocomplete="off" required />
+                                    <div class="invalid-feedback" role="alert">
+                                        <strong>Select a file</strong>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <button type="submit" class="btn btn-primary" id="upload" type="button">
+                                        <i class="fa fa-check bigger-110"></i> Upload
+                                    </button>
+                                    
+                                </div> 
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div> 
+        </div>
+    </div>
+</div>
 @include('merch.modals.add_garment_type')
 @include('merch.modals.add_season')
 @include('merch.modals.add_size_group')
@@ -1893,51 +1938,54 @@
 
 <script type="text/javascript">
     function appendImageInput(image_load_id) {
-                var appendNum = $("#multi-image-div > .multi-image").length;
-                var appednDiv = '<div class="col-sm-3 multi-image">\
-                                              <button title="Remove this image!" type="button" class="fa fa-close close-button" onclick="$(this).parent().remove();"></button>\
-                                              <label class="slide_upload" for="file_image_' + appendNum + '">\
-                                              <img id="imagepreview_' + appendNum + '" src="{{ asset('assets/files/style/placeholder.png') }}">\
-                                              </label>\
-                                              <input type="file" class="multi-image-input" id="file_image_' + appendNum + '" name="style_img_multi[]" onchange="readURL(this,this.id)" style="display:none">\
-                                              </div>';
-                var nextDiv = $('#' + image_load_id).parent().next().attr('class');
-                //console.log(nextDiv);
-                if (typeof nextDiv === 'undefined') {
-                    $("#multi-image-div").append(appednDiv);
+        var appendNum = $("#multi-image-div > .multi-image").length;
+        var appednDiv = '<div class="col-sm-3 multi-image">\
+                                      <button title="Remove this image!" type="button" class="fa fa-close close-button" onclick="$(this).parent().remove();"></button>\
+                                      <label class="slide_upload" for="file_image_' + appendNum + '">\
+                                      <img id="imagepreview_' + appendNum + '" src="{{ asset('assets/files/style/placeholder.png') }}">\
+                                      </label>\
+                                      <input type="file" class="multi-image-input" id="file_image_' + appendNum + '" name="style_img_multi[]" onchange="readURL(this,this.id)" style="display:none">\
+                                      </div>';
+        var nextDiv = $('#' + image_load_id).parent().next().attr('class');
+        //console.log(nextDiv);
+        if (typeof nextDiv === 'undefined') {
+            $("#multi-image-div").append(appednDiv);
+        }
+    }
+
+    function readURL(input, image_load_id) {
+        var target_image = '#' + $('#' + image_load_id).prev().children().attr('id');
+        var filePath = input.files[0].name;
+        var fileExtension = ['jpeg', 'jpg', 'png'];
+        if ($.inArray(filePath.split('.').pop().toLowerCase(), fileExtension) == -1) {
+            alert("Only '.jpeg','.jpg', '.png' formats are allowed.");
+        } else {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+
+                reader.onload = function(e) {
+                    $(target_image).attr('src', e.target.result);
                 }
+                //console.log(image_load_id);
+                reader.readAsDataURL(input.files[0]);
+                appendImageInput(image_load_id); //append new image div
             }
-
-        function readURL(input, image_load_id) {
-            var target_image = '#' + $('#' + image_load_id).prev().children().attr('id');
-            var filePath = input.files[0].name;
-            var fileExtension = ['jpeg', 'jpg', 'png'];
-            if ($.inArray(filePath.split('.').pop().toLowerCase(), fileExtension) == -1) {
-                alert("Only '.jpeg','.jpg', '.png' formats are allowed.");
-            } else {
-                if (input.files && input.files[0]) {
-                    var reader = new FileReader();
-
-                    reader.onload = function(e) {
-                        $(target_image).attr('src', e.target.result);
-                    }
-                    //console.log(image_load_id);
-                    reader.readAsDataURL(input.files[0]);
-                    appendImageInput(image_load_id); //append new image div
-                }
-            }
-
         }
 
-        // $('#form-action').on('submit', function(e) {
+    }
 
-        //     var sizeGroup = $('input[name="prdsz_id[]"]').val();
-        //     if (sizeGroup === undefined) {
-        //         $.notify('Please Select Size Group', 'error');
-        //         return false;
-        //     }
-        //     return true;
-        // });
+    // $('#form-action').on('submit', function(e) {
+
+    //     var sizeGroup = $('input[name="prdsz_id[]"]').val();
+    //     if (sizeGroup === undefined) {
+    //         $.notify('Please Select Size Group', 'error');
+    //         return false;
+    //     }
+    //     return true;
+    // });
+    $(document).on('click','.style-tech-pack', function(){
+        $('#file-details').modal('show');
+    });
 </script>
 @endpush
 @endsection

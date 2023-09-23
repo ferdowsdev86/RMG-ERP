@@ -452,12 +452,13 @@ class DailyLineTargetSetupController extends Controller
             if($request->opr_id == 2){
                 $getLinePlan = DB::table('line_loading_plan as p')
                     ->select('p.allocated_qty', 'p.manpower', 'p.line', 'p.order_no', 'p.po_no',
-                        DB::raw("CASE
-                                WHEN line_id = 632 THEN 461
-                                WHEN line_id = 633 THEN 461
-                                WHEN line_id = 630 THEN 451
-                                WHEN line_id = 631 THEN 451
-                                ELSE line_id END AS line_id")
+                        'p.line_id',
+                        // DB::raw("CASE
+                        //         WHEN line_id = 632 THEN 461
+                        //         WHEN line_id = 633 THEN 461
+                        //         WHEN line_id = 630 THEN 451
+                        //         WHEN line_id = 631 THEN 451
+                        //         ELSE line_id END AS line_id")
                     )
                     ->where('p.unit_id', $request->unit_id)
                     ->whereIn('p.line_id', $getLineIds)
@@ -465,12 +466,13 @@ class DailyLineTargetSetupController extends Controller
                     ->get();
                 $getLineTarget = DB::table('line_loading_plan as p')
                     ->select(DB::raw("SUM(t.plan_target) as plan_target"),
-                        DB::raw("CASE
-                                WHEN line_id = 632 THEN 461
-                                WHEN line_id = 633 THEN 461
-                                WHEN line_id = 630 THEN 451
-                                WHEN line_id = 631 THEN 451
-                                ELSE line_id END AS line_id")
+                        'p.line_id',
+                        // DB::raw("CASE
+                        //         WHEN line_id = 632 THEN 461
+                        //         WHEN line_id = 633 THEN 461
+                        //         WHEN line_id = 630 THEN 451
+                        //         WHEN line_id = 631 THEN 451
+                        //         ELSE line_id END AS line_id")
                     )
                     ->leftJoin('line_loading_target as t', 'p.id', 't.line_loading_id')
                     ->where('p.unit_id', $request->unit_id)

@@ -32,7 +32,7 @@ class IOUController extends BaseController
 
     public function index()
     {
-        $data['title'] = 'IOU LIST';
+        $data['title'] = 'IOU List';
         return view('accounting.backend.pages.iou.index',$data);
     }
 
@@ -149,12 +149,12 @@ class IOUController extends BaseController
                 $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
 
                 $json_data = (object)[
-                    'source_point' => 'GIT Bank Acceptance',
+                    'source_point' => 'IOU EMPLOYEE ADVANCE',
                     'show_json_data' => 1,
                     'details' => [
                         ['key'=> 'IOU NO.','value'=> $iou->iou_code],
                         ['key'=> 'EMPLOYEE','value'=> $iou->employee->name.' ['.$iou->employee->associate_id.']'],
-                        ['key'=> 'AMOUNT','value'=> $iou->total_rcvd_amount],
+                        ['key'=> 'AMOUNT','value'=> $iou->total_amount],
                         ['key'=> 'EMPLOYEE ADVANCE','value'=> 'YES'],
                     ],
                     'subject_id' => $iou->id,
@@ -165,7 +165,7 @@ class IOUController extends BaseController
                 array_push($item_data, [
                     'cost_centre_id' => $iou->cost_center_id,
                     'chart_of_account_id' => $iou->dr_coa_id,
-                    'debit' => $iou->total_rcvd_amount,
+                    'debit' => $iou->total_amount,
                     'credit' => 0,
                     'narration' => "IOU :: $iou->iou_code Employee Advance To ". $iou->employee->name.' ['.$iou->employee->associate_id.']',
                     'type' => 'iou',
@@ -175,7 +175,7 @@ class IOUController extends BaseController
                     'cost_centre_id' => $iou->cost_center_id,
                     'chart_of_account_id' => $iou->cr_coa_id,
                     'debit' => 0,
-                    'credit' => $iou->total_rcvd_amount,
+                    'credit' => $iou->total_amount,
                     'narration' => "IOU :: $iou->iou_code Employee Advance Paid By ".$iou->credit_coa->name.' ['.$iou->credit_coa->code.']',
                     'type' => 'iou',
                     'source' => $iou->id
@@ -185,7 +185,7 @@ class IOUController extends BaseController
                 EmployeeLedger::create([
                     'employee_id' => $iou->employee_id,
                     'date' => date('Y-m-d',strtotime($iou->approved_date)),
-                    'debit' => $iou->total_rcvd_amount,
+                    'debit' => $iou->total_amount,
                     'credit' => 0,
                     'payment_type' => $iou->payment_type,
                     'payment_details' => 'IOU Employee Advance Payment',

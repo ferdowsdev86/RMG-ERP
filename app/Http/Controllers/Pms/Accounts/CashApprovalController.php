@@ -15,7 +15,7 @@ use App\Models\PmsModels\Accounts\CostCentre;
 use DB;
 use Auth;
 use App, DataTables;
-
+use App\Models\PmsModels\Purchase\PurchaseOrderItem;
 
 class CashApprovalController extends Controller
 {
@@ -139,7 +139,7 @@ class CashApprovalController extends Controller
                 })
                 ->addColumn('actions', function($values) use($options){
                     $actions = '';
-                    if ($options['po-cash-permission']) {
+                    if ($options['po-cash-permission'] || auth()->user()->hasRole('Super Admin')) {
                         if ($values->cash_status!='approved') {
                             $actions.='<div class="btn-group"><button class="btn dropdown-toggle" data-toggle="dropdown"><span id="statusName'.$values->id.'">'. ucfirst($values->cash_status).'</span></button><ul class="dropdown-menu">';
                             if (stringStatusArray()) {
@@ -147,7 +147,9 @@ class CashApprovalController extends Controller
                                     $actions .='<li><a href="javascript:void(0)" class="updateCashStatus" data-id="'.$values->id.'" data-status="'.$key.'" title="Click Here To '.$status.'" onClick="updateCashStatus($(this))"> '. $status.'</a></li>';
                                 }
                             }
-                            $actions.='</ul></div>';
+                            $actions .='</ul></div>';
+                        }else{
+                            $actions .= '<a class="btn btn-primary btn-sm" target="_blank" href="'.url("pms/po-cash-approval-edit/$values->id").'"><i class="fa fa-edit"></i>Edit</a>';
                         }
                     }
                     return $actions;
@@ -259,19 +261,59 @@ class CashApprovalController extends Controller
      */
     public function edit($id)
     {
-        //
+        $data['title'] = 'PO Edit';
+        $data['purchaseOrder'] = PurchaseOrder::with([
+            'relPurchaseOrderItems.relProduct.productUnit'
+        ])->find($id);
+
+        return view('pms.backend.pages.cash-approval.edit',$data);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
+
+    public function update(Request $request)
     {
-        //
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $purchaseOrder = PurchaseOrder::find($request->update_id);
+            $purchaseOrder->update([
+                'total_price' => $request->sum_of_subtoal,
+                'discount_percentage' => $request->discount_percent,
+                'discount' => $request->discount,
+                'vat_percentage',
+                'vat' =>  $request->vat,
+                'gross_price' => $request->gross_price
+            ]);
+            if($purchaseOrder)
+            {
+                foreach ($request->po_items as $key => $value) {
+                    $po_item = PurchaseOrderItem::find($value['id']);
+                    if($po_item)
+                    {
+                        $po_item->update([
+                            'unit_price' => $value['unit_price'],
+                            'qty' => $value['qty'],
+                            'sub_total_price' => $value['sub_total_price'],
+                            'discount_percentage' => $value['item_discount_percent'],
+                            'discount' => $value['item_discount_amount'],
+                            'vat_percentage' => $value['product_vat'],
+                            'vat' => $value['sub_total_vat_price'],
+                            'total_price' => $value['sub_total_price'] + ($value['sub_total_vat_price'] ?? 0)
+                        ]);
+                    }
+                }
+                $data['status'] = 'success';
+                $data['message'] = 'Data Has Been Saved';
+            }else{
+                $data['message'] = 'Failed To Save Data';
+            }
+
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
     }
 
     /**

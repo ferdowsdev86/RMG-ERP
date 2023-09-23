@@ -14,7 +14,7 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
     ->middleware('permission:supplier-list');
 
     Route::resource('/iou', 'IOUController')
-    ->middleware('permission:iou-list|iou-create|iou-edit|iou-view');
+    ->middleware('permission:IOU List|IOU Create|IOU Edit|IOU View');
     Route::post('/iou-data', 'IOUController@dataTable');
     Route::get('/iou-po-list', 'IOUController@ijo_list');
     Route::get('/iou-send-finance/{id}', 'IOUController@send_to_finance');

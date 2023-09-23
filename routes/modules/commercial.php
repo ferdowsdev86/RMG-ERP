@@ -397,6 +397,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('file_list/{search_text}', 'ExportEntry\ExportEntryController@file_list');
         Route::get('file_information/{type}/{file_id}', 'ExportEntry\ExportEntryController@file_information');
         Route::get('po-size-gender/{po_id}', 'ExportEntry\ExportEntryController@poSizeGender');
+        Route::get('remove-invoice-po/{id}', 'ExportEntry\ExportEntryController@remove_invoice_po');
 
         Route::get('po_information/{type}/{contract_id}', 'ExportEntry\ExportEntryController@po_information');
         Route::get('invoice_info/{type}/{contract_id}', 'ExportEntry\ExportEntryController@invoice_info');

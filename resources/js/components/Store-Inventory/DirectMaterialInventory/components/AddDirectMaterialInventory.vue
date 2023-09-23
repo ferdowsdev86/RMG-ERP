@@ -13,6 +13,7 @@
                                               :reduce="hr_units=>hr_units.value"
                                               id="hr_unit" class="v-select-input"
                                               placeholder="Type to search type ..."
+                                              :disabled="data.fields.id ? true: false"
                                               required>
                                         <template slot="no-options">
                                             Type to search type ...

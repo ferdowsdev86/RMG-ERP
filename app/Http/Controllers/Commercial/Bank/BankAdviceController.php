@@ -41,142 +41,146 @@ class BankAdviceController extends Controller
     {
         // dd($request->all());
         $data['type'] = 'error';
-
-        DB::beginTransaction();
-        try {
-
-            $bank_advice_master = CmBankAdviceMaster::create(
-                collect($request->all())->except([
-                    'invoice_list','planning_master_id','currency_id','date','dollar_rate','bill_no','id','file_no','bank_name'
-                ])->merge([
-                    'tracking_code' => date('ymdi').rand(111,999),
-                    'payment_planning_master_id' => $request->planning_master_id,
-                    'bank_bill_no' => $request->bill_no,
-                    'rate' => $request->dollar_rate,
-                    'bill_date' => $request->date,
-                    'created_by' => auth()->user()->id,
-                ])->all()
-            );
-            $dad_data = [];
-            if($bank_advice_master)
-            {
-                foreach (collect($request->invoice_list)->where('checked',true) as $key => $value) {
-                    $advice_child = CmBankAdviceChild::create([
-                        'cm_bank_advice_master_id' => $bank_advice_master->id,
-                        'payment_planning_child_id' =>$value['planning_child_id'],
-                        'file_id' => $value['file_id'],
-                        'bank_id' => $value['bank_id'],
-                        'buyer_id' => $value['buyer_id'],
-                        'export_master_id' => $value['invoice_id'],
-                        'invoice_value' => $value['invoice_value'],
-                        'rim_value' => $value['rim_value'],
-                        'fc_amount'=> $value['fc_amount'],
-                        'cd_amount'=> $value['cd_amount'],
-                        'fcy_amount'=> $value['fcy_amount'],
-                        'tax_at_source'=> $value['tax_at_source'],
-                        'rmg_fund'=> $value['rmg_fund'],
-                        'fcc_charge'=> $value['fcc_charge'],
-                        'dad_amount'=> $value['dad_amount'],
-                        'interest_amount'=> $value['interest_amount'],
-                        'rate'=> $value['rate'],
-                        'rdt'=> $value['rdt'],
+        if(CmBankAdviceChild::whereIn('export_master_id',collect($request->invoice_list)->where('checked',true)->pluck('invoice_id')->all())->count() == 0)
+        {
+            DB::beginTransaction();
+            try {
+                $bank_advice_master = CmBankAdviceMaster::create(
+                    collect($request->all())->except([
+                        'invoice_list','planning_master_id','currency_id','date','dollar_rate','bill_no','id','file_no','bank_name'
+                    ])->merge([
+                        'tracking_code' => date('ymdi').rand(111,999),
+                        'payment_planning_master_id' => $request->planning_master_id,
+                        'bank_bill_no' => $request->bill_no,
+                        'rate' => $request->dollar_rate,
+                        'bill_date' => $request->date,
                         'created_by' => auth()->user()->id,
-                    ])->id;
-                    if($advice_child)
-                    {
-                        if($value['rim_value'] > 0)
-                        {
-                            // journal create
-                            $journal = $this->createChallanJournal($bank_advice_master->id, $advice_child, $value, $request);
-                            if($journal['type'] == 'error'){
-                                DB::rollback();
-                                return $journal;
-                            }
-                            $dad_data[] = [
-                                'file_id' => $value['file_id'],
-                                'bank_id' => $value['bank_id'],
-                                'buyer_id' => $value['buyer_id'],
-                                'invoice_id' => $value['invoice_id'],
-                                'invoice_type' => $value['invoice_type'],
-                                'particular' => $value['file_no']." RIM-".$request->bill_no." INV# ".$value['invoice_no'],
-                                'transaction_date' => $value['rdt'],
-                                'amount' => $value['rim_value'],
-                                'created_by' => auth()->user()->id,
-                                'created_at' => date('Y-m-d H:i:s')
-                            ];
-                        }
-                        if($value['fc_amount'] > 0)
-                        {
-                            $dad_data[] = [
-                                'file_id' => $value['file_id'],
-                                'bank_id' => $value['bank_id'],
-                                'buyer_id' => $value['buyer_id'],
-                                'invoice_id' => $value['invoice_id'],
-                                'invoice_type' => $value['invoice_type'],
-                                'particular' => $value['file_no']." FC-".$request->bill_no." (".($request->fc_percentage ?? 0)." %) INV# ".$value['invoice_no'],
-                                'transaction_date' => $value['rdt'],
-                                'amount' => -$value['fc_amount'],
-                                'created_by' => auth()->user()->id,
-                                'created_at' => date('Y-m-d H:i:s')
-                            ];
-                        }
-                        if($value['cd_amount'] > 0)
-                        {
-                            $dad_data[] = [
-                                'file_id' => $value['file_id'],
-                                'bank_id' => $value['bank_id'],
-                                'buyer_id' => $value['buyer_id'],
-                                'invoice_id' => $value['invoice_id'],
-                                'invoice_type' => $value['invoice_type'],
-                                'particular' => $value['file_no']." CD-".$request->bill_no." (".($request->cd_percentage ?? 0)." %) INV# ".$value['invoice_no'],
-                                'transaction_date' => $value['rdt'],
-                                'amount' => -$value['cd_amount'],
-                                'created_by' => auth()->user()->id,
-                                'created_at' => date('Y-m-d H:i:s')
-                            ];
-                        }
-                        if($value['fcy_amount'] > 0)
-                        {
-                            $dad_data[] = [
-                                'file_id' => $value['file_id'],
-                                'bank_id' => $value['bank_id'],
-                                'buyer_id' => $value['buyer_id'],
-                                'invoice_id' => $value['invoice_id'],
-                                'invoice_type' => $value['invoice_type'],
-                                'particular' => $value['file_no']." FCY-".$request->bill_no." (".($request->fcy_percentage ?? 0)." %) INV# ".$value['invoice_no'],
-                                'transaction_date' => $value['rdt'],
-                                'amount' => -$value['fcy_amount'],
-                                'created_by' => auth()->user()->id,
-                                'created_at' => date('Y-m-d H:i:s')
-                            ];
-                        }
-
-                        DB::table('mbmcomm.cm_export_payment_planning_child')->where('id',$value['planning_child_id'])->update(['dad_status'=>1]);
-                    }
-                    ExportMaster::find($value['invoice_id'])->update(['dad_status'=>1]);
-                }
-                if(count($dad_data) > 0)
+                    ])->all()
+                );
+                $dad_data = [];
+                if($bank_advice_master)
                 {
-                    CmDad::insert($dad_data);
-                }
-                $data['value'] = DB::table('mbmcomm.cm_bank_advice_master as bam')
-                                ->leftJoin('mbmcomm.cm_export_payment_planning_master as pm','bam.payment_planning_master_id','=','pm.id')
-                                ->leftJoin('cm_file as f','pm.file_id','=','f.id')
-                                ->leftJoin('bank as b','pm.bank_id','=','b.id')
-                                ->select('bam.*','f.file_no','b.bank_name')
-                                ->where('bam.id',$bank_advice_master->id)
-                                ->first();
-                $data['type'] = 'success';
-                $data['message'] = "Data Has Been Saved Successfully";
-            }else{
-                $data['message'] = "Failed To Save Data";
-            }
+                    foreach (collect($request->invoice_list)->where('checked',true) as $key => $value) {
+                        $advice_child = CmBankAdviceChild::create([
+                            'cm_bank_advice_master_id' => $bank_advice_master->id,
+                            'payment_planning_child_id' =>$value['planning_child_id'],
+                            'file_id' => $value['file_id'],
+                            'bank_id' => $value['bank_id'],
+                            'buyer_id' => $value['buyer_id'],
+                            'export_master_id' => $value['invoice_id'],
+                            'invoice_value' => $value['invoice_value'],
+                            'rim_value' => $value['rim_value'],
+                            'fc_amount'=> $value['fc_amount'],
+                            'cd_amount'=> $value['cd_amount'],
+                            'fcy_amount'=> $value['fcy_amount'],
+                            'tax_at_source'=> $value['tax_at_source'],
+                            'rmg_fund'=> $value['rmg_fund'],
+                            'fcc_charge'=> $value['fcc_charge'],
+                            'dad_amount'=> $value['dad_amount'],
+                            'interest_amount'=> $value['interest_amount'],
+                            'rate'=> $value['rate'],
+                            'rdt'=> $value['rdt'],
+                            'created_by' => auth()->user()->id,
+                        ])->id;
+                        if($advice_child)
+                        {
+                            if($value['rim_value'] > 0)
+                            {
+                                // journal create
+                                $journal = $this->createChallanJournal($bank_advice_master->id, $advice_child, $value, $request);
+                                if($journal['type'] == 'error'){
+                                    DB::rollback();
+                                    return $journal;
+                                }
+                                $dad_data[] = [
+                                    'file_id' => $value['file_id'],
+                                    'bank_id' => $value['bank_id'],
+                                    'buyer_id' => $value['buyer_id'],
+                                    'invoice_id' => $value['invoice_id'],
+                                    'invoice_type' => $value['invoice_type'],
+                                    'particular' => $value['file_no']." RIM-".$request->bill_no." INV# ".$value['invoice_no'],
+                                    'transaction_date' => $value['rdt'],
+                                    'amount' => $value['rim_value'],
+                                    'created_by' => auth()->user()->id,
+                                    'created_at' => date('Y-m-d H:i:s')
+                                ];
+                            }
+                            if($value['fc_amount'] > 0)
+                            {
+                                $dad_data[] = [
+                                    'file_id' => $value['file_id'],
+                                    'bank_id' => $value['bank_id'],
+                                    'buyer_id' => $value['buyer_id'],
+                                    'invoice_id' => $value['invoice_id'],
+                                    'invoice_type' => $value['invoice_type'],
+                                    'particular' => $value['file_no']." FC-".$request->bill_no." (".($request->fc_percentage ?? 0)." %) INV# ".$value['invoice_no'],
+                                    'transaction_date' => $value['rdt'],
+                                    'amount' => -$value['fc_amount'],
+                                    'created_by' => auth()->user()->id,
+                                    'created_at' => date('Y-m-d H:i:s')
+                                ];
+                            }
+                            if($value['cd_amount'] > 0)
+                            {
+                                $dad_data[] = [
+                                    'file_id' => $value['file_id'],
+                                    'bank_id' => $value['bank_id'],
+                                    'buyer_id' => $value['buyer_id'],
+                                    'invoice_id' => $value['invoice_id'],
+                                    'invoice_type' => $value['invoice_type'],
+                                    'particular' => $value['file_no']." CD-".$request->bill_no." (".($request->cd_percentage ?? 0)." %) INV# ".$value['invoice_no'],
+                                    'transaction_date' => $value['rdt'],
+                                    'amount' => -$value['cd_amount'],
+                                    'created_by' => auth()->user()->id,
+                                    'created_at' => date('Y-m-d H:i:s')
+                                ];
+                            }
+                            if($value['fcy_amount'] > 0)
+                            {
+                                $dad_data[] = [
+                                    'file_id' => $value['file_id'],
+                                    'bank_id' => $value['bank_id'],
+                                    'buyer_id' => $value['buyer_id'],
+                                    'invoice_id' => $value['invoice_id'],
+                                    'invoice_type' => $value['invoice_type'],
+                                    'particular' => $value['file_no']." FCY-".$request->bill_no." (".($request->fcy_percentage ?? 0)." %) INV# ".$value['invoice_no'],
+                                    'transaction_date' => $value['rdt'],
+                                    'amount' => -$value['fcy_amount'],
+                                    'created_by' => auth()->user()->id,
+                                    'created_at' => date('Y-m-d H:i:s')
+                                ];
+                            }
 
-            DB::commit();
-        } catch (\Throwable $th) {
-            DB::rollBack();
-            $data['message'] = $th->getMessage();
+                            DB::table('mbmcomm.cm_export_payment_planning_child')->where('id',$value['planning_child_id'])->update(['dad_status'=>1]);
+                        }
+                        ExportMaster::find($value['invoice_id'])->update(['dad_status'=>1]);
+                    }
+                    if(count($dad_data) > 0)
+                    {
+                        CmDad::insert($dad_data);
+                    }
+                    $data['value'] = DB::table('mbmcomm.cm_bank_advice_master as bam')
+                                    ->leftJoin('mbmcomm.cm_export_payment_planning_master as pm','bam.payment_planning_master_id','=','pm.id')
+                                    ->leftJoin('cm_file as f','pm.file_id','=','f.id')
+                                    ->leftJoin('bank as b','pm.bank_id','=','b.id')
+                                    ->select('bam.*','f.file_no','b.bank_name')
+                                    ->where('bam.id',$bank_advice_master->id)
+                                    ->first();
+                    $data['type'] = 'success';
+                    $data['message'] = "Data Has Been Saved Successfully";
+                }else{
+                    $data['message'] = "Failed To Save Data";
+                }
+
+                DB::commit();
+            } catch (\Throwable $th) {
+                DB::rollBack();
+                $data['message'] = $th->getMessage();
+            }
+        }else{
+            $data['message'] = 'Double Submission Not Allowed';
         }
+
         return response()->json($data);
     }
 

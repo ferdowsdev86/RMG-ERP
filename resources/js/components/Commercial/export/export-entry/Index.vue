@@ -1132,6 +1132,13 @@
                                                                                 title="Copy" @click="copyRow(po_list)">
                                                                                 <i class="fa fa-clone" aria-hidden="true"></i>
                                                                             </button>
+                                                                            <button v-if="parseInt(fields.buyer_id) === 51 && !ex_fty" type="button"
+                                                                                class="btn btn-xs text-white mr-2 mb-1" :class="parseInt(po_list.pk_status) === 1 ? 'btn-success' : 'btn-secondary'"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Update PO Gender and Size" @click="editSizeGender(po_list,i)">
+                                                                                <i class="fa fa-spinner fa-spin" aria-hidden="true" v-if="po_loader && po_index === i"></i>
+                                                                                <i class="fa fa-users" aria-hidden="true" v-else></i>
+                                                                            </button>
                                                                             <button v-if="po_list.po_id" type="button"
                                                                                 class="btn btn-xs btn-primary text-white mr-2 mb-1"
                                                                                 data-toggle="tooltip" data-placement="top"
@@ -1931,6 +1938,79 @@
             </div>
         </div>
 
+        <!-- PO Size Gender Group Modal -->
+        <div id="splTrack-modal" v-if="poGenderSizeModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+            class="modal fade show" style="
+                display: block;
+                padding-left: 0px;
+                background: rgba(0, 0, 0, 0.5);
+                overflow: scroll;
+            " aria-modal="true">
+            <div role="document" class="modal-dialog modal-xl" style="width: 900px !important">
+                <div class="modal-content">
+                    <div class="modal-header row m-0">
+                        <div class="col-md-12 px-0">
+                            <h4 class="modal-title text-primary">
+                                PO No. {{ po_size_gender.po_no }} Gender and Size
+                            </h4>
+                        </div>
+
+
+                    </div>
+                    <form id="sampleModal">
+                        <div class="modal-body" style="
+                                padding: 0px;
+                               height: 50vh;overflow: scroll;
+                            ">
+                            <div class="container">
+                                <div class="row m-0 p-0" v-show="po_size_gender.packing_data.length" v-for="(gender_size,i) in po_size_gender.packing_data" :key="i">
+                                    <div class="col-md-4">
+                                        <div class="form-group has-float-label">
+                                            <v-select v-model="gender_size.gender"  :options="attributes.po_gender_list" label="name" :reduce="
+                                                    (gender) => gender.name"  :id="`gender_${i}`" placeholder="Search Gender ...">
+                                            </v-select>
+                                            <label :for="`gender_${i}`">Gender</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6" >
+                                        <div class="form-group has-float-label">
+                                            <v-select v-model="gender_size.pr_po_packing" multiple  :options="po_size_list" label="size_name" :reduce="
+                                                    (size) => size.size_id"  :id="`size_id_${i}`" placeholder="Search PO Size ...">
+                                            </v-select>
+                                            <label :for="`size_id_${i}`">Size</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="form-group has-float-label" v-if="parseInt(i) === 0">
+                                            <button type="button" class="btn btn-success btn-sm" @click="addMoreGenderSize(po_size_gender)"><i class="fa fa-plus-circle"></i></button>
+                                        </div>
+                                        <div class="form-group has-float-label" v-if="parseInt(i) !== 0">
+                                            <button type="button" class="btn btn-danger btn-sm" @click="removeGenderSize(i,po_size_gender)"><i class="fa fa-minus-circle"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                        <div style="
+                                border-top: 1px solid #d7dbda;
+                                padding: 10px;
+                                text-align: right;
+                            ">
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                @click="poGenderSizeModal = false">
+                                Close
+                            </button>
+                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                                @click="savePoGenderSize()">
+                                Save
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
         <!-- PO Packing Modal -->
         <div id="splTrack-modal" v-if="poPackingModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
             class="modal fade show" style="
@@ -2244,6 +2324,7 @@ export default {
             modalTitle: "",
             dialog: false,
             invoiceModal:false,
+            poGenderSizeModal:false,
             azoFreeCertificateModal: false,
             azoFreeCertificateData: {},
             beneficiarysStatementModal: false,
@@ -2300,7 +2381,7 @@ export default {
             errors: {},
             tableData: [],
             search: "",
-
+            po_size_gender:{},
             viewData: {},
             weightReportData: {},
             editData: [],
@@ -2509,6 +2590,8 @@ export default {
                 filter: {},
 
             },
+            po_size_list:[],
+            po_loader:false
         };
     },
     props: ["attributes"],
@@ -3521,6 +3604,7 @@ export default {
             this.editRowData.index = index;
             this.editRowDataModal = true;
         },
+
         updateRowData() {
             if(this.editRowData.unit_id)
             {
@@ -4118,6 +4202,7 @@ export default {
                 po_size_group.size_group.splice(i, 1);
             }
         },
+
         savePoSizeGroup()
         {
             if(this.po_size_group.size_group[0].group_name && this.po_size_group.size_group[0].size.length > 0)
@@ -4167,6 +4252,53 @@ export default {
         calculateGsValue(data)
         {
             data.gs_value = parseFloat((data.gs_upx ? data.gs_upx : 0) * (data.invoice_qty ? data.invoice_qty : 0)).toFixed(2);
+        },
+        editSizeGender(po,index)
+        {
+            this.po_size_gender = {};
+            this.po_size_list = [];
+            this.po_size_gender = po;
+            this.po_index = index;
+            this.po_loader = true;
+            axios
+                .get(
+                    `/commercial/export/export-entry/po-size-gender/${po.po_id}`,
+                )
+                .then((response) => {
+                    this.po_loader = false;
+                    if (response.data.type === "success") {
+                        this.po_size_list = response.data.sizes;
+                        if(response.data.packing_data.length > 0)
+                        {
+                            this.po_size_gender.packing_data = response.data.packing_data;
+                        }
+                        this.poGenderSizeModal = true;
+                    }
+                });
+        },
+        addMoreGenderSize(po_size_gender)
+        {
+            po_size_gender.packing_data.push({gender:"",pr_po_packing:[]});
+        },
+        removeGenderSize(i,po_size_gender)
+        {
+            if (po_size_gender.packing_data.length > 1) {
+                po_size_gender.packing_data.splice(i, 1);
+            }
+        },
+        savePoGenderSize()
+        {
+            if(this.po_size_gender.packing_data[0].gender && this.po_size_gender.packing_data[0].pr_po_packing.length > 0)
+            {
+                this.fields.po_list[this.po_index].packing_data = this.po_size_gender.packing_data;
+                this.fields.po_list[this.po_index].pk_status = 1;
+                this.po_size_gender = {};
+                this.po_index = "";
+                this.poGenderSizeModal = false;
+            }else{
+                $.notify('Please select gender and size','error');
+            }
+
         }
 
     },
@@ -4554,9 +4686,6 @@ table#app-table tr th {
 .custom-label-success {
     background: #2fa360 !important;
     color: #fff !important;
-}
-.c-table{
-
 }
 
 table.c-table thead th{

@@ -21,8 +21,11 @@ class ThreadTexConsumptionController extends Controller
     public function index()
     {
 
-        $data['colors'] = material_color_by_id();
-        $data['suppliers'] = supplier_by_id();
+        // $data['colors'] = material_color_by_id();
+       // $data['suppliers'] = supplier_by_id();
+       
+        $data['colors'] = collect(material_color_by_id())->where('status',1)->keyBy('clr_id');
+        $data['suppliers'] = collect(supplier_by_id())->where('status',1)->keyBy('sup_id');
 
         $data['buyers'] = collect(buyer_by_id())->whereIn('b_id', auth()->user()->buyer_permissions())
         ->all();

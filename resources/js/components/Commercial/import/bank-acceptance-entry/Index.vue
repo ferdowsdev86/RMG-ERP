@@ -1020,6 +1020,23 @@ export default {
         this.resultData = this.attributes;
         this.editIndex = "";
     },
+    watch:{
+        "inputPaymentBillField.interest_rate": function (value) {
+            this.inputPaymentBillField.interest_rate =  parseFloat(String(value).replace(/,/g, ""));
+        },
+        "inputPaymentBillField.value": function (value) {
+            this.inputPaymentBillField.value = parseFloat(String(value).replace(/,/g, ""));
+        },
+        "inputPaymentBillField.interest_amount": function (value) {
+            this.inputPaymentBillField.interest_amount = parseFloat(String(value).replace(/,/g, ""));
+        },
+        "inputPaymentBillField.dad_amount": function (value) {
+            this.inputPaymentBillField.dad_amount = parseFloat(String(value).replace(/,/g, ""));
+        },
+        search(value) {
+            this.search = String(value).replace(/,/g, "");
+        },
+    },
     computed: {
         filteredData() {
             let conditions = [];
@@ -1363,6 +1380,12 @@ export default {
                             $.notify(res.data.message, res.data.type);
                             if (res.data.type === "success") {
                                 this.tableData[this.inputPaymentBillField.index].dad_status = 1;
+                                this.tableData[this.inputPaymentBillField.index].dad_amount = this.inputPaymentBillField.dad_amount;
+                                this.tableData[this.inputPaymentBillField.index].interest_rate = this.inputPaymentBillField.interest_rate;
+                                this.tableData[this.inputPaymentBillField.index].interest_amount = this.inputPaymentBillField.interest_amount;
+                                this.tableData[this.inputPaymentBillField.index].dad_date = this.inputPaymentBillField.date;
+                                this.tableData[this.inputPaymentBillField.index].days_of_int = this.inputPaymentBillField.days_of_int;
+                                this.tableData[this.inputPaymentBillField.index].currency_id = this.inputPaymentBillField.currency_id;
                                 this.bill_payment_dialog = false;
                             }
                         })

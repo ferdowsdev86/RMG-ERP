@@ -8060,7 +8060,7 @@ __webpack_require__.r(__webpack_exports__);
       this.displayOrderFieldCond();
       this.displayPOFieldCond();
     },
-    dataChange: function dataChange(stage) {
+    dataChange: function dataChange(stage, search_type) {
       var _this3 = this;
       this.displayOrderFieldCond();
       this.displayPOFieldCond();
@@ -8089,7 +8089,8 @@ __webpack_require__.r(__webpack_exports__);
             type: this.fields.type,
             category: this.fields.category,
             search_item: this.search_item,
-            stage: stage
+            stage: stage,
+            search_type: search_type
           }
         }).then(function (response) {
           _this3.loading = false;
@@ -8154,7 +8155,7 @@ __webpack_require__.r(__webpack_exports__);
     chooseItem: function chooseItem() {
       $("#itemsModal").modal('show');
       this.$refs.search_item.focus();
-      this.dataChange(2);
+      this.dataChange(2, 'auto');
     },
     previewSlip: function previewSlip(issueId) {
       $("#slipModal").modal('show');
@@ -8801,9 +8802,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 _context2.next = 4;
                 return axios.post("/direct-inventory/machinary-receives/get-all-with-pagination", {
                   'search': _this3.search,
-                  params: {
-                    page: _this3.page
-                  }
+                  'page': _this3.page
+                  // params: {
+                  //     page: this.page
+                  // },
                 }).then(function (response) {
                   _this3.tableData = response.data.data;
                   _this3.links = response.data.links;
@@ -8906,9 +8908,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 _context3.next = 5;
                 return axios.post("/direct-inventory/machinary-receives/get-all-with-pagination", {
                   'search': _this4.search,
-                  params: {
-                    page: _this4.page
-                  }
+                  'page': _this4.page
+                  // params: { page: this.page }
                 }).then(function (response) {
                   _this4.tableData = response.data.data;
                   _this4.links = response.data.links;
@@ -9276,9 +9277,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 _context3.next = 5;
                 return axios.post("/direct-inventory/machinary-stocks", {
                   'search': _this3.search,
-                  params: {
-                    page: _this3.page
-                  }
+                  'page': _this3.page
+                  // params: { page: this.page }
                 }).then(function (response) {
                   _this3.tableData = response.data.data;
                   _this3.links = response.data.links;
@@ -9318,9 +9318,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 _context4.next = 4;
                 return axios.post("/direct-inventory/machinary-stocks", {
                   'search': _this4.search,
-                  params: {
-                    page: _this4.page
-                  }
+                  'page': _this4.page
+                  // params: {
+                  //     page: this.page
+                  // },
                 }).then(function (response) {
                   _this4.tableData = response.data.data;
                   _this4.links = response.data.links;
@@ -9559,9 +9560,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 return axios.post("/direct-inventory/material-receives/get-all-with-pagination", {
                   'filter': filter,
                   'search': _this3.search,
-                  params: {
-                    page: _this3.page
-                  }
+                  'page': _this3.page
+                  // params: {
+                  //     page: this.page
+                  // },
                 }).then(function (response) {
                   _this3.tableData = response.data.data;
                   _this3.links = response.data.links;
@@ -9729,10 +9731,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 _context5.next = 7;
                 return axios.post("/direct-inventory/material-receives/get-all-with-pagination", {
                   'search': _this6.search,
-                  filter: filter,
-                  params: {
-                    page: _this6.page
-                  }
+                  'filter': filter,
+                  'page': _this6.page
+                  // params: { page: this.page }
                 }).then(function (response) {
                   _this6.tableData = response.data.data;
                   _this6.links = response.data.links;
@@ -9771,9 +9772,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 return axios.post("/direct-inventory/material-receives/get-all-with-pagination", {
                   'search': _this7.search,
                   'filter': filter,
-                  params: {
-                    page: _this7.page
-                  }
+                  'page': _this7.page
+                  // params: { 
+                  //     page: this.page 
+                  // }
                 }).then(function (response) {
                   _this7.tableData = response.data.data;
                   _this7.links = response.data.links;
@@ -10459,9 +10461,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 _context3.next = 5;
                 return axios.post("/direct-inventory/material-stocks", {
                   'search': _this3.search,
-                  params: {
-                    page: _this3.page
-                  }
+                  'page': _this3.page
+                  // params: { page: this.page }
                 }).then(function (response) {
                   _this3.tableData = response.data.data;
                   _this3.links = response.data.links;
@@ -10503,9 +10504,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 _context4.next = 4;
                 return axios.post("/direct-inventory/material-stocks", {
                   'search': _this4.search,
-                  params: {
-                    page: _this4.page
-                  }
+                  'page': _this4.page
+                  // params: {
+                  //     page: this.page
+                  // },
                 }).then(function (response) {
                   _this4.tableData = response.data.data;
                   _this4.links = response.data.links;
@@ -10692,9 +10694,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 _context2.next = 5;
                 return axios.post("/direct-inventory/stationary-receives/get-all-with-pagination", {
                   'search': _this3.search,
-                  params: {
-                    page: _this3.page
-                  }
+                  'page': _this3.page
+                  // params: { page: this.page }
                 }).then(function (response) {
                   _this3.tableData = response.data.data;
                   _this3.links = response.data.links;
@@ -10837,9 +10838,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 _context6.next = 4;
                 return axios.post("/direct-inventory/stationary-receives/get-all-with-pagination", {
                   'search': _this8.search,
-                  params: {
-                    page: _this8.page
-                  }
+                  'page': _this8.page
+                  // params: {
+                  //     page: this.page
+                  // },
                 }).then(function (response) {
                   _this8.tableData = response.data.data;
                   _this8.links = response.data.links;
@@ -11138,9 +11140,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 _context3.next = 5;
                 return axios.post("/direct-inventory/stationary-stocks", {
                   'search': _this3.search,
-                  params: {
-                    page: _this3.page
-                  }
+                  'page': _this3.page
+                  // params: { page: this.page }
                 }).then(function (response) {
                   _this3.tableData = response.data.data;
                   _this3.links = response.data.links;
@@ -11177,9 +11178,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 _context4.next = 4;
                 return axios.post("/direct-inventory/stationary-stocks", {
                   'search': _this4.search,
-                  params: {
-                    page: _this4.page
-                  }
+                  'page': _this4.page
+                  // params: {
+                  //     page: this.page
+                  // },
                 }).then(function (response) {
                   _this4.tableData = response.data.data;
                   _this4.links = response.data.links;
@@ -14318,7 +14320,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       /*if (index < inputs.length) {
           if (column == '3') {
               inputs[index + 1].focus();
-           } else if (column == '4') {
+            } else if (column == '4') {
               inputs[index + 3].focus();
           }
       }*/
@@ -18624,7 +18626,9 @@ __webpack_require__.r(__webpack_exports__);
       filter_sup_roll_no: null,
       filter_inv_yds: null,
       filter_shrinkage_group: null,
-      filter_shade: null
+      filter_shade: null,
+      total_page: 0,
+      current_page: 0
     };
   },
   props: ["item"],
@@ -18668,7 +18672,10 @@ __webpack_require__.r(__webpack_exports__);
           return (_value$shade = value.shade) === null || _value$shade === void 0 ? void 0 : _value$shade.toLowerCase().includes(_this.filter_shade.trim().toLowerCase().trim());
         });
       }
-      return filteredInspection;
+      var inspection_data = _.chunk(filteredInspection, 30);
+      this.total_page = inspection_data.length;
+      this.current_page = this.total_page === 1 ? 0 : this.total_page - 1 < this.current_page ? 0 : this.current_page;
+      return inspection_data[this.current_page];
     }
   },
   methods: {
@@ -18681,14 +18688,18 @@ __webpack_require__.r(__webpack_exports__);
       if (this.number_of_wash < pre_wash_count) {
         var def_bet_pre_to_new = pre_wash_count - this.number_of_wash;
         Object.values(this.inspection_data).forEach(function (ins_data) {
+          // Object.values(ins_data).forEach(ins => {
           for (var i = 0; i < def_bet_pre_to_new; i++) {
             ins_data.wash_data.pop();
           }
+          // });
         });
       }
+
       if (this.number_of_wash > pre_wash_count) {
         var _def_bet_pre_to_new = this.number_of_wash - pre_wash_count;
         Object.values(this.inspection_data).forEach(function (ins_data) {
+          // Object.values(ins_data).forEach(ins => {
           for (var i = 0; i < _def_bet_pre_to_new; i++) {
             ins_data.wash_data.push({
               id: null,
@@ -18706,6 +18717,7 @@ __webpack_require__.r(__webpack_exports__);
               shrinkage_width: null
             });
           }
+          // });
         });
       }
     },
@@ -18742,6 +18754,8 @@ __webpack_require__.r(__webpack_exports__);
         }
       }).then(function (response) {
         if (response.data.type === "success") {
+          _this4.total_page = _.chunk(response.data.inspection_data, 30).length;
+          _this4.current_page = 0;
           _this4.inspection_data = response.data.inspection_data;
           _this4.color = response.data.color;
           _this4.order_list = response.data.order_list;
@@ -18887,6 +18901,7 @@ __webpack_require__.r(__webpack_exports__);
             return stage.stage == "many";
           });
         }
+        console.log(avg_shrinkage_length, avg_shrinkage_width, shrinkage_group);
         Object.values(shrinkage_group).forEach(function (val) {
           if ((val.min_length_percentage <= avg_shrinkage_length && val.max_length_percentage >= avg_shrinkage_length || val.max_length_percentage <= avg_shrinkage_length && val.min_length_percentage >= avg_shrinkage_length) && (val.min_width_percentage <= avg_shrinkage_width && val.max_width_percentage >= avg_shrinkage_width || val.max_width_percentage <= avg_shrinkage_width && val.min_width_percentage >= avg_shrinkage_width)) {
             row.shrinkage_group = val.group;
@@ -32097,7 +32112,7 @@ var render = function render() {
     },
     on: {
       input: function input($event) {
-        return _vm.dataChange(1);
+        return _vm.dataChange(1, "auto");
       }
     },
     model: {
@@ -32214,9 +32229,9 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col"
+    staticClass: "col-3"
   }, [_vm._v("\n                                        Total : "), _c("b", [_vm._v(" " + _vm._s(_vm.selected_items.length))])]), _vm._v(" "), _c("div", {
-    staticClass: "col"
+    staticClass: "col-6"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -32229,21 +32244,25 @@ var render = function render() {
     attrs: {
       type: "text",
       autofocus: "",
-      placeholder: "search item..."
+      placeholder: "Type item name and press enter to search..."
     },
     domProps: {
       value: _vm.search_item
     },
     on: {
-      input: [function ($event) {
+      keypress: function keypress($event) {
+        if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+        return _vm.dataChange(2, "manual");
+      },
+      input: function input($event) {
         if ($event.target.composing) return;
         _vm.search_item = $event.target.value;
-      }, function ($event) {
-        return _vm.dataChange(2);
-      }]
+      }
     }
-  })]), _vm._v(" "), _c("div", {
-    staticClass: "col"
+  }), _vm._v(" "), _c("p", {
+    staticClass: "text-danger"
+  }, [_vm._v("Type item name and press enter to search...")])]), _vm._v(" "), _c("div", {
+    staticClass: "col-3"
   })])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "item_section quick-bom-table"
   }, [_c("table", {
@@ -32257,9 +32276,9 @@ var render = function render() {
   }, [_vm._m(4), _vm._v(" "), _vm.loading ? [_vm._m(5)] : _c("tbody", {
     staticClass: "xyz-body"
   }, [_vm._l(_vm.loadItems, function (item) {
-    return _c("tr", {
+    return _c("tr", [_c("td", [_vm._v(_vm._s(item.item_description))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_c("td", [_vm._v(_vm._s(item.item_description))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.stock_qty))]), _vm._v(" "), _c("td", [_c("div", {
+    }, [_vm._v(_vm._s(item.stock_qty))]), _vm._v(" "), _c("td", [_c("div", {
       staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
     }, [_c("input", {
       directives: [{
@@ -33678,6 +33697,8 @@ var render = function render() {
   }, [_c("table", {
     staticClass: "table table-bordered"
   }, [_c("thead", [_c("tr", [_c("th", {
+    staticClass: "text-right"
+  }, [_vm._v("Sl#")]), _vm._v(" "), _c("th", {
     staticClass: "text-center",
     staticStyle: {
       position: "relative"
@@ -34086,6 +34107,8 @@ var render = function render() {
     return _c("tr", {
       key: index
     }, [_c("td", {
+      staticClass: "text-right"
+    }, [_vm._v(_vm._s(parseInt(_vm.page) * parseInt(_vm.meta.per_page) - parseInt(_vm.meta.per_page) + (index + 1)))]), _vm._v(" "), _c("td", {
       staticClass: "text-center",
       domProps: {
         innerHTML: _vm._s(row.hr_unit_short_name)
@@ -34969,6 +34992,8 @@ var render = function render() {
   }, [_c("table", {
     staticClass: "table table-bordered"
   }, [_c("thead", [_c("tr", [_c("th", {
+    staticClass: "text-right"
+  }, [_vm._v("Sl#")]), _vm._v(" "), _c("th", {
     staticClass: "text-center",
     staticStyle: {
       position: "relative"
@@ -35287,6 +35312,8 @@ var render = function render() {
     return _c("tr", {
       key: index
     }, [_c("td", {
+      staticClass: "text-right"
+    }, [_vm._v(_vm._s(parseInt(_vm.page) * parseInt(_vm.meta.per_page) - parseInt(_vm.meta.per_page) + (index + 1)))]), _vm._v(" "), _c("td", {
       staticClass: "text-center",
       domProps: {
         innerHTML: _vm._s(row.hr_unit_short_name)
@@ -35530,6 +35557,8 @@ var render = function render() {
   }, [_c("table", {
     staticClass: "table table-bordered"
   }, [_c("thead", [_c("tr", [_c("th", {
+    staticClass: "text-right"
+  }, [_vm._v("Sl#")]), _vm._v(" "), _c("th", {
     staticClass: "text-center",
     staticStyle: {
       position: "relative",
@@ -36281,6 +36310,8 @@ var render = function render() {
     return _c("tr", {
       key: index
     }, [_c("td", {
+      staticClass: "text-right"
+    }, [_vm._v(_vm._s(parseInt(_vm.page) * parseInt(_vm.meta.per_page) - parseInt(_vm.meta.per_page) + (index + 1)))]), _vm._v(" "), _c("td", {
       staticClass: "text-center",
       domProps: {
         innerHTML: _vm._s(row.hr_unit_short_name)
@@ -36591,6 +36622,7 @@ var render = function render() {
       },
       id: "hr_unit",
       placeholder: "Type to search type ...",
+      disabled: _vm.data.fields.id ? true : false,
       required: ""
     },
     model: {
@@ -37556,6 +37588,8 @@ var render = function render() {
   }, [_c("table", {
     staticClass: "table table-bordered"
   }, [_c("thead", [_c("tr", [_c("th", {
+    staticClass: "text-right"
+  }, [_vm._v("Sl#")]), _vm._v(" "), _c("th", {
     staticClass: "text-center",
     staticStyle: {
       position: "relative"
@@ -38057,6 +38091,8 @@ var render = function render() {
     return _c("tr", {
       key: index
     }, [_c("td", {
+      staticClass: "text-right"
+    }, [_vm._v(_vm._s(parseInt(_vm.page) * parseInt(_vm.meta.per_page) - parseInt(_vm.meta.per_page) + (index + 1)))]), _vm._v(" "), _c("td", {
       staticClass: "text-center",
       domProps: {
         innerHTML: _vm._s(row.hr_unit_short_name)
@@ -38249,6 +38285,8 @@ var render = function render() {
   }, [_c("table", {
     staticClass: "table table-bordered"
   }, [_c("thead", [_c("tr", [_c("th", {
+    staticClass: "text-right"
+  }, [_vm._v("Sl#")]), _vm._v(" "), _c("th", {
     staticClass: "text-center",
     staticStyle: {
       position: "relative"
@@ -38581,6 +38619,8 @@ var render = function render() {
     return _c("tr", {
       key: index
     }, [_c("td", {
+      staticClass: "text-right"
+    }, [_vm._v(_vm._s(parseInt(_vm.page) * parseInt(_vm.meta.per_page) - parseInt(_vm.meta.per_page) + (index + 1)))]), _vm._v(" "), _c("td", {
       staticClass: "text-center",
       domProps: {
         innerHTML: _vm._s(row.hr_unit_short_name)
@@ -39366,6 +39406,8 @@ var render = function render() {
   }, [_c("table", {
     staticClass: "table table-bordered"
   }, [_c("thead", [_c("tr", [_c("th", {
+    staticClass: "text-right"
+  }, [_vm._v("Sl#")]), _vm._v(" "), _c("th", {
     staticClass: "text-center",
     staticStyle: {
       position: "relative"
@@ -39591,6 +39633,8 @@ var render = function render() {
     return _c("tr", {
       key: index
     }, [_c("td", {
+      staticClass: "text-right"
+    }, [_vm._v(_vm._s(parseInt(_vm.page) * parseInt(_vm.meta.per_page) - parseInt(_vm.meta.per_page) + (index + 1)))]), _vm._v(" "), _c("td", {
       staticClass: "text-center",
       domProps: {
         innerHTML: _vm._s(row.hr_unit_short_name)
@@ -58504,6 +58548,18 @@ var render = function render() {
       "background-color": "inherit",
       "z-index": "1055"
     }
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-8"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-9",
+    staticStyle: {
+      display: "flex",
+      "align-items": "start"
+    }
   }, [_c("a", {
     staticClass: "view prev_btn-job",
     attrs: {
@@ -58525,11 +58581,18 @@ var render = function render() {
     attrs: {
       id: "modal-title-right"
     }
-  }, [_vm._v(_vm._s(_vm.invoice_no) + "\n                    - " + _vm._s(_vm.clr_name) + " -\n                    "), typeof _vm.pi_list[0] !== "undefined" ? _c("span", {
+  }, [_vm._v(_vm._s(_vm.invoice_no) + "\n                                    - " + _vm._s(_vm.clr_name) + " -\n                                    "), typeof _vm.pi_list[0] !== "undefined" ? _c("span", {
     staticStyle: {
       "font-size": "1.2em"
     }
-  }, [_vm._v("\n                        " + _vm._s(_vm.pi_list[0].art_name) + "\n                    ")]) : _vm._e()]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                        " + _vm._s(_vm.pi_list[0].art_name) + "\n                                    ")]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3",
+    staticStyle: {
+      display: "flex",
+      "justify-content": "center",
+      "align-items": "start"
+    }
+  }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -58589,30 +58652,31 @@ var render = function render() {
     attrs: {
       "aria-hidden": "true"
     }
-  })]), _vm._v(" "), _c("button", {
-    staticClass: "close",
-    attrs: {
-      type: "button",
-      "data-dismiss": "modal",
-      "aria-label": "Close"
-    },
-    on: {
-      click: function click($event) {
-        return _vm.$emit("hideModal");
-      }
+  })])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-2",
+    staticStyle: {
+      "padding-right": "35px"
     }
-  }, [_c("span", {
+  }, [_c("div", {
+    staticClass: "pull-right mb-1 pl-1"
+  }, [_c("a", {
+    staticClass: "btn btn-sm btn-warning hidden-print",
+    attrs: {
+      href: "/store_inventory/inspection/fabric-inspection-excel?gate_in_id=" + _vm.item.gate_in_id + "&ref_clr_name=" + _vm.item.ref_clr_name + "&reference_clr_id=" + _vm.item.reference_clr_id + "&reference_clr_code=" + _vm.item.reference_clr_code + "&type=4" + "&stl_id=" + _vm.item.stl_id,
+      target: "_blank",
+      id: "excel",
+      "data-toggle": "tooltip",
+      "data-placement": "bottom",
+      title: "Cutting Edge Shrinkage Report",
+      "data-original-title": "Cutting Edge Shrinkage Excel Download"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o",
     attrs: {
       "aria-hidden": "true"
     }
-  }, [_vm._v("×")])])]), _vm._v(" "), _c("div", {
-    staticClass: "modal-body p-0"
-  }, [!_vm.loader ? _c("div", {
-    staticClass: "row"
-  }, [_c("div", {
-    staticClass: "col-sm-12"
-  }, [_c("div", {
-    staticClass: "pull-right mb-1 px-1"
+  })])]), _vm._v(" "), _c("div", {
+    staticClass: "pull-right mb-1 pl-1"
   }, [_c("a", {
     staticClass: "btn btn-sm btn-success hidden-print",
     attrs: {
@@ -58644,7 +58708,7 @@ var render = function render() {
   })])]), _vm._v(" "), _c("div", {
     staticClass: "pull-right mb-1"
   }, [_c("a", {
-    staticClass: "btn btn-sm btn-primary hidden-print",
+    staticClass: "btn btn-sm btn-danger hidden-print",
     attrs: {
       href: "/store_inventory/inspection/fabric-inspection-excel?gate_in_id=" + _vm.item.gate_in_id + "&ref_clr_name=" + _vm.item.ref_clr_name + "&reference_clr_id=" + _vm.item.reference_clr_id + "&reference_clr_code=" + _vm.item.reference_clr_code + "&type=3" + "&stl_id=" + _vm.item.stl_id,
       target: "_blank",
@@ -58659,10 +58723,41 @@ var render = function render() {
     attrs: {
       "aria-hidden": "true"
     }
-  })])])])]) : _vm._e(), _vm._v(" "), _vm.loader ? _c("div", [_vm._m(0)]) : _c("div", {
+  })])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-2 text-right"
+  }, [_c("a", {
+    staticClass: "prev_btn btn btn-danger btn-sm mr-3",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.$emit("hideModal");
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-times"
+  }), _vm._v(" Close\n                        ")]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-primary btn-sm",
+    attrs: {
+      type: "button",
+      disabled: _vm.loader,
+      tabindex: "0"
+    },
+    on: {
+      click: _vm.save
+    }
+  }, [_vm.btnLoader === true ? _c("i", {
+    staticClass: "fa fa-spinner fa-spin"
+  }) : _c("i", {
+    staticClass: "fa fa-save"
+  }), _vm._v("\n                            Save\n                        ")])])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-body p-0"
+  }, [_vm.loader ? _c("div", [_vm._m(0)]) : _c("div", {
     staticClass: "w-100 table-responsive",
     staticStyle: {
-      height: "calc(100vh - 190px)"
+      height: "calc(100vh - 150px)"
     }
   }, [_c("form", [_c("table", {
     staticClass: "table table-sm table-bordered table-hover roll_table",
@@ -58948,8 +59043,9 @@ var render = function render() {
       scope: "col",
       rowspan: "2"
     }
-  }, [_vm._v("\n                                        Remarks\n                                    ")])], 2), _vm._v(" "), _c("tr", [_vm._l(_vm.number_of_wash, function (wash_index) {
+  }, [_vm._v("\n                                        Remarks\n                                    ")])], 2), _vm._v(" "), _c("tr", [_vm._l(_vm.number_of_wash, function (wash_index, m) {
     return [_c("th", {
+      key: m + "_1",
       staticClass: "text-center",
       staticStyle: {
         position: "static"
@@ -58987,6 +59083,7 @@ var render = function render() {
         }]
       }
     })]), _vm._v(" "), _c("th", {
+      key: m + "_2",
       staticClass: "text-center",
       staticStyle: {
         width: "110px",
@@ -58997,6 +59094,7 @@ var render = function render() {
         scope: "col"
       }
     }, [_vm._v("\n                                            Length 1\n                                        ")]), _vm._v(" "), _c("th", {
+      key: m + "_3",
       staticClass: "text-center",
       staticStyle: {
         width: "110px",
@@ -59007,6 +59105,7 @@ var render = function render() {
         scope: "col"
       }
     }, [_vm._v("\n                                            Length 2\n                                        ")]), _vm._v(" "), _c("th", {
+      key: m + "_4",
       staticClass: "text-center",
       staticStyle: {
         width: "110px",
@@ -59017,6 +59116,7 @@ var render = function render() {
         scope: "col"
       }
     }, [_vm._v("\n                                            Length 3\n                                        ")]), _vm._v(" "), _c("th", {
+      key: m + "_5",
       staticClass: "text-center",
       style: wash_index % 2 == 0 ? "background: #fc9e5b!important;" : "background:  #6cb2eb !important;",
       attrs: {
@@ -59051,6 +59151,7 @@ var render = function render() {
         }]
       }
     })]), _vm._v(" "), _c("th", {
+      key: m + "_6",
       staticClass: "text-center",
       staticStyle: {
         width: "110px"
@@ -59060,6 +59161,7 @@ var render = function render() {
         scope: "col"
       }
     }, [_vm._v("\n                                            Width 1\n                                        ")]), _vm._v(" "), _c("th", {
+      key: m + "_7",
       staticClass: "text-center",
       staticStyle: {
         width: "110px"
@@ -59069,6 +59171,7 @@ var render = function render() {
         scope: "col"
       }
     }, [_vm._v("\n                                            Width 2\n                                        ")]), _vm._v(" "), _c("th", {
+      key: m + "_8",
       staticClass: "text-center",
       staticStyle: {
         width: "110px"
@@ -59078,6 +59181,7 @@ var render = function render() {
         scope: "col"
       }
     }, [_vm._v("\n                                            Width 3\n                                        ")]), _vm._v(" "), _c("th", {
+      key: m + "_9",
       staticClass: "text-center",
       staticStyle: {
         width: "110px"
@@ -59087,6 +59191,7 @@ var render = function render() {
         scope: "col"
       }
     }, [_vm._v("\n                                            Avg Length\n                                        ")]), _vm._v(" "), _c("th", {
+      key: m + "_10",
       staticClass: "text-center",
       staticStyle: {
         width: "110px"
@@ -59096,6 +59201,7 @@ var render = function render() {
         scope: "col"
       }
     }, [_vm._v("\n                                            Avg Width\n                                        ")]), _vm._v(" "), _c("th", {
+      key: m + "_11",
       staticClass: "text-center",
       staticStyle: {
         width: "110px"
@@ -59105,6 +59211,7 @@ var render = function render() {
         scope: "col"
       }
     }, [_vm._v("\n                                            Shrinkage Length\n                                        ")]), _vm._v(" "), _c("th", {
+      key: m + "_12",
       staticClass: "text-center",
       staticStyle: {
         width: "110px"
@@ -59240,10 +59347,12 @@ var render = function render() {
           if ("button" in $event && $event.button !== 0) return null;
           return _vm.focusLeft($event, row, 1);
         }],
-        input: function input($event) {
+        input: [function ($event) {
           if ($event.target.composing) return;
           _vm.$set(row, "act_width", $event.target.value);
-        }
+        }, function ($event) {
+          row.act_width = $event.target.value;
+        }]
       }
     })]), _vm._v(" "), _c("td", {
       "class": row.shrinkage_group ? "" : "table-danger"
@@ -59330,13 +59439,16 @@ var render = function render() {
           if ("button" in $event && $event.button !== 0) return null;
           return _vm.focusLeft($event, row, 3);
         }],
-        input: function input($event) {
+        input: [function ($event) {
           if ($event.target.composing) return;
           _vm.$set(row, "shade", $event.target.value);
-        }
+        }, function ($event) {
+          row.shade = $event.target.value;
+        }]
       }
     })]), _vm._v(" "), _vm._l(row.wash_data, function (wash, w_i) {
       return [_c("td", {
+        key: index + "_" + w_i + "_1",
         "class": wash.before_wash_length ? "" : "table-danger"
       }, [_c("input", {
         directives: [{
@@ -59362,7 +59474,8 @@ var render = function render() {
             if ($event.target.composing) return;
             _vm.$set(wash, "before_wash_length", $event.target.value);
           }, function ($event) {
-            return _vm.calculate_avg_length(row, w_i);
+            wash.before_wash_length = $event.target.value;
+            _vm.calculate_avg_length(row, w_i);
           }],
           keydown: [function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
@@ -59384,6 +59497,7 @@ var render = function render() {
           }]
         }
       })]), _vm._v(" "), _c("td", {
+        key: index + "_" + w_i + "_2",
         "class": wash.length_1 ? "" : "table-danger"
       }, [_c("input", {
         directives: [{
@@ -59409,7 +59523,8 @@ var render = function render() {
             if ($event.target.composing) return;
             _vm.$set(wash, "length_1", $event.target.value);
           }, function ($event) {
-            return _vm.length_1_input(row, w_i);
+            wash.length_1 = $event.target.value;
+            _vm.length_1_input(row, w_i);
           }],
           keydown: [function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
@@ -59431,6 +59546,7 @@ var render = function render() {
           }]
         }
       })]), _vm._v(" "), _c("td", {
+        key: index + "_" + w_i + "_3",
         "class": wash.length_2 ? "" : "table-danger"
       }, [_c("input", {
         directives: [{
@@ -59456,7 +59572,8 @@ var render = function render() {
             if ($event.target.composing) return;
             _vm.$set(wash, "length_2", $event.target.value);
           }, function ($event) {
-            return _vm.calculate_avg_length(row, w_i);
+            wash.length_2 = $event.target.value;
+            _vm.calculate_avg_length(row, w_i);
           }],
           keydown: [function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
@@ -59478,6 +59595,7 @@ var render = function render() {
           }]
         }
       })]), _vm._v(" "), _c("td", {
+        key: index + "_" + w_i + "_4",
         "class": wash.length_3 ? "" : "table-danger"
       }, [_c("input", {
         directives: [{
@@ -59521,10 +59639,12 @@ var render = function render() {
             if ($event.target.composing) return;
             _vm.$set(wash, "length_3", $event.target.value);
           }, function ($event) {
-            return _vm.calculate_avg_length(row, w_i);
+            wash.length_3 = $event.target.value;
+            _vm.calculate_avg_length(row, w_i);
           }]
         }
       })]), _vm._v(" "), _c("td", {
+        key: index + "_" + w_i + "_5",
         "class": wash.before_wash_width ? "" : "table-danger"
       }, [_c("input", {
         directives: [{
@@ -59550,7 +59670,8 @@ var render = function render() {
             if ($event.target.composing) return;
             _vm.$set(wash, "before_wash_width", $event.target.value);
           }, function ($event) {
-            return _vm.calculate_avg_width(row, w_i);
+            wash.before_wash_width = $event.target.value;
+            _vm.calculate_avg_width(row, w_i);
           }],
           keydown: [function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
@@ -59572,6 +59693,7 @@ var render = function render() {
           }]
         }
       })]), _vm._v(" "), _c("td", {
+        key: index + "_" + w_i + "_6",
         "class": wash.width_1 ? "" : "table-danger"
       }, [_c("input", {
         directives: [{
@@ -59597,7 +59719,8 @@ var render = function render() {
             if ($event.target.composing) return;
             _vm.$set(wash, "width_1", $event.target.value);
           }, function ($event) {
-            return _vm.width_1_input(row, w_i);
+            wash.width_1 = $event.target.value;
+            _vm.width_1_input(row, w_i);
           }],
           keydown: [function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
@@ -59619,6 +59742,7 @@ var render = function render() {
           }]
         }
       })]), _vm._v(" "), _c("td", {
+        key: index + "_" + w_i + "_7",
         "class": wash.width_2 ? "" : "table-danger"
       }, [_c("input", {
         directives: [{
@@ -59662,10 +59786,12 @@ var render = function render() {
             if ($event.target.composing) return;
             _vm.$set(wash, "width_2", $event.target.value);
           }, function ($event) {
-            return _vm.calculate_avg_width(row, w_i);
+            wash.width_2 = $event.target.value;
+            _vm.calculate_avg_width(row, w_i);
           }]
         }
       })]), _vm._v(" "), _c("td", {
+        key: index + "_" + w_i + "_8",
         "class": wash.width_3 ? "" : "table-danger"
       }, [_c("input", {
         directives: [{
@@ -59709,19 +59835,24 @@ var render = function render() {
             if ($event.target.composing) return;
             _vm.$set(wash, "width_3", $event.target.value);
           }, function ($event) {
-            return _vm.calculate_avg_width(row, w_i);
+            wash.width_3 = $event.target.value;
+            _vm.calculate_avg_width(row, w_i);
           }]
         }
       })]), _vm._v(" "), _c("td", {
+        key: index + "_" + w_i + "_9",
         staticClass: "text-center",
         "class": wash.avg_length ? "" : "table-danger"
       }, [_vm._v("\n                                            " + _vm._s(wash.avg_length) + "\n                                        ")]), _vm._v(" "), _c("td", {
+        key: index + "_" + w_i + "_10",
         staticClass: "text-center",
         "class": wash.avg_width ? "" : "table-danger"
       }, [_vm._v("\n                                            " + _vm._s(wash.avg_width) + "\n                                        ")]), _vm._v(" "), _c("td", {
+        key: index + "_" + w_i + "_11",
         staticClass: "text-center",
         "class": wash.shrinkage_length ? "" : "table-danger"
       }, [_vm._v("\n                                            " + _vm._s(wash.shrinkage_length) + "\n                                        ")]), _vm._v(" "), _c("td", {
+        key: index + "_" + w_i + "_12",
         staticClass: "text-center",
         "class": wash.shrinkage_width ? "" : "table-danger"
       }, [_vm._v("\n                                            " + _vm._s(wash.shrinkage_width) + "\n                                        ")])];
@@ -59795,42 +59926,39 @@ var render = function render() {
           if ("button" in $event && $event.button !== 0) return null;
           return _vm.focusLeft($event, row, 12);
         }],
-        input: function input($event) {
+        input: [function ($event) {
           if ($event.target.composing) return;
           _vm.$set(row, "remarks", $event.target.value);
-        }
+        }, function ($event) {
+          row.remarks = $event.target.value;
+        }]
       }
     })])], 2);
-  }), 0)])])]), _vm._v(" "), _vm._m(1)]), _vm._v(" "), _c("div", {
+  }), 0)])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
-  }, [_c("a", {
-    staticClass: "prev_btn btn btn-danger btn-sm",
+  }, [_c("span", [_vm._v("Total Page " + _vm._s(_vm.total_page))]), _vm._v(" "), _c("span", [_vm._v("Showing Page " + _vm._s(parseInt(_vm.current_page) + 1))]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-sm",
+    "class": _vm.current_page === 0 ? "btn-secondary" : "btn-info",
     attrs: {
-      "data-toggle": "tooltip",
-      "data-dismiss": "modal"
+      disabled: _vm.current_page === 0
     },
     on: {
       click: function click($event) {
-        return _vm.$emit("hideModal");
+        _vm.current_page--;
       }
     }
-  }, [_c("i", {
-    staticClass: "las la-times"
-  }), _vm._v(" Close\n                ")]), _vm._v(" "), _c("button", {
-    staticClass: "btn btn-primary btn-sm",
+  }, [_vm._v("Prev")]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-sm",
+    "class": _vm.current_page === parseInt(_vm.total_page) - 1 ? "btn-secondary" : "btn-info",
     attrs: {
-      type: "button",
-      disabled: _vm.loader,
-      tabindex: "0"
+      disabled: _vm.current_page === parseInt(_vm.total_page) - 1
     },
     on: {
-      click: _vm.save
+      click: function click($event) {
+        _vm.current_page++;
+      }
     }
-  }, [_vm.btnLoader === true ? _c("i", {
-    staticClass: "fa fa-spinner fa-spin"
-  }) : _c("i", {
-    staticClass: "fa fa-save"
-  }), _vm._v("\n                    Save\n                ")])])])])]);
+  }, [_vm._v("Next")])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -59874,19 +60002,6 @@ var staticRenderFns = [function () {
       id: "six"
     }
   })])])])])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("div", {
-    staticClass: "modal-content-result content-result",
-    attrs: {
-      id: "body_result_section"
-    }
-  }, [_c("div", {
-    staticClass: "panel"
-  }, [_c("div", {
-    staticClass: "panel-body"
-  })])]);
 }];
 render._withStripped = true;
 
@@ -78052,7 +78167,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.sticky_head[data-v-0d29340b]{\n    position: sticky;\n    top: 0;\n    background: #0796a5;\n    color: white;\n    z-index: 99;\n}\n.modal-header[data-v-0d29340b] {\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 999;\n}\n.modal-header[data-v-0d29340b] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-0d29340b] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-0d29340b] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n  z-index: 999;\n}\n.heading-list[data-v-0d29340b]{\n    list-style:none;\n    margin:0;\n    padding:0;\n}\n.heading-list li[data-v-0d29340b]:first-child {\n    border-bottom:1px solid #dee2e6;\n    color:white;\n    font-weight:bold;\n}\n.heading-list li[data-v-0d29340b]{\n    color:white;\n    font-weight:bold;\n}\n.icon-input[data-v-0d29340b] {\n    position: relative;\n}\n.icon-input i[data-v-0d29340b] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.right-modal-width-100[data-v-0d29340b]{\n    width:83% !important;\n}\n@media screen\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-0d29340b]{\n        width:100% !important;\n}\n}\n.btn-gp[data-v-0d29340b]{\n    display:flex;\n    justify-content: center;\n    align-items: center;\n}\n.btn-gp span[data-v-0d29340b]{width:40px;}\n.border-bootom-grey[data-v-0d29340b]{\n    border-bottom:1px solid #dee2e6;\n}\n.border-grey[data-v-0d29340b]{\n    border:1px solid #dee2e6;\n}\n", ""]);
+exports.push([module.i, "\n.sticky_head[data-v-0d29340b]{\r\n    position: sticky;\r\n    top: 0;\r\n    background: #0796a5;\r\n    color: white;\r\n    z-index: 99;\n}\n.modal-header[data-v-0d29340b] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 999;\n}\n.modal-header[data-v-0d29340b] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-0d29340b] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-0d29340b] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 999;\n}\n.heading-list[data-v-0d29340b]{\r\n    list-style:none;\r\n    margin:0;\r\n    padding:0;\n}\n.heading-list li[data-v-0d29340b]:first-child {\r\n    border-bottom:1px solid #dee2e6;\r\n    color:white;\r\n    font-weight:bold;\n}\n.heading-list li[data-v-0d29340b]{\r\n    color:white;\r\n    font-weight:bold;\n}\n.icon-input[data-v-0d29340b] {\r\n    position: relative;\n}\n.icon-input i[data-v-0d29340b] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.right-modal-width-100[data-v-0d29340b]{\r\n    width:83% !important;\n}\n@media screen\r\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-0d29340b]{\r\n        width:100% !important;\n}\n}\n.btn-gp[data-v-0d29340b]{\r\n    display:flex;\r\n    justify-content: center;\r\n    align-items: center;\n}\n.btn-gp span[data-v-0d29340b]{width:40px;}\n.border-bootom-grey[data-v-0d29340b]{\r\n    border-bottom:1px solid #dee2e6;\n}\n.border-grey[data-v-0d29340b]{\r\n    border:1px solid #dee2e6;\n}\r\n", ""]);
 
 // exports
 
@@ -78071,7 +78186,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.sticky_head[data-v-3e988665]{\n    position: sticky;\n    top: 0;\n    background: #0796a5;\n    color: white;\n    z-index: 99;\n}\n.modal-header[data-v-3e988665] {\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 999;\n}\n.modal-header[data-v-3e988665] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-3e988665] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-3e988665] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n  z-index: 999;\n}\n.heading-list[data-v-3e988665]{\n    list-style:none;\n    margin:0;\n    padding:0;\n}\n.heading-list li[data-v-3e988665]:first-child {\n    border-bottom:1px solid #dee2e6;\n    color:white;\n    font-weight:bold;\n}\n.heading-list li[data-v-3e988665]{\n    color:white;\n    font-weight:bold;\n}\n.icon-input[data-v-3e988665] {\n    position: relative;\n}\n.icon-input i[data-v-3e988665] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.right-modal-width-100[data-v-3e988665]{\n    width:83% !important;\n}\n@media screen\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-3e988665]{\n        width:100% !important;\n}\n}\n.btn-gp[data-v-3e988665]{\n    display:flex;\n    justify-content: center;\n    align-items: center;\n}\n.btn-gp span[data-v-3e988665]{width:40px;}\n.chk_container[data-v-3e988665] {\n  display: block;\n  position: relative;\n  padding-left: 35px;\n  margin-bottom: 12px;\n  cursor: pointer;\n  font-size: 22px;\n  -webkit-user-select: none;\n  -moz-user-select: none;\n  user-select: none;\n}\n\n/* Hide the browser's default checkbox */\n.chk_container input[data-v-3e988665] {\n  position: absolute;\n  opacity: 0;\n  cursor: pointer;\n  height: 0;\n  width: 0;\n}\n\n", ""]);
+exports.push([module.i, "\n.sticky_head[data-v-3e988665]{\r\n    position: sticky;\r\n    top: 0;\r\n    background: #0796a5;\r\n    color: white;\r\n    z-index: 99;\n}\n.modal-header[data-v-3e988665] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 999;\n}\n.modal-header[data-v-3e988665] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-3e988665] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-3e988665] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 999;\n}\n.heading-list[data-v-3e988665]{\r\n    list-style:none;\r\n    margin:0;\r\n    padding:0;\n}\n.heading-list li[data-v-3e988665]:first-child {\r\n    border-bottom:1px solid #dee2e6;\r\n    color:white;\r\n    font-weight:bold;\n}\n.heading-list li[data-v-3e988665]{\r\n    color:white;\r\n    font-weight:bold;\n}\n.icon-input[data-v-3e988665] {\r\n    position: relative;\n}\n.icon-input i[data-v-3e988665] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.right-modal-width-100[data-v-3e988665]{\r\n    width:83% !important;\n}\n@media screen\r\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-3e988665]{\r\n        width:100% !important;\n}\n}\n.btn-gp[data-v-3e988665]{\r\n    display:flex;\r\n    justify-content: center;\r\n    align-items: center;\n}\n.btn-gp span[data-v-3e988665]{width:40px;}\n.chk_container[data-v-3e988665] {\r\n  display: block;\r\n  position: relative;\r\n  padding-left: 35px;\r\n  margin-bottom: 12px;\r\n  cursor: pointer;\r\n  font-size: 22px;\r\n  -webkit-user-select: none;\r\n  -moz-user-select: none;\r\n  user-select: none;\n}\r\n\r\n/* Hide the browser's default checkbox */\n.chk_container input[data-v-3e988665] {\r\n  position: absolute;\r\n  opacity: 0;\r\n  cursor: pointer;\r\n  height: 0;\r\n  width: 0;\n}\r\n\r\n", ""]);
 
 // exports
 
@@ -78432,7 +78547,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.sticky_head[data-v-6cab90f2]{\n    position: sticky;\n    top: 0;\n    background: #0796a5;\n    color: white;\n    z-index: 99;\n}\n.modal-header[data-v-6cab90f2] {\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 999;\n}\n.modal-header[data-v-6cab90f2] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-6cab90f2] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-6cab90f2] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n  z-index: 999;\n}\n.heading-list[data-v-6cab90f2]{\n    list-style:none;\n    margin:0;\n    padding:0;\n}\n.heading-list li[data-v-6cab90f2]:first-child {\n    border-bottom:1px solid #dee2e6;\n    color:white;\n    font-weight:bold;\n}\n.heading-list li[data-v-6cab90f2]{\n    color:white;\n    font-weight:bold;\n}\n.icon-input[data-v-6cab90f2] {\n    position: relative;\n}\n.icon-input i[data-v-6cab90f2] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.right-modal-width-100[data-v-6cab90f2]{\n    width:83% !important;\n}\n@media screen\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-6cab90f2]{\n        width:100% !important;\n}\n}\n.btn-gp[data-v-6cab90f2]{\n    display:flex;\n    justify-content: center;\n    align-items: center;\n}\n.btn-gp span[data-v-6cab90f2]{width:40px;}\n", ""]);
+exports.push([module.i, "\n.sticky_head[data-v-6cab90f2]{\r\n    position: sticky;\r\n    top: 0;\r\n    background: #0796a5;\r\n    color: white;\r\n    z-index: 99;\n}\n.modal-header[data-v-6cab90f2] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 999;\n}\n.modal-header[data-v-6cab90f2] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-6cab90f2] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-6cab90f2] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 999;\n}\n.heading-list[data-v-6cab90f2]{\r\n    list-style:none;\r\n    margin:0;\r\n    padding:0;\n}\n.heading-list li[data-v-6cab90f2]:first-child {\r\n    border-bottom:1px solid #dee2e6;\r\n    color:white;\r\n    font-weight:bold;\n}\n.heading-list li[data-v-6cab90f2]{\r\n    color:white;\r\n    font-weight:bold;\n}\n.icon-input[data-v-6cab90f2] {\r\n    position: relative;\n}\n.icon-input i[data-v-6cab90f2] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.right-modal-width-100[data-v-6cab90f2]{\r\n    width:83% !important;\n}\n@media screen\r\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-6cab90f2]{\r\n        width:100% !important;\n}\n}\n.btn-gp[data-v-6cab90f2]{\r\n    display:flex;\r\n    justify-content: center;\r\n    align-items: center;\n}\n.btn-gp span[data-v-6cab90f2]{width:40px;}\r\n", ""]);
 
 // exports
 
@@ -78489,7 +78604,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.pre-formatted[data-v-174c5bee] {\n    white-space: pre;\n}\n@media print {\n.pagebreak[data-v-174c5bee] {\n        page-break-before: always !important;\n}\n.pre-formatted[data-v-174c5bee] {\n        white-space: pre;\n}\n}\n", ""]);
+exports.push([module.i, "\n.pre-formatted[data-v-174c5bee] {\r\n    white-space: pre;\n}\n@media print {\n.pagebreak[data-v-174c5bee] {\r\n        page-break-before: always !important;\n}\n.pre-formatted[data-v-174c5bee] {\r\n        white-space: pre;\n}\n}\r\n", ""]);
 
 // exports
 
@@ -78527,7 +78642,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.icon-input[data-v-30f273bd] {\n    position: relative;\n}\n.icon-input i[data-v-30f273bd] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.refresh-btn[data-v-30f273bd]{\n    color: red;\n    background: white;\n    padding: 4px 5px;\n    border-radius: 50%;\n    box-shadow: 0 2px 3px rgba(0,0,0,0.5);\n}\n.refresh-btn[data-v-30f273bd]:active{\n    box-shadow: none;\n}\n.sticky-head[data-v-30f273bd]{\n    position:sticky;\n    top:0;\n    background: #fff;\n    z-index: 9999999;\n}\n", ""]);
+exports.push([module.i, "\n.icon-input[data-v-30f273bd] {\r\n    position: relative;\n}\n.icon-input i[data-v-30f273bd] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.refresh-btn[data-v-30f273bd]{\r\n    color: red;\r\n    background: white;\r\n    padding: 4px 5px;\r\n    border-radius: 50%;\r\n    box-shadow: 0 2px 3px rgba(0,0,0,0.5);\n}\n.refresh-btn[data-v-30f273bd]:active{\r\n    box-shadow: none;\n}\n.sticky-head[data-v-30f273bd]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\r\n    z-index: 9999999;\n}\r\n", ""]);
 
 // exports
 
@@ -78546,7 +78661,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.icon-input[data-v-42a2cd4f] {\n    position: relative;\n}\n.icon-input i[data-v-42a2cd4f] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.refresh-btn[data-v-42a2cd4f]{\n    color: red;\n    background: white;\n    padding: 4px 5px;\n    border-radius: 50%;\n    box-shadow: 0 2px 3px rgba(0,0,0,0.5);\n}\n.refresh-btn[data-v-42a2cd4f]:active{\n    box-shadow: none;\n}\n.sticky-head[data-v-42a2cd4f]{\n    position:sticky;\n    top:0;\n    background: #fff;\n    z-index: 9999999;\n}\n.vam[data-v-42a2cd4f]{\n    vertical-align: middle;\n}\n", ""]);
+exports.push([module.i, "\n.icon-input[data-v-42a2cd4f] {\r\n    position: relative;\n}\n.icon-input i[data-v-42a2cd4f] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.refresh-btn[data-v-42a2cd4f]{\r\n    color: red;\r\n    background: white;\r\n    padding: 4px 5px;\r\n    border-radius: 50%;\r\n    box-shadow: 0 2px 3px rgba(0,0,0,0.5);\n}\n.refresh-btn[data-v-42a2cd4f]:active{\r\n    box-shadow: none;\n}\n.sticky-head[data-v-42a2cd4f]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\r\n    z-index: 9999999;\n}\n.vam[data-v-42a2cd4f]{\r\n    vertical-align: middle;\n}\r\n", ""]);
 
 // exports
 
@@ -78565,7 +78680,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-1691dfd5] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-1691dfd5] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-1691dfd5] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-1691dfd5] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-tabs-slider-wrapper[data-v-1691dfd5] {\n    color: #0796a5 !important;\n}\n.v-tabs:not(.v-tabs--vertical) .v-tab[data-v-1691dfd5] {\n    white-space: nowrap !important;\n}\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-1691dfd5] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-1691dfd5] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-1691dfd5] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-1691dfd5] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-tabs-slider-wrapper[data-v-1691dfd5] {\r\n    color: #0796a5 !important;\n}\n.v-tabs:not(.v-tabs--vertical) .v-tab[data-v-1691dfd5] {\r\n    white-space: nowrap !important;\n}\r\n", ""]);
 
 // exports
 
@@ -78584,7 +78699,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.pre-formatted[data-v-69a95ac0] {\n    white-space: pre;\n}\n@media print {\n.pagebreak[data-v-69a95ac0] {\n        page-break-before: always !important;\n}\n.pre-formatted[data-v-69a95ac0] {\n        white-space: pre;\n}\n}\n", ""]);
+exports.push([module.i, "\n.pre-formatted[data-v-69a95ac0] {\r\n    white-space: pre;\n}\n@media print {\n.pagebreak[data-v-69a95ac0] {\r\n        page-break-before: always !important;\n}\n.pre-formatted[data-v-69a95ac0] {\r\n        white-space: pre;\n}\n}\r\n", ""]);
 
 // exports
 
@@ -78926,7 +79041,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.bt-1[data-v-79998db9] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered>tbody>tr>td[data-v-79998db9] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-79998db9] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-79998db9] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-79998db9] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-79998db9] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-79998db9] {\n    height: 800px !important;\n    min-height: 800px !important;\n}\n.modal-footer[data-v-79998db9] {\n    position: sticky;\n    bottom: 0;\n    background-color: inherit;\n    /* [1] */\n    z-index: 1055;\n    /* [2] */\n}\nspan[data-v-79998db9] {\n    font-size: 12px;\n}\n.roll_table tr>th[data-v-79998db9]:first-child,\ntr>td[data-v-79998db9]:first-child {\n    position: sticky;\n    left: 0;\n    z-index: 999;\n    background: white;\n}\n.roll_table tr>th[data-v-79998db9]:nth-child(2),\ntr>td[data-v-79998db9]:nth-child(2) {\n    position: sticky;\n    left: 42px;\n    z-index: 999;\n    background: white;\n}\n.roll_table tr>th[data-v-79998db9]:nth-child(3),\ntr>td[data-v-79998db9]:nth-child(3) {\n    position: sticky;\n    left: 136px;\n    z-index: 999;\n    background: white;\n}\n.roll_table tr>th[data-v-79998db9]:nth-child(4),\ntr>td[data-v-79998db9]:nth-child(4) {\n    position: sticky;\n    left: 217px;\n    z-index: 999;\n    background: white;\n}\n.roll_table tr:hover td[data-v-79998db9]:first-child,\n.roll_table tr:hover td[data-v-79998db9]:nth-child(2),\n.roll_table tr:hover td[data-v-79998db9]:nth-child(3),\n.roll_table tr:hover td[data-v-79998db9]:nth-child(4) {\n    background: #deefbc !important;\n}\n\n/* .roll_table tr:nth-child(odd) td {\n   background: white;\n}\n\n.roll_table tr:nth-child(even) td {\n   background: white;\n} */\n", ""]);
+exports.push([module.i, "\n.bt-1[data-v-79998db9] {\r\n    border-top: 1px solid #000;\r\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered>tbody>tr>td[data-v-79998db9] {\r\n    border: 1px solid #000;\n}\n.bb-2[data-v-79998db9] {\r\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-79998db9] {\r\n    border-bottom: 1px solid #000;\r\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-79998db9] {\r\n    margin-left: 10px !important;\r\n    font-family: \"Z003\";\r\n    font-size: 20px !important;\n}\n.br-2[data-v-79998db9] {\r\n    border-right: 3px solid #000;\r\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-79998db9] {\r\n    height: 800px !important;\r\n    min-height: 800px !important;\n}\n.modal-footer[data-v-79998db9] {\r\n    position: sticky;\r\n    bottom: 0;\r\n    background-color: inherit;\r\n    /* [1] */\r\n    z-index: 1055;\r\n    /* [2] */\n}\nspan[data-v-79998db9] {\r\n    font-size: 12px;\n}\n.roll_table tr>th[data-v-79998db9]:first-child,\r\ntr>td[data-v-79998db9]:first-child {\r\n    position: sticky;\r\n    left: 0;\r\n    z-index: 999;\r\n    background: white;\n}\n.roll_table tr>th[data-v-79998db9]:nth-child(2),\r\ntr>td[data-v-79998db9]:nth-child(2) {\r\n    position: sticky;\r\n    left: 42px;\r\n    z-index: 999;\r\n    background: white;\n}\n.roll_table tr>th[data-v-79998db9]:nth-child(3),\r\ntr>td[data-v-79998db9]:nth-child(3) {\r\n    position: sticky;\r\n    left: 132px;\r\n    z-index: 999;\r\n    background: white;\n}\n.roll_table tr>th[data-v-79998db9]:nth-child(4),\r\ntr>td[data-v-79998db9]:nth-child(4) {\r\n    position: sticky;\r\n    left: 213px;\r\n    z-index: 999;\r\n    background: white;\n}\n.roll_table tr:hover td[data-v-79998db9]:first-child,\r\n.roll_table tr:hover td[data-v-79998db9]:nth-child(2),\r\n.roll_table tr:hover td[data-v-79998db9]:nth-child(3),\r\n.roll_table tr:hover td[data-v-79998db9]:nth-child(4) {\r\n    background: #deefbc !important;\n}\r\n\r\n/* .roll_table tr:nth-child(odd) td {\r\n   background: white;\r\n}\r\n\r\n.roll_table tr:nth-child(even) td {\r\n   background: white;\r\n} */\r\n", ""]);
 
 // exports
 
@@ -78983,7 +79098,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.empty-cell[data-v-2dfcffee] {\n    border: none;\n    background: white;\n}\n.report-section-fixed[data-v-2dfcffee] {\n    height: calc(100vh - 185px);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n#report-section table thead tr th[data-v-2dfcffee] {\n    position: sticky;\n    top: 0;\n    border-bottom: 1px solid #ccc;\n}\n.sticky-head[data-v-2dfcffee] {\n    position: sticky;\n    top: 0;\n    background: white;\n}\n#printArea table thead tr th[data-v-2dfcffee] {\n    border-bottom: none !important;\n}\n.table-warning[data-v-2dfcffee] {\n    background-color: #fff271;\n}\n.table-danger[data-v-2dfcffee] {\n    background-color: #ff7775;\n}\n.table-success[data-v-2dfcffee] {\n    background-color: #4ac223;\n}\n.modal[data-v-2dfcffee] {\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.roll-table tr td[data-v-2dfcffee]{\n    height: 28px !important;padding:2px !important;font-size:10px;\n}\n", ""]);
+exports.push([module.i, "\n.empty-cell[data-v-2dfcffee] {\r\n    border: none;\r\n    background: white;\n}\n.report-section-fixed[data-v-2dfcffee] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\n#report-section table thead tr th[data-v-2dfcffee] {\r\n    position: sticky;\r\n    top: 0;\r\n    border-bottom: 1px solid #ccc;\n}\n.sticky-head[data-v-2dfcffee] {\r\n    position: sticky;\r\n    top: 0;\r\n    background: white;\n}\n#printArea table thead tr th[data-v-2dfcffee] {\r\n    border-bottom: none !important;\n}\n.table-warning[data-v-2dfcffee] {\r\n    background-color: #fff271;\n}\n.table-danger[data-v-2dfcffee] {\r\n    background-color: #ff7775;\n}\n.table-success[data-v-2dfcffee] {\r\n    background-color: #4ac223;\n}\n.modal[data-v-2dfcffee] {\r\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.roll-table tr td[data-v-2dfcffee]{\r\n    height: 28px !important;padding:2px !important;font-size:10px;\n}\r\n", ""]);
 
 // exports
 
@@ -210962,7 +211077,7 @@ var app = new Vue({
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
 
 
 /***/ })

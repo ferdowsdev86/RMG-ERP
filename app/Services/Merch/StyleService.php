@@ -451,6 +451,11 @@ class StyleService
                             return $data;
                         }
                     }
+                    if(!isset($value['article']['text']) || $value['article']['text'] == ''){
+                        $data['type'] = 'error';
+                        $data['message'] = 'Item Name - '.$value['item_name'].' - Article not found, Article is mandatory for fabric category items!';
+                        return $data;
+                    }
                 }
             }
             
@@ -725,7 +730,7 @@ class StyleService
     public function removeStlCosting($stlId)
     {
         $this->styleRepository->deleteStlCosting($stlId);
-        $this->styleRepository->deleteStlSpOpr($stlId);
+        // $this->styleRepository->deleteStlSpOpr($stlId);
         $this->styleRepository->deleteStlOtherCosting($stlId);
     }
 
@@ -758,7 +763,7 @@ class StyleService
     public function styleWiseOrderCostingUpdate($stlId)
     {
         $orderIds = $this->orderRepository->styleIdWisePendingOrderId($stlId);
-
+        
         if(count($orderIds) == 0){
             return 'no order';
         }
@@ -769,11 +774,20 @@ class StyleService
         if(count($orderIds) == 0){
             return 'no order';
         }
-
+        // get order wise booking item 
+        $getOrdBom = DB::table('mr_order_bom_costing_booking')
+            ->select('id', 'order_id', 'stl_bom_id')
+            ->whereIn('order_id', $orderIds)
+            ->where('booking_status', '!=', 0)
+            ->get();
+        $getOrdBom = collect($getOrdBom)->groupBy('order_id', true)->map(function($q){
+            return collect($q)->keyBy('stl_bom_id');
+        });
         /*this order costing update*/
         // delete mr_order_bom_costing_booking
         DB::table('mr_order_bom_costing_booking')
             ->whereIn('order_id', $orderIds)
+            ->where('booking_status', 0) // only non booking item delete
             ->delete();
         // delete mr_order_operation_n_cost
         DB::table('mr_order_operation_n_cost')
@@ -792,12 +806,14 @@ class StyleService
             $q->created_by = auth()->user()->id;
             unset($q->id);
             foreach ($orderIds as $key => $id) {
-                $bomNCosting = clone $q;
-                $bomNCosting->order_id = $id;
-                $orderBOMCosting[] = collect($bomNCosting)->toArray();
+                $ordBookBom = $getOrdBom[$id][$q->stl_bom_id]??'';
+                if($ordBookBom == ''){
+                    $bomNCosting = clone $q;
+                    $bomNCosting->order_id = $id;
+                    $orderBOMCosting[] = collect($bomNCosting)->toArray();
+                }
             }
         }
-
         // order BOM & Costing create
         if (count($orderBOMCosting) > 0) {
             $chunk = collect($orderBOMCosting)->chunk(40);

@@ -92,7 +92,7 @@ class StyleController extends Controller
         // }
         $data = [];
 
-       // return view('industrial_engineering/style/index', compact('data'));
+        // return view('industrial_engineering/style/index', compact('data'));
         return view('machine_inventory/style/index', compact('data'));
     }
 
@@ -104,10 +104,8 @@ class StyleController extends Controller
         $getBrand = brand_by_id();
         $getProductType = product_type_by_id();
         $getSeason = season_by_id();
-        // $getAgents = agents_by_id();
 
         $query = DB::table("mr_style as a")
-            // ->leftJoin('mr_order_entry as b', 'a.stl_id', 'b.mr_style_stl_id')
             ->leftJoin('users as u', 'a.created_by', 'u.id')
             ->leftJoin('mr_stl_bom_other_costing as boc', 'a.stl_id', 'boc.mr_style_stl_id')
             ->whereIn('a.mr_buyer_b_id', $buyer_permission)
@@ -130,7 +128,6 @@ class StyleController extends Controller
                 "a.costing_status",
                 "a.local_agent",
                 "a.production_smv",
-                // "b.order_id",
                 "u.name as created_by",
                 'boc.agent_fob',
             );
@@ -162,9 +159,6 @@ class StyleController extends Controller
             $filtered_getSeason = collect($getSeason)->filter(function ($item) use ($searchTerm) {
                 return false !== stripos($item->se_name, $searchTerm);
             });
-            // $filtered_getAgents = collect($getAgents)->filter(function ($item) use ($searchTerm) {
-            //     return false !== stripos($item->agent_name, $searchTerm);
-            // });
 
             $query->where(function ($q) use ($searchTerm, $filtered_getProductType, $filtered_getSeason, $filtered_getBuyer, $filtered_getBrand) {
                 $q->where('a.stl_no', 'like', "%{$searchTerm}%")
@@ -178,7 +172,6 @@ class StyleController extends Controller
                     ->orWhereIn('a.mr_season_se_id', $filtered_getSeason->pluck('se_id'))
                     ->orWhereIn('a.mr_buyer_b_id', $filtered_getBuyer->pluck('b_id'))
                     ->orWhereIn('a.mr_brand_br_id', $filtered_getBrand->pluck('br_id'));
-                // ->orWhereIn('a.local_agent', $filtered_getAgents->pluck('id'));
             });
         }
         if ($request->filled('prd_type_name')) {
@@ -257,16 +250,15 @@ class StyleController extends Controller
         } else {
             $per_page = $request->per_page;
         }
-        $data = $query->get();
+        $data = $query->paginate($per_page);
         $order = DB::table('mr_order_entry')->whereIn('mr_style_stl_id', $data->pluck('stl_id'))->get();
         $order = $order->groupBy('mr_style_stl_id');
-        $data = collect($data)->map(function ($q) use ($getBuyer, $getBrand, $getProductType, $getSeason, $order) {
+        $data->transform(function ($q) use ($getBuyer, $getBrand, $getProductType, $getSeason, $order) {
             $q->b_name = $getBuyer[$q->mr_buyer_b_id]->b_name ?? null;
             $q->b_shortname = $getBuyer[$q->mr_buyer_b_id]->b_shortname ?? null;
             $q->br_name = $getBrand[$q->mr_brand_br_id]->br_name ?? null;
             $q->prd_type_name = $getProductType[$q->prd_type_id]->prd_type_name ?? null;
             $q->se_name = $getSeason[$q->mr_season_se_id]->se_name . '-' . $q->stl_year ?? null;
-            // $q->agent_name = $getAgents[$q->local_agent]->agent_name ?? null;
             $q->order_exist = isset($order[$q->stl_id]) ? true : false;
 
             if (substr($q->stl_img_link, 0, 1) != '/') {
@@ -297,9 +289,6 @@ class StyleController extends Controller
             }
             return $q;
         });
-
-
-        $data = $data->paginate($per_page);
         return new QueryBuilderBaseDataTableCollection($data);
     }
 
@@ -482,6 +471,7 @@ class StyleController extends Controller
 
     public function get_operation_wise_smv(Request $request)
     {
+        DB::beginTransaction();
         try {
             $operation_and_cost = DB::table('mr_style_operation_n_cost as a')->leftJoin('mr_operation as b', 'a.mr_operation_opr_id', 'b.opr_id')->select('a.*', 'b.opr_name')->where('a.mr_style_stl_id', $request->style_id)->get();
             $style_operation_smv = DB::table('mr_style_operation_smv')->where('mr_style_stl_id', $request->style_id)->get();
@@ -491,6 +481,11 @@ class StyleController extends Controller
                 $q->opr_smv = $style_operation_smv->where('mr_operation_opr_id', $q->mr_operation_opr_id)->first()->operation_smv ?? null;
                 return $q;
             })->groupBy('opr_type');
+
+            $opr_sewing_found = false;
+
+            $total_opr_smv = 0;
+            // dd($operation);
             foreach ($operation as $key => $value) {
                 foreach ($value as $val) {
                     if ($key == 1 && $val->opr_name != 'Sewing') {
@@ -500,14 +495,50 @@ class StyleController extends Controller
                     if ($key == 2 && $val->opr_name == 'Wash') {
                         continue;
                     }
+                    if ($val->opr_name == "Sewing") {
+                        $opr_sewing_found = true;
+                    }
+                    $total_opr_smv += isset($val->opr_smv) ? $val->opr_smv : 0;
                     $opr[$val->opr_name] = $val;
                 }
             }
+            $style = DB::table('mr_style')->where('stl_id', $request->style_id)->first();
+            
+            if ($style->stl_smv != $total_opr_smv) {
+                if (!$opr_sewing_found) {
+                    $style_op_id = DB::table('mr_style_operation_n_cost')->insertGetId([
+                        'mr_style_stl_id' => $request->style_id,
+                        'mr_operation_opr_id' => '2',
+                        'opr_type' => '1',
+                        'uom' => null,
+                        'unit_price' => null,
+                    ]);
 
+                    $opr['Sewing'] = (object)[
+                        'style_op_id' => $style_op_id,
+                        'mr_style_stl_id' => $request->style_id,
+                        'mr_operation_opr_id' => '2',
+                        'opr_type' => '1',
+                        'uom' => null,
+                        'unit_price' => null,
+                        'opr_name' => "Sewing",
+                        'opr_smv' => "0",
+                    ];
+                }
+                $opr['Sewing']->opr_smv = $opr['Sewing']->opr_smv + ($style->stl_smv - $total_opr_smv);
+                DB::table('mr_style_operation_smv')->updateOrInsert(
+                    ['mr_style_stl_id' => $request->style_id ?? null, 'mr_operation_opr_id' => 2],
+                    [
+                        'operation_smv' => $opr['Sewing']->opr_smv,
+                    ]
+                );
+            }
+            DB::commit();
             $data['value'] = $opr;
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {
+            DB::rollback();
             $data['value'] = [];
             $data['type'] = 'error';
             return $data;

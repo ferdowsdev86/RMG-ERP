@@ -586,7 +586,7 @@
 		                    					<label for="description">Item Description</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label has-required">
-		                    					<v-select v-model="upItem.supplier" :options="getSupplier" label="text" placeholder="Choose..." @input="onSupplierChange('upItem')" id="item-update-supplier" :disabled="upItem.booking_status=='0' ? false : true">
+		                    					<v-select v-model="upItem.supplier" :options="getSupplier" label="text" placeholder="Choose..." @input="onSupplierChange('upItem')" id="item-update-supplier">
 			                                        <template slot="option.id" slot-scope="option">
 			                                          <div style="display: flex; align-items: baseline">
 			                                            <p>{{ option.text }}</p>
@@ -596,7 +596,7 @@
 		                    					<label for="supplier">Supplier</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label">
-		                    					<v-select v-model="upItem.article" :options="getArticle" label="text" placeholder="Choose..." id="item-update-article" :disabled="upItem.booking_status=='0' ? false : true">
+		                    					<v-select v-model="upItem.article" :options="getArticle" label="text" placeholder="Choose..." id="item-update-article">
 			                                        <template slot="option.id" slot-scope="option">
 			                                          <div style="display: flex; align-items: baseline">
 			                                            <p>{{ option.text }}</p>

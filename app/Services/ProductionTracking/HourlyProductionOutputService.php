@@ -139,6 +139,7 @@ class HourlyProductionOutputService extends BaseService
             'prod_unit_id' => $daily_production['prod_unit_id'],
             'po_status' => (int) $daily_production['po_status'],
             'washing_status' => $daily_production['washing_status'],
+            'total_plan_target' => $daily_production['total_plan_target']??0,
             'created_by' => auth()->user()->id
         ]);
 
@@ -312,8 +313,8 @@ class HourlyProductionOutputService extends BaseService
                     $newQty = $hourlyProduction->prod_qty;
                     if ($prevQty > $newQty) {
                         $isHourRowMutated = true;
+                        break;
                     }
-                    break;
                 }
 
                 $nthHr--;
@@ -345,7 +346,7 @@ class HourlyProductionOutputService extends BaseService
                 $data['message'] = 'Successfully save';
             } else {
                 $data['type'] = 'error';
-                $data['message'] = 'Operation failed';
+                $data['message'] = 'Operation failed due to 0 stock on the first hour.';
             }
             
             return $data;
@@ -379,10 +380,32 @@ class HourlyProductionOutputService extends BaseService
 
     private function detectNthHour(): int {
         $this->start = 8;
-        $current = \Carbon\Carbon::now()->format('H');
+        $current = Carbon::now()->format('H');
         if($current < 8){
             $current = 8;
         }
         return $current - $this->start + 1;
+    }
+
+    public function getBoradcastableDataWithSpecificHour(int $hourlyProdId)
+    {
+        $hourData = DB::table('daily_productions as dp')
+                                ->select('h.production_date', 'dp.prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id', DB::raw("CASE WHEN pt.hour = 0 THEN '10' ELSE pt.hour END as production_hrs"), DB::raw("CASE WHEN pt.target_qty = 0 THEN pt.temp_target_qty ELSE pt.target_qty END as target_qty"), 'h.nth_hour', 'h.prod_qty', 'dp.prod_qty as daily_total')
+                                ->join('hourly_production_outputs as h', 'h.daily_production_id', 'dp.id')
+                                ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                                ->where('h.id', $hourlyProdId)->first();
+        
+        return collect($hourData)->toArray();
+    }
+
+    public function getBroadcastableData(int $dailyProductionId)
+    {
+        $hourData = DB::table('daily_productions as dp')
+                                ->select('h.production_date', 'dp.prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id', DB::raw("CASE WHEN pt.hour = 0 THEN '10' ELSE pt.hour END as production_hrs"), DB::raw("CASE WHEN pt.target_qty = 0 THEN pt.temp_target_qty ELSE pt.target_qty END as target_qty"), 'h.nth_hour', 'h.prod_qty', 'dp.prod_qty as daily_total')
+                                ->join('hourly_production_outputs as h', 'h.daily_production_id', 'dp.id')
+                                ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                                ->where('dp.id', $dailyProductionId)->orderBy('h.updated_at', 'desc')->first();
+        
+        return collect($hourData)->toArray();
     }
 }

@@ -1,8 +1,10 @@
 <?php
 
-use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Route;
+use App\Models\Hr\Unit;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Artisan;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -19,6 +21,16 @@ Route::group(['middleware' => 'guest'], function(){
 	Route::get('/', 'HomeController@login');
 });
 
+
+
+// Route::get('direct-material-receive-mrr', function() {
+// 	$receives = \App\Models\StoreInventory\StoreDirectMatetialReceive::get();
+
+// 	$receives = $receives->groupBy('hr_unit_id', 'challan_no');
+
+// 	return response()->json($receives);
+// });
+
 Auth::routes();
 
 // need to modify this routes
@@ -27,6 +39,54 @@ Auth::routes();
 Route::get('hr/payroll/earn-leave-job', 'Hr\Payroll\BenefitsCalculationController@leaveJobs');
 
 Route::group(['middleware' => 'auth'], function(){
+
+	Route::get('receive-code', function() {
+		$receives = \App\Models\StoreInventory\StoreDirectMatetialReceive::get();
+	
+		foreach ($receives as $model) {
+			$model->save();
+		}
+	});
+
+	Route::get('reset-mrr', function() {
+		DB::beginTransaction();
+		$receives = \App\Models\StoreInventory\StoreDirectMatetialReceive::orderBy('id', 'asc')->get();
+		// dd($receives->toArray());
+		$receives = $receives->groupBy('hr_unit_id')->map(function($receivesByUnit) {
+			return $receivesByUnit->groupBy('challan_no');
+		});
+
+		$mrr = [
+			'MBM' => null,
+			'CEIL' => null,
+			'AQL' => null,
+			'CEW' => null,
+		];
+		$receives->map(function($receivesByUnit) use (&$mrr) {
+			$receivesByUnit->map(function($receive) use (&$mrr) {
+				$prefix = Unit::select('hr_unit_short_name')->where('hr_unit_id', $receive[0]->hr_unit_id)->first()->hr_unit_short_name;
+        
+				if (is_null($mrr[$prefix])) {
+					$mrr[$prefix] = $prefix. '-' . sprintf('%05d', 1);
+				} else {
+					$sl = intval(explode('-', $mrr[$prefix])[1]) + 1;
+					$mrr[$prefix] = $prefix. '-' . sprintf('%05d', $sl);
+				}
+				$receive->map(function ($rcv) use ($mrr, $prefix) {
+					$rcv->mrr = $mrr[$prefix];
+					$rcv->save();
+        			// dump($mrr[$prefix]);
+				});
+				// dump($receive);
+			});
+		});
+		DB::commit();
+		// die;
+		// return $receives;
+		// foreach ($receives as $model) {
+		// 	$model->saveQuietly();
+		// }
+	});
 
 	Route::get('/clear-cache', 'HomeController@clear');
 	Route::get('/mmr-report', 'Hr\ReportController@mmr');

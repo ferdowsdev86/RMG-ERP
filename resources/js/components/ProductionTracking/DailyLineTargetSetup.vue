@@ -8,10 +8,10 @@
                 </li>
                 <li class="active">Sewing Daily Line Target Setup</li>
                 <li class="top-nav-btn">
-                    <a href="javascript:void(0)" class="btn btn-sm btn-primary" title="Add New Daily Line Target Setup"
+                    <!-- <a href="javascript:void(0)" class="btn btn-sm btn-primary" title="Add New Daily Line Target Setup"
                        @click="addNew(true)">
                         <i class="fa fa-plus"></i> Add New Daily Line Target
-                    </a>
+                    </a> -->
                     <a href="javascript:void(0)" class="btn btn-sm btn-primary" title="Add New Daily Line Target Setup"
                        @click="addDailyLineTarget(true)">
                         <i class="fa fa-plus"></i> New Daily Line Target

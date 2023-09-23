@@ -11421,7 +11421,9 @@ __webpack_require__.r(__webpack_exports__);
       attachments: "",
       req_value: 0,
       sc_flag: 0,
+      cost_flag: 0,
       sc_data: '',
+      cost_data: '',
       cal_summary: {
         qty: 0,
         value: 0,
@@ -11536,6 +11538,8 @@ __webpack_require__.r(__webpack_exports__);
       var garmentQty = 0;
       var scFlag = 0; // sc = sales contract 
       var scData = '';
+      var cosFlag = 0; // cos = costing status 
+      var cosData = '';
       $.each(this.getdata, function (index, details) {
         $.each(details.orderDetails, function (index1, orderDeta) {
           if (parseInt(orderDeta.orderBom.depends_on) > 0) {
@@ -11552,9 +11556,15 @@ __webpack_require__.r(__webpack_exports__);
           scFlag = 1;
           scData = scData + details.order_code + ', ';
         }
+        if (details.costing_status != '1') {
+          cosFlag = 1;
+          cosData = scData + details.order_code + ', ';
+        }
       });
       this.sc_data = scData;
       this.sc_flag = scFlag;
+      this.cost_data = cosData;
+      this.cost_flag = cosFlag;
       this.cal_summary.qty = parseFloat(totalQty);
       this.cal_summary.value = parseFloat(totalVa).toFixed(2);
       this.req_value = this.cal_summary.value;
@@ -21016,18 +21026,21 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "order_code"
         }, {
           sl: 9,
-          name: "item_name"
+          name: "item_category"
         }, {
           sl: 10,
-          name: "pi_qty"
+          name: "item_name"
         }, {
           sl: 11,
-          name: "pi_value"
+          name: "pi_qty"
         }, {
           sl: 12,
-          name: "garments_qty"
+          name: "pi_value"
         }, {
           sl: 13,
+          name: "garments_qty"
+        }, {
+          sl: 14,
           name: "uom"
         }];
       } else if (this.fields.report_type === "shipment_schedule") {
@@ -28137,6 +28150,7 @@ __webpack_require__.r(__webpack_exports__);
         stlFlag = 1;
         stlStatus = 'owner';
       }
+      // console.log(stlStatus)
       this.fields.stl_id = (_this$params$style$st = this.params.style.stl_id) !== null && _this$params$style$st !== void 0 ? _this$params$style$st : '';
       var sId = (_this$params$type_val = this.params.type_value.stl_id) !== null && _this$params$type_val !== void 0 ? _this$params$type_val : '';
       var showUrl = this.url + '/merch/style-costing-by-single-style';
@@ -28147,7 +28161,8 @@ __webpack_require__.r(__webpack_exports__);
       axios.get(showUrl, {
         params: {
           stl_id: sId,
-          stl_status: stlStatus
+          stl_status: stlStatus,
+          parent_stl_id: this.$attrs.stl_id
         }
       }).then(function (response) {
         // console.log(response.data);
@@ -50941,8 +50956,7 @@ var render = function render() {
       options: _vm.getSupplier,
       label: "text",
       placeholder: "Choose...",
-      id: "item-update-supplier",
-      disabled: _vm.upItem.booking_status == "0" ? false : true
+      id: "item-update-supplier"
     },
     on: {
       input: function input($event) {
@@ -50978,8 +50992,7 @@ var render = function render() {
       options: _vm.getArticle,
       label: "text",
       placeholder: "Choose...",
-      id: "item-update-article",
-      disabled: _vm.upItem.booking_status == "0" ? false : true
+      id: "item-update-article"
     },
     scopedSlots: _vm._u([{
       key: "option.id",
@@ -53038,7 +53051,7 @@ var render = function render() {
       key: f
     }, [_c("div", {
       staticClass: "border-1 panel",
-      "class": details.sales_contract_id === "" || details.sales_contract_id === null ? " panel-danger" : ""
+      "class": details.sales_contract_id === "" || details.sales_contract_id === null || details.costing_status != "1" ? " panel-danger" : ""
     }, [_c("div", {
       staticClass: "panel-body pb-0",
       "class": details.depends_on === "2" || details.depends_on === "6" || details.depends_on === "3" || details.depends_on === "5" ? "fixed_making" : ""
@@ -53069,7 +53082,7 @@ var render = function render() {
         attrs: {
           "for": "style-no"
         }
-      }, [_vm._v("Style No")])])]), _vm._v(" "), _c("div", {
+      }, [_vm._v("Style No ")])])]), _vm._v(" "), _c("div", {
         staticClass: "col-xs-12 col-sm-2 pr-0"
       }, [_c("div", {
         staticClass: "form-group has-float-label"
@@ -54149,7 +54162,7 @@ var render = function render() {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-xs-12 col-sm-12 pr0"
-  }, [_vm.sc_flag === 0 ? _c("div", {
+  }, [_vm.sc_flag === 0 && _vm.cost_flag === 0 ? _c("div", {
     staticClass: "submit-invoice invoice-save-btn pull-right"
   }, [_vm.inputs.tt_foc_type > 0 ? _c("h5", {
     staticClass: "text-danger text-right d-inline"
@@ -54165,9 +54178,11 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-save"
-  }), _vm._v(" Save")])]) : _c("div", [_c("h5", {
+  }), _vm._v(" Save")])]) : _vm.sc_flag === 1 ? _c("div", [_c("h5", {
     staticClass: "text-danger text-right"
-  }, [_vm._v("These orders (" + _vm._s(_vm.sc_data) + ") are not included in any sales contract")])])])])])])])])])]);
+  }, [_vm._v("These orders (" + _vm._s(_vm.sc_data) + ") are not included in any sales contract")])]) : _vm._e(), _vm._v(" "), _vm.cost_flag === 1 ? _c("div", [_c("h5", {
+    staticClass: "text-danger text-right"
+  }, [_vm._v("These orders (" + _vm._s(_vm.cost_data) + ") Costing Not completed ")])]) : _vm._e()])])])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -61205,7 +61220,7 @@ var render = function render() {
       key: f
     }, [_c("td", {
       staticClass: "text-center",
-      "class": item.lc_contract_no == "" ? "bg-warning" : ""
+      "class": item.lc_contract_no == "" ? "bg-warning" : item.costing_status != "1" ? "bg-danger" : ""
     }, [item.item_name === "Thread" || item.item_name === "Zipper" || item.item_name === "Hidden Zipper" ? [item.item_name === "Thread" ? _c("div", {
       staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
     }, [_c("input", {
@@ -61217,7 +61232,7 @@ var render = function render() {
       }],
       staticClass: "custom-control-input",
       attrs: {
-        disabled: parseInt(item.depends_on) === 0 || item.lc_contract_no == "",
+        disabled: parseInt(item.depends_on) === 0 || item.lc_contract_no == "" || item.costing_status != "1",
         type: "checkbox",
         id: "item-" + item.id
       },
@@ -61261,7 +61276,7 @@ var render = function render() {
       }],
       staticClass: "custom-control-input",
       attrs: {
-        disabled: parseInt(item.depends_on) !== 3 || item.lc_contract_no == "",
+        disabled: parseInt(item.depends_on) !== 3 || item.lc_contract_no == "" || item.costing_status != "1",
         type: "checkbox",
         id: "item-" + item.id
       },
@@ -61306,7 +61321,7 @@ var render = function render() {
       staticClass: "custom-control-input",
       attrs: {
         type: "checkbox",
-        disabled: item.lc_contract_no == "",
+        disabled: item.lc_contract_no == "" || item.costing_status != "1",
         id: "item-" + item.id
       },
       domProps: {
@@ -61437,6 +61452,10 @@ var staticRenderFns = [function () {
   }, [_c("ul", {
     staticClass: "color-bar1 m-0 p-0"
   }, [_c("li", [_c("span", {
+    staticClass: "color-label bg-danger"
+  }), _c("span", {
+    staticClass: "lib-label"
+  }, [_vm._v(" Costing Not Completed ")])]), _vm._v(" "), _c("li", [_c("span", {
     staticClass: "color-label bg-warning"
   }), _c("span", {
     staticClass: "lib-label"
@@ -91199,7 +91218,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-save"
-  }), _vm._v(" Save for Draft")]), _vm._v(" "), _c("button", {
+  }), _vm._v(" Save for Draft")]), _vm._v(" "), parseFloat(_vm.params.style.stl_smv) > 0 ? _c("button", {
     staticClass: "btn btn-outline-success pull-right",
     attrs: {
       type: "button"
@@ -91209,7 +91228,9 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-save"
-  }), _vm._v(" Save For Approval")])]) : _vm.params.style.costing_status === "2" ? _c("div", [_c("h5", {
+  }), _vm._v(" Save For Approval")]) : _c("span", {
+    staticClass: "text-danger pull-right f-16"
+  }, [_vm._v("IE Incomplete")])]) : _vm.params.style.costing_status === "2" ? _c("div", [_c("h5", {
     staticClass: "text-yellow"
   }, [_vm._v("Pending approval of this style costing, please contact " + _vm._s(_vm.params.style.costing_history.notified_users) + ".")])]) : _vm._e(), _vm._v(" "), _vm.params.style.costing_status === "3" ? _c("div", [_c("br"), _vm._v(" "), _c("h5", {
     staticClass: "text-danger"
@@ -109906,7 +109927,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.sticky-heading[data-v-0dcabfbb] {\r\n    position: sticky;\r\n    top: 62px;\r\n    z-index: 999;\r\n    background: #fff;\n}\n.sticky-heading-2[data-v-0dcabfbb] {\r\n    position: sticky;\r\n    top: 92px;\r\n    z-index: 999;\r\n    background: #ceebee;\n}\n.tsticky-bottom[data-v-0dcabfbb] {\r\n    background: white;\r\n    position: sticky;\r\n    bottom: 0;\r\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\r\n    color: #000;\r\n    z-index: 999;\n}\r\n", ""]);
+exports.push([module.i, "\n.sticky-heading[data-v-0dcabfbb] {\n    position: sticky;\n    top: 62px;\n    z-index: 999;\n    background: #fff;\n}\n.sticky-heading-2[data-v-0dcabfbb] {\n    position: sticky;\n    top: 92px;\n    z-index: 999;\n    background: #ceebee;\n}\n.tsticky-bottom[data-v-0dcabfbb] {\n    background: white;\n    position: sticky;\n    bottom: 0;\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\n    color: #000;\n    z-index: 999;\n}\n", ""]);
 
 // exports
 
@@ -111103,7 +111124,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\ntable[data-v-adc98f9a] {\r\n    position: relative;\r\n    border-collapse: collapse;\n}\nth[data-v-adc98f9a] {\r\n    background: white;\r\n    position: fixed;\r\n    top: 0;\r\n    border-top: 0 !important;\r\n    vertical-align: middle !important;\n}\ntr[data-v-adc98f9a] {\r\n    text-align: center;\n}\n.three-dot[data-v-adc98f9a] {\r\n    font-size: 18px;\r\n    color: #ff9562;\n}\n.fa[data-v-adc98f9a]:hover {\r\n    color: #51b0c2;\n}\n.text-warning[data-v-adc98f9a] {\r\n    color: #ffc107 !important;\n}\r\n", ""]);
+exports.push([module.i, "\ntable[data-v-adc98f9a] {\n    position: relative;\n    border-collapse: collapse;\n}\nth[data-v-adc98f9a] {\n    background: white;\n    position: fixed;\n    top: 0;\n    border-top: 0 !important;\n    vertical-align: middle !important;\n}\ntr[data-v-adc98f9a] {\n    text-align: center;\n}\n.three-dot[data-v-adc98f9a] {\n    font-size: 18px;\n    color: #ff9562;\n}\n.fa[data-v-adc98f9a]:hover {\n    color: #51b0c2;\n}\n.text-warning[data-v-adc98f9a] {\n    color: #ffc107 !important;\n}\n", ""]);
 
 // exports
 
@@ -111122,7 +111143,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\nspan[data-v-07712d3c] {\r\n    font-size: 14px;\n}\n.col-4[data-v-07712d3c] {\r\n    /*background-color: #f1f7f8;*/\r\n    background-color: #ceebee;\n}\n.border-left[data-v-07712d3c], .list-group-item[data-v-07712d3c], .feature[data-v-07712d3c] {\r\n    background-color: #f5f4f4;\n}\n.image[data-v-07712d3c] {\r\n    max-width: 300px;\r\n    max-height: 330px;\n}\n@media only screen and (max-width: 480px) {\n.modal-xl[data-v-07712d3c]{\r\n        max-width: 470px!important;\r\n        min-width: 460px!important;\n}\n}\n@media only screen and (max-width: 900px) {\n.modal-xl[data-v-07712d3c]{\r\n        max-width: 850px!important;\r\n        min-width: 780px!important;\n}\n}\r\n\r\n\r\n/*@media screen and (max-width: 1000px) {*/\r\n/*    img {*/\r\n/*        width: 400px !important;*/\r\n/*    }*/\r\n/*    .modal-xl{*/\r\n/*        max-width: 200px!important;*/\r\n/*    }*/\r\n/*}*/\n.fullscreen[data-v-07712d3c]:-webkit-full-screen {\r\n    width: auto !important;\r\n    height: auto !important;\r\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-moz-full-screen {\r\n    width: auto !important;\r\n    height: auto !important;\r\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-ms-fullscreen {\r\n    width: auto !important;\r\n    height: auto !important;\r\n    margin: auto !important;\n}\r\n\r\n", ""]);
+exports.push([module.i, "\nspan[data-v-07712d3c] {\n    font-size: 14px;\n}\n.col-4[data-v-07712d3c] {\n    /*background-color: #f1f7f8;*/\n    background-color: #ceebee;\n}\n.border-left[data-v-07712d3c], .list-group-item[data-v-07712d3c], .feature[data-v-07712d3c] {\n    background-color: #f5f4f4;\n}\n.image[data-v-07712d3c] {\n    max-width: 300px;\n    max-height: 330px;\n}\n@media only screen and (max-width: 480px) {\n.modal-xl[data-v-07712d3c]{\n        max-width: 470px!important;\n        min-width: 460px!important;\n}\n}\n@media only screen and (max-width: 900px) {\n.modal-xl[data-v-07712d3c]{\n        max-width: 850px!important;\n        min-width: 780px!important;\n}\n}\n\n\n/*@media screen and (max-width: 1000px) {*/\n/*    img {*/\n/*        width: 400px !important;*/\n/*    }*/\n/*    .modal-xl{*/\n/*        max-width: 200px!important;*/\n/*    }*/\n/*}*/\n.fullscreen[data-v-07712d3c]:-webkit-full-screen {\n    width: auto !important;\n    height: auto !important;\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-moz-full-screen {\n    width: auto !important;\n    height: auto !important;\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-ms-fullscreen {\n    width: auto !important;\n    height: auto !important;\n    margin: auto !important;\n}\n\n", ""]);
 
 // exports
 
@@ -248385,7 +248406,7 @@ Vue.component('mkt-style-sample-create', __webpack_require__(/*! ../components/m
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\merchandising_app.js */"./resources/js/merchandising_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\merchandising_app.js */"./resources/js/merchandising_app.js");
 
 
 /***/ })

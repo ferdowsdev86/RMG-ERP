@@ -41,6 +41,13 @@
              $totalTillTodayInSummary = 0;
              $totalTillTodayOutSummary = 0; 
              $totalVariationSummary = 0;
+
+             $GrandTotalInSummary = 0;
+             $GrandTotalOutSummary = 0;
+             $GrandTotalShortQtySummary = 0;
+             $GrandTotalTillTodayInSummary = 0;
+             $GrandTotalTillTodayOutSummary = 0; 
+             $GrandTotalVariationSummary = 0;
             @endphp 
               @foreach ($dailyProductionStatusData as $key1 =>$floorData)
             <tbody>
@@ -53,6 +60,7 @@
                  $short_qty = 0;
                  $total_in_qty = 0; 
                  $total_out_qty= 0; 
+             
                  foreach($floorData as $key=>$value) 
                  { 
                     $sum_row += $value->row_count;
@@ -64,12 +72,30 @@
                     $total_out_qty += $value->total_out_qty; 
                  } 
                  $floor_row_count =$sum_row+$additonalColumn;
+
+                  
+               
+                $totalInSummary = 0;
+                $totalOutSummary = 0;
+                $totalShortQtySummary = 0;
+                $totalTillTodayInSummary = 0;
+                $totalTillTodayOutSummary = 0; 
+                $totalVariationSummary = 0;
+
                  $totalInSummary += $in_qty; 
                  $totalOutSummary += $out_qty;
                  $totalShortQtySummary += $short_qty;
                  $totalTillTodayInSummary +=$total_in_qty; 
                  $totalTillTodayOutSummary += $total_out_qty;
                  $totalVariationSummary += $variation; 
+
+                $GrandTotalInSummary += $in_qty; 
+                $GrandTotalOutSummary += $out_qty; 
+                $GrandTotalShortQtySummary += $short_qty; 
+                $GrandTotalTillTodayInSummary +=$total_in_qty;
+                $GrandTotalTillTodayOutSummary += $total_out_qty; 
+                $GrandTotalVariationSummary += $variation;
+
                  @endphp
                    @foreach($floorData as $key2 => $lineData) 
                 @foreach($lineData->value as $key3 => $styleData) 
@@ -107,18 +133,29 @@
                  <td style="vertical-align: middle; text-align: center; border: 1px solid black; text-align: center;"></td>
                  </tr>
                 @endforeach
-           @if($heading['floor_name']!='ALL FlOORS')
+           {{-- @if($heading['floor_name']!='ALL FlOORS') --}}
                 <tr>
-                 <td style="border: 2px solid black; text-transform: uppercase; color: blue;" colspan="6"> <b style="text-transform: uppercase; color: blue;">{{$heading['floor_name']}} GRAND TOTAL</b> </td>
+                 <td style="border: 2px solid black; text-transform: uppercase; color: blue;" colspan="6"> <b style="text-transform: uppercase; color: blue;">TOTAL ({{$floorData[0]->floor_name}}) </b> </td>
                  <td style="vertical-align: middle; text-align: center; border: 2px solid black; text-align: center; background-color: #ffff00;"><b>{{$totalInSummary}}</b></td>
                  <td style="vertical-align: middle; text-align: center; border: 2px solid black; text-align: center;"><b>{{$totalTillTodayInSummary}}</b></td>
                  <td style="vertical-align: middle; text-align: center; border: 2px solid black; text-align: center; background-color: #ffff00;"><b>{{$totalOutSummary}}</b></td>
                  <td style="vertical-align: middle; text-align: center; border: 2px solid black; text-align: center;"><b>{{$totalTillTodayOutSummary}}</b></td>
                  <td style="vertical-align: middle; text-align: center; border: 2px solid black; text-align: center;"><b>{{$totalVariationSummary}}</b></td>
                 </tr>
-           @endif
+                <tr>
+                </tr>
+           {{-- @endif --}}
+            @endforeach
+                <tr>
+                 <td style="border: 2px solid black; text-transform: uppercase; color: blue;" colspan="6"> <b style="text-transform: uppercase; color: blue;">GRAND TOTAL  </b> </td>
+                 <td style="vertical-align: middle; text-align: center; border: 2px solid black; text-align: center; background-color: #ffff00;"><b>{{ $GrandTotalInSummary}}</b></td>
+                 <td style="vertical-align: middle; text-align: center; border: 2px solid black; text-align: center;"><b>{{$GrandTotalTillTodayInSummary}}</b></td>
+                 <td style="vertical-align: middle; text-align: center; border: 2px solid black; text-align: center; background-color: #ffff00;"><b>{{$GrandTotalOutSummary}}</b></td>
+                 <td style="vertical-align: middle; text-align: center; border: 2px solid black; text-align: center;"><b>{{$GrandTotalTillTodayOutSummary}}</b></td>
+                 <td style="vertical-align: middle; text-align: center; border: 2px solid black; text-align: center;"><b>{{$GrandTotalVariationSummary}}</b></td>
+                </tr>
             </tbody>
-             @endforeach
+            
         </table>
     </div>
 </div>

@@ -1,0 +1,200 @@
+<?php
+
+namespace App\Http\Controllers\Pms;
+
+use DB;
+use Illuminate\Http\Request;
+use App\Http\Controllers\BaseController;
+use App\Models\PmsModels\IOU;
+
+class IOUController extends BaseController
+{
+    protected $model;
+    public function __construct(IOU $model)
+    {
+        $this->model = $model;
+    }
+
+    public function index()
+    {
+        $data['title'] = 'IOU';
+        return view('pms.backend.pages.iou.index',$data);
+    }
+
+    public function dataTable(Request $request)
+    {
+        if($request->ajax()){
+            // dd($request->all());
+            // if (!empty($request->buyer_id)) {
+            //     $this->model->setBuyerID($request->buyer_id);
+            // }
+            // if (!empty($request->stl_no)) {
+            //     $this->model->setStlNo($request->stl_no);
+            // }
+            // if (!empty($request->product)) {
+            //     $this->model->setProduct($request->product);
+            // }
+            // if (!empty($request->brand)) {
+            //     $this->model->setBrand($request->brand);
+            // }
+            // if (!empty($request->smv)) {
+            //     $this->model->setSMV($request->smv);
+            // }
+            $this->set_datatable_default_properties($request);//set datatable default properties
+            $list = $this->model->getDatatableList();//get table data
+            $data = [];
+            $no = $request->input('start');
+            foreach ($list as $value) {
+                $action = '';
+                if(auth()->user()->canany(['iou-edit']) && $value->approval_status == 0){
+                    $action .= ' <a class="dropdown-item btn btn-sm edit_item" href="javascript:void(0);" data-id="'.$value->id.'"><i class="fa fa-edit text-primary mr-2"></i> Edit</a>';
+                }
+                if(auth()->user()->canany(['iou-view'])){
+                    $action .= ' <a class="dropdown-item btn btn-sm view_item" href="javascript:void(0);" data-code="'.$value->iou_code.'" data-id="'.$value->id.'"><i class="fa fa-eye text-warning mr-2"></i> View</a>';
+                }
+                if(auth()->user()->canany(['iou-edit']) && $value->status == 0){
+                    $action .= ' <a class="dropdown-item btn btn-sm send_finance" href="javascript:void(0);" data-code="'.$value->iou_code.'" data-id="'.$value->id.'"><i class="fa fa-share-square-o text-success mr-2"></i> Send To Finance</a>';
+                }
+                $no++;
+                $row = [];
+                $row[] = $no;
+                $row[] = '<a class="view_item" href="javascript:void(0);" data-code="'.$value->iou_code.'" data-id="'.$value->id.'">'.$value->iou_code.'</a>';
+                $row[] = $value->iou_date;
+                $row[] = collect($value->ijo)->count() > 0 ? collect($value->ijo)->first()->total_ijo : 0;
+                $row[] = $value->total_amount;
+                $row[] = $value->status == 0 ? "<span class='btn btn-sm btn-danger'>Pending</span>" : "<span class='btn btn-sm btn-success'>Sent</span>";
+                $row[] = $value->approval_status == 0 ? "<span class='btn btn-sm btn-warning'>Pending</span>" : ($value->approval_status == 1 ? "<span class='btn btn-sm btn-success'>Approved</span>" : "<span class='btn btn-sm btn-danger'>Rejected</span>");
+                $row[] = action_button($action);//custom helper function for action button
+                $data[] = $row;
+            }
+            return $this->datatable_draw($request->input('draw'),$this->model->count_all(),
+            $this->model->count_filtered(), $data);
+        }
+    }
+
+    private function generateIOUNO()
+    {
+        $iou = DB::table('pms.iou')->orderByDesc('id')->first();
+        $iou_no = 'IOU-'.date('y').'-01';
+        if($iou)
+        {
+            $iou_no = 'IOU-'.date('y').'-'.sprintf("%02d", $iou->id+1);
+        }
+        if(DB::table('pms.iou')->where('iou_code',$iou_no)->exists())
+        {
+            $this->generateIOUNO();
+        }else{
+            return $iou_no;
+        }
+
+    }
+
+    public function store(Request $request)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+
+            if(empty($request->update_id))
+            {
+                $iou_code = $this->generateIOUNO();
+                $iou = IOU::create(collect($request->all())->only(['iou_date','total_amount','remarks'])->merge(['iou_code'=>$iou_code,'created_by'=>auth()->user()->id])->all());
+                $iou_data = IOU::with('po')->findOrFail($iou->id);
+            }else{
+                $iou_data = IOU::with('po')->findOrFail($request->update_id);
+                $iou_data->update(collect($request->all())->only(['iou_date','total_amount','remarks'])->merge(['updated_by'=>auth()->user()->id])->all());
+            }
+            if($iou_data)
+            {
+                $iou_po_old_list = collect($iou_data->po)->pluck('id')->all();
+                $iou_po_new_list = collect($request->form_data)->pluck('po_id')->all();
+                $iou_po_removed_list = array_diff($iou_po_old_list,$iou_po_new_list);
+                if($request->has('form_data') && count($request->form_data) > 0)
+                {
+                    $po_data = [];
+                    foreach ($request->form_data as $value) {
+                        if($value['po_id'] && $value['qty'] && $value['amount'])
+                        {
+                            $po_data[$value['po_id']] = ['qty'=>$value['qty'],'amount'=>$value['amount']];
+                        }
+                    }
+                    if(count($po_data) > 0)
+                    {
+                        $iou_data->po()->sync($po_data);
+                    }
+                    DB::table('pms.purchase_orders')->whereIn('id',$iou_po_new_list)->update(['iou_id'=>$iou_data->id]);
+                }
+                if(count($iou_po_removed_list) > 0)
+                {
+                    DB::table('pms.purchase_orders')->whereIn('id',$iou_po_removed_list)->update(['iou_id'=>NULL]);
+                }
+                $data['status'] = 'success';
+                $data['message'] = 'Data Has Been Saved';
+            }else{
+                $data['message'] = 'Failed To Save Data';
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function show(int $id)
+    {
+        $data['status'] = 'error';
+        try {
+            $data['iou'] = IOU::with('po','receiver','approver')->findOrFail($id);
+            if($data['iou'])
+            {
+                $data['status'] = 'success';
+            }
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function send_to_finance($id)
+    {
+        $data['status'] = 'error';
+        try {
+            $status_update = IOU::find($id)->update(['status'=>'1']);
+            if($status_update)
+            {
+                $data['status'] = 'success';
+                $data['message'] = 'Finance sent successfully';
+            }else{
+                $data['message'] = 'Failed!';
+            }
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function ijo_list(Request $request)
+    {
+        $iou_id = $request->iou_id;
+        $po_list = DB::table('pms.purchase_orders as po')
+        ->join('pms.quotations as q','po.quotation_id','q.id')
+        ->select('po.id','po.reference_no',DB::raw("DATE_FORMAT(po.po_date,'%d-%b-%y') as po_date"),'po.gross_price as amount',
+        DB::raw("(SELECT SUM(qi.qty) FROM pms.quotations_items as qi WHERE qi.quotation_id = q.id) as qty"))
+        ->where('q.type','direct-purchase')
+        ->whereNull('po.iou_id')
+        ->get();
+        if($iou_id)
+        {
+            $iou_po_list = DB::table('pms.purchase_orders as po')
+            ->join('pms.quotations as q','po.quotation_id','q.id')
+            ->join('pms.iou_po as ipo','po.id','ipo.po_id')
+            ->select('po.id','po.reference_no','po.po_date','ipo.amount','ipo.qty')
+            ->where('q.type','direct-purchase')
+            ->where('po.iou_id',$iou_id)
+            ->get();
+            $po_list = collect($po_list)->merge($iou_po_list)->values();
+        }
+        return response()->json($po_list);
+    }
+}

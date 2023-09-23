@@ -204,12 +204,13 @@ class TestController extends Controller
         $d = DB::table('mr_order_bom_costing_booking as c')
             ->select('c.*')
             ->leftJoin('mr_order_entry as o', 'c.order_id', 'o.order_id')
-            ->where('c.precost_req_qty', 0)
-            ->where('c.precost_unit_price', '>', 0)
-            ->where('c.consumption', '>', 0)
-            ->where('o.order_qty', '>', 0)
+            // ->where('c.precost_req_qty', 0)
+            // ->where('c.precost_unit_price', '>', 0)
+            // ->where('c.consumption', '>', 0)
+            // ->where('o.order_qty', '>', 0)
+            ->whereNull('c.garments_qty')
             ->get();
-        dd($d);
+        // dd($d[0]);
         /*$d = DB::table('mr_order_bom_costing_booking')
             ->where('precost_req_qty', 0)
             ->where('precost_value', 0)
@@ -250,6 +251,7 @@ class TestController extends Controller
             }
             
         }
+        // dd($update);
         $chunked = array_chunk($update, 300);
         foreach ($chunked as $key => $up) {
             if(count($up) > 0){
@@ -479,8 +481,14 @@ class TestController extends Controller
         dd($d);
     }
 
-    public function orderWiseItem()
+    public function orderWiseItem(Request $request)
     {
+        $from_date = '';
+        $to_date = '';
+        if(isset($request->from_date) && isset($request->to_date)){
+            $from_date = date('Y-m-d', strtotime($request->from_date));
+            $to_date = date('Y-m-d', strtotime($request->to_date));
+        }
         $color = material_color_by_id();
         $supplier = supplier_by_id();
         $getItem = item_by_id();
@@ -488,12 +496,15 @@ class TestController extends Controller
         $uom = uom_by_id();
         $buyer = buyer_by_id();
         $opr = operation_by_id();
-        $getBOM = DB::table('mr_order_bom_costing_booking as bom')
+        $queryBom = DB::table('mr_order_bom_costing_booking as bom')
             ->select('stl.stl_no', 'o.order_id', 'o.order_code', 'o.order_qty', 'o.order_year', 'o.order_month', 'o.unit_id', 'o.mr_buyer_b_id', 'bom.mr_cat_item_id', 'bom.item_description', 'bom.uom', 'bom.consumption', 'bom.extra_percent', 'bom.precost_unit_price', 'bom.precost_value', 'bom.mr_material_category_mcat_id')
             ->leftJoin('mr_order_entry as o', 'bom.order_id', 'o.order_id')
-            ->leftJoin('mr_style as stl', 'o.mr_style_stl_id', 'stl.stl_id')
-            ->orderBy('bom.order_id', 'asc')
-            ->get();
+            ->leftJoin('mr_style as stl', 'o.mr_style_stl_id', 'stl.stl_id');
+        if($from_date != '' && $to_date != ''){
+            $queryBom->whereBetween('o.order_delivery_date', [$from_date, $to_date]);
+        }
+        $getBOM = $queryBom->orderBy('bom.order_id', 'asc')->get();
+        // dd($getBOM);
         $otherCosting = DB::table('mr_order_bom_other_costing')
             ->get()
             ->keyBy('mr_order_entry_order_id');

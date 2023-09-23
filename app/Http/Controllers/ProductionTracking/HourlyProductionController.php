@@ -2,22 +2,24 @@
 
 namespace App\Http\Controllers\ProductionTracking;
 
-use App\Http\Controllers\Controller;
-use App\Http\Requests\ProductionTracking\HourlyProductionOutputRequest;
-use App\Models\Merch\Operation;
-use App\Services\ProductionTracking\DailyProductionListService;
+use App\Models\Hr\Line;
+use App\Models\Hr\Unit;
+use App\Models\Hr\Floor;
 use Illuminate\Http\Request;
+use App\Models\Merch\Operation;
 use App\Models\Merch\PoSizeQty;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use App\Http\Controllers\Controller;
+use App\Events\HourlyProductionUpdateEvent;
+use Illuminate\Http\Resources\Json\JsonResource;
+use App\Events\HourlyProductionUpdateSpecificHourEvent;
 use App\Models\ProductionTracking\HourlyProductionOutput;
 use App\Models\ProductionTracking\Sewing\DailyLineTarget;
 use App\Models\ProductionTracking\Sewing\DailyProduction;
+use App\Services\ProductionTracking\DailyProductionListService;
 use App\Services\ProductionTracking\HourlyProductionOutputService;
-use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use App\Models\Hr\Floor;
-use App\Models\Hr\Line;
-use App\Models\Hr\Unit;
+use App\Http\Requests\ProductionTracking\HourlyProductionOutputRequest;
 
 class HourlyProductionController extends Controller
 {
@@ -93,6 +95,9 @@ class HourlyProductionController extends Controller
         try {
             $response = $this->hourlyProductionService->updateProductionQty($request, $id);
             
+            $broadcastableData = $this->hourlyProductionService->getBoradcastableDataWithSpecificHour($id);
+            event(new HourlyProductionUpdateSpecificHourEvent($broadcastableData));
+            
             if (isset($response['type']) && $response['type'] == 'error') {
                 $statusCode = 400;
             }
@@ -121,8 +126,22 @@ class HourlyProductionController extends Controller
             if (is_null($request->daily_production_id)) { // as there is no production service create them first
                 $dailyProduction = $this->hourlyProductionService->createDailyProductionRow($request->daily_production);
                 $dailyProductionId = $dailyProduction->id;
+                // delete daily target 
+                DB::table('daily_production_target')->where('production_id', $dailyProductionId)->delete();
+                // insert daily target
+                if(isset($request->daily_production['line_loading_plan_target'])){
+                    foreach($request->daily_production['line_loading_plan_target'] as $key3 => $val3) 
+                    {
+                        DB::table('daily_production_target')
+                            ->insert([
+                                'production_id'=> $dailyProductionId,
+                                'target_id' => $val3['target_id'],
+                                'created_by' => auth()->user()->id
+                            ]);
+                    } 
+                }
             }
-        
+
             $hourlyProductionOutput = HourlyProductionOutput::where('daily_production_id', $dailyProductionId)->get();
 
             $dailyProduction = DailyProduction::find($dailyProductionId);
@@ -217,6 +236,10 @@ class HourlyProductionController extends Controller
             if (isset($response['type']) && $response['type'] == 'error') {
                 $statusCode = 400;
             }
+
+            $broadcastableData = $this->hourlyProductionService->getBroadcastableData($request->daily_production_id);
+
+            event(new HourlyProductionUpdateEvent($broadcastableData));
             
             return response()->json($response, $statusCode);
         } catch (\Exception $exception) {
@@ -236,6 +259,10 @@ class HourlyProductionController extends Controller
             if (isset($response['type']) && $response['type'] == 'error') {
                 $statusCode = 400;
             }
+
+            $broadcastableData = $this->hourlyProductionService->getBroadcastableData($request->daily_production_id);
+
+            event(new HourlyProductionUpdateEvent($broadcastableData));
 
             return response()->json($response, $statusCode);
         } catch (\Exception $exception) {

@@ -2150,3 +2150,17 @@ if (!function_exists('number_format_bng_short')) {
         return $n_format .' '. $suffix;
     }
 }
+
+if (!function_exists('action_button')) {
+
+    function action_button($action){
+        return '<div class="btn-group">
+                    <a type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" title="Action" @click.prevent="closeAction">
+                        <i class="las la-cog icon-action action-icon-group"></i>
+                    </a>
+                    <div class="dropdown-menu dropdown-button-menu">
+                    ' . $action . '
+                    </div>
+                </div>';
+    }
+}

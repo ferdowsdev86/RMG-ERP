@@ -36,6 +36,7 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->post('daily-production-size-qty', 'DailyProductionListController@getDailyProductionSizeQty');
 
     $router->post('out-status-change', 'DailyProductionController@outStatusChange');
+    $router->post('total-out-quantity', 'DailyProductionController@totalOutQuantity');
     // check line loading
     $router->get('production-line-loading-check', 'DailyProductionController@lineLoadCheck');
 
@@ -50,6 +51,7 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
 
     // hourly production report
     $router->get('hourly-production-status', 'HourlyProductionStatusController@index');
+    $router->get('hourly-production-status-real-time', 'HourlyProductionStatusController@indexForTV');
     $router->post('hourly-production-status', 'HourlyProductionStatusController@getHourlyProductionData');
 
     // daily production report

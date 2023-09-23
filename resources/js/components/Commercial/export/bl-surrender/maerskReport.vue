@@ -24,7 +24,56 @@
                                         </div>
 
                                         <div class="row fixed-a4-height">
-                                            <div class="col mt-3">
+                                            <div class="col mt-3" v-if="parseInt(item[0].buyer_id) === 44">
+                                                <p>Date: <span style="text-transform: uppercase;">{{item[0].submission_date}}</span></p>
+                                                <h4 style="text-decoration: underline;font-size: 17px;text-align: center;font-weight: bold;">TO WHOM IT MAY CONCERN</h4>
+                                                <br>
+                                                <p style="text-align: justify;">
+                                                    This is to certify that We {{item[0]?item[0].hr_unit_name:''}}
+                                                    Address: {{ item[0]?item[0].hr_unit_address:'' }} has exported
+                                                    Readymade Garments per Cont. No: {{ Array.from(new Set(item.map(el => el.elc_no))).toString() }}. Carrier’s B/L No:
+                                                </p>
+                                                <br />
+                                                <table class="table table-bordered subject text-center" style="padding: 2px !important; font-size: 8pt !important;">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important;text-align: center;">INV NO.</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important;text-align: center;">EXP NO</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important;text-align: center;">B/L NO</td>
+                                                        </tr>
+                                                        <tr v-for="(inv,i) in item" :key="i">
+                                                            <td style="padding: 2px !important; font-size: 8pt !important;text-align: center;">{{inv.invoice_no}}</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important;text-align: center;">{{inv.exp_no}}</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important;text-align: center;">{{inv.bl_no}}</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                                <p style="text-align: justify;">
+                                                    We hereby confirm received full amount for the sales proceed for the said consignment.
+                                                    We have no objection to release goods directly to the consignee as we have already got
+                                                    the sales proceed. Carrier or its agent will be not liable or responsible to release goods
+                                                    directly to the consignee / buyer as per our Bank’s instruction. We therefore, indemnify
+                                                    the carrier and its agent from all the risks and responsibilities to follow our said instruction.
+                                                </p>
+                                                <br />
+                                                <br />
+                                                <p>Sincerely Yours,</p>
+                                                <p>Thanking You.</p>
+                                                <p>
+                                                    {{ item[0]?item[0].hr_unit_name:'' }}
+                                                </p>
+                                                <br />
+                                                <br />
+
+                                                <p class="bt-1">
+                                                    (Authorized Signature)
+                                                </p>
+                                                <p style="margin-top: 10px;">
+                                                    {{ item[0]?item[0].user_name:'' }}<br />
+                                                    {{ item[0]?item[0].designation_name:'' }}, Commercial
+                                                </p>
+                                            </div>
+                                            <div class="col mt-3" v-else>
                                                 <p>Date: <span style="text-transform: uppercase;">{{item[0].submission_date}}</span></p>
                                                 <br />
                                                 <p>To,</p>
@@ -181,8 +230,8 @@
     }
 
     .fixed-a4-height {
-        height: 800px !important;
-        min-height: 800px !important;
+        /* height: 800px !important;
+        min-height: 800px !important; */
     }
 
     .modal-footer {

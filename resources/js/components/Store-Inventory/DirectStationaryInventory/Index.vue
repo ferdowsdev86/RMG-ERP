@@ -43,6 +43,7 @@
                                             <table class="table table-bordered">
                                                 <thead>
                                                     <tr>
+                                                        <th class="text-right">Sl#</th>
                                                         <th class="text-center" style="position: relative;">
                                                             <input type="text" v-model="search.unit" @keyup.enter="searchByFilter" class="form-control" placeholder="Unit" />
                                                             <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" 
@@ -96,6 +97,7 @@
                                                     <template v-else>
                                                         <template v-if="tableData.length > 0">
                                                             <tr v-for="(row, index) in tableData" :key="index">
+                                                                <td class="text-right">{{ (parseInt(page) * parseInt(meta.per_page)) - parseInt(meta.per_page) + (index + 1) }}</td>
                                                                 <td class="text-center" v-html="row.hr_unit_short_name"></td>
                                                                 <td class="text-center" v-html="row.challan_no"></td>
                                                                 <td class="text-center" v-html="row.receive_date"></td>
@@ -331,7 +333,11 @@ export default {
             let self = this;
             this.page = 1;
             
-            await axios.post("/direct-inventory/stationary-receives/get-all-with-pagination", {'search': this.search, params: { page: this.page }})
+            await axios.post("/direct-inventory/stationary-receives/get-all-with-pagination", {
+                'search': this.search,
+                'page': this.page,
+                // params: { page: this.page }
+            })
                 .then((response) => {
                     this.tableData = response.data.data;
                     this.links = response.data.links;
@@ -428,9 +434,10 @@ export default {
             await axios
                 .post("/direct-inventory/stationary-receives/get-all-with-pagination", {
                     'search': this.search,
-                    params: {
-                        page: this.page
-                    },
+                    'page': this.page,
+                    // params: {
+                    //     page: this.page
+                    // },
                 })
                 .then((response) => {
                     this.tableData = response.data.data;

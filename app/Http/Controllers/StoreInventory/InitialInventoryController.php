@@ -609,12 +609,13 @@ class InitialInventoryController extends Controller
                 }
 
                 if ($request->mr_cat_id != '1') {
+                    $acc_code = $this->generate_acc_code();
                     DB::table('mbm_store_inventory.st_accessories_inspection')->updateOrInsert(
                         ['gi_child_id' => $st_child_data->id],
                         [
                             'inspection_id' => $insId,
                             'received_qty' => $details->receive_qty ?? 0,
-                            'acc_code' => substr(number_format(time() * rand(), 0, '', ''), 0, 3) . date('ymd'),
+                            'acc_code' => $acc_code
                         ]
                     );
                 }
@@ -638,6 +639,17 @@ class InitialInventoryController extends Controller
             $data['type'] = 'error';
             $data['message'] = $e->getMessage();
             return $data;
+        }
+    }
+
+    protected function generate_acc_code()
+    {
+        $acc_code = substr(number_format(time() * rand(), 0, '', ''), 0, 3) . date('ymd');
+        if(DB::table('mbm_store_inventory.st_accessories_inspection')->where('acc_code',$acc_code)->exists())
+        {
+            return $this->generate_acc_code();
+        }else{
+            return $acc_code;
         }
     }
 
@@ -3994,8 +4006,8 @@ class InitialInventoryController extends Controller
             ->where('clr_group_id', $clr_id)
             ->select('sti.*', 'im.gi_id', 'fl.file_no', 'byr.b_name', 'sup.sup_name', 'gi.inv_no', 'gi.package','gi.receive_date', 's.stl_no', DB::raw("CONCAT(REPLACE(sti.clr_group_name,' ','_'),'_',sti.clr_group_code) as ref_code"))
             ->orderBy('sti.id', 'asc')->get();
-
-        $filename = $rolls_data->first()->inv_no;
+        $filename = 'Head_cut';
+        $filename .= $rolls_data->first()->package;
         $filename .= '.xlsx';
         return Excel::download(new HeadCut($rolls_data), $filename);
     }

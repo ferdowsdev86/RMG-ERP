@@ -116,7 +116,7 @@ class ElcController extends Controller
                             }
                             if(count($amend_po_list) > 0)
                             {
-                                DB::table('mr_purchase_order')->whereIn('po_id',collect($amend_po_list)->pluck('po_id')->all())->update(['elc_status'=>1]);
+                                DB::table('mr_purchase_order')->whereIn('po_id',collect($amend_po_list)->pluck('po_id')->all())->update(['elc_id'=>$elc,'elc_status'=>1]);
                                 $elc_amend_po = [];
                                 foreach ($amend_po_list as $po) {
                                     $elc_amend_po[$po['po_id']] = collect($po)->except('po_id')->merge(['elc_id'=>$elc->id])->all();
@@ -187,7 +187,7 @@ class ElcController extends Controller
                             }
                             if(count($amend_po_list) > 0)
                             {
-                                DB::table('mr_purchase_order')->whereIn('po_id',collect($amend_po_list)->pluck('po_id')->all())->update(['elc_status'=>1]);
+                                DB::table('mr_purchase_order')->whereIn('po_id',collect($amend_po_list)->pluck('po_id')->all())->update(['elc_id'=>$elc,'elc_status'=>1]);
                                 $elc_amend_po = [];
                                 foreach ($amend_po_list as $po) {
                                     $elc_amend_po[$po['po_id']] = collect($po)->except('po_id')->merge(['elc_id'=>$elc->id])->all();
@@ -203,7 +203,7 @@ class ElcController extends Controller
 
                     if(count($elc_remove_po) > 0)
                     {
-                        DB::table('mr_purchase_order')->whereIn('po_id',$elc_remove_po)->update(['elc_status'=>0]);
+                        DB::table('mr_purchase_order')->whereIn('po_id',$elc_remove_po)->update(['elc_id'=>'','elc_status'=>0]);
                         ELCAmendPO::where('elc_id',$elc->id)->whereIn('po_id',$elc_remove_po)->delete();
                     }
                     if(count($elc_remove_child) > 0)
@@ -329,23 +329,40 @@ class ElcController extends Controller
             ->leftJoin('mr_material_color as m','po.clr_id','=','m.clr_id')
             ->join('cm_sales_contract as sc', 'o.cm_sales_contract_id', '=', 'sc.id')
             ->leftjoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
+            ->leftjoin('mbmcomm.elc_amend_po as epo', 'po.po_id', '=', 'epo.po_id')
             ->where([['sc.id', $sc_id]])
-            ->where('po.elc_status','<>',1)
+            // ->where('po.elc_status','<>',1)
             ->select(
                 'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', 'po.po_qty','po.export_qty', 'ord.order_code',
-                'c.cnt_name','st.stl_no','m.clr_name','o.cm_sales_contract_amend_id','po.material_group','po.elc_id',
-                'po.po_qty as elc_po_qty','po.selling_fob as elc_po_price',
-                DB::raw("REPLACE(FORMAT((CASE WHEN ord.mr_buyer_b_id = 51 THEN ((po.po_qty * po.selling_fob) - ((po.po_qty * po.selling_fob) * 0.07)) ELSE (po.po_qty * po.selling_fob) END),2),',','') as elc_po_value"),'sc.id as sc_id','po.elc_status'
+                'c.cnt_name','st.stl_no','m.clr_name','o.cm_sales_contract_amend_id','po.material_group',
+                'epo.elc_id','epo.amend_id',
+                // 'epo.elc_po_qty as epo_qty',
+                DB::raw("(SELECT IFNULL(SUM(eap.elc_po_qty),0) FROM  mbmcomm.elc_amend_po as eap WHERE eap.po_id = po.po_id) as epo_qty"),
+                'po.po_qty as elc_po_qty','po.selling_fob as elc_po_price','ord.mr_buyer_b_id',
+                DB::raw("REPLACE(FORMAT((CASE WHEN ord.mr_buyer_b_id = 51 THEN ((po.po_qty * po.selling_fob) - ((po.po_qty * po.selling_fob) * 0.07))
+                 ELSE (po.po_qty * po.selling_fob) END),2),',','') as elc_po_value"),'sc.id as sc_id','po.elc_status',
             )
             ->orderBy('po.po_id')
             ->orderByDesc('o.cm_sales_contract_amend_id')
             ->get();
 
+
+
         if(collect($po_data)->count() > 0)
         {
+
             $po_list = collect($po_data)->groupBy('po_id')->map(function($q){
-                return collect($q)->first();
-            })->values();
+                $pi = (Object)[];
+                $pi = collect($q)->first();
+                $epo_qty = $pi->epo_qty;
+                if($epo_qty > 0 && ($pi->po_qty - $epo_qty) > 0)
+                {
+                    $pi->elc_po_qty = ($pi->po_qty - $epo_qty);
+                    $pi->elc_po_value = $pi->mr_buyer_b_id == 51 ? number_format(($pi->elc_po_qty * $pi->elc_po_price) * 0.07,2,'.','') : number_format($pi->elc_po_qty * $pi->elc_po_price,2,'.','');
+                }
+                unset($pi->epo_qty,$pi->mr_buyer_b_id);
+                return $pi;
+            })->where('elc_po_qty','>',0)->values();
         }
 
         if($elc_id && $elc_amend_id)
@@ -360,14 +377,17 @@ class ElcController extends Controller
                 ->where([['epo.sc_id', $sc_id],['epo.elc_id',$elc_id],['epo.amend_id',$elc_amend_id]])
                 ->select(
                     'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', 'po.po_qty','po.export_qty', 'ord.order_code',
-                    'c.cnt_name','st.stl_no','m.clr_name','po.material_group','po.elc_id',
+                    'c.cnt_name','st.stl_no','m.clr_name','po.material_group','epo.elc_id','epo.amend_id',
                     'epo.elc_po_qty','epo.elc_po_price','epo.elc_po_value','epo.sc_id','po.elc_status'
                 )
                 ->orderBy('epo.id','asc')
                 ->get();
             if(collect($elc_po_data)->count() > 0)
             {
-                $po_list = collect($po_list)->merge(collect($elc_po_data)->values());
+                $po_list = collect($po_list)
+                ->where('amend_id','<>',$elc_amend_id)
+                ->whereNotIn('po_id',collect($elc_po_data)->pluck('po_id')->all())
+                ->merge(collect($elc_po_data)->values());
             }
         }
         return response()->json($po_list->sortBy('fob_date')->values());

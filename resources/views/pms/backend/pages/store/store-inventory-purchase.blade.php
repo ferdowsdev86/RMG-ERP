@@ -5,7 +5,7 @@
     .direct-purchase-table th{
         font-size:  10px !important;
     }
-    
+
     .mask-money{
         text-align:right !important;
     }
@@ -49,14 +49,15 @@
                             </div>
                         </div>
 
-                        <div class="col-md-2">
+                        {{-- <div class="col-md-2">
                             <div class="form-group">
                                 <div class="form-line">
                                     {!! Form::label('reference_no', 'Reference No', array('class' => 'mb-1 font-weight-bold')) !!} <strong><span class="text-danger">*</span></strong>
                                     {!! Form::text('reference_no',$refNo,['id'=>'reference_no','required'=>true,'class' => 'form-control rounded','placeholder'=>'Enter Reference No','readonly']) !!}
                                 </div>
                             </div>
-                        </div>
+                        </div> --}}
+                        <input type="hidden" name="prefix" id="prefix" value="{{ $prefix}}">
                         <input type="hidden" name="supplier_id" id="supplier_id" value="{{ $supplier->id}}">
                         <input type="hidden" name="supplier_payment_terms_id" id="supplier_payment_terms_id" value="{{ \App\Models\PmsModels\SupplierPaymentTerm::where('supplier_id', $supplier->id)->first()->id }}">
 
@@ -119,12 +120,12 @@
                             <tbody>
 
                                 @if(isset($requisition))
-                                @php 
+                                @php
                                     $sumOfSubtoal=0;
                                     $sumOfVat=0;
                                 @endphp
                                 @foreach($requisition as $key=>$item)
-                                @php 
+                                @php
                                     $subtotal = $item->product->unit_price*$item->qty;
                                     $sumOfSubtoal += $subtotal;
                                     $vatCalculation = ($item->product->tax > 0 ? ($subtotal*($item->product->tax/100)) : 0);
@@ -168,7 +169,7 @@
                                         {{$subtotal}}
                                     </td>
                                     <td class="text-right">
-                                        <input type="text" step="0.01" name="product_vat[{{$item->product->id}}]" id="product_vat_{{$item->product->id}}" value="{{systemDoubleValue($item->product->tax, 2)}}" class="form-control calculateProductVat mask-money"  onkeyup="calculateSumOfVatValue({{$item->product->id}}, true)"  onchange="calculateSumOfVatValue({{$item->product->id}}, true)" > 
+                                        <input type="text" step="0.01" name="product_vat[{{$item->product->id}}]" id="product_vat_{{$item->product->id}}" value="{{systemDoubleValue($item->product->tax, 2)}}" class="form-control calculateProductVat mask-money"  onkeyup="calculateSumOfVatValue({{$item->product->id}}, true)"  onchange="calculateSumOfVatValue({{$item->product->id}}, true)" >
                                     </td>
                                     <td class="text-right" id="sub_total_vat_price{{$item->product->id}}_show" style="padding-right: 2.25rem !important;">
                                         {{ $vatCalculation }}
@@ -324,7 +325,7 @@
             total += parseFloat($(this).val() != '' ? $(this).val() : 0);
         });
         $("#discount").val(parseFloat(total).toFixed(2));
-        
+
         if(summ){
             summation();
         }
@@ -341,7 +342,7 @@
         var discounted = parseFloat(parseFloat(sub_total_price)-parseFloat(discount_amount)).toFixed(2);
         var product_vat = parseFloat($('#product_vat_'+id).val() != '' ? $('#product_vat_'+id).val() : 0).toFixed(2);
         var value = parseFloat(product_vat > 0 && discounted > 0 ? (product_vat * discounted)/100 : 0).toFixed(2);
-        
+
         $('#sub_total_vat_price'+id).val(parseFloat(value).toFixed(2));
         $('#sub_total_vat_price'+id+'_show').html(parseFloat(value).toFixed(2));
 

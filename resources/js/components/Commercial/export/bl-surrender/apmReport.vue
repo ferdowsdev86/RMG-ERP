@@ -180,8 +180,8 @@
     }
 
     .fixed-a4-height {
-        height: 800px !important;
-        min-height: 800px !important;
+        /* height: 800px !important;
+        min-height: 800px !important; */
     }
 
     .modal-footer {

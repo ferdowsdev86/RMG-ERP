@@ -266,7 +266,8 @@
                     			
                     			<div v-if="params.style.costing_status === '0' || params.style.costing_status === '3'" class="submit-invoice invoice-save-btn">
                                     <button type="button" class="btn btn-outline-primary" @click="saveCosting"> <i class="fa fa-save"></i> Save for Draft</button> 
-                                    <button type="button" class="btn btn-outline-success pull-right" @click="saveAppCosting"> <i class="fa fa-save"></i> Save For Approval</button> 
+                                    <button v-if="parseFloat(params.style.stl_smv) > 0" type="button" class="btn btn-outline-success pull-right" @click="saveAppCosting"> <i class="fa fa-save"></i> Save For Approval</button>
+                                    <span v-else class="text-danger pull-right f-16">IE Incomplete</span>
                                 </div>
                                 <div v-else-if="params.style.costing_status === '2'">
                                 	<h5 class="text-yellow">Pending approval of this style costing, please contact {{ params.style.costing_history.notified_users }}.</h5>
@@ -789,6 +790,7 @@
         		let stlFlag = 0;
         		let stlStatus = 'ref';
               	if(typeof this.params.type_value.stl_id === 'undefined' || this.params.type_value.stl_id === ''){
+
               		this.params.type_value = {
               			stl_id: this.$attrs.stl_id,
               			type: 'style'
@@ -796,7 +798,7 @@
               		stlFlag = 1;
               		stlStatus = 'owner';
               	}
-              	
+              	// console.log(stlStatus)
               	this.fields.stl_id = this.params.style.stl_id??'';
               	let sId = this.params.type_value.stl_id??'';
               	let showUrl = this.url+'/merch/style-costing-by-single-style';
@@ -808,7 +810,8 @@
               	axios.get(showUrl, {
                   params: {
                     stl_id: sId,
-                    stl_status: stlStatus
+                    stl_status: stlStatus,
+                    parent_stl_id: this.$attrs.stl_id
                   }
               	})
               	.then(response => {

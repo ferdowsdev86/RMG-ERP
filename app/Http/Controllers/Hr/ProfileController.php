@@ -12,7 +12,7 @@ use App\Models\Employee;
 use App\Models\Hr\ShiftRoaster;
 use App\Models\Hr\Station;
 use Carbon\Carbon;
-use Calendar;
+// use Calendar;
 use DateTime;
 use DatePeriod;
 use DateInterval;
@@ -615,7 +615,7 @@ class ProfileController extends Controller
 
 
 
-            $events[] = Calendar::event(
+            /*$events[] = Calendar::event(
                 $status,
                 $wholeday,
                 new \DateTime($evstart),
@@ -624,15 +624,16 @@ class ProfileController extends Controller
                 [
                     'color' => $color,
                     'textColor' => $textColor
-                ]);
+                ]);*/
         }
 
 
-      $calendar = Calendar::addEvents($events)
+      /*$calendar = Calendar::addEvents($events)
                   ->setOptions([
                         'selectable' => true,
                         'defaultDate'=>date('Y-m-d')
-                ]);
+                ]);*/
+        $calendar = [];
       return view('hr.attendance_calendar', compact('calendar'));
     }
 

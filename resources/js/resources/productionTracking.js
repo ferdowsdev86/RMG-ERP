@@ -7,6 +7,7 @@ Vue.component('cutting-production-report', require('../components/ProductionTrac
 
 Vue.component('hourly-production-manage', require('../components/ProductionTracking/HourlyProductionManage.vue').default);
 Vue.component('hourly-production-status', require('../components/ProductionTracking/HourlyProductionStatus.vue').default);
+Vue.component('hourly-production-status-for-tv', require('../components/ProductionTracking/HourlyProductionStatusForTv.vue').default);
 
 Vue.component('wash-production-report', require('../components/ProductionTracking/WashProductionReport.vue').default);
 

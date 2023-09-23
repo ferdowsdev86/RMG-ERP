@@ -5,10 +5,10 @@
                 <div class="container-fluid">
                     <p class="accordion-title">
                     <div class="row">
-                        <div class="col pb-0">
+                        <div class="col-2 pb-0 pr-0">
                             <span class="header-title"> Daily Production </span>
                         </div>
-                        <div class="col pb-0">
+                        <div class="col-2 pb-0">
                             <div class="form-group has-float-label has-required select-search-group">
                                 <v-select v-model="fields.unit_id" label="hr_unit_short_name"
                                     :reduce="hr_unit_short_name => hr_unit_short_name.hr_unit_id" :filterable="false"
@@ -18,7 +18,7 @@
                                 <label for="unit"> Unit</label>
                             </div>
                         </div>
-                        <div class="col pb-0">
+                        <div class="col-2 pb-0 pr-0">
                             <div class="form-group has-float-label has-required select-search-group">
                                 <v-select v-model="fields.opr_id" label="opr_name" :reduce="opr_name => opr_name.opr_id"
                                     :filterable="false" :options="attributes.operation_types" @input="onSearch"
@@ -27,34 +27,46 @@
                                 <label for="operation-type"> Operation Type</label>
                             </div>
                         </div>
-                        <div class="col pb-0">
+                        <div class="col-3 pb-0 pr-0">
                             <div class="form-group d-flex my-auto pt-2">
-                                <label>Status : </label>
+                                <!-- <label>Status : </label> -->
                                 <div class="ml-3">
                                     <div class="form-check form-check-inline">
                                         <input v-model="fields.status" @input="onSearch" class="form-check-input"
                                             type="radio" id="In" :value="'In'" :disabled="in_disable">
-                                        <label class="form-check-label">In</label>
+                                        <label class="form-check-label" for="In">
+                                            <strong v-if="fields.opr_id === '1'">Cutting </strong> 
+                                            <strong v-else-if="fields.opr_id === '2'">Sewing </strong> 
+                                            <strong v-else-if="fields.opr_id === '3'">Finishing </strong> 
+                                            <strong v-else-if="fields.opr_id === '9'">Wash </strong> 
+                                            <strong>In</strong>
+                                        </label>
                                     </div>
                                     <div class="form-check form-check-inline">
                                         <input v-model="fields.status" @input="onSearch" class="form-check-input"
                                             type="radio" id="Out" :value="'Out'">
-                                        <label class="form-check-label">Out</label>
+                                        <label class="form-check-label" for="Out">
+                                            <strong v-if="fields.opr_id === '1'">Cutting </strong> 
+                                            <strong v-else-if="fields.opr_id === '2'">Sewing </strong> 
+                                            <strong v-else-if="fields.opr_id === '3'">Finishing </strong> 
+                                            <strong v-else-if="fields.opr_id === '9'">Wash </strong> 
+                                            <strong>Production</strong>
+                                        </label>
                                     </div>
 
                                 </div>
                             </div>
                         </div>
-                        <div class="col pb-0">
+                        <div class="col-2 pb-0 pr-0">
                             <div class="form-group has-float-label has-required">
                                 <input type="date" @input="onSearchDate" v-model="fields.production_date"
                                     class="form-control" id="incentive-date" required>
                                 <label for="incentive-date">Production Date</label>
                             </div>
                         </div>
-                        <div class="col pb-0">
+                        <div class="col-1 pb-0 pl-0">
                             <div class="form-group text-center pull-right">
-                                <button type="button" class="btn btn-success" @click="dailyProductionLoad()"><i class="fa fa-search"></i> Generate</button>
+                                <button type="button" class="btn btn-success" @click="dailyProductionLoad()"><i class="fa fa-search"></i> </button>
                             </div>
                         </div>
                     </div>
@@ -94,8 +106,8 @@
                                                 <th style="vertical-align: middle;" width="10%">PO No</th>
                                                 <th style="vertical-align: middle;" width="10%">Clr Code</th>
                                                 <th style="vertical-align: middle;" width="10%">Clr Qty</th>
-                                                <th v-if="fields.status == 'In' && fields.opr_id == 2" style="vertical-align: middle;" width="8%">Floor Target</th>
-                                                <th v-if="fields.status == 'In' && fields.opr_id == 2" style="vertical-align: middle;" width="8%">Plan Target</th>
+                                                <th v-if="fields.status == 'Out' && fields.opr_id == 2" style="vertical-align: middle;" width="8%">Floor Target</th>
+                                                <th v-if="fields.status == 'Out' && fields.opr_id == 2" style="vertical-align: middle;" width="8%">Plan Target</th>
                                                 <th v-if="fields.status == 'Out' && fields.opr_id == 1" style="vertical-align: middle;" width="15%">Total Output Qty</th>
                                                 <th v-else style="vertical-align: middle;" width="15%">IN Qty</th>
                                                 <th style="vertical-align: middle;" width="15%">OUT Qty</th>
@@ -115,7 +127,7 @@
                                                         <h4 class="capilize">Floor: {{tar_data[0].floor_name}}</h4>
                                                         <!-- <h4 class="capilize">Floor: {{ fk }}</h4> -->
                                                     </td>
-                                                    <td :colspan="(fields.status == 'In' && fields.opr_id == 2)?'4':'2'"> </td>
+                                                    <td :colspan="(fields.status == 'In' && fields.opr_id == 2)?'2':'4'"> </td>
                                                     <td v-if="show_out" colspan="3" class="text-left fwb">
                                                         {{ floorWiseTotalIn(tar_data) }}
                                                     </td>
@@ -134,7 +146,7 @@
 
                                                             {{ prd_data.line_name }}
                                                         </td>
-                                                        <td :colspan="(fields.status == 'In' && fields.opr_id == 2)?'12':'10'" v-if="prd_data.value.length === 0"
+                                                        <td :colspan="(fields.status == 'In' && fields.opr_id == 2)?'11':'10'" v-if="prd_data.value.length === 0"
                                                             class="prod-relative1">
                                                             <button class="btn btn-xs add-new-line"
                                                                 @click="addNewPo(prd_data, fk, lk)"><i
@@ -181,12 +193,13 @@
                                                         <td>{{ pro.clr_name }}</td>
                                                         <td>{{ pro.clr_qty }}</td>
                                                        
-                                                        <td v-if="fields.status == 'In' && fields.opr_id == 2">
+                                                        <td v-if="fields.status == 'Out' && fields.opr_id == 2">
                                                             {{ prd_data.target_qty }}
                                                         </td>
-                                                        <td v-if="fields.status == 'In' && fields.opr_id == 2">
-                                                            <a v-if="pro.line_plan_id !== ''" @click="checkLineLoading(pro, pro.po_id, pro.id, fk, lk, key)" style="color: #089bab; font-weight:bold">{{ pro.total_plan_target }}</a>
-                                                            <a v-else> - </a>
+                                                        <td v-if="fields.status == 'Out' && fields.opr_id == 2">
+                                                            <!-- <a v-if="pro.line_plan_id !== ''" @click="checkLineLoading(pro, pro.po_id, pro.id, fk, lk, key)" style="color: #089bab; font-weight:bold">{{ pro.total_plan_target }}</a>
+                                                            <a v-else> - </a> -->
+                                                            -
                                                         </td>
 
                                                         <td v-if="!show_in">
@@ -280,8 +293,8 @@
 
                                                             <div class="input-group mb-3" v-if="pro.po_status === '0'">
 
-                                                                <input v-if="pro.line_plan_id !== '' && fields.status == 'In' && fields.opr_id == 2 && pro.line_loading_plan_target.length === 0" type="number" v-model="pro.in_qty" class="form-control" step="any" placeholder="0" aria-label="0" aria-describedby="out-qty1" readonly style="background:#f4f213;">
-                                                                <input v-else type="number" v-model="pro.in_qty" class="form-control" step="any" placeholder="0" aria-label="0" aria-describedby="out-qty1" @input="sizeQtyStatus(prd_data, pro)">
+                                                                <!-- <input v-if="pro.line_plan_id !== '' && fields.status == 'Out' && fields.opr_id == 2 && pro.line_loading_plan_target.length === 0" type="number" v-model="pro.in_qty" class="form-control" step="any" placeholder="0" aria-label="0" aria-describedby="out-qty1" readonly style="background:#f4f213;"> -->
+                                                                <input type="number" v-model="pro.in_qty" class="form-control" step="any" placeholder="0" aria-label="0" aria-describedby="out-qty1" @input="sizeQtyStatus(prd_data, pro)">
                                                                 <span class="input-group-text" id="out-qty1">
                                                                     <button type="button"
                                                                         style="padding: 0px; border: none; border-radius: none;"
@@ -300,8 +313,12 @@
                                                         <td v-if="show_in" class="flex-space-between">
                                                             <template v-if="fields.opr_id == 2 || fields.opr_id == 3">
                                                                 <span v-text="pro.out_qty"></span>
+                                                                <!-- <a v-if="!isNaN(parseInt(pro.line_plan_id)) && fields.status == 'Out' && fields.opr_id == 2 && pro.line_loading_plan_target.length === 0 && isNaN(parseInt(pro.id))" data-toggle="tooltip" data-placement="top" title="" data-original-title="Please set Plan Target" class="text-danger"> Set Plan Target </a>
+                                                                <a v-else @click="showHourlyOutput(pro, attributes.floors[fk], {id: prd_data.hr_line_id, name: prd_data.line_name}, key === prd_data.value.length - 1, {floor_key: parseInt(fk), line_key: parseInt(lk), daily_production_key: key}, pro.out_qty)" href="javascript:void(0)" title="Hourly Output" class="btn btn-sm btn-primary">
+                                                                    <i class="fa fa-plus"></i> Hourly
+                                                                </a> -->
                                                                 <a @click="showHourlyOutput(pro, attributes.floors[fk], {id: prd_data.hr_line_id, name: prd_data.line_name}, key === prd_data.value.length - 1, {floor_key: parseInt(fk), line_key: parseInt(lk), daily_production_key: key}, pro.out_qty)" href="javascript:void(0)" title="Hourly Output" class="btn btn-sm btn-primary">
-                                                                    <i data-v-a40cb7ba="" class="fa fa-plus"></i> Set Hourly Output
+                                                                    <i class="fa fa-plus"></i> Hourly
                                                                 </a>
                                                             </template>
                                                             
@@ -495,10 +512,11 @@
                                                             <h5>{{ prd_data.target_qty }}</h5>
                                                         </td>
                                                         <td></td>
-                                                        <td v-if="fields.status == 'In' && fields.opr_id == 2" colspan="2"></td>
+                                                        <!-- <td v-if="fields.status == 'In' && fields.opr_id == 2"></td> -->
                                                         <td>
                                                             <h5 v-if="show_out">{{ prd_data.in_qty }}</h5>
                                                         </td>
+                                                        <td v-if="fields.status == 'Out' && fields.opr_id == 2" colspan="2"></td>
                                                         <td>
                                                             <h5 :ref="'lineTotal_' + lk" :data-ref-value="prd_data.out_qty" v-if="show_in">{{ prd_data.out_qty }}</h5>
                                                         </td>
@@ -970,7 +988,7 @@ export default {
                 // console.log(del.line_id == po.pt_daily_line_target_id)
                 return del.po_id == po.po_id && del.line_id == po.pt_daily_line_target_id
             })
-            console.log(index);
+            // console.log(index);
             if (index != -1) {
                 this.deletable.splice(index, 1);
             } else {
@@ -1107,7 +1125,7 @@ export default {
                 fk: fk,
                 lk: lk
             };
-            console.log(this.prev_item)
+            // console.log(this.prev_item)
             this.po_data = [];
             this.selected_po = [];
             this.po_loading = true;
@@ -1116,7 +1134,7 @@ export default {
                 .post(this.url + '/production-tracking/daily-production-po', { data: data, input: this.fields })
                 .then(response => {
                     if (response.data.type === 'success') {
-                        console.log(response.data.value);
+                        // console.log(response.data.value);
                         this.po_data = response.data.value;
                         this.po_loading = false;
                     } else {
@@ -1340,8 +1358,9 @@ export default {
          if (confirm("Are you sure?")) {
          var statusMode = this.fields.status;
          var opr_id = this.fields.opr_id;
+         var productionDate = this.fields.production_date;
        
-          axios.post(this.url + '/production-tracking/out-status-change', { statusMode:statusMode, opr_id:opr_id, po_id:data.po_id, clr_id:data.clr_id, clr_qty:data.clr_qty, stl_id:data.stl_id, order_id:data.order_id, hr_unit_id:data.hr_unit_id, status: status})
+          axios.post(this.url + '/production-tracking/out-status-change', { productionDate:productionDate,statusMode:statusMode, opr_id:opr_id, po_id:data.po_id, clr_id:data.clr_id, clr_qty:data.clr_qty, stl_id:data.stl_id, order_id:data.order_id, hr_unit_id:data.hr_unit_id, status: status})
                 .then(response => {
                     data.out_status = parseInt(status);
                 })
@@ -1363,13 +1382,13 @@ export default {
             return Object.values(tar_data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.out_qty) && value.out_qty != null && value.out_qty != "" ? value.out_qty : 0), 0);
         },
         showHourlyOutput(data, floor, line, isLast, outputUpdateKeyMap, prevQty) {
+            // console.log(data);
             // console.log(outputUpdateKeyMap)
             this.targetFloorKey = outputUpdateKeyMap.floor_key
             this.targetLineKey = outputUpdateKeyMap.line_key
             this.firstOperandQty = prevQty
 
             this.autoSaveFlag = false;
-            // console.log(data)
             if(data.id === ''){
                 this.autoSaveFlag = true;
             }
@@ -1402,19 +1421,18 @@ export default {
                         let index = value.findIndex(v => {
                             // console.log(v);
                             // console.log(data);
-                            return v.po_id == data.po_id;
+                            return v.po_id == data.po_id && v.pt_daily_line_target_id == data.pt_daily_line_target_id;
                         })
                         
-                        // console.log(index)
-                        dailyProduction = {
-                            ...value[index],
-                            prod_qty: resDataVal[keys].out_qty,
-                            pt_daily_line_target_id: resDataVal[keys].id,
-                            status: this.fields.status,
-                            prod_date: resDataVal[keys].production_date,
-                            prod_unit_id: resDataVal[keys].hr_unit_id,
-                        }
                         if (index != -1) {
+                            dailyProduction = {
+                                ...value[index],
+                                prod_qty: resDataVal[keys].out_qty,
+                                pt_daily_line_target_id: resDataVal[keys].id,
+                                status: this.fields.status,
+                                prod_date: resDataVal[keys].production_date,
+                                prod_unit_id: resDataVal[keys].hr_unit_id,
+                            }
                             mapTreminator = true;
                         }
                     }
@@ -1430,7 +1448,6 @@ export default {
                     input: this.fields
                 }
             }
-            // console.log(dataToBeSent);
             axios
                 .post(this.url + '/production-tracking/hourly-production-outputs', dataToBeSent)
                 .then(response => {

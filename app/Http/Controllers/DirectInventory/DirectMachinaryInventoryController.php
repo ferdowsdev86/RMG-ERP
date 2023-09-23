@@ -289,10 +289,10 @@ class DirectMachinaryInventoryController extends Controller
             'st_dir_machinary_rcv.quantity',
             'st_dir_machinary_rcv.value'
         );
+
+        $receives->whereIn('st_dir_machinary_rcv.hr_unit_id', explode(",", auth()->user()->unit_permissions));
         
         $receives->join('hr_unit', 'hr_unit.hr_unit_id', 'st_dir_machinary_rcv.hr_unit_id');
-        
-        $receives->whereIn('st_dir_machinary_rcv.hr_unit_id', [1,2,3,8]);
 
         if ($request->has('search')) {
             $searchParams = $request->search;
@@ -421,6 +421,7 @@ class DirectMachinaryInventoryController extends Controller
             'st_dir_machinary_stock.stock_qty',
         );
 
+        $stocks->whereIn('hr_unit.hr_unit_id', explode(",", auth()->user()->unit_permissions));
         $stocks->join('hr_unit', 'hr_unit.hr_unit_id', 'st_dir_machinary_stock.hr_unit_id');
 
         if ($request->has('search')) {

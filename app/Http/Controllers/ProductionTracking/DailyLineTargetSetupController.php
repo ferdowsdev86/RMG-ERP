@@ -2,42 +2,46 @@
 
 namespace App\Http\Controllers\ProductionTracking;
 
-use App\Http\Controllers\Controller;
-use App\Http\Requests\ProductionTracking\DailyLineTargetSetupRequest;
-use App\Http\Requests\ProductionTracking\DailyProductionRequest;
-use App\Models\Hr\Floor;
 use App\Models\Hr\Line;
 use App\Models\Hr\Unit;
-use App\Models\Inventory\MrOrderEntry;
-use App\Models\Merch\MaterialColor;
-use App\Models\Merch\Operation;
-use App\Models\Merch\OrderEntry;
-use App\Models\Merch\PoSizeQty;
-use App\Models\Merch\ProductSize;
-use App\Models\Merch\PurchaseOrder;
+use App\Models\Hr\Floor;
 use App\Models\Merch\Style;
-use App\Models\ProductionTracking\Sewing\DailyLineTarget;
-use App\Models\ProductionTracking\Sewing\DailyLineTargetDetails;
-use App\Models\ProductionTracking\Sewing\DailyProduction;
-use App\Services\Common\CommonService;
-use App\Services\ProductionTracking\DailyLineTargetSetupService;
-use Illuminate\Contracts\Foundation\Application;
-use Illuminate\Contracts\Routing\ResponseFactory;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Response;
+use App\Models\Merch\Operation;
+use App\Models\Merch\PoSizeQty;
+use App\Models\Merch\OrderEntry;
+use App\Models\Merch\ProductSize;
 use Illuminate\Support\Facades\DB;
+use App\Models\Merch\MaterialColor;
+use App\Models\Merch\PurchaseOrder;
+use App\Http\Controllers\Controller;
+use App\Models\Inventory\MrOrderEntry;
+use App\Services\Common\CommonService;
+use Illuminate\Database\Eloquent\Builder;
+use App\Events\HourlyProductionUpdateEvent;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Contracts\Routing\ResponseFactory;
+use App\Models\ProductionTracking\Sewing\DailyLineTarget;
+use App\Models\ProductionTracking\Sewing\DailyProduction;
+use App\Http\Requests\ProductionTracking\DailyProductionRequest;
+use App\Models\ProductionTracking\Sewing\DailyLineTargetDetails;
+use App\Services\ProductionTracking\DailyLineTargetSetupService;
+use App\Services\ProductionTracking\HourlyProductionOutputService;
+use App\Http\Requests\ProductionTracking\DailyLineTargetSetupRequest;
 
 class DailyLineTargetSetupController extends Controller
 {
     public $services;
+    public $hourlyProductionService;
     public $commonService;
 
-    public function __construct(DailyLineTargetSetupService $dailyLineTargetSetupService, CommonService $commonService)
+    public function __construct(DailyLineTargetSetupService $dailyLineTargetSetupService, CommonService $commonService, HourlyProductionOutputService $hourlyProductionOutputService)
     {
         $this->services = $dailyLineTargetSetupService;
+        $this->hourlyProductionService = $hourlyProductionOutputService;
         $this->commonService = $commonService;
     }
 
@@ -48,7 +52,7 @@ class DailyLineTargetSetupController extends Controller
     public function index()
     {
         try {
-
+            // return $this->services->defaultLineTargetSetup();
             // $allowedOperation = DB::table('mr_operation')->select('opr_id as value', 'opr_name as label')->whereIn('opr_name', ['Cutting', 'Sewing', 'Wash', 'Finishing'])->get();
             // $allowedOpr = [];
             // foreach($allowedOperation as $opr) {
@@ -418,6 +422,7 @@ class DailyLineTargetSetupController extends Controller
 
     public function generateAvailableLinesForTarget(Request $request)
     {
+        // dd($request->all());
         DB::beginTransaction();
         try {
             if (!$request->has('unit_id') || intval($request->unit_id) == 0) {
@@ -438,17 +443,68 @@ class DailyLineTargetSetupController extends Controller
 
             // dd($lines_for_target);
             if ($lines_for_target->count() == 0) {
-                throw new \Exception("Please mention both target hour and plan target on alteast one line.");
+                throw new \Exception("Please mention both target hour and plan target on at least one line.");
             }
-      
-            $lines_for_target->map(function($line) use ($request) {
+            $getLineIds = array_column($lines_for_target->toArray(), 'hr_line_id');
+            $getLineIds = array_merge($getLineIds, ["630", "631", "632", '633']);
+            // line replace 461=24 - 632, 633, 451 = 11 - 630, 631
+            // get line loading plan
+            if($request->opr_id == 2){
+                $getLinePlan = DB::table('line_loading_plan as p')
+                    ->select('p.allocated_qty', 'p.manpower', 'p.line', 'p.order_no', 'p.po_no',
+                        DB::raw("CASE
+                                WHEN line_id = 632 THEN 461
+                                WHEN line_id = 633 THEN 461
+                                WHEN line_id = 630 THEN 451
+                                WHEN line_id = 631 THEN 451
+                                ELSE line_id END AS line_id")
+                    )
+                    ->where('p.unit_id', $request->unit_id)
+                    ->whereIn('p.line_id', $getLineIds)
+                    ->orderBy('p.line', 'asc')
+                    ->get();
+                $getLineTarget = DB::table('line_loading_plan as p')
+                    ->select(DB::raw("SUM(t.plan_target) as plan_target"),
+                        DB::raw("CASE
+                                WHEN line_id = 632 THEN 461
+                                WHEN line_id = 633 THEN 461
+                                WHEN line_id = 630 THEN 451
+                                WHEN line_id = 631 THEN 451
+                                ELSE line_id END AS line_id")
+                    )
+                    ->leftJoin('line_loading_target as t', 'p.id', 't.line_loading_id')
+                    ->where('p.unit_id', $request->unit_id)
+                    ->whereIn('p.line_id', $getLineIds)
+                    ->where('t.plan_date', $request->prod_date)
+                    ->orderBy('p.line', 'asc')
+                    ->groupBy('p.line_id')
+                    ->get()
+                    ->keyBy('line_id');
+                
+                $lineWisePlan = collect($getLinePlan)->groupBy('line_id', true)->map(function($q, $lk)use($getLineTarget){
+                    $p = (object)[];
+                    $p->manpower = $q->where('manpower', '>', 0)->pluck('manpower')->first()??0;
+                    $p->plan_target = $getLineTarget[$lk]->plan_target??0;
+                    $p->allocated_qty = $q->sum('allocated_qty')??0;
+                    return $p;
+                });
+            }else{
+                $lineWisePlan = [];
+            }
+            // dd($lineWisePlan);
+            $pt_ids = [];
+            $lines_for_target->map(function($line) use ($request, $lineWisePlan, &$pt_ids) {
+                $allocated_qty = $lineWisePlan[$line['hr_line_id']]->allocated_qty??0;
+                $plan_target = $lineWisePlan[$line['hr_line_id']]->plan_target??0;
+                $manpower = $lineWisePlan[$line['hr_line_id']]->manpower??0;
                 $dailyLineTarget = DailyLineTarget::where('hr_unit_id', $request->unit_id)
-                                                    ->where('hr_floor_id', $line['hr_floor_id'])
-                                                    ->where('hr_line_id', $line['hr_line_id'])
-                                                    ->where('opr_id', $request['opr_id'])
-                                                    ->where('production_date', $request->prod_date);
+                                    ->where('hr_floor_id', $line['hr_floor_id'])
+                                    ->where('hr_line_id', $line['hr_line_id'])
+                                    ->where('opr_id', $request['opr_id'])
+                                    ->where('production_date', $request->prod_date);
 
                 if ($dailyLineTarget->exists()) {
+
                     $dailyLineTarget->update([
                         'hr_unit_id' => $request->unit_id,
                         'hr_floor_id' => $line['hr_floor_id'],
@@ -460,13 +516,16 @@ class DailyLineTargetSetupController extends Controller
                         'line_Style_smv' => $line['line_Style_smv']??0,
                         'production_date' => $request->prod_date,
                         'target_qty' => $line['floor_quantity'],
-                        'number_worker' => $line['total_worker']??0,
-                        'plan_target' => $line['plan_target']??0,
+                        'number_worker' => $manpower,
+                        'plan_target' => $plan_target,
+                        'allocated_qty' => $allocated_qty,
                         'monthly_target' => $line['monthly_target']??0,
                         'updated_by' => auth()->id(),
                     ]);
+                    
+                    $pt_ids[] = $dailyLineTarget->first()->id;
                 } else {
-                    DailyLineTarget::create([
+                    $lineTarget = DailyLineTarget::create([
                         'hr_unit_id' => $request->unit_id,
                         'hr_floor_id' => $line['hr_floor_id'],
                         'hr_line_id' => $line['hr_line_id'],
@@ -477,12 +536,15 @@ class DailyLineTargetSetupController extends Controller
                         'line_Style_smv' => $line['line_Style_smv']??0,
                         'production_date' => $request->prod_date,
                         'target_qty' => $line['floor_quantity'],
-                        'number_worker' => $line['total_worker']??0,
-                        'plan_target' => $line['plan_target']??0,
+                        'number_worker' => $manpower,
+                        'plan_target' => $plan_target,
+                        'allocated_qty' => $allocated_qty,
                         'monthly_target' => $line['monthly_target']??0,
                         'created_by' => auth()->id(),
                         'updated_by' => auth()->id(),
                     ]);
+
+                    $pt_ids[] = $lineTarget->id;
                 }
             });
 
@@ -492,7 +554,7 @@ class DailyLineTargetSetupController extends Controller
                                                     ->where('production_date', $request->prod_date);
 
             if (!$dailyLineWashTarget->exists()) {
-                // retrive wash line
+                // retrieve wash line
                 $washLine = DB::table('hr_line')
                     ->select('hr_line_floor_id', 'hr_line_id')
                     ->where('hr_line_unit_id', $request->unit_id)
@@ -519,6 +581,14 @@ class DailyLineTargetSetupController extends Controller
                 }
             }
 
+            $dailyProductions = DailyProduction::select('id')->whereIn('pt_daily_line_target_id', $pt_ids)->get();
+            // dd($dailyProductions);
+            foreach($dailyProductions as $production) {
+                $broadcastableData = $this->hourlyProductionService->getBroadcastableData($production['id']);
+
+                event(new HourlyProductionUpdateEvent($broadcastableData));
+            } 
+            
             DB::commit();
 
             return response()->json([

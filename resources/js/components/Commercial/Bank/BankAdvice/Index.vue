@@ -318,7 +318,8 @@
                                     @click="
                                         modalType === 'Add' ? save() : update()
                                     ">
-                                    <i class="las la-check"></i>
+                                    <i class="fa fa-spinner fa-spin" v-if="btnLoader"></i>
+                                    <i class="las la-check" v-else></i>
                                     {{
                                         modalType === "Add" ? "Save" : "Update"
                                     }}
@@ -349,6 +350,7 @@ export default {
     data() {
         return {
             loader: true,
+            btnLoader: false,
             viewModal: false,
             isCheckAll: false,
             modalType: "Add",
@@ -725,9 +727,11 @@ export default {
             {
                  $.notify('Please checked at least one invoice!','error');
             }else{
+                this.btnLoader = true;
                 axios
                 .post("/commercial/bank/bank-advice", this.fields)
                 .then((res) => {
+                    this.btnLoader = false;
                     if (res.data.type === 'success') {
                         this.filteredData.unshift(res.data.value);
                         this.dialog = false;

@@ -541,7 +541,7 @@
                         }
 
                         else{
-                            url = '{{ url('hr/reports/summary/report') }}';
+                            url = '{{ url("hr/reports/summary/report") }}';
                         }
 
                         var contentForm = form.serialize();

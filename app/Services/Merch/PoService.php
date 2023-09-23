@@ -2372,7 +2372,6 @@ class PoService
                 $summary['po_delivery_country'] = $getCnt['country_id'];
                 // get all color section
                 $colors = $this->ovsSummaryColor($page, $summary['clr_codes'], $summary['po_colors']);
-                
                 // shipment date
                 $shipEx = explode('Shipment Date', $page);
                 if(count($shipEx) > 1){
@@ -2635,6 +2634,10 @@ class PoService
             $shipModeExPos = substr($shipModeEx[1], 0, strpos($shipModeEx[1], $shipExtract));
             $ship_mode = trim($shipModeExPos);
         }
+        if(strpos($ship_mode, 'SEA') !== false){
+            $ship_mode = 'SEA';
+        }
+        
         $vendorEx = explode('Main Supplier:', $texts);
         $vendorCode = '';
         if(isset($vendorEx[1])){
@@ -2651,6 +2654,13 @@ class PoService
             $getColorSub = preg_replace( "/Color/", " ", $getColorSub);
             $pattern = "/\(([0-9]{4})\)/i";
             preg_match_all($pattern, $getColorSub, $arrayClrCode);
+            $clrFlag = 0;
+            if(count(array_filter($arrayClrCode)) == 0){
+                $pattern = "/([0-9]{4})/i";
+                preg_match_all($pattern, $getColorSub, $arrayClrCode);
+                $clrFlag = 1;
+            }
+            // dd(count(array_filter($arrayClrCode)), $clrFlag, $getColorSub,$arrayClrCode);
             if(isset($arrayClrCode[0])){
                 $clrCode = $arrayClrCode[0];
                 $clrCodeR = array_values(array_filter(preg_split('/\n|\t\n|\r\n?/', $getColorSub)));
@@ -2659,7 +2669,10 @@ class PoService
                     if($value != ''){
                         foreach ($clrCode as $key => $code) {
                             if(strpos($value, $code) !== false){
-                                $getPoColors[] = $value;
+                                if($clrFlag == 1){
+                                    $value = str_replace($code, '', $value);
+                                }
+                                $getPoColors[] = trim($value);
                                 break;
                             }
                         }

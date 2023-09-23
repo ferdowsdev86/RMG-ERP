@@ -141,7 +141,7 @@
                                     $totalDayInputTotalSewing += $dayInputTotalSewing;
                                          
                                     $cuttingPercent = number_format((float)((int)$cuttingTotal / (int) $orderQty)*100, 2, '.', '');
-                                    $cuttingTotalBalance = (int) $planQty - (int) $cuttingTotal;
+                                    $cuttingTotalBalance = (int) $cuttingTotal - (int) $planQty;
                                     $totalCuttingDayQty += $cuttingDay;
                                     $totalCuttingQty += $cuttingTotal;
                                     $totalCuttingQtyPercent += (float) $cuttingPercent;

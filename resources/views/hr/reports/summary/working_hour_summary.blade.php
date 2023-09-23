@@ -161,6 +161,7 @@
 			                    <th>Floor</th>
 			                    <th>Line</th>
 			                    <th>Days</th>
+			                    <th>OT Hour</th>
 			                    <th>Working Hour</th>
 			                </tr>
 			            </thead>
@@ -193,6 +194,7 @@
 				            	<td>{{ $floor[$employee->as_floor_id]['hr_floor_name']??'' }}</td>
 				            	<td>{{ $line[$employee->as_line_id]['hr_line_name']??'' }}</td>
 				            	<td style="text-align: center;">{{ $employee->days }}</td>
+				            	<td>{{ numberToTimeClockFormat($employee->ot_hour) }}</td>
 				            	<td data-toggle="tooltip" data-placement="top" title="" data-original-title="{{$totalHour}}" style="text-align: right;">{{ round($employee->hourDuration/60,2) }}</td>
 				            	
 			            	</tr>
@@ -206,7 +208,7 @@
 			            		<td colspan="2"><b>{{ $i }}</b></td>
 			            	</tr> --}}
 			            	<tr>
-			            		<td colspan="11"><b>Total Working Hour</b></td>
+			            		<td colspan="12"><b>Total Working Hour</b></td>
 			            		<td style="text-align: right;"><b>
 			            			@php
 			            				$groupHours = $totalMinute == 0?0:floor($totalMinute / 60);
@@ -216,7 +218,7 @@
 			            		</b></td>
 			            	</tr>
 			            	<tr>
-			            		<td colspan="11"><b>Avg. Working Hour</b></td>
+			            		<td colspan="12"><b>Avg. Working Hour</b></td>
 			            		<td style="text-align: right;"><b>
 			            			@php
 			            				$avgminuteG = $totalMinute == 0?0:$totalMinute / $i;

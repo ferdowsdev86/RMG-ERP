@@ -34,15 +34,19 @@ class PoRepository implements PoInterface
             ->where('order_id', $params['summery']['order_id'])
             ->first();
         $buyerId = $getOrd->mr_buyer_b_id;
-        $getPo = PurchaseOrder::getPOCheckOrderUniqueWiseExists($params['summery']);
-        // if((int)$buyerId == 49){
-        //     $getPo = PurchaseOrder::getPOCheckOrderUniqueWiseExists($params['summery']);
-        // }else{
-        //     $getPo = PurchaseOrder::getPOCheckUniqueWise($params['summery']);
-        // }
+        // $getPo = PurchaseOrder::getPOCheckOrderUniqueWiseExists($params['summery']);
+        if((int)$buyerId == 68){
+            $getPo = PurchaseOrder::getPOCheckUniqueWise($params['summery']);
+        }else{
+            $getPo = PurchaseOrder::getPOCheckOrderUniqueWiseExists($params['summery']);
+        }
+        $orderOtherCosting = $otherInfo['orderOtherCosting'];
+        if((int)$buyerId == 51){
+            $params['summery']['selling_fob'] = $orderOtherCosting->agent_fob;
+        }
         $remark = $params['summery']['remarks']??'';
         if ($getPo != null) {
-            if(in_array((int)$buyerId, [68, 49, 159])){
+            if(in_array((int)$buyerId, [68, 49, 51, 159])){
                 if($getPo->sent_commercial == 1 && $getPo->mr_order_entry_order_id == $params['summery']['order_id']){
                     $result['message'] = "This PO cannot be changed, because the PO has already been sent to Commercial - " . $params['summery']['po_no'] . '-' . $params['summery']['country_address'] . ' - ' . $remark;
                     return $result;
@@ -50,11 +54,12 @@ class PoRepository implements PoInterface
                 if($getPo->mr_order_entry_order_id == $params['summery']['order_id']){
                     if((int)$buyerId == 68){
                         return $this->poAutoUpdate($getPo, $params);
-                    }elseif((int)$buyerId == 49){
-                        return $this->poAutoSummaryUpdate($getPo, $params);
-                    }elseif((int)$buyerId == 159){
+                    }elseif(in_array((int)$buyerId, [49, 51, 159])){
                         return $this->poAutoSummaryUpdate($getPo, $params);
                     }
+                    /*elseif((int)$buyerId == 159){
+                        return $this->poAutoSummaryUpdate($getPo, $params);
+                    }*/
                 }elseif($getPo->po_ex_fty == $params['summery']['po_ex_fty']){
                     $result['message'] = "PO Already Exists - " . $params['summery']['po_no'] . '-' . $params['summery']['country_address'].' - '.$params['summery']['po_ex_fty']. ' - ' . $remark;
                     return $result; 
@@ -71,7 +76,6 @@ class PoRepository implements PoInterface
             $orderId = $params['summery']['order_id'];
             // Order BOM other costing
             // $orderOtherCosting = OrderBomOtherCosting::getOrderIdWiseOrderOtherCosting($orderId);
-            $orderOtherCosting = $otherInfo['orderOtherCosting'];
 
             // PO create
             $params['summery']['mr_order_entry_order_id'] = $orderId;

@@ -42,7 +42,7 @@ class PoRepository implements PoInterface
         }
         $remark = $params['summery']['remarks']??'';
         if ($getPo != null) {
-            if(in_array((int)$buyerId, [68, 49, 159])){
+            if(in_array((int)$buyerId, [68, 49, 51, 159])){
                 if($getPo->sent_commercial == 1 && $getPo->mr_order_entry_order_id == $params['summery']['order_id']){
                     $result['message'] = "This PO cannot be changed, because the PO has already been sent to Commercial - " . $params['summery']['po_no'] . '-' . $params['summery']['country_address'] . ' - ' . $remark;
                     return $result;
@@ -50,11 +50,12 @@ class PoRepository implements PoInterface
                 if($getPo->mr_order_entry_order_id == $params['summery']['order_id']){
                     if((int)$buyerId == 68){
                         return $this->poAutoUpdate($getPo, $params);
-                    }elseif((int)$buyerId == 49){
-                        return $this->poAutoSummaryUpdate($getPo, $params);
-                    }elseif((int)$buyerId == 159){
+                    }elseif(in_array((int)$buyerId, [49, 51, 159])){
                         return $this->poAutoSummaryUpdate($getPo, $params);
                     }
+                    /*elseif((int)$buyerId == 159){
+                        return $this->poAutoSummaryUpdate($getPo, $params);
+                    }*/
                 }elseif($getPo->po_ex_fty == $params['summery']['po_ex_fty']){
                     $result['message'] = "PO Already Exists - " . $params['summery']['po_no'] . '-' . $params['summery']['country_address'].' - '.$params['summery']['po_ex_fty']. ' - ' . $remark;
                     return $result; 

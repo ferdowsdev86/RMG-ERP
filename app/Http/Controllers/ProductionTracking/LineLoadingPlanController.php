@@ -153,10 +153,10 @@ class LineLoadingPlanController extends Controller
                         $manKey = array_search('Manpower', $sheetHead);
                         $planEffKey = array_search('Plan Eff %', $sheetHead);
 
-                        if ($poIdKey == false) {
-                            $msg = 'PO Code';
+                        /*if ($poIdKey == false) {
+                            $msg = 'PO code';
                             $headFlag = 1;
-                        }
+                        }*/
                         if ($poKey == false) {
                             $msg = 'PO';
                             $headFlag = 1;

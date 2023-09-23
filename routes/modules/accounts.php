@@ -74,4 +74,8 @@ Route::get('po-cash-approval/create','Accounts\CashApprovalController@create')
 Route::post('po-cash-approval-store','Accounts\CashApprovalController@store')
         ->name('po.cash.approval.store')
         ->middleware('permission:po-cash-approval-list');
+Route::get('po-cash-approval-edit/{id}','Accounts\CashApprovalController@edit')
+        ->name('po.cash.approval.edit');
+Route::post('po-cash-approval-update','Accounts\CashApprovalController@update')
+        ->name('po.cash.approval.update');
 //End

@@ -116,9 +116,7 @@ class SupplierController extends Controller
             })
             ->when(!datatableOrdering(), function($query){
                 return $query->orderby('id', 'desc');
-            })
-            ->whereNotIn('id',[12,13])
-            ->where('id', '>', 10);
+            });
 
             $categories = collect(Category::with('subCategory')->whereHas('subCategory')->get());
             $subCategories = collect(Category::whereHas('category')->get());

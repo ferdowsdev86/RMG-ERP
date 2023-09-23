@@ -40,6 +40,10 @@ class PoRepository implements PoInterface
         }else{
             $getPo = PurchaseOrder::getPOCheckOrderUniqueWiseExists($params['summery']);
         }
+        $orderOtherCosting = $otherInfo['orderOtherCosting'];
+        if((int)$buyerId == 51){
+            $params['summery']['selling_fob'] = $orderOtherCosting->agent_fob;
+        }
         $remark = $params['summery']['remarks']??'';
         if ($getPo != null) {
             if(in_array((int)$buyerId, [68, 49, 51, 159])){
@@ -72,7 +76,6 @@ class PoRepository implements PoInterface
             $orderId = $params['summery']['order_id'];
             // Order BOM other costing
             // $orderOtherCosting = OrderBomOtherCosting::getOrderIdWiseOrderOtherCosting($orderId);
-            $orderOtherCosting = $otherInfo['orderOtherCosting'];
 
             // PO create
             $params['summery']['mr_order_entry_order_id'] = $orderId;

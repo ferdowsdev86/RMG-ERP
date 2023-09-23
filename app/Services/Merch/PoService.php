@@ -2637,6 +2637,7 @@ class PoService
         if(strpos($ship_mode, 'SEA') !== false){
             $ship_mode = 'SEA';
         }
+        
         $vendorEx = explode('Main Supplier:', $texts);
         $vendorCode = '';
         if(isset($vendorEx[1])){

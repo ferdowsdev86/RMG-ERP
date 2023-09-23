@@ -1082,6 +1082,7 @@
                                         <th scope="col">Description</th>
                                         <th scope="col">Color</th>
                                         <th scope="col">Article</th>
+                                        <th scope="col">Garment's Qty</th>
                                         <th scope="col">Unit Price</th>
                                         <th scope="col">QTY</th>
                                         <th scope="col">UOM</th>
@@ -1090,7 +1091,7 @@
                                 </thead>
                                 <tbody>
                                     <tr v-if="fields.foc_data.length == 0">
-                                        <td colspan="9" style="text-align: center">
+                                        <td colspan="10" style="text-align: center">
                                             No Foc Data Found
                                         </td>
                                     </tr>
@@ -1109,6 +1110,9 @@
                                         </td>
                                         <td>
                                             {{ foc_d.article_name }}
+                                        </td>
+                                        <td>
+                                            {{ foc_d.garments_qty }}
                                         </td>
                                         <td>
                                             {{ foc_d.unit_price }}
@@ -1407,6 +1411,7 @@
                                         <th scope="col">Description</th>
                                         <th scope="col">Color</th>
                                         <th scope="col">Article</th>
+                                        <th scope="col">Garment's Qty</th>
                                         <th scope="col">Unit Price</th>
                                         <th scope="col">QTY</th>
                                         <th scope="col">UOM</th>
@@ -1415,7 +1420,7 @@
                                 </thead>
                                 <tbody>
                                     <tr v-if="fields.foc_data.length == 0">
-                                        <td colspan="10" style="text-align: center">
+                                        <td colspan="11" style="text-align: center">
                                             No Booking Data Found
                                         </td>
                                     </tr>
@@ -1438,6 +1443,9 @@
                                         </td>
                                         <td>
                                             {{ foc_d.article_name }}
+                                        </td>
+                                        <td>
+                                            {{ foc_d.garments_qty }}
                                         </td>
                                         <td>
                                             {{ foc_d.unit_price }}

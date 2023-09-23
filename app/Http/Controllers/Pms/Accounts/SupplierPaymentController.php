@@ -955,6 +955,7 @@ class SupplierPaymentController extends Controller
 
     public function processPOPayment($payment, $pay_amount, $payment_type, $bank_account_id, $chart_of_account_id, $advance_clearings = 0, $clearing_amounts = 0, $payment_details = '', $vat_amount = 0, $tax_amount = 0, $gain = 0, $loss = 0, $exchange_rate_id = false, $datetime = false, $supplier_ledger_id = 0, $systemExchangeRate = false, $system_gain = 0, $system_loss = 0, $narration = '')
     {
+
         $accountDefaultSettings = accountDefaultSettings();
 
         if($advance_clearings == 1 && $clearing_amounts > 0){
@@ -964,6 +965,7 @@ class SupplierPaymentController extends Controller
                     'type' => 'advance',
                 ]);
             })->sum('debit');
+
             if($advancePaid > 0){
                 $debit_account = (isset($payment->relSupplier->payable_account_id) && $payment->relSupplier->payable_account_id > 0 ? $payment->relSupplier->payable_account_id : $accountDefaultSettings['supplier_payable_account']);
                 $credit_account = (isset($payment->relSupplier->advance_account_id) && $payment->relSupplier->advance_account_id > 0 ? $payment->relSupplier->advance_account_id : $accountDefaultSettings['supplier_advance_account']);
@@ -985,6 +987,7 @@ class SupplierPaymentController extends Controller
                     'type' => 'advance-clearing',
                     'source' => $payment->id
                 ]);
+
                 $entry = saveLedgerEntries(5, $datetime, 1, '', $narration, $items, $payment->exchange_rate_id, 0, 0, 0, getCostCentreCompany($payment->relPurchaseOrder->cost_centre_id));
                 savePOEntry($entry, $payment->supplier_id, $payment->purchase_order_id, 'advance-clearing');
 
@@ -1079,6 +1082,7 @@ class SupplierPaymentController extends Controller
         }
 
         $entry = saveLedgerEntries(4, $datetime, 1, '', $narration, $items,  $exchange_rate_id, 0, 0, 0, getCostCentreCompany($payment->relPurchaseOrder->cost_centre_id));
+
         savePOEntry($entry, $payment->supplier_id, $payment->purchase_order_id, 'supplier-payment');
 
         if($payment_type == 'cheque'){
@@ -1090,6 +1094,7 @@ class SupplierPaymentController extends Controller
 
     public function saveSystemGainLoss($payment, $debit_account, $accountDefaultSettings, $datetime, $number, $narration, $systemExchangeRate, $system_gain, $system_loss, $type)
     {
+
         if($systemExchangeRate && ($system_gain > 0 || $system_loss > 0)){
             $items = [];
             if($system_gain > 0){

@@ -71,6 +71,10 @@ class HourlyProductionController extends Controller
             if (isset($response['type']) && $response['type'] == 'error') {
                 $statusCode = 400;
             }
+            
+            $id = $response['data']['hourly_data']->id;
+            $broadcastableData = $this->hourlyProductionService->getBoradcastableDataWithSpecificHour($id);
+            event(new HourlyProductionUpdateSpecificHourEvent($broadcastableData));
 
             return response()->json($response, $statusCode);
         } catch (\Exception $exception) {
@@ -89,7 +93,7 @@ class HourlyProductionController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, $id)
+    public function update(HourlyProductionOutputRequest $request, $id)
     {
         $statusCode = 200;
         try {

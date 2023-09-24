@@ -74,7 +74,7 @@
                 </div>
             </div>
         </div>
-        <div v-if="!displayForm" class="row">
+        <div v-if="!displayForm && !loading" class="row">
             <div class="col-sm-12">
                 <div class="panel">
                     <div class="panel-body" id="report-section">
@@ -191,7 +191,7 @@
 <script>
 
 export default {
-        name: "HourlyProductionStatus",
+        name: "HourlyProductionStatusForTv",
         props: ["attributes"],
         data() {
             return {
@@ -657,13 +657,13 @@ export default {
             timerId () {
                 return setInterval(this.updateTime, 1000)
             },
-            continuousCheckForUpdate() {
-                // this.backgroundFetchInterval = setInterval(() => {
-                //     // console.log('log');
-                //     if (this.backgroundFetch) {
-                //         this.filter();
-                //     }
-                // }, 5000);
+            runIn5Mins() {
+                this.backgroundFetchInterval = setInterval(() => {
+                    // console.log('log');
+                    // if (this.backgroundFetch) {
+                        this.filter();
+                    // }
+                }, 300000);
             },
             updateTime() {
                 var cd = new Date();
@@ -739,6 +739,10 @@ export default {
                             if (response.data.type === "success") {
                                 this.subscribeRealTime();
 
+                                if (this.backgroundFetchInterval == null) {
+                                    this.runIn5Mins();
+                                }
+                                
                                 this.tableData = response.data.value;
                 
                                 this.nthClass = [];

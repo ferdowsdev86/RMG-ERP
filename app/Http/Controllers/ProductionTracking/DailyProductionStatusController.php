@@ -89,7 +89,7 @@ class DailyProductionStatusController extends Controller
            
                
             $getTarget = DB::table('pt_sewing_daily_line_targets')
-                ->select('id','hr_unit_id', 'hr_floor_id', 'hr_line_id', 'production_date', 'hour', 'target_qty', 'number_worker', 'plan_target', 'allocated_qty', 'monthly_target', 'act_hour', 'act_worker', 'line_Style_smv')
+                ->select('id','hr_unit_id', 'hr_floor_id', 'hr_line_id', 'production_date', 'hour', 'target_qty', 'number_worker', 'plan_target', 'allocated_qty', 'monthly_target', 'act_hour', 'act_worker', 'line_Style_smv', 'total_man_hrs')
                 ->where(['hr_unit_id'=>$request->unit_id, 'production_date'=>$request->production_date])
                 ->where('opr_id', 2)
                 ->orderBy('id','asc')
@@ -176,15 +176,20 @@ class DailyProductionStatusController extends Controller
                 ->sum('prod_qty');
 
 
-               $p->totalInQty = (int) $poSumIn ?? 0 + (int) $p->in_qty;
-               $p->totalOutQty = (int) $poSumOut ?? 0 + (int) $p->out_qty;
-               $p->hour = $target->hour??'';
-               $p->shortQty = $p->total_plan_target - $p->out_qty;
-             
-               $stlSmv = $p->production_smv > 0?$p->production_smv:0;
-               $p->stl_smv = $stlSmv;
-               $p->average = $target->act_worker!=0 && $target->act_hour!=0 ? number_format((float)((((float)$stlSmv*(float)$p->out_qty)/((int)$target->act_worker*(float)$target->act_hour*60))*100), 2, '.', ''):0;
-            
+                $p->totalInQty = (int) $poSumIn ?? 0 + (int) $p->in_qty;
+                $p->totalOutQty = (int) $poSumOut ?? 0 + (int) $p->out_qty;
+                $p->hour = $target->hour??'';
+                $p->shortQty = $p->total_plan_target - $p->out_qty;
+                
+                $stlSmv = $p->production_smv > 0?$p->production_smv:0;
+                $p->stl_smv = $stlSmv;
+                
+                if (intval($target->total_man_hrs) > 0) {
+                    $p->average = floatval($stlSmv) != 0 ? number_format((((floatval($p->out_qty) * floatval($stlSmv)) / (floatval($target->total_man_hrs) * 60)) * 100), 2, '.', '') : 0;
+                } else {
+                    $p->average = $target->act_worker!=0 && $target->act_hour!=0 && floatval($stlSmv) != 0 ? number_format((float)((((float)$stlSmv*(float)$p->out_qty)/((int)$target->act_worker*(float)$target->act_hour*60))*100), 2, '.', ''):0;
+                }
+               
                $p->targetEfficiency = $target->number_worker!=0 && $target->hour!=0 ?number_format((float)((((float) $target->target_qty* (float)$stlSmv)/((float)$target->number_worker*(float)$target->hour*60))*100), 2, '.', ''):0;
             
                $p->countDay = count(collect($getDailyProductionAllData)
@@ -339,7 +344,7 @@ class DailyProductionStatusController extends Controller
             $heading = ['unit_name'=>$unitName->hr_unit_name, 'production_date'=>date("d-m-Y", strtotime($request->production_date))];      
           
             $getTarget = DB::table('pt_sewing_daily_line_targets')
-                ->select('id','hr_unit_id', 'hr_floor_id', 'hr_line_id', 'production_date', 'hour', 'target_qty', 'number_worker', 'plan_target', 'allocated_qty', 'monthly_target', 'act_hour', 'act_worker', 'line_Style_smv')
+                ->select('id','hr_unit_id', 'hr_floor_id', 'hr_line_id', 'production_date', 'hour', 'target_qty', 'number_worker', 'plan_target', 'allocated_qty', 'monthly_target', 'act_hour', 'act_worker', 'line_Style_smv', 'total_man_hrs')
                 ->where(['hr_unit_id'=>$request->unit_id, 'production_date'=>$request->production_date])
                 ->where('opr_id', 2)
                 ->orderBy('id','asc')
@@ -436,7 +441,12 @@ class DailyProductionStatusController extends Controller
             $stlSmv = $p->production_smv > 0?$p->production_smv:0;
             $p->stl_smv = $stlSmv;
            
-            $p->average = $target->act_worker!=0 && $target->act_hour!=0 ? number_format((float)((((float)$stlSmv*(float)$p->out_qty)/((int)$target->act_worker*(float)$target->act_hour*60))*100), 2, '.', ''):0;
+            if (intval($target->total_man_hrs) > 0) {
+                $p->average = floatval($stlSmv) != 0 ? number_format((((floatval($p->out_qty) * floatval($stlSmv)) / (floatval($target->total_man_hrs) * 60)) * 100), 2, '.', '') : 0;
+            } else {
+                $p->average = $target->act_worker!=0 && $target->act_hour!=0 && floatval($stlSmv) != 0 ? number_format((float)((((float)$stlSmv*(float)$p->out_qty)/((int)$target->act_worker*(float)$target->act_hour*60))*100), 2, '.', ''):0;
+            }
+            // $p->average = $target->act_worker!=0 && $target->act_hour!=0 ? number_format((float)((((float)$stlSmv*(float)$p->out_qty)/((int)$target->act_worker*(float)$target->act_hour*60))*100), 2, '.', ''):0;
 
         
             $p->countDay = count(collect($getDailyProductionAllData)

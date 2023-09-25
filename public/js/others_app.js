@@ -3305,6 +3305,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       expenseDialog: false,
       confirmDialog: false,
       invoiceDialog: false,
+      insuranceList: false,
       url: window.location.origin,
       loading: true,
       totalDesserts: 0,
@@ -3354,6 +3355,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         amount: "",
         remarks: "",
         commercial_invoice: "",
+        btb_master_id: "",
+        insurance_company_id: "",
+        chart_of_accounts: "",
         truck_no: "",
         supplier_id: "",
         unit_id: "",
@@ -3471,7 +3475,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         },
         filter: {}
       },
-      timer: null
+      timer: null,
+      lcList: []
     };
   },
   props: ["attributes"],
@@ -3833,6 +3838,20 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       });
     },
     // for Data Table
+    onSearchLC: function onSearchLC(search, loading) {
+      var _this9 = this;
+      if (search.length) {
+        loading(true);
+        axios.get("/commercial/import/search-lc-list/".concat(search)).then(function (response) {
+          _this9.lcList = response.data;
+        })["catch"](function (error) {
+          console.log(error);
+          _this9.errors = true;
+        })["finally"](function () {
+          loading(false);
+        });
+      }
+    },
     setOrderable: function setOrderable(orderBy, orderDir) {
       this.options.request.orderBy = orderBy;
       this.options.request.orderDir = orderDir;
@@ -3848,7 +3867,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       });
     },
     exportData: function exportData(url, type) {
-      var _this9 = this;
+      var _this10 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
         var params;
         return _regeneratorRuntime().wrap(function _callee$(_context) {
@@ -3856,11 +3875,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             switch (_context.prev = _context.next) {
               case 0:
                 params = {
-                  columns: _this9.options.columns,
-                  filter: Object.assign(_this9.options.filter, _this9.options.request)
+                  columns: _this10.options.columns,
+                  filter: Object.assign(_this10.options.filter, _this10.options.request)
                 };
                 if (type === 'print') {
-                  _this9.printFunction(url + '?q=' + JSON.stringify(params));
+                  _this10.printFunction(url + '?q=' + JSON.stringify(params));
                 } else {
                   window.open(url + '?q=' + JSON.stringify(params), '_blank');
                 }
@@ -3897,9 +3916,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     set_bill_type: function set_bill_type() {
+      this.insuranceList = false;
       if (this.fields.bill_receive_type == '22') {
         $("#billReceiveDialog").modal("hide");
         this.CNFChargeImport = true;
+      }
+      if (this.fields.bill_receive_type == '13') {
+        this.insuranceList = true;
       }
     }
   }
@@ -14882,7 +14905,96 @@ var render = function render() {
     attrs: {
       "for": "unit"
     }
-  }, [_vm._v("Unit")])], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Unit")])], 1)]), _vm._v(" "), _vm.insuranceList ? [_c("div", {
+    staticClass: "col-6 pb-0"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      filterable: false,
+      options: _vm.lcList,
+      label: "lc_number",
+      reduce: function reduce(lc) {
+        return lc.id;
+      },
+      id: "lc_number",
+      placeholder: "Type to search ILC No ..."
+    },
+    on: {
+      search: _vm.onSearchLC
+    },
+    model: {
+      value: _vm.fields.btb_master_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "btb_master_id", $$v);
+      },
+      expression: "fields.btb_master_id"
+    }
+  }, [_c("template", {
+    slot: "no-options"
+  }, [_vm._v("\n                                                Type to search ILC No.\n                                                ...\n                                            ")])], 2), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "lc_number"
+    }
+  }, [_vm._v("ILC Number")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-6 pb-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.attributes.insurance_companies,
+      label: "company_name",
+      reduce: function reduce(company) {
+        return company.id;
+      },
+      id: "insurance_company_id"
+    },
+    model: {
+      value: _vm.fields.insurance_company_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "insurance_company_id", $$v);
+      },
+      expression: "fields.insurance_company_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "supplier"
+    }
+  }, [_vm._v("Insurance Company")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-6 pb-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.attributes.chart_of_accounts,
+      label: "value",
+      id: "coa_id",
+      reduce: function reduce(acc) {
+        return acc.id;
+      },
+      selectable: function selectable(acc) {
+        return acc.selectable;
+      },
+      placeholder: "Select Account..."
+    },
+    model: {
+      value: _vm.fields.coa_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "coa_id", $$v);
+      },
+      expression: "fields.coa_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "coa_id"
+    }
+  }, [_vm._v("Ledger Account")])], 1)])] : [_c("div", {
     staticClass: "col-6 pb-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
@@ -14909,7 +15021,7 @@ var render = function render() {
     attrs: {
       "for": "supplier"
     }
-  }, [_vm._v("Supplier")])], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Supplier")])], 1)])], _vm._v(" "), _c("div", {
     staticClass: "col-6 pb-0 mt-2",
     staticStyle: {
       "margin-bottom": "0px"
@@ -15076,7 +15188,7 @@ var render = function render() {
     }
   }, [_vm._v("\n                                    Invoice"), _c("i", {
     staticClass: "ace-icon fa fa-plus"
-  })])])])]), _vm._v(" "), _c("hr", {}), _vm._v(" "), _c("div", {
+  })])])], 2)]), _vm._v(" "), _c("hr", {}), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-6"

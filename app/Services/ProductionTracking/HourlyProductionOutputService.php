@@ -57,6 +57,14 @@ class HourlyProductionOutputService extends BaseService
                 return $data;
             }
 
+            $alreadyExistsThisHr = HourlyProductionOutput::where('daily_production_id', $request['daily_production_id'])
+                                    ->where('hr_line_id', intval($request['hr_line_id']))
+                                    ->where('nth_hour', $request['nth_hour'])->exists();
+
+            if ($alreadyExistsThisHr) {
+                return response()->json(['errors' => ['nth_hour' => 'This hour already has a entry.']], 422);
+            }
+
             $productionDate = Carbon::parse($request['production_date'])->format('Y-m-d');
 
             $hourlyEntry = HourlyProductionOutput::where('production_date', $productionDate)
@@ -67,7 +75,7 @@ class HourlyProductionOutputService extends BaseService
             if ($hourlyEntry->exists()) {
                 $hourlyEntry->delete();
             }
-            
+
             $hourlyProductionOutput = $dailyProduction->outputs()->create([
                 'production_date' => $productionDate,
                 'hr_line_id' => intval($request['hr_line_id']),
@@ -116,7 +124,7 @@ class HourlyProductionOutputService extends BaseService
             Log::debug($e->getMessage());
             
             $data['type'] = 'error';
-            $data['message'] = "Something went wrong, Please try later.";
+            $data['message'] = $e->getMessage();
             
             return $data;
         }

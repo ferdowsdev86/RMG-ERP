@@ -33,6 +33,8 @@ class DailyLineTarget extends Model
         'monthly_target',
         'allocated_qty',
         'temp_target_qty',
+        'total_man_hrs',
+        'man_hrs',
         'created_by',
         'updated_by'
     ];

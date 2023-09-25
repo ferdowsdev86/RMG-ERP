@@ -187,8 +187,8 @@
                                                                                 <td
                                                                                     :class="roll.cutable_width ? 'table-warning' : 'table-danger'">
                                                                                     <input type="text" :disabled="parseInt(data.gi_type) != 1 ? false : true"
-                                                                                        :id="`cut-width_${k + i}`"
-                                                                                        :name="`cutWidth${color.clr_id}_${k + i}`"
+                                                                                        :id="`cut-width_${parseInt((k+1)+'000')+i}`"
+                                                                                        :name="`cutWidth${color.clr_id}_${parseInt((k+1)+'000')+i}`"
                                                                                         class="form-control text-center bg-white"
                                                                                         v-model.trim="roll.cutable_width"
                                                                                         @keydown.enter="focusNext($event, roll, 1)"
@@ -200,8 +200,8 @@
                                                                                 <td
                                                                                     :class="roll.inv_width ? 'table-warning' : 'table-danger'">
                                                                                     <input type="text" :disabled="parseInt(data.gi_type) != 1 ? false : true"
-                                                                                        :id="`inv-width_${k + i}`"
-                                                                                        :name="`invWidth${color.clr_id}_${k + i}`"
+                                                                                        :id="`inv-width_${parseInt((k+1)+'000')+i}`"
+                                                                                        :name="`invWidth${color.clr_id}_${parseInt((k+1)+'000')+i}`"
                                                                                         class="form-control text-center bg-white"
                                                                                         v-model.trim="roll.inv_width"
                                                                                         @keydown.enter="focusNext($event, roll, 2)"
@@ -214,8 +214,8 @@
                                                                                 <td
                                                                                     :class="roll.sup_roll_no ? 'table-warning' : 'table-danger'">
                                                                                     <input type="text" :disabled="parseInt(data.gi_type) != 1 ? false : true"
-                                                                                        :id="`sup-roll_${k + i}`"
-                                                                                        :name="`supRoll${color.clr_id}_${k + i}`"
+                                                                                        :id="`sup-roll_${parseInt((k+1)+'000')+i}`"
+                                                                                        :name="`supRoll${color.clr_id}_${parseInt((k+1)+'000')+i}`"
                                                                                         class="form-control text-center bg-white"
                                                                                         v-model.trim="roll.sup_roll_no"
                                                                                         @keydown.enter="focusNext($event, roll, 3)"
@@ -227,8 +227,8 @@
                                                                                 <td
                                                                                     :class="roll.inv_yds ? 'table-warning' : 'table-danger'">
                                                                                     <input type="text" :disabled="parseInt(data.gi_type) != 1 ? false : true"
-                                                                                        :id="`inv-yds_${k + i}`"
-                                                                                        :name="`invYds${color.clr_id}_${k + i}`"
+                                                                                        :id="`inv-yds_${parseInt((k+1)+'000')+i}`"
+                                                                                        :name="`invYds${color.clr_id}_${parseInt((k+1)+'000')+i}`"
                                                                                         class="form-control text-center bg-white"
                                                                                         v-model.trim="roll.inv_yds"
                                                                                         @input="convertYdsToMtr(roll)"
@@ -241,8 +241,8 @@
                                                                                 <td
                                                                                     :class="roll.inv_mtr ? 'table-warning' : 'table-danger'">
                                                                                     <input type="text" :disabled="parseInt(data.gi_type) != 1 ? false : true"
-                                                                                        :id="`inv-mtr_${k + i}`"
-                                                                                        :name="`invMtr${color.clr_id}_${k + i}`"
+                                                                                        :id="`inv-mtr_${parseInt((k+1)+'000')+i}`"
+                                                                                        :name="`invMtr${color.clr_id}_${parseInt((k+1)+'000')+i}`"
                                                                                         class="form-control text-center bg-white"
                                                                                         v-model.trim="roll.inv_mtr"
                                                                                         @input="convertMtrToYds(roll)"
@@ -255,8 +255,8 @@
                                                                                 <td
                                                                                     :class="roll.lot_no ? 'table-warning' : 'table-danger'">
                                                                                     <input type="text" :disabled="parseInt(data.gi_type) != 1 ? false : true"
-                                                                                        :id="`lot-no_${k + i}`"
-                                                                                        :name="`lotNo${color.clr_id}_${k + i}`"
+                                                                                        :id="`lot-no_${parseInt((k+1)+'000')+i}`"
+                                                                                        :name="`lotNo${color.clr_id}_${parseInt((k+1)+'000')+i}`"
                                                                                         class="form-control text-center bg-white"
                                                                                         v-model.trim="roll.lot_no"
                                                                                         @keydown.enter="focusNext($event, roll, 6)"

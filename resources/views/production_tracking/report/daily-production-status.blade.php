@@ -45,6 +45,7 @@
                         Short / Excess<br />
                         from Plan Tgt
                     </th>
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">SMV</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
                      Target <br>
                      Efficiency
@@ -169,7 +170,7 @@
                             {{ abs($lineData->short_qty) }}
                     </td>
                     @endif
-
+                    <td style="border: 1px solid black; text-align: center;">{{$styleData->stl_smv??''}}</td>
                     <td style="border: 1px solid black; text-align: center;">
                         @if (isset($styleData->line_loading_plan))
                         {{ $styleData->line_loading_plan->plan_eff }} %
@@ -224,6 +225,7 @@
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$out_qty}}</td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black; @if($short_qty > 0) color:red @else color: #25874e; @endif">{{ abs($short_qty) }}</td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
+                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">@if($avgEff > 0) {{ $avgEff }}% @endif</td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
@@ -257,6 +259,7 @@
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$totalOutSummary}}</td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black; @if($totalShortQtySummary > 0) color:red @else color: #25874e; @endif">{{ abs($totalShortQtySummary) }}</td>
+                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">@if($totalAvgEffQtySummary > 0) {{ $totalAvgEffQtySummary }}% @endif</td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>

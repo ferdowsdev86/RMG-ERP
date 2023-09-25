@@ -1483,7 +1483,8 @@ export default {
 
                         this.hourlyOutputHeadingData.current_date = this.attributes.current_date;
                         this.hourlyOutputHeadingData.production_date = this.fields.production_date;
-                        this.hourlyOutputHeadingData.floor = floor;
+                        this.hourlyOutputHeadingData.floor = this.attributes.floors[parseInt(response.data.value.target.hr_floor_id)];
+                        console.log(this.hourlyOutputHeadingData.floor);
                         this.hourlyOutputHeadingData.line = line.name;
                         this.hourlyOutputHeadingData.per_hour_target = this.hourlyTarget;
                         this.hourlyOutputHeadingData.stl_no = data.stl_no;

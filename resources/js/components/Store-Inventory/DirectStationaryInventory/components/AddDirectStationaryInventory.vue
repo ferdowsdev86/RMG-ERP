@@ -171,7 +171,7 @@
 import AdditionalColumns from './AdditionalColumns.vue';
 import { VueAutosuggest } from "vue-autosuggest";
 export default {
-    name: "AddDirectMaterialInventory",
+    name: "AddDirectStationaryInventory",
     props: ['data'],
     components: { AdditionalColumns, VueAutosuggest },
     data() {
@@ -192,17 +192,27 @@ export default {
         },
         itemInputOnInputChange(text) {
             if (text === '' || text === undefined) {
+                this.getItemByCategory();
                 return;
             }
 
-            let filteredData = this.$parent.passDataToForm.data.items.filter(item => {;
-                if (item.label.length > 0) {
-                    return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
-                }
-                return false;
-            });
+            // let filteredData = this.$parent.passDataToForm.data.items.filter(item => {;
+            //     if (item.label.length > 0) {
+            //         return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+            //     }
+            //     return false;
+            // });
             
-            this.items = [{data: filteredData}];
+            axios
+                .post('/stationary-inventory/get-items-by-search', {
+                    s: text
+                })
+                .then(response => {
+                    this.items = [{data: response.data.data}];
+                })
+                .catch(error => {
+                    console.log(error)
+                });
         },
 
         getItemByCategory() {

@@ -36,7 +36,8 @@
                     <td>PCS</td>
                     <td>{{$item->export_number}}</td>
                     <td style="text-align: right;">{{$item->exp_dt}}</td>
-                    <td style="text-align: right;">{{$item->rim_value}}</td>
+                    <td style="text-align: right;">{{$item->invoice_value}}</td>
+                    {{-- <td style="text-align: right;">{{$item->rim_value}}</td> --}}
                     <td style="text-align: right;">{{$item->net_fob_value}}</td>
                 </tr>
                 @endforeach

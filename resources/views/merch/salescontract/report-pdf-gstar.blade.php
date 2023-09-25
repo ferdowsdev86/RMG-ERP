@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Sales Contract Report</title>
+    <title>G-Star Sales Contract Report</title>
 
     <style>
     @page { margin: 60px 40px; border:1px solid black;}
@@ -48,6 +48,10 @@
         .terms_conditions table {
             font-size: 8px;
         }
+
+         .terms_conditions_three table {
+            font-size: 8px;
+        }
         .finish-goods th,.finish-goods td{
             font-size: 8px;
             vertical-align: middle;
@@ -68,6 +72,8 @@
         .table-bordered th, .table-bordered td {
         border: 1px solid #dee2e6;
         }
+
+        
   </style>
 <body>
   <div id="header">
@@ -140,7 +146,7 @@
                         <p>{{ $sales->mr_unit->hr_unit_telephone }}</p>
                     </td>
                      <td style="padding-top:0 !important; font-size:9px; text-align: right; vertical-align: baseline;">
-                     <div class="terms_conditions" style="width:100%;text-align:justify;">
+                     <div class="terms_conditions" style="width:100%; vertical-align: super !important;">
                         {!! $sales->buyer_terms_conditions_one !!}
                      </div>
                      </td>
@@ -149,7 +155,7 @@
   </table>
  </div>
 
-  <table class="table table-bordered finish-goods  text-align: center;" style="width:100%;">
+  <table class="table table-bordered finish-goods  text-align: center;" style="width:100%;;">
             <thead>
                 <tr>
                     <th style="font-size:7px; text-align: center;  width:10%; border:1px solid black;">PO-ORDER NUMBER.</th>
@@ -176,10 +182,10 @@
                         <td style="border:1px solid black;">{{ $item['stl_no']}}</td>
                         <td style="border:1px solid black;">{{ $item['stl_garment_description'] }}</td>
                         <td style="border:1px solid black; text-align:right;">{{ $item['total_po_qty'] }}</td>
-                        <td style="border:1px solid black;text-align:center;">${{ $item['contract_fob'] }}</td>
-                        <td style="border:1px solid black;text-align:center">${{number_format($item['contract_value'],2,'.',',') }}</td>
-                        <td style="border:1px solid black;text-align:center">{{isset($item['country_address'])?explode(", ", $item['country_address'])[0]:''}}</td>
-                        <td style="border:1px solid black;text-align:center">{{isset($item['country_address'])?explode(", ", $item['country_address'])[1]:''}}</td>
+                        <td style="border:1px solid black; text-align:center;">${{ $item['contract_fob'] }}</td>
+                        <td style="border:1px solid black; text-align:center">${{number_format($item['contract_value'],2,'.',',') }}</td>
+                        <td style="border:1px solid black; text-align:center">{{isset($item['country_address'])?explode(", ", $item['country_address'])[0]:''}}</td>
+                        <td style="border:1px solid black; text-align:center">{{isset($item['country_address'])?explode(", ", $item['country_address'])[1]:''}}</td>
                         <td style="border:1px solid black;">{{date('F j, Y',strtotime($item['order_exfactory_date']))}}</td>
                     </tr>
                     @endforeach
@@ -196,47 +202,72 @@
                 </tr>
             </tbody>
         </table>
-
-        <div class="terms_conditions" style="text-align:justify;margin-top:5px;margin-bottom:20px; padding:5px; border:1px solid black;">
+        <div class="terms_conditions" style="width:100%; text-align:justify; margin-top:5px; margin-bottom:20px; page-break-before: always;">
             
-        <table class="table table-borderless table-authorize" style="width:100%;">
+
+              <table class="table table-borderless table-authorize" style="width:100%;">
                <tbody>
                   <tr>
-                     <th style=" text-align:left;width:30%;font-size:10px;">
-                   TOTAL AMOUNT
+                     <th style=" text-align:left;width:100%;font-size:10px;">
+                     <br>
+                        CONTRACT #{{$sales->lc_contract_no }}, &nbsp;&nbsp;&nbsp;Dated : {{ $sales->contract_issue_date !=null ? date('F j, Y',strtotime($sales->contract_issue_date)):''  }}
+                        <br>
+                        <br>
                      </th>
-                     <th style=" text-align:left;width:70%;font-size:10px;">
-                  {{convert_number_to_words((float)$total_amount,'USD') }} Only 
+                    
+                  </tr>
+                   <tr>
+                     <th style=" text-align:left;width:100%;font-size:10px;">
+                     <br>
+                       Notify Party Address & Country Name should be as follows&nbsp;:
+                       
                      </th>
+                    
                   </tr>
                  
                </tbody>
             </table>
-        
-        {!! $sales->buyer_terms_conditions_two!!}
+             <br>
+        {!! $sales->buyer_terms_conditions_three!!}
         </div>
-            <table class="table table-borderless table-authorize" style="margin-top:5px;width:100%;">
+
+        <table class="table table-borderless table-authorize" style="margin-top:30px;width:100%;">
                <tbody>
                   <tr>
-                     <td  style=" width:75%; ">
-                     <div  style="width: 130px;  height: 65px; border: 1px; solid black !important;" >
-           
-                     </div>
-                       <hr style="border: 1px solid black; width:23%; padding:0px; margin:0px;">
-                        For and on behalf of :<br>
-                        <b>G-Star Raw CV</b>
+                     <td  style="width:80%; font-weight: bold;">
+                     <u>Seller :</u> <br>
+                     For and on behalf of :<br>
+                     <b>Cutting Edge Industries Ltd.</b>
                      </td>
-
-                     <td  style=" width:25%;">
-                     <div  style="width: 130px;  height: 65px; border: 1px; solid black !important;" >
-                    <img 
-                     src="{{ public_path('assets/commercial/images/signature/ceil_zahead.png')}}" width="130" height="65" alt="No Image">
-                  </div>
+                
+                     <td  style="width:20%; font-weight: bold;">
+                      <u>Buyer :</u> <br>
+                     For and on behalf of :<br>
+                     <b>G-Star Raw C.V</b>
+                     </td>
+                  </tr>
+                 
+               </tbody>
+            </table>
+            <table class="table table-borderless table-authorize" style="margin-top:20px;width:100%;">
+               <tbody>
+                  <tr>
+                     <td style="width:80%">
+                        <div  style="width: 100px;  height: 50px; " >
+                            <img src="{{ public_path('assets/commercial/images/signature/zahead_original.png')}}" width="100" height="50" alt="No Image">
+                        </div>
               
-                     <hr style="border: 1px solid black; width:70%; padding:0px; margin:0px;">
-                        For and on behalf of :<br>
-                        <b>{{$sales->mr_unit->hr_unit_name }}</b>
-                     </td>
+                        <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>
+                    </td>
+
+                    <td style="width:20%   text-align: center; ">
+                        <div  style="width: 100px;  height: 50px; " >
+
+                     {{-- <img src="{{ public_path('assets/commercial/images/signature/gsl_signature.png')}}" width="100" height="50" alt="No Image"> --}}
+                        
+                        </div>
+                        <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>
+                    </td>
                   </tr>
                  
                </tbody>

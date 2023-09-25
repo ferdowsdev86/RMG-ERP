@@ -185,7 +185,9 @@ class DailyProductionStatusController extends Controller
                 $p->stl_smv = $stlSmv;
                 
                 if (intval($target->total_man_hrs) > 0) {
-                    $p->average = floatval($stlSmv) != 0 ? number_format((((floatval($p->out_qty) * floatval($stlSmv)) / (floatval($target->total_man_hrs) * 60)) * 100), 2, '.', '') : 0;
+                    $explodedManHr = explode('.', $target->total_man_hrs);
+                    $manHrs = intval($explodedManHr[0]) * 60 + intval($explodedManHr[1]);
+                    $p->average = floatval($stlSmv) != 0 ? number_format((((floatval($p->out_qty) * floatval($stlSmv)) / $manHrs) * 100), 2, '.', '') : 0;
                 } else {
                     $p->average = $target->act_worker!=0 && $target->act_hour!=0 && floatval($stlSmv) != 0 ? number_format((float)((((float)$stlSmv*(float)$p->out_qty)/((int)$target->act_worker*(float)$target->act_hour*60))*100), 2, '.', ''):0;
                 }
@@ -207,6 +209,7 @@ class DailyProductionStatusController extends Controller
                
                 return $p;
             });
+            
             $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', $request->unit_id)->whereIn('line_id', collect($getTarget)->pluck('hr_line_id'))->get();
             $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_no']);
             $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
@@ -442,7 +445,9 @@ class DailyProductionStatusController extends Controller
             $p->stl_smv = $stlSmv;
            
             if (intval($target->total_man_hrs) > 0) {
-                $p->average = floatval($stlSmv) != 0 ? number_format((((floatval($p->out_qty) * floatval($stlSmv)) / (floatval($target->total_man_hrs) * 60)) * 100), 2, '.', '') : 0;
+                $explodedManHr = explode('.', $target->total_man_hrs);
+                $manHrs = intval($explodedManHr[0]) * 60 + intval($explodedManHr[1]);
+                $p->average = floatval($stlSmv) != 0 ? number_format((((floatval($p->out_qty) * floatval($stlSmv)) / $manHrs) * 100), 2, '.', '') : 0;
             } else {
                 $p->average = $target->act_worker!=0 && $target->act_hour!=0 && floatval($stlSmv) != 0 ? number_format((float)((((float)$stlSmv*(float)$p->out_qty)/((int)$target->act_worker*(float)$target->act_hour*60))*100), 2, '.', ''):0;
             }

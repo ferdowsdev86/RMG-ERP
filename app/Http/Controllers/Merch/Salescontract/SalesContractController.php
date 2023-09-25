@@ -3109,6 +3109,7 @@ class SalesContractController extends Controller
                 $q['group'] = $q['mr_order_entry_order_id'].'-'.$q['po_no'];
                 return $q;
             });
+
             $sales_order = collect($sales_order)
             ->groupBy('group', true)
             ->map(function ($q) use ($colorList,$type) {
@@ -3121,6 +3122,7 @@ class SalesContractController extends Controller
                 return $p;
             })
             ->sortBy("id");
+            
             $sales->amndment_no = $amend_info->amend_no;
             $sales->amndment_date = $amend_info->elc_amend_date;
 
@@ -3174,12 +3176,18 @@ class SalesContractController extends Controller
                 $sales_order = DB::table("cm_sales_contract_order AS co")
                 ->select([
                     "co.*",
+                    "o.order_delivery_date"
                 ])
+                 ->leftJoin(
+                    "mr_order_entry as o",
+                    "o.order_id",
+                    "=",
+                    "co.mr_order_entry_order_id"
+                )
                 ->orderBy("co.cm_sales_contract_amend_id", "ASC")
                 ->where("cm_sales_contract_id", $id)
                 ->where("cm_sales_contract_amend_id", $last_amend_id)
-                ->where("order_type","<>",'2')
-
+                ->where("co.order_type","<>",'2')
                 ->get();
 
                $amend_info = DB::table("cm_sales_contract_amend")
@@ -3187,45 +3195,53 @@ class SalesContractController extends Controller
                ->first();
 
                 $po_list = array_column($sales_order->toArray(), "po_info");
-                $po_info = [];
-                foreach($po_list as $key => $po){
-                    $p = (array)json_decode($po);
+               // $po_info = [];
+                $poData = [];
 
-                    if(!isset(array_values($p)[0])){
-                        toastr()->error('PO Not Found for Some Order!');
-                        return back();
-                    }
-                    if(count($po_info) > 0){
-                        $po_info = array_merge($po_info, array_values($p)[0]);
-                    } else {
-                        $po_info = array_values($p)[0];
-                    }
-                }
+                foreach ($sales_order as $key => $order) 
+                {
+                 $po_info = (array) json_decode($order->po_info);
 
-                $sales_order = collect($sales_order)->map(function ($q) {
-                    $p = (array) json_decode($q->po_info);
-                    $r = array_values($p);
-                    $s = $r[0];
-                    $q->po_ids = collect($s)
-                        ->pluck("po_id")
-                        ->toArray();
-                    return $q;
-                });
+               
 
-              
-                $sales_order = collect($po_info)
-                ->map(function ($q) use ($sales_order) {
-                    $p = (object) [];
-                    foreach ($sales_order as $ord) {
-                        if (in_array($q->po_id, $ord->po_ids)) {
-                            $p = collect($q)->merge($ord);
-                            return $p;
+                    if(!empty($po_info)){
+                        foreach($po_info as $po){
+                        
+                           if(gettype($po)!='object')
+                           {
+                            foreach(array_values($po) as $po_merge)
+                            {
+                                $poData[] = collect($po_merge)->merge($order);
+                            }
+
+                           }
+                           else
+                           {
+                            $poData[] = collect($po)->merge($order);
+                           }
                         }
                     }
-                }
-            )->filter()->all();
+                    else
+                    {
+                    $custom_po_info = array(
+                        'po_id' => null,
+                        'po_no' => 4500000001,
+                        'po_qty' => $order->order_qty,
+                        'po_delivery_country' =>null,
+                        'remarks' => $order->stl_no.'-00000000000',
+                        'port_id' => null,
+                        'clr_id' => null,
+                        'mr_order_entry_order_id' => null,
+                        'order_exfactory_date' => $order->order_delivery_date,
+                        'entry_status' => null
+                    );
+                   
+                    $poData[] = collect($custom_po_info)->merge($order);
+                 
+                    }
+                };
 
-            $sales_order = collect($sales_order)
+            $sales_order = collect($poData)
             ->groupBy("po_no", true)
             ->map(function ($q) {
                 $p = (object) [];
@@ -3237,7 +3253,6 @@ class SalesContractController extends Controller
                 return $p;
             })
             ->sortBy("id");
-
 
            $sales->amndment_no = $amend_info->amend_no;
            $sales->amndment_date = $amend_info->elc_amend_date;

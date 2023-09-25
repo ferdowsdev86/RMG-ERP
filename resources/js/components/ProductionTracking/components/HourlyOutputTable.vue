@@ -165,9 +165,13 @@ export default {
         },
         saveRow()
         {
+            if (parseInt(this.hour) > 23) {
+                $.notify("The hour value can not be greater than 23", 'error');
+
+                return ;
+            }
             let dataToBeSent = { ...this.hourlyModalData, prod_qty: this.newOutputCount, nth_hour: this.hour }
-            console.log('hourly request sent');
-            console.log(dataToBeSent);
+            
             axios.post('/production-tracking/hourly-production-outputs/new', dataToBeSent)
                 .then(response => {
                     $.notify(response.data.message, response.data.type);
@@ -185,6 +189,14 @@ export default {
                     this.newOutputCount = 0;
                 })
                 .catch((error) => {
+                    if (error && error.response && error.response.status == 422) {
+                        if (error.response.data.errors.nth_hour) {
+                            $.notify(error.response.data.errors.nth_hour[0], 'error');
+                        }
+                        if (error.response.data.errors.prod_qty) {
+                            $.notify(error.response.data.errors.prod_qty[0], 'error');
+                        }
+                    }
                     if (error && error.response && error.response.status == 400) {
                         $.notify(error.response.data.message, error.response.data.error);
                     }
@@ -199,7 +211,9 @@ export default {
             let dailyTotal = parseFloat(this.daily_production_out_total);
 
             if (dailyTotal != hourlyTotal) {
-                $.notify("Something went wrong! Please try again.", "error");
+                this.daily_production_out_total = hourlyTotal
+                $.notify("Daily production quantity and total hourly production quantity mismatch. Please contact with ERP Dev team.");
+                // $.notify("Something went wrong! Please try again.$$$", "error");
             }
             // console.log("checking end");
         }

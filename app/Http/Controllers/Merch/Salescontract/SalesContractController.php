@@ -3176,7 +3176,8 @@ class SalesContractController extends Controller
                 $sales_order = DB::table("cm_sales_contract_order AS co")
                 ->select([
                     "co.*",
-                    "o.order_delivery_date"
+                    "o.order_delivery_date",
+                    "p.prd_type_name"
                 ])
                  ->leftJoin(
                     "mr_order_entry as o",
@@ -3184,6 +3185,19 @@ class SalesContractController extends Controller
                     "=",
                     "co.mr_order_entry_order_id"
                 )
+                 ->leftJoin(
+                    "mr_style AS s",
+                    "o.mr_style_stl_id",
+                    "=",
+                    "s.stl_id"
+                          )
+                ->leftJoin(
+                    "mr_product_type as p",
+                    "s.prd_type_id",
+                    "=",
+                    "p.prd_type_id"
+                )
+
                 ->orderBy("co.cm_sales_contract_amend_id", "ASC")
                 ->where("cm_sales_contract_id", $id)
                 ->where("cm_sales_contract_amend_id", $last_amend_id)

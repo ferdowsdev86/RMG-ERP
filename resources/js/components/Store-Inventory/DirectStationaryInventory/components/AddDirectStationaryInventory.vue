@@ -202,7 +202,7 @@ export default {
             //     }
             //     return false;
             // });
-            
+
             axios
                 .post('/stationary-inventory/get-items-by-search', {
                     s: text
@@ -216,7 +216,7 @@ export default {
         },
 
         getItemByCategory() {
-            if (this.$parent.passDataToForm.fields.category.length > 2) {
+            if (this.$parent.passDataToForm.fields.category != null && this.$parent.passDataToForm.fields.category.length > 2) {
                 axios
                     .post('/stationary-inventory/get-items-by-category', {
                         category: this.$parent.passDataToForm.fields.category
@@ -231,7 +231,6 @@ export default {
                         }
 
                         this.items = [{data: newItemArray}];
-                        console.log(newItemArray)
                     })
                     .catch(error => {
                         console.log(errer)

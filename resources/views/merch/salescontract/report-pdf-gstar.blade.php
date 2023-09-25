@@ -186,8 +186,9 @@
                         <td style="border:1px solid black; text-align:center">${{number_format($item['contract_value'],2,'.',',') }}</td>
                         <td style="border:1px solid black; text-align:center">{{isset($item['country_address'])?explode(", ", $item['country_address'])[0]:''}}</td>
                         <td style="border:1px solid black; text-align:center">{{isset($item['country_address'])?explode(", ", $item['country_address'])[1]:''}}</td>
-                        <td style="border:1px solid black;">{{date('F j, Y',strtotime($item['order_exfactory_date']))}}</td>
+                        <td style="border:1px solid black;">{{$item['order_exfactory_date']!=null?date('F j, Y',strtotime($item['order_exfactory_date'])):date('F j, Y',strtotime($item['order_delivery_date']))}}</td>
                     </tr>
+                  
                     @endforeach
                 @else
                 <tr><td colspan="9" style="border:1px solid black; text-align:center;">No Data Found</td></tr>
@@ -202,6 +203,29 @@
                 </tr>
             </tbody>
         </table>
+
+        <div class="terms_conditions" style="text-align:justify;margin-top:5px;margin-bottom:20px; padding:5px; border:1px solid black;">
+            
+        <table class="table table-borderless table-authorize" style="width:100%;">
+               <tbody>
+                  <tr>
+                     <th style=" text-align:left;width:30%;font-size:10px;">
+                   TOTAL AMOUNT
+                     </th>
+                     <th style=" text-align:left;width:70%;font-size:10px; text-transform: Uppercase;">
+                  {{convert_number_to_words((float)$total_amount,'USD') }} Only 
+                     </th>
+                  </tr>
+                 
+               </tbody>
+            </table>
+        
+        {!! $sales->buyer_terms_conditions_two!!}
+        </div>
+
+      
+
+
         <div class="terms_conditions" style="width:100%; text-align:justify; margin-top:5px; margin-bottom:20px; page-break-before: always;">
             
 
@@ -254,7 +278,7 @@
                   <tr>
                      <td style="width:80%">
                         <div  style="width: 100px;  height: 50px; " >
-                            <img src="{{ public_path('assets/commercial/images/signature/zahead_original.png')}}" width="100" height="50" alt="No Image">
+                        <img  src="{{ public_path('assets/commercial/images/signature/ceil_zahead.png')}}" width="100" height="50" alt="No Image">
                         </div>
               
                         <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>
@@ -275,3 +299,6 @@
   </div>
 </body>
 </html>
+{{-- @php
+dd('Hi.......');
+@endphp --}}

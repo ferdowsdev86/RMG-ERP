@@ -172,8 +172,17 @@
                                 <td>{{$line_name}}</td>
                                 <td>
                                     @php
-                                        $start = date('H:i', strtotime($getShift[$key]->time->hr_shift_start_time));
-                                        $shiftEndTime = \Carbon\Carbon::parse($key.' '.$getShift[$key]->time->hr_shift_end_time)->addMinutes($getShift[$key]->time->hr_shift_break_time)->format('H:i');
+                                        $sCode = '';
+                                        if(isset($getShiftCodeData)){
+                                            $sCode = $getShiftCodeData[$val->hr_shift_code]??'';
+                                        }
+                                        if(isset($codeEmpFlag) && $codeEmpFlag == 1 && $sCode != ''){
+                                            $start = date('H:i', strtotime($sCode->hr_shift_start_time));
+                                            $shiftEndTime = \Carbon\Carbon::parse($key.' '.$sCode->hr_shift_end_time)->addMinutes($sCode->hr_shift_break_time)->format('H:i');
+                                        }else{
+                                            $start = date('H:i', strtotime($getShift[$key]->time->hr_shift_start_time));
+                                            $shiftEndTime = \Carbon\Carbon::parse($key.' '.$getShift[$key]->time->hr_shift_end_time)->addMinutes($getShift[$key]->time->hr_shift_break_time)->format('H:i');
+                                        }
                                         $end = date('H:i', strtotime($getShift[$key]->time->hr_shift_end_time));
                                         echo $start.' - '.$shiftEndTime;
                                     @endphp

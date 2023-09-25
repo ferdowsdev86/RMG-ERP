@@ -1763,7 +1763,7 @@
                                             </p>
                                         </td>
                                         <td style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;" width="50%" v-else-if="parseInt(item.country_id) === 30">
-                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;">Manufacturer:</b></p>
+                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;">Manufacturer / Exporter / Seller / Shipper:</b></p>
                                             <p style="margin:0;">
                                                 <b>
                                                     {{ item.hr_unit_name }} <br>

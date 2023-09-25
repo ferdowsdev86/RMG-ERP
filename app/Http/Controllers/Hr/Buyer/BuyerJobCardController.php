@@ -97,7 +97,7 @@ class BuyerJobCardController extends Controller
     			->where('as_id', $employee->as_id)
     			->orderBy('in_date')
     			->get()->keyBy('in_date');
-
+            // dd($att);
         	$attdata = [];
             
         	$period = new \DatePeriod(
@@ -161,11 +161,16 @@ class BuyerJobCardController extends Controller
                     $sum['a'] = 0;
                 }
             }
-
+            $getShiftCodeData = [];
+            $codeEmpFlag = 0;
+            if(in_array($employee->as_unit_id, [2,3,8]) && $employee->as_subsection_id == 108){
+                $shiftCode = array_values(array_unique(array_column($att->toArray(), 'hr_shift_code')));
+                $getShiftCodeData = DB::table('hr_shift')->select('hr_shift_name', 'hr_shift_start_time', 'hr_shift_end_time', 'hr_shift_break_time', 'hr_shift_code')->whereIn('hr_shift_code', $shiftCode)->get()->keyBy('hr_shift_code');
+                $codeEmpFlag = 1;
+            }
             $getShift = $this->shiftRepository->getMonthlyShiftPropertiesByEmployee($associate, date('Y-m', strtotime($month)));
-            
         	$jobcardview =  view('hr.buyer.front.buyer_job_card', 
-        		compact('attdata', 'employee', 'month', 'att', 'unit','department','designation','section','subsection','associate','sum','line','floor', 'getShift')
+        		compact('attdata', 'employee', 'month', 'att', 'unit','department','designation','section','subsection','associate','sum','line','floor', 'getShift', 'getShiftCodeData', 'codeEmpFlag')
         	)->render();
         }else{
             $jobcardview = '';

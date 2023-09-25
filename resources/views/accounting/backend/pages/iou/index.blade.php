@@ -101,64 +101,6 @@
 </div>
 
 <!-- START :: Modal -->
-<div class="modal fade bd-example-modal-lg" id="store_or_update_modal" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="brandAddModalLabel">{{ __('Add New IOU') }}</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <form id="store_or_update_form">
-                <input type="hidden" name="update_id" id="update_id"/>
-                <div class="modal-body">
-                    <div class="row">
-
-                        <div class="col-md-9"></div>
-                        <div class="col-md-3">
-                            <div class="form-group has-float-label has-required">
-                                <label for="iou_date">Date</label>
-                                <input type="date" name="iou_date" id="iou_date" class="form-control">
-                            </div>
-                        </div>
-                        <div class="col-md-12">
-                            <table class="table table-bordered table-sm" id="po_table">
-                                <thead>
-                                    <th class="bg-primary text-white text-center">Reference No</th>
-                                    <th class="bg-primary text-white text-center">Date</th>
-                                    <th class="bg-primary text-white text-center">Qty</th>
-                                    <th class="bg-primary text-white text-center">Amount (BDT)</th>
-                                    <th class="bg-primary text-white text-center"><i class="fa fa-trash text-white"></i></th>
-                                </thead>
-                                <tbody>
-                                </tbody>
-                                <tfoot>
-                                    <tr>
-                                        <td><button class="btn btn-success btn-sm" type="button" id="addMoreRow"><i class="fa fa-plus-square"></i></button></td>
-                                        <td class="text-right"><b>Total</b></td>
-                                        <td><input type="text" name="total_qty" id="total_qty" class="form-control text-center" readonly></td>
-                                        <td><input type="text" name="total_amount" id="total_amount" class="form-control text-right" readonly></td>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        </div>
-                        <div class="col-md-12 mt-4">
-                            <div class="form-group has-float-label">
-                                <label for="remarks">Remarks</label>
-                                <textarea name="remarks" id="remarks" class="form-control"></textarea>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-danger rounded" data-dismiss="modal"><i class="fa fa-times-circle"></i>{{ __('Close') }}</button>
-                    <button type="button" class="btn btn-primary rounded" id="save-btn" onclick="store_data()"></button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
 <div class="modal fade bd-example-modal-lg" id="view_modal" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl">
         <div class="modal-content">

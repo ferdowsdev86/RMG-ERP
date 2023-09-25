@@ -264,39 +264,18 @@ class DailyLineTargetSetupService extends BaseService
                         ->get();
                 $getLineIds = array_column($lineResult->toArray(), 'hr_line_id');
 
-                $getLineIds = array_merge($getLineIds, ["630", "631", "632", '633']);
+                // $getLineIds = array_merge($getLineIds, ["630", "631", "632", '633']);
                 // dd($getLineIds);
-                /*$getLinePlan = DB::table('line_loading_plan as p')
-                    ->select('t.id as target_id', 'p.allocated_qty', 'p.manpower', 'p.line', 'p.order_no', 'p.po_no', 't.plan_date', 't.plan_target',
-                        DB::raw("CASE
-                                WHEN line_id = 632 THEN 461
-                                WHEN line_id = 633 THEN 461
-                                WHEN line_id = 630 THEN 451
-                                WHEN line_id = 631 THEN 451
-                                ELSE line_id END AS line_id")
-                    )
-                    ->join('line_loading_target as t', 'p.id', 't.line_loading_id')
-                    ->where('p.unit_id', $unit_id)
-                    ->whereIn('p.line_id', $getLineIds)
-                    ->where('t.plan_date', $production_date)
-                    ->orderBy('p.line', 'asc')
-                    ->get();
-                $lineWisePlan = collect($getLinePlan)->groupBy('line_id', true)->map(function($q){
-                    $p = (object)[];
-                    $p->manpower = $q->where('manpower', '>', 0)->pluck('manpower')->first()??0;
-                    $p->plan_target = $q->sum('plan_target')??0;
-                    $p->allocated_qty = $q->sum('allocated_qty')??0;
-                    return $p;
-                });*/
 
                 $getLinePlan = DB::table('line_loading_plan as p')
                     ->select('p.allocated_qty', 'p.manpower', 'p.line', 'p.order_no', 'p.po_no',
-                        DB::raw("CASE
-                                WHEN line_id = 632 THEN 461
-                                WHEN line_id = 633 THEN 461
-                                WHEN line_id = 630 THEN 451
-                                WHEN line_id = 631 THEN 451
-                                ELSE line_id END AS line_id")
+                        'p.line_id',
+                        // DB::raw("CASE
+                        //         WHEN line_id = 632 THEN 461
+                        //         WHEN line_id = 633 THEN 461
+                        //         WHEN line_id = 630 THEN 451
+                        //         WHEN line_id = 631 THEN 451
+                        //         ELSE line_id END AS line_id")
                     )
                     ->where('p.unit_id', $unit_id)
                     ->whereIn('p.line_id', $getLineIds)
@@ -304,12 +283,13 @@ class DailyLineTargetSetupService extends BaseService
                     ->get();
                 $getLineTarget = DB::table('line_loading_plan as p')
                     ->select(DB::raw("SUM(t.plan_target) as plan_target"),
-                        DB::raw("CASE
-                                WHEN line_id = 632 THEN 461
-                                WHEN line_id = 633 THEN 461
-                                WHEN line_id = 630 THEN 451
-                                WHEN line_id = 631 THEN 451
-                                ELSE line_id END AS line_id")
+                        'p.line_id',
+                        // DB::raw("CASE
+                        //         WHEN line_id = 632 THEN 461
+                        //         WHEN line_id = 633 THEN 461
+                        //         WHEN line_id = 630 THEN 451
+                        //         WHEN line_id = 631 THEN 451
+                        //         ELSE line_id END AS line_id")
                     )
                     ->leftJoin('line_loading_target as t', 'p.id', 't.line_loading_id')
                     ->where('p.unit_id', $unit_id)

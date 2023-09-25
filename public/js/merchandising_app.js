@@ -3141,6 +3141,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             article_id: null,
             unit_price: null,
             qty: null,
+            garments_qty: null,
             uom_id: null,
             value: null,
             description: null
@@ -3152,6 +3153,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           article_id: null,
           unit_price: null,
           qty: null,
+          garments_qty: null,
           uom_id: null,
           value: null,
           description: null
@@ -3329,6 +3331,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         article_id: null,
         unit_price: null,
         qty: null,
+        garments_qty: null,
         uom_id: null,
         value: null,
         description: null
@@ -3370,6 +3373,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           article_id: null,
           unit_price: null,
           qty: null,
+          garments_qty: null,
           uom_id: null,
           value: null,
           description: null
@@ -3679,6 +3683,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         color_id: null,
         article_id: null,
         unit_price: null,
+        garments_qty: null,
         qty: null,
         uom_id: null,
         value: null,
@@ -3719,6 +3724,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           item_id: null,
           color_id: null,
           article_id: null,
+          garments_qty: null,
           unit_price: null,
           qty: null,
           uom_id: null,
@@ -35027,7 +35033,11 @@ var render = function render() {
       attrs: {
         scope: "col"
       }
-    }, [_vm._v("Article")]), _vm._v(" "), _vm._m(2, true), _vm._v(" "), _vm._m(3, true), _vm._v(" "), _c("th", {
+    }, [_vm._v("Article")]), _vm._v(" "), _c("th", {
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("Garment's Qty")]), _vm._v(" "), _vm._m(2, true), _vm._v(" "), _vm._m(3, true), _vm._v(" "), _c("th", {
       attrs: {
         scope: "col"
       }
@@ -35158,6 +35168,30 @@ var render = function render() {
           expression: "item.article_id"
         }
       })], 1), _vm._v(" "), _c("td", [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: item.garments_qty,
+          expression: "item.garments_qty"
+        }],
+        staticClass: "p-0 form-control",
+        staticStyle: {
+          "text-align": "center"
+        },
+        attrs: {
+          type: "number",
+          autocomplete: "off"
+        },
+        domProps: {
+          value: item.garments_qty
+        },
+        on: {
+          input: function input($event) {
+            if ($event.target.composing) return;
+            _vm.$set(item, "garments_qty", $event.target.value);
+          }
+        }
+      })]), _vm._v(" "), _c("td", [_c("input", {
         directives: [{
           name: "model",
           rawName: "v-model",
@@ -35738,7 +35772,11 @@ var render = function render() {
       attrs: {
         scope: "col"
       }
-    }, [_vm._v("Article")]), _vm._v(" "), _vm._m(2, true), _vm._v(" "), _vm._m(3, true), _vm._v(" "), _c("th", {
+    }, [_vm._v("Article")]), _vm._v(" "), _c("th", {
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("Garment's Qty")]), _vm._v(" "), _vm._m(2, true), _vm._v(" "), _vm._m(3, true), _vm._v(" "), _c("th", {
       attrs: {
         scope: "col"
       }
@@ -35876,6 +35914,31 @@ var render = function render() {
           expression: "item.article_id"
         }
       })], 1), _vm._v(" "), _c("td", [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: item.garments_qty,
+          expression: "item.garments_qty"
+        }],
+        staticClass: "p-0 form-control",
+        staticStyle: {
+          "text-align": "center"
+        },
+        attrs: {
+          type: "number",
+          readonly: "",
+          autocomplete: "off"
+        },
+        domProps: {
+          value: item.garments_qty
+        },
+        on: {
+          input: function input($event) {
+            if ($event.target.composing) return;
+            _vm.$set(item, "garments_qty", $event.target.value);
+          }
+        }
+      })]), _vm._v(" "), _c("td", [_c("input", {
         directives: [{
           name: "model",
           rawName: "v-model",

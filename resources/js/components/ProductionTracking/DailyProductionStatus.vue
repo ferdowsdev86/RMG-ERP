@@ -117,6 +117,7 @@
                                                     Short / Excess<br />
                                                     from Plan Tgt
                                                 </th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">SMV</th>
                                                 <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">
                                                     Target <br>
                                                     Efficiency
@@ -170,10 +171,12 @@
 
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.in_qty }}</td>
                                                             <td style="vertical-align: middle; text-align: center;" v-if=" key3==0" :rowspan="parseInt(lineData.row_count)+1">{{lineData.target_qty }}</td>
+                                                            
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.hour}}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.out_qty }}</td>
                                                             <!-- <td style="vertical-align: middle; text-align: center;">{{styleData.shortQty }}</td> -->
                                                             <td style="vertical-align: middle; text-align: center; font-weight:bold;" :style="lineData.short_qty > 0?'color:red;':'color:#25874e;'" v-if=" key3==0" :rowspan="parseInt(lineData.row_count)+1" >{{ Math.abs(lineData.short_qty) }}</td>
+                                                            <td style="vertical-align: middle; text-align: center;">{{styleData.stl_smv }}</td>
                                                             <td style="vertical-align: middle; text-align: center;">
                                                                 <span v-if="styleData.line_loading_plan!=null">{{ styleData.line_loading_plan.plan_eff }}%</span>
                                                             </td>
@@ -205,7 +208,7 @@
                                                             <!-- achieved qty -->
                                                             {{ lineData.out_qty }}
                                                         </td>
-                                                        <td class="total-sub-td">
+                                                        <td class="total-sub-td" colspan="2">
                                                             <!-- Target efficiency -->
                                                             <!-- {{ lineData.plan_eff }} % -->
                                                         </td>
@@ -218,30 +221,17 @@
                                                         <td></td>
                                                         <td></td>
                                                         <td></td>
-                                                        <td></td>
                                                     </tr>
                                                 </template>
                                                 <tr>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
+                                                    <td style="vertical-align: middle; background-color: #ceebee;" colspan="11"></td>
                                                     <td style="vertical-align: middle; text-align: center; background-color: #ceebee;">{{floorWiseTotalIn(floorData)}}</td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
+                                                    <td style="vertical-align: middle; background-color: #ceebee;" colspan="2"></td>
                                                     <td style="vertical-align: middle; text-align: center; background-color: #ceebee;">{{floorWiseTotalOut(floorData)}}</td>
                                                     <td style="vertical-align: middle; text-align: center; background-color: #ceebee;" v-html="floorWiseTotalShortQty(floorData)"></td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
+                                                    <td style="vertical-align: middle; background-color: #ceebee;" colspan="2"></td>
                                                     <td style="vertical-align: middle; text-align: center; background-color: #ceebee;font-weight:bold">{{floorWiseArchEff(floorData)}} %</td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
+                                                    <td style="vertical-align: middle; background-color: #ceebee;" colspan="2"></td>
                                                     <td style="vertical-align: middle; text-align: center; background-color: #ceebee;">{{floorWiseTotalTillTodayIn(floorData)}}</td>
                                                     <td style="vertical-align: middle; text-align: center; background-color: #ceebee;">{{floorWiseTotalTillTodayOut(floorData)}}</td>
                                                     <td style="vertical-align: middle; text-align: center; background-color: #ceebee;">{{floorWiseTotalVariation(floorData)}}</td>

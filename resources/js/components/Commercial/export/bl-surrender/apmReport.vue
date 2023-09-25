@@ -46,7 +46,7 @@
                                                     <b>{{ item[0]?item[0].negotiating_bank:'' }} {{item[0]?item[0].bank_address:''}}</b>
                                                     <br />
                                                     <br />
-                                                    So, you are requested to kindly accept the surrender of thr under-noted bills of Lading and delived the relevant goods directly to the consignee
+                                                    So, you are requested to kindly accept the surrender of the under-noted Bill of Lading and delivered the relevant goods directly to the consignee
                                                     <b>{{item[0]?item[0].notify_party_name:''}}</b> at the erarliest.
                                                 </p>
                                                 <br />

@@ -2481,7 +2481,14 @@
                                     <tr v-if="parseInt(item.mr_buyer_b_id) === 68">
                                         <td colspan="9" style="padding:5px;text-transform:uppercase;">
                                             <p style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;"><b>SHIPPING MARKS</b></p>
-                                            <p style="margin:10px 0;"><b>{{ item.warehouse_address_id ? item.warehouse_address : item.destination }}</b></p>
+                                            <div style="margin:5px 0;">
+                                                <template v-if="item.warehouse_address_id">
+                                                    <div style="font-weight: bold !important;" v-html="item.warehouse_address"></div>
+                                                </template>
+                                                <template v-else>
+                                                    <b>{{ item.destination }}</b>
+                                                </template>
+                                            </div>
                                             <p style="margin:0;"><b>C/NO:</b> </p>
                                             <p style="margin:0;"><b>MADE IN BANGLADESH</b> </p>
                                         </td>

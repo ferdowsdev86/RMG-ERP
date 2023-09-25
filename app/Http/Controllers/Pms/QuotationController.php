@@ -516,7 +516,7 @@ class QuotationController extends Controller
         }
 
         $prefix = 'QG-'.date('y', strtotime(date('Y-m-d'))).'-'.$clue.'-';
-        $refNo = uniqueCode(15,$prefix,'pms.quotations','id');
+        // $refNo = uniqueCode(15,$prefix,'pms.quotations','id');
         try {
 
             $supplierPaymentTerms = supplierPaymentTerm();
@@ -535,7 +535,7 @@ class QuotationController extends Controller
                 return $query->whereIn('supplier_id', $requestProposal->defineToSupplier->whereNotIn('supplier_id', $quotationSupplierArray)->pluck('supplier_id')->toArray());
             })->get();
 
-            return view('pms.backend.pages.quotation.create', compact('title','requestProposal','refNo','supplierPaymentTerms','quotationSupplierArray', 'currencyTypes'));
+            return view('pms.backend.pages.quotation.create', compact('title','requestProposal','prefix','supplierPaymentTerms','quotationSupplierArray', 'currencyTypes'));
 
         }catch (\Throwable $th){
             return $this->backWithError($th->getMessage());
@@ -554,7 +554,7 @@ class QuotationController extends Controller
         $request->validate([
             'currency_id' => ['required'],
             'quotation_date' => ['required', 'date'],
-            'reference_no' => 'required|max:15|unique:pms.quotations',
+            // 'reference_no' => 'required|max:15|unique:pms.quotations',
             "supplier_id"    => "required",
             "supplier_id.*"  => "exists:pms.suppliers,id",
             "request_proposal_id"    => "required",
@@ -579,6 +579,15 @@ class QuotationController extends Controller
 
         DB::beginTransaction();
         try {
+            $prefix = $request->prefix;
+
+            $refNo =  uniqueCode(15,$prefix,'pms.quotations','id');
+
+            if(Quotations::where('reference_no',$refNo)->exists())
+            {
+                $ref_no = explode('-',$refNo);
+                $refNo = $ref_no[0].'-'.$ref_no[1].'-'.$ref_no[2].'-'.($ref_no+1);
+            }
 
             $quotationFilePath='';
             if ($request->hasFile('quotation_file'))
@@ -589,7 +598,7 @@ class QuotationController extends Controller
             $quotation=Quotations::create([
                 'supplier_id'=>$request->supplier_id,
                 'request_proposal_id'=>$request->request_proposal_id,
-                'reference_no'=>$request->reference_no,
+                'reference_no'=>$refNo,
                 'quotation_date'=>date('Y-m-d',strtotime($request->quotation_date)),
                 'exchange_rate_id'=>getExchangeRates($request->currency_id)['rate']->id,
                 'total_price'=>$request->sum_of_subtoal,

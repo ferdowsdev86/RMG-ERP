@@ -3254,8 +3254,6 @@ class SalesContractController extends Controller
             })
             ->sortBy("id");
 
-       dd($sales_order);
-       
            $sales->amndment_no = $amend_info->amend_no;
            $sales->amndment_date = $amend_info->elc_amend_date;
 

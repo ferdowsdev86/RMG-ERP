@@ -161,7 +161,7 @@ class DailyProductionStatusController extends Controller
                ->where('prod_date', '<=', $productionDate)
                ->where('mr_operation_type_id',2)
                ->where('status','In')
-               ->sum('total_plan_target');
+               ->sum('prod_qty');
 
                $poSumOut = collect($getDailyProductionAllData)
                 ->where('hr_unit_id',$p->hr_unit_id)
@@ -465,7 +465,8 @@ class DailyProductionStatusController extends Controller
             ->all());
                $p->totalAllocatedTarget = $target->target_qty;
                $p->variation = $p->totalOutQty-$p->totalInQty;
-          $p->targetEfficiency = $target->number_worker!=0 && $target->hour!=0 ?number_format((float)((((float) $target->target_qty* (float)$stlSmv)/((float)$target->number_worker*(float)$target->hour*60))*100), 2, '.', ''):0;
+               
+            $p->targetEfficiency = $target->number_worker!=0 && $target->hour!=0 ?number_format((float)((((float) $target->target_qty* (float)$stlSmv)/((float)$target->number_worker*(float)$target->hour*60))*100), 2, '.', ''):0;
                
                 return $p;
             });

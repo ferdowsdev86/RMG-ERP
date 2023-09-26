@@ -155,7 +155,7 @@
                         <div class="modal-content">
                             <div class="modal-header">
                                 <a class="view prev_btn-job" @click="" data-toggle="tooltip" data-dismiss="modal"
-                                   data-placement="top" title="" data-original-title="Back to BTB List">
+                                   data-placement="top" title="" data-original-title="Back to Machinary Receive List">
                                     <i class="las la-chevron-left"></i>
                                 </a>
                                 <h5 class="modal-title right-modal-title text-center capitalize font-bolder"

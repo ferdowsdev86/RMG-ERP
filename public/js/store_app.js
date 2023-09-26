@@ -10923,7 +10923,7 @@ __webpack_require__.r(__webpack_exports__);
 
 
 /* harmony default export */ __webpack_exports__["default"] = ({
-  name: "AddDirectMaterialInventory",
+  name: "AddDirectStationaryInventory",
   props: ['data'],
   components: {
     AdditionalColumns: _AdditionalColumns_vue__WEBPACK_IMPORTED_MODULE_0__["default"],
@@ -10947,37 +10947,45 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     itemInputOnInputChange: function itemInputOnInputChange(text) {
+      var _this = this;
       if (text === '' || text === undefined) {
+        this.getItemByCategory();
         return;
       }
-      var filteredData = this.$parent.passDataToForm.data.items.filter(function (item) {
-        ;
-        if (item.label.length > 0) {
-          return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
-        }
-        return false;
+
+      // let filteredData = this.$parent.passDataToForm.data.items.filter(item => {;
+      //     if (item.label.length > 0) {
+      //         return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+      //     }
+      //     return false;
+      // });
+
+      axios.post('/stationary-inventory/get-items-by-search', {
+        s: text
+      }).then(function (response) {
+        _this.items = [{
+          data: response.data.data
+        }];
+      })["catch"](function (error) {
+        console.log(error);
       });
-      this.items = [{
-        data: filteredData
-      }];
     },
     getItemByCategory: function getItemByCategory() {
-      var _this = this;
-      if (this.$parent.passDataToForm.fields.category.length > 2) {
+      var _this2 = this;
+      if (this.$parent.passDataToForm.fields.category != null && this.$parent.passDataToForm.fields.category.length > 2) {
         axios.post('/stationary-inventory/get-items-by-category', {
           category: this.$parent.passDataToForm.fields.category
         }).then(function (response) {
-          _this.$parent.passDataToForm.fields.item_name = null;
-          _this.$parent.passDataToForm.data.items = [];
+          _this2.$parent.passDataToForm.fields.item_name = null;
+          _this2.$parent.passDataToForm.data.items = [];
           var itemData = response.data.data;
           var newItemArray = [];
           for (var i = 0; i <= itemData.length - 1; i++) {
             newItemArray.push(itemData[i]);
           }
-          _this.items = [{
+          _this2.items = [{
             data: newItemArray
           }];
-          console.log(newItemArray);
         })["catch"](function (error) {
           console.log(errer);
         });
@@ -34219,7 +34227,7 @@ var render = function render() {
       "data-dismiss": "modal",
       "data-placement": "top",
       title: "",
-      "data-original-title": "Back to BTB List"
+      "data-original-title": "Back to Machinary Receive List"
     },
     on: {
       click: function click($event) {}
@@ -36443,7 +36451,7 @@ var render = function render() {
       "data-dismiss": "modal",
       "data-placement": "top",
       title: "",
-      "data-original-title": "Back to BTB List"
+      "data-original-title": "Back to Material Receive List"
     },
     on: {
       click: function click($event) {}
@@ -38729,7 +38737,7 @@ var render = function render() {
       "data-dismiss": "modal",
       "data-placement": "top",
       title: "",
-      "data-original-title": "Back to BTB List"
+      "data-original-title": "Back to Stationary Receive List"
     },
     on: {
       click: function click($event) {}

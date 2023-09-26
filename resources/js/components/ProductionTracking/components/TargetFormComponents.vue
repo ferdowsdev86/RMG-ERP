@@ -178,23 +178,26 @@
                                 <tbody>
                                     <tr v-for="(i, k) in line.man_hrs" :key="k">
                                         <td>
-                                            <input type="number" class="form-control" step="1" v-model="$parent.fields.lines_for_target[key].man_hrs[k].hour">
+                                            <input type="number" class="form-control" step="1" v-model="$parent.fields.lines_for_target[key].man_hrs[k].hour" @input="hourChange(key, k)">
                                         </td>
                                         <td>
-                                            <input type="number" class="form-control" step="1" v-model="$parent.fields.lines_for_target[key].man_hrs[k].worker">
+                                            <input type="number" class="form-control" step="1" v-model="$parent.fields.lines_for_target[key].man_hrs[k].worker" @input="hourChange(key, k)">
                                         </td>
                                         <td>
-                                            {{ $parent.fields.lines_for_target[key].man_hrs[k].hour }} x {{ $parent.fields.lines_for_target[key].man_hrs[k].worker }} = {{ $parent.fields.lines_for_target[key].man_hrs[k].hour * $parent.fields.lines_for_target[key].man_hrs[k].worker }}
+                                            {{ $parent.fields.lines_for_target[key].man_hrs[k].calcTex }}
                                         </td>
                                         <td>
+                                            <a v-if="k != 0" @click="removeHourWorkerRow(key, k)">
+                                                <i class="las la-minus-square" style="font-size: 40px;"></i>
+                                            </a>
                                             <a @click="addNewHourWorkerRow()" v-if="k == line.man_hrs.length - 1">
                                                 <i class="las la-plus-square" style="font-size: 40px;"></i>
                                             </a>
-                                            
-                                            <a @click="removeHourWorkerRow(k)" v-else>
-                                                <i class="las la-minus-square" style="font-size: 40px;"></i>
-                                            </a>
                                         </td>
+                                    </tr>
+                                    <tr style="border-top: 1px solid #ccc;">
+                                        <td colspan="2" class="text-right">Total</td>
+                                        <td>{{ totalManHrs }}</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -221,12 +224,31 @@ export default {
     created() {
         // console.log(this.$parent.fields.lines_for_target[key]);
     },
+    computed: {
+        totalManHrs() {
+            let calc = this.$parent.fields.lines_for_target[this.key].man_hrs.reduce((a, b) => parseFloat(a) + parseFloat(b.calcResMin), 0);
+            let total = 0
+            this.$parent.fields.lines_for_target[this.key].man_hrs.map(hr => {
+                total += hr.calcResMin
+            });
+
+            let calcInHr = parseFloat(total/60);
+            let splitedCalcInHr = calcInHr.toString().split('.');
+            let remainingDicimalHrPart = calcInHr - parseInt(splitedCalcInHr[0]);
+            let minPart = (parseFloat(remainingDicimalHrPart) * 60).toFixed(0);
+            
+            let _total = splitedCalcInHr[0] + '.' + minPart;
+            this.$parent.fields.lines_for_target[this.key].total_man_hrs = _total;
+            
+            return _total;
+        }
+    },
     methods: {
         showHourVsWorkerModal(line, key) {
             this.line = line;
             this.key = key
             let x = this.$parent.fields.lines_for_target[key];
-            console.log(x)
+            
             $("#hourVsWorkerModal").modal('show');
         },
         closeHourVsWorkerModal() {
@@ -239,21 +261,86 @@ export default {
             let hour = this.$parent.fields.lines_for_target[this.key].man_hrs.length + 1
             this.$parent.fields.lines_for_target[this.key].man_hrs.push(
                 {
-                    'hour': hour,
-                    'worker': 0
+                    'hour': 0,
+                    'worker': 0,
+                    'calcTex': '...',
+                    'calcResMin': 0,
+                    'calcResHr': 0,
                 }
             );
         },
 
-        removeHourWorkerRow(k) {
-            this.$parent.fields.lines_for_target[this.key].man_hrs.splice( k, 1)
+        removeHourWorkerRow(key, k) {
+            this.$parent.fields.lines_for_target[key].man_hrs.splice( k, 1);
+            let len = this.$parent.fields.lines_for_target[key].man_hrs.length;
+
+            for(let i = 0; i <= len - 1; i++) {
+                this.hourChange(key, i)
+            }
         },
 
         updateManHrs(line, k) {
             this.$parent.fields.lines_for_target[k].man_hrs[0].worker = this.$parent.fields.lines_for_target[k].actual_worker;
             this.$parent.fields.lines_for_target[k].total_man_hrs = this.$parent.fields.lines_for_target[k].man_hrs[0].worker * this.$parent.fields.lines_for_target[k].man_hrs[0].hour;
-            // $parent.fields.lines_for_target[k].actual_worker
-        }
+        },
+
+        hourChange(key, k) {
+
+            let prevHrInMin = 0;
+            let worker = parseFloat(this.$parent.fields.lines_for_target[key].man_hrs[k].worker);
+            if (k > 0) {
+                let prevHr = parseFloat(this.$parent.fields.lines_for_target[key].man_hrs[k-1].hour);
+                let splitedPrevHr = prevHr.toString().split('.');
+                prevHrInMin = parseFloat(parseInt(splitedPrevHr[0]) * 60);
+                if (splitedPrevHr[1] != undefined) {
+                    if (splitedPrevHr[1].length == 1) splitedPrevHr[1] = parseFloat(splitedPrevHr[1]) * 10;
+                    prevHrInMin += parseFloat(splitedPrevHr[1])
+                }
+            }
+            
+            let curHr = parseFloat(this.$parent.fields.lines_for_target[key].man_hrs[k].hour);
+            let splitedCurHr = curHr.toString().split('.');
+            
+            let curHrInMin = parseFloat((parseInt(splitedCurHr[0]) * 60));
+            if (splitedCurHr[1] != undefined) {
+                if (splitedCurHr[1].length == 1) splitedCurHr[1] = parseFloat(splitedCurHr[1]) * 10;
+                curHrInMin += parseFloat(splitedCurHr[1])
+            }
+            
+            let differenceInMin = curHrInMin - prevHrInMin;
+            
+            let differenceInHr = parseFloat(differenceInMin) / 60;
+            let splitedDifferenceInHr = differenceInHr.toString().split('.');
+            splitedDifferenceInHr[0]
+            if (splitedDifferenceInHr[1] != undefined) {
+                splitedDifferenceInHr[1] = Math.round(parseFloat(splitedDifferenceInHr[1]) * 60)
+            }
+
+            let difference = parseFloat(splitedDifferenceInHr[0] + '.' + splitedDifferenceInHr[1]).toFixed(2);
+
+            let res = (differenceInMin * worker)/60;
+            let splitedRes = res.toString().split('.');
+            
+            let minPartIn100 = res - parseFloat(splitedRes[0]);
+            
+            if (splitedRes[1] != undefined && splitedRes[1].length == 1) {
+                splitedRes[1] = parseFloat(splitedRes[1]) * 10;
+            } else {
+                splitedRes[1] = 0
+            }
+
+            this.$parent.fields.lines_for_target[key].man_hrs[k].calcTex = `${difference} x ${worker} = ${splitedRes[0] + '.' + (minPartIn100 * 60).toFixed(0)}`
+            this.$parent.fields.lines_for_target[key].man_hrs[k].calcResHr = splitedRes[0] + '.' + splitedRes[1].toFixed(0);
+            this.$parent.fields.lines_for_target[key].man_hrs[k].calcResMin = differenceInMin * worker;
+
+            let len = this.$parent.fields.lines_for_target[key].man_hrs.length;
+            if (k < len - 1) {
+                for(let i = k + 1; i <= len - 1; i++) {
+                    this.hourChange(key, i)
+                }
+            }
+            
+        },
         
     }
 }

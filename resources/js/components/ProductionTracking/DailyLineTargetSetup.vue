@@ -658,7 +658,7 @@ export default {
                 });
         },
         async editDailyTargetSetup(item) {
-            console.log(item)
+            // console.log(item)
             this.isTarget = true
             $("#addNewItemModal").modal('show');
             this.itemLoading = true
@@ -816,10 +816,16 @@ export default {
             })
                 .then(response => {
                     this.$nextTick(() => {
-                        this.fields.lines_for_target = response.data;
+                        let linesForTarget = response.data;
+                        linesForTarget = linesForTarget.map(target => {
+                            target.man_hrs[0].calcTex = `${target.man_hrs[0].hour} x ${target.man_hrs[0].worker} = ${target.man_hrs[0].worker * target.man_hrs[0].hour}`
+                            target.man_hrs[0].calcResHr = target.man_hrs[0].worker * target.man_hrs[0].hour;
+                            target.man_hrs[0].calcResMin = target.man_hrs[0].worker * target.man_hrs[0].hour * 60;
+                            
+                            return target;
+                        })
+                        this.fields.lines_for_target = linesForTarget;
                     });
-                    
-                    // console.log(this.fields.lines_for_target);
                 })
                 .catch(error => {
                     console.log(error)

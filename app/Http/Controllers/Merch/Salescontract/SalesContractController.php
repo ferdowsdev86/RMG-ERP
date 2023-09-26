@@ -3176,16 +3176,33 @@ class SalesContractController extends Controller
                 $sales_order = DB::table("cm_sales_contract_order AS co")
                 ->select([
                     "co.*",
+                    "o.order_delivery_date",
+                    "p.prd_type_name"
                 ])
+                 ->leftJoin(
+                    "mr_order_entry as o",
+                    "o.order_id",
+                    "=",
+                    "co.mr_order_entry_order_id"
+                )
+                 ->leftJoin(
+                    "mr_style AS s",
+                    "o.mr_style_stl_id",
+                    "=",
+                    "s.stl_id"
+                          )
+                ->leftJoin(
+                    "mr_product_type as p",
+                    "s.prd_type_id",
+                    "=",
+                    "p.prd_type_id"
+                )
+
                 ->orderBy("co.cm_sales_contract_amend_id", "ASC")
                 ->where("cm_sales_contract_id", $id)
                 ->where("cm_sales_contract_amend_id", $last_amend_id)
-                ->where("order_type","<>",'2')
+                ->where("co.order_type","<>",'2')
                 ->get();
-
-
-           
-                
 
                $amend_info = DB::table("cm_sales_contract_amend")
                ->where("id",$last_amend_id)
@@ -3195,13 +3212,12 @@ class SalesContractController extends Controller
                // $po_info = [];
                 $poData = [];
 
-
                 foreach ($sales_order as $key => $order) 
                 {
-
-                 
-
                  $po_info = (array) json_decode($order->po_info);
+
+               
+
                     if(!empty($po_info)){
                         foreach($po_info as $po){
                         
@@ -3223,13 +3239,14 @@ class SalesContractController extends Controller
                     {
                     $custom_po_info = array(
                         'po_id' => null,
-                        'po_no' => 1000000000,
+                        'po_no' => 4500000001,
                         'po_qty' => $order->order_qty,
                         'po_delivery_country' =>null,
                         'remarks' => $order->stl_no.'-00000000000',
                         'port_id' => null,
                         'clr_id' => null,
                         'mr_order_entry_order_id' => null,
+                        'order_exfactory_date' => $order->order_delivery_date,
                         'entry_status' => null
                     );
                    
@@ -3237,8 +3254,6 @@ class SalesContractController extends Controller
                  
                     }
                 };
-
-       
 
             $sales_order = collect($poData)
             ->groupBy("po_no", true)
@@ -3252,7 +3267,6 @@ class SalesContractController extends Controller
                 return $p;
             })
             ->sortBy("id");
-
 
            $sales->amndment_no = $amend_info->amend_no;
            $sales->amndment_date = $amend_info->elc_amend_date;

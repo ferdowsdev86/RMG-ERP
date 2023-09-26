@@ -235,7 +235,7 @@ width:  100% !important;
                     @endforeach
                     @endif
                 </select>
-            </div> 
+            </div>
         </div>
     </div>
 </div>
@@ -247,6 +247,7 @@ width:  100% !important;
                     <th>{{ __('Payment Term') }}</th>
                     <th  width="15%">{{ __('Payment Percent') }}</th>
                     <th width="15%">{{__('Day Duration')}}</th>
+                    <th width="15%">Service Payment Stage</th>
                     <th  width="15%">{{__('Type')}}</th>
                     <th class="text-center">{{__('Action')}}</th>
                 </tr>
@@ -281,22 +282,28 @@ width:  100% !important;
                         </td>
                         <td>
                             <div class="input-group input-group-md mb-12 d-">
-
+                                <select name="old_service_payment[{{ $relPaymentTerm->id }}]" id="servicePayment_e{{$relPaymentTerm->id}}" class="form-control" >
+                                    <option value="">Select One</option>
+                                    <option value="0" @if($relPaymentTerm->service_payment == 0) selected @endif>Initial</option>
+                                    <option value="1" @if($relPaymentTerm->service_payment == 1) selected @endif>Half Done</option>
+                                    <option value="2" @if($relPaymentTerm->service_payment == 2) selected @endif>Complete</option>
+                                </select>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="input-group input-group-md mb-12 d-">
                                 <select name="old_type[{{ $relPaymentTerm->id }}]" id="type_e{{$relPaymentTerm->id}}" class="form-control"  required>
                                     <option value="{{ null }}">Select One</option>
-
                                     <option value="{{\App\Models\PmsModels\SupplierPaymentTerm::ADVANCE}}"  @if($relPaymentTerm->type==\App\Models\PmsModels\SupplierPaymentTerm::ADVANCE) selected
                                         @endif>
-                                    Account Payee-cheque        
+                                    Account Payee-cheque
                                     </option>
                                     <option value="{{\App\Models\PmsModels\SupplierPaymentTerm::DUE}}"  @if($relPaymentTerm->type==\App\Models\PmsModels\SupplierPaymentTerm::DUE) selected
                                         @endif>
                                     Cash Cheque
                                     </option>
                                 </select>
-
                             </div>
-
                         </td>
                         <td>
 
@@ -333,7 +340,7 @@ width:  100% !important;
 <div class="card-body bordered">
     <h5 class="floating-title">Corporate Address</h5>
     <div class="row">
-       
+
 
         @include('pms.backend.pages.suppliers.element',[
             'div' => 'col-md-6', 'slug' => 'corporate_village', 'text' => ucwords('village'), 'placeholder' => ucwords('village'), 'value' => (isset($corporateAddress->id) ? $corporateAddress->village : '')
@@ -372,16 +379,16 @@ width:  100% !important;
         <div class="card-body bordered">
             <h5 class="floating-title">Factory Address</h5>
             <div class="row">
-                
+
                 @include('pms.backend.pages.suppliers.element',[
                     'div' => 'col-md-6', 'slug' => 'factory_village', 'text' => ucwords('village'), 'placeholder' => ucwords('village'), 'value' => (isset($factoryAddress->id) ? $factoryAddress->village : '')
                     ])
-                    
+
                 @include('pms.backend.pages.suppliers.element',[
                     'div' => 'col-md-6', 'slug' => 'factory_road', 'text' => ucwords('road'), 'placeholder' => ucwords('road'), 'value' => (isset($factoryAddress->id) ? $factoryAddress->road : ''), 'required' => false
                     ])
 
-                
+
                 </div>
                 <div class="row">
                     @include('pms.backend.pages.suppliers.element',[
@@ -611,6 +618,16 @@ width:  100% !important;
                             '<input type="number" name="day_duration[]" id="dayDuration_'+x+'" class="form-control day-durations" min="1" max="9999" placeholder="Day" onchange="validatePaymentTerms()" onkeyup="validatePaymentTerms()"/></div>\n' +
                             '                                    </td>\n' +
                             '                                    <td>\n' +
+                            '                                       <div class="input-group input-group-md mb-12 d-">\n'+
+                            '                                           <select name="service_payment[]" id="servicePayment_'+x+'" class="form-control" >\n'+
+                            '                                                   <option value="">Select One</option>\n'+
+                            '                                                   <option value="0">Initial</option>\n'+
+                            '                                                   <option value="1">Half Done</option>\n'+
+                            '                                                   <option value="2">Complete</option>\n'+
+                            '                                            </select>\n'+
+                            '                                       </div>\n'+
+                            '                                    </td>\n' +
+                            '                                    <td>\n' +
                             '                                        <div class="input-group input-group-md mb-12 d-">\n' +
                             '\n' +
                             '                                            <select name="type[]" id="type_' + x + '" class="form-control">\n' +
@@ -716,7 +733,7 @@ $(document).ready(function() {
             dataType: 'json',
             data: new FormData(this),
             contentType: false,
-            processData: false, 
+            processData: false,
         })
         .done(function(response) {
             if(response.success){

@@ -16,6 +16,7 @@ class SupplierPaymentTerm extends Model
         'payment_percent',
         'day_duration',
         'type',
+        'service_payment',
         'remarks',
     ];
 

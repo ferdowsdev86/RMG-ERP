@@ -465,14 +465,50 @@
                                         <label :for="'unit'">Unit</label>
                                     </div>
                                 </div>
-                                <div class="col-6 pb-0">
-                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                        <v-select v-model="fields.supplier_id" :options="transportNameList"
-                                                  label="supplier" :reduce="(transport) => transport.id"
-                                                  placeholder="Choose Supplier..."></v-select>
-                                        <label :for="'supplier'">Supplier</label>
+                                <template v-if="insuranceList">
+                                    <div class="col-6 pb-0">
+                                        <div class="form-group has-required has-float-label">
+                                            <v-select v-model="fields.btb_master_id" :filterable="false"
+                                               :options="lcList" label="lc_number"
+                                                :reduce="(lc) => lc.id" @search="onSearchLC" id="lc_number"
+                                                placeholder="Type to search ILC No ...">
+                                                <template slot="no-options">
+                                                    Type to search ILC No.
+                                                    ...
+                                                </template>
+                                            </v-select>
+                                            <label for="lc_number">ILC Number</label>
+                                        </div>
                                     </div>
-                                </div>
+                                    <div class="col-6 pb-0">
+                                        <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                            <v-select v-model="fields.insurance_company_id" :options="attributes.insurance_companies"
+                                            label="company_name" :reduce="company=>company.id" id="insurance_company_id">
+                                            </v-select>
+                                            <label :for="'supplier'">Insurance Company</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 pb-0">
+                                        <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                            <v-select  v-model="fields.coa_id"
+                                                        :options="attributes.chart_of_accounts" label="value" id="coa_id" :reduce="(acc) => acc.id"
+                                                        :selectable="acc => acc.selectable"
+                                                        placeholder="Select Account..."/>
+                                            <label :for="'coa_id'">Ledger Account</label>
+                                        </div>
+                                    </div>
+                                </template>
+                                <template v-else>
+                                    <div class="col-6 pb-0" >
+                                        <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                            <v-select v-model="fields.supplier_id" :options="transportNameList"
+                                                    label="supplier" :reduce="(transport) => transport.id"
+                                                    placeholder="Choose Supplier..."></v-select>
+                                            <label :for="'supplier'">Supplier</label>
+                                        </div>
+                                    </div>
+                                </template>
+
 
                                 <div class="col-6 pb-0 mt-2" style="margin-bottom: 0px;">
                                     <div class="row">
@@ -814,6 +850,7 @@ export default {
             expenseDialog: false,
             confirmDialog: false,
             invoiceDialog: false,
+            insuranceList:false,
             url: window.location.origin,
             loading: true,
             totalDesserts: 0,
@@ -858,6 +895,9 @@ export default {
                 amount: "",
                 remarks: "",
                 commercial_invoice: "",
+                btb_master_id: "",
+                insurance_company_id: "",
+                chart_of_accounts: "",
                 truck_no: "",
                 supplier_id: "",
                 unit_id: "",
@@ -977,7 +1017,8 @@ export default {
                 },
                 filter: {},
             },
-            timer: null
+            timer: null,
+            lcList:[]
         };
     },
 
@@ -1344,6 +1385,23 @@ export default {
         },
 
         // for Data Table
+        onSearchLC(search, loading) {
+            if (search.length) {
+                loading(true);
+                axios
+                    .get(`/commercial/import/search-lc-list/${search}`)
+                    .then((response) => {
+                        this.lcList = response.data;
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    })
+                    .finally(() => {
+                        loading(false);
+                    });
+            }
+        },
 
         setOrderable(orderBy, orderDir) {
             this.options.request.orderBy = orderBy;
@@ -1396,9 +1454,13 @@ export default {
             }
         },
         set_bill_type(){
+            this.insuranceList = false;
             if(this.fields.bill_receive_type=='22'){
                 $("#billReceiveDialog").modal("hide");
                 this.CNFChargeImport = true;
+            }
+            if(this.fields.bill_receive_type=='13'){
+                this.insuranceList = true;
             }
         }
     },

@@ -253,100 +253,122 @@
                                                     <h5 class="floating-title">
                                                         ELC Information
                                                     </h5>
-                                                    <div class="row py-3">
-                                                        <div class="col-md-3 col-sm-4 px-1 pt-0 pb-3">
-                                                            <div class="form-group has-required m-0 has-float-label select-search-group">
-                                                                <v-select v-model="fields.file_id" :filterable="false" :options="files" label="file_no"
-                                                                :reduce="(file) => file.id" @search="onSearchFile" id="file_no" placeholder="Search File No. ... ...">
-                                                                    <template slot="no-options">
-                                                                        Type to
-                                                                        search
-                                                                        file no.
-                                                                        ...
-                                                                    </template>
-                                                                </v-select>
-                                                                <label for="file_no">File No.</label>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-md-3 col-sm-4 px-1 pt-0 pb-3">
-                                                            <div class="form-group has-required m-0 has-float-label select-search-group">
-                                                                <v-select v-model="fields.buyer_id" id="buyer_id" :options="attributes.buyers" label="b_shortname" :reduce="(buyer) => buyer.b_id" placeholder="Choose Buyer ..."></v-select>
-                                                                <label for="buyer_id">Buyer</label>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-md-3 col-sm-4 px-1 pt-0 pb-3">
-                                                            <div class="form-group has-required has-float-label">
-                                                                <input type="text" id="code" class="form-control"
-                                                                    v-model="fields.elc_no" autocomplete="off" />
-                                                                <label for="code">ELC NO.</label>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-md-3 col-sm-4 px-1 pt-0 pb-3">
-                                                            <div class="form-group has-required has-float-label">
-                                                                <input type="date" id="code" class="form-control"
-                                                                    v-model="fields.elc_date" autocomplete="off" />
-                                                                <label for="code">ELC Date</label>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-md-3 col-sm-4 px-1 pt-0 pb-3">
-                                                            <div class="form-group has-required has-float-label">
-                                                                <v-select
-                                                                    class="select-data"
-                                                                    id="buyer_bank"
-                                                                    v-model="fields.buyer_bank_id"
-                                                                    :options="attributes.banks"
-                                                                    label="bank_name"
-                                                                    :reduce="(bank) => bank.id"
-                                                                    placeholder="Choose Bank..."
-                                                                    @input="bankToBranch(fields.buyer_bank_id,1)"
-                                                                ></v-select>
-                                                                <label for="buyer_bank">Buyer Bank</label>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-md-3 col-sm-4 px-1 pt-0 pb-3">
-                                                            <div class="form-group has-required has-float-label">
-                                                                <v-select
-                                                                    class="select-data"
-                                                                    id="buyer_bank_branch_id"
-                                                                    v-model="fields.buyer_bank_branch_id"
-                                                                    :options="buyer_bank_branches"
-                                                                    label="branch_name"
-                                                                    :reduce="(branch) => branch.id"
-                                                                ></v-select>
+                                                    <div class="row">
+                                                        <div class="col-md-8">
+                                                            <div class="row  py-3">
+                                                                <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3">
+                                                                    <div class="form-group has-required m-0 has-float-label select-search-group">
+                                                                        <v-select v-model="fields.file_id" :filterable="false" :options="files" label="file_no"
+                                                                        :reduce="(file) => file.id" @search="onSearchFile" @input="getContractList" id="file_no" placeholder="Search File No. ... ...">
+                                                                            <template slot="no-options">
+                                                                                Type to
+                                                                                search
+                                                                                file no.
+                                                                                ...
+                                                                            </template>
+                                                                        </v-select>
+                                                                        <label for="file_no">File No.</label>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-3 col-sm-4 px-1 pt-0 pb-3">
+                                                                    <div class="form-group has-required m-0 has-float-label select-search-group">
+                                                                        <v-select v-model="fields.buyer_id" id="buyer_id" :options="attributes.buyers" label="b_name" :reduce="(buyer) => buyer.b_id" placeholder="Choose Buyer ..."></v-select>
+                                                                        <label for="buyer_id">Buyer</label>
+                                                                    </div>
+                                                                </div>
 
-                                                                <label for="buyer_bank_branch_id">Buyer Bank Branch</label>
+                                                                <div class="col-md-3 col-sm-4 px-1 pt-0 pb-3">
+                                                                    <div class="form-group has-required has-float-label">
+                                                                        <input type="text" id="code" class="form-control"
+                                                                            v-model="fields.elc_no" autocomplete="off" />
+                                                                        <label for="code">ELC NO.</label>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3">
+                                                                    <div class="form-group has-required has-float-label">
+                                                                        <input type="date" id="code" class="form-control"
+                                                                            v-model="fields.elc_date" autocomplete="off" />
+                                                                        <label for="code">ELC Date</label>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3">
+                                                                    <div class="form-group has-required has-float-label">
+                                                                        <input type="date" id="expiry" class="form-control"
+                                                                            v-model="fields.expiry_date" autocomplete="off" />
+                                                                        <label for="expiry">Expiry Date</label>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-12 col-sm-4 px-1 pt-0 pb-3">
+                                                                    <div class="form-group has-required m-0 has-float-label select-search-group">
+                                                                        <v-select v-model="fields.sc_id" multiple id="sc_id" :options="sc_list" label="sc_no" :reduce="(sc) => sc.sc_id" placeholder="Choose S/C ..."></v-select>
+                                                                        <label for="sc_id">Sales Contract</label>
+                                                                    </div>
+                                                                </div>
                                                             </div>
                                                         </div>
-                                                        <div class="col-md-3 col-sm-4 px-1 pt-0 pb-3">
-                                                            <div class="form-group has-required has-float-label">
-                                                                <v-select
-                                                                    class="select-data"
-                                                                    id="lean_bank_id"
-                                                                    v-model="fields.lean_bank_id"
-                                                                    :options="attributes.banks"
-                                                                    label="bank_name"
-                                                                    :reduce="(bank) => bank.id"
-                                                                    placeholder="Choose Bank..."
-                                                                    @input="bankToBranch(fields.lean_bank_id,2)"
-                                                                ></v-select>
-                                                                <label for="lean_bank_id">Lean Bank</label>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-md-3 col-sm-4 px-1 pt-0 pb-3">
-                                                            <div class="form-group has-required has-float-label">
-                                                                <v-select
-                                                                    class="select-data"
-                                                                    id="lean_bank_branch_id"
-                                                                    v-model="fields.lean_bank_branch_id"
-                                                                    :options="lean_bank_branches"
-                                                                    label="branch_name"
-                                                                    :reduce="(branch) => branch.id"
-                                                                ></v-select>
-                                                                <label for="lean_bank_branch_id">Lean Bank Branch</label>
-                                                            </div>
-                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="row py-3">
+                                                                <div class="col-md-6 col-sm-4 px-1 pt-0 pb-3">
+                                                                    <div class="form-group has-required has-float-label">
+                                                                        <v-select
+                                                                            class="select-data"
+                                                                            id="buyer_bank"
+                                                                            v-model="fields.buyer_bank_id"
+                                                                            :options="attributes.banks"
+                                                                            label="bank_name"
+                                                                            :reduce="(bank) => bank.id"
+                                                                            placeholder="Choose Bank..."
+                                                                            @input="bankToBranch(fields.buyer_bank_id,1)"
+                                                                        ></v-select>
+                                                                        <label for="buyer_bank">Buyer Bank</label>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-6 col-sm-4 px-1 pt-0 pb-3">
+                                                                    <div class="form-group has-required has-float-label">
+                                                                        <v-select
+                                                                            class="select-data"
+                                                                            id="buyer_bank_branch_id"
+                                                                            v-model="fields.buyer_bank_branch_id"
+                                                                            :options="buyer_bank_branches"
+                                                                            label="branch_name"
+                                                                            :reduce="(branch) => branch.id"
+                                                                        ></v-select>
+
+                                                                        <label for="buyer_bank_branch_id">Buyer Bank Branch</label>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-6 col-sm-4 px-1 pb-3" style="padding-top: 6px !important;">
+                                                                    <div class="form-group has-required has-float-label">
+                                                                        <v-select
+                                                                            class="select-data"
+                                                                            id="lean_bank_id"
+                                                                            v-model="fields.lean_bank_id"
+                                                                            :options="attributes.banks"
+                                                                            label="bank_name"
+                                                                            :reduce="(bank) => bank.id"
+                                                                            placeholder="Choose Bank..."
+                                                                            @input="bankToBranch(fields.lean_bank_id,2)"
+                                                                        ></v-select>
+                                                                        <label for="lean_bank_id">Lean Bank</label>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-6 col-sm-4 px-1 pb-3"  style="padding-top: 6px !important;">
+                                                                    <div class="form-group has-required has-float-label">
+                                                                        <v-select
+                                                                            class="select-data"
+                                                                            id="lean_bank_branch_id"
+                                                                            v-model="fields.lean_bank_branch_id"
+                                                                            :options="lean_bank_branches"
+                                                                            label="branch_name"
+                                                                            :reduce="(branch) => branch.id"
+                                                                        ></v-select>
+                                                                        <label for="lean_bank_branch_id">Lean Bank Branch</label>
+                                                                    </div>
+                                                                </div>
 
 
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -390,49 +412,59 @@
                                                                                         <table class="table table-bordered table-striped c-table table-sm" cellpadding="0"
                                                                                                 cellspacing="0" border="0">
                                                                                                 <thead>
-                                                                                                    <th style="vertical-align: middle" class="text-center bg-primary"></th>
-                                                                                                    <th style="vertical-align: middle" class="text-center bg-primary">Sl No.</th>
-                                                                                                    <th style="vertical-align: middle" class="text-center bg-primary">SC No.</th>
-                                                                                                    <th style="vertical-align: middle" class="text-center bg-primary">SC Issue Date</th>
-                                                                                                    <th style="vertical-align: middle" class="text-center bg-primary">SC Expire Date</th>
-                                                                                                    <th style="vertical-align: middle" class="text-center bg-primary">SC Value</th>
-                                                                                                    <th style="vertical-align: middle" class="text-center bg-primary">Total PO</th>
-                                                                                                    <th style="vertical-align: middle" class="text-center bg-primary">Total PO Qty</th>
-                                                                                                    <th style="vertical-align: middle" class="text-center bg-primary">Total PO Value</th>
-                                                                                                    <th style="vertical-align: middle" class="text-center bg-primary"><i class="fa fa-trash text-white"></i></th>
+                                                                                                    <tr>
+                                                                                                        <th class="table-head-sticky bg-primary text-center" width="25px">SL</th>
+                                                                                                        <th class="table-head-sticky bg-primary text-center">PO No.</th>
+                                                                                                        <th class="table-head-sticky bg-primary text-center">S/C No.</th>
+                                                                                                        <th class="table-head-sticky bg-primary text-center">Order No.</th>
+                                                                                                        <th class="table-head-sticky bg-primary text-center">Style No.</th>
+                                                                                                        <th class="table-head-sticky bg-primary text-center">Country</th>
+                                                                                                        <th class="table-head-sticky bg-primary text-center">Color</th>
+                                                                                                        <th class="table-head-sticky bg-primary text-center">Delivery Date</th>
+                                                                                                        <th class="table-head-sticky bg-primary text-center">Qty</th>
+                                                                                                        <th class="table-head-sticky bg-primary text-center">Price</th>
+                                                                                                        <th class="table-head-sticky bg-primary text-center">Value</th>
+                                                                                                        <th style="vertical-align: middle" class="text-center bg-primary"><i class="fa fa-trash text-white"></i></th>
+                                                                                                    </tr>
+
                                                                                                 </thead>
                                                                                                 <tbody>
                                                                                                     <template v-if="Object.values(amend.items).length > 0">
-                                                                                                        <tr v-for="(sc, k) in amend.items" :key="k">
-                                                                                                            <td class="text-center">
-                                                                                                                <button type="button" @click="contractPOList(sc,k)" :disabled="parseFloat(amend.total_value) > 0 ? false : true" class="btn btn-sm btn-warning"><i class="fa fa-list-ol"></i></button>
+                                                                                                        <tr v-for="(po, k) in amend.items" :key="k">
+                                                                                                            <td class="text-center">{{ k + 1 }}</td>
+                                                                                                            <td class="text-left">{{ po.po_no }}</td>
+                                                                                                            <td class="text-left">{{ po.sc_no }}</td>
+                                                                                                            <td class="text-left">{{ po.order_code }}</td>
+                                                                                                            <td class="text-left">{{ po.stl_no }}</td>
+                                                                                                            <td class="text-center">{{ po.cnt_name }}</td>
+                                                                                                            <td class="text-center">{{ po.clr_name }}</td>
+                                                                                                            <td class="text-center">{{ po.fob_date }}</td>
+                                                                                                            <td style="width:100px;">
+                                                                                                                <input type="text" style="width:100px;" @input="calculatePoRow(po,1)" class="form-control text-center" :id="`elc_po_qty_${po.po_id}`" v-model="po.elc_po_qty" />
                                                                                                             </td>
-                                                                                                            <td class="text-center">{{ k+1 }}</td>
-                                                                                                            <td class="text-center">{{ sc.sc_no }}</td>
-                                                                                                            <td class="text-center">{{sc.sc_date}}</td>
-                                                                                                            <td class="text-center">{{sc.close_date}}</td>
-                                                                                                            <td class="text-right">{{sc.sc_value}}</td>
-                                                                                                            <td class="text-center">{{sc.sc_po.length}}</td>
-                                                                                                            <td class="text-center">{{sc.total_po_qty}}</td>
-                                                                                                            <td class="text-right">{{sc.total_po_value}}</td>
-                                                                                                            <td class="text-center"><button type="button" class="btn btn-sm btn-danger" @click="removeSC(amend,k)"><i class="fa fa-trash text-white"></i></button></td>
+                                                                                                            <td style="width:100px;">
+                                                                                                                <input type="text" style="width:100px;" @input="calculatePoRow(po,1)" class="form-control text-right" :id="`elc_po_price_${po.po_id}`" v-model="po.elc_po_price" />
+                                                                                                            </td>
+                                                                                                            <td class="text-right" style="width:100px;">
+                                                                                                                {{ po.elc_po_value }}
+                                                                                                            </td>
+                                                                                                            <td class="text-center"><button type="button" class="btn btn-sm btn-danger" @click="removePO(amend,k)"><i class="fa fa-trash text-white"></i></button></td>
                                                                                                         </tr>
                                                                                                     </template>
                                                                                                     <template v-else>
-                                                                                                        <tr><td colspan="9" class="text-center text-danger">No Data Found</td></tr>
+                                                                                                        <tr><td colspan="12" class="text-center text-danger">No Data Found</td></tr>
                                                                                                     </template>
                                                                                                     <tr>
                                                                                                         <td class="text-center">
                                                                                                             <button type="button"
                                                                                                                 class="btn btn-sm btn-success"
-                                                                                                                title="Show Sales Contract List" @click="getContractList()">
+                                                                                                                title="Show Sales Contract List" @click="contractPOList()" :disabled="parseFloat(amend.total_value) > 0 ? false : true">
                                                                                                                 <i class="fa fa-list"></i>
                                                                                                             </button>
                                                                                                         </td>
-                                                                                                        <td colspan="4"><b>Total</b></td>
-                                                                                                        <td  class="text-right"><b>{{amend.total_sc_value}}</b></td>
-                                                                                                        <td class="text-center"><b>{{amend.total_po}}</b></td>
-                                                                                                        <td class="text-center"><b>{{amend.total_qty}}</b></td>
+                                                                                                        <td colspan="7"><b>Total</b></td>
+                                                                                                        <td class="text-center"><b>{{amend.total_po_qty}}</b></td>
+                                                                                                        <td></td>
                                                                                                         <td class="text-right"><b>{{amend.total_po_value}}</b></td>
                                                                                                         <td></td>
                                                                                                     </tr>
@@ -488,106 +520,6 @@
         </div>
         <!-- End :: ELC Amend -->
 
-        <!-- Start :: Sales Contract Modal -->
-        <div v-if="contract_modal" id="right_modal_item" role="dialog" aria-labelledby="right_modal_item"
-            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
-            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:95% !important;">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <a class="view prev_btn-job" @click="contract_modal = false" data-toggle="tooltip"
-                            data-dismiss="modal" data-placement="top" title="" data-original-title="Payment Planning">
-                            <i class="las la-chevron-left"></i>
-                        </a>
-                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">SC List</h5>
-                        <button type="button" class="close" @click="contract_modal = false" data-dismiss="modal"
-                            aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-                    <div class="modal-body py-2" style="padding-top: 20px">
-                        <div class="row" v-if="sc_loader">
-                            <div class="col">
-                                <div class="panel">
-                                    <div class="panel-body pt-5">
-                                        <div class="pageload report-section-fixed">
-                                            <div class="animationLoading">
-                                                <div id="container-loader">
-                                                    <div id="one"></div>
-                                                    <div id="two"></div>
-                                                    <div id="three"></div>
-                                                </div>
-                                                <div id="four"></div>
-                                                <div id="five"></div>
-                                                <div id="six"></div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row mt-2" v-else>
-                            <div class="col-md-12 py-0 sticky-search">
-                                <div class="icon-input">
-                                    <input class="form-control float-right bg-white" style="width: 250px;margin-bottom:0 !important;" type="text"
-                                        v-model="searchValue" placeholder="Search..." />
-                                    <i class="fa fa-search"></i>
-                                </div>
-                            </div>
-                            <div class="col-md-12 table-responsive" style="margin-bottom:100px;">
-                                <table class="table table-bordered table-striped c-table table-sm">
-                                    <thead>
-                                            <th style="vertical-align: middle;width:50px;" class="sticky-head text-center bg-primary">
-                                                <div class="custom-control custom-checkbox custom-control-inline move-checkbox" style="margin-left: 10px;">
-                                                    <input type="checkbox" class="custom-control-input" :id="'item-check-pi'"
-                                                        v-model="isCheckAll" @click="selectAllSC()" />
-                                                    <label class="custom-control-label" :for="'item-check-pi'"></label>
-                                                </div>
-                                            </th>
-                                            <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Sl No.</th>
-                                            <th style="vertical-align: middle" class="sticky-head text-center bg-primary">SC No.</th>
-                                            <th style="vertical-align: middle" class="sticky-head text-center bg-primary">SC Issue Date</th>
-                                            <th style="vertical-align: middle" class="sticky-head text-center bg-primary">SC Expire Date</th>
-                                            <th style="vertical-align: middle" class="sticky-head text-center bg-primary">SC Value</th>
-                                    </thead>
-                                    <tbody>
-                                        <template v-if="Object.values(contractList).length > 0">
-                                                <tr v-for="(item, k) in contractList" :key="k">
-                                                    <td class="text-center">
-                                                        <div class="custom-control custom-checkbox custom-control-inline move-checkbox" style="margin-left: 10px;">
-                                                            <input type="checkbox" class="custom-control-input" :id="'item-check-' + (k+1)" v-model="amend_sc_list" :value="item.sc_id" @change="selectSC()" />
-                                                            <label class="custom-control-label" :for="'item-check-' + (k+1)"></label>
-                                                        </div>
-                                                    </td>
-                                                    <td class="text-center">{{ k+1 }}</td>
-                                                    <td class="text-center">{{ item.sc_no }}</td>
-                                                    <td class="text-center">{{ item.sc_date }}</td>
-                                                    <td class="text-center">{{item.close_date}}</td>
-                                                    <td class="text-right">{{item.sc_value}}</td>
-                                                </tr>
-                                        </template>
-                                        <template v-else>
-                                            <tr><td colspan="6" class="text-center text-danger">No Data Found</td></tr>
-                                        </template>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-
-                        <div class="modal-footer">
-                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
-                                @click="contract_modal = false">
-                                <i class="las la-times"></i> Close
-                            </button>
-                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
-                                @click="confirmSelectedSC()">
-                                <i class="las la-check"></i> Confirm
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <!-- End :: Sales Contract Modal -->
 
         <!-- Start :: PO List Modal -->
         <div v-if="po_modal" id="right_modal_item" role="dialog" aria-labelledby="right_modal_item"
@@ -600,7 +532,7 @@
                             <i class="las la-chevron-left"></i>
                         </a>
                         <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
-                            Amend {{ fields.amends[amend_index].amend_no }} - SC {{ fields.amends[amend_index].items[amend_sc_index].sc_no }} PO List
+                            Amend {{ fields.amends[amend_index].amend_no }} PO List
                         </h5>
                         <button type="button" class="close" @click="po_modal = false" data-dismiss="modal"
                             aria-label="Close">
@@ -642,6 +574,7 @@
                                         <tr>
                                             <th class="table-head-sticky bg-primary text-center" width="25px">SL</th>
                                             <th class="table-head-sticky bg-primary text-center">PO No.</th>
+                                            <th class="table-head-sticky bg-primary text-center">S/C No.</th>
                                             <th class="table-head-sticky bg-primary text-center">Order No.</th>
                                             <th class="table-head-sticky bg-primary text-center">Style No.</th>
                                             <th class="table-head-sticky bg-primary text-center">Country</th>
@@ -669,6 +602,9 @@
                                                 {{ po.po_no }}
                                             </td>
                                             <td class="text-left">
+                                                {{ po.sc_no }}
+                                            </td>
+                                            <td class="text-left">
                                                 {{ po.order_code }}
                                             </td>
                                             <td class="text-left">
@@ -690,10 +626,10 @@
                                                 {{ po.upx }}
                                             </td>
                                             <td style="width:100px;">
-                                                <input type="text" style="width:100px;" @input="calculatePoRow(po)" class="form-control text-center" :id="`elc_po_qty_${po.po_id}`" v-model="po.elc_po_qty" />
+                                                <input type="text" style="width:100px;" @input="calculatePoRow(po,2)" class="form-control text-center" :id="`elc_po_qty_${po.po_id}`" v-model="po.elc_po_qty" />
                                             </td>
                                             <td style="width:100px;">
-                                                <input type="text" style="width:100px;" @input="calculatePoRow(po)" class="form-control text-right" :id="`elc_po_price_${po.po_id}`" v-model="po.elc_po_price" />
+                                                <input type="text" style="width:100px;" @input="calculatePoRow(po,2)" class="form-control text-right" :id="`elc_po_price_${po.po_id}`" v-model="po.elc_po_price" />
                                             </td>
                                             <td class="text-right" style="width:100px;">
                                                 {{ po.elc_po_value }}
@@ -712,7 +648,7 @@
                         </div>
 
                         <div class="modal-footer">
-                            <div class="col-md-4 col-sm-6 px-1 py-0 mr-5"  style="display: flex;justify-content: space-between;">
+                            <div class="col-md-6 col-sm-6 px-1 py-0 mr-5"  style="display: flex;justify-content: space-between;">
                                 <div class="form-group has-required has-float-label mb-0">
                                     <input type="text" v-model="fields.amends[amend_index].total_value" id="amend_value" style="width:135px;"
                                         class="form-control text-right" readonly placeholder="0.00">
@@ -723,12 +659,17 @@
                                         class="form-control text-right" readonly placeholder="0.00">
                                     <label for="po_value">PO Value</label>
                                 </div>
+
                                 <div class="form-group has-required has-float-label mb-0">
                                     <input type="text" :value="(parseFloat(fields.amends[amend_index].total_value) - parseFloat(total_selected_value)).toFixed(2)" id="amend_value" style="width:135px;"
                                         class="form-control text-right" readonly placeholder="0.00">
                                     <label for="amend_value">Remaining Value</label>
                                 </div>
-
+                                <div class="form-group has-required has-float-label mb-0">
+                                    <input type="text" v-model="total_selected_qty" id="po_value" style="width:135px;"
+                                        class="form-control text-right" readonly placeholder="0.00">
+                                    <label for="po_value">PO Qty</label>
+                                </div>
                             </div>
                             <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
                                 @click="po_modal = false">
@@ -860,6 +801,7 @@
                                                                                                 <thead>
                                                                                                     <th style="vertical-align: middle" class="text-center bg-primary"></th>
                                                                                                     <th style="vertical-align: middle" class="text-center bg-primary">Sl No.</th>
+                                                                                                    <th style="vertical-align: middle" class="text-center bg-primary">PO No.</th>
                                                                                                     <th style="vertical-align: middle" class="text-center bg-primary">SC No.</th>
                                                                                                     <th style="vertical-align: middle" class="text-center bg-primary">SC Issue Date</th>
                                                                                                     <th style="vertical-align: middle" class="text-center bg-primary">SC Expire Date</th>
@@ -872,7 +814,7 @@
                                                                                                     <template v-if="Object.values(amend.items).length > 0">
                                                                                                         <tr v-for="(sc, k) in amend.items" :key="k">
                                                                                                             <td class="text-center">
-                                                                                                                <button type="button" @click="showElcScPOList(amend.id,sc.sc_id)" :disabled="parseFloat(amend.total_value) > 0 ? false : true" class="btn btn-sm btn-warning"><i class="fa fa-list-ol"></i></button>
+                                                                                                                <button type="button" @click="contractPOList()" :disabled="parseFloat(amend.total_value) > 0 ? false : true" class="btn btn-sm btn-warning"><i class="fa fa-list-ol"></i></button>
                                                                                                             </td>
                                                                                                             <td class="text-center">{{ k+1 }}</td>
                                                                                                             <td class="text-center">{{ sc.sc_no }}</td>
@@ -921,6 +863,7 @@
                                                                     <tr class="sticky-head">
                                                                         <th class="bg-primary text-center" width="25px">SL</th>
                                                                         <th class="bg-primary text-center">PO No.</th>
+                                                                        <th class="bg-primary text-center">S/C No.</th>
                                                                         <th class="bg-primary text-center">Order No.</th>
                                                                         <th class="bg-primary text-center">Style No.</th>
                                                                         <th class="bg-primary text-center">Country</th>
@@ -941,39 +884,18 @@
                                                                     </tr>
                                                                     <tr v-show="Object.values(view_po_list).length" v-for="(po, i) in Object.values(view_po_list)" :key="i">
                                                                         <td class="text-center">{{ i + 1 }}</td>
-                                                                        <td class="text-left">
-                                                                            {{ po.po_no }}
-                                                                        </td>
-                                                                        <td class="text-left">
-                                                                            {{ po.order_code }}
-                                                                        </td>
-                                                                        <td class="text-left">
-                                                                            {{ po.stl_no }}
-                                                                        </td>
-                                                                        <td class="text-center">
-                                                                            {{ po.cnt_name }}
-                                                                        </td>
-                                                                        <td class="text-center">
-                                                                            {{ po.clr_name }}
-                                                                        </td>
-                                                                        <td class="text-center">
-                                                                            {{ po.fob_date }}
-                                                                        </td>
-                                                                        <td class="text-center">
-                                                                            {{ po.po_qty }}
-                                                                        </td>
-                                                                        <td class="text-right">
-                                                                            {{ po.upx }}
-                                                                        </td>
-                                                                        <td style="width:100px;">
-                                                                            {{ po.elc_po_qty }}
-                                                                        </td>
-                                                                        <td style="width:100px;">
-                                                                            {{ po.elc_po_price }}
-                                                                        </td>
-                                                                        <td class="text-right" style="width:100px;">
-                                                                            {{ po.elc_po_value }}
-                                                                        </td>
+                                                                        <td class="text-left">{{ po.po_no }}</td>
+                                                                        <td class="text-left">{{ po.sc_no }}</td>
+                                                                        <td class="text-left">{{ po.order_code }}</td>
+                                                                        <td class="text-left">{{ po.stl_no }}</td>
+                                                                        <td class="text-center">{{ po.cnt_name }}</td>
+                                                                        <td class="text-center">{{ po.clr_name }}</td>
+                                                                        <td class="text-center">{{ po.fob_date }}</td>
+                                                                        <td class="text-center">{{ po.po_qty }}</td>
+                                                                        <td class="text-right">{{ po.upx }}</td>
+                                                                        <td style="width:100px;">{{ po.elc_po_qty }}</td>
+                                                                        <td style="width:100px;">{{ po.elc_po_price }}</td>
+                                                                        <td class="text-right" style="width:100px;">{{ po.elc_po_value }}</td>
                                                                     </tr>
                                                                 </tbody>
                                                             </table>
@@ -1038,6 +960,7 @@ export default {
             sc_po_list:[],
             elc_invoice_po_list:[],
             total_selected_value:0,
+            total_selected_qty:0,
             view_po_list:[],
             top: "0px",
             left: "0px",
@@ -1191,22 +1114,6 @@ export default {
 
     },
     computed: {
-        contractList() {
-            let resultArray = this.sc_list;
-            if (this.searchValue != "" && this.searchValue) {
-                resultArray = resultArray.filter((item) => {
-                    return (
-                        item.code
-                            ?.toLowerCase()
-                            .includes(this.searchValue.toLowerCase().trim()) ||
-                        item.sc_no
-                            ?.toLowerCase()
-                            .includes(this.searchValue.toLowerCase().trim())
-                    );
-                });
-            }
-            return resultArray;
-        },
         poList() {
             let resultArray = this.sc_po_list;
             if (this.poSearchValue != "" && this.poSearchValue) {
@@ -1351,22 +1258,10 @@ export default {
         {
             if(this.fields.file_id)
             {
-                this.sc_loader = true;
                 this.sc_list = [];
-                this.amend_sc_list = [];
-                this.isCheckAll = false;
-                this.contract_modal = true;
-                this.searchValue= "";
-
                 axios.get(`/commercial/export/elc-contract-list/${this.fields.file_id}`)
                     .then((response) => {
-
                         this.sc_list = Object.values(response.data);
-                        this.amend_sc_list = Object.values(this.fields.amends[this.amend_index].items).length > 0 ? (this.fields.amends[this.amend_index].items).map(value => value.sc_id) : [];
-                        if (this.sc_list.length === this.amend_sc_list.length) {
-                            this.isCheckAll = true;
-                        }
-                        this.sc_loader = false;
                     })
                     .catch((error) => {
                         console.log(error);
@@ -1377,54 +1272,46 @@ export default {
             }
 
         },
-        contractPOList(sc,index)
+        contractPOList()
         {
-            this.poSearchValue= "";
-            this.po_loader = true;
-            this.sc_po_list = [];
-            this.amend_sc_po_list = [];
-            this.isPOCheckAll = false;
-            this.po_modal = true;
-            this.amend_sc_index = index;
-            this.total_selected_value = 0;
-            axios.get(`/commercial/export/elc-contract-po-list?sc_id=${sc.sc_id}&&elc_id=${this.fields.id}&&elc_amend_id=${this.fields.amends[this.amend_index].id}`)
-                .then((response) => {
+            if(this.fields.sc_id.length)
+            {
+                this.poSearchValue= "";
+                this.po_loader = true;
+                this.sc_po_list = [];
+                this.amend_sc_po_list = [];
+                this.isPOCheckAll = false;
+                this.po_modal = true;
+                // this.amend_sc_index = index;
+                this.total_selected_value = 0;
+                this.total_selected_qty = 0;
+                axios.post(`/commercial/export/elc-contract-po-list`,{
+                    sc_id:this.fields.sc_id,elc_id:this.fields.id,elc_amend_id:this.fields.amends[this.amend_index].id})
+                    .then((response) => {
 
-                    this.sc_po_list = Object.values(response.data);
-                    this.amend_sc_po_list = sc.sc_po.length > 0 ? sc.sc_po.map(po => po.po_id) : [];
-                    if(sc.sc_po.length === 0)
-                    {
-                        this.amend_sc_po_list = this.sc_po_list.filter(po => parseInt(po.elc_id) === parseInt(this.fields.id) && parseInt(po.amend_id) === parseInt(this.fields.amends[this.amend_index].id)).map(po => po.po_id);
-                    }
-                    if (this.sc_po_list.length === this.amend_sc_po_list.length) {
-                        this.isPOCheckAll = true;
-                    }
-                    this.po_loader = false;
-                    this.calculateSelectedPOValue();
-                })
-                .catch((error) => {
-                    console.log(error);
-                    this.errors = true;
-                });
-
-
-        },
-        selectAllSC() {
-            this.isCheckAll = !this.isCheckAll;
-            this.amend_sc_list = [];
-            if (this.contractList.length > 0 && this.isCheckAll === true) {
-                Object.values(this.contractList).forEach((item) => {
-                    this.amend_sc_list.push(item.sc_id);
-                });
+                        this.sc_po_list = Object.values(response.data);
+                        this.amend_sc_po_list =  this.fields.amends[this.amend_index].items.length > 0 ?  this.fields.amends[this.amend_index].items.map(po => po.po_id) : [];
+                        if(this.fields.amends[this.amend_index].items.length === 0)
+                        {
+                            this.amend_sc_po_list = this.sc_po_list.filter(po => parseInt(po.elc_id) === parseInt(this.fields.id) && parseInt(po.amend_id) === parseInt(this.fields.amends[this.amend_index].id)).map(po => po.po_id);
+                        }
+                        // if (this.sc_po_list.length === this.amend_sc_po_list.length) {
+                        //     this.isPOCheckAll = true;
+                        // }
+                        this.po_loader = false;
+                        this.calculateSelectedPOValue();
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    });
+            }else{
+                $.notify('Please select S/C','error');
             }
+
+
         },
-        selectSC() {
-            if (this.contractList.length === this.amend_sc_list.length) {
-                this.isCheckAll = true;
-            }else {
-                this.isCheckAll = false;
-            }
-        },
+
         selectAllPO() {
             this.isPOCheckAll = !this.isPOCheckAll;
             this.amend_sc_po_list = [];
@@ -1443,7 +1330,7 @@ export default {
             this.calculateSelectedPOValue();
         },
 
-        calculatePoRow(po)
+        calculatePoRow(po,type)
         {
             if(parseInt(this.fields.buyer_id) === 51)
             {
@@ -1452,73 +1339,59 @@ export default {
             }else{
                 po.elc_po_value = ((po.elc_po_qty > 0 ? parseFloat(po.elc_po_qty) : 0) * (po.elc_po_price > 0 ? parseFloat(po.elc_po_price) : 0)).toFixed(2);
             }
-            this.calculateSelectedPOValue();
+            if(type === 1)
+            {
+                this.calculate_amend_data();
+            }else{
+                this.calculateSelectedPOValue();
+            }
+
         },
         calculateSelectedPOValue()
         {
             let total_value = 0;
+            let total_qty = 0;
             if (this.amend_sc_po_list.length > 0) {
-                Object.values(this.poList).forEach((item) => {
+                Object.values(this.sc_po_list).forEach((item) => {
                     if(this.amend_sc_po_list.includes(item.po_id))
                     {
                         total_value += parseFloat(item.elc_po_value);
+                        total_qty += parseFloat(item.elc_po_qty);
                     }
                 });
             }
             this.total_selected_value = parseFloat(total_value).toFixed(2);
+            this.total_selected_qty = parseInt(total_qty);
         },
-        confirmSelectedSC() {
-            let total_qty = 0;
-            let total_value = 0;
-            if (this.amend_sc_list.length > 0) {
-                let amend_sc_list = this.fields.amends[this.amend_index].items.length > 0 ? (this.fields.amends[this.amend_index].items).map(value => value.sc_id) : [];
-                Object.values(this.contractList).forEach((item) => {
-                    if(this.amend_sc_list.includes(item.sc_id) && !amend_sc_list.includes(item.sc_id))
-                    {
-                        this.fields.amends[this.amend_index].items.push(Object.assign(item,{sc_po:[],total_po_qty:0,total_po_value:0}));
-                    }
-                });
-                this.contract_modal = false;
-                this.calculate_amend_data();
-            }else{
-                $.notify('Please checked at least one data','error');
-            }
-        },
-
-        calculate_amend_data()
-        {
-            this.fields.amends[this.amend_index].total_sc_value = parseFloat(this.fields.amends[this.amend_index].items.reduce((total, {sc_value}) => parseFloat(total) + parseFloat(sc_value), 0)).toFixed(2);
-            this.fields.amends[this.amend_index].total_qty = parseFloat(this.fields.amends[this.amend_index].items.reduce((total, {total_po_qty}) => parseInt(total) + parseInt(total_po_qty), 0)).toFixed(2);
-            this.fields.amends[this.amend_index].total_po_value = parseFloat(this.fields.amends[this.amend_index].items.reduce((total, {total_po_value}) => parseFloat(total) + parseFloat(total_po_value), 0)).toFixed(2);
-            this.fields.amends[this.amend_index].total_po = parseInt(this.fields.amends[this.amend_index].items.reduce((total, sc) => parseInt(total) + parseInt(sc.sc_po.length), 0));
-        },
-
-        removeSC(amend,k)
+        removePO(amend,k)
         {
             amend.items.splice(k,1);
             this.calculate_amend_data();
         },
-
+        calculate_amend_data()
+        {
+            this.fields.amends[this.amend_index].total_po_qty = parseFloat(this.fields.amends[this.amend_index].items.reduce((total, {elc_po_qty}) => parseInt(total) + parseInt(elc_po_qty), 0)).toFixed(2);
+            this.fields.amends[this.amend_index].total_po_value = parseFloat(this.fields.amends[this.amend_index].items.reduce((total, {elc_po_value}) => parseFloat(total) + parseFloat(elc_po_value), 0)).toFixed(2);
+        },
         confirmSelectedPo()
         {
             let total_qty = 0;
             let total_value = 0;
-            this.fields.amends[this.amend_index].items[this.amend_sc_index].sc_po = [];
+            this.fields.amends[this.amend_index].items = [];
             if (this.amend_sc_po_list.length > 0) {
-                Object.values(this.poList).forEach(({po_id,elc_po_qty,elc_po_price,elc_po_value,sc_id}) => {
-                    if(this.amend_sc_po_list.includes(po_id))
+                Object.values(this.sc_po_list).forEach((po) => {
+                    if(this.amend_sc_po_list.includes(po.po_id))
                     {
-                        this.fields.amends[this.amend_index].items[this.amend_sc_index].sc_po.push({po_id,elc_po_qty,elc_po_price,elc_po_value,sc_id});
-                        total_qty += parseInt(elc_po_qty);
-                        total_value += parseFloat(elc_po_value);
+                        this.fields.amends[this.amend_index].items.push(po);
+                        total_qty += parseInt(po.elc_po_qty);
+                        total_value += parseFloat(po.elc_po_value);
                     }
                 });
 
             }
-            this.fields.amends[this.amend_index].items[this.amend_sc_index].total_po_qty = parseInt(total_qty);
-            this.fields.amends[this.amend_index].items[this.amend_sc_index].total_po_value = parseFloat(total_value).toFixed(2);
+            this.fields.amends[this.amend_index].total_po_qty = parseInt(total_qty);
+            this.fields.amends[this.amend_index].total_po_value = parseFloat(total_value).toFixed(2);
             this.po_modal = false;
-            this.calculate_amend_data();
         },
 
         bankToBranch(data,condition){
@@ -1550,10 +1423,10 @@ export default {
                 amend_no: amend,
                 items:[],
                 total_po:0,
-                total_qty:0,
+                total_po_qty:0,
                 total_po_value:0,
                 total_value:0,
-                total_sc_value:0,
+                // total_sc_value:0,
             });
         },
         removeAmend(index){
@@ -1581,18 +1454,19 @@ export default {
                 buyer_bank_branch_id: '',
                 lean_bank_id: '',
                 lean_bank_branch_id: '',
+                sc_id:[],
                 elc_no:'',
                 elc_date:'',
+                expiry_date:'',
                 total_value:0,
                 amends:[{
                     id:"",
                     amend_no:0,
                     items:[],
                     total_po:0,
-                    total_qty:0,
+                    total_po_qty:0,
                     total_po_value:0,
                     total_value:0,
-                    total_sc_value:0,
                 }],
             };
             this.dialog = true;
@@ -1603,6 +1477,7 @@ export default {
         },
 
         editItem(data, k) {
+
             this.searchValue= "";
             this.poSearchValue= "";
             this.btnloader = false;
@@ -1640,14 +1515,18 @@ export default {
                 lean_bank_branch_id: parseInt(data.lean_bank_branch_id),
                 elc_no:data.elc_no,
                 elc_date:data.elc_date,
+                expiry_date:data.expiry_date,
                 total_value:data.total_value,
+                sc_id: [],
                 amends:[],
             };
+            this.getContractList();
             try {
                 axios.get("/commercial/export/elc/" + data.id).then((response) => {
                     this.loader = false;
                     if(response.data.type === 'success')
                     {
+                        this.fields.sc_id = response.data.master.sc_id;
                         this.fields.amends = response.data.master.amends;
                     }else{
                         $.notify(response.data.message,response.data.type);

@@ -107163,11 +107163,7 @@ Vue.component('bill-initial', __webpack_require__(/*! ./../components/Hr/bill/In
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-<<<<<<< HEAD
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\hr_app.js */"./resources/js/hr_app.js");
-=======
 module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\hr_app.js */"./resources/js/hr_app.js");
->>>>>>> c2663297d1dd8d54181e85bd13d5bfae3b0dc7a1
 
 
 /***/ })

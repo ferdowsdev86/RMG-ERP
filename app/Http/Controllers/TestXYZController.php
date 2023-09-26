@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->buyerAttProcessWithSalary();
+        return $this->buyerAttProcessWithSalary();
         return "";
     }
 
@@ -3529,7 +3529,7 @@ class TestXYZController extends Controller
     public function buyerAttProcessWithSalary($value='')
     {
         // 
-        $buyerId = 7; //3 = ceil2, 4 = ceil4, 7=aql2, 8 =ceil, 9=mbm
+        $buyerId = 5; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
 
         $start_date = '2023-08-01';
 
@@ -3595,6 +3595,7 @@ class TestXYZController extends Controller
                     
                     if($value['remarks'] == 'Festival'){
                         $additional_flag = 2;
+                        $value['remarks']  = 'General';
                     }
                 }else{
                     $in_time = null;
@@ -3640,13 +3641,13 @@ class TestXYZController extends Controller
 
     public function buyerSalaryProcess($value='')
     {
-        $buyerId = 9; //3 = ceil2, 4 = ceil4, 8 =ceil, 9=mbm
+        $buyerId = 7; //3 = ceil2, 4 = ceil4, 8 =ceil, 9=mbm
         
         $insert = [
-            490,496
+            10175
         ];
         // dd($insert);
-        $date = '2022-05-01';
+        $date = '2023-07-01';
 
         $buyer = DB::table('hr_buyer_template')->where('id', $buyerId)->first();
 

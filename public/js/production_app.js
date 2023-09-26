@@ -6848,7 +6848,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           while (1) {
             switch (_context3.prev = _context3.next) {
               case 0:
-                console.log(item);
+                // console.log(item)
                 _this3.isTarget = true;
                 $("#addNewItemModal").modal('show');
                 _this3.itemLoading = true;
@@ -6874,7 +6874,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 _this3.getFloors();
                 _this3.getFloorLines();
                 _this3.itemLoading = false;
-              case 9:
+              case 8:
               case "end":
                 return _context3.stop();
             }
@@ -7026,10 +7026,15 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         "floor_id": floor_id
       }).then(function (response) {
         _this7.$nextTick(function () {
-          _this7.fields.lines_for_target = response.data;
+          var linesForTarget = response.data;
+          linesForTarget = linesForTarget.map(function (target) {
+            target.man_hrs[0].calcTex = "".concat(target.man_hrs[0].hour, " x ").concat(target.man_hrs[0].worker, " = ").concat(target.man_hrs[0].worker * target.man_hrs[0].hour);
+            target.man_hrs[0].calcResHr = target.man_hrs[0].worker * target.man_hrs[0].hour;
+            target.man_hrs[0].calcResMin = target.man_hrs[0].worker * target.man_hrs[0].hour * 60;
+            return target;
+          });
+          _this7.fields.lines_for_target = linesForTarget;
         });
-
-        // console.log(this.fields.lines_for_target);
       })["catch"](function (error) {
         console.log(error);
       });
@@ -8188,7 +8193,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           }
           _this8.hourlyOutputHeadingData.current_date = _this8.attributes.current_date;
           _this8.hourlyOutputHeadingData.production_date = _this8.fields.production_date;
-          _this8.hourlyOutputHeadingData.floor = floor;
+          _this8.hourlyOutputHeadingData.floor = _this8.attributes.floors[parseInt(response.data.value.target.hr_floor_id)];
           _this8.hourlyOutputHeadingData.line = line.name;
           _this8.hourlyOutputHeadingData.per_hour_target = _this8.hourlyTarget;
           _this8.hourlyOutputHeadingData.stl_no = data.stl_no;
@@ -11413,12 +11418,29 @@ __webpack_require__.r(__webpack_exports__);
   created: function created() {
     // console.log(this.$parent.fields.lines_for_target[key]);
   },
+  computed: {
+    totalManHrs: function totalManHrs() {
+      var calc = this.$parent.fields.lines_for_target[this.key].man_hrs.reduce(function (a, b) {
+        return parseFloat(a) + parseFloat(b.calcResMin);
+      }, 0);
+      var total = 0;
+      this.$parent.fields.lines_for_target[this.key].man_hrs.map(function (hr) {
+        total += hr.calcResMin;
+      });
+      var calcInHr = parseFloat(total / 60);
+      var splitedCalcInHr = calcInHr.toString().split('.');
+      var remainingDicimalHrPart = calcInHr - parseInt(splitedCalcInHr[0]);
+      var minPart = (parseFloat(remainingDicimalHrPart) * 60).toFixed(0);
+      var _total = splitedCalcInHr[0] + '.' + minPart;
+      this.$parent.fields.lines_for_target[this.key].total_man_hrs = _total;
+      return _total;
+    }
+  },
   methods: {
     showHourVsWorkerModal: function showHourVsWorkerModal(line, key) {
       this.line = line;
       this.key = key;
       var x = this.$parent.fields.lines_for_target[key];
-      console.log(x);
       $("#hourVsWorkerModal").modal('show');
     },
     closeHourVsWorkerModal: function closeHourVsWorkerModal() {
@@ -11429,17 +11451,68 @@ __webpack_require__.r(__webpack_exports__);
     addNewHourWorkerRow: function addNewHourWorkerRow() {
       var hour = this.$parent.fields.lines_for_target[this.key].man_hrs.length + 1;
       this.$parent.fields.lines_for_target[this.key].man_hrs.push({
-        'hour': hour,
-        'worker': 0
+        'hour': 0,
+        'worker': 0,
+        'calcTex': '...',
+        'calcResMin': 0,
+        'calcResHr': 0
       });
     },
-    removeHourWorkerRow: function removeHourWorkerRow(k) {
-      this.$parent.fields.lines_for_target[this.key].man_hrs.splice(k, 1);
+    removeHourWorkerRow: function removeHourWorkerRow(key, k) {
+      this.$parent.fields.lines_for_target[key].man_hrs.splice(k, 1);
+      var len = this.$parent.fields.lines_for_target[key].man_hrs.length;
+      for (var i = 0; i <= len - 1; i++) {
+        this.hourChange(key, i);
+      }
     },
     updateManHrs: function updateManHrs(line, k) {
       this.$parent.fields.lines_for_target[k].man_hrs[0].worker = this.$parent.fields.lines_for_target[k].actual_worker;
       this.$parent.fields.lines_for_target[k].total_man_hrs = this.$parent.fields.lines_for_target[k].man_hrs[0].worker * this.$parent.fields.lines_for_target[k].man_hrs[0].hour;
-      // $parent.fields.lines_for_target[k].actual_worker
+    },
+    hourChange: function hourChange(key, k) {
+      var prevHrInMin = 0;
+      var worker = parseFloat(this.$parent.fields.lines_for_target[key].man_hrs[k].worker);
+      if (k > 0) {
+        var prevHr = parseFloat(this.$parent.fields.lines_for_target[key].man_hrs[k - 1].hour);
+        var splitedPrevHr = prevHr.toString().split('.');
+        prevHrInMin = parseFloat(parseInt(splitedPrevHr[0]) * 60);
+        if (splitedPrevHr[1] != undefined) {
+          if (splitedPrevHr[1].length == 1) splitedPrevHr[1] = parseFloat(splitedPrevHr[1]) * 10;
+          prevHrInMin += parseFloat(splitedPrevHr[1]);
+        }
+      }
+      var curHr = parseFloat(this.$parent.fields.lines_for_target[key].man_hrs[k].hour);
+      var splitedCurHr = curHr.toString().split('.');
+      var curHrInMin = parseFloat(parseInt(splitedCurHr[0]) * 60);
+      if (splitedCurHr[1] != undefined) {
+        if (splitedCurHr[1].length == 1) splitedCurHr[1] = parseFloat(splitedCurHr[1]) * 10;
+        curHrInMin += parseFloat(splitedCurHr[1]);
+      }
+      var differenceInMin = curHrInMin - prevHrInMin;
+      var differenceInHr = parseFloat(differenceInMin) / 60;
+      var splitedDifferenceInHr = differenceInHr.toString().split('.');
+      splitedDifferenceInHr[0];
+      if (splitedDifferenceInHr[1] != undefined) {
+        splitedDifferenceInHr[1] = Math.round(parseFloat(splitedDifferenceInHr[1]) * 60);
+      }
+      var difference = parseFloat(splitedDifferenceInHr[0] + '.' + splitedDifferenceInHr[1]).toFixed(2);
+      var res = differenceInMin * worker / 60;
+      var splitedRes = res.toString().split('.');
+      var minPartIn100 = res - parseFloat(splitedRes[0]);
+      if (splitedRes[1] != undefined && splitedRes[1].length == 1) {
+        splitedRes[1] = parseFloat(splitedRes[1]) * 10;
+      } else {
+        splitedRes[1] = 0;
+      }
+      this.$parent.fields.lines_for_target[key].man_hrs[k].calcTex = "".concat(difference, " x ").concat(worker, " = ").concat(splitedRes[0] + '.' + (minPartIn100 * 60).toFixed(0));
+      this.$parent.fields.lines_for_target[key].man_hrs[k].calcResHr = splitedRes[0] + '.' + splitedRes[1].toFixed(0);
+      this.$parent.fields.lines_for_target[key].man_hrs[k].calcResMin = differenceInMin * worker;
+      var len = this.$parent.fields.lines_for_target[key].man_hrs.length;
+      if (k < len - 1) {
+        for (var i = k + 1; i <= len - 1; i++) {
+          this.hourChange(key, i);
+        }
+      }
     }
   }
 });
@@ -34768,7 +34841,7 @@ var render = function render() {
     }
   })]) : [_vm.line ? _c("table", {
     staticClass: "table table-borderless"
-  }, [_vm._m(6), _vm._v(" "), _c("tbody", _vm._l(_vm.line.man_hrs, function (i, k) {
+  }, [_vm._m(6), _vm._v(" "), _c("tbody", [_vm._l(_vm.line.man_hrs, function (i, k) {
     return _c("tr", {
       key: k
     }, [_c("td", [_c("input", {
@@ -34787,10 +34860,12 @@ var render = function render() {
         value: _vm.$parent.fields.lines_for_target[_vm.key].man_hrs[k].hour
       },
       on: {
-        input: function input($event) {
+        input: [function ($event) {
           if ($event.target.composing) return;
           _vm.$set(_vm.$parent.fields.lines_for_target[_vm.key].man_hrs[k], "hour", $event.target.value);
-        }
+        }, function ($event) {
+          return _vm.hourChange(_vm.key, k);
+        }]
       }
     })]), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
@@ -34808,12 +34883,25 @@ var render = function render() {
         value: _vm.$parent.fields.lines_for_target[_vm.key].man_hrs[k].worker
       },
       on: {
-        input: function input($event) {
+        input: [function ($event) {
           if ($event.target.composing) return;
           _vm.$set(_vm.$parent.fields.lines_for_target[_vm.key].man_hrs[k], "worker", $event.target.value);
+        }, function ($event) {
+          return _vm.hourChange(_vm.key, k);
+        }]
+      }
+    })]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(_vm.$parent.fields.lines_for_target[_vm.key].man_hrs[k].calcTex) + "\n                                    ")]), _vm._v(" "), _c("td", [k != 0 ? _c("a", {
+      on: {
+        click: function click($event) {
+          return _vm.removeHourWorkerRow(_vm.key, k);
         }
       }
-    })]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(_vm.$parent.fields.lines_for_target[_vm.key].man_hrs[k].hour) + " x " + _vm._s(_vm.$parent.fields.lines_for_target[_vm.key].man_hrs[k].worker) + " = " + _vm._s(_vm.$parent.fields.lines_for_target[_vm.key].man_hrs[k].hour * _vm.$parent.fields.lines_for_target[_vm.key].man_hrs[k].worker) + "\n                                    ")]), _vm._v(" "), _c("td", [k == _vm.line.man_hrs.length - 1 ? _c("a", {
+    }, [_c("i", {
+      staticClass: "las la-minus-square",
+      staticStyle: {
+        "font-size": "40px"
+      }
+    })]) : _vm._e(), _vm._v(" "), k == _vm.line.man_hrs.length - 1 ? _c("a", {
       on: {
         click: function click($event) {
           return _vm.addNewHourWorkerRow();
@@ -34824,19 +34912,17 @@ var render = function render() {
       staticStyle: {
         "font-size": "40px"
       }
-    })]) : _c("a", {
-      on: {
-        click: function click($event) {
-          return _vm.removeHourWorkerRow(k);
-        }
-      }
-    }, [_c("i", {
-      staticClass: "las la-minus-square",
-      staticStyle: {
-        "font-size": "40px"
-      }
-    })])])]);
-  }), 0)]) : _vm._e(), _vm._v(" "), _c("a", {
+    })]) : _vm._e()])]);
+  }), _vm._v(" "), _c("tr", {
+    staticStyle: {
+      "border-top": "1px solid #ccc"
+    }
+  }, [_c("td", {
+    staticClass: "text-right",
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("Total")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.totalManHrs))])])], 2)]) : _vm._e(), _vm._v(" "), _c("a", {
     staticClass: "btn btn-sm btn-success",
     staticStyle: {
       position: "absolute",
@@ -160775,7 +160861,7 @@ Vue.component('finishing-production-report', __webpack_require__(/*! ../componen
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

@@ -70,7 +70,12 @@
                         rowspan="3"
                         style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"
                     >
-                        SHIPPERS/EXPORTER: <br />
+                    @if($export->country_id==30)
+                    MANUFACTURER / EXPORTER / SELLER / SHIPPER: <br/>
+                    @else
+                    SHIPPERS/EXPORTER: <br />
+                    @endif
+
                         {{$export->hr_unit_name}} <br />
                         {{$export->hr_unit_address}}
                     </th>

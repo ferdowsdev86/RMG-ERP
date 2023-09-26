@@ -30,8 +30,10 @@ use App\Models\BillTracking\BtCommercialInvoice;
 use App\Models\BillTracking\Setup\TransportName;
 use App\Models\Commercial\ImportBillCategoryType;
 use App\Exports\BillReceive\BillReceiveReportExport;
+use App\Models\Commercial\Setup\InsuranceCompanyName;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Http\Resources\BillTracking\BillReceiveDataTableCollection;
+use App\Models\Commercial\BTBMaster;
 
 class BillReceiveController extends Controller
 {
@@ -80,87 +82,9 @@ class BillReceiveController extends Controller
 
 
         $data['supplier'] = collect(supplier_by_id())->where('status', 1)->values();
-        //        $transportSupplierData = [
-        //            [
-        //                "id" => "3274",
-        //                "name" => "Perfect Transport Ltd",
-        //                "cod" => "",
-        //                "supplier" => "Perfect Transport Ltd",
-        //            ],
-        //            [
-        //                "id" => "3275",
-        //                "name" => "Oriental Transport Ltd",
-        //                "cod" => "",
-        //                "supplier" => "Oriental Transport Ltd",
-        //            ],
-        //            [
-        //                "id" => "3276",
-        //                "name" => "Jony Transport Ltd",
-        //                "cod" => "",
-        //                "supplier" => "Jony Transport Ltd",
-        //            ],
-        //            [
-        //                "id" => "3277",
-        //                "name" => "Sonali Transport Ltd",
-        //                "cod" => "",
-        //                "supplier" => "Sonali Transport Ltd",
-        //            ],
-        //            [
-        //                "id" => "3278",
-        //                "name" => "Shymoli Transport Ltd",
-        //                "cod" => "",
-        //                "supplier" => "Shymoli Transport Ltd",
-        //            ],
-        //            [
-        //                "id" => "3279",
-        //                "name" => "Driver Unnoyon Somiti",
-        //                "cod" => "",
-        //                "supplier" => "Driver Unnoyon Somiti",
-        //            ],
-        //            [
-        //                "id" => "3280",
-        //                "name" => "Arnisha Transport Ltd",
-        //                "cod" => "",
-        //                "supplier" => "Arnisha Transport Ltd",
-        //            ],
-        //            [
-        //                "id" => "3281",
-        //                "name" => "MBM Transport Ltd",
-        //                "cod" => "",
-        //                "supplier" => "MBM Transport Ltd",
-        //            ],
-        //            [
-        //                "id" => "3282",
-        //                "name" => "Arafat Alim Transport Ltd",
-        //                "cod" => "",
-        //                "supplier" => "Arafat Alim Transport Ltd",
-        //            ],
-        //            [
-        //                "id" => "3283",
-        //                "name" => "APL Logistics Ltd",
-        //                "cod" => "",
-        //                "supplier" => "APL Logistics Ltd",
-        //            ],
-        //        ];
-        //        $suppliers = DB::connection("oracle")
-        //            ->table("comp_lb")
-        //            ->select(
-        //                "id",
-        //                "name",
-        //                "cod",
-        //                DB::raw("CONCAT(CONCAT(cod, ' | '), name) as supplier")
-        //            )
-        //            ->get();
-        //
-        //        $collection = collect($suppliers)
-        //            ->merge($transportSupplierData)
-        //            ->all();
-        //
-        ////         $data['transportNameView'] = collect($suppliers)
-        ////         ->merge($transportSupplierData)
-        ////         ->pluck('name', 'id')
-        ////         ->all();
-        //        $data["transportName"] = $collection;
+        $data['insurance_companies'] = InsuranceCompanyName::select('id','company_name')->get();
+        $getAllGroupAndLedgers = getAllGroupAndLedgers();
+        $data['chart_of_accounts'] = chartOfAccountsWithGroup([], 0, $getAllGroupAndLedgers, []);
         $data['getUser'] = User::pluck('name', 'id');
         $data['department'] = collect(department_by_id())->values();
         //        $data['accountHead'] = AccountHead::get();
@@ -346,6 +270,7 @@ class BillReceiveController extends Controller
 
         DB::beginTransaction();
         try {
+
             $billType = BillType::find($input->bill_receive_type);
 
             $billReceive = new BillReceive();
@@ -360,9 +285,68 @@ class BillReceiveController extends Controller
             $billReceive->supplier_id = $input->supplier_id;
             $billReceive->file_path = $request->hasFile("files") ? 1 : null;
             $billReceive->bill_of_date = date('Y-m-d');
-            $billReceive->status = 0;
+
             $billReceive->created_by = auth()->user()->id;
-            $billReceive->save();
+
+            if($input->bill_receive_type == 13)
+            {
+                $billReceive->btb_master_id = $input->btb_master_id;
+                $billReceive->ins_com_id = $input->insurance_company_id;
+                $billReceive->coa_id = $input->coa_id;
+                $billReceive->status = 1;
+            }else{
+                $billReceive->status = 0;
+            }
+            $result = $billReceive->save();
+
+            if($input->bill_receive_type == 13 && $result){
+                $btb = BTBMaster::with(['ins_comp'])->find($input->btb_master_id);
+                $file_info = $this->financeService->file_info($btb->file_id);
+                $cost_center = $this->financeService->cost_center_by_unit_dept($file_info->hr_unit,56);//56=Commercial Department
+                $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
+                $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
+                $json_data = (object)[
+                    'source_point' => 'INSURANCE CHARGE SETTLEMENT',
+                    'show_json_data' => 1,
+                    'details' => [
+                        ['key'=> 'ILC NO.','value'=> $btb->lc_number],
+                        ['key'=> 'INSURANCE COMPANY','value'=> $btb->ins_comp->name],
+                        ['key'=> 'AMOUNT','value'=> $input->amount],
+                        ['key'=> 'PROVISION CHARGE SETTLEMENT','value'=> 'YES'],
+                    ],
+                    'subject_id' => $btb->id,
+                    'subject_type' => 'ics',
+                ];
+
+                $item_data = [];
+
+                $coa_account = collect(DB::table('pms.chart_of_accounts')->whereIn('code',[3010305])->select('id','code','name')->get())->groupBy('code')->map(function($q){
+                    return collect($q)->first();
+                });
+
+                array_push($item_data, [
+                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                    'chart_of_account_id' => $coa_account[3010305]->id,
+                    'debit' => $input->amount,
+                    'credit' => 0,
+                    'narration' => "Provision Insurance Charge Settlement :: [ILC NO:: $btb->lc_number ]",
+                    'type' => 'ics',
+                    'source' => $btb->id
+                ]);
+
+                array_push($item_data, [
+                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                    'chart_of_account_id' => $input->coa_id,
+                    'debit' => 0,
+                    'credit' => $input->amount,
+                    'narration' => "Provision Insurance Charge Settlement :: ".$btb->ins_comp->name,
+                    'type' => 'ics',
+                    'source' =>$btb->id,
+                ]);
+                  
+                $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'PCP', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
+
+            }
 
             $billReceiveHistory = new  BillReceiveHistory();
             $billReceiveHistory->bill_recieve_id = $billReceive->id;
@@ -823,7 +807,7 @@ class BillReceiveController extends Controller
                     'unit_id' => $file->hr_unit,
                     'file_path' => $request->hasFile("files") ? 1 : null,
                     'bill_of_date' => date('Y-m-d'),
-                    'status' => 0,
+                    'status' => 1,
                     'created_by' => auth()->user()->id,
                     'subject_id' => $bill_master->id,
                     'subject_type' => 'cf_import_bill_master'

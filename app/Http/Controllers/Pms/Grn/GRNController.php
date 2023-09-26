@@ -408,8 +408,8 @@ class GRNController extends Controller
 
             $title = "Gate-In Recieve";
             $prefix = 'GATE-IN-'.date('y', strtotime(date('Y-m-d'))).'-'.$purchaseOrder->Unit->hr_unit_short_name.'-';
-            $refNo = uniqueCode(20,$prefix,'pms.goods_received_notes','id');
-            return view('pms.backend.pages.grn.create',compact('title','purchaseOrder','refNo', 'gateOuts'));
+
+            return view('pms.backend.pages.grn.create',compact('title','purchaseOrder','prefix', 'gateOuts'));
 
         }catch(Throwable $th){
             return $this->backWithWarning($th->getMessage());
@@ -435,7 +435,7 @@ class GRNController extends Controller
     {
         $this->validate($request, [
             'received_date' => 'required|date',
-            'reference_no'  => "required|unique:pms.goods_received_notes|max:100",
+            // 'reference_no'  => "required|unique:pms.goods_received_notes|max:100",
             'challan'  => "required|max:100",
             'delivery_by'  => "nullable|max:200",
             'note'  => "nullable|max:500",
@@ -456,7 +456,13 @@ class GRNController extends Controller
         $purchaseOrder=PurchaseOrder::findOrFail($request->purchase_order_id);
         DB::beginTransaction();
         try{
-
+            $prefix = $request->prefix;
+            $refNo = uniqueCode(20,$prefix,'pms.goods_received_notes','id');
+            if(GoodsReceivedNote::where('reference_no',$refNo)->exists())
+            {
+                $ref_no = explode('-',$refNo);
+                $refNo = $ref_no[0].'-'.$ref_no[1].'-'.$ref_no[2].'-'.($ref_no+1);
+            }
             $challanFile='';
             if ($request->hasFile('challan_file')){
                 $challanFile=$this->fileUpload($request->file('challan_file'),'upload/grn/challan-file');
@@ -467,7 +473,7 @@ class GRNController extends Controller
             $goodsReceivedNote=GoodsReceivedNote::create(
                 [
                     'purchase_order_id'=>$request->purchase_order_id,
-                    'reference_no'=>$request->reference_no,
+                    'reference_no'=>$refNo,
                     'grn_reference_no'=>$grnReferenceNo,
                     'challan'=>$request->challan,
                     'challan_file'=>$challanFile,

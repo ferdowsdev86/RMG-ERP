@@ -17,8 +17,12 @@ class ElcController extends Controller
 {
     public function index()
     {
-        $data['buyers'] = DB::table('mr_buyer')->select('b_id','b_shortname')->get();
-        $data['banks'] = DB::table('bank')->where('status',1)->select('bank_name', 'id')->get();
+        $elc_po = DB::table('mbmcomm.elc_amend_po')->get();
+        foreach ($elc_po as $key => $value) {
+            DB::table('mr_purchase_order')->where('po_id',$value->po_id)->update(['elc_id'=>$value->elc_id,'elc_status'=>1]);
+        }
+        $data['buyers'] = DB::table('mr_buyer')->select('b_id','b_name')->orderBy('b_name','asc')->get();
+        $data['banks'] = DB::table('bank')->where('status',1)->select('bank_name', 'id')->orderBy('bank_name','asc')->get();
         return view('commercial.export.elc.index',compact('data'));
     }
 
@@ -99,7 +103,9 @@ class ElcController extends Controller
             {
                 $data['message'] = 'This ELC No, is already exist!';
             }else{
-                $collection = collect($request->all())->only(["file_id","buyer_id","buyer_bank_id","buyer_bank_branch_id","lean_bank_id","lean_bank_branch_id","elc_no","elc_date","total_value"])->merge([
+                $collection = collect($request->all())->only(["file_id","buyer_id","buyer_bank_id","buyer_bank_branch_id",
+                "lean_bank_id","lean_bank_branch_id","elc_no","elc_date","expiry_date","total_value"])->merge([
+                    'sc_id' => implode(',',$request->sc_id),
                     'created_by'=>auth()->user()->id
                 ])->all();
                 $elc = ELC::create($collection);
@@ -108,28 +114,21 @@ class ElcController extends Controller
                     if(count($request->amends) > 0)
                     {
                         foreach ($request->amends as $value) {
-                            $sales_contracts = implode(',',collect($value['items'])->pluck('sc_id')->all());
-                            $amend = ELCAmend::create(collect($value)->only(['amend_no','total_qty','total_value'])->merge(['elc_id'=>$elc->id,'sales_contracts'=>$sales_contracts])->all());
-                            $amend_po_list = collect([]);
-                            foreach ($value['items'] as $sc) {
-                                $amend_po_list = collect($amend_po_list)->merge($sc['sc_po']);
+                            $amend = ELCAmend::create(collect($value)->only(['amend_no','total_qty','total_value'])
+                            ->merge(['elc_id'=>$elc->id])->all());
+                            DB::table('mr_purchase_order')->whereIn('po_id',collect($value['items'])->pluck('po_id')->all())->update(['elc_id'=>$elc->id,'elc_status'=>1]);
+                            $elc_amend_po = [];
+                            foreach ($value['items'] as $po) {
+                                $elc_amend_po[$po['po_id']] =  collect($po)->only(['elc_po_qty','elc_po_price','elc_po_value','sc_id'])->merge(["elc_id" => $elc->id])->all();
                             }
-                            if(count($amend_po_list) > 0)
+                            $elc_amend = ELCAmend::with('amend_po')->find($amend->id);
+                            if(count($elc_amend_po) > 0)
                             {
-                                DB::table('mr_purchase_order')->whereIn('po_id',collect($amend_po_list)->pluck('po_id')->all())->update(['elc_id'=>$elc,'elc_status'=>1]);
-                                $elc_amend_po = [];
-                                foreach ($amend_po_list as $po) {
-                                    $elc_amend_po[$po['po_id']] = collect($po)->except('po_id')->merge(['elc_id'=>$elc->id])->all();
-                                }
-                                $elc_amend = ELCAmend::with('amend_po')->find($amend->id);
-                                if(count($elc_amend_po) > 0)
-                                {
-                                    $elc_amend->amend_po()->sync($elc_amend_po);
-                                }
+                                $elc_amend->amend_po()->sync($elc_amend_po);
                             }
                         }
                     }
-                    $data['type'] = 'success';
+                    $data['type']    = 'success';
                     $data['message'] = "Data saved successfully";
                 }else{
                     $data['message'] = "Failed to save data!";
@@ -154,8 +153,9 @@ class ElcController extends Controller
             {
                 $data['message'] = 'This ELC No, is already exist!';
             }else{
-                $collection = collect($request->all())->only(["file_id","buyer_id","buyer_bank_id","buyer_bank_branch_id","lean_bank_id","lean_bank_branch_id","elc_no","elc_date","total_value"])->merge([
-                    'updated_by'=>auth()->user()->id
+                $collection = collect($request->all())->only(["file_id","buyer_id","buyer_bank_id","buyer_bank_branch_id","lean_bank_id","lean_bank_branch_id","elc_no","elc_date","expiry_date","total_value"])->merge([
+                    'updated_by'=>auth()->user()->id,
+                    'sc_id' => implode(',',$request->sc_id)
                 ])->all();
                 $elc = ELC::with('has_elc_amend','elc_po_list')->find($id);
                 if($elc->update($collection))
@@ -165,18 +165,11 @@ class ElcController extends Controller
                     $elc_remove_child = array_diff($elc_old_child,$elc_new_child);
 
                     $elc_old_po    = collect($elc->elc_po_list)->pluck('po_id')->all();
-
                     $elc_new_po    = collect([]);
                     if(count($request->amends) > 0)
                     {
                         foreach ($request->amends as $value) {
-                            $sales_contracts = implode(',',collect($value['items'])->pluck('sc_id')->all());
-                            $amend_po_list = collect([]);
-                            foreach ($value['items'] as $sc) {
-                                $amend_po_list = collect($amend_po_list)->merge($sc['sc_po']);
-                                $elc_new_po = collect($elc_new_po)->merge($sc['sc_po']);
-                            }
-                            $amend_data = collect($value)->only(['amend_no','total_qty','total_value'])->merge(['elc_id'=>$elc->id,'sales_contracts'=>$sales_contracts])->all();
+                            $amend_data = collect($value)->only(['amend_no','total_qty','total_value'])->merge(['elc_id'=>$elc->id])->all();
                             if(isset($value['id']) && !empty($value['id']))
                             {
                                 $amend = ELCAmend::with('amend_po')->find($value['id']);
@@ -185,26 +178,22 @@ class ElcController extends Controller
                                 $amend = ELCAmend::create($amend_data);
                                 $amend = ELCAmend::with('amend_po')->find($amend->id);
                             }
-                            if(count($amend_po_list) > 0)
+                            $elc_amend_po = [];
+                            foreach ($value['items'] as $po) {
+                                $elc_new_po[] = $po['po_id'];
+                                $elc_amend_po[$po['po_id']] =  collect($po)->only(['elc_po_qty','elc_po_price','elc_po_value','sc_id'])->merge(["elc_id" => $elc->id])->all();
+                            }
+                            DB::table('mr_purchase_order')->whereIn('po_id',collect($value['items'])->pluck('po_id')->all())->update(['elc_id'=>$elc->id,'elc_status'=>1]);
+                            if(count($elc_amend_po) > 0)
                             {
-                                DB::table('mr_purchase_order')->whereIn('po_id',collect($amend_po_list)->pluck('po_id')->all())->update(['elc_id'=>$elc,'elc_status'=>1]);
-                                $elc_amend_po = [];
-                                foreach ($amend_po_list as $po) {
-                                    $elc_amend_po[$po['po_id']] = collect($po)->except('po_id')->merge(['elc_id'=>$elc->id])->all();
-                                }
-                                if(count($elc_amend_po) > 0)
-                                {
-                                    $amend->amend_po()->sync($elc_amend_po);
-                                }
+                                $amend->amend_po()->sync($elc_amend_po);
                             }
                         }
                     }
                     $elc_remove_po = array_diff($elc_old_po,collect($elc_new_po)->pluck('po_id')->all());
-
                     if(count($elc_remove_po) > 0)
                     {
                         DB::table('mr_purchase_order')->whereIn('po_id',$elc_remove_po)->update(['elc_id'=>'','elc_status'=>0]);
-                        ELCAmendPO::where('elc_id',$elc->id)->whereIn('po_id',$elc_remove_po)->delete();
                     }
                     if(count($elc_remove_child) > 0)
                     {
@@ -238,45 +227,29 @@ class ElcController extends Controller
                 ->leftJoin('bank AS lb', 'a.lean_bank_id', 'lb.id')
                 ->where('a.id',$id)
                 ->first();
-            $sc_ids = collect([]);
-            $amends = DB::table('mbmcomm.elc_amends')->select('id','amend_no','total_qty','total_value','sales_contracts')->where('elc_id',$id)->get();
-            foreach ($amends as $amend) {
-                $sc_ids = collect($sc_ids)->merge(explode(',',$amend->sales_contracts));
-            }
-            $elc_po_data = DB::table('mbmcomm.elc_amend_po as po')
-                    ->where('elc_id',$id)
-                    ->whereIn('amend_id',collect($amends)->pluck('id')->all())
-                    ->select('po_id','sc_id','elc_po_qty','elc_po_price','elc_po_value','elc_id','amend_id')
+            $master->sc_id = collect(explode(',',$master->sc_id))->map(function($q){
+                return (int) $q;
+            })->all();
+            $amends = DB::table('mbmcomm.elc_amends')->select('id','amend_no','total_qty','total_value')->where('elc_id',$id)->get();
+            $elc_po_data = DB::table('mbmcomm.elc_amend_po as epo')
+                    ->leftJoin('mr_purchase_order as po','epo.po_id','po.po_id')
+                    ->leftJoin('mr_order_entry as ord', 'po.mr_order_entry_order_id', '=', 'ord.order_id')
+                    ->leftJoin('mr_style as st', 'ord.mr_style_stl_id', '=', 'st.stl_id')
+                    ->leftJoin('mr_material_color as m','po.clr_id','=','m.clr_id')
+                    ->leftJoin('cm_sales_contract as sc', 'epo.sc_id', '=', 'sc.id')
+                    ->leftjoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
+                    ->where('epo.elc_id',$id)
+                    ->select(
+                        'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', 'po.po_qty','po.export_qty', 'ord.order_code',
+                    'c.cnt_name','st.stl_no','m.clr_name','po.material_group','epo.elc_id','epo.amend_id',
+                    'epo.elc_po_qty','epo.elc_po_price','epo.elc_po_value','epo.sc_id','po.elc_status','sc.lc_contract_no as sc_no')
+                    ->orderBy('epo.id','asc')
                     ->get()
-                    ->groupBy('sc_id');
-            $sales_contracts = collect(SalesContract::with('last_locked_amend')->whereIn('id',$sc_ids)->get())->map(function($q) use ($elc_po_data){
-                return (object)[
-                    'sc_id' => $q->id,
-                    'sc_no' => $q->lc_contract_no,
-                    'sc_date' => $q->contract_issue_date,
-                    'close_date' => $q->close_date,
-                    'sc_value' => number_format(optional($q->last_locked_amend)->contract_value,2,'.',''),
-                ];
-            })->values();
-
-            $master->amends = collect($amends)->map(function($q,$key) use ($sales_contracts,$elc_po_data){
-
-                $sc_list = $q->sales_contracts ? collect($sales_contracts)->whereIn('sc_id',explode(',',$q->sales_contracts)) : collect([]);
-                $q->items = $sc_list->count() > 0 ? collect($sc_list)->map(function($s) use ($q,$elc_po_data){
-                    $sc = clone $s;
-                    $po_list = isset($elc_po_data[$sc->sc_id]) ? collect($elc_po_data[$sc->sc_id])->where('amend_id',$q->id) : collect([]);
-                    $sc->sc_po = $po_list->count() > 0 ? collect($po_list)->values()->all() : [];
-                    $sc->total_po_qty = $po_list->count() > 0 ? $po_list->sum('elc_po_qty') : 0;
-                    $sc->total_po_value = $po_list->count() > 0 ? number_format($po_list->sum('elc_po_value'),2,'.','') : 0;
-                    return $sc;
-                })->values() : collect([]);
-
-                $q->total_po = collect($q->items)->count() > 0 ? collect($q->items)->reduce(function($carry, $item){
-                    return $carry + count($item->sc_po);
-                }, 0) : 0;
-                $q->total_qty = collect($q->items)->count() > 0 ? collect($q->items)->sum('total_po_qty') : 0;
-                $q->total_po_value = collect($q->items)->count() > 0 ? number_format(collect($q->items)->sum('total_po_value'),2,'.','') : 0;
-                $q->total_sc_value = collect($q->items)->count() > 0 ? number_format(collect($q->items)->sum('sc_value'),2,'.','') : 0;
+                    ->groupBy('amend_id');
+            $master->amends = collect($amends)->map(function($q,$key) use ($elc_po_data){
+                $q->items = isset($elc_po_data[$q->id]) ? $elc_po_data[$q->id] : [];
+                $q->total_po_qty = collect($q->items)->count() > 0 ? collect($q->items)->sum('elc_po_qty') : 0;
+                $q->total_po_value = collect($q->items)->count() > 0 ? number_format(collect($q->items)->sum('elc_po_value'),2,'.','') : 0;
                 unset($q->sales_contracts);
                 return $q;
             })->values();
@@ -317,6 +290,7 @@ class ElcController extends Controller
 
     public function contract_po_list(Request $request)
     {
+
         $sc_id = $request->sc_id;
         $elc_id = $request->elc_id;
         $elc_amend_id = $request->elc_amend_id;
@@ -330,12 +304,12 @@ class ElcController extends Controller
             ->join('cm_sales_contract as sc', 'o.cm_sales_contract_id', '=', 'sc.id')
             ->leftjoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
             ->leftjoin('mbmcomm.elc_amend_po as epo', 'po.po_id', '=', 'epo.po_id')
-            ->where([['sc.id', $sc_id]])
+            ->whereIn('sc.id', $sc_id)
             // ->where('po.elc_status','<>',1)
             ->select(
                 'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', 'po.po_qty','po.export_qty', 'ord.order_code',
                 'c.cnt_name','st.stl_no','m.clr_name','o.cm_sales_contract_amend_id','po.material_group',
-                'epo.elc_id','epo.amend_id',
+                'epo.elc_id','epo.amend_id','sc.lc_contract_no as sc_no',
                 // 'epo.elc_po_qty as epo_qty',
                 DB::raw("(SELECT IFNULL(SUM(eap.elc_po_qty),0) FROM  mbmcomm.elc_amend_po as eap WHERE eap.po_id = po.po_id) as epo_qty"),
                 'po.po_qty as elc_po_qty','po.selling_fob as elc_po_price','ord.mr_buyer_b_id',
@@ -355,7 +329,7 @@ class ElcController extends Controller
                 $pi = (Object)[];
                 $pi = collect($q)->first();
                 $epo_qty = $pi->epo_qty;
-                if($epo_qty > 0 && ($pi->po_qty - $epo_qty) > 0)
+                if($epo_qty > 0)
                 {
                     $pi->elc_po_qty = ($pi->po_qty - $epo_qty);
                     $pi->elc_po_value = $pi->mr_buyer_b_id == 51 ? number_format(($pi->elc_po_qty * $pi->elc_po_price) * 0.07,2,'.','') : number_format($pi->elc_po_qty * $pi->elc_po_price,2,'.','');
@@ -374,11 +348,11 @@ class ElcController extends Controller
                 ->leftJoin('mr_material_color as m','po.clr_id','=','m.clr_id')
                 ->join('cm_sales_contract as sc', 'epo.sc_id', '=', 'sc.id')
                 ->leftjoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
-                ->where([['epo.sc_id', $sc_id],['epo.elc_id',$elc_id],['epo.amend_id',$elc_amend_id]])
+                ->where([['epo.elc_id',$elc_id],['epo.amend_id',$elc_amend_id]])
                 ->select(
                     'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', 'po.po_qty','po.export_qty', 'ord.order_code',
                     'c.cnt_name','st.stl_no','m.clr_name','po.material_group','epo.elc_id','epo.amend_id',
-                    'epo.elc_po_qty','epo.elc_po_price','epo.elc_po_value','epo.sc_id','po.elc_status'
+                    'epo.elc_po_qty','epo.elc_po_price','epo.elc_po_value','epo.sc_id','po.elc_status','sc.lc_contract_no as sc_no'
                 )
                 ->orderBy('epo.id','asc')
                 ->get();

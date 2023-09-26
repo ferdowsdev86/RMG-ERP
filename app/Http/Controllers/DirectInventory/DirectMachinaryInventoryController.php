@@ -271,6 +271,25 @@ class DirectMachinaryInventoryController extends Controller
         return response()->json(["data" => []]);
     }
 
+    public function getStationaryItemsBySearch(Request $request)
+    {
+        if (!$request->has('s')) {
+            return response()->json([
+                'type' => 'error',
+                'message' => [
+                    's' => ['Invalid search request']
+                ],
+            ], 422);
+        }
+        if ($request->s) {
+            $items = StoreDirectStationaryStock::select('item_name as label')->distinct()->where('item_name', 'LIKE', '%'.$request->s.'%')->get()->toArray();
+
+            return JsonResource::collection($items);
+        }
+
+        return response()->json(["data" => []]);
+    }
+
     function getAllWithPagination(Request $request)
     {
         $receives = StoreDirectMachinaryReceive::query();

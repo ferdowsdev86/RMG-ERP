@@ -404,7 +404,11 @@ class DailyLineTargetSetupController extends Controller
             $existingLineTarget = collect($existingLineTarget)
                                         ->where('hr_line_id', $result->hr_line_id)
                                         ->where('hr_floor_id', $result->hr_floor_id)->first();
-            
+            // dd($existingLineTarget);
+            $result->id = !is_null($existingLineTarget) && $existingLineTarget->id ? $existingLineTarget->id : null;
+            $result->total_man_hrs = !is_null($existingLineTarget) && $existingLineTarget->total_man_hrs ? $existingLineTarget->total_man_hrs : null;
+            $result->man_hrs = !is_null($existingLineTarget) && $existingLineTarget->man_hrs ? unserialize($existingLineTarget->man_hrs) : [['hour' => 8, 'worker' => $existingLineTarget->act_worker??0]];
+
             $result->target_hour = !is_null($existingLineTarget) && $existingLineTarget->hour ? $existingLineTarget->hour : null;
 
             $result->floor_quantity = !is_null($existingLineTarget) && $existingLineTarget->target_qty ? $existingLineTarget->target_qty : null;
@@ -414,6 +418,7 @@ class DailyLineTargetSetupController extends Controller
             $result->monthly_target = !is_null($existingLineTarget) && $existingLineTarget->monthly_target ? $existingLineTarget->monthly_target : 0;
             $result->actual_hour = !is_null($existingLineTarget) && $existingLineTarget->act_hour ? $existingLineTarget->act_hour : 0;
             $result->actual_worker = !is_null($existingLineTarget) && $existingLineTarget->act_worker ? $existingLineTarget->act_worker : 0;
+
             return $result;
         });
         
@@ -504,7 +509,17 @@ class DailyLineTargetSetupController extends Controller
                                     ->where('hr_line_id', $line['hr_line_id'])
                                     ->where('opr_id', $request['opr_id'])
                                     ->where('production_date', $request->prod_date);
-
+                $totalManHrs = 0;
+                
+                $totalManMinutes = collect($line['man_hrs'])->sum('calcResMin');
+                $totalManMinInHr = $totalManMinutes / 60;
+                $explodedHr = explode('.', $totalManMinInHr);
+                $onlyDecimal = $totalManMinInHr - intval($explodedHr[0]);
+                
+                $minPart = intval(round($onlyDecimal * 60));
+                $totalManHrs = floatval($explodedHr[0] . '.' . $minPart);
+                  
+                // dd($totalManHrs);
                 if ($dailyLineTarget->exists()) {
 
                     $dailyLineTarget->update([
@@ -522,6 +537,8 @@ class DailyLineTargetSetupController extends Controller
                         'plan_target' => $plan_target,
                         'allocated_qty' => $allocated_qty,
                         'monthly_target' => $line['monthly_target']??0,
+                        'total_man_hrs' => $totalManHrs,
+                        'man_hrs' => serialize($line['man_hrs']),
                         'updated_by' => auth()->id(),
                     ]);
                     
@@ -542,6 +559,8 @@ class DailyLineTargetSetupController extends Controller
                         'plan_target' => $plan_target,
                         'allocated_qty' => $allocated_qty,
                         'monthly_target' => $line['monthly_target']??0,
+                        'man_hrs' => serialize($line['man_hrs']),
+                        'total_man_hrs' => $totalManHrs,
                         'created_by' => auth()->id(),
                         'updated_by' => auth()->id(),
                     ]);

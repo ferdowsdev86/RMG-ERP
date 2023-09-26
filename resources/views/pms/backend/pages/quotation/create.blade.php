@@ -50,12 +50,12 @@
                                         <input type="text" name="quotation_date" id="quotation_date" class="form-control rounded air-datepicker" aria-label="Large" aria-describedby="inputGroup-sizing-sm"  required readonly value="{{ old('quotation_date')?old('quotation_date'):date('d-m-Y h:i:s') }}">
                                     </div>
                                 </div>
-                                <div class="col-md-2 col-sm-12">
+                                {{-- <div class="col-md-2 col-sm-12">
                                     <p class="mb-1 font-weight-bold"><label for="reference_no"><strong>{{ __('Reference No') }}<span class="text-danger">*</span></strong></label></p>
-                                    <div class="input-group input-group-md mb-3 d-">
-                                        <input type="text" name="reference_no" id="reference_no" class="form-control rounded" readonly aria-label="Large" aria-describedby="inputGroup-sizing-sm" required value="{{ ($refNo)?($refNo):0 }}">
-                                    </div>
-                                </div>
+                                    <div class="input-group input-group-md mb-3 d-"> --}}
+                                        <input type="hidden" name="prefix" id="prefix" class="form-control rounded" readonly aria-label="Large" aria-describedby="inputGroup-sizing-sm" required value="{{ $prefix }}">
+                                    {{-- </div>
+                                </div> --}}
                                 <div class="col-md-2 col-sm-12">
                                     <p class="mb-1 font-weight-bold"><label for="supplier_id"><strong>{{ __('Supplier') }}<span class="text-danger">*</span></strong></label></p>
                                     <div class="input-group input-group-md mb-3 d-">
@@ -101,7 +101,7 @@
                                         {{ Form::number('discount_percent', old('discount_percent')?old('discount_percent'):0, ['class'=>'form-control rounded', 'placeholder'=>'0%','min'=>'0','max'=>'100','step'=>'any','id'=>'discount_percent','oninput'=>"this.value = Math.abs(this.value)"]) }}
                                         <input type="checkbox" name="checkall_discount" id="checkAllDiscount" class="form-control">
                                     </div>
-                                    
+
                                 </div>
                             </div>
 
@@ -127,7 +127,7 @@
                                     <tbody>
 
                                         @if(isset($requestProposal->requestProposalDetails))
-                                        
+
                                         @foreach($requestProposal->requestProposalDetails as $key=>$item)
                                         <tr>
                                             {{-- <td>{{$key+1}}</td>
@@ -171,7 +171,7 @@
                                                 <strong>Total: </strong>
                                             </td>
                                             <td class="text-right" style="padding-right: 2.25rem !important;">
-                                                
+
                                             </td>
                                             <td>
                                                 <input type="text" name="sum_of_subtoal" readonly class="form-control mask-money" id="sumOfSubtoal" placeholder="0.00">
@@ -245,7 +245,7 @@
 
             calculateItemDiscount(id);
             calculateSumOfVatValue(id);
-            
+
         }else{
             toastr.error('Please Enter Unit Price & Quentity');
             // notify('Please Enter Unit Price & Quentity','error');
@@ -289,7 +289,7 @@
             calculateSumOfVatValue(item.getAttribute('data-id'));
         });
 
-        
+
 
         summation();
     }
@@ -378,7 +378,7 @@
     // $('#discount').on('keyup', function () {
     //     calculateDiscountValue();
     // });
-    
+
     function calculateDiscountValue(){
         //console.log('calculateDiscountValue');
 
@@ -452,6 +452,6 @@
             });
         });
     }
-    
+
 </script>
 @endsection

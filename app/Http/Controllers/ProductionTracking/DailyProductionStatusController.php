@@ -2,18 +2,20 @@
 
 namespace App\Http\Controllers\ProductionTracking;
 
-use App\Http\Controllers\Controller;
+use Excel;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
-use App\Exports\DailyProduction\DailyProductionStatusExcel;
 use App\Models\Merch\Operation;
-use App\Models\ProductionTracking\Sewing\DailyProduction;
-use App\Services\Common\CommonService;
-use App\Services\ProductionTracking\DailyProductionListService;
 use App\Models\Merch\PoSizeQty;
 use Barryvdh\DomPDF\Facade as PDF;
-use Excel;
-use DB;
-use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use App\Services\Common\CommonService;
+use App\Models\ProductionTracking\Sewing\DailyLineTarget;
+use App\Models\ProductionTracking\Sewing\DailyProduction;
+use App\Exports\DailyProduction\DailyProductionStatusExcel;
+use App\Services\ProductionTracking\DailyProductionListService;
+
 class DailyProductionStatusController extends Controller
 {
 
@@ -76,6 +78,15 @@ class DailyProductionStatusController extends Controller
     {
         $data['type'] = 'error';
         try {
+            $productionDate = Carbon::parse($request->production_date);
+            $startOfTheMonth = Carbon::parse($request->production_date)->startOfMonth()->format('Y-m-d');
+            $endOfTheMonthRaw = Carbon::parse($request->production_date)->endOfMonth();
+            $endOfTheMonth = Carbon::parse($request->production_date)->endOfMonth()->format('Y-m-d');
+
+            if ($endOfTheMonthRaw->gt($productionDate)) {
+                $endOfTheMonthRaw = $productionDate;
+                $endOfTheMonth = $endOfTheMonthRaw->format('Y-m-d');
+            }
 
             $floor = floor_by_id();
             $line = line_by_id();
@@ -85,8 +96,7 @@ class DailyProductionStatusController extends Controller
                     ->select('hr_unit_name')
                     ->where('hr_unit_id',$request->unit_id)
                     ->first();
-            $data['heading'] = ['unit_name'=>$unitName->hr_unit_name, 'production_date'=>date("d-m-Y", strtotime($request->production_date))];      
-           
+            $data['heading'] = ['unit_name'=>$unitName->hr_unit_name, 'production_date'=>date("d-m-Y", strtotime($request->production_date))];
                
             $getTarget = DB::table('pt_sewing_daily_line_targets')
                 ->select('id','hr_unit_id', 'hr_floor_id', 'hr_line_id', 'production_date', 'hour', 'target_qty', 'number_worker', 'plan_target', 'allocated_qty', 'monthly_target', 'act_hour', 'act_worker', 'line_Style_smv', 'total_man_hrs')
@@ -99,6 +109,8 @@ class DailyProductionStatusController extends Controller
             $getTarget = collect($getTarget)->map(function($q)use($floor, $line){
                 $q->floor_name = $floor[$q->hr_floor_id]['hr_floor_name']??'';
                 $q->line_name = $line[$q->hr_line_id]['hr_line_name']??'';
+                $q->serial = $line[$q->hr_line_id]['serial'] ?? 0;
+
                 return $q;
             });
 
@@ -137,9 +149,9 @@ class DailyProductionStatusController extends Controller
             $productionDate = $request->production_date;
             $productionData = $getProduction;
           
-            $detailsProData = collect($getProduction)->groupBy(function($item, $key)use($floor, $line, $color, $productionData, $getTarget, $poWiseProd,$productionDate,$getDailyProductionAllData){
+            $detailsProData = collect($getProduction)->groupBy(function($item, $key)use($floor, $line, $color, $productionData, $getTarget, $poWiseProd,$productionDate,$getDailyProductionAllData, $startOfTheMonth, $endOfTheMonth){
                 return $item->pt_daily_line_target_id.'-'.$item->po_id.'-'.$item->clr_id.'-'.$item->production_date;
-            })->map(function($q)use($floor, $line, $color, $productionData, $getTarget, $poWiseProd,$productionDate,$getDailyProductionAllData){
+            })->map(function($q)use($floor, $line, $color, $productionData, $getTarget, $poWiseProd,$productionDate,$getDailyProductionAllData, $startOfTheMonth, $endOfTheMonth){
                 $p = clone $q->first();
                 unset($p->prod_qty, $p->washing_status, $p->created_by, $p->updated_at);
                 $target = $getTarget[$p->pt_daily_line_target_id]??'';
@@ -150,34 +162,65 @@ class DailyProductionStatusController extends Controller
                $p->in_qty = $pro->where('status', 'In')->pluck('prod_qty')->first()??0;
                $p->out_qty = $pro->where('status', 'Out')->pluck('prod_qty')->first()??0;
            
+            //    $poSumIn = collect($getDailyProductionAllData)
+            //    ->where('hr_unit_id',$p->hr_unit_id)
+            //    ->where('stl_id',$p->stl_id)
+            //    ->where('order_id',$p->order_id)
+            //    ->where('po_id',$p->po_id)
+            //    ->where('clr_id',$p->clr_id)
+            //    ->where('hr_line_id',$p->hr_line_id)
+            //    ->where('prod_date', '<=', $productionDate)
+            //    ->where('mr_operation_type_id',2)
+            //    ->where('status','In')
+            //    ->sum('prod_qty');
 
-               $poSumIn = collect($getDailyProductionAllData)
-               ->where('hr_unit_id',$p->hr_unit_id)
-               ->where('stl_id',$p->stl_id)
-               ->where('order_id',$p->order_id)
-               ->where('po_id',$p->po_id)
-               ->where('clr_id',$p->clr_id)
-               ->where('hr_line_id',$p->hr_line_id)
-               ->where('prod_date', '<=', $productionDate)
-               ->where('mr_operation_type_id',2)
-               ->where('status','In')
-               ->sum('prod_qty');
+            //    $poSumOut = collect($getDailyProductionAllData)
+            //     ->where('hr_unit_id',$p->hr_unit_id)
+            //     ->where('stl_id',$p->stl_id)
+            //     ->where('order_id',$p->order_id)
+            //     ->where('po_id',$p->po_id)
+            //     ->where('clr_id',$p->clr_id)
+            //     ->where('hr_line_id',$p->hr_line_id)
+            //     ->where('prod_date', '<=', $productionDate)
+            //     ->where('mr_operation_type_id',2)
+            //     ->where('status','Out')
+            //     ->sum('prod_qty');
 
-               $poSumOut = collect($getDailyProductionAllData)
-                ->where('hr_unit_id',$p->hr_unit_id)
-                ->where('stl_id',$p->stl_id)
-                ->where('order_id',$p->order_id)
-                ->where('po_id',$p->po_id)
-                ->where('clr_id',$p->clr_id)
-                ->where('hr_line_id',$p->hr_line_id)
-                ->where('prod_date', '<=', $productionDate)
-                ->where('mr_operation_type_id',2)
-                ->where('status','Out')
-                ->sum('prod_qty');
+                // Plan target till today calculation
+                $totalPlanTargetTillToday = DB::table('pt_sewing_daily_line_targets as pt')
+                                ->join('daily_productions as dp', 'dp.pt_daily_line_target_id', 'pt.id')
+                                ->whereBetween('pt.production_date', [$startOfTheMonth, $endOfTheMonth])
+                                ->whereBetween('dp.prod_date', [$startOfTheMonth, $endOfTheMonth])
+                                ->where('mr_operation_type_id',2)
+                                ->where('pt.hr_unit_id',$p->hr_unit_id)
+                                ->where('dp.prod_unit_id',$p->hr_unit_id)
+                                ->where('pt.hr_line_id',$p->hr_line_id)
+                                ->where('dp.stl_id',$p->stl_id)
+                                ->where('dp.order_id',$p->order_id)
+                                ->where('dp.po_id',$p->po_id)
+                                ->where('dp.clr_id',$p->clr_id)
+                                ->where('dp.status','Out')
+                                ->sum('plan_target');
 
+                $totalAchieveTillToday = DB::table('pt_sewing_daily_line_targets as pt')
+                                ->join('daily_productions as dp', 'dp.pt_daily_line_target_id', 'pt.id')
+                                ->whereBetween('pt.production_date', [$startOfTheMonth, $endOfTheMonth])
+                                ->whereBetween('dp.prod_date', [$startOfTheMonth, $endOfTheMonth])
+                                ->where('mr_operation_type_id',2)
+                                ->where('pt.hr_unit_id',$p->hr_unit_id)
+                                ->where('dp.prod_unit_id',$p->hr_unit_id)
+                                ->where('pt.hr_line_id',$p->hr_line_id)
+                                ->where('dp.stl_id',$p->stl_id)
+                                ->where('dp.order_id',$p->order_id)
+                                ->where('dp.po_id',$p->po_id)
+                                ->where('dp.clr_id',$p->clr_id)
+                                ->where('dp.status','Out')
+                                ->sum('prod_qty');
 
-                $p->totalInQty = (int) $poSumIn ?? 0 + (int) $p->in_qty;
-                $p->totalOutQty = (int) $poSumOut ?? 0 + (int) $p->out_qty;
+                // $p->totalInQty = (int) $poSumIn ?? 0 + (int) $p->in_qty;
+                $p->totalInQty = (int) $totalPlanTargetTillToday ?? 0;
+                // $p->totalOutQty = (int) $poSumOut ?? 0 + (int) $p->out_qty;
+                $p->totalOutQty = (int) $totalAchieveTillToday ?? 0;
                 $p->hour = $target->hour??'';
                 $p->shortQty = $p->total_plan_target - $p->out_qty;
                 
@@ -192,31 +235,48 @@ class DailyProductionStatusController extends Controller
                     $p->average = $target->act_worker!=0 && $target->act_hour!=0 && floatval($stlSmv) != 0 ? number_format((float)((((float)$stlSmv*(float)$p->out_qty)/((int)$target->act_worker*(float)$target->act_hour*60))*100), 2, '.', ''):0;
                 }
                
-               $p->targetEfficiency = $target->number_worker!=0 && $target->hour!=0 ?number_format((float)((((float) $target->target_qty* (float)$stlSmv)/((float)$target->number_worker*(float)$target->hour*60))*100), 2, '.', ''):0;
-            
-               $p->countDay = count(collect($getDailyProductionAllData)
-               ->where('mr_operation_type_id',2)
-               ->where('status','Out')
-               ->where('order_id', $p->order_id)
-               ->where('po_id', $p->po_id)
-               ->where('clr_id', $p->clr_id)
-               ->where('clr_qty', $p->clr_qty)
-               ->where('stl_id', $p->stl_id)
-               ->all());
+                $p->targetEfficiency = $target->number_worker!=0 && $target->hour!=0 ?number_format((float)((((float) $target->target_qty* (float)$stlSmv)/((float)$target->number_worker*(float)$target->hour*60))*100), 2, '.', ''):0;
+                // DB::connection()->enableQueryLog();
+
+                $p->countDay = DB::table('daily_productions as dp')
+                    ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                    ->whereBetween('pt.production_date', [$startOfTheMonth, $endOfTheMonth])
+                    ->whereBetween('dp.prod_date', [$startOfTheMonth, $endOfTheMonth])
+                    ->where('mr_operation_type_id', 2)
+                    ->where('pt.hr_unit_id',$p->hr_unit_id)
+                    ->where('dp.prod_unit_id',$p->hr_unit_id)
+                    ->where('pt.hr_line_id',$p->hr_line_id)
+                    ->where('dp.stl_id',$p->stl_id)
+                    ->where('dp.order_id',$p->order_id)
+                    ->where('dp.po_id',$p->po_id)
+                    ->where('dp.clr_id',$p->clr_id)
+                    ->where('dp.status','Out')
+                    ->count();
+                    // $queries = DB::getQueryLog();
+                    // dd($queries);
+            //    $p->countDay = count(collect($getDailyProductionAllData)
+            //    ->where('mr_operation_type_id',2)
+            //    ->where('status','Out')
+            //    ->where('order_id', $p->order_id)
+            //    ->where('po_id', $p->po_id)
+            //    ->where('clr_id', $p->clr_id)
+            //    ->where('clr_qty', $p->clr_qty)
+            //    ->where('stl_id', $p->stl_id)
+            //    ->all());
              
                $p->totalAllocatedTarget = $target->target_qty;
                $p->variation = $p->totalOutQty-$p->totalInQty;
                
                 return $p;
             });
-            
+            // dd('-----');
             $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', $request->unit_id)->whereIn('line_id', collect($getTarget)->pluck('hr_line_id'))->get();
             $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_no']);
             $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
             $line_loading_target = DB::table('line_loading_target')->where('plan_date', $request->production_date)->whereIn('line_loading_id', $line_loading_plan->pluck('id'))->get();
             $line_loading_target = $line_loading_target->groupBy('line_loading_id');
           
-            $prodData = collect($getTarget)->sortBy('line_name')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData, $line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target){
+            $prodData = collect($getTarget)->sortBy('serial')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData, $line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target){
                 
                 return collect($f)->map(function($l)use($floor, $line,$detailsProData,$line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target){
                     $l->value = collect($detailsProData)->where('pt_daily_line_target_id', $l->id)->values();
@@ -335,6 +395,15 @@ class DailyProductionStatusController extends Controller
        
         $data['type'] = 'error';
         try {
+            $productionDate = Carbon::parse($request->production_date);
+            $startOfTheMonth = Carbon::parse($request->production_date)->startOfMonth()->format('Y-m-d');
+            $endOfTheMonthRaw = Carbon::parse($request->production_date)->endOfMonth();
+            $endOfTheMonth = Carbon::parse($request->production_date)->endOfMonth()->format('Y-m-d');
+
+            if ($endOfTheMonthRaw->gt($productionDate)) {
+                $endOfTheMonthRaw = $productionDate;
+                $endOfTheMonth = $endOfTheMonthRaw->format('Y-m-d');
+            }
 
             $floor = floor_by_id();
             $line = line_by_id();
@@ -357,6 +426,8 @@ class DailyProductionStatusController extends Controller
             $getTarget = collect($getTarget)->map(function($q)use($floor, $line){
                 $q->floor_name = $floor[$q->hr_floor_id]['hr_floor_name']??'';
                 $q->line_name = $line[$q->hr_line_id]['hr_line_name']??'';
+                $q->serial = $line[$q->hr_line_id]['serial'] ?? 0;
+
                 return $q;
             });
             // dd($getTarget); 
@@ -396,9 +467,9 @@ class DailyProductionStatusController extends Controller
             $productionDate = $request->production_date;
             $productionData = $getProduction;
           
-            $detailsProData = collect($getProduction)->groupBy(function($item, $key)use($floor, $line, $color, $productionData, $getTarget, $poWiseProd,$productionDate,$getDailyProductionAllData){
+            $detailsProData = collect($getProduction)->groupBy(function($item, $key)use($floor, $line, $color, $productionData, $getTarget, $poWiseProd,$productionDate,$getDailyProductionAllData, $startOfTheMonth, $endOfTheMonth){
                 return $item->pt_daily_line_target_id.'-'.$item->po_id.'-'.$item->clr_id;
-            })->map(function($q)use($floor, $line, $color, $productionData, $getTarget, $poWiseProd,$productionDate,$getDailyProductionAllData){
+            })->map(function($q)use($floor, $line, $color, $productionData, $getTarget, $poWiseProd,$productionDate,$getDailyProductionAllData, $startOfTheMonth, $endOfTheMonth){
                 $p = clone $q->first();
                 
                 unset($p->prod_qty, $p->washing_status, $p->created_by, $p->updated_at);
@@ -409,32 +480,65 @@ class DailyProductionStatusController extends Controller
                $p->in_qty = $pro->where('status', 'In')->pluck('prod_qty')->first()??0;
                $p->out_qty = $pro->where('status', 'Out')->pluck('prod_qty')->first()??0;
 
-               $poSumIn = collect($getDailyProductionAllData)
-               ->where('hr_unit_id',$p->hr_unit_id)
-               ->where('stl_id',$p->stl_id)
-               ->where('order_id',$p->order_id)
-               ->where('po_id',$p->po_id)
-               ->where('clr_id',$p->clr_id)
-               ->where('hr_line_id',$p->hr_line_id)
-               ->where('prod_date', '<=', $productionDate)
-               ->where('mr_operation_type_id',2)
-               ->where('status','In')
-               ->sum('prod_qty');
+               //    $poSumIn = collect($getDailyProductionAllData)
+            //    ->where('hr_unit_id',$p->hr_unit_id)
+            //    ->where('stl_id',$p->stl_id)
+            //    ->where('order_id',$p->order_id)
+            //    ->where('po_id',$p->po_id)
+            //    ->where('clr_id',$p->clr_id)
+            //    ->where('hr_line_id',$p->hr_line_id)
+            //    ->where('prod_date', '<=', $productionDate)
+            //    ->where('mr_operation_type_id',2)
+            //    ->where('status','In')
+            //    ->sum('prod_qty');
 
-               $poSumOut = collect($getDailyProductionAllData)
-                ->where('hr_unit_id',$p->hr_unit_id)
-                ->where('stl_id',$p->stl_id)
-                ->where('order_id',$p->order_id)
-                ->where('po_id',$p->po_id)
-                ->where('clr_id',$p->clr_id)
-                ->where('hr_line_id',$p->hr_line_id)
-                ->where('prod_date', '<=', $productionDate)
-                ->where('mr_operation_type_id',2)
-                ->where('status','Out')
-                ->sum('prod_qty');
+            //    $poSumOut = collect($getDailyProductionAllData)
+            //     ->where('hr_unit_id',$p->hr_unit_id)
+            //     ->where('stl_id',$p->stl_id)
+            //     ->where('order_id',$p->order_id)
+            //     ->where('po_id',$p->po_id)
+            //     ->where('clr_id',$p->clr_id)
+            //     ->where('hr_line_id',$p->hr_line_id)
+            //     ->where('prod_date', '<=', $productionDate)
+            //     ->where('mr_operation_type_id',2)
+            //     ->where('status','Out')
+            //     ->sum('prod_qty');
 
-               $p->totalInQty = (int) $poSumIn ?? 0 + (int) $p->in_qty;
-               $p->totalOutQty = (int) $poSumOut ?? 0 + (int) $p->out_qty;
+                // Plan target till today calculation
+                $totalPlanTargetTillToday = DB::table('pt_sewing_daily_line_targets as pt')
+                                ->join('daily_productions as dp', 'dp.pt_daily_line_target_id', 'pt.id')
+                                ->whereBetween('pt.production_date', [$startOfTheMonth, $endOfTheMonth])
+                                ->whereBetween('dp.prod_date', [$startOfTheMonth, $endOfTheMonth])
+                                ->where('mr_operation_type_id',2)
+                                ->where('pt.hr_unit_id',$p->hr_unit_id)
+                                ->where('dp.prod_unit_id',$p->hr_unit_id)
+                                ->where('pt.hr_line_id',$p->hr_line_id)
+                                ->where('dp.stl_id',$p->stl_id)
+                                ->where('dp.order_id',$p->order_id)
+                                ->where('dp.po_id',$p->po_id)
+                                ->where('dp.clr_id',$p->clr_id)
+                                ->where('dp.status','Out')
+                                ->sum('plan_target');
+
+                $totalAchieveTillToday = DB::table('pt_sewing_daily_line_targets as pt')
+                                ->join('daily_productions as dp', 'dp.pt_daily_line_target_id', 'pt.id')
+                                ->whereBetween('pt.production_date', [$startOfTheMonth, $endOfTheMonth])
+                                ->whereBetween('dp.prod_date', [$startOfTheMonth, $endOfTheMonth])
+                                ->where('mr_operation_type_id',2)
+                                ->where('pt.hr_unit_id',$p->hr_unit_id)
+                                ->where('dp.prod_unit_id',$p->hr_unit_id)
+                                ->where('pt.hr_line_id',$p->hr_line_id)
+                                ->where('dp.stl_id',$p->stl_id)
+                                ->where('dp.order_id',$p->order_id)
+                                ->where('dp.po_id',$p->po_id)
+                                ->where('dp.clr_id',$p->clr_id)
+                                ->where('dp.status','Out')
+                                ->sum('prod_qty');
+
+                // $p->totalInQty = (int) $poSumIn ?? 0 + (int) $p->in_qty;
+                $p->totalInQty = (int) $totalPlanTargetTillToday ?? 0;
+                // $p->totalOutQty = (int) $poSumOut ?? 0 + (int) $p->out_qty;
+                $p->totalOutQty = (int) $totalAchieveTillToday ?? 0;
 
                $p->hour = $target->hour??'';
              
@@ -454,31 +558,44 @@ class DailyProductionStatusController extends Controller
             // $p->average = $target->act_worker!=0 && $target->act_hour!=0 ? number_format((float)((((float)$stlSmv*(float)$p->out_qty)/((int)$target->act_worker*(float)$target->act_hour*60))*100), 2, '.', ''):0;
 
         
-            $p->countDay = count(collect($getDailyProductionAllData)
-            ->where('mr_operation_type_id',2)
-            ->where('status','Out')
-            ->where('order_id', $p->order_id)
-            ->where('po_id', $p->po_id)
-            ->where('clr_id', $p->clr_id)
-            ->where('clr_qty', $p->clr_qty)
-            ->where('stl_id', $p->stl_id)
-            ->all());
+            $p->countDay = DB::table('daily_productions as dp')
+                                ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                                ->whereBetween('pt.production_date', [$startOfTheMonth, $endOfTheMonth])
+                                ->whereBetween('dp.prod_date', [$startOfTheMonth, $endOfTheMonth])
+                                ->where('mr_operation_type_id', 2)
+                                ->where('pt.hr_unit_id',$p->hr_unit_id)
+                                ->where('dp.prod_unit_id',$p->hr_unit_id)
+                                ->where('pt.hr_line_id',$p->hr_line_id)
+                                ->where('dp.stl_id',$p->stl_id)
+                                ->where('dp.order_id',$p->order_id)
+                                ->where('dp.po_id',$p->po_id)
+                                ->where('dp.clr_id',$p->clr_id)
+                                ->where('dp.status','Out')
+                                ->count();
+
+            // $p->countDay = count(collect($getDailyProductionAllData)
+            // ->where('mr_operation_type_id',2)
+            // ->where('status','Out')
+            // ->where('order_id', $p->order_id)
+            // ->where('po_id', $p->po_id)
+            // ->where('clr_id', $p->clr_id)
+            // ->where('clr_qty', $p->clr_qty)
+            // ->where('stl_id', $p->stl_id)
+            // ->all());
                $p->totalAllocatedTarget = $target->target_qty;
                $p->variation = $p->totalOutQty-$p->totalInQty;
-               
+
             $p->targetEfficiency = $target->number_worker!=0 && $target->hour!=0 ?number_format((float)((((float) $target->target_qty* (float)$stlSmv)/((float)$target->number_worker*(float)$target->hour*60))*100), 2, '.', ''):0;
                
                 return $p;
             });
-
-           
 
             $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', $request->unit_id)->whereIn('line_id', collect($getTarget)->pluck('hr_line_id'))->get();
             $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_id']);
             $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
             $line_loading_target = DB::table('line_loading_target')->where('plan_date', $request->production_date)->whereIn('line_loading_id', $line_loading_plan->pluck('id'))->get();
             $line_loading_target = $line_loading_target->groupBy('line_loading_id');
-            $dailyProductionStatusData = collect($getTarget)->sortBy('line_name')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData, $line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target){
+            $dailyProductionStatusData = collect($getTarget)->sortBy('serial')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData, $line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target){
                 
                 return collect($f)->map(function($l)use($floor, $line,$detailsProData,$line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target){
                     $l->value = collect($detailsProData)->where('pt_daily_line_target_id', $l->id)->values();

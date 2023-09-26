@@ -6404,7 +6404,7 @@ window.Echo = new laravel_echo__WEBPACK_IMPORTED_MODULE_0__["default"]({
 module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\socket.js */"./resources/js/socket.js");
 =======
 module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\socket.js */"./resources/js/socket.js");
->>>>>>> c2663297d1dd8d54181e85bd13d5bfae3b0dc7a1
+>>>>>>> 65a7cb7074f41e4d2cc5222eb15c8c21ed2ceaec
 
 
 /***/ })

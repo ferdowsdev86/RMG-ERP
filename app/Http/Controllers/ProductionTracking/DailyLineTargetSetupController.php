@@ -510,10 +510,15 @@ class DailyLineTargetSetupController extends Controller
                                     ->where('opr_id', $request['opr_id'])
                                     ->where('production_date', $request->prod_date);
                 $totalManHrs = 0;
-                collect($line['man_hrs'])->map(function($item) use (&$totalManHrs) {
-                    $totalManHrs += intval($item['hour']) * intval($item['worker']);
-                });
                 
+                $totalManMinutes = collect($line['man_hrs'])->sum('calcResMin');
+                $totalManMinInHr = $totalManMinutes / 60;
+                $explodedHr = explode('.', $totalManMinInHr);
+                $onlyDecimal = $totalManMinInHr - intval($explodedHr[0]);
+                
+                $minPart = intval(round($onlyDecimal * 60));
+                $totalManHrs = floatval($explodedHr[0] . '.' . $minPart);
+                  
                 // dd($totalManHrs);
                 if ($dailyLineTarget->exists()) {
 

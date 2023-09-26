@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->aqlBillCheck();
+        // return $this->buyerAttProcessWithSalary();
         return "";
     }
 
@@ -3526,29 +3526,132 @@ class TestXYZController extends Controller
         return 'success';
     }
 
+    public function buyerAttProcessWithSalary($value='')
+    {
+        // 
+        $buyerId = 7; //3 = ceil2, 4 = ceil4, 7=aql2, 8 =ceil, 9=mbm
+
+        $start_date = '2023-08-01';
+
+        $end_date = date('Y-m-t', strtotime($start_date));
+        $month = date('m', strtotime($start_date));
+        $year = date('Y', strtotime($start_date));
+        $buyer = DB::table('hr_buyer_template')->where('id', $buyerId)->first();
+
+        $data = [];
+
+        $associateIds = array_values(array_unique(array_column($data, 'associate_id')));
+        $basicInfo = DB::table('hr_as_basic_info')
+            ->select('as_id', 'associate_id', 'as_line_id')
+            ->whereIn('associate_id', $associateIds)
+            ->get()
+            ->keyBy('associate_id');
+        $asIds = array_column($basicInfo->toArray(), 'as_id');
+        // dd($start_date, $end_date, $buyer->table_alias, $asIds);
+
+        // remove those employee att
+        $d = DB::table('hr_buyer_att_'.$buyer->table_alias)
+                ->where('in_date','>=', $start_date)
+                ->where('in_date','<=', $end_date)
+                ->whereIn('as_id', $asIds)
+                ->delete();
+                // ->get();
+        $dataSheet = collect($data)->groupBy('associate_id');
+        /*dd($asIds, collect($d)->pluck('as_id')->unique()->values()->toArray(),$d);
+        $ddd = array_diff($asIds, collect($d)->pluck('as_id')->unique()->values()->toArray());
+        dd($ddd);
+        dd($start_date, $end_date, $buyer->table_alias, $asIds, $d);*/
+        // process att
+        $insert = [];
+        foreach ($dataSheet as $key => $daValue) {
+            $associate_id = collect($daValue)->pluck('associate_id')->first();
+            $basic = $basicInfo[$associate_id]??'';
+            $as_id = $basic->as_id;
+            $line_id = $basic->as_line_id;
+            foreach ($daValue as $key => $value) {
+                $value['in_date'] = date('Y-m-d', strtotime($value['in_date']));
+                $inDate = $value['in_date'];
+                $additional_flag = 0;
+                if($value['att_status'] == 'p'){
+                    $outDate = $value['in_date'];
+                    if($value['night_flag'] == 1){
+                        $outDate = date('Y-m-d', strtotime('+1 day', strTotime($outDate)));
+                    }
+                    if($value['Shift Start'] == '6:00:00'){
+                        $shift_start = '06:00:00';
+                    }elseif ($value['Shift Start'] == '8:00:00') {
+                        $shift_start = '08:00:00';
+                    }else{
+                        $shift_start = $value['Shift Start'];
+                    }
+                    // $shift_start = $value['Shift Start'] == '6:00:00'?'06:00:00':$value['Shift Start'];
+                    $shift_end = $value['Shift End'] == '6:00:00'?'06:00:00':$value['Shift End'];
+                    $inDateTime = $inDate.' '.$shift_start;
+                    $outDateTime = $outDate.' '.$shift_end;
+                    $in_time = Carbon::parse($inDateTime)->format('Y-m-d H:i:s');
+                    $in_time = Carbon::parse($in_time)->subSeconds(rand(0,600))->format('Y-m-d H:i:s');
+                    $out_time = Carbon::parse($outDateTime)->format('Y-m-d H:i:s');
+                    $out_time = Carbon::parse($out_time)->addSeconds(rand(0,400))->format('Y-m-d H:i:s');
+                    
+                    if($value['remarks'] == 'Festival'){
+                        $additional_flag = 2;
+                    }
+                }else{
+                    $in_time = null;
+                    $out_time = null;
+                }
+                if($value['hr_shift_code'] == ''){
+                    $value['hr_shift_code'] = $shift_code??'C1';  // 2=C1, 3=THREEDA, 8=D
+                }
+                $shift_code = $value['hr_shift_code'];
+                $insert[] = [
+                    'as_id' => $as_id,
+                    'in_date' => $inDate,
+                    'in_time' => $in_time,
+                    'out_time' => $out_time,
+                    'att_status' => $value['att_status'],
+                    'remarks' => $value['remarks'],
+                    'hr_shift_code' => $value['hr_shift_code'],
+                    'ot_hour' => 0,
+                    'late_status' => 0,
+                    'line_id' => $line_id,
+                    'additional_flag' => $additional_flag,
+                    'created_at' => date('Y-m-d H:i:s'),
+                    'created_by' => 41
+                ];
+            }
+            
+        }
+        // dd($buyer, $month, $year, $insert);
+        // insert bulk
+        if(count($insert) > 0){
+            $chunk = collect($insert)->chunk(100);
+            foreach ($chunk as $key => $n) {        
+                DB::table('hr_buyer_att_'.$buyer->table_alias)->insert(collect($n)->toArray());
+            }
+        }
+        // process salary
+        $queue = (new ProcessBuyerSalary($buyer, $month, $year, $asIds))
+        ->delay(Carbon::now()->addSeconds(2));
+        dispatch($queue);
+
+        dd($start_date, $end_date, $month, $year, $buyerId);
+    }
+
     public function buyerSalaryProcess($value='')
     {
-        $buyerId = 3; //3 = ceil2, 4 = ceil4, 8 =ceil
+        $buyerId = 9; //3 = ceil2, 4 = ceil4, 8 =ceil, 9=mbm
         
         $insert = [
-            4544,
-            9830,
-            14863,
-            14563,
-            12259,
-            12350,
-            24601,
-            16360,
-            25405,
-            22092,
-            21956
+            490,496
         ];
-        $date = '2022-07-01';
+        // dd($insert);
+        $date = '2022-05-01';
 
         $buyer = DB::table('hr_buyer_template')->where('id', $buyerId)->first();
 
         $queue = (new ProcessBuyerSalary($buyer, date('m', strtotime($date)), date('Y', strtotime($date)), ($insert)))
-        ->onQueue('buyersalary')
+        // ->onQueue('buyersalary')
         ->delay(Carbon::now()->addSeconds(2));
         dispatch($queue);
     }

@@ -77022,7 +77022,7 @@ var render = function render() {
     attrs: {
       id: "buyer_id",
       options: _vm.attributes.buyers,
-      label: "b_shortname",
+      label: "b_name",
       reduce: function reduce(buyer) {
         return buyer.b_id;
       },

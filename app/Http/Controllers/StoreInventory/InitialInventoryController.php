@@ -54,7 +54,7 @@ class InitialInventoryController extends Controller
             ->leftJoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
             ->leftJoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
             ->leftJoin('mr_supplier as s', 'b.mr_supplier_id', 's.sup_id')
-            ->leftJoin('uom', 'a.pkg_uom_id', 'uom.id')
+            ->leftJoin('uom', 'gi.pkg_uom_id', 'uom.id')
             ->leftJoin('uom as acu', 'a.acc_uom_id', 'acu.id')
             ->where('gi.status', '>', 0)
             ->where('gi.d_gate_in_master_id', null)
@@ -70,6 +70,8 @@ class InitialInventoryController extends Controller
                 's.sup_name',
                 'uom.measurement_short_name as pkg_uom',
                 'acu.measurement_short_name as acc_uom',
+                'gi.pkg_uom_id',
+                'gi.package',
                 'gi.grn_status',
                 'gi.challan_no',
                 'gi.gate_in_code',

@@ -173,7 +173,7 @@
                                 <td>
                                     @php
                                         $sCode = '';
-                                        if(isset($getShiftCodeData)){
+                                        if(isset($getShiftCodeData) && count($getShiftCodeData) > 0){
                                             $sCode = $getShiftCodeData[$val->hr_shift_code]??'';
                                         }
                                         if(isset($codeEmpFlag) && $codeEmpFlag == 1 && $sCode != ''){

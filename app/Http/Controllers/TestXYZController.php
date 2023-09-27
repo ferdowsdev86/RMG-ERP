@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->buyerAttProcessWithSalary();
+        // return $this->buyerAttProcessWithSalary();
         return "";
     }
 
@@ -3529,9 +3529,9 @@ class TestXYZController extends Controller
     public function buyerAttProcessWithSalary($value='')
     {
         // 
-        $buyerId = 5; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
+        $buyerId = 3; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
 
-        $start_date = '2023-08-01';
+        $start_date = '2023-09-01';
 
         $end_date = date('Y-m-t', strtotime($start_date));
         $month = date('m', strtotime($start_date));
@@ -3541,6 +3541,7 @@ class TestXYZController extends Controller
         $data = [];
 
         $associateIds = array_values(array_unique(array_column($data, 'associate_id')));
+        // dd($associateIds);
         $basicInfo = DB::table('hr_as_basic_info')
             ->select('as_id', 'associate_id', 'as_line_id')
             ->whereIn('associate_id', $associateIds)
@@ -3566,6 +3567,7 @@ class TestXYZController extends Controller
         foreach ($dataSheet as $key => $daValue) {
             $associate_id = collect($daValue)->pluck('associate_id')->first();
             $basic = $basicInfo[$associate_id]??'';
+            
             $as_id = $basic->as_id;
             $line_id = $basic->as_line_id;
             foreach ($daValue as $key => $value) {
@@ -3641,13 +3643,13 @@ class TestXYZController extends Controller
 
     public function buyerSalaryProcess($value='')
     {
-        $buyerId = 7; //3 = ceil2, 4 = ceil4, 8 =ceil, 9=mbm
+        $buyerId = 5; //3 = ceil2, 4 = ceil4, 8 =ceil, 9=mbm
         
         $insert = [
-            10175
+            1968
         ];
         // dd($insert);
-        $date = '2023-07-01';
+        $date = '2023-05-01';
 
         $buyer = DB::table('hr_buyer_template')->where('id', $buyerId)->first();
 
@@ -3656,6 +3658,49 @@ class TestXYZController extends Controller
         ->delay(Carbon::now()->addSeconds(2));
         dispatch($queue);
     }
+
+    public function buyerHolidayProcessWithSalary($value='')
+    {
+        // 
+        $buyerId = 3; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
+        $buyer = DB::table('hr_buyer_template')->where('id', $buyerId)->first();
+        $data = [];
+        $monthWiseData = collect($data)->groupBy('month', true);
+        // dd($monthWiseData);
+        foreach ($monthWiseData as $key => $dataMon) {
+            $associateIds = array_values(array_unique(array_column($dataMon->toArray(), 'associate_id')));
+            $basicInfo = DB::table('hr_as_basic_info')
+                ->select('as_id', 'associate_id', 'as_line_id')
+                ->whereIn('associate_id', $associateIds)
+                ->get()
+                ->keyBy('associate_id');
+            $asIds = array_unique(array_column($basicInfo->toArray(), 'as_id'));
+            $as_date = collect($dataMon)->whereNotNull('date')->pluck('date')->first();
+            $month = date('m', strtotime($as_date));
+            $year = date('Y', strtotime($as_date));
+            // dd($buyer, $month, $year, $asIds);
+            foreach ($dataMon as $key => $daValue) {
+                $basic = $basicInfo[$daValue['associate_id']]??'';
+                $as_id = $basic->as_id;
+                $in_date = date('Y-m-d', strtotime($daValue['date']));
+                DB::table('hr_buyer_att_'.$buyer->table_alias)
+                ->where('as_id', $as_id)
+                ->where('in_date', $in_date)
+                ->update([
+                    'in_time' => null,
+                    'out_time' => null,
+                    'att_status' => 'h',
+                    'remarks' => $daValue['comment'],
+                    'additional_flag' => 0
+                ]);
+            }
+            $queue = (new ProcessBuyerSalary($buyer, $month, $year, $asIds))
+            ->delay(Carbon::now()->addSeconds(2));
+            dispatch($queue);
+        }
+        dd("HJ");
+    }
+
     public function otIncreNonOtEmp($value = '')
     {
         $getEmployee = DB::table('hr_monthly_salary')

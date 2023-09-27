@@ -154580,7 +154580,7 @@ var render = function render() {
         "vertical-align": "baseline",
         "font-weight": "700"
       }
-    }, [_vm._v("\n\n                                                STYLE: " + _vm._s(_vm.data.mr_buyer_b_id == "68" ? po_data.pc9 : po_data.clr_code) + "; PO: " + _vm._s(po_data.po_no) + "; QTY: " + _vm._s(po_data.inv_qty) + " PCS\n\n                                            ")]), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n\n                                                STYLE: " + _vm._s(_vm.data.mr_buyer_b_id == "68" ? po_data.pc9 : po_data.material) + "; PO: " + _vm._s(po_data.po_no) + "; QTY: " + _vm._s(po_data.inv_qty) + " PCS\n\n                                            ")]), _vm._v(" "), _c("td", {
       staticStyle: {
         "border-left": "1px solid black",
         "vertical-align": "baseline",
@@ -158865,7 +158865,7 @@ var render = function render() {
         "font-weight": "600",
         "font-size": "10px"
       }
-    }, [_vm._v("\n                                                            " + _vm._s(_vm.data.mr_buyer_b_id == "68" ? po_data.pc9 : po_data.clr_code) + "\n                                                        ")]), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n                                                            " + _vm._s(_vm.data.mr_buyer_b_id == "68" ? po_data.pc9 : po_data.material) + "\n                                                        ")]), _vm._v(" "), _c("td", {
       staticStyle: {
         width: "50%",
         "font-weight": "600",

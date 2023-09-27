@@ -427,8 +427,8 @@
                                                                 <td style="width: 100px;"  class="p-0">
                                                                     <input type="number" v-model="car.cbm" @input="calculate_total_cbm(item)" style="width: 100px;border: 1px solid cadetblue; border-radius: 5px;height: 35px; text-align: center;"/>
                                                                 </td>
-                                                                <td style="width: 100px;"  class="p-0">
-                                                                    <input type="number" v-model="car.per_ctn_net_weight" :readonly="car.packing_type=='Assort'&&packing_type_name=='combine'" :style="car.packing_type=='Assort'&&packing_type_name=='combine' ? 'background-color: #d4d4de; opacity: 1;':''" v-if="packing_type_name=='solid'||packing_type_name=='combine'" @input="calculate_size_wise_per_ctn_net_weight_to_total_net_weight(car, item)" style="width: 100px;border: 1px solid cadetblue; border-radius: 5px;height: 35px; text-align: center;"/>
+                                                                <td style="width: 100px;"  class="p-0" v-if="packing_type_name=='solid'||packing_type_name=='combine'">
+                                                                    <input type="number" v-model="car.per_ctn_net_weight" :readonly="car.packing_type=='Assort'&&packing_type_name=='combine'" :style="car.packing_type=='Assort'&&packing_type_name=='combine' ? 'background-color: #d4d4de; opacity: 1;':''" @input="calculate_size_wise_per_ctn_net_weight_to_total_net_weight(car, item)" style="width: 100px;border: 1px solid cadetblue; border-radius: 5px;height: 35px; text-align: center;"/>
                                                                 </td>
                                                                 <td style="width: 100px;"  class="p-0">
                                                                     <input type="number" v-model="car.net_weight" @input="calculate_total_net_weight(item)" style="width: 100px;border: 1px solid cadetblue; border-radius: 5px;height: 35px; text-align: center;"/>
@@ -953,7 +953,6 @@ export default {
             this.calculate_grand_gross_weight();
         },
         calculate_grand_gross_weight() {
-            // this.inputField.po_carton_info[this.selected_po_id].net_weight = this.inputField.po_carton_info[this.selected_po_id].net_weight;
             if (this.inputField.buyer == '51') {
                 let grand_total_gross_weight = 0;
                 Object.values(this.inputField.po_size_qty[this.selected_po_id]).forEach(value => {
@@ -977,7 +976,6 @@ export default {
             this.calculate_grand_net_weight();
         },
         calculate_grand_net_weight() {
-            // this.inputField.po_carton_info[this.selected_po_id].net_weight = this.inputField.po_carton_info[this.selected_po_id].net_weight;
             if (this.inputField.buyer == '51') {
                 let grand_total_net_weight = 0;
                 Object.values(this.inputField.po_size_qty[this.selected_po_id]).forEach(value => {

@@ -130635,13 +130635,8 @@ Vue.component('bank-others-withdraw', __webpack_require__(/*! ../components/Glob
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-<<<<<<< HEAD
 __webpack_require__(/*! E:\projects\erpdev\resources\js\app.js */"./resources/js/app.js");
 module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
-=======
-__webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
->>>>>>> 65a7cb7074f41e4d2cc5222eb15c8c21ed2ceaec
 
 
 /***/ })

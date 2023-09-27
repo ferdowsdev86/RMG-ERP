@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->buyerAttProcessWithSalary();
+        return $this->buyerAttProcessWithSalary();
         return "";
     }
 
@@ -3529,17 +3529,19 @@ class TestXYZController extends Controller
     public function buyerAttProcessWithSalary($value='')
     {
         // 
-        $buyerId = 3; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
+        $buyerId = 5; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
 
         $start_date = '2023-09-01';
-
-        $end_date = date('Y-m-t', strtotime($start_date));
+        $end_date = '2023-09-26';
+        /*$end_date = date('Y-m-t', strtotime($start_date));
+        $start_date = '2023-09-26';
+        $end_date = date('Y-m-d', strtotime($start_date));*/
         $month = date('m', strtotime($start_date));
         $year = date('Y', strtotime($start_date));
         $buyer = DB::table('hr_buyer_template')->where('id', $buyerId)->first();
 
         $data = [];
-
+    
         $associateIds = array_values(array_unique(array_column($data, 'associate_id')));
         // dd($associateIds);
         $basicInfo = DB::table('hr_as_basic_info')
@@ -3554,6 +3556,7 @@ class TestXYZController extends Controller
         $d = DB::table('hr_buyer_att_'.$buyer->table_alias)
                 ->where('in_date','>=', $start_date)
                 ->where('in_date','<=', $end_date)
+                // ->where('in_date', $start_date)
                 ->whereIn('as_id', $asIds)
                 ->delete();
                 // ->get();

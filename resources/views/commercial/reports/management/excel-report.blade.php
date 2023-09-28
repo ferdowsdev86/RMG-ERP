@@ -913,7 +913,7 @@
                 <td style="border: 1px solid #000;text-align: center;">{{ $po->expected_dt }}</td>
             @endforeach
             <tr class="bg-primary text-white">
-                <th colspan="6" style="border: 1px solid #000;text-align: right;"><b>Total</b></th>
+                <th colspan="5" style="border: 1px solid #000;text-align: right;"><b>Total</b></th>
                 <th style="border: 1px solid #000;text-align: right;"><b>{{$data['total_qty']}}</b></th>
                 <th style="border: 1px solid #000;text-align: right;"></th>
                 <th style="border: 1px solid #000;text-align: right;"><b>{{$data['total_value']}}</b></th>

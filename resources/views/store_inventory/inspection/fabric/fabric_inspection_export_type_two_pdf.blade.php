@@ -66,7 +66,11 @@
                             Gmt&nbsp;Qty:
                         </b>
                     </td>
-                    <td></td>
+                    <td>
+                        <b>
+                            {{ $export['additional_info']->garments_qty??null }}
+                        </b>
+                    </td>
                     <td colspan="1">
                     </td>
                     <td style="text-align: right;">
@@ -120,7 +124,11 @@
                             Group Qty:
                         </b>
                     </td>
-                    <td></td>
+                    <td>
+                        <b>
+                            {{ $export['additional_info']->group_qty??null }}
+                        </b>
+                    </td>
 
                     <td colspan="2" style="text-align: right;">
                         <b>Supplier / Mill:</b>
@@ -140,7 +148,9 @@
                         </b>
                     </td>
                     <td>
-                        <b></b>
+                        <b>
+                            {{ $export['additional_info']->pc9_or_style??null }}
+                        </b>
                     </td>
                     <td>
                         <b></b>
@@ -150,12 +160,17 @@
                             Ex&nbsp;Fty&nbsp;Dt:
                         </b>
                     </td>
-                    <td></td>
+                    <td>
+                        <b>
+                            {{ $export['additional_info']->ex_factory_dt??null }}
+                        </b>
+                    </td>
                     <td colspan="2" style="text-align: right;">
                         <b> Wash&nbsp;Detail:</b>
                     </td>
                     <td>
                         <b>
+                            {{ $export['additional_info']->wash_detail??null }}
                         </b>
                     </td>
                     <td colspan="{{ (4*$no_of_wash)+2 }}"></td>
@@ -187,7 +202,7 @@
                     </td>
                     <td>
                         <b>
-                            {{ $export['gate']->composition }}
+                            {{ $export['additional_info']->fabric_content??null }}
                         </b>
                     </td>
                     <td colspan="{{ (4*$no_of_wash)+1 }}"></td>
@@ -215,6 +230,7 @@
                     </td>
                     <td style="background:#ffd966;">
                         <b>
+                            {{ $export['additional_info']->season??null }}
                         </b>
                     </td>
                     <td>
@@ -224,7 +240,7 @@
                     </td>
                     <td>
                         <b>
-
+                            {{ $export['additional_info']->fabric_stretchability??null }}
                         </b>
                     </td>
                     <td style="background:#ffd966;">
@@ -234,6 +250,7 @@
                     </td>
                     <td style="background:#ffd966;">
                         <b>
+                            {{ $export['additional_info']->fabric_weight??null }}
                         </b>
                     </td>
                     <td></td>

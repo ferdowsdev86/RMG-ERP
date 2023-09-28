@@ -668,7 +668,6 @@ class POController extends Controller
                 $order->order_id
             );
             $totalPoQty = $totalPoQty ?? 0;
-
             return view(
                 "merch.po.edit",
                 compact(
@@ -1239,7 +1238,8 @@ class POController extends Controller
             // mr_po_size_qty update, delete & check
             if (isset($input["size_group"])) {
                 foreach ($input["size_group"] as $key => $value) {
-                    if ($value != "" && $value > 0) {
+                    if ($value != "" && $value > 0 || $value == '00') {
+                        
                         PoSizeQty::updateOrCreate(
                             [
                                 "po_id" => $id,

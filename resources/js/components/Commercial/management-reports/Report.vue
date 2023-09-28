@@ -1463,7 +1463,7 @@
                                                 <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.expected_dt }}</td>
                                             </tr>
 
-                                            <tr class="bg-primary text-white">
+                                            <tr class="bg-primary text-white table-footer">
                                                 <th colspan="6" style="text-align:right;"><b>Total</b></th>
                                                 <th style="text-align:center;">{{parseFloat(resultData.total_qty).toLocaleString('en-US')}}</th>
                                                 <th></th>
@@ -1587,7 +1587,7 @@
                                                 <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.expected_dt }}</td>
                                             </tr>
 
-                                            <tr class="bg-primary text-white">
+                                            <tr class="bg-primary text-white table-footer">
                                                 <th colspan="6" style="text-align:right;"><b>Total</b></th>
                                                 <th style="text-align:center;">{{parseFloat(resultData.total_qty).toLocaleString('en-US')}}</th>
                                                 <th></th>
@@ -1719,7 +1719,7 @@
                                                 <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;white-space:nowrap;">{{ po.export_expected_dt ? po.export_expected_dt : 'X' }}</td>
                                             </tr>
 
-                                            <tr class="bg-primary text-white">
+                                            <tr class="bg-primary text-white table-footer">
                                                 <th colspan="6" style="text-align:right;"><b>Total</b></th>
                                                 <th style="text-align:center;">{{parseFloat(resultData.total_qty).toLocaleString('en-US')}}</th>
                                                 <th></th>
@@ -2442,5 +2442,10 @@ td {
     background: #099fb0;
     border-radius: 25px;
     box-shadow: 0px 0px 5px rgba(0,0,0,0.5);
+}
+.table-footer{
+    position: sticky;
+    bottom: -10px;
+    z-index: 99;
 }
 </style>

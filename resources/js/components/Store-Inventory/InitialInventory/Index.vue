@@ -52,14 +52,13 @@
                                                             PKG Qty
                                                         </th>
                                                         <td>
-                                                            <input type="text" v-model="fields.package" class="form-control" id="pkg_qty" :readonly="fields.direct_status != '1'" />
+                                                            <input type="text" v-model="fields.package" class="form-control" id="pkg_qty"/>
                                                         </td>
                                                         <th scope="col">
                                                             PKG Uom
                                                         </th>
                                                         <td>
-                                                            <v-select class="select-data" id="pkg_uom" :disabled="fields.direct_status != '1'"
-                                                                v-model="fields.pkg_uom_id" :options="Object.values(uoms)" label="measurement_short_name"
+                                                            <v-select class="select-data" id="pkg_uom" v-model="fields.pkg_uom_id" :options="Object.values(uoms)" label="measurement_short_name"
                                                                 :reduce="(uom) => uom.id" >
                                                             </v-select>
                                                         </td>
@@ -437,7 +436,7 @@
                                                                             PKG Qty
                                                                         </th>
                                                                         <td>
-                                                                            <input type="text" v-model="fields.package" class="form-control" id="pkg_qty" :readonly="fields.direct_status != '1'" />
+                                                                            <input type="text" v-model="fields.package" class="form-control" id="pkg_qty"/>
                                                                         </td>
                                                                     </tr>
                                                                     <tr>
@@ -445,8 +444,7 @@
                                                                             PKG Uom
                                                                         </th>
                                                                         <td>
-                                                                            <v-select class="select-data" id="pkg_uom" :disabled="fields.direct_status != '1'"
-                                                                                v-model="fields.pkg_uom_id" :options="Object.values(uoms)" label="measurement_short_name"
+                                                                            <v-select class="select-data" id="pkg_uom" v-model="fields.pkg_uom_id" :options="Object.values(uoms)" label="measurement_short_name"
                                                                                 :reduce="(uom) => uom.id" >
                                                                             </v-select>
                                                                         </td>

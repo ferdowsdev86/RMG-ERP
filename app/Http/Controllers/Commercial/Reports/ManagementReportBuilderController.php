@@ -3542,12 +3542,13 @@ class ManagementReportBuilderController extends Controller
             $po = collect($q)->first();
             $po->export_value = collect($q)->sum('export_value') == 0 ? 0 : number_format(collect($q)->sum('export_value'),2,'.','');
             $po->inv_qty   = collect($q)->sum('inv_qty');
-            $po->export_expected_dt   = collect($q)->count() > 0 ? collect($q)->sortByDesc('export_expected_dt')->first()->export_expected_dt : '';
+            $po->export_expected_dt   = collect($q)->count() > 0 ? collect($q)->sortByDesc('export_expected_dt')->first()->export_expected_dt : null;
             $po->invno   = implode(',',collect($q)->pluck('invno')->all());
             return $po;
         });
-        $not_export = collect($master_data)->where('export_value',0)->pluck('po_no')->unique()->filter()->values()->all();
-        // dd($not_export);
+       
+        $not_export = collect($master_data)->whereNull('export_expected_dt')->pluck('po_no')->unique()->filter()->values()->all();
+
         $oracleDB = oracle_db();
         $expected_po = $oracleDB->table('EXPORT123_ERP_INT')
         ->leftJoin('EXPORT01B', function($q) {
@@ -3599,15 +3600,16 @@ class ManagementReportBuilderController extends Controller
             ->orWhereIn('EXPORT01B.febric_code',$not_export);
         })
         ->get();
-        $erp_master_data = collect($master_data)->where('export_value','>',0)->values();
-        $oracle_master_data =  collect($master_data)->where('export_value',0)->map(function($po) use ($expected_po){
+        $erp_master_data = collect($master_data)->whereNotNull('export_expected_dt')->values();
+        
+        $oracle_master_data =  collect($master_data)->whereNull('export_expected_dt')->map(function($po) use ($expected_po){
             $export = collect($expected_po)->where('br4',$po->po_no);
             $po->export_value = $export->count() > 0 ? number_format($export->sum('po_value'),2,'.','') : 0;
             $po->inv_qty   = $export->count() > 0 ? $export->sum('qty') : 0;
-            $po->export_expected_dt   = $export->count() > 0 ? $export->sortByDesc('expected_dt')->first()->expected_dt : '';
+            $po->export_expected_dt   = $export->count() > 0 ? $export->sortByDesc('expected_dt')->first()->expected_dt : null;
             $po->invno   = $export->count() > 0 ? rtrim(implode(',',$export->pluck('invno')->all()),',') : '';
             return $po;
-        })->where('export_value','>',0)->values();
+        })->whereNotNull('export_expected_dt')->values();
 
         $ms_data = collect($erp_master_data)->merge($oracle_master_data)->values();
         $data['master_data'] = $ms_data;

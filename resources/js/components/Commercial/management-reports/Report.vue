@@ -1356,6 +1356,254 @@
             </div>
             <!-- End :: Overdue Monitoring Report -->
 
+            <!-- Start :: Monthly Plan Report -->
+            <div v-else-if="fields.report_type === 'monthly_plan'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row">
+                    <div class="col-sm-12 pt-0" id="printImportMonitoringArea">
+                        <div class="panel">
+                            <div class="panel-body pt-0" id="report-section">
+                                <div class="col-md-12 pb-0" style="width:100%;">
+                                    <table class="table table-borderless" style="width:100%;margin:0 !important;">
+                                        <tbody>
+                                            <tr>
+                                                <td width="20%">
+                                                    <button
+                                                        type="button"
+                                                        class="btn btn-sm btn-warning hidden-print"
+                                                        @click="printCustomReport()"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Print Report"
+                                                        style="font-size: 14px"
+                                                    >
+                                                        <i class="las la-print"></i>
+                                                    </button>
+                                                    <a :href="urldata" target="_blank"
+                                                        type="button"
+                                                        class="btn btn-sm btn-success hidden-print"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Excel Download"
+                                                        style="font-size: 14px"
+                                                    >
+                                                        <i class="fa fa-file-excel-o"></i>
+                                                    </a>
+                                                </td>
+                                                <td width="60%" colspan="3" style="text-align:center;" class="report-head">
+                                                    <h5 class="report-title"
+                                                    style="
+                                                        margin: 0;
+                                                        font-weight: bold;
+                                                        text-align: center;
+                                                        text-transform: uppercase;
+                                                    "
+                                                >
+                                                    {{ reportName }} Report
+                                                </h5>
+                                                </td>
+                                                <td width="20%"></td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="5"><b>Run Time:</b> {{resultData.run_time}}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="report-section-fixed">
+                                    <table class="table table-bordered table-sm custom-table" style="width:100%;margin:0 !important;">
+                                        <thead>
+                                            <tr>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">SL.</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Unit</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Buyer</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Order No.</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO No.</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Country</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Qty</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Price</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Value</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Ex-Fty Date</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Expected Date</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(po,i) in Object.values(resultData.master_data)" :key="i">
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ i+1 }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.unit }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.buyer }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.order_code }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.po_no }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.cnt_name }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.po_qty }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align:right;">${{ po.selling_fob }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align:right;">${{ parseFloat(po.value).toLocaleString('en-US') }}</td>
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.po_ex_fty }}</td>
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.expected_dt }}</td>
+                                            </tr>
+
+                                            <tr class="bg-primary text-white">
+                                                <th colspan="6" style="text-align:right;"><b>Total</b></th>
+                                                <th style="text-align:center;">{{parseFloat(resultData.total_qty).toLocaleString('en-US')}}</th>
+                                                <th></th>
+                                                <th style="text-align:right;">${{parseFloat(resultData.total_value).toLocaleString('en-US')}}</th>
+                                                <th colspan="2"></th>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End ::  Monthly Plan Report -->
+
+            <!-- Start :: Monthly Plan Report -->
+            <div v-else-if="fields.report_type === 'monthly_receivable_as_per_plan'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row">
+                    <div class="col-sm-12 pt-0" id="printImportMonitoringArea">
+                        <div class="panel">
+                            <div class="panel-body pt-0" id="report-section">
+                                <div class="col-md-12 pb-0" style="width:100%;">
+                                    <table class="table table-borderless" style="width:100%;margin:0 !important;">
+                                        <tbody>
+                                            <tr>
+                                                <td width="20%">
+                                                    <button
+                                                        type="button"
+                                                        class="btn btn-sm btn-warning hidden-print"
+                                                        @click="printCustomReport()"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Print Report"
+                                                        style="font-size: 14px"
+                                                    >
+                                                        <i class="las la-print"></i>
+                                                    </button>
+                                                    <a :href="urldata" target="_blank"
+                                                        type="button"
+                                                        class="btn btn-sm btn-success hidden-print"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Excel Download"
+                                                        style="font-size: 14px"
+                                                    >
+                                                        <i class="fa fa-file-excel-o"></i>
+                                                    </a>
+                                                </td>
+                                                <td width="60%" colspan="3" style="text-align:center;" class="report-head">
+                                                    <h5 class="report-title"
+                                                    style="
+                                                        margin: 0;
+                                                        font-weight: bold;
+                                                        text-align: center;
+                                                        text-transform: uppercase;
+                                                    "
+                                                >
+                                                    {{ reportName }} Report
+                                                </h5>
+                                                </td>
+                                                <td width="20%"></td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="5"><b>Run Time:</b> {{resultData.run_time}}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="report-section-fixed">
+                                    <table class="table table-bordered table-sm custom-table" style="width:100%;margin:0 !important;">
+                                        <thead>
+                                            <tr>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">SL.</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Unit</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Buyer</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Order No.</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO No.</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Country</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Qty</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Price</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Value</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Ex-Fty Date</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Expected Date</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(po,i) in Object.values(resultData.master_data)" :key="i">
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ i+1 }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.unit }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.buyer }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.order_code }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.po_no }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.cnt_name }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.po_qty }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align:right;">${{ po.selling_fob }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align:right;">${{ parseFloat(po.value).toLocaleString('en-US') }}</td>
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.po_ex_fty }}</td>
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.expected_dt }}</td>
+                                            </tr>
+
+                                            <tr class="bg-primary text-white">
+                                                <th colspan="6" style="text-align:right;"><b>Total</b></th>
+                                                <th style="text-align:center;">{{parseFloat(resultData.total_qty).toLocaleString('en-US')}}</th>
+                                                <th></th>
+                                                <th style="text-align:right;">${{parseFloat(resultData.total_value).toLocaleString('en-US')}}</th>
+                                                <th colspan="2"></th>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End ::  Monthly Plan Report -->
+
             <!-- Start :: Dynamic Report Builder (Arman)-->
             <div v-else>
                 <div class="row" v-if="loader">

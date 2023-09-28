@@ -14863,6 +14863,12 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           isVisible: true,
           orderable: true
         }, {
+          title: "Expiry Date",
+          type: "text",
+          key: "expiry_date",
+          isVisible: true,
+          orderable: true
+        }, {
           title: "ELC Value",
           type: "text",
           key: "total_value",
@@ -41761,7 +41767,7 @@ __webpack_require__.r(__webpack_exports__);
     getDateTime: function getDateTime() {
       var now = new Date();
       var year = now.getFullYear();
-      var month = now.getMonth() + 1;
+      var month = now.getMonth();
       var day = now.getDate();
       var hour = now.getHours();
       var minute = now.getMinutes();

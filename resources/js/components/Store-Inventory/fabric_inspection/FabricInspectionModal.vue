@@ -7,7 +7,7 @@
                     <div class="row">
                         <div class="col-md-8">
                             <div class="row">
-                                <div class="col-md-9" style="display: flex;align-items: start;">
+                                <div class="col-md-7" style="display: flex;align-items: start;">
                                     <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal"
                                         data-placement="top" title="" data-original-title="Back to BTB List">
                                         <i class="las la-chevron-right"></i>
@@ -17,7 +17,12 @@
                                         <span style="font-size: 1.2em;" v-if="(typeof pi_list[0]) !== 'undefined'">
                                             {{ pi_list[0].art_name }}
                                         </span>
-                                    </h5>
+                                    </h5>                                    
+                                </div>
+                                <div class="col-md-2">
+                                    <button type="button" class="btn bg-success btn-sm" @click="additional_info_modal()">
+                                        <i class="fa fa-clipboard" aria-hidden="true"></i>
+                                    </button>
                                 </div>
                                 <div class="col-md-3" style="display: flex;justify-content: center;align-items: start;">
                                     <div class="form-group has-float-label ">
@@ -557,6 +562,105 @@
                 </div>
             </div>
         </div>
+        <v-app>
+            <v-dialog v-model="additional_info_dialog" persistent max-width="500px">
+                <v-card>
+                    <v-card-title class="modal-card-title">
+                        <h6 class="font-weight-bold modal-h4 text-center">
+                            {{ invoice_no }} - {{ clr_name }} - 
+                            <span style="font-size: 1.2em;" v-if="(typeof pi_list[0]) !== 'undefined'">
+                                {{ pi_list[0].art_name }}
+                            </span>
+                        </h6>
+                        <v-spacer></v-spacer>
+                        <button type="button" class="btn bg-danger btn-sm" @click="additional_info_dialog = false">
+                            <i class="las la-times"></i>
+                        </button>
+                    </v-card-title>
+
+                    <v-card-text class="card-padding">
+                        <v-container>
+                            <div class="row pt-2">
+                                <div class="col-sm-6 py-0">
+                                    <div class="form-group has-float-label">
+                                        <input type="number" v-model="additional_info_input.garments_qty" class="form-control" id="garments_qty"
+                                            autocomplete="off" />
+                                        <label for="garments_qty">Garments Qty</label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 py-0">
+                                    <div class="form-group has-float-label">
+                                        <input type="number" v-model="additional_info_input.group_qty" class="form-control" id="group_qty"
+                                            autocomplete="off" />
+                                        <label for="group_qty">Group Qty</label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 py-0">
+                                    <div class="form-group has-float-label">
+                                        <input type="date" v-model="additional_info_input.ex_factory_dt" class="form-control" id="ex_factory_dt"
+                                            autocomplete="off" />
+                                        <label for="ex_factory_dt">EX Factory DT</label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 py-0">
+                                    <div class="form-group has-float-label">
+                                        <input type="text" v-model="additional_info_input.season" class="form-control" id="season"
+                                            autocomplete="off" />
+                                        <label for="season">Season</label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 py-0">
+                                    <div class="form-group has-float-label">
+                                        <input type="text" v-model="additional_info_input.pc9_or_style" class="form-control" id="pc9_or_style"
+                                            autocomplete="off" />
+                                        <label for="pc9_or_style">PC9/Style</label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 py-0">
+                                    <div class="form-group has-float-label">
+                                        <input type="text" v-model="additional_info_input.wash_detail" class="form-control" id="wash_detail"
+                                            autocomplete="off" />
+                                        <label for="wash_detail">Wash Detail</label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 py-0">
+                                    <div class="form-group has-float-label">
+                                        <input type="text" v-model="additional_info_input.fabric_content" class="form-control" id="fabric_content"
+                                            autocomplete="off" />
+                                        <label for="fabric_content">Fabric Content</label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 py-0">
+                                    <div class="form-group has-float-label">
+                                        <input type="text" v-model="additional_info_input.fabric_stretchability" class="form-control" id="fabric_stretchability"
+                                            autocomplete="off" />
+                                        <label for="fabric_stretchability">Fabric Stretchability</label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 py-0">
+                                    <div class="form-group has-float-label">
+                                        <input type="text" v-model="additional_info_input.fabric_weight" class="form-control" id="fabric_weight"
+                                            autocomplete="off" />
+                                        <label for="fabric_weight">Fabric Weight</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </v-container>
+                    </v-card-text>
+                    <v-card-actions>
+                        <v-spacer></v-spacer>
+                        <v-btn class="btn btn-danger text-light btn-sm" @click="additional_info_dialog = false">
+                            <i class="las la-times"></i> Close
+                        </v-btn>
+                        <v-btn class="btn btn-primary text-light btn-sm" @click="additional_info_update_or_create()">
+                            <i v-if="additionalInfoBtnLoader === true" class="fa fa-spinner fa-spin"></i>
+                            <i v-else class="fa fa-save"></i>
+                            Save
+                        </v-btn>
+                    </v-card-actions>
+                </v-card>
+            </v-dialog>
+        </v-app>
     </div>
 </template>
 
@@ -565,6 +669,19 @@ export default {
     name: "fabric_inspection",
     data() {
         return {
+            additionalInfoBtnLoader: false,
+            additional_info_dialog: false,
+            additional_info_input: {
+                garments_qty: null,
+                group_qty: null,
+                ex_factory_dt: null,
+                season: null,
+                pc9_or_style: null,
+                wash_detail: null,
+                fabric_content: null,
+                fabric_stretchability: null,
+                fabric_weight: null,
+            },
             number_of_wash: 1,
             loader: true,
             btnLoader: false,
@@ -707,7 +824,68 @@ export default {
         },
     },
     methods: {
+        additional_info_modal() {
+            this.additionalInfoBtnLoader = false;
 
+            this.additional_info_input.garments_qty = null;
+            this.additional_info_input.group_qty = null;
+            this.additional_info_input.ex_factory_dt = null;
+            this.additional_info_input.season = null;
+            this.additional_info_input.pc9_or_style = null;
+            this.additional_info_input.wash_detail = null;
+            this.additional_info_input.fabric_content = null;
+            this.additional_info_input.fabric_stretchability = null;
+            this.additional_info_input.fabric_weight = null;
+            axios
+                .get(
+                    "/store_inventory/inspection/fabric-inspection-additional-info-get",
+                    {
+                        params: {
+                            gate_in_id: this.item.gate_in_id,
+                            ref_clr_name: this.item.ref_clr_name,
+                            reference_clr_id: this.item.reference_clr_id,
+                            reference_clr_code: this.item.reference_clr_code,
+                            stl_id: this.item.stl_id,
+                        },
+                    }
+                )
+                .then((response) => {
+                    if (response.data.type === "success" && response.data.value) {
+                        this.additional_info_input.garments_qty = response.data.value.garments_qty;
+                        this.additional_info_input.group_qty = response.data.value.group_qty;
+                        this.additional_info_input.ex_factory_dt = response.data.value.ex_factory_dt;
+                        this.additional_info_input.season = response.data.value.season;
+                        this.additional_info_input.pc9_or_style = response.data.value.pc9_or_style;
+                        this.additional_info_input.wash_detail = response.data.value.wash_detail;
+                        this.additional_info_input.fabric_content = response.data.value.fabric_content;
+                        this.additional_info_input.fabric_stretchability = response.data.value.fabric_stretchability;
+                        this.additional_info_input.fabric_weight = response.data.value.fabric_weight;
+                    }
+                    this.additional_info_dialog = true;
+                });
+        },
+        additional_info_update_or_create() {
+            this.additionalInfoBtnLoader = true;
+            axios
+                .post(
+                    "/store_inventory/inspection/fabric-inspection-additional-info-update",
+                    {
+                        gate_in_id: this.item.gate_in_id,
+                        ref_clr_name: this.item.ref_clr_name,
+                        reference_clr_id: this.item.reference_clr_id,
+                        reference_clr_code: this.item.reference_clr_code,
+                        stl_id: this.item.stl_id,
+                        additional_info_input: this.additional_info_input,
+                    },
+                )
+                .then((response) => {
+                    if (response.data.type === "success") {
+                        $.notify(response.data.message, response.data.type);
+                        this.additionalInfoBtnLoader = false;
+                        this.additional_info_dialog = false;
+                    }
+                });
+        },
         no_of_wash_generate(number) {
             this.number_of_wash = this.number_of_wash + number;
             if (this.number_of_wash == '0') {

@@ -140,7 +140,7 @@
                                                 <td
                                                     style="font-size: 10px; border-left: 1px solid black; vertical-align: baseline;font-weight: 700;">
 
-                                                    STYLE: {{ data.mr_buyer_b_id == "68" ? po_data.pc9 : po_data.clr_code
+                                                    STYLE: {{ data.mr_buyer_b_id == "68" ? po_data.pc9 : po_data.material
                                                     }}; PO: {{ po_data.po_no }}; QTY: {{ po_data.inv_qty }} PCS
 
                                                 </td>

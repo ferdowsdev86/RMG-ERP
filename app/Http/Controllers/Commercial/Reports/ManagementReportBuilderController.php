@@ -26,6 +26,8 @@ class ManagementReportBuilderController extends Controller
         $data['buyers'] = buyer_by_id();
         $data['suppliers'] = supplier_by_id();
         $data['generator_name'] = auth()->user()->name;
+        $data['from_date'] = date('Y-m-01');
+        $data['to_date'] = date('Y-m-t');
         $data['months'] = [
             'Jan-'.date('Y'),
             'Feb-'.date('Y'),
@@ -131,6 +133,34 @@ class ManagementReportBuilderController extends Controller
             }
             if ($input['report_type'] == 'overdue_monitoring') {
                 $data = $this->overdue_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/management-reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new CommercialManagementReportExport($result), $filename);
+                }
+                return response()->json($result);
+            }
+            if ($input['report_type'] == 'monthly_plan') {
+                $data = $this->monthly_plan_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/management-reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new CommercialManagementReportExport($result), $filename);
+                }
+                return response()->json($result);
+            }
+            if ($input['report_type'] == 'monthly_receivable_as_per_plan') {
+                $data = $this->monthly_receivable_as_per_plan_report($input);
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
                 $result['data']     = $data;
@@ -3209,6 +3239,168 @@ class ManagementReportBuilderController extends Controller
             return collect($q)->first()->value;
         })->values()->all()),2,'.','');
         $data['diff_value'] = number_format($data['po_value'] - $data['invoice_value'],2,'.','');
+        $data['run_time']   = date('l, F d Y').' '.date('h:i A');
+        return $data;
+    }
+
+    public function monthly_plan_report($input)
+    {
+        $unit_id = isset($input['unit_id']) ? $input['unit_id'] : null;
+        $buyer_ids = isset($input['buyers']) ? $input['buyers'] : [];
+        $from_date = isset($input['from_date']) ? $input['from_date'] : date('Y-m-01');
+        $to_date = isset($input['to_date']) ? $input['to_date'] : date('Y-m-t');
+
+        $master_data = DB::table('mr_purchase_order as x')
+        ->leftJoin('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
+        ->leftJoin('hr_unit as hu','o.unit_id','hu.hr_unit_id')
+        ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
+        ->leftJoin('mr_country as des', 'x.po_delivery_country','des.cnt_id')
+        ->selectRaw("hu.hr_unit_short_name as unit,(CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
+            WHEN mb.b_shortname = 'H&M' THEN 'HNM'
+            WHEN mb.b_shortname = 'G-STAR' THEN 'GST'
+            WHEN mb.b_shortname = 'TOPTEN' THEN 'TEN'
+            WHEN mb.b_shortname = 'SANMAR' THEN 'SMR'
+            WHEN mb.b_shortname = 'JAAGO' THEN 'JGO'
+            WHEN mb.b_shortname = 'Next' THEN 'NXT'
+            WHEN mb.b_shortname = 'L&F' THEN 'LNF'
+            WHEN mb.b_shortname = 'K&F' THEN 'KNF'
+            ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,
+            REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,x.po_ex_fty,
+            mb.ageing as buyer_ageing,(CASE WHEN mb.b_shortname = 'LEVIS' AND (
+            des.cnt_name = 'Turkey'
+            OR des.cnt_name = 'India'
+            OR des.cnt_name = 'Pakistan'
+            OR des.cnt_name = 'Brazil'
+            OR des.cnt_name = 'Egypt'
+            OR des.cnt_name = 'Lebanon'
+            OR des.cnt_name = 'Monaco'
+            OR des.cnt_name = 'China'
+            OR des.cnt_name = 'Algeria'
+            OR des.cnt_name = 'United Arab Emirates'
+            OR des.cnt_name = 'Saudi Arabia'
+            OR des.cnt_name = 'Guam'
+            OR des.cnt_name = 'Libya'
+            OR des.cnt_name = 'Singapore'
+            OR des.cnt_name = 'Vietnam'
+            OR des.cnt_name = 'Qatar'
+            OR des.cnt_name = 'Iraq') THEN DATE_ADD(x.po_ex_fty,INTERVAL 90 DAY)
+            WHEN mb.b_shortname = 'H&M' AND (des.cnt_name = 'Chile'
+            OR des.cnt_name = 'Taiwan'
+            OR des.cnt_name = 'India'
+            OR des.cnt_name = 'Philippines'
+            OR des.cnt_name = 'Serbia'
+            OR des.cnt_name = 'Peru'
+            OR des.cnt_name = 'Korea'
+            OR des.cnt_name = 'Canada'
+            ) THEN LAST_DAY(DATE_ADD(x.po_ex_fty,INTERVAL 63 DAY))
+            ELSE DATE_ADD(x.po_ex_fty, INTERVAL (10 + mb.ageing) DAY) END) as expected_dt")
+        ->whereBetween('x.po_ex_fty',[$from_date,$to_date])
+        ->when($unit_id != '',function($q) use ($unit_id){
+            $q->where('o.unit_id',$unit_id);
+        })
+        ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
+            $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
+        })
+        ->orderBy('x.po_ex_fty','asc')
+        ->get();
+
+        $data['master_data'] = $master_data;
+        $data['total_qty'] = collect($master_data)->sum('po_qty');
+        $data['total_value'] = number_format(collect($master_data)->sum('value'),2,'.','');
+        $data['run_time']   = date('l, F d Y').' '.date('h:i A');
+        return $data;
+    }
+
+    public function monthly_receivable_as_per_plan_report($input)
+    {
+        $unit_id = isset($input['unit_id']) ? $input['unit_id'] : null;
+        $buyer_ids = isset($input['buyers']) ? $input['buyers'] : [];
+        $from_date = isset($input['from_date']) ? $input['from_date'] : date('Y-m-01');
+        $to_date = isset($input['to_date']) ? $input['to_date'] : date('Y-m-t');
+
+        $master_data = DB::table('mr_purchase_order as x')
+        ->leftJoin('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
+        ->leftJoin('hr_unit as hu','o.unit_id','hu.hr_unit_id')
+        ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
+        ->leftJoin('mr_country as des', 'x.po_delivery_country','des.cnt_id')
+        ->selectRaw("hu.hr_unit_short_name as unit,(CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
+            WHEN mb.b_shortname = 'H&M' THEN 'HNM'
+            WHEN mb.b_shortname = 'G-STAR' THEN 'GST'
+            WHEN mb.b_shortname = 'TOPTEN' THEN 'TEN'
+            WHEN mb.b_shortname = 'SANMAR' THEN 'SMR'
+            WHEN mb.b_shortname = 'JAAGO' THEN 'JGO'
+            WHEN mb.b_shortname = 'Next' THEN 'NXT'
+            WHEN mb.b_shortname = 'L&F' THEN 'LNF'
+            WHEN mb.b_shortname = 'K&F' THEN 'KNF'
+            ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,
+            REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,x.po_ex_fty,
+            mb.ageing as buyer_ageing,(CASE WHEN mb.b_shortname = 'LEVIS' AND (
+            des.cnt_name = 'Turkey'
+            OR des.cnt_name = 'India'
+            OR des.cnt_name = 'Pakistan'
+            OR des.cnt_name = 'Brazil'
+            OR des.cnt_name = 'Egypt'
+            OR des.cnt_name = 'Lebanon'
+            OR des.cnt_name = 'Monaco'
+            OR des.cnt_name = 'China'
+            OR des.cnt_name = 'Algeria'
+            OR des.cnt_name = 'United Arab Emirates'
+            OR des.cnt_name = 'Saudi Arabia'
+            OR des.cnt_name = 'Guam'
+            OR des.cnt_name = 'Libya'
+            OR des.cnt_name = 'Singapore'
+            OR des.cnt_name = 'Vietnam'
+            OR des.cnt_name = 'Qatar'
+            OR des.cnt_name = 'Iraq') THEN DATE_ADD(x.po_ex_fty,INTERVAL 90 DAY)
+            WHEN mb.b_shortname = 'H&M' AND (des.cnt_name = 'Chile'
+            OR des.cnt_name = 'Taiwan'
+            OR des.cnt_name = 'India'
+            OR des.cnt_name = 'Philippines'
+            OR des.cnt_name = 'Serbia'
+            OR des.cnt_name = 'Peru'
+            OR des.cnt_name = 'Korea'
+            OR des.cnt_name = 'Canada'
+            ) THEN LAST_DAY(DATE_ADD(x.po_ex_fty,INTERVAL 63 DAY))
+            ELSE DATE_ADD(x.po_ex_fty, INTERVAL (10 + mb.ageing) DAY) END) as expected_dt")
+        ->whereRaw("(CASE WHEN mb.b_shortname = 'LEVIS' AND (
+        des.cnt_name = 'Turkey'
+        OR des.cnt_name = 'India'
+        OR des.cnt_name = 'Pakistan'
+        OR des.cnt_name = 'Brazil'
+        OR des.cnt_name = 'Egypt'
+        OR des.cnt_name = 'Lebanon'
+        OR des.cnt_name = 'Monaco'
+        OR des.cnt_name = 'China'
+        OR des.cnt_name = 'Algeria'
+        OR des.cnt_name = 'United Arab Emirates'
+        OR des.cnt_name = 'Saudi Arabia'
+        OR des.cnt_name = 'Guam'
+        OR des.cnt_name = 'Libya'
+        OR des.cnt_name = 'Singapore'
+        OR des.cnt_name = 'Vietnam'
+        OR des.cnt_name = 'Qatar'
+        OR des.cnt_name = 'Iraq') THEN DATE_ADD(x.po_ex_fty,INTERVAL 90 DAY)
+        WHEN mb.b_shortname = 'H&M' AND (des.cnt_name = 'Chile'
+        OR des.cnt_name = 'Taiwan'
+        OR des.cnt_name = 'India'
+        OR des.cnt_name = 'Philippines'
+        OR des.cnt_name = 'Serbia'
+        OR des.cnt_name = 'Peru'
+        OR des.cnt_name = 'Korea'
+        OR des.cnt_name = 'Canada'
+        ) THEN LAST_DAY(DATE_ADD(x.po_ex_fty,INTERVAL 63 DAY))
+        ELSE DATE_ADD(x.po_ex_fty, INTERVAL (10 + mb.ageing) DAY) END) BETWEEN ? AND ?",[$from_date,$to_date])
+        ->when($unit_id != '',function($q) use ($unit_id){
+            $q->where('o.unit_id',$unit_id);
+        })
+        ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
+            $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
+        })
+        ->orderBy('x.po_ex_fty','asc')
+        ->get();
+        $data['master_data'] = $master_data;
+        $data['total_qty']   = collect($master_data)->sum('po_qty');
+        $data['total_value'] = number_format(collect($master_data)->sum('value'),2,'.','');
         $data['run_time']   = date('l, F d Y').' '.date('h:i A');
         return $data;
     }

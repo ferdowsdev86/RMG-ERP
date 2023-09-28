@@ -27,7 +27,7 @@
 
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label select-search-group">
-                                <v-select v-model="options.filter.buyer_id" id="buyer_id" :options="attributes.buyers" label="b_shortname" :reduce="(buyer) => buyer.b_id" placeholder="Choose Buyer ..."></v-select>
+                                <v-select v-model="options.filter.buyer_id" id="buyer_id" :options="attributes.buyers" label="b_name" :reduce="(buyer) => buyer.b_id" placeholder="Choose Buyer ..."></v-select>
                                 <label for="buyer_id">Buyer</label>
                             </div>
                         </div>
@@ -1005,6 +1005,13 @@ export default {
                         title: "ELC Date",
                         type: "text",
                         key: "elc_date",
+                        isVisible: true,
+                        orderable: true,
+                    },
+                    {
+                        title: "Expiry Date",
+                        type: "text",
+                        key: "expiry_date",
                         isVisible: true,
                         orderable: true,
                     },

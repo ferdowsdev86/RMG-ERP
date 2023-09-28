@@ -430,9 +430,9 @@
 	     }
 	  }
 	  // PO qty > 0
-	  if(parseInt($("#quantity").val()) < 1){
+	  if(parseInt($("#quantity").val()) < 0){
 	  	isValid = false;
-	  	$("#quantity").notify("Qty at least 1 or more ", 'error');
+	  	$("#quantity").notify("Qty at least 0 or more ", 'error');
 	  	$(".app-loader").hide();
 	  	return false;
 	  }
@@ -524,7 +524,7 @@
 
 	    $("#totalQty").val(total);
 
-        if(total > 0){
+        if(total >= 0){
             $("#quantity").val(total);
         }
 

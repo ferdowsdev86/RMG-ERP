@@ -904,20 +904,80 @@
                 <td style="border: 1px solid #000;text-align: center;">{{ $po->unit }}</td>
                 <td style="border: 1px solid #000;text-align: center;">{{ $po->buyer }}</td>
                 <td style="border: 1px solid #000;text-align: center;">{{ $po->order_code }}</td>
-                <td style="border: 1px solid #000;text-align: left;">{{ $po->po_no }}</td>
+                <td style="border: 1px solid #000;text-align: center;">{{ $po->po_no }}</td>
                 <td style="border: 1px solid #000;text-align: center;">{{ $po->cnt_name }}</td>
-                <td style="border: 1px solid #000;">{{ $po->po_qty }}</td>
-                <td style="border: 1px solid #000;">{{ $po->selling_fob }}</td>
-                <td style="border: 1px solid #000;">{{ $po->value }}</td>
+                <td style="border: 1px solid #000;text-align: center;">{{ $po->po_qty }}</td>
+                <td style="border: 1px solid #000;text-align:right;">{{ $po->selling_fob }}</td>
+                <td style="border: 1px solid #000;text-align:right;">{{ $po->value }}</td>
                 <td style="border: 1px solid #000;text-align: center;">{{ $po->po_ex_fty }}</td>
                 <td style="border: 1px solid #000;text-align: center;">{{ $po->expected_dt }}</td>
             @endforeach
             <tr class="bg-primary text-white">
                 <th colspan="5" style="border: 1px solid #000;text-align: right;"><b>Total</b></th>
-                <th style="border: 1px solid #000;text-align: right;"><b>{{$data['total_qty']}}</b></th>
+                <th style="border: 1px solid #000;text-align: center;"><b>{{$data['total_qty']}}</b></th>
                 <th style="border: 1px solid #000;text-align: right;"></th>
                 <th style="border: 1px solid #000;text-align: right;"><b>{{$data['total_value']}}</b></th>
                 <th colspan="2" style="border: 1px solid #000;text-align: right;"></th>
+            </tr>
+
+        @endif
+    </tbody>
+</table>
+@elseif ($input['report_type'] == 'receivable_vs_shipped')
+<table class="table table-bordered">
+    <tbody>
+        <tr>
+            <td colspan="14" style="margin:4px 10px; font-weight: bold; text-align: center;font-size:15px;"><b>Receivable VS Shipped</b></td>
+        </tr>
+        <tr>
+            <td colspan="14"><b>Run Time: </b> {{ $data['run_time'] }}</td>
+        </tr>
+
+        <tr>
+            <td style="text-align:center;border: 1px solid #000;"><b>UNIT</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>BUYER</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>ORDER NO</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>PO NO</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>COUNTRY</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>QTY</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>PRICE</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>VALUE</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>PO EX-FTY DATE</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>PO EXPECTED DATE</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>INVOICE NO</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>SHIPPED QTY</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>SHIPPED VALUE</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>EXPECTED DATE</b></td>
+        </tr>
+
+
+        @if (count($data['master_data']) > 0)
+            @foreach ($data['master_data'] as $i => $po)
+            <tr>
+                <td style="border: 1px solid #000;text-align: center;">{{ $po->unit }}</td>
+                <td style="border: 1px solid #000;text-align: center;">{{ $po->buyer }}</td>
+                <td style="border: 1px solid #000;text-align: center;">{{ $po->order_code }}</td>
+                <td style="border: 1px solid #000;text-align: left;">{{ $po->po_no }}</td>
+                <td style="border: 1px solid #000;text-align: center;">{{ $po->cnt_name }}</td>
+                <td style="border: 1px solid #000;text-align: center;">{{ $po->po_qty }}</td>
+                <td style="border: 1px solid #000;text-align: right;">{{ $po->selling_fob }}</td>
+                <td style="border: 1px solid #000;text-align: right;">{{ $po->value }}</td>
+                <td style="border: 1px solid #000;text-align: center;">{{ $po->po_ex_fty }}</td>
+                <td style="border: 1px solid #000;text-align: center;">{{ $po->expected_dt }}</td>
+                <td style="border: 1px solid #000;text-align: center;">{{ $po->invno }}</td>
+                <td style="border: 1px solid #000;text-align: center;">{{ $po->inv_qty }}</td>
+                <td style="border: 1px solid #000;text-align: right;">{{ $po->export_value }}</td>
+                <td style="border: 1px solid #000;text-align: center;">{{ $po->export_expected_dt ? $po->export_expected_dt : 'X' }}</td>
+            @endforeach
+            <tr class="bg-primary text-white">
+                <th colspan="5" style="border: 1px solid #000;text-align: right;"><b>Total</b></th>
+                <th style="border: 1px solid #000;text-align: center;"><b>{{$data['total_qty']}}</b></th>
+                <th style="border: 1px solid #000;text-align: right;"></th>
+                <th style="border: 1px solid #000;text-align: right;"><b>{{$data['total_value']}}</b></th>
+                <th colspan="3" style="border: 1px solid #000;text-align: right;"></th>
+                <th style="border: 1px solid #000;text-align: center;"><b>{{$data['shipped_qty']}}</b></th>
+                <th style="border: 1px solid #000;text-align: right;"><b>{{$data['shipped_value']}}</b></th>
+                <th style="border: 1px solid #000;text-align: right;"></th>
             </tr>
 
         @endif

@@ -6863,7 +6863,9 @@ __webpack_require__.r(__webpack_exports__);
       fields: {
         unit_id: null,
         production_date: "",
-        floor_id: null
+        floor_id: null,
+        stl_ids: [],
+        po_ids: []
       },
       tableData: [],
       headerData: [],
@@ -6876,7 +6878,9 @@ __webpack_require__.r(__webpack_exports__);
       totalOutSummary: 0,
       totalTillTodayInSummary: 0,
       totalTillTodayOutSummary: 0,
-      totalShortQtySummary: 0
+      totalShortQtySummary: 0,
+      styleList: [],
+      poList: []
     };
   },
   computed: {},
@@ -6899,7 +6903,9 @@ __webpack_require__.r(__webpack_exports__);
           if (response.data.type === "success") {
             _this.renderHtml = response.data.value;
             var query = $.param(_this.fields);
-            _this.urldata = _this.url + "/production-tracking/cutting_production_excel_report?" + query;
+            console.log(query, _this.fields);
+            // this.urldata = this.url+"/production-tracking/cutting_production_excel_report?"+query;
+            _this.urldata = _this.url + "/production-tracking/cutting_production_excel_report?unit_id=" + _this.fields.unit_id + "&production_date=" + _this.fields.production_date + "&stl_ids=" + _this.fields.stl_ids + "&po_ids=" + _this.fields.po_ids;
             _this.loading = false;
           } else {
             $.notify(response.data.message, response.data.type);
@@ -6931,6 +6937,29 @@ __webpack_require__.r(__webpack_exports__);
     getFloorsData: function getFloorsData() {
       if (this.fields.unit_id) {
         this.getFloors();
+      }
+    },
+    getStylePo: function getStylePo() {
+      var _this3 = this;
+      var unit_id = this.fields.unit_id;
+      var production_date = this.fields.production_date;
+      var floor_id = this.fields.floor_id;
+      this.styleList = [];
+      this.poList = [];
+      if (unit_id !== null) {
+        axios.get(this.url + "/production-tracking/get-style-po-list?unit_id=" + unit_id + "&production_date=" + production_date + "&floor_id=" + floor_id + "").then(function (response) {
+          console.log(response.data);
+          _this3.styleList = response.data.styles;
+          _this3.poList = response.data.po_list;
+          if (_this3.styleList == 0) {
+            $.notify("Style Data Empty", "error");
+          }
+          if (_this3.poList == 0) {
+            $.notify("PO Data Empty", "error");
+          }
+        })["catch"](function (err) {
+          console.error(err);
+        });
       }
     }
   }
@@ -26749,6 +26778,9 @@ var render = function render() {
       id: "unit_floor",
       placeholder: "Type to search unit floor ..."
     },
+    on: {
+      input: _vm.getStylePo
+    },
     model: {
       value: _vm.fields.floor_id,
       callback: function callback($$v) {
@@ -26759,6 +26791,62 @@ var render = function render() {
   }, [_c("template", {
     slot: "no-options"
   }, [_vm._v("\n                                    Type to search unit floor ...\n                                ")])], 2), _vm._v(" "), _vm._m(1)], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col pb-0"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.styleList,
+      multiple: "",
+      label: "stl_no",
+      reduce: function reduce(style) {
+        return style.stl_id;
+      },
+      id: "style_id",
+      placeholder: "Type to search style ..."
+    },
+    model: {
+      value: _vm.fields.stl_ids,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "stl_ids", $$v);
+      },
+      expression: "fields.stl_ids"
+    }
+  }, [_c("template", {
+    slot: "no-options"
+  }, [_vm._v("\n                                    Type to search style ...\n                                ")])], 2), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "style_id"
+    }
+  }, [_vm._v("Style")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col pb-0"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.poList,
+      multiple: "",
+      label: "full_name",
+      reduce: function reduce(po) {
+        return po.po_id;
+      },
+      id: "po_id",
+      placeholder: "Type to search po ..."
+    },
+    model: {
+      value: _vm.fields.po_ids,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "po_ids", $$v);
+      },
+      expression: "fields.po_ids"
+    }
+  }, [_c("template", {
+    slot: "no-options"
+  }, [_vm._v("\n                                    Type to search po ...\n                                ")])], 2), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "po_id"
+    }
+  }, [_vm._v("PO")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col pb-0"
   }, [_c("div", {
     staticClass: "form-group text-center pull-right"

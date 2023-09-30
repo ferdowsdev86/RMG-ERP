@@ -4178,7 +4178,7 @@ class ReportBuilderController extends Controller
             ->select( 'po.po_no','e.ex_factory_date','e.vessel_sail','ba.rdt')
                 ->where(function($q){
                     $q->whereNotNull('e.ex_factory_date')
-                    ->orWhereNotNull('e.invoice_date')
+                    // ->orWhereNotNull('e.invoice_date')
                     ->orWhereNotNull('e.vessel_sail')
                     ->orWhereNotNull('ba.rdt');
                 })
@@ -5961,7 +5961,7 @@ class ReportBuilderController extends Controller
             ->select( 'po.po_no','e.ex_factory_date','e.vessel_sail','ba.rdt')
                 ->where(function($q){
                     $q->whereNotNull('e.ex_factory_date')
-                    ->orWhereNotNull('e.invoice_date')
+                    // ->orWhereNotNull('e.invoice_date')
                     ->orWhereNotNull('e.vessel_sail')
                     ->orWhereNotNull('ba.rdt');
                 })

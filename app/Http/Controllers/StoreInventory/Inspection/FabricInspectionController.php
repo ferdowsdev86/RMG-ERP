@@ -988,6 +988,7 @@ class FabricInspectionController extends Controller
                     'fabric_content' => $request->additional_info_input['fabric_content'],
                     'fabric_stretchability' => $request->additional_info_input['fabric_stretchability'],
                     'fabric_weight' => $request->additional_info_input['fabric_weight'],
+                    'measurement_complete_dt' => $request->additional_info_input['measurement_complete_dt'],
 
                     'created_by' => auth()->user()->id,
                 ]

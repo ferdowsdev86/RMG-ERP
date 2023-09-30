@@ -3321,6 +3321,9 @@ class ManagementReportBuilderController extends Controller
         $data['master_data'] = $master_data;
         $data['total_qty'] = collect($master_data)->sum('po_qty');
         $data['total_value'] = number_format(collect($master_data)->sum('value'),2,'.','');
+        $data['from_month_value'] = number_format(collect($master_data)->whereBetween('expected_dt',[$from_date,date('Y-m-t',strtotime($from_date))])->sum('value'),2,'.','');
+        $data['next_month_value'] = number_format(collect($master_data)->whereNotBetween('expected_dt',[$from_date,date('Y-m-t',strtotime($from_date))])->sum('value'),2,'.','');
+        $data['from_month']   = date('F',strtotime($from_date));
         $data['run_time']   = date('l, F d Y').' '.date('h:i A');
         return $data;
     }

@@ -880,9 +880,18 @@
         <tr>
             <td colspan="10" style="margin:4px 10px; font-weight: bold; text-align: center;font-size:15px;"><b>{{ $input['report_type'] == 'monthly_plan' ? 'Monthly Plan Report' : 'Monthly Receivable As Per Plan'}}</b></td>
         </tr>
+        @if ($input['report_type'] == 'monthly_plan')
+        <tr>
+            <td colspan="4"><b>Run Time: </b> {{ $data['run_time'] }}</td>
+            <td colspan="3" style="text-align:right;"><b>{{ $data['from_month'] }} Total Value:</b> ${{ number_format($data['from_month_value'],2,'.',',') }}</td>
+            <td colspan="3" style="text-align:right;"><b>After {{ $data['from_month'] }} Total Value:</b> ${{ number_format($data['next_month_value'],2,'.',',') }}</td>
+        </tr>
+        @else
         <tr>
             <td colspan="10"><b>Run Time: </b> {{ $data['run_time'] }}</td>
         </tr>
+        @endif
+       
 
         <tr>
             <td style="text-align:center;border: 1px solid #000;"><b>UNIT</b></td>

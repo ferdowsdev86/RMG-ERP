@@ -1386,7 +1386,7 @@
                                     <table class="table table-borderless" style="width:100%;margin:0 !important;">
                                         <tbody>
                                             <tr>
-                                                <td width="20%">
+                                                <td width="25%">
                                                     <button
                                                         type="button"
                                                         class="btn btn-sm btn-warning hidden-print"
@@ -1411,7 +1411,7 @@
                                                         <i class="fa fa-file-excel-o"></i>
                                                     </a>
                                                 </td>
-                                                <td width="60%" colspan="3" style="text-align:center;" class="report-head">
+                                                <td width="50%" style="text-align:center;" class="report-head">
                                                     <h5 class="report-title"
                                                     style="
                                                         margin: 0;
@@ -1423,10 +1423,12 @@
                                                     {{ reportName }} Report
                                                 </h5>
                                                 </td>
-                                                <td width="20%"></td>
+                                                <td width="25%"></td>
                                             </tr>
                                             <tr>
-                                                <td colspan="5"><b>Run Time:</b> {{resultData.run_time}}</td>
+                                                <td width="25%"><b>Run Time:</b> {{resultData.run_time}}</td>
+                                                <td width="50%" style="text-align:right;"><b>{{ resultData.from_month }} Total Value:</b> ${{ parseFloat(resultData.from_month_value).toLocaleString('en-US') }}</td>
+                                                <td width="25%" style="text-align:right;"><b>After {{ resultData.from_month }} Total Value:</b> ${{ parseFloat(resultData.next_month_value).toLocaleString('en-US') }}</td>
                                             </tr>
                                         </tbody>
                                     </table>

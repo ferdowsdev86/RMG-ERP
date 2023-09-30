@@ -9,7 +9,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td colspan="4" style="font-size: larger;"><b>{{ $export['gate']->unit_name }}</b></td>
             <td></td>
             <td colspan="5"><b>Measurement Complete Date: {{
-                    date('Y-m-d',strtotime($export['inspection_data'][0]->created_at)) }}</b></td>
+                    isset($export['additional_info']->measurement_complete_dt)?date('Y-m-d',strtotime($export['additional_info']->measurement_complete_dt)):null }}</b></td>
             <td></td>
             <td colspan="3" style="border: solid;"><b>Max Shrinkage Length(X):</b></td>
             <td style="border: solid;"><b>{{ $export['inspection_data']->min('avg_shrinkage_length') }}</b></td>
@@ -128,7 +128,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td style="border: solid;"></td>
         </tr>
         <tr>
-            <td style="border: solid;"><b>PC9</b></td>
+            <td style="border: solid;"><b>Style</b></td>
             <td style="border: solid;"><b>Invoice Roll</b></td>
             <td style="border: solid;"><b>Factory Roll No.</b></td>
             <td style="border: solid;"><b>Color</b></td>

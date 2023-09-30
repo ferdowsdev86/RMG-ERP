@@ -3027,6 +3027,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
   name: "Packing_list",
   data: function data() {
     return {
+      select_common_packing_qty: null,
       grand_total_carton_qty: null,
       grand_total_cbm: null,
       grand_total_net_weight: null,
@@ -3918,16 +3919,23 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       });
       this.calculatePoPackingKits(po_data);
     },
-    Select_common_Measurement: function Select_common_Measurement(po_data) {
+    Select_common_Packing_qty: function Select_common_Packing_qty(po_data) {
       var _this10 = this;
+      po_data.forEach(function (val) {
+        val.packing_qty = _this10.select_common_packing_qty;
+      });
+      this.calculatePoPackingQty(po_data);
+    },
+    Select_common_Measurement: function Select_common_Measurement(po_data) {
+      var _this11 = this;
       if (this.inputField.buyer == '51' && this.inputField.po_carton_info[this.selected_po_id].packing_type == 'solid') {
         po_data.forEach(function (item) {
           Object.entries(item.carton_info).forEach(function (_ref33) {
             var _ref34 = _slicedToArray(_ref33, 2),
               key = _ref34[0],
               value = _ref34[1];
-            value.carton_measurement = _this10.select_common_carton_measurement;
-            _this10.calculate_cbm(item, key);
+            value.carton_measurement = _this11.select_common_carton_measurement;
+            _this11.calculate_cbm(item, key);
           });
         });
       }
@@ -3938,23 +3946,23 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
               key = _ref36[0],
               value = _ref36[1];
             if (value.packing_type == 'Solid') {
-              value.carton_measurement = _this10.select_common_carton_measurement;
-              _this10.calculate_cbm(item, key);
+              value.carton_measurement = _this11.select_common_carton_measurement;
+              _this11.calculate_cbm(item, key);
             }
           });
         });
       }
     },
     Select_common_car_per_net_weight: function Select_common_car_per_net_weight(po_data) {
-      var _this11 = this;
+      var _this12 = this;
       if (this.inputField.buyer == '51' && this.inputField.po_carton_info[this.selected_po_id].packing_type == 'solid') {
         po_data.forEach(function (item) {
           Object.entries(item.carton_info).forEach(function (_ref37) {
             var _ref38 = _slicedToArray(_ref37, 2),
               key = _ref38[0],
               value = _ref38[1];
-            value.per_ctn_net_weight = _this11.select_common_carton_per_net_weight;
-            _this11.calculate_size_wise_per_ctn_net_weight_to_total_net_weight(value, item);
+            value.per_ctn_net_weight = _this12.select_common_carton_per_net_weight;
+            _this12.calculate_size_wise_per_ctn_net_weight_to_total_net_weight(value, item);
           });
         });
       }
@@ -3965,23 +3973,23 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
               key = _ref40[0],
               value = _ref40[1];
             if (value.packing_type == 'Solid') {
-              value.per_ctn_net_weight = _this11.select_common_carton_per_net_weight;
-              _this11.calculate_size_wise_per_ctn_net_weight_to_total_net_weight(value, item);
+              value.per_ctn_net_weight = _this12.select_common_carton_per_net_weight;
+              _this12.calculate_size_wise_per_ctn_net_weight_to_total_net_weight(value, item);
             }
           });
         });
       }
     },
     Select_common_car_per_gross_weight: function Select_common_car_per_gross_weight(po_data) {
-      var _this12 = this;
+      var _this13 = this;
       if (this.inputField.buyer == '51' && this.inputField.po_carton_info[this.selected_po_id].packing_type == 'solid') {
         po_data.forEach(function (item) {
           Object.entries(item.carton_info).forEach(function (_ref41) {
             var _ref42 = _slicedToArray(_ref41, 2),
               key = _ref42[0],
               value = _ref42[1];
-            value.per_ctn_gross_weight = _this12.select_common_carton_per_gross_weight;
-            _this12.calculate_size_wise_per_ctn_gross_weight_to_total_gross_weight(value, item);
+            value.per_ctn_gross_weight = _this13.select_common_carton_per_gross_weight;
+            _this13.calculate_size_wise_per_ctn_gross_weight_to_total_gross_weight(value, item);
           });
         });
       }
@@ -3992,25 +4000,25 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
               key = _ref44[0],
               value = _ref44[1];
             if (value.packing_type == 'Solid') {
-              value.per_ctn_gross_weight = _this12.select_common_carton_per_gross_weight;
-              _this12.calculate_size_wise_per_ctn_gross_weight_to_total_gross_weight(value, item);
+              value.per_ctn_gross_weight = _this13.select_common_carton_per_gross_weight;
+              _this13.calculate_size_wise_per_ctn_gross_weight_to_total_gross_weight(value, item);
             }
           });
         });
       }
     },
     Select_common_carton_qty: function Select_common_carton_qty(po_data) {
-      var _this13 = this;
+      var _this14 = this;
       po_data.forEach(function (item) {
         Object.entries(item.carton_info).forEach(function (_ref45) {
           var _ref46 = _slicedToArray(_ref45, 2),
             key = _ref46[0],
             value = _ref46[1];
-          value.carton_qty = _this13.select_common_carton_qty;
-          _this13.calculate_total_carton_qty(item);
-          _this13.calculate_cbm(item, key);
-          _this13.calculate_size_wise_per_ctn_net_weight_to_total_net_weight(value, item);
-          _this13.calculate_size_wise_per_ctn_gross_weight_to_total_gross_weight(value, item);
+          value.carton_qty = _this14.select_common_carton_qty;
+          _this14.calculate_total_carton_qty(item);
+          _this14.calculate_cbm(item, key);
+          _this14.calculate_size_wise_per_ctn_net_weight_to_total_net_weight(value, item);
+          _this14.calculate_size_wise_per_ctn_gross_weight_to_total_gross_weight(value, item);
         });
       });
     }
@@ -6863,7 +6871,9 @@ __webpack_require__.r(__webpack_exports__);
       fields: {
         unit_id: null,
         production_date: "",
-        floor_id: null
+        floor_id: null,
+        stl_ids: [],
+        po_ids: []
       },
       tableData: [],
       headerData: [],
@@ -6876,7 +6886,9 @@ __webpack_require__.r(__webpack_exports__);
       totalOutSummary: 0,
       totalTillTodayInSummary: 0,
       totalTillTodayOutSummary: 0,
-      totalShortQtySummary: 0
+      totalShortQtySummary: 0,
+      styleList: [],
+      poList: []
     };
   },
   computed: {},
@@ -6899,7 +6911,9 @@ __webpack_require__.r(__webpack_exports__);
           if (response.data.type === "success") {
             _this.renderHtml = response.data.value;
             var query = $.param(_this.fields);
-            _this.urldata = _this.url + "/production-tracking/cutting_production_excel_report?" + query;
+            console.log(query, _this.fields);
+            // this.urldata = this.url+"/production-tracking/cutting_production_excel_report?"+query;
+            _this.urldata = _this.url + "/production-tracking/cutting_production_excel_report?unit_id=" + _this.fields.unit_id + "&production_date=" + _this.fields.production_date + "&stl_ids=" + _this.fields.stl_ids + "&po_ids=" + _this.fields.po_ids;
             _this.loading = false;
           } else {
             $.notify(response.data.message, response.data.type);
@@ -6931,6 +6945,29 @@ __webpack_require__.r(__webpack_exports__);
     getFloorsData: function getFloorsData() {
       if (this.fields.unit_id) {
         this.getFloors();
+      }
+    },
+    getStylePo: function getStylePo() {
+      var _this3 = this;
+      var unit_id = this.fields.unit_id;
+      var production_date = this.fields.production_date;
+      var floor_id = this.fields.floor_id;
+      this.styleList = [];
+      this.poList = [];
+      if (unit_id !== null) {
+        axios.get(this.url + "/production-tracking/get-style-po-list?unit_id=" + unit_id + "&production_date=" + production_date + "&floor_id=" + floor_id + "").then(function (response) {
+          console.log(response.data);
+          _this3.styleList = response.data.styles;
+          _this3.poList = response.data.po_list;
+          if (_this3.styleList == 0) {
+            $.notify("Style Data Empty", "error");
+          }
+          if (_this3.poList == 0) {
+            $.notify("PO Data Empty", "error");
+          }
+        })["catch"](function (err) {
+          console.error(err);
+        });
       }
     }
   }
@@ -8298,6 +8335,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           if (val.pt_daily_line_target_id === null) {
             val.pt_daily_line_target_id = self.result_data[fk][lk].id;
           }
+          val.wpInQty = val.wp = parseFloat(val.clr_qty) - (parseFloat(val.in_qty) + parseFloat(val.out_qty));
           self.result_data[fk][lk].value.push(val);
         });
         self.result_data[fk][lk].row_count = totalRow;
@@ -15120,7 +15158,41 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                Packing Qty\n                                            ")]), _vm._v(" "), _vm.inputField.buyer == "51" && _vm.kits_column ? _c("th", {
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.select_common_packing_qty,
+      expression: "select_common_packing_qty"
+    }],
+    staticStyle: {
+      width: "100%",
+      border: "1px solid cadetblue",
+      "border-radius": "5px",
+      "text-align": "center",
+      background: "white"
+    },
+    attrs: {
+      type: "number",
+      placeholder: "Packing Qty",
+      "data-toggle": "tooltip",
+      "data-placement": "bottom",
+      title: "Press Enter for Execution"
+    },
+    domProps: {
+      value: _vm.select_common_packing_qty
+    },
+    on: {
+      keyup: function keyup($event) {
+        if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+        return _vm.Select_common_Packing_qty(_vm.inputField.po_size_qty[_vm.selected_po_id]);
+      },
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.select_common_packing_qty = $event.target.value;
+      }
+    }
+  })]), _vm._v(" "), _vm.inputField.buyer == "51" && _vm.kits_column ? _c("th", {
     staticClass: "p-1",
     staticStyle: {
       width: "55px"
@@ -26749,6 +26821,9 @@ var render = function render() {
       id: "unit_floor",
       placeholder: "Type to search unit floor ..."
     },
+    on: {
+      input: _vm.getStylePo
+    },
     model: {
       value: _vm.fields.floor_id,
       callback: function callback($$v) {
@@ -26759,6 +26834,62 @@ var render = function render() {
   }, [_c("template", {
     slot: "no-options"
   }, [_vm._v("\n                                    Type to search unit floor ...\n                                ")])], 2), _vm._v(" "), _vm._m(1)], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col pb-0"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.styleList,
+      multiple: "",
+      label: "stl_no",
+      reduce: function reduce(style) {
+        return style.stl_id;
+      },
+      id: "style_id",
+      placeholder: "Type to search style ..."
+    },
+    model: {
+      value: _vm.fields.stl_ids,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "stl_ids", $$v);
+      },
+      expression: "fields.stl_ids"
+    }
+  }, [_c("template", {
+    slot: "no-options"
+  }, [_vm._v("\n                                    Type to search style ...\n                                ")])], 2), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "style_id"
+    }
+  }, [_vm._v("Style")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col pb-0"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.poList,
+      multiple: "",
+      label: "full_name",
+      reduce: function reduce(po) {
+        return po.po_id;
+      },
+      id: "po_id",
+      placeholder: "Type to search po ..."
+    },
+    model: {
+      value: _vm.fields.po_ids,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "po_ids", $$v);
+      },
+      expression: "fields.po_ids"
+    }
+  }, [_c("template", {
+    slot: "no-options"
+  }, [_vm._v("\n                                    Type to search po ...\n                                ")])], 2), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "po_id"
+    }
+  }, [_vm._v("PO")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col pb-0"
   }, [_c("div", {
     staticClass: "form-group text-center pull-right"

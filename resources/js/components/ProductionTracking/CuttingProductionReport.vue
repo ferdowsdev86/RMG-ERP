@@ -34,12 +34,34 @@
 
                         <div class="col pb-0">
                             <div class="form-group m-0 has-float-label select-search-group">
-                                <v-select required v-model="fields.floor_id" :options="floors" label="hr_floor_name" :reduce="floor=>floor.hr_floor_id" id="unit_floor" placeholder="Type to search unit floor ...">
+                                <v-select required v-model="fields.floor_id" :options="floors" label="hr_floor_name" :reduce="floor=>floor.hr_floor_id" id="unit_floor" placeholder="Type to search unit floor ..."  @input="getStylePo">
                                     <template slot="no-options">
                                         Type to search unit floor ...
                                     </template>
                                 </v-select>
                                 <label for="unit_floor">Unit Floors <span class="text-danger">*</span></label>
+                            </div>
+                        </div>
+
+                        <div class="col pb-0">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                <v-select  v-model="fields.stl_ids" :options="styleList" multiple label="stl_no" :reduce="style=>style.stl_id" id="style_id" placeholder="Type to search style ...">
+                                    <template slot="no-options">
+                                        Type to search style ...
+                                    </template>
+                                </v-select>
+                                <label for="style_id">Style</label>
+                            </div>
+                        </div>
+
+                        <div class="col pb-0">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                <v-select  v-model="fields.po_ids" :options="poList" multiple label="full_name" :reduce="po=>po.po_id" id="po_id" placeholder="Type to search po ...">
+                                    <template slot="no-options">
+                                        Type to search po ...
+                                    </template>
+                                </v-select>
+                                <label for="po_id">PO</label>
                             </div>
                         </div>
 
@@ -103,6 +125,8 @@
                     unit_id: null,
                     production_date: "",
                     floor_id: null,
+                    stl_ids:[],
+                    po_ids:[]
                 },
                 tableData: [],
                 headerData: [],
@@ -116,6 +140,8 @@
                 totalTillTodayInSummary: 0,
                 totalTillTodayOutSummary: 0,
                 totalShortQtySummary: 0,
+                styleList:[],
+                poList:[]
             };
         },
         computed: {},
@@ -140,7 +166,10 @@
                             if (response.data.type === "success") {
                                 this.renderHtml = response.data.value;
                                 var query = $.param(this.fields);
-                                this.urldata = this.url+"/production-tracking/cutting_production_excel_report?"+query;
+                                console.log(query,this.fields);
+                             // this.urldata = this.url+"/production-tracking/cutting_production_excel_report?"+query;
+                               this.urldata = this.url+"/production-tracking/cutting_production_excel_report?unit_id=" + this.fields.unit_id + "&production_date=" + this.fields.production_date+"&stl_ids="+this.fields.stl_ids+"&po_ids="+this.fields.po_ids; 
+                            
                                 this.loading = false;
                             } else {
                                 $.notify(response.data.message, response.data.type);
@@ -178,6 +207,43 @@
             getFloorsData() {
                 if (this.fields.unit_id) {
                     this.getFloors();
+                }
+            },
+
+            getStylePo() {
+
+                let unit_id = this.fields.unit_id;
+                let production_date = this.fields.production_date;
+                let floor_id = this.fields.floor_id;
+
+                this.styleList = [];
+                this.poList = [];
+
+               
+                if (unit_id !== null) {
+                    axios
+                        .get(this.url + "/production-tracking/get-style-po-list?unit_id=" + unit_id + "&production_date=" + production_date+ "&floor_id=" +floor_id+"")
+                        .then((response) => {
+
+                            console.log(response.data);
+
+                            this.styleList = response.data.styles;
+                            this.poList = response.data.po_list;
+
+                            if(this.styleList == 0)
+                            {
+                                $.notify("Style Data Empty", "error");
+                            }
+
+                            if(this.poList == 0)
+                            {
+                                $.notify("PO Data Empty", "error");
+                            }
+                           
+                        })
+                        .catch((err) => {
+                            console.error(err);
+                        });
                 }
             },
 

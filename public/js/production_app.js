@@ -3027,6 +3027,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
   name: "Packing_list",
   data: function data() {
     return {
+      select_common_packing_qty: null,
       grand_total_carton_qty: null,
       grand_total_cbm: null,
       grand_total_net_weight: null,
@@ -3918,16 +3919,23 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       });
       this.calculatePoPackingKits(po_data);
     },
-    Select_common_Measurement: function Select_common_Measurement(po_data) {
+    Select_common_Packing_qty: function Select_common_Packing_qty(po_data) {
       var _this10 = this;
+      po_data.forEach(function (val) {
+        val.packing_qty = _this10.select_common_packing_qty;
+      });
+      this.calculatePoPackingQty(po_data);
+    },
+    Select_common_Measurement: function Select_common_Measurement(po_data) {
+      var _this11 = this;
       if (this.inputField.buyer == '51' && this.inputField.po_carton_info[this.selected_po_id].packing_type == 'solid') {
         po_data.forEach(function (item) {
           Object.entries(item.carton_info).forEach(function (_ref33) {
             var _ref34 = _slicedToArray(_ref33, 2),
               key = _ref34[0],
               value = _ref34[1];
-            value.carton_measurement = _this10.select_common_carton_measurement;
-            _this10.calculate_cbm(item, key);
+            value.carton_measurement = _this11.select_common_carton_measurement;
+            _this11.calculate_cbm(item, key);
           });
         });
       }
@@ -3938,23 +3946,23 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
               key = _ref36[0],
               value = _ref36[1];
             if (value.packing_type == 'Solid') {
-              value.carton_measurement = _this10.select_common_carton_measurement;
-              _this10.calculate_cbm(item, key);
+              value.carton_measurement = _this11.select_common_carton_measurement;
+              _this11.calculate_cbm(item, key);
             }
           });
         });
       }
     },
     Select_common_car_per_net_weight: function Select_common_car_per_net_weight(po_data) {
-      var _this11 = this;
+      var _this12 = this;
       if (this.inputField.buyer == '51' && this.inputField.po_carton_info[this.selected_po_id].packing_type == 'solid') {
         po_data.forEach(function (item) {
           Object.entries(item.carton_info).forEach(function (_ref37) {
             var _ref38 = _slicedToArray(_ref37, 2),
               key = _ref38[0],
               value = _ref38[1];
-            value.per_ctn_net_weight = _this11.select_common_carton_per_net_weight;
-            _this11.calculate_size_wise_per_ctn_net_weight_to_total_net_weight(value, item);
+            value.per_ctn_net_weight = _this12.select_common_carton_per_net_weight;
+            _this12.calculate_size_wise_per_ctn_net_weight_to_total_net_weight(value, item);
           });
         });
       }
@@ -3965,23 +3973,23 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
               key = _ref40[0],
               value = _ref40[1];
             if (value.packing_type == 'Solid') {
-              value.per_ctn_net_weight = _this11.select_common_carton_per_net_weight;
-              _this11.calculate_size_wise_per_ctn_net_weight_to_total_net_weight(value, item);
+              value.per_ctn_net_weight = _this12.select_common_carton_per_net_weight;
+              _this12.calculate_size_wise_per_ctn_net_weight_to_total_net_weight(value, item);
             }
           });
         });
       }
     },
     Select_common_car_per_gross_weight: function Select_common_car_per_gross_weight(po_data) {
-      var _this12 = this;
+      var _this13 = this;
       if (this.inputField.buyer == '51' && this.inputField.po_carton_info[this.selected_po_id].packing_type == 'solid') {
         po_data.forEach(function (item) {
           Object.entries(item.carton_info).forEach(function (_ref41) {
             var _ref42 = _slicedToArray(_ref41, 2),
               key = _ref42[0],
               value = _ref42[1];
-            value.per_ctn_gross_weight = _this12.select_common_carton_per_gross_weight;
-            _this12.calculate_size_wise_per_ctn_gross_weight_to_total_gross_weight(value, item);
+            value.per_ctn_gross_weight = _this13.select_common_carton_per_gross_weight;
+            _this13.calculate_size_wise_per_ctn_gross_weight_to_total_gross_weight(value, item);
           });
         });
       }
@@ -3992,25 +4000,25 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
               key = _ref44[0],
               value = _ref44[1];
             if (value.packing_type == 'Solid') {
-              value.per_ctn_gross_weight = _this12.select_common_carton_per_gross_weight;
-              _this12.calculate_size_wise_per_ctn_gross_weight_to_total_gross_weight(value, item);
+              value.per_ctn_gross_weight = _this13.select_common_carton_per_gross_weight;
+              _this13.calculate_size_wise_per_ctn_gross_weight_to_total_gross_weight(value, item);
             }
           });
         });
       }
     },
     Select_common_carton_qty: function Select_common_carton_qty(po_data) {
-      var _this13 = this;
+      var _this14 = this;
       po_data.forEach(function (item) {
         Object.entries(item.carton_info).forEach(function (_ref45) {
           var _ref46 = _slicedToArray(_ref45, 2),
             key = _ref46[0],
             value = _ref46[1];
-          value.carton_qty = _this13.select_common_carton_qty;
-          _this13.calculate_total_carton_qty(item);
-          _this13.calculate_cbm(item, key);
-          _this13.calculate_size_wise_per_ctn_net_weight_to_total_net_weight(value, item);
-          _this13.calculate_size_wise_per_ctn_gross_weight_to_total_gross_weight(value, item);
+          value.carton_qty = _this14.select_common_carton_qty;
+          _this14.calculate_total_carton_qty(item);
+          _this14.calculate_cbm(item, key);
+          _this14.calculate_size_wise_per_ctn_net_weight_to_total_net_weight(value, item);
+          _this14.calculate_size_wise_per_ctn_gross_weight_to_total_gross_weight(value, item);
         });
       });
     }
@@ -15120,7 +15128,41 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                Packing Qty\n                                            ")]), _vm._v(" "), _vm.inputField.buyer == "51" && _vm.kits_column ? _c("th", {
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.select_common_packing_qty,
+      expression: "select_common_packing_qty"
+    }],
+    staticStyle: {
+      width: "100%",
+      border: "1px solid cadetblue",
+      "border-radius": "5px",
+      "text-align": "center",
+      background: "white"
+    },
+    attrs: {
+      type: "number",
+      placeholder: "Packing Qty",
+      "data-toggle": "tooltip",
+      "data-placement": "bottom",
+      title: "Press Enter for Execution"
+    },
+    domProps: {
+      value: _vm.select_common_packing_qty
+    },
+    on: {
+      keyup: function keyup($event) {
+        if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+        return _vm.Select_common_Packing_qty(_vm.inputField.po_size_qty[_vm.selected_po_id]);
+      },
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.select_common_packing_qty = $event.target.value;
+      }
+    }
+  })]), _vm._v(" "), _vm.inputField.buyer == "51" && _vm.kits_column ? _c("th", {
     staticClass: "p-1",
     staticStyle: {
       width: "55px"

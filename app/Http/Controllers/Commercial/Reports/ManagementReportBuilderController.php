@@ -173,6 +173,20 @@ class ManagementReportBuilderController extends Controller
                 }
                 return response()->json($result);
             }
+            if ($input['report_type'] == 'receivable_vs_shipped') {
+                $data = $this->receivable_vs_shipped_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/management-reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new CommercialManagementReportExport($result), $filename);
+                }
+                return response()->json($result);
+            }
         } catch (\Exception $e) {
             $result['type'] = 'error';
             $result['message'] = $e->getMessage();
@@ -3307,6 +3321,9 @@ class ManagementReportBuilderController extends Controller
         $data['master_data'] = $master_data;
         $data['total_qty'] = collect($master_data)->sum('po_qty');
         $data['total_value'] = number_format(collect($master_data)->sum('value'),2,'.','');
+        $data['from_month_value'] = number_format(collect($master_data)->whereBetween('expected_dt',[$from_date,date('Y-m-t',strtotime($from_date))])->sum('value'),2,'.','');
+        $data['next_month_value'] = number_format(collect($master_data)->whereNotBetween('expected_dt',[$from_date,date('Y-m-t',strtotime($from_date))])->sum('value'),2,'.','');
+        $data['from_month']   = date('F',strtotime($from_date));
         $data['run_time']   = date('l, F d Y').' '.date('h:i A');
         return $data;
     }
@@ -3401,6 +3418,208 @@ class ManagementReportBuilderController extends Controller
         $data['master_data'] = $master_data;
         $data['total_qty']   = collect($master_data)->sum('po_qty');
         $data['total_value'] = number_format(collect($master_data)->sum('value'),2,'.','');
+        $data['run_time']   = date('l, F d Y').' '.date('h:i A');
+        return $data;
+    }
+
+    public function receivable_vs_shipped_report($input)
+    {
+        $unit_id = isset($input['unit_id']) ? $input['unit_id'] : null;
+        $buyer_ids = isset($input['buyers']) ? $input['buyers'] : [];
+        $from_date = isset($input['from_date']) ? $input['from_date'] : date('Y-m-01');
+        $to_date = isset($input['to_date']) ? $input['to_date'] : date('Y-m-t');
+
+        $master_data = DB::table('mr_purchase_order as x')
+        ->leftJoin('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
+        ->leftJoin('hr_unit as hu','o.unit_id','hu.hr_unit_id')
+        ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
+        ->leftJoin('mr_country as des', 'x.po_delivery_country','des.cnt_id')
+        ->leftJoin('mbmcomm.export_child_po_info as epo', 'x.po_id','epo.mr_purchase_order_id')
+        ->leftJoin('mbmcomm.export_master as e', 'epo.export_master_id','e.id')
+        ->selectRaw("x.po_id,hu.hr_unit_short_name as unit,(CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
+            WHEN mb.b_shortname = 'H&M' THEN 'HNM'
+            WHEN mb.b_shortname = 'G-STAR' THEN 'GST'
+            WHEN mb.b_shortname = 'TOPTEN' THEN 'TEN'
+            WHEN mb.b_shortname = 'SANMAR' THEN 'SMR'
+            WHEN mb.b_shortname = 'JAAGO' THEN 'JGO'
+            WHEN mb.b_shortname = 'Next' THEN 'NXT'
+            WHEN mb.b_shortname = 'L&F' THEN 'LNF'
+            WHEN mb.b_shortname = 'K&F' THEN 'KNF'
+            ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,
+            REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,x.po_ex_fty,
+            mb.ageing as buyer_ageing,(CASE WHEN mb.b_shortname = 'LEVIS' AND (
+            des.cnt_name = 'Turkey'
+            OR des.cnt_name = 'India'
+            OR des.cnt_name = 'Pakistan'
+            OR des.cnt_name = 'Brazil'
+            OR des.cnt_name = 'Egypt'
+            OR des.cnt_name = 'Lebanon'
+            OR des.cnt_name = 'Monaco'
+            OR des.cnt_name = 'China'
+            OR des.cnt_name = 'Algeria'
+            OR des.cnt_name = 'United Arab Emirates'
+            OR des.cnt_name = 'Saudi Arabia'
+            OR des.cnt_name = 'Guam'
+            OR des.cnt_name = 'Libya'
+            OR des.cnt_name = 'Singapore'
+            OR des.cnt_name = 'Vietnam'
+            OR des.cnt_name = 'Qatar'
+            OR des.cnt_name = 'Iraq') THEN DATE_ADD(x.po_ex_fty,INTERVAL 90 DAY)
+            WHEN mb.b_shortname = 'H&M' AND (des.cnt_name = 'Chile'
+            OR des.cnt_name = 'Taiwan'
+            OR des.cnt_name = 'India'
+            OR des.cnt_name = 'Philippines'
+            OR des.cnt_name = 'Serbia'
+            OR des.cnt_name = 'Peru'
+            OR des.cnt_name = 'Korea'
+            OR des.cnt_name = 'Canada'
+            ) THEN LAST_DAY(DATE_ADD(x.po_ex_fty,INTERVAL 63 DAY))
+            ELSE DATE_ADD(x.po_ex_fty, INTERVAL (10 + mb.ageing) DAY) END) as expected_dt,
+            (CASE WHEN mb.b_shortname = 'LEVIS' AND (
+                des.cnt_name = 'Turkey'
+                OR des.cnt_name = 'India'
+                OR des.cnt_name = 'Pakistan'
+                OR des.cnt_name = 'Brazil'
+                OR des.cnt_name = 'Egypt'
+                OR des.cnt_name = 'Lebanon'
+                OR des.cnt_name = 'Monaco'
+                OR des.cnt_name = 'China'
+                OR des.cnt_name = 'Algeria'
+                OR des.cnt_name = 'United Arab Emirates'
+                OR des.cnt_name = 'Saudi Arabia'
+                OR des.cnt_name = 'Guam'
+                OR des.cnt_name = 'Libya'
+                OR des.cnt_name = 'Singapore'
+                OR des.cnt_name = 'Vietnam'
+                OR des.cnt_name = 'Qatar'
+                OR des.cnt_name = 'Iraq') THEN DATE_ADD(e.ex_factory_date,INTERVAL 90 DAY)
+                WHEN mb.b_shortname = 'H&M' AND (des.cnt_name = 'Chile'
+                OR des.cnt_name = 'Taiwan'
+                OR des.cnt_name = 'India'
+                OR des.cnt_name = 'Philippines'
+                OR des.cnt_name = 'Serbia'
+                OR des.cnt_name = 'Peru'
+                OR des.cnt_name = 'Korea'
+                OR des.cnt_name = 'Canada'
+                ) THEN LAST_DAY(DATE_ADD(e.ex_factory_date,INTERVAL 63 DAY))
+                ELSE DATE_ADD(e.ex_factory_date, INTERVAL (10 + mb.ageing) DAY) END) as export_expected_dt,epo.value as export_value,e.invoice_no as invno,epo.inv_qty
+            ")
+        ->whereRaw("(CASE WHEN mb.b_shortname = 'LEVIS' AND (
+        des.cnt_name = 'Turkey'
+        OR des.cnt_name = 'India'
+        OR des.cnt_name = 'Pakistan'
+        OR des.cnt_name = 'Brazil'
+        OR des.cnt_name = 'Egypt'
+        OR des.cnt_name = 'Lebanon'
+        OR des.cnt_name = 'Monaco'
+        OR des.cnt_name = 'China'
+        OR des.cnt_name = 'Algeria'
+        OR des.cnt_name = 'United Arab Emirates'
+        OR des.cnt_name = 'Saudi Arabia'
+        OR des.cnt_name = 'Guam'
+        OR des.cnt_name = 'Libya'
+        OR des.cnt_name = 'Singapore'
+        OR des.cnt_name = 'Vietnam'
+        OR des.cnt_name = 'Qatar'
+        OR des.cnt_name = 'Iraq') THEN DATE_ADD(x.po_ex_fty,INTERVAL 90 DAY)
+        WHEN mb.b_shortname = 'H&M' AND (des.cnt_name = 'Chile'
+        OR des.cnt_name = 'Taiwan'
+        OR des.cnt_name = 'India'
+        OR des.cnt_name = 'Philippines'
+        OR des.cnt_name = 'Serbia'
+        OR des.cnt_name = 'Peru'
+        OR des.cnt_name = 'Korea'
+        OR des.cnt_name = 'Canada'
+        ) THEN LAST_DAY(DATE_ADD(x.po_ex_fty,INTERVAL 63 DAY))
+        ELSE DATE_ADD(x.po_ex_fty, INTERVAL (10 + mb.ageing) DAY) END) BETWEEN ? AND ?",[$from_date,$to_date])
+        ->when($unit_id != '',function($q) use ($unit_id){
+            $q->where('o.unit_id',$unit_id);
+        })
+        ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
+            $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
+        })
+        ->get();
+
+        $master_data = collect($master_data)->groupBy('po_id')->map(function($q){
+            $po = (object)[];
+            $po = collect($q)->first();
+            $po->export_value = collect($q)->sum('export_value') == 0 ? 0 : number_format(collect($q)->sum('export_value'),2,'.','');
+            $po->inv_qty   = collect($q)->sum('inv_qty');
+            $po->export_expected_dt   = collect($q)->count() > 0 ? collect($q)->sortByDesc('export_expected_dt')->first()->export_expected_dt : null;
+            $po->invno   = implode(',',collect($q)->pluck('invno')->all());
+            return $po;
+        });
+       
+        $not_export = collect($master_data)->whereNull('export_expected_dt')->pluck('po_no')->unique()->filter()->values()->all();
+
+        $oracleDB = oracle_db();
+        $expected_po = $oracleDB->table('EXPORT123_ERP_INT')
+        ->leftJoin('EXPORT01B', function($q) {
+            $q->on('EXPORT01B.fno', 'EXPORT123_ERP_INT.fno')
+            ->on('EXPORT01B.invno','EXPORT123_ERP_INT.invno' )
+            ->on('EXPORT01B.invdt', 'EXPORT123_ERP_INT.invdt');
+        })
+        ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123_ERP_INT.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+        ->select('EXPORT123_ERP_INT.fno','EXPORT123_ERP_INT.bnk','EXPORT123_ERP_INT.value','EXPORT123_ERP_INT.ram','EXPORT123_ERP_INT.bsd','EXPORT123_ERP_INT.rdt',
+        'EXPORT123_ERP_INT.ex_fty','EXPORT123_ERP_INT.REMRKS','EXPORT123_ERP_INT.byr','EXPORT123_ERP_INT.invno',
+        DB::raw("to_char(EXPORT123_ERP_INT.invdt,'yyyy-mm-dd') AS invdt"),
+        DB::raw("to_char(EXPORT123_ERP_INT.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
+        DB::raw("to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_vsl_sail_date"),
+        DB::raw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+        OR EXPORT123_ERP_INT.dest = 'INDIA'
+        OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+        OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+        OR EXPORT123_ERP_INT.dest = 'EGYPT'
+        OR EXPORT123_ERP_INT.dest = 'LEBANON'
+        OR EXPORT123_ERP_INT.dest = 'MONACO'
+        OR EXPORT123_ERP_INT.dest = 'CHINA'
+        OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+        OR EXPORT123_ERP_INT.dest = 'UAE'
+        OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+        OR EXPORT123_ERP_INT.dest = 'GUAM'
+        OR EXPORT123_ERP_INT.dest = 'LYBIA'
+        OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+        OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+        OR EXPORT123_ERP_INT.dest = 'QATAR'
+        OR EXPORT123_ERP_INT.dest = 'IRAQ'
+        ) THEN to_char(EXPORT123_ERP_INT.ex_fty + 90,'yyyy-mm-dd')
+        WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+        OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+        OR EXPORT123_ERP_INT.dest = 'INDIA'
+        OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+        OR EXPORT123_ERP_INT.dest = 'SERBIA'
+        OR EXPORT123_ERP_INT.dest = 'PERU'
+        OR EXPORT123_ERP_INT.dest = 'KOREA'
+        OR EXPORT123_ERP_INT.dest = 'CANADA'
+        ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.ex_fty + 63),'yyyy-mm-dd')
+        ELSE to_char(EXPORT123_ERP_INT.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as expected_dt"),
+        DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123_ERP_INT.fno, '_'), EXPORT123_ERP_INT.invno), '_'),to_char(EXPORT123_ERP_INT.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"),
+        'EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),'EXPORT01B.br4','EXPORT01B.febric_code','EXPORT01B.mbm_order'
+        )
+        ->whereNotNull('EXPORT123_ERP_INT.ex_fty')
+        ->whereNotNull('EXPORT123_ERP_INT.invdt')
+        ->where(function($q) use ($not_export){
+            $q->whereIn('EXPORT01B.br4',$not_export)
+            ->orWhereIn('EXPORT01B.febric_code',$not_export);
+        })
+        ->get();
+        $erp_master_data = collect($master_data)->whereNotNull('export_expected_dt')->values();
+        
+        $oracle_master_data =  collect($master_data)->whereNull('export_expected_dt')->map(function($po) use ($expected_po){
+            $export = collect($expected_po)->where('br4',$po->po_no);
+            $po->export_value = $export->count() > 0 ? number_format($export->sum('po_value'),2,'.','') : 0;
+            $po->inv_qty   = $export->count() > 0 ? $export->sum('qty') : 0;
+            $po->export_expected_dt   = $export->count() > 0 ? $export->sortByDesc('expected_dt')->first()->expected_dt : null;
+            $po->invno   = $export->count() > 0 ? rtrim(implode(',',$export->pluck('invno')->all()),',') : '';
+            return $po;
+        })->whereNotNull('export_expected_dt')->values();
+
+        $ms_data = collect($erp_master_data)->merge($oracle_master_data)->values();
+        $data['master_data'] = $ms_data;
+        $data['total_qty']   = collect($ms_data)->sum('po_qty');
+        $data['total_value'] = number_format(collect($ms_data)->sum('value'),2,'.','');
+        $data['shipped_qty']   = collect($ms_data)->sum('inv_qty');
+        $data['shipped_value'] = number_format(collect($ms_data)->sum('export_value'),2,'.','');
         $data['run_time']   = date('l, F d Y').' '.date('h:i A');
         return $data;
     }

@@ -121,7 +121,7 @@
                         <label for="buyer"> Month </label>
                     </div>
                 </div>
-                <div class="col-md-4 pb-0 pt-4" v-if="(['monthly_plan','monthly_receivable_as_per_plan']).includes(fields.report_type)">
+                <div class="col-md-4 pb-0 pt-4" v-if="(['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped']).includes(fields.report_type)">
                     <div class="row">
                         <div class="col py-0">
                             <div class="form-group has-float-label">
@@ -153,7 +153,7 @@
                         </div>
                     </div>
                 </div>
-                <div :class="(['monthly_payable_monitoring','monthly_receivable_monitoring','fund_position_summary']).includes(fields.report_type)  ? 'col-md-6 pb-0' : ((['monthly_plan','monthly_receivable_as_per_plan']).includes(fields.report_type) ? 'col-md-4 pb-0' : 'col-md-8 pb-0')">
+                <div :class="(['monthly_payable_monitoring','monthly_receivable_monitoring','fund_position_summary']).includes(fields.report_type)  ? 'col-md-6 pb-0' : ((['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped']).includes(fields.report_type) ? 'col-md-4 pb-0' : 'col-md-8 pb-0')">
                     <div class="form-group text-center pull-right mt-2">
                         <button
                             type="button"
@@ -257,9 +257,10 @@ export default {
                 { key: "Overdue Monitoring", value: "overdue_monitoring" },
                 { key: "Monthly Plan", value: "monthly_plan" },
                 { key: "Monthly Receivable As Per Plan", value: "monthly_receivable_as_per_plan" },
+                { key: "Receivable VS Shipped", value: "receivable_vs_shipped" },
             ],
             static_layout_reports:['sales_contract_monitoring','monthly_payable_monitoring','monthly_receivable_monitoring',
-            'cash_incentive_monitoring','fund_position_summary','overdue_monitoring','monthly_plan','monthly_receivable_as_per_plan'],
+            'cash_incentive_monitoring','fund_position_summary','overdue_monitoring','monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped'],
             dynamic_layout_reports:[]
         };
     },
@@ -340,7 +341,7 @@ export default {
                 this.columnSection = false;
             }
 
-            if((['monthly_plan','monthly_receivable_as_per_plan']).includes(this.fields.report_type))
+            if((['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped']).includes(this.fields.report_type))
             {
                 this.fields.from_date = this.attributes.from_date;
                 this.fields.to_date   = this.attributes.to_date;
@@ -467,7 +468,7 @@ export default {
             this.fields.report_type = this.getType[0]["value"];
             // this.reportChange(this.fields.report_type);
         }
-        if((['monthly_plan','monthly_receivable_as_per_plan']).includes(this.fields.report_type))
+        if((['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped']).includes(this.fields.report_type))
         {
             this.fields.from_date = this.attributes.input.from_date ? this.attributes.input.from_date : this.attributes.from_date;
             this.fields.to_date   = this.attributes.input.to_date ? this.attributes.input.to_date : this.attributes.to_date;
@@ -542,4 +543,11 @@ export default {
     border-radius: 25px;
     box-shadow: 0px 0px 5px rgba(0,0,0,0.5);
 }
+#pills-tab li{
+    min-width: 220px;
+}
+#pills-tab li a{
+    text-align: center;
+}
+
 </style>

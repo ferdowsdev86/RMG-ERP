@@ -8335,6 +8335,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           if (val.pt_daily_line_target_id === null) {
             val.pt_daily_line_target_id = self.result_data[fk][lk].id;
           }
+          val.wpInQty = val.wp = parseFloat(val.clr_qty) - (parseFloat(val.in_qty) + parseFloat(val.out_qty));
           self.result_data[fk][lk].value.push(val);
         });
         self.result_data[fk][lk].row_count = totalRow;

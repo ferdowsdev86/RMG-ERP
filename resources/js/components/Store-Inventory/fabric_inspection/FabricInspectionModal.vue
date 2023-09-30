@@ -566,9 +566,9 @@
             <v-dialog v-model="additional_info_dialog" persistent max-width="500px">
                 <v-card>
                     <v-card-title class="modal-card-title">
-                        <h6 class="font-weight-bold modal-h4 text-center">
+                        <h6 class="font-weight-bold modal-h4 text-center" style="font-size: 12px;">
                             {{ invoice_no }} - {{ clr_name }} - 
-                            <span style="font-size: 1.2em;" v-if="(typeof pi_list[0]) !== 'undefined'">
+                            <span style="font-size: 12px;" v-if="(typeof pi_list[0]) !== 'undefined'">
                                 {{ pi_list[0].art_name }}
                             </span>
                         </h6>
@@ -644,6 +644,13 @@
                                         <label for="fabric_weight">Fabric Weight</label>
                                     </div>
                                 </div>
+                                <div class="col-sm-6 py-0">
+                                    <div class="form-group has-float-label">
+                                        <input type="date" v-model="additional_info_input.measurement_complete_dt" class="form-control" id="measurement_complete_dt"
+                                            autocomplete="off" />
+                                        <label for="measurement_complete_dt">Measurement Complete DT</label>
+                                    </div>
+                                </div>
                             </div>
                         </v-container>
                     </v-card-text>
@@ -681,6 +688,7 @@ export default {
                 fabric_content: null,
                 fabric_stretchability: null,
                 fabric_weight: null,
+                measurement_complete_dt: null,
             },
             number_of_wash: 1,
             loader: true,
@@ -836,6 +844,7 @@ export default {
             this.additional_info_input.fabric_content = null;
             this.additional_info_input.fabric_stretchability = null;
             this.additional_info_input.fabric_weight = null;
+            this.additional_info_input.measurement_complete_dt = null;
             axios
                 .get(
                     "/store_inventory/inspection/fabric-inspection-additional-info-get",
@@ -860,6 +869,7 @@ export default {
                         this.additional_info_input.fabric_content = response.data.value.fabric_content;
                         this.additional_info_input.fabric_stretchability = response.data.value.fabric_stretchability;
                         this.additional_info_input.fabric_weight = response.data.value.fabric_weight;
+                        this.additional_info_input.measurement_complete_dt = response.data.value.measurement_complete_dt;
                     }
                     this.additional_info_dialog = true;
                 });

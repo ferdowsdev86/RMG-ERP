@@ -2171,10 +2171,10 @@ module.exports = {
 /*!*****************************************!*\
   !*** ./node_modules/axios/package.json ***!
   \*****************************************/
-/*! exports provided: name, version, description, main, scripts, repository, keywords, author, license, bugs, homepage, devDependencies, browser, jsdelivr, unpkg, typings, dependencies, bundlesize, default */
+/*! exports provided: _args, _development, _from, _id, _inBundle, _integrity, _location, _phantomChildren, _requested, _requiredBy, _resolved, _spec, _where, author, browser, bugs, bundlesize, dependencies, description, devDependencies, homepage, jsdelivr, keywords, license, main, name, repository, scripts, typings, unpkg, version, default */
 /***/ (function(module) {
 
-module.exports = JSON.parse("{\"name\":\"axios\",\"version\":\"0.21.4\",\"description\":\"Promise based HTTP client for the browser and node.js\",\"main\":\"index.js\",\"scripts\":{\"test\":\"grunt test\",\"start\":\"node ./sandbox/server.js\",\"build\":\"NODE_ENV=production grunt build\",\"preversion\":\"npm test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\",\"postversion\":\"git push && git push --tags\",\"examples\":\"node ./examples/server.js\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"fix\":\"eslint --fix lib/**/*.js\"},\"repository\":{\"type\":\"git\",\"url\":\"https://github.com/axios/axios.git\"},\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"author\":\"Matt Zabriskie\",\"license\":\"MIT\",\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"homepage\":\"https://axios-http.com\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"jsdelivr\":\"dist/axios.min.js\",\"unpkg\":\"dist/axios.min.js\",\"typings\":\"./index.d.ts\",\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}]}");
+module.exports = JSON.parse("{\"_args\":[[\"axios@0.21.4\",\"D:\\\\fuad.fahim\\\\erpdev\"]],\"_development\":true,\"_from\":\"axios@0.21.4\",\"_id\":\"axios@0.21.4\",\"_inBundle\":false,\"_integrity\":\"sha512-ut5vewkiu8jjGBdqpM44XxjuCjq9LAKeHVmoVfHVzy8eHgxxq8SbAVQNovDA8mVi05kP0Ea/n/UzcSHcTJQfNg==\",\"_location\":\"/axios\",\"_phantomChildren\":{},\"_requested\":{\"type\":\"version\",\"registry\":true,\"raw\":\"axios@0.21.4\",\"name\":\"axios\",\"escapedName\":\"axios\",\"rawSpec\":\"0.21.4\",\"saveSpec\":null,\"fetchSpec\":\"0.21.4\"},\"_requiredBy\":[\"#DEV:/\"],\"_resolved\":\"https://registry.npmjs.org/axios/-/axios-0.21.4.tgz\",\"_spec\":\"0.21.4\",\"_where\":\"D:\\\\fuad.fahim\\\\erpdev\",\"author\":{\"name\":\"Matt Zabriskie\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}],\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"description\":\"Promise based HTTP client for the browser and node.js\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"homepage\":\"https://axios-http.com\",\"jsdelivr\":\"dist/axios.min.js\",\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"license\":\"MIT\",\"main\":\"index.js\",\"name\":\"axios\",\"repository\":{\"type\":\"git\",\"url\":\"git+https://github.com/axios/axios.git\"},\"scripts\":{\"build\":\"NODE_ENV=production grunt build\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"examples\":\"node ./examples/server.js\",\"fix\":\"eslint --fix lib/**/*.js\",\"postversion\":\"git push && git push --tags\",\"preversion\":\"npm test\",\"start\":\"node ./sandbox/server.js\",\"test\":\"grunt test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\"},\"typings\":\"./index.d.ts\",\"unpkg\":\"dist/axios.min.js\",\"version\":\"0.21.4\"}");
 
 /***/ }),
 
@@ -3027,6 +3027,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
   name: "Packing_list",
   data: function data() {
     return {
+      select_common_packing_qty: null,
       grand_total_carton_qty: null,
       grand_total_cbm: null,
       grand_total_net_weight: null,
@@ -3918,16 +3919,23 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       });
       this.calculatePoPackingKits(po_data);
     },
-    Select_common_Measurement: function Select_common_Measurement(po_data) {
+    Select_common_Packing_qty: function Select_common_Packing_qty(po_data) {
       var _this10 = this;
+      po_data.forEach(function (val) {
+        val.packing_qty = _this10.select_common_packing_qty;
+      });
+      this.calculatePoPackingQty(po_data);
+    },
+    Select_common_Measurement: function Select_common_Measurement(po_data) {
+      var _this11 = this;
       if (this.inputField.buyer == '51' && this.inputField.po_carton_info[this.selected_po_id].packing_type == 'solid') {
         po_data.forEach(function (item) {
           Object.entries(item.carton_info).forEach(function (_ref33) {
             var _ref34 = _slicedToArray(_ref33, 2),
               key = _ref34[0],
               value = _ref34[1];
-            value.carton_measurement = _this10.select_common_carton_measurement;
-            _this10.calculate_cbm(item, key);
+            value.carton_measurement = _this11.select_common_carton_measurement;
+            _this11.calculate_cbm(item, key);
           });
         });
       }
@@ -3938,23 +3946,23 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
               key = _ref36[0],
               value = _ref36[1];
             if (value.packing_type == 'Solid') {
-              value.carton_measurement = _this10.select_common_carton_measurement;
-              _this10.calculate_cbm(item, key);
+              value.carton_measurement = _this11.select_common_carton_measurement;
+              _this11.calculate_cbm(item, key);
             }
           });
         });
       }
     },
     Select_common_car_per_net_weight: function Select_common_car_per_net_weight(po_data) {
-      var _this11 = this;
+      var _this12 = this;
       if (this.inputField.buyer == '51' && this.inputField.po_carton_info[this.selected_po_id].packing_type == 'solid') {
         po_data.forEach(function (item) {
           Object.entries(item.carton_info).forEach(function (_ref37) {
             var _ref38 = _slicedToArray(_ref37, 2),
               key = _ref38[0],
               value = _ref38[1];
-            value.per_ctn_net_weight = _this11.select_common_carton_per_net_weight;
-            _this11.calculate_size_wise_per_ctn_net_weight_to_total_net_weight(value, item);
+            value.per_ctn_net_weight = _this12.select_common_carton_per_net_weight;
+            _this12.calculate_size_wise_per_ctn_net_weight_to_total_net_weight(value, item);
           });
         });
       }
@@ -3965,23 +3973,23 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
               key = _ref40[0],
               value = _ref40[1];
             if (value.packing_type == 'Solid') {
-              value.per_ctn_net_weight = _this11.select_common_carton_per_net_weight;
-              _this11.calculate_size_wise_per_ctn_net_weight_to_total_net_weight(value, item);
+              value.per_ctn_net_weight = _this12.select_common_carton_per_net_weight;
+              _this12.calculate_size_wise_per_ctn_net_weight_to_total_net_weight(value, item);
             }
           });
         });
       }
     },
     Select_common_car_per_gross_weight: function Select_common_car_per_gross_weight(po_data) {
-      var _this12 = this;
+      var _this13 = this;
       if (this.inputField.buyer == '51' && this.inputField.po_carton_info[this.selected_po_id].packing_type == 'solid') {
         po_data.forEach(function (item) {
           Object.entries(item.carton_info).forEach(function (_ref41) {
             var _ref42 = _slicedToArray(_ref41, 2),
               key = _ref42[0],
               value = _ref42[1];
-            value.per_ctn_gross_weight = _this12.select_common_carton_per_gross_weight;
-            _this12.calculate_size_wise_per_ctn_gross_weight_to_total_gross_weight(value, item);
+            value.per_ctn_gross_weight = _this13.select_common_carton_per_gross_weight;
+            _this13.calculate_size_wise_per_ctn_gross_weight_to_total_gross_weight(value, item);
           });
         });
       }
@@ -3992,25 +4000,25 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
               key = _ref44[0],
               value = _ref44[1];
             if (value.packing_type == 'Solid') {
-              value.per_ctn_gross_weight = _this12.select_common_carton_per_gross_weight;
-              _this12.calculate_size_wise_per_ctn_gross_weight_to_total_gross_weight(value, item);
+              value.per_ctn_gross_weight = _this13.select_common_carton_per_gross_weight;
+              _this13.calculate_size_wise_per_ctn_gross_weight_to_total_gross_weight(value, item);
             }
           });
         });
       }
     },
     Select_common_carton_qty: function Select_common_carton_qty(po_data) {
-      var _this13 = this;
+      var _this14 = this;
       po_data.forEach(function (item) {
         Object.entries(item.carton_info).forEach(function (_ref45) {
           var _ref46 = _slicedToArray(_ref45, 2),
             key = _ref46[0],
             value = _ref46[1];
-          value.carton_qty = _this13.select_common_carton_qty;
-          _this13.calculate_total_carton_qty(item);
-          _this13.calculate_cbm(item, key);
-          _this13.calculate_size_wise_per_ctn_net_weight_to_total_net_weight(value, item);
-          _this13.calculate_size_wise_per_ctn_gross_weight_to_total_gross_weight(value, item);
+          value.carton_qty = _this14.select_common_carton_qty;
+          _this14.calculate_total_carton_qty(item);
+          _this14.calculate_cbm(item, key);
+          _this14.calculate_size_wise_per_ctn_net_weight_to_total_net_weight(value, item);
+          _this14.calculate_size_wise_per_ctn_gross_weight_to_total_gross_weight(value, item);
         });
       });
     }
@@ -8327,6 +8335,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           if (val.pt_daily_line_target_id === null) {
             val.pt_daily_line_target_id = self.result_data[fk][lk].id;
           }
+          val.wpInQty = val.wp = parseFloat(val.clr_qty) - (parseFloat(val.in_qty) + parseFloat(val.out_qty));
           self.result_data[fk][lk].value.push(val);
         });
         self.result_data[fk][lk].row_count = totalRow;
@@ -15149,7 +15158,41 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                Packing Qty\n                                            ")]), _vm._v(" "), _vm.inputField.buyer == "51" && _vm.kits_column ? _c("th", {
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.select_common_packing_qty,
+      expression: "select_common_packing_qty"
+    }],
+    staticStyle: {
+      width: "100%",
+      border: "1px solid cadetblue",
+      "border-radius": "5px",
+      "text-align": "center",
+      background: "white"
+    },
+    attrs: {
+      type: "number",
+      placeholder: "Packing Qty",
+      "data-toggle": "tooltip",
+      "data-placement": "bottom",
+      title: "Press Enter for Execution"
+    },
+    domProps: {
+      value: _vm.select_common_packing_qty
+    },
+    on: {
+      keyup: function keyup($event) {
+        if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+        return _vm.Select_common_Packing_qty(_vm.inputField.po_size_qty[_vm.selected_po_id]);
+      },
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.select_common_packing_qty = $event.target.value;
+      }
+    }
+  })]), _vm._v(" "), _vm.inputField.buyer == "51" && _vm.kits_column ? _c("th", {
     staticClass: "p-1",
     staticStyle: {
       width: "55px"
@@ -161585,7 +161628,7 @@ Vue.component('finishing-production-report', __webpack_require__(/*! ../componen
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

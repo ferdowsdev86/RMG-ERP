@@ -2,6 +2,7 @@
 namespace App\Http\Controllers\Myaccounting;
 
 use DB;
+use App\User;
 use Illuminate\Http\Request;
 use App\Models\PmsModels\IOU;
 use App\Models\PmsModels\Suppliers;
@@ -56,20 +57,18 @@ class IOUController extends BaseController
             //     $this->model->setSMV($request->smv);
             // }
             $this->set_datatable_default_properties($request);//set datatable default properties
-            $list = $this->model->getDatatableList();//get table data
+            $list = $this->model->getDatatableListFinance();//get table data
             $data = [];
             $no = $request->input('start');
             foreach ($list as $value) {
                 $action = '';
-                if(auth()->user()->canany(['finance-iou-edit']) &&  $value->approval_status == 0){
+                if(auth()->user()->canany(['Finance IOU Edit','Finane IOU Payment']) &&  $value->approval_status == 1){
                     $action .= ' <a class="dropdown-item btn btn-sm" href="'.url("accounting/iou/$value->id/edit").'"><i class="fa fa-edit text-primary mr-2"></i> Edit</a>';
                 }
-                if(auth()->user()->canany(['finance-iou-view'])){
+                if(auth()->user()->canany(['Finance IOU View'])){
                     $action .= ' <a class="dropdown-item btn btn-sm view_item" href="javascript:void(0);" data-id="'.$value->id.'" data-code="'.$value->iou_code.'"><i class="fa fa-eye text-warning mr-2"></i> View</a>';
                 }
-                if(auth()->user()->canany(['finance-iou-edit']) && $value->approval_status == 0){
-                    $action .= ' <a class="dropdown-item btn btn-sm reject_item" href="javascript:void(0);" data-id="'.$value->id.'" data-code="'.$value->iou_code.'" ><i class="fa fa-undo text-danger mr-2"></i> Reject</a>';
-                }
+
                 $no++;
                 $row = [];
                 $row[] = $no;
@@ -77,16 +76,24 @@ class IOUController extends BaseController
                 $row[] = $value->iou_date;
                 $row[] = collect($value->ijo)->count() > 0 ? collect($value->ijo)->first()->total_ijo : 0;
                 $row[] = $value->total_amount;
-                $row[] = optional($value->receiver)->name.' ('.optional($value->receiver)->associate_id.')';
-                $row[] = $value->payment_type ? optional($value->approver)->name.' ('.optional($value->approver)->associate_id.')' : '';
+                $row[] = optional($value->employee)->name.' ('.optional($value->employee)->associate_id.')';
+                $row[] = $value->approval_status != 0 ? optional($value->approver)->name.' ('.optional($value->approver)->associate_id.')' : '';
                 $row[] = $value->approved_date ? date('d-M-Y',strtotime($value->approved_date)) : '';
-                $row[] = $value->payment_type ? ucfirst(str_replace('-',' ',$value->payment_type)) : '';
-                $row[] = $value->approval_status == 0 ? "<span class='btn btn-sm btn-warning'>Pending</span>" : ($value->approval_status == 1 ? "<span class='btn btn-sm btn-success'>Approved</span>" : "<span class='btn btn-sm btn-danger'>Rejected</span>");
+                if(auth()->user()->canany(['Finance IOU Approve']) && $value->approval_status == 0){
+                    $row[] = "<select class='form-control iou_approval_status' id='iou_approval_status_.$value->id.' onchange='ChangeApprovalStatus(this.value,$value->id,`$value->iou_code`)'>
+                    <option value='0' data-id='$value->id'>Pending</option>
+                    <option value='1' data-id='$value->id'>Approve</option>
+                    <option value='2' data-id='$value->id'>Reject</option>
+                    </select>";
+                }else{
+                    $row[] = $value->approval_status == 0 ? "<span class='btn btn-sm btn-warning'>Pending</span>" : ($value->approval_status == 1 ? "<span class='btn btn-sm btn-success'>Approved</span>" : "<span class='btn btn-sm btn-danger'>Rejected</span>");
+                }
+                $row[] = $value->approval_status == 1 && $value->cr_coa_id ? ($value->payment_type ? ucfirst(str_replace('-',' ',$value->payment_type)) : '') : '';
                 $row[] = action_button($action);//custom helper function for action button
                 $data[] = $row;
             }
-            return $this->datatable_draw($request->input('draw'),$this->model->count_all(),
-            $this->model->count_filtered(), $data);
+            return $this->datatable_draw($request->input('draw'),$this->model->count_all_finance(),
+            $this->model->count_filtered_finance(), $data);
         }
     }
 
@@ -212,7 +219,7 @@ class IOUController extends BaseController
     {
         $data['status'] = 'error';
         try {
-            $data['iou'] = IOU::with('po','receiver','approver','debit_coa','credit_coa')->findOrFail($id);
+            $data['iou'] = IOU::with('po','employee','approver','debit_coa','credit_coa')->findOrFail($id);
             if($data['iou'])
             {
                 $data['status'] = 'success';
@@ -223,17 +230,34 @@ class IOUController extends BaseController
         return response()->json($data);
     }
 
-    public function reject_iou(int $id)
+    public function approval_iou($id,Request $request)
     {
         $data['status'] = 'error';
         try {
-            $status_update = IOU::find($id)->update(['approval_status'=>'2']);
-            if($status_update)
+            $status = $request->status;
+            $iou = IOU::find($id);
+            $iou->approval_status = $status;
+            $iou->approved_by = auth()->user()->id;
+            $iou->approved_date = date('Y-m-d H:i:s');
+            if($iou->update())
             {
+                if($iou->approval_status == 1)
+                {
+                    $users = User::permission('Finance IOU Payment')->get();
+                    if(!$users->isEmpty())
+                    {
+                        $message= '<span class="notification-links" data-src="'.url('accounting/iou-list').'" data-title="IOU Payment">IOU No:'.$iou->iou_code.'.Waiting For Payment.</span>';
+                        foreach ($users as $user) {
+                            CreateOrUpdateNotification('',$user->id,$message,'unread','send-to-finance','');
+                        }
+                    }
+                    
+                }
+
                 $data['status'] = 'success';
-                $data['message'] = 'Rejected successfully';
+                $data['message'] = 'Status Changed successfully';
             }else{
-                $data['message'] = 'Failed to reject!';
+                $data['message'] = 'Failed!';
             }
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();

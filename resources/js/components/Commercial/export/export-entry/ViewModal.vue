@@ -2353,6 +2353,53 @@
                                         </tr>
                                     </tbody>
                                 </template>
+                                <template v-else-if="parseInt(item.mr_buyer_b_id) === 157">
+                                    <tbody>
+                                        <tr>
+                                            <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>PO No.</b></td>
+                                            <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Style No.</b></td>
+                                            <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Article</b></td>
+                                            <td width="15%" style="text-align:center;border-top:0px;text-transform:uppercase;width:200px;"><b>Description Of Goods</b></td>
+                                            <td width="16%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Fabric Composition</b></td>
+                                            <td width="8%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Carton Qty</b></td>
+                                            <td width="7%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Quantity <br>(Pcs)</b></td>
+                                            <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Unit Price <br> Fob/Pc </b></td>
+                                            <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Amount <br> Fob {{ item.currency_name }} </b></td>
+                                        </tr>
+
+                                        <tr v-for="(po,i) in item.po_info" :key="i">
+                                            
+                                            <td style="text-align:center;" class="pt-6">{{ po.po_no }}</td>
+                                            <td style="text-align:center;" class="pt-6">{{ po.stl_no }}</td>
+                                            <td style="text-align:center;" class="pt-6">{{ item.order_costing[po.mr_order_entry_order_id] }}</td>
+                                            <td style="text-align:left;width:200px;padding-left:3px;padding-right:3px;" class="pt-6">{{ po.garment_description }}</td>
+                                            <td style="text-align:left;padding-left:3px;padding-right:3px;" class="pt-6">{{ po.fabric_description }}</td>
+                                            <td style="text-align:center;" class="pt-6">{{ po.carton_qty ? parseInt(po.carton_qty) : 0 }}</td>
+                                            <td style="text-align:center;" class="pt-6">{{ parseInt(po.inv_qty) }}</td>
+                                            <td style="text-align:right;padding-right:3px;" class="pt-6">{{ item.currency_symbol }} {{ parseFloat(po.unit_price).toFixed(2) }}</td>
+                                            <td style="text-align:right;padding-right:3px;" class="pt-6">{{ item.currency_symbol }} {{ parseFloat(po.value).toFixed(2) }}</td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="text-align:right;" colspan="5"></td>
+                                            <td colspan="3"><b>H.S CODE: {{ item.hs_code }}</b><br>
+                                            <b>CAT: {{item.cat_no}}</b></td>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <td style="text-align:right;" colspan="5"><b>TOTAL</b></td>
+                                            <td style="text-align:center;"><b>{{ parseInt(item.total_ctn_qty) }}</b></td>
+                                            <td style="text-align:center;"><b>{{ parseInt(item.total_invoice_qty) }}</b></td>
+                                            <td></td>
+                                            <td style="text-align:right;padding-right:3px;"><b>{{ item.currency_symbol }} {{ parseFloat(item.total_invoice_value).toFixed(2) }}</b></td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="9" style="text-transform:uppercase;text-align:center;">
+                                                <b>INVOICE VALUE IN WORDS: U.S. DOLLARS {{ item.total_invoice_value_in_words }}</b>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </template>
                                 <template v-else>
                                     <tbody>
                                         <tr>

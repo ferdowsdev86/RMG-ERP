@@ -36,12 +36,12 @@ class PurchaseController extends Controller
     public function headerColumns($value='')
     {
         return array(
-            ['SL', 'SL'], 
+            ['SL', 'SL'],
             ['approval_date', 'approval_date', 'text-center'],
             ['reference_no', 'reference_no', 'text-center'],
-            ['supplier', 'supplier', 'text-left'], 
+            ['supplier', 'supplier', 'text-left'],
             ['quotation_ref_no', 'quotation_ref_no', 'text-center'],
-            ['total_price', 'total_price', 'text-right'], 
+            ['total_price', 'total_price', 'text-right'],
             ['vat', 'vat', 'text-right'],
             ['gross_price', 'gross_price', 'text-right'],
             ['actions', 'actions', 'text-center','width:15%']
@@ -57,7 +57,8 @@ class PurchaseController extends Controller
                 'relGoodReceiveNote',
                 'relQuotation.exchangeRate.currency',
                 'relPoAttachment',
-                'relSupplierPayments'
+                'relSupplierPayments',
+                'relPurchaseOrderItems'
             ])
             ->whereHas('relQuotation', function($query){
                 return $query->whereNotIn('type',['direct-purchase']);
@@ -147,7 +148,7 @@ class PurchaseController extends Controller
 
                         /*
                         if ($values->relPoAttachment->count() <= 0 && $values->relSupplierPayments->whereIn('status',['approved','audited'])->count() <=0) {
-                            
+
                             $actions .= '<a href="'.route('pms.purchase.order-list.revise.po',$values->id).'" target="__blank" class="btn btn-xs btn-success m-1" title="Purchase Order Revise"><i class="las la-edit"></i></a>';
                         }
                         */
@@ -156,7 +157,10 @@ class PurchaseController extends Controller
                     $actions .=' <a target="_blank" href="'.route('pms.billing-audit.po.invoice.print',$values->id).'"  title="Purchase Order Print View" class="btn btn-xs btn-warning m-1"><i class="las la-print"></i></a>';
 
                     $actions .=' <a target="_blank" href="'.route('pms.billing-audit.po.history',$values->id).'"  title="PO History" class="btn btn-xs btn-info m-1"><i class="las la-user-clock"></i></a>';
-
+                    if($values->service_stage == 0 || $values->service_stage == 1)
+                    {
+                        $actions .=' <a href="javascript::void(0);" data-id="'.$values->id.'" data-po="'.$values->reference_no.'" data-status="'.$values->service_stage.'" title="Update Service Status" class="btn btn-xs btn-primary m-1 service_stage"><i class="fa fa-tasks"></i></a>';
+                    }
                     return $actions;
 
                 })
@@ -171,10 +175,10 @@ class PurchaseController extends Controller
         }
     }
 
-   
+
 
     public function sendPoToSupplier($id)
-    {   
+    {
         DB::beginTransaction();
         try {
 
@@ -273,7 +277,7 @@ class PurchaseController extends Controller
     {
         DB::beginTransaction();
         try {
-            
+
             $purchaseOrder=PurchaseOrder::findOrFail($id);
             $purchaseOrder->is_send = 'halt';
             $purchaseOrder->save();
@@ -282,7 +286,7 @@ class PurchaseController extends Controller
             // $data["title"] = "Purchase Order Email";
             // $data["reference_no"] = $purchaseOrder->reference_no;
             // $data["purchaseOrder"] = $purchaseOrder;
-            
+
             // $pdf = outputMPDF('pms.backend.pages.billing.po-invoice-pdf', $data, $data["reference_no"], $data["reference_no"]);
             // Mail::send('pms.backend.mail.po_mail_body', $data, function ($message) use ($data, $pdf) {
             //     $message->to($data["email"], $data["email"])
@@ -417,7 +421,7 @@ class PurchaseController extends Controller
     {
         DB::beginTransaction();
         try {
-            
+
             $purchaseOrder=PurchaseOrder::findOrFail($id);
             $purchaseOrder->is_send = 'no';
             $purchaseOrder->save();
@@ -426,7 +430,7 @@ class PurchaseController extends Controller
             // $data["title"] = "Purchase Order Email";
             // $data["reference_no"] = $purchaseOrder->reference_no;
             // $data["purchaseOrder"] = $purchaseOrder;
-            
+
             // $pdf = outputMPDF('pms.backend.pages.billing.po-invoice-pdf', $data, $data["reference_no"], $data["reference_no"]);
             // Mail::send('pms.backend.mail.po_mail_body', $data, function ($message) use ($data, $pdf) {
             //     $message->to($data["email"], $data["email"])
@@ -518,7 +522,7 @@ class PurchaseController extends Controller
                 'delivery_status' => 'rfp',
                 'approved_id' => 1,
                 'status' => 1,
-            ]) 
+            ])
             ->whereHas('requisitionItems', function($query) use($productIds) {
                 return $query->where('is_send','yes')
                 ->where('po_generate','yes')
@@ -542,7 +546,7 @@ class PurchaseController extends Controller
                 'is_send_to_rfp' => 'yes',
                 'request_status' => 'send_rfp',
                 'delivery_status' => 'partial-delivered',
-            ]) 
+            ])
             ->whereHas('requisitionItems', function($query) use($productIds) {
                 return $query->where('is_send','yes')
                 ->where('po_generate','yes')
@@ -660,9 +664,9 @@ class PurchaseController extends Controller
                 $poGrossTotal += $grossTotal;
 
                 $po_items = new PurchaseOrderItem();
-                $po_items->po_id = $po_data->id; 
-                $po_items->product_id = $values->product_id; 
-                $po_items->unit_price = $unit_price; 
+                $po_items->po_id = $po_data->id;
+                $po_items->product_id = $values->product_id;
+                $po_items->unit_price = $unit_price;
                 $po_items->qty = $poQty;
                 $po_items->sub_total_price = $subTotal;
                 $po_items->discount_percentage = 0;
@@ -691,23 +695,20 @@ class PurchaseController extends Controller
                 //Payment date based on advance & due
                 $pay_amount =  ($modal->relSupplierPaymentTerm->payment_percent > 0 && $poGrossTotal > 0 ? ($modal->relSupplierPaymentTerm->payment_percent * $poGrossTotal)/100 : 0);
                 if($pay_amount > 0){
-
                     $supplier_payment = SupplierPayment::where(['supplier_id'=>$modal->supplier_id,'purchase_order_id'=>$po_data->id])->first();
-
                     $supplier_payment->transection_date = date('Y-m-d h:i:s');
                     $supplier_payment->transection_type = 'purchase';
                     $supplier_payment->pay_amount = $pay_amount;
                     $supplier_payment->pay_date = $pay_date;
                     $supplier_payment->bill_type = 'po-advance';
                     $supplier_payment->save();
-
                     //Notification send to accounts
                     $message = '<span class="notification-links"  data-title="Purchase Order Details">Reference No:'.$po_data->reference_no.'. A PO (revised) has been submitted with an advance amount of TK '.$supplier_payment->pay_amount.'</span>';
 
                     CreateOrUpdateNotification('',getManagerInfo('Accounts'),$message,'unread','send-to-accounts','');
                 }
             }
-            
+
             //Update requisition
            RequisitionItem::whereIn('requisition_id', $request->requisition_id)
             ->whereIn('product_id', $collectProductId)
@@ -757,7 +758,7 @@ class PurchaseController extends Controller
                                     if($po_qty>0){
                                         $this_po_qty = round(($percentage > 0 ? ($requisitionItem->qty*($percentage/100)) : 0));
                                         $this_po_qty = ($this_po_qty > $po_qty ? $po_qty : $this_po_qty);
-                                        
+
                                         $requisitionItem->purchase_qty = $this_po_qty;
                                         $requisitionItem->save();
 

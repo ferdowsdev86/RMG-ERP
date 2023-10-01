@@ -2399,7 +2399,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
           } else if (isNaN(measurement_array[0]) || isNaN(measurement_array[1]) || isNaN(measurement_array[2])) {
             $.notify("Please Follow this pattern xx/yy/zz", "error");
           } else {
-            item.carton_info[key].cbm = (parseFloat(measurement_array[0]) / 100 * (parseFloat(measurement_array[1]) / 100) * parseFloat(measurement_array[2]) * parseFloat(carton_qty)).toFixed(2);
+            item.carton_info[key].cbm = (parseFloat(measurement_array[0]) / 100 * (parseFloat(measurement_array[1]) / 100) * (parseFloat(measurement_array[2]) / 100) * parseFloat(carton_qty)).toFixed(2);
             this.calculate_total_cbm(item);
           }
         }
@@ -2412,7 +2412,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
           } else if (isNaN(_measurement_array[0]) || isNaN(_measurement_array[1]) || isNaN(_measurement_array[2])) {
             $.notify("Please Follow this pattern xx/yy/zz", "error");
           } else {
-            item.carton_info[key].cbm = (parseFloat(_measurement_array[0]) / 100 * (parseFloat(_measurement_array[1]) / 100) * parseFloat(_measurement_array[2]) * parseFloat(carton_qty)).toFixed(2);
+            item.carton_info[key].cbm = (parseFloat(_measurement_array[0]) / 100 * (parseFloat(_measurement_array[1]) / 100) * (parseFloat(_measurement_array[2]) / 100) * parseFloat(carton_qty)).toFixed(2);
             this.calculate_total_cbm(item);
           }
         }
@@ -3238,7 +3238,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
           } else if (isNaN(measurement_array[0]) || isNaN(measurement_array[1]) || isNaN(measurement_array[2])) {
             $.notify("Please Follow this pattern xx/yy/zz", "error");
           } else {
-            item.carton_info[key].cbm = (parseFloat(measurement_array[0]) / 100 * (parseFloat(measurement_array[1]) / 100) * parseFloat(measurement_array[2]) * parseFloat(carton_qty)).toFixed(2);
+            item.carton_info[key].cbm = (parseFloat(measurement_array[0]) / 100 * (parseFloat(measurement_array[1]) / 100) * (parseFloat(measurement_array[2]) / 100) * parseFloat(carton_qty)).toFixed(2);
             this.calculate_total_cbm(item);
           }
         }
@@ -3251,7 +3251,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
           } else if (isNaN(_measurement_array[0]) || isNaN(_measurement_array[1]) || isNaN(_measurement_array[2])) {
             $.notify("Please Follow this pattern xx/yy/zz", "error");
           } else {
-            item.carton_info[key].cbm = (parseFloat(_measurement_array[0]) / 100 * (parseFloat(_measurement_array[1]) / 100) * parseFloat(_measurement_array[2]) * parseFloat(carton_qty)).toFixed(2);
+            item.carton_info[key].cbm = (parseFloat(_measurement_array[0]) / 100 * (parseFloat(_measurement_array[1]) / 100) * (parseFloat(_measurement_array[2]) / 100) * parseFloat(carton_qty)).toFixed(2);
             this.calculate_total_cbm(item);
           }
         }

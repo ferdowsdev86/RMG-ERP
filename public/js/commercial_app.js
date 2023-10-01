@@ -99301,6 +99301,9 @@ var render = function render() {
     staticClass: "bd-highlight"
   }, [_c("a", {
     staticClass: "btn btn-success btn-sm",
+    staticStyle: {
+      color: "white"
+    },
     attrs: {
       type: "button",
       href: "/commercial/export/sales_contract/excel/" + _vm.search.trim(),

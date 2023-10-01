@@ -62,7 +62,12 @@ class HourlyProductionOutputService extends BaseService
                                     ->where('nth_hour', $request['nth_hour'])->exists();
 
             if ($alreadyExistsThisHr) {
-                return response()->json(['errors' => ['nth_hour' => 'This hour already has a entry.']], 422);
+                $data['type'] = 'error';
+                $data['errors'] = ['nth_hour' => ['This hour already has a entry.']];
+                $data['status_code'] = 422;
+
+                return $data;
+                // return response()->json(['errors' => ['nth_hour' => 'This hour already has a entry.']], 422);
             }
 
             $productionDate = Carbon::parse($request['production_date'])->format('Y-m-d');

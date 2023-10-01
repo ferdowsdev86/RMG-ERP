@@ -116,7 +116,7 @@ class ElcController extends Controller
                         foreach ($request->amends as $value) {
                             $amend = ELCAmend::create(collect($value)->only(['amend_no','total_qty','total_value'])
                             ->merge(['elc_id'=>$elc->id])->all());
-                            DB::table('mr_purchase_order')->whereIn('po_id',collect($value['items'])->pluck('po_id')->all())->update(['elc_id'=>$elc->id,'elc_status'=>1]);
+                            PurchaseOrder::whereIn('po_id',collect($value['items'])->pluck('po_id')->all())->update(['elc_id'=>$elc->id,'elc_status'=>1]);
                             $elc_amend_po = [];
                             foreach ($value['items'] as $po) {
                                 $elc_amend_po[$po['po_id']] =  collect($po)->only(['elc_po_qty','elc_po_price','elc_po_value','sc_id'])->merge(["elc_id" => $elc->id])->all();
@@ -165,7 +165,7 @@ class ElcController extends Controller
                     $elc_remove_child = array_diff($elc_old_child,$elc_new_child);
 
                     $elc_old_po    = collect($elc->elc_po_list)->pluck('po_id')->all();
-                    $elc_new_po    = collect([]);
+                    $elc_new_po    = [];
                     if(count($request->amends) > 0)
                     {
                         foreach ($request->amends as $value) {
@@ -183,17 +183,17 @@ class ElcController extends Controller
                                 $elc_new_po[] = $po['po_id'];
                                 $elc_amend_po[$po['po_id']] =  collect($po)->only(['elc_po_qty','elc_po_price','elc_po_value','sc_id'])->merge(["elc_id" => $elc->id])->all();
                             }
-                            DB::table('mr_purchase_order')->whereIn('po_id',collect($value['items'])->pluck('po_id')->all())->update(['elc_id'=>$elc->id,'elc_status'=>1]);
+                            PurchaseOrder::whereIn('po_id',collect($value['items'])->pluck('po_id')->all())->update(['elc_id'=>$id,'elc_status'=>1]);
                             if(count($elc_amend_po) > 0)
                             {
                                 $amend->amend_po()->sync($elc_amend_po);
                             }
                         }
                     }
-                    $elc_remove_po = array_diff($elc_old_po,collect($elc_new_po)->pluck('po_id')->all());
+                    $elc_remove_po = array_diff($elc_old_po,$elc_new_po);
                     if(count($elc_remove_po) > 0)
                     {
-                        DB::table('mr_purchase_order')->whereIn('po_id',$elc_remove_po)->update(['elc_id'=>'','elc_status'=>0]);
+                        PurchaseOrder::whereIn('po_id',$elc_remove_po)->update(['elc_id'=>'','elc_status'=>0]);
                     }
                     if(count($elc_remove_child) > 0)
                     {

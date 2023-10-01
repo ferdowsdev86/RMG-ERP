@@ -131,11 +131,12 @@
                                     $totalPlanQty += $planQty;
 
                                     $cuttingDay = !empty($cuttingInColor)  ? $cuttingInColor->prod_qty : 0;
-                                    $poNo = !empty($cuttingInColor)  ? $cuttingInColor->po_no : '';
+                                    $poNo =  $colorWiseData->first()->first()->po_no;
                                     $cuttingTotal = !empty($cuttingInColor)  ? $cuttingInColor->totalProdQty : 0;
 
-                                    $dayInputSewing = !empty($cuttingInColor)  ? $cuttingInColor->dayInputSewing : 0;
-                                    $dayInputTotalSewing = !empty($cuttingInColor)  ? $cuttingInColor->dayInputTotalSewing : 0;
+
+                                    $dayInputSewing = $colorWiseData->first()->first()->dayInputSewing;
+                                    $dayInputTotalSewing = $colorWiseData->first()->first()->dayInputTotalSewing;
                                    
                                     $totalDayInputSewing += $dayInputSewing;
                                     $totalDayInputTotalSewing += $dayInputTotalSewing;
@@ -159,6 +160,8 @@
                                     $totalInputDayQty += $inputDay;
                                     $totalInputQty +=$inputTotal;
                                     $totalInputBalanceQty +=$inputBalance;
+
+
 
                                     $sewingDay = !empty($sewingOutColor)  ? $sewingOutColor->prod_qty : 0;
                                     $sewingTotal = !empty($sewingOutColor)  ? $sewingOutColor->totalProdQty : 0;

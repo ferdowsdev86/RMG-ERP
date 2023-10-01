@@ -1,0 +1,1003 @@
+<template>
+    <div>
+        <div class="row" style="margin-top: -120px; width: 100vw;">
+            <div class="col-sm-12">
+                <div class="panel">
+                    <div class="panel-body" id="report-section">
+                        <div class="headline">
+                            <div class="row">
+                                
+                                <div class="col-md-3 col-xs-6" style="width: 25%; float:left">
+                                    <div class="panel-heading" style="padding: 0;">
+                                        <v-card-title class="custom-header">
+                                            <button @click="displayForm = true; backgroundFetch = false; clearInterval(backgroundFetchInterval)" :disabled="!displayBackFlag">
+                                                <i class="las la-chevron-circle-left" style="margin: 5px 2px; font-size: 10px;"></i>
+                                            </button>
+                                            <button @click="fullScreenBoard = !fullScreenBoard">
+                                                <i class="las" :class="fullScreenBoard?'la-compress-arrows-alt':'la-expand-arrows-alt'" style="margin: 5px 2px; font-size: 10px;"></i>
+                                            </button>
+                                            <div class="" style="display:inline">
+                                                <button
+                                                        style="font-size: 10px;"
+                                                        class="btn btn-sm btn-outline-success dropdown-toggle"
+                                                        type="button" data-toggle="dropdown" aria-expanded="false">
+                                                    Choose Table Columns
+                                                </button>
+                                                <div class="dropdown-menu" style="overflow: auto; width: 100%; height: 300px; padding: 10px 20px;">
+                                                    <div v-for="column in availcolumn" class="form-check">
+                                                        <input type="checkbox" v-model="fields.columns" :value="column" :id="column.sl" checked="checked" class="custom-control-input bg-primary sta" @change="availableColumnChagne">
+                                                        <label :for="column.sl" class="custom-control-label capitalize" v-html="columnName(column)"></label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </v-card-title>
+                                    </div>
+                                </div>
+                                <div class="col-md-7 hidden-xs" style="width: 50%; float:left; display: inline-flex;">
+                                    <h4 style="margin:4px 10px; font-weight: bold; text-align: center; text-transform:capitalize; width: max-content; font-size: 1rem;" class="h1 pb-2">Hourly Production Report </h4>
+                                    <table class="table table-borderless" style="width: 200px; margin: 5px auto 0px; display: inline-flex;">
+                                        <tbody>
+                                            <tr>
+                                                <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center table-success">>= 100%</td>
+                                                <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center bg-warning text-danger font-weight-bold">>80%</td>
+                                                <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center bg-danger text-default font-weight-bold"><80%</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="col-md-2 col-xs-6" style="width: 25%; float:left">
+                                    <div class="text-center pb-3">
+                                        <span class="clock" v-text="date"></span>
+                                        <span class="clock" v-text="time"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- <div class="row">
+                                
+                            </div> -->
+                        </div>
+                        
+                        <div class="report-section-fixed table-responsive" v-on:scroll="onScroll" style="margin-bottom: 40px;">
+                            <table class="table table-bordered table-hover table-head" style="width:100%;border:0 !important;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">   
+                                <thead>
+                                    <tr>
+                                      <th v-for="col in columnSequence" :style="nthColumns.includes(col.name) == false ? 'width: 100px;' : ''" class="capitalize cursor-pointer text-center"> 
+                                            <span :class="nthColumns.includes(col.name) == false ? 'display-on-board2' : 'display-on-board1'" v-html="columnName(col).replace(' ', '<br />')"></span> 
+
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template v-if="isAllReport">
+                                        <tr v-for="(d, i) in sortedData" :key="i">
+                                            <template v-if="d.floor_name && d.floor_daily_target && d.floor_total_prod && d.floor_balance_prod">
+                                                <template v-if="d.floor_name">
+                                                    <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_name }}</td>
+                                                </template>
+                                                <template v-if="d.floor_daily_target">
+                                                    <td colspan="13" class="display-on-board1" style="height: 61.16px;">{{ d.floor_daily_target }}</td>
+                                                </template>
+                                                <template v-if="d.floor_total_prod">
+                                                    <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_total_prod }}</td>
+                                                </template>
+                                                <template v-if="d.floor_balance_prod">
+                                                    <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_balance_prod }}</td>
+                                                </template>
+                                            </template>
+                                           
+                                            <template v-else>
+                                                <td v-for="(col, k) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : 'table-light'" :key="k">
+                                                  
+                                                    <span class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span>
+                                                </td>
+                                            </template>
+                                        </tr>
+                                    </template>
+                                    <template v-else>
+                                        <tr v-for="(d, i) in sortedData" :key="i">
+                                            <td v-for="(col, c) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : 'table-light'" :key="c">
+                                                <span class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                    
+                                    <tr v-if="resultData.length === 0">
+                                        <td :colspan="fields.columns.length"> <p class="text-center">No Data Found!</p> </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>  
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+
+export default {
+        name: "RTPDetails",
+        props: ["attributes"],
+        data() {
+            return {
+                url: window.location.origin,
+                loading: false,
+                po_loading: false,
+                
+                fields: {
+                    unit_id: null,
+                    floor_id: null,
+                    production_date: "",
+                    columns:[
+                        {'sl':1,'name':'line_no'},{'sl':2,'name':'daily_target'},{'sl':3,'name':'average_target'},{'sl':4,'name':'current_target'},{'sl':29,'name':'total_prod'},{'sl':10,'name':'balance_prod'}
+                    ],
+                },
+                
+                floors: [],
+                tableData: [],
+                largestNthHour: 0,
+                totalProd: 0,
+                lines: [],
+                sortedLine: [],
+                daily_target: [],
+                headerData: [],
+                urldata: "",
+                floorWiseTotalVariationSum: 0,
+                totalVariationSummary: 0,
+                totalInSummary: 0,
+                totalOutSummary: 0,
+                totalTillTodayInSummary: 0,
+                totalTillTodayOutSummary: 0,
+                totalShortQtySummary: 0,
+
+                showAvailableColumn: true,
+                availableColumn:[],
+                showAttributes:{
+                    line_no:{'show':false},
+                    daily_target:{'show':false},
+                    average_target:{'show':false},
+                    current_target:{'show':false},
+                    current_prod:{'show':false},
+                    balance_prod:{'show':false},
+                    
+                    desigConShow: true,
+                    designationToShow: false,
+                    availcolumn: []
+                },
+                getData:[],
+
+                resultData:[],
+
+                sort: {
+                    field: '',
+                    format: 'text',
+                    desc: false       
+                },
+                nthColumns: [],
+                nthClass: [],
+                displayForm: true,
+                fullScreenBoard: false,
+                time: '',
+                date: '',
+                week: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'],
+                backgroundFetch: false,
+                backgroundFetchInterval: null,
+                displayBackFlag: true,
+                isAllReport: null,
+                rowColors: [],
+
+                hourData: [],
+                hourSummary: [],
+                totalProductionSummary: [],
+                balanceProductionSummary: [],
+                totalHourSummary: [],
+                totalTotalProduction: 0,
+                totalBalanceProduction: 0,
+                totalTargetQty: 0,
+            };
+        },
+        computed: {
+            columnSequence(){
+                $('.app-loader').hide();
+                return _.orderBy(this.fields.columns, 'sl', 'asc');
+            },
+            sortedData: function() {
+                
+                let self = this;
+                let field = self.sort.field;
+                
+                $('.app-loader').hide();
+                this.$nextTick(() => {
+                    $('[data-toggle="tooltip"]').tooltip()
+                });
+                try {
+                    // console.log(self.resultData)
+                    let resultArray = $.map(self.resultData, function(value, index) { return [value]; });
+                    // console.log(resultArray)
+                    // return resultArray;
+                    $('.app-loader').hide();
+                    
+                    let resultDataArray = [];
+                    let _resultDataArray = [];
+                    let _r = [];
+                    if (!this.isAllReport) {
+                        // run sort on only line rows
+                        let resArray = resultArray.filter(res => {
+                            return !res.isItTotal;
+                        })
+                        resultDataArray = resArray.sort((a, b) => {
+                            let firstOperand = parseInt(a.line_no);
+                            let secondOperand = parseInt(b.line_no);
+                            let modifier = 1;
+
+                            if (a.isItTotal) return 0;
+                            
+                            if (isNaN(firstOperand) || isNaN(secondOperand)) { // as digit
+                                if(a.line_no < b.line_no) return -1 * modifier;
+                                if(a.line_no > b.line_no) return 1 * modifier;
+                            } else { // as text
+                                if(firstOperand < secondOperand) return -1 * modifier;
+                                if(firstOperand > secondOperand) return 1 * modifier;
+                            }
+                            
+                            return 0;
+                        })
+
+                        resArray = resultArray.filter(res => {
+                            return res.isItTotal;
+                        })
+                        resultDataArray = resultDataArray.concat(resArray);
+
+                        /***************************************/
+                        /******* work on color profile *********/
+                        /***************************************/
+                        this.nthClass = [];
+                        resultDataArray.map(item => {
+                            if (item.isItTotal) {
+                                let newClass = {};
+                                this.columnSequence.map(col => {
+                                    newClass[col.name] = 'table-info';
+                                })
+                                this.nthClass.push(newClass);
+                            } else {
+                                let avgTrg = parseFloat(item.average_target);
+                                let _newNthClass = [];
+                                for (let i = 1; i <= this.largestNthHour; i++) {
+                                    let suffix = 'th';
+                                    if (i == 1) suffix = 'st';
+                                    if (i == 2) suffix = 'nd';
+                                    if (i == 3) suffix = 'rd';
+                                    if (i > 3) suffix = 'th';
+                                    let hKey = `${i}${suffix}`;
+                                    
+                                    let percentageMeet = Math.round((100/avgTrg) * parseFloat(item[hKey]));
+                                                            
+                                    if (percentageMeet < 80) {
+                                        _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-danger text-default font-weight-bold';
+                                    } else if (percentageMeet >= 80 && percentageMeet < 100) {
+                                        _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-warning text-danger font-weight-bold';
+                                    } else if (percentageMeet >= 100) {
+                                        _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-success';
+                                    } else {
+                                        _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-light';
+                                    }
+                                }
+
+                                this.nthClass.push(_newNthClass);
+                            }
+                        });
+                        /***************************************/
+                        /********* end color profile ***********/
+                        /***************************************/
+
+                        return resultDataArray;
+                    } else {
+                        if (resultArray.length > 0) {
+                            let allFloorTotalRow = resultArray.filter(res => res.floorId == undefined);
+                        
+                            let allRowsWithoutAllFloorTotal = resultArray.filter(res => res.floorId != undefined);
+                            
+                            allRowsWithoutAllFloorTotal =  allRowsWithoutAllFloorTotal.sort((a,b) => {
+                                let modifier = 1;
+                                let firstOperand = parseInt(a.line_no);
+                                let secondOperand = parseInt(b.line_no);
+                                // if (a.isItTotal) return 0;
+                                if (isNaN(firstOperand) || isNaN(secondOperand)) { // as digit
+                                    if(a.line_no < b.line_no) return -1 * modifier;
+                                    if(a.line_no > b.line_no) return 1 * modifier;
+                                } else { // as text
+                                    if(firstOperand < secondOperand) return -1 * modifier;
+                                    if(firstOperand > secondOperand) return 1 * modifier;
+                                }
+                                return 0;
+                            });
+                            
+                            let onlyFloorTotalRow = allRowsWithoutAllFloorTotal.filter(row => {
+                                return row.isItTotal && row.isFloor
+                            })
+                            
+                            let allRowsWithoutAllFloorTotalGrp = allRowsWithoutAllFloorTotal.filter(res => {
+                                return !res.isItTotal;
+                            }).reduce((acc, obj) => {
+                                
+                                if(obj._floorName === undefined)  return ;
+
+                                const key = obj._floorName;
+
+                                if (!acc[key]) acc[key] = [];
+
+                                acc[key].push(obj);
+
+                                return acc;
+                                
+                            }, {});
+                            
+                            let grpKeys = Object.keys(allRowsWithoutAllFloorTotalGrp);
+
+                            grpKeys.forEach(key => {
+                                let item = allRowsWithoutAllFloorTotalGrp[key];
+                                let resArray = item.filter(res => {
+                                    return !res.isItTotal;
+                                })
+
+                                _resultDataArray = resArray.sort((a, b) => {
+                                    let firstOperand = parseInt(a.line_no);
+                                    let secondOperand = parseInt(b.line_no);
+                                    let modifier = 1;
+
+                                    if (a.isItTotal) return 0;
+                                    
+                                    if (isNaN(firstOperand) || isNaN(secondOperand)) { // as digit
+                                        if(a.line_no < b.line_no) return -1 * modifier;
+                                        if(a.line_no > b.line_no) return 1 * modifier;
+                                    } else { // as text
+                                        if(firstOperand < secondOperand) return -1 * modifier;
+                                        if(firstOperand > secondOperand) return 1 * modifier;
+                                    }
+                                    
+                                    return 0;
+                                })
+
+                                resArray = item.filter(res => {
+                                    return res.isItTotal;
+                                })
+
+                                _resultDataArray = _resultDataArray.concat(resArray);
+                                _r.push(_resultDataArray);
+                            })
+                            
+                            _r.map(_y => {
+                                _y.map(p => {
+                                    resultDataArray.push(p)
+                                })
+                            })
+
+                            let finalResultArray = [];
+                            let legacy = null;
+                            
+                            resultDataArray.map(item => {
+                                if (legacy != null && legacy != item._floorName) {
+                                    let floorTotalIndex = onlyFloorTotalRow.findIndex(i => i.line_no == legacy);
+                                    
+                                    finalResultArray.push(onlyFloorTotalRow[floorTotalIndex]);
+                                }
+
+                                finalResultArray.push(item);
+
+                                legacy = item._floorName;
+                            })
+
+                            let floorTotalIndex = onlyFloorTotalRow.findIndex(i => i.line_no == legacy);
+                            
+                            finalResultArray.push(onlyFloorTotalRow[floorTotalIndex]);
+
+                            finalResultArray.push(allFloorTotalRow[0]);
+
+                            /***************************************/
+                            /******* work on color profile *********/
+                            /***************************************/
+                            this.nthClass = [];
+                            // console.log(finalResultArray)
+                            finalResultArray.map(item => {
+                                // console.log(item)
+                                if (item.isFloor && item.isItTotal) {
+                                    let newClass = {};
+                                    this.columnSequence.map(col => {
+                                        newClass[col.name] = 'table-info';
+                                    })
+                                    this.nthClass.push(newClass);
+                                } else if (item.isFloor == undefined && item.isItTotal) {
+                                    let newClass = {};
+                                    this.columnSequence.map(col => {
+                                        newClass[col.name] = 'table-dark';
+                                    })
+                                    this.nthClass.push(newClass);
+                                } else {
+                                    let avgTrg = parseFloat(item.average_target);
+                                    let _newNthClass = [];
+                                    for (let i = 1; i <= this.largestNthHour; i++) {
+                                        let suffix = 'th';
+                                        if (i == 1) suffix = 'st';
+                                        if (i == 2) suffix = 'nd';
+                                        if (i == 3) suffix = 'rd';
+                                        if (i > 3) suffix = 'th';
+                                        let hKey = `${i}${suffix}`;
+                                        
+                                        let percentageMeet = Math.round((100/avgTrg) * parseFloat(item[hKey]));
+                                                                
+                                        if (percentageMeet < 80) {
+                                            _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-danger text-default font-weight-bold';
+                                        } else if (percentageMeet >= 80 && percentageMeet < 100) {
+                                            _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-warning text-danger font-weight-bold';
+                                        } else if (percentageMeet >= 100) {
+                                            _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-success';
+                                        } else {
+                                            _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-light';
+                                        }
+                                    }
+
+                                    this.nthClass.push(_newNthClass);
+                                }
+                            });
+                            /***************************************/
+                            /********* end color profile ***********/
+                            /***************************************/
+
+                            return finalResultArray;
+                        }
+                        
+                    }
+                } catch (error) {
+                    console.log(error)
+                }
+            }
+        },
+        created() {
+            this.timerId();
+            this.fields.production_date = this.attributes.current_date;
+
+            this.availableColumn = [
+                {'sl':1,'name':'line_no'},
+                {'sl':2,'name':'daily_target'},
+                {'sl':3,'name':'average_target'},
+                {'sl':4,'name':'current_target'},
+                {'sl':29,'name':'total_prod'},
+                {'sl':30,'name':'balance_prod'}
+            ];
+
+            this.availcolumn = this.availableColumn;
+
+            // console.log(this.attributes)
+        },
+      
+        mounted() {
+            // console.log(this.attributes.summary.hours)
+            this.isAllReport = this.attributes.is_all_report??false;
+            if (this.isAllReport) {
+                this.hourSummary = this.attributes.summary && this.attributes.summary.hours ? this.attributes.summary.hours : '';
+            }
+            
+            this.hourData = [];
+            this.nthClass = [];
+            this.tableData = [];
+            
+            // subscribe to realtime
+
+            // background reload
+
+            this.tableData = this.attributes.value;
+
+            this.nthClass = [];
+            if(!this.backgroundFetch) { 
+                // do the following operation in case of initial request and ignore in case of background fetch
+                // this.largestNthHour = response.data.largest_nth_hour;
+                this.largestNthHour = 23;
+                let pushAt = 5;
+                let columns = [
+                    {'sl':1,'name':'line_no'},{'sl':2,'name':'daily_target'},{'sl':3,'name':'average_target'},{'sl':4,'name':'current_target'},{'sl':29,'name':'total_prod'},{'sl':30,'name':'balance_prod'}
+                ];
+
+                let columnsForFields = [
+                    {'sl':1,'name':'line_no'},{'sl':2,'name':'daily_target'},{'sl':3,'name':'average_target'},{'sl':4,'name':'current_target'},{'sl':29,'name':'total_prod'},{'sl':30,'name':'balance_prod'}
+                ];
+
+                this.nthColumns = [];
+
+                // push the dynamic ordinal column till largest nth hour entry
+                for (let i = 1; i <= this.largestNthHour; i++) {
+                    columns.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i))})
+                    this.nthColumns.push(this.ordinal_suffix_of(parseInt(i)));
+                    pushAt++;
+                }
+
+                pushAt = 5;
+                // only first ten hour will be active
+                for (let i = 1; i <= this.largestNthHour; i++) {
+                    if (i > 10) break;
+                    columnsForFields.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i))})
+                    pushAt++;
+                }
+
+                this.fields.columns = columnsForFields;
+                this.availcolumn = columns;
+                this.availableColumn = columns;
+            }
+
+            this.totalProd = this.attributes.total_prod;
+            this.lines = this.attributes.lines;
+
+            let floors = this.attributes.floors;
+            this.daily_target = this.attributes.daily_target;
+
+            let responseDataValues = Object.values(this.tableData);
+                                
+            let responseDataKeys = Object.keys(this.tableData)
+
+            this.resultData = [];
+            let dailyTargetAllFloor = 0;
+            let totalProductionAllFloor = 0;
+            let balanceProductionAllFloor = 0;
+            let dailyTargetFloorWise = [];
+            let totalProductionFloorWise = [];
+            let balanceProductionFloorWise = [];
+
+            if (this.isAllReport == true) {
+                this.hourSummary = this.attributes.summary.hours;
+                this.totalProductionSummary = this.attributes.summary.total_production;
+                this.balanceProductionSummary = this.attributes.summary.balance_production;
+                this.totalHourSummary = this.attributes.summary.total_hours;
+                this.totalTotalProduction = this.attributes.summary.total_total_production;
+                this.totalBalanceProduction = this.attributes.summary.total_balance_productions;
+                this.totalTargetQty = this.attributes.summary.total_target_qty;
+
+                let total_daily_target = 0;
+                responseDataValues.map((floor, floorK) => {
+                    let floorKey = responseDataKeys[floorK];
+                    this.hourData[floorKey] = [];
+                    
+                    let floorValues = Object.values(floor);
+                    let floorKeys = Object.keys(floor);
+                    let newNthClass = [];
+                    let daily_target = 0;
+                    floorValues.map((line, lineK) => {
+                        let lineKey = floorKeys[lineK];
+                    
+                        this.hourData[floorKey][lineKey] = [];
+
+                        let tableRow = {};
+                        tableRow.line_no = this.lines[lineKey];
+                        tableRow.daily_target = line.target_quantity;
+                        daily_target += line.target_quantity;
+                        tableRow.average_target = line.average_target;
+                        tableRow.current_target = line.current_target;
+                        tableRow.total_prod = line.total_production;
+                        tableRow.balance_prod = line.balance_production;
+                        tableRow.line_id = line.line_id
+
+                        tableRow._floorName = this.attributes.floors[floorKey] != undefined ? this.attributes.floors[floorKey] : '';
+                        tableRow.floorId = floorKey
+                        tableRow.production_date = this.attributes.production_date;
+                        tableRow.isFloor = false;
+
+                        for (let i = 1; i <= this.largestNthHour; i++) {
+                            this.hourData[floorKey][lineKey][i] = line.hours[i] ? line.hours[i] : 0;
+                            tableRow[this.ordinal_suffix_of(parseInt(i))] = line.hours[i] ? line.hours[i] : '-';
+                        }
+
+                        this.resultData.push(tableRow);
+                    });
+
+                    total_daily_target += daily_target;
+                    
+                    // let ind = this.floors.findIndex(f => {
+                    //     return f.hr_floor_id == floorKey
+                    // })
+                    
+                    let floorName = this.attributes.floors[floorKey] != undefined ? this.attributes.floors[floorKey] : '';;
+                    // if (ind != -1) {
+                    //     floorName = this.floors[ind].hr_floor_name;
+                    // }
+                    // console.log(this.resultData)
+                    // total row calculation
+                    let tableRow = {};
+                    tableRow.isItTotal = true;
+                    tableRow.line_no = floorName;
+                    tableRow.isFloor = true;
+                    tableRow.floorId = floorKey;
+                    tableRow.daily_target = daily_target; // Object.keys(this.daily_target[floorKey]).reduce((sum,key)=>sum+parseFloat(this.daily_target[floorKey][key].target_qty||0),0)
+                    
+                    for (let i = 1; i <= this.largestNthHour; i++) {
+                        tableRow[this.ordinal_suffix_of(parseInt(i))] = this.hourSummary[floorKey][i];
+                    }
+                    
+                    tableRow.total_prod = this.totalProductionSummary[floorKey];
+                    tableRow.balance_prod = this.balanceProductionSummary[floorKey];
+                        
+                    this.resultData.push(tableRow);
+                });
+
+                let tableRow = {};
+                tableRow.isItTotal = true;
+                tableRow.line_no = 'All Floors';
+                tableRow.daily_target = total_daily_target;// this.totalTargetQty;
+                tableRow.total_prod = this.totalTotalProduction;
+                tableRow.balance_prod = this.totalBalanceProduction;
+                for (let i = 1; i <= this.largestNthHour; i++) {
+                    tableRow[this.ordinal_suffix_of(parseInt(i))] = this.totalHourSummary[i];
+                }
+                
+                this.resultData.push(tableRow);
+
+            } else {
+                let daily_target = 0;
+                // console.log(responseDataValues)
+                responseDataValues.map((line, lineK) => {
+                    // console.log(line)
+                    let key = responseDataKeys[lineK];
+                    // console.log(key);
+                    // console.log(this.attributes.lines[key]?? '' )
+                    this.hourData[key] = [];
+                    
+                    let tableRow = {};
+                    tableRow.line_no = this.attributes.lines[key] != undefined ? this.attributes.lines[key] : '';
+                    tableRow.daily_target = line.target_quantity;
+                    daily_target += parseInt(line.target_quantity); // sum all target quantity to display on total row
+                    tableRow.average_target = line.average_target;
+                    tableRow.current_target = line.current_target;
+                    tableRow.total_prod = line.total_production;
+                    tableRow.balance_prod = line.balance_production;
+                    tableRow.line_id = responseDataKeys[lineK];
+                    tableRow.production_date = this.attributes.production_date;
+                    tableRow.isItTotal = false;
+                    // console.log(tableRow)
+                    for (let i = 1; i <= this.largestNthHour; i++) {
+                        this.hourData[key][i] = line.hours[i] ? line.hours[i] : 0;
+                        tableRow[this.ordinal_suffix_of(parseInt(i))] = line.hours[i] ? line.hours[i] : '-';
+                    }
+
+                    this.resultData.push(tableRow);
+                });
+                
+                // total row calculation
+                let tableRow = {};
+                tableRow.isItTotal = true;
+                tableRow.line_no = this.attributes.floors[this.fields.floor_id]
+                tableRow.daily_target = daily_target
+                
+                for (let i = 1; i <= this.largestNthHour; i++) {
+                    tableRow[this.ordinal_suffix_of(parseInt(i))] = Object.keys(this.hourData).reduce((sum,key)=>sum+parseFloat(typeof this.hourData[key][i]!='undefined'?this.hourData[key][i]:0||0),0);
+                }
+
+                tableRow.total_prod = Object.keys(this.tableData).reduce((sum,key)=>sum+parseFloat(this.tableData[key]['total_production']||0),0);
+                tableRow.balance_prod = Object.keys(this.tableData).reduce((sum,key)=>sum+parseFloat(this.tableData[key]['balance_production']||0),0);
+                
+                this.resultData.push(tableRow);
+            }
+
+            setTimeout(() => {
+                this.subscribeRealTime();
+            }, 5000);
+        },
+        methods: {
+
+            // _getFloors() {
+            //     return new Promise((resolve, reject) => {
+            //         resolve(this.getFloors());
+            //     });
+            // },
+            updateOnSocketResponse(e) {
+                if (e.hr_line_id == undefined) return;
+
+                let resultData = this.resultData;
+                let index = resultData.findIndex((res) => {
+                    return parseInt(res.line_id) == parseInt(e.hr_line_id) && res.production_date == e.production_date;
+                });
+                
+                if (index == -1) {
+                    return;
+                }
+
+                let floorIndex = resultData.findIndex((res) => {
+                    return res.isFloor && parseInt(res.floorId) == e.hr_floor_id;
+                });
+                
+                let nthHr = parseInt(e.nth_hour);
+                let key = `${e.nth_hour}${nthHr == 1 ? 'st' : nthHr == 2 ? 'nd' : nthHr == 3? 'rd' : 'th'}`;
+                let preQty = isNaN(parseInt(this.resultData[index][key])) ? 0 : parseInt(this.resultData[index][key]);
+                this.resultData[index][key] = parseInt(e.prod_qty) > 0 ? e.prod_qty : '-';
+                
+                this.resultData[index].total_prod = e.daily_total;
+                this.resultData[index].balance_prod = parseInt(e.target_qty) - parseInt(e.daily_total)
+                let largestNthHour = parseInt(e.production_hrs);
+                
+                let suffix = 'th';
+
+                let hKey = `${i}${suffix}`;
+                let totalProdQty = 0;
+                for(var i = 1; i <= largestNthHour; i++) {
+                    if (i == 1) suffix = 'st';
+                    if (i == 2) suffix = 'nd';
+                    if (i == 3) suffix = 'rd';
+                    if (i > 3) suffix = 'th';
+                    hKey = `${i}${suffix}`;
+
+                    let parsedHourlyQty = parseInt(this.resultData[index][hKey]);
+
+                    if (!isNaN(parsedHourlyQty)) {
+                        totalProdQty += parsedHourlyQty;
+                    }
+
+                    if (i == largestNthHour) break;
+                }
+
+                let prevDailyTarget = parseInt(this.resultData[index].daily_target??0);
+                this.resultData[index].daily_target = parseInt(e.target_qty);
+                
+                this.resultData[index].current_target = Math.abs(Math.round(parseInt(this.resultData[index].balance_prod) / (parseInt(e.nth_hour) - largestNthHour)))
+
+                if (!this.isAllReport) {
+                    // Floor total Row Manupulation
+                    let lastRowKey = this.resultData.length - 1;
+
+                    this.resultData[lastRowKey].daily_target = (isNaN(parseInt(this.resultData[lastRowKey].daily_target)) ? 0 : parseInt(this.resultData[lastRowKey].daily_target)) - prevDailyTarget + ( isNaN(parseInt(e.target_qty)) ? 0 : parseInt(e.target_qty))
+                    this.resultData[lastRowKey][key] = (isNaN(parseInt(this.resultData[lastRowKey][key])) ? 0 : parseInt(this.resultData[lastRowKey][key])) - preQty + (isNaN(parseInt(this.resultData[index][key])) ? 0 : parseInt(this.resultData[index][key]));
+                    this.resultData[lastRowKey].total_prod = (isNaN(parseInt(this.resultData[lastRowKey].total_prod)) ? 0 : parseInt(this.resultData[lastRowKey].total_prod)) - preQty + (isNaN(parseInt(this.resultData[index][key])) ? 0 : parseInt(this.resultData[index][key]));
+                    this.resultData[lastRowKey].balance_prod = (isNaN(parseInt(this.resultData[lastRowKey].daily_target)) ? 0 : parseInt(this.resultData[lastRowKey].daily_target)) - (isNaN(parseInt(this.resultData[lastRowKey].total_prod)) ? 0 : parseInt(this.resultData[lastRowKey].total_prod));
+                    
+                }
+                
+                if (this.isAllReport) {
+                    if (floorIndex != -1) {
+                        this.resultData[floorIndex].daily_target = (isNaN(parseInt(this.resultData[floorIndex].daily_target)) ? 0 : parseInt(this.resultData[floorIndex].daily_target)) - prevDailyTarget + (isNaN(parseInt(e.target_qty)) ? 0 : parseInt(e.target_qty));
+                        this.resultData[floorIndex][key] = (isNaN(parseInt(this.resultData[floorIndex][key])) ? 0 : parseInt(this.resultData[floorIndex][key])) - preQty + (isNaN(parseInt(this.resultData[index][key])) ? 0 : parseInt(this.resultData[index][key]));
+                        this.resultData[floorIndex].total_prod = (isNaN(parseInt(this.resultData[floorIndex].total_prod)) ? 0 : parseInt(this.resultData[floorIndex].total_prod)) - preQty + (isNaN(parseInt(this.resultData[index][key])) ? 0 : parseInt(this.resultData[index][key]));
+                        this.resultData[floorIndex].balance_prod = (isNaN(parseInt(this.resultData[floorIndex].daily_target)) ? 0 : parseInt(this.resultData[floorIndex].daily_target)) - (isNaN(parseInt(this.resultData[floorIndex].total_prod)) ? 0 : parseInt(this.resultData[floorIndex].total_prod));
+                    }
+                    
+                    // all floor total
+                    let onlyFloorTotal = this.resultData.filter(res => {
+                        return res.isFloor;
+                    });
+
+                    let lastRowKey = this.resultData.length - 1;
+                    this.resultData[lastRowKey].daily_target = onlyFloorTotal.reduce((sum,key)=>sum+parseFloat(key.daily_target??0),0)
+                    this.resultData[lastRowKey][key] = onlyFloorTotal.reduce((sum,k)=>sum+parseFloat(k[key]??0),0)
+                    this.resultData[lastRowKey].total_prod = onlyFloorTotal.reduce((sum,k)=>sum+parseFloat(k.total_prod??0),0)
+                    this.resultData[lastRowKey].balance_prod = onlyFloorTotal.reduce((sum,k)=>sum+parseFloat(k.balance_prod??0),0)
+                }
+
+
+                /*****************************/
+                /*********** Color ***********/
+                /*****************************/
+                let _nthHr = parseInt(e.nth_hour);
+                if (_nthHr == 1) suffix = 'st';
+                if (_nthHr == 2) suffix = 'nd';
+                if (_nthHr == 3) suffix = 'rd';
+                if (_nthHr > 3) suffix = 'th';
+                _nthHr = `${_nthHr}${suffix}`;
+                let avgTrg = parseFloat(this.resultData[index].average_target);
+                let curHrOut = parseFloat(e.prod_qty);
+                let percentageMeet = Math.round((100/avgTrg) * curHrOut)
+
+                this.nthClass[index][_nthHr] = 'table-light'; // default
+                if (curHrOut > 0) {
+                    if (percentageMeet < 80) {
+                        this.nthClass[index][_nthHr] = 'bg-danger text-default font-weight-bold';
+                    } else if (percentageMeet >= 80 && percentageMeet < 100) {
+                        this.nthClass[index][_nthHr] = 'bg-warning text-danger font-weight-bold';
+                    } else {
+                        this.nthClass[index][_nthHr] = 'table-success';
+                    }
+                }
+            },
+            subscribeRealTime() {
+                Echo.channel(`hourly-production-update`)
+                    .listen('.update', (e) => {
+                        this.updateOnSocketResponse(e);
+                    })
+                    .listen('.specific-hour', (e) => {
+                        this.updateOnSocketResponse(e)
+                    });
+            },
+            timerId () {
+                return setInterval(this.updateTime, 1000)
+            },
+            runIn5Mins() {
+                this.backgroundFetchInterval = setInterval(() => {
+                    // console.log('log');
+                    // if (this.backgroundFetch) {
+                        this.filter();
+                    // }
+                }, 300000);
+            },
+            updateTime() {
+                var cd = new Date();
+                this.time = this.zeroPadding(cd.getHours(), 2) + ':' + this.zeroPadding(cd.getMinutes(), 2) + ':' + this.zeroPadding(cd.getSeconds(), 2);
+                this.date = this.zeroPadding(cd.getFullYear(), 4) + '-' + this.zeroPadding(cd.getMonth()+1, 2) + '-' + this.zeroPadding(cd.getDate(), 2);
+            },
+            zeroPadding(num, digit) {
+                var zero = '';
+                for(var i = 0; i < digit; i++) {
+                    zero += '0';
+                }
+                return (zero + num).slice(-digit);
+            },
+            availableColumnChagne(){
+                $('.app-loader').show();
+                let self = this;
+                var query = $.param(self.fields);
+                self.urldata = '/hr/reports/employees-report?'+query+'&export=excel';
+            },
+
+            columnName(text){
+                return text.name.replace(/(?:_)/g, ' ');
+            },
+
+            onScroll: function (event){
+                // let content = event.target;
+                // let st = content.scrollTop;
+                // let sh = content.scrollHeight;
+                // let ch = content.clientHeight;
+                // let scrollHeight = Math.ceil(st + ch);
+                // if(scrollHeight >= sh && scrollHeight > this.clientHeight){
+                //     this.clientHeight = scrollHeight;
+                //     this.infinityScroll();
+                // }
+            },
+
+            ordinal_suffix_of(i) {
+                var j = i % 10,
+                    k = i % 100;
+                if (j == 1 && k != 11) {
+                    return i + "st";
+                }
+                if (j == 2 && k != 12) {
+                    return i + "nd";
+                }
+                if (j == 3 && k != 13) {
+                    return i + "rd";
+                }
+                return i + "th";
+            },
+
+            floorWiseTotalVariation(floorData) {
+                return Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.variation) && value.variation != null && value.variation != "" ? value.variation : 0), 0);
+            },
+            floorWiseTotalIn(floorData) {
+                var floorWiseTotalInSum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.in_qty) && value.in_qty != null && value.in_qty != "" ? value.in_qty : 0), 0);
+                // this.totalInSummary = parseInt(this.totalInSummary) + parseInt(floorWiseTotalInSum);
+                return floorWiseTotalInSum;
+            },
+            floorWiseTotalOut(floorData) {
+                var floorWiseTotalOutSum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.out_qty) && value.out_qty != null && value.out_qty != "" ? value.out_qty : 0), 0);
+                // this.totalOutSummary = parseInt(this.totalOutSummary) + parseInt(floorWiseTotalOutSum);
+                return floorWiseTotalOutSum;
+            },
+            floorWiseTotalTillTodayIn(floorData) {
+                var floorWiseTotalTillTodayInSum = Object.values(floorData).reduce(
+                    (total, value) => parseInt(total) + parseInt(!isNaN(value.total_in_qty) && value.total_in_qty != null && value.total_in_qty != "" ? value.total_in_qty : 0),
+                    0
+                );
+                // this.totalTillTodayInSummary = parseInt(this.totalTillTodayInSummary) + parseInt(floorWiseTotalTillTodayInSum);
+                return floorWiseTotalTillTodayInSum;
+            },
+            floorWiseTotalTillTodayOut(floorData) {
+                var floorWiseTotalTillTodayOutSum = Object.values(floorData).reduce(
+                    (total, value) => parseInt(total) + parseInt(!isNaN(value.total_out_qty) && value.total_out_qty != null && value.total_out_qty != "" ? value.total_out_qty : 0),
+                    0
+                );
+                // this.totalTillTodayOutSummary = parseInt(this.totalTillTodayOutSummary) + parseInt(floorWiseTotalTillTodayOutSum);
+                return floorWiseTotalTillTodayOutSum;
+            },
+            floorWiseTotalShortQty(floorData) {
+                var floorWiseTotalShortQtySum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.short_qty) && value.short_qty != null && value.short_qty != "" ? value.short_qty : 0), 0);
+                // this.totalShortQtySummary = parseInt(this.totalShortQtySummary) + parseInt(floorWiseTotalShortQtySum);
+                return floorWiseTotalShortQtySum;
+            },
+            sum_calculation(k){
+                let value = 0;
+                Object.values(this.tableData).forEach(val=>{
+                    if(typeof val[k] != 'undefined'){
+                        value += parseInt(val[k].prod_qty);
+                    }
+                })
+                return value;
+            },
+            clearInterval(val){
+                
+            }
+        },
+    };
+</script>
+<style scoped>
+    
+    .add-new-line {
+        padding-top: 4px !important;
+    }
+    .prod-relative {
+        position: relative;
+    }
+    .prod-relative button {
+        position: absolute;
+        left: -8px;
+        top: 7px;
+        color: #089bab;
+        cursor: pointer;
+    }
+
+    .table-quick thead tr th {
+        position: sticky;
+        top: 0;
+        box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);
+        color: #000;
+    }
+    .auto_fixed_sec {
+        position: sticky;
+        top: 45px;
+        box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);
+        color: #000;
+        background: #f9f9f9;
+        z-index: 1;
+        border-bottom: 1px solid #ccc;
+    }
+    .cost_making {
+        height: calc(100vh - 305px);
+        overflow: auto;
+    }
+    /* .report-section-fixed {
+        height: calc(100vh - 260px);
+    } */
+    th, td {
+        white-space: wrap !important;
+    }
+
+    table thead tr, table tbody tr {
+        font-size: inherit;
+    }
+
+    table {
+        font-size: 15px !important;
+    }
+
+    .display-on-board1 {
+        font-size: 10px;
+    }
+
+    .display-on-board2 {
+        font-size: 10px;
+    }
+
+    .panel-heading {
+        border-bottom: none;
+    }
+
+    span.clock {
+        text-transform: uppercase;
+        /* font-family: 'Orbitron', sans-serif; */
+        font-size: 9px;
+    }
+    table.table-head th {
+        background: #089aa9;
+        color: white;
+    }
+
+    th {
+        line-height: 10px;
+    }
+    .bg-danger {
+        background-color: crimson;
+        background: crimson;
+    }
+    .table-success {
+        background-color: #0ad061;
+        font-weight: 700;
+        color: white;
+    }
+
+    .bg-warning {
+        background-color: yellow !important;
+        background: yellow !important;
+    }
+</style>

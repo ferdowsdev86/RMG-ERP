@@ -133,6 +133,7 @@ class DailyLineTargetSetupController extends Controller
             ->where('hr_floor_unit_id', $request->unit_id)
             ->whereIn('hr_floor_id', $floorFiltter)
             ->select('hr_floor_id', 'hr_floor_name')
+            ->orderBy('serial', 'asc')
             ->get();
 
           if(count($floorData)>0)

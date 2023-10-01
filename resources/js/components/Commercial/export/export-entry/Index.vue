@@ -1069,7 +1069,7 @@
                                                                                         : ""
                                                                                 }}
                                                                             </div>
-                                                                            <input :readonly="parseInt(fields.buyer_id) === 51 ? true : false" type="text" @keyup="
+                                                                            <input type="text" @keyup="
                                                                                     calculateValue(
                                                                                         i,
                                                                                         1
@@ -1154,12 +1154,10 @@
                                                                                 data-placement="top" title="Remove"
                                                                                 data-original-title="Remove"
                                                                                 class="btn btn-xs btn-danger mb-1" @click="
-                                                                                    removeRow(
-                                                                                        i
-                                                                                    )
+                                                                                    removeRow(i,po_list.id)
                                                                                 ">
-                                                                                <i class="ace-icon fa fa-trash">
-                                                                                </i>
+                                                                                <i class="fa fa-spinner fa-spin" v-if="po_remove_loader && i === parseInt(po_remove_index)"></i>
+                                                                                <i class="ace-icon fa fa-trash" v-else></i>
                                                                             </button>
                                                                             <button v-if="parseInt(po_list.lock_status) === 1" type="button" data-toggle="tooltip"
                                                                                 data-placement="top" title="Unlock PO"
@@ -1946,7 +1944,7 @@
                 background: rgba(0, 0, 0, 0.5);
                 overflow: scroll;
             " aria-modal="true">
-            <div role="document" class="modal-dialog modal-xl" style="width: 900px !important">
+            <div role="document" class="modal-dialog modal-xl" style="width: 1000px !important">
                 <div class="modal-content">
                     <div class="modal-header row m-0">
                         <div class="col-md-12 px-0">
@@ -1964,7 +1962,7 @@
                             ">
                             <div class="container">
                                 <div class="row m-0 p-0" v-show="po_size_gender.packing_data.length" v-for="(gender_size,i) in po_size_gender.packing_data" :key="i">
-                                    <div class="col-md-4">
+                                    <div class="col-md-2">
                                         <div class="form-group has-float-label">
                                             <v-select v-model="gender_size.gender"  :options="attributes.po_gender_list" label="name" :reduce="
                                                     (gender) => gender.name"  :id="`gender_${i}`" placeholder="Search Gender ...">
@@ -1972,7 +1970,25 @@
                                             <label :for="`gender_${i}`">Gender</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-6" >
+                                    <div class="col-md-2" >
+                                        <div class="form-group has-float-label">
+                                            <input type="text" class="form-control text-right" v-model="gender_size.cbm" :id="`cbm_${i}`" />
+                                            <label :for="`cbm_${i}`">CBM</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2" >
+                                        <div class="form-group has-float-label">
+                                            <input type="text" class="form-control text-right" v-model="gender_size.gross_weight" :id="`gross_weight_${i}`" />
+                                            <label :for="`gross_weight_${i}`">Gross Weight</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2" >
+                                        <div class="form-group has-float-label">
+                                            <input type="text" class="form-control text-right" v-model="gender_size.net_weight" :id="`net_weight_${i}`" />
+                                            <label :for="`net_weight_${i}`">Net Weight</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3" >
                                         <div class="form-group has-float-label">
                                             <v-select v-model="gender_size.pr_po_packing" multiple  :options="po_size_list" label="size_name" :reduce="
                                                     (size) => size.size_id"  :id="`size_id_${i}`" placeholder="Search PO Size ...">
@@ -1980,7 +1996,7 @@
                                             <label :for="`size_id_${i}`">Size</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-1">
                                         <div class="form-group has-float-label" v-if="parseInt(i) === 0">
                                             <button type="button" class="btn btn-success btn-sm" @click="addMoreGenderSize(po_size_gender)"><i class="fa fa-plus-circle"></i></button>
                                         </div>
@@ -2319,6 +2335,7 @@ export default {
         return {
             loader: true,
             btnloader: true,
+            po_remove_loader: false,
             filterLCNumberInput: "",
             modalType: "Add",
             modalTitle: "",
@@ -2591,7 +2608,9 @@ export default {
 
             },
             po_size_list:[],
-            po_loader:false
+            po_loader:false,
+            po_remove_index:'',
+            update_btn_required:false
         };
     },
     props: ["attributes"],
@@ -3647,17 +3666,47 @@ export default {
             }
 
         },
-        removeRow(index) {
-            if (confirm(`Are you sure for remove po - ${this.fields.po_list[index].po_no}?`)) {
-                const checked_po_array_index = this.checkedPO.indexOf(
-                    this.fields.po_list[index].rand_code
-                );
-                if (checked_po_array_index > -1) {
-                    // only splice array when item is found
-                    this.checkedPO.splice(checked_po_array_index, 1); // 2nd parameter means remove one item only
-                    this.fields.po_list.splice(index, 1);
-                    this.calculateTotalValue();
+        removeRow(index,id='') {
+            if (confirm(`Are you sure for remove po - ${this.fields.po_list[index].po_no} from invoice permanently? You won't revert it.`)) {
+                this.po_remove_index = index;
+                this.po_remove_loader = true;
+                if(id)
+                {
+                    axios
+                    .get(
+                        `/commercial/export/export-entry/remove-invoice-po/${id}`,
+                    )
+                    .then((response) => {
+                        this.po_remove_loader = false;
+                        $.notify(response.data.message,response.data.type);
+                        if (response.data.type === "success") {
+                            const checked_po_array_index = this.checkedPO.indexOf(
+                                this.fields.po_list[index].rand_code
+                            );
+                            if (checked_po_array_index > -1) {
+                                // only splice array when item is found
+                                this.checkedPO.splice(checked_po_array_index, 1); // 2nd parameter means remove one item only
+                                this.fields.po_list.splice(index, 1);
+                                this.po_remove_loader = false;
+                                this.po_remove_index = '';
+                                this.calculateTotalValue();
+                            }
+                        }
+                    });
+                }else{
+                    const checked_po_array_index = this.checkedPO.indexOf(
+                        this.fields.po_list[index].rand_code
+                    );
+                    if (checked_po_array_index > -1) {
+                        // only splice array when item is found
+                        this.checkedPO.splice(checked_po_array_index, 1); // 2nd parameter means remove one item only
+                        this.fields.po_list.splice(index, 1);
+                        this.po_remove_loader = false;
+                        this.po_remove_index = '';
+                        this.calculateTotalValue();
+                    }
                 }
+
             }
         },
         showPOList(lc) {
@@ -4261,24 +4310,28 @@ export default {
             this.po_index = index;
             this.po_loader = true;
             axios
-                .get(
-                    `/commercial/export/export-entry/po-size-gender/${po.po_id}`,
-                )
-                .then((response) => {
-                    this.po_loader = false;
-                    if (response.data.type === "success") {
-                        this.po_size_list = response.data.sizes;
-                        if(response.data.packing_data.length > 0)
-                        {
-                            this.po_size_gender.packing_data = response.data.packing_data;
-                        }
-                        this.poGenderSizeModal = true;
+            .get(
+                `/commercial/export/export-entry/po-size-gender/${po.po_id}?id=${po.id}`,
+            )
+            .then((response) => {
+                this.po_loader = false;
+                if (response.data.type === "success") {
+                    this.po_size_list = response.data.sizes;
+                    if(!this.po_size_gender.packing_data[0].gender && this.po_size_gender.packing_data[0].pr_po_packing.length === 0 && response.data.packing_data.length > 0)
+                    {
+                        this.po_size_gender.packing_data = response.data.packing_data;
                     }
-                });
+                    this.poGenderSizeModal = true;
+                }else{
+                    $.notify('No Packing Data Found!','warning');
+                }
+            });
+          
+            
         },
         addMoreGenderSize(po_size_gender)
         {
-            po_size_gender.packing_data.push({gender:"",pr_po_packing:[]});
+            po_size_gender.packing_data.push({gender:"",pr_po_packing:[],cbm:"",gross_weight:"",net_weight:""});
         },
         removeGenderSize(i,po_size_gender)
         {
@@ -4292,6 +4345,9 @@ export default {
             {
                 this.fields.po_list[this.po_index].packing_data = this.po_size_gender.packing_data;
                 this.fields.po_list[this.po_index].pk_status = 1;
+                this.fields.po_list[this.po_index].cbm = this.po_size_gender.packing_data.reduce((total, {cbm}) => parseFloat(total) + parseFloat(cbm), 0);
+                this.fields.po_list[this.po_index].gross_weight = this.po_size_gender.packing_data.reduce((total, {gross_weight}) => parseFloat(total) + parseFloat(gross_weight), 0);
+                this.fields.po_list[this.po_index].net_weight = this.po_size_gender.packing_data.reduce((total, {net_weight}) => parseFloat(total) + parseFloat(net_weight), 0);
                 this.po_size_gender = {};
                 this.po_index = "";
                 this.poGenderSizeModal = false;

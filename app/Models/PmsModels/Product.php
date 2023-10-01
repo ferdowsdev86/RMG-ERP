@@ -44,6 +44,7 @@ class Product extends Model
         'is_yearly',
         'years',
         'is_onetime',
+        'is_service',
         'depreciation_start_date',
 
         'inventory_account_id',

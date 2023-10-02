@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Hr\Unit;
+use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -41,6 +42,25 @@ Route::get('hr/payroll/earn-leave-job', 'Hr\Payroll\BenefitsCalculationControlle
 
 Route::get('rtp', [HourlyProductionStatusController::class,'rtpIndex']);
 Route::get('rtp-details', [HourlyProductionStatusController::class,'rtpDetails']);
+
+Route::get('call-sse', function(Request $request) {
+	$response = new \Symfony\Component\HttpFoundation\StreamedResponse(function() use ($request) {
+		$initial = 0;
+		while(true) {
+			
+			echo 'data: ' . json_encode(['serial' => $initial]) . "\n\n";
+			ob_flush();
+			flush();
+			usleep(60000000);
+			$initial++;
+		}
+	});
+	$response->headers->set('Content-Type', 'text/event-stream');
+	$response->headers->set('X-Accel-Buffering', 'no');
+	$response->headers->set('Cach-Control', 'no-cache');
+
+	return $response;
+});
 
 Route::group(['middleware' => 'auth'], function(){
 

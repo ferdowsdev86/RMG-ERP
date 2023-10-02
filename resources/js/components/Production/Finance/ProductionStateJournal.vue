@@ -88,7 +88,7 @@
                                                             <th>Cutting</th>
                                                             <th>Sewing</th>
                                                             <td class="text-right">{{ data.cutting ? data.cutting.prod_qty : 0 }}</td>
-                                                            <td class="text-right">{{ currencyAsUsd(data.cutting ? data.cutting.cost : 0.0) }}</td>
+                                                            <td class="text-right">{{ currencyAsTaka(data.cutting ? data.cutting.cost : 0.0) }}</td>
                                                             <td class="text-right">
                                                                 <button v-if="data.cutting && data.cutting.cost > 0" type="button" class="btn btn-outline-primary pull-right" @click="generateJournal('cutting', data.cutting)"><i class="las la-plus-square"></i> Create Journal</button>
                                                             </td>
@@ -109,7 +109,7 @@
                                                                 
                                                             </td>
                                                             <td class="text-right">
-                                                                {{ currencyAsUsd(data.sewing && data.sewing.details && data.sewing.details.nonwash && data.sewing.details.nonwash.cost ? data.sewing.details.nonwash.cost : 0.0) }}
+                                                                {{ currencyAsTaka(data.sewing && data.sewing.details && data.sewing.details.nonwash && data.sewing.details.nonwash.cost ? data.sewing.details.nonwash.cost : 0.0) }}
                                                                 <!-- <tbody class="pull-right">
                                                                     <tr>
                                                                         <th>{{ data.sewing && data.sewing.details && data.sewing.details.nonwash && data.sewing.details.nonwash.cost ? data.sewing.details.nonwash.cost : 0.0 }}</th>
@@ -126,13 +126,13 @@
                                                         <tr>
                                                             <th>Wash</th>
                                                             <td class="text-right">{{ data.sewing && data.sewing.details && data.sewing.details.wash && data.sewing.details.wash.prod_qty ? data.sewing.details.wash.prod_qty : 0 }}</td>
-                                                            <td class="text-right">{{ currencyAsUsd(data.sewing && data.sewing.details && data.sewing.details.wash && data.sewing.details.wash.cost ? data.sewing.details.wash.cost : 0.0) }}</td>
+                                                            <td class="text-right">{{ currencyAsTaka(data.sewing && data.sewing.details && data.sewing.details.wash && data.sewing.details.wash.cost ? data.sewing.details.wash.cost : 0.0) }}</td>
                                                         </tr>
                                                         <tr>
                                                             <th>Wash</th>
                                                             <th>Finishing</th>
                                                             <td class="text-right">{{ data.wash ? data.wash.prod_qty : 0 }}</td>
-                                                            <td class="text-right">{{ currencyAsUsd(data.wash ? data.wash.cost : 0.0) }}</td>
+                                                            <td class="text-right">{{ currencyAsTaka(data.wash ? data.wash.cost : 0.0) }}</td>
                                                             <td class="text-right">
                                                                 <button v-if="data.wash && data.wash.cost > 0" type="button" class="btn btn-outline-primary pull-right" @click="generateJournal('wash', data.wash)"><i class="las la-plus-square"></i> Create Journal</button>
                                                             </td>
@@ -141,7 +141,7 @@
                                                             <th>Finishing</th>
                                                             <th>Packing</th>
                                                             <td class="text-right">{{ data.finishing ? data.finishing.prod_qty : 0 }}</td>
-                                                            <td class="text-right">{{ currencyAsUsd(data.finishing ? data.finishing.cost : 0.0) }}</td>
+                                                            <td class="text-right">{{ currencyAsTaka(data.finishing ? data.finishing.cost : 0.0) }}</td>
                                                             <td class="text-right">
                                                                 <button v-if="data.finishing && data.finishing.cost > 0" type="button" class="btn btn-outline-primary pull-right" @click="generateJournal('finishing', data.finishing)"><i class="las la-plus-square"></i> Create Journal</button>
                                                             </td>
@@ -150,7 +150,7 @@
                                                             <th>Packing</th>
                                                             <th>FG</th>
                                                             <td class="text-right">{{ data.packing ? data.packing.prod_qty : 0 }}</td>
-                                                            <td class="text-right">{{ currencyAsUsd(data.packing ? data.packing.cost : 0.0) }}</td>
+                                                            <td class="text-right">{{ currencyAsTaka(data.packing ? data.packing.cost : 0.0) }}</td>
                                                             <td class="text-right">
                                                                 <button v-if="data.packing && data.packing.cost > 0" type="button" class="btn btn-outline-primary pull-right" @click="generateJournal('packing', data.packing)"><i class="las la-plus-square"></i> Create Journal</button>
                                                             </td>

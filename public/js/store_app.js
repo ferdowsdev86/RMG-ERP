@@ -18577,6 +18577,20 @@ __webpack_require__.r(__webpack_exports__);
   name: "fabric_inspection",
   data: function data() {
     return {
+      additionalInfoBtnLoader: false,
+      additional_info_dialog: false,
+      additional_info_input: {
+        garments_qty: null,
+        group_qty: null,
+        ex_factory_dt: null,
+        season: null,
+        pc9_or_style: null,
+        wash_detail: null,
+        fabric_content: null,
+        fabric_stretchability: null,
+        fabric_weight: null,
+        measurement_complete_dt: null
+      },
       number_of_wash: 1,
       loader: true,
       btnLoader: false,
@@ -18687,6 +18701,61 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
+    additional_info_modal: function additional_info_modal() {
+      var _this2 = this;
+      this.additionalInfoBtnLoader = false;
+      this.additional_info_input.garments_qty = null;
+      this.additional_info_input.group_qty = null;
+      this.additional_info_input.ex_factory_dt = null;
+      this.additional_info_input.season = null;
+      this.additional_info_input.pc9_or_style = null;
+      this.additional_info_input.wash_detail = null;
+      this.additional_info_input.fabric_content = null;
+      this.additional_info_input.fabric_stretchability = null;
+      this.additional_info_input.fabric_weight = null;
+      this.additional_info_input.measurement_complete_dt = null;
+      axios.get("/store_inventory/inspection/fabric-inspection-additional-info-get", {
+        params: {
+          gate_in_id: this.item.gate_in_id,
+          ref_clr_name: this.item.ref_clr_name,
+          reference_clr_id: this.item.reference_clr_id,
+          reference_clr_code: this.item.reference_clr_code,
+          stl_id: this.item.stl_id
+        }
+      }).then(function (response) {
+        if (response.data.type === "success" && response.data.value) {
+          _this2.additional_info_input.garments_qty = response.data.value.garments_qty;
+          _this2.additional_info_input.group_qty = response.data.value.group_qty;
+          _this2.additional_info_input.ex_factory_dt = response.data.value.ex_factory_dt;
+          _this2.additional_info_input.season = response.data.value.season;
+          _this2.additional_info_input.pc9_or_style = response.data.value.pc9_or_style;
+          _this2.additional_info_input.wash_detail = response.data.value.wash_detail;
+          _this2.additional_info_input.fabric_content = response.data.value.fabric_content;
+          _this2.additional_info_input.fabric_stretchability = response.data.value.fabric_stretchability;
+          _this2.additional_info_input.fabric_weight = response.data.value.fabric_weight;
+          _this2.additional_info_input.measurement_complete_dt = response.data.value.measurement_complete_dt;
+        }
+        _this2.additional_info_dialog = true;
+      });
+    },
+    additional_info_update_or_create: function additional_info_update_or_create() {
+      var _this3 = this;
+      this.additionalInfoBtnLoader = true;
+      axios.post("/store_inventory/inspection/fabric-inspection-additional-info-update", {
+        gate_in_id: this.item.gate_in_id,
+        ref_clr_name: this.item.ref_clr_name,
+        reference_clr_id: this.item.reference_clr_id,
+        reference_clr_code: this.item.reference_clr_code,
+        stl_id: this.item.stl_id,
+        additional_info_input: this.additional_info_input
+      }).then(function (response) {
+        if (response.data.type === "success") {
+          $.notify(response.data.message, response.data.type);
+          _this3.additionalInfoBtnLoader = false;
+          _this3.additional_info_dialog = false;
+        }
+      });
+    },
     no_of_wash_generate: function no_of_wash_generate(number) {
       this.number_of_wash = this.number_of_wash + number;
       if (this.number_of_wash == '0') {
@@ -18730,17 +18799,17 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     common_before_wash_length_calc: function common_before_wash_length_calc(index) {
-      var _this2 = this;
+      var _this4 = this;
       Object.values(this.inspection_data).forEach(function (item) {
-        item.wash_data[index].before_wash_length = _this2.common_before_wash_length[index];
-        _this2.calculate_avg_length(item, index);
+        item.wash_data[index].before_wash_length = _this4.common_before_wash_length[index];
+        _this4.calculate_avg_length(item, index);
       });
     },
     common_before_wash_width_calc: function common_before_wash_width_calc(index) {
-      var _this3 = this;
+      var _this5 = this;
       Object.values(this.inspection_data).forEach(function (item) {
-        item.wash_data[index].before_wash_width = _this3.common_before_wash_width[index];
-        _this3.calculate_avg_width(item, index);
+        item.wash_data[index].before_wash_width = _this5.common_before_wash_width[index];
+        _this5.calculate_avg_width(item, index);
       });
     },
     setStyle: function setStyle(row) {
@@ -18750,7 +18819,7 @@ __webpack_require__.r(__webpack_exports__);
       row.stl_id = order_data.stl_id;
     },
     getFabricRollData: function getFabricRollData() {
-      var _this4 = this;
+      var _this6 = this;
       this.color = [], this.order_list = [], this.po_list = [], this.pi_list = [], axios.get("/store_inventory/inspection/fabric-inspection-entry", {
         params: {
           // challan_no: this.item.challan_no,
@@ -18762,17 +18831,17 @@ __webpack_require__.r(__webpack_exports__);
         }
       }).then(function (response) {
         if (response.data.type === "success") {
-          _this4.total_page = _.chunk(response.data.inspection_data, 30).length;
-          _this4.current_page = 0;
-          _this4.inspection_data = response.data.inspection_data;
-          _this4.color = response.data.color;
-          _this4.order_list = response.data.order_list;
-          _this4.po_list = response.data.po_list;
-          _this4.pi_list = response.data.gate_id_details;
-          _this4.shrinkage_group = response.data.shrinkage_group;
-          _this4.loader = false;
-          if (Object.values(_this4.inspection_data).length > 0) {
-            _this4.number_of_wash = Object.values(_this4.inspection_data[0].wash_data).length;
+          _this6.total_page = _.chunk(response.data.inspection_data, 30).length;
+          _this6.current_page = 0;
+          _this6.inspection_data = response.data.inspection_data;
+          _this6.color = response.data.color;
+          _this6.order_list = response.data.order_list;
+          _this6.po_list = response.data.po_list;
+          _this6.pi_list = response.data.gate_id_details;
+          _this6.shrinkage_group = response.data.shrinkage_group;
+          _this6.loader = false;
+          if (Object.values(_this6.inspection_data).length > 0) {
+            _this6.number_of_wash = Object.values(_this6.inspection_data[0].wash_data).length;
           }
         }
       });
@@ -58563,7 +58632,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-md-9",
+    staticClass: "col-md-7",
     staticStyle: {
       display: "flex",
       "align-items": "start"
@@ -58594,6 +58663,23 @@ var render = function render() {
       "font-size": "1.2em"
     }
   }, [_vm._v("\n                                        " + _vm._s(_vm.pi_list[0].art_name) + "\n                                    ")]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-2"
+  }, [_c("button", {
+    staticClass: "btn bg-success btn-sm",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.additional_info_modal();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-clipboard",
+    attrs: {
+      "aria-hidden": "true"
+    }
+  })])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3",
     staticStyle: {
       display: "flex",
@@ -59966,7 +60052,366 @@ var render = function render() {
         _vm.current_page++;
       }
     }
-  }, [_vm._v("Next")])])])])]);
+  }, [_vm._v("Next")])])])]), _vm._v(" "), _c("v-app", [_c("v-dialog", {
+    attrs: {
+      persistent: "",
+      "max-width": "500px"
+    },
+    model: {
+      value: _vm.additional_info_dialog,
+      callback: function callback($$v) {
+        _vm.additional_info_dialog = $$v;
+      },
+      expression: "additional_info_dialog"
+    }
+  }, [_c("v-card", [_c("v-card-title", {
+    staticClass: "modal-card-title"
+  }, [_c("h6", {
+    staticClass: "font-weight-bold modal-h4 text-center",
+    staticStyle: {
+      "font-size": "12px"
+    }
+  }, [_vm._v("\n                        " + _vm._s(_vm.invoice_no) + " - " + _vm._s(_vm.clr_name) + " - \n                        "), typeof _vm.pi_list[0] !== "undefined" ? _c("span", {
+    staticStyle: {
+      "font-size": "12px"
+    }
+  }, [_vm._v("\n                            " + _vm._s(_vm.pi_list[0].art_name) + "\n                        ")]) : _vm._e()]), _vm._v(" "), _c("v-spacer"), _vm._v(" "), _c("button", {
+    staticClass: "btn bg-danger btn-sm",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: function click($event) {
+        _vm.additional_info_dialog = false;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-times"
+  })])], 1), _vm._v(" "), _c("v-card-text", {
+    staticClass: "card-padding"
+  }, [_c("v-container", [_c("div", {
+    staticClass: "row pt-2"
+  }, [_c("div", {
+    staticClass: "col-sm-6 py-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.additional_info_input.garments_qty,
+      expression: "additional_info_input.garments_qty"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      id: "garments_qty",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.additional_info_input.garments_qty
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.additional_info_input, "garments_qty", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "garments_qty"
+    }
+  }, [_vm._v("Garments Qty")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-6 py-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.additional_info_input.group_qty,
+      expression: "additional_info_input.group_qty"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      id: "group_qty",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.additional_info_input.group_qty
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.additional_info_input, "group_qty", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "group_qty"
+    }
+  }, [_vm._v("Group Qty")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-6 py-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.additional_info_input.ex_factory_dt,
+      expression: "additional_info_input.ex_factory_dt"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "ex_factory_dt",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.additional_info_input.ex_factory_dt
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.additional_info_input, "ex_factory_dt", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "ex_factory_dt"
+    }
+  }, [_vm._v("EX Factory DT")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-6 py-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.additional_info_input.season,
+      expression: "additional_info_input.season"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "season",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.additional_info_input.season
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.additional_info_input, "season", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "season"
+    }
+  }, [_vm._v("Season")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-6 py-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.additional_info_input.pc9_or_style,
+      expression: "additional_info_input.pc9_or_style"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "pc9_or_style",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.additional_info_input.pc9_or_style
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.additional_info_input, "pc9_or_style", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "pc9_or_style"
+    }
+  }, [_vm._v("PC9/Style")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-6 py-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.additional_info_input.wash_detail,
+      expression: "additional_info_input.wash_detail"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "wash_detail",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.additional_info_input.wash_detail
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.additional_info_input, "wash_detail", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "wash_detail"
+    }
+  }, [_vm._v("Wash Detail")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-6 py-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.additional_info_input.fabric_content,
+      expression: "additional_info_input.fabric_content"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "fabric_content",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.additional_info_input.fabric_content
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.additional_info_input, "fabric_content", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "fabric_content"
+    }
+  }, [_vm._v("Fabric Content")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-6 py-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.additional_info_input.fabric_stretchability,
+      expression: "additional_info_input.fabric_stretchability"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "fabric_stretchability",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.additional_info_input.fabric_stretchability
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.additional_info_input, "fabric_stretchability", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "fabric_stretchability"
+    }
+  }, [_vm._v("Fabric Stretchability")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-6 py-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.additional_info_input.fabric_weight,
+      expression: "additional_info_input.fabric_weight"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "fabric_weight",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.additional_info_input.fabric_weight
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.additional_info_input, "fabric_weight", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "fabric_weight"
+    }
+  }, [_vm._v("Fabric Weight")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-6 py-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.additional_info_input.measurement_complete_dt,
+      expression: "additional_info_input.measurement_complete_dt"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "measurement_complete_dt",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.additional_info_input.measurement_complete_dt
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.additional_info_input, "measurement_complete_dt", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "measurement_complete_dt"
+    }
+  }, [_vm._v("Measurement Complete DT")])])])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+    staticClass: "btn btn-danger text-light btn-sm",
+    on: {
+      click: function click($event) {
+        _vm.additional_info_dialog = false;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-times"
+  }), _vm._v(" Close\n                    ")]), _vm._v(" "), _c("v-btn", {
+    staticClass: "btn btn-primary text-light btn-sm",
+    on: {
+      click: function click($event) {
+        return _vm.additional_info_update_or_create();
+      }
+    }
+  }, [_vm.additionalInfoBtnLoader === true ? _c("i", {
+    staticClass: "fa fa-spinner fa-spin"
+  }) : _c("i", {
+    staticClass: "fa fa-save"
+  }), _vm._v("\n                        Save\n                    ")])], 1)], 1)], 1)], 1)], 1);
 };
 var staticRenderFns = [function () {
   var _vm = this,

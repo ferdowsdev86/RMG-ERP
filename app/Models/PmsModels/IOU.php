@@ -36,6 +36,10 @@ class IOU extends BaseModel
     {
         return $this->belongsTo(User::class,'created_by','id');
     }
+    public function iou_approver()
+    {
+        return $this->belongsTo(User::class,'iou_approved_by','id');
+    }
 
     public function employee()
     {
@@ -104,9 +108,9 @@ class IOU extends BaseModel
 
     private function get_datatable_query()
     {
-        $this->column_order = ['id', 'iou_code', 'iou_date',null, 'total_amount','status', 'approved_status', null];
+        $this->column_order = ['id', 'iou_code', 'iou_date',null, 'total_amount','iou_approval_status','status', 'approval_status', null];
 
-        $query = self::with(['ijo','approver:id,name,associate_id','receiver:id,name,associate_id']);
+        $query = self::with(['ijo','employee:id,name,associate_id']);
 
         //search query
         if (!empty($this->_iou_code)) {
@@ -155,4 +159,54 @@ class IOU extends BaseModel
     /******************************************
      * * * End :: Custom Datatable Code * * *
     *******************************************/
+    private function get_datatable_query_finance()
+    {
+        $this->column_order = ['id', 'iou_code', 'iou_date',null, 'total_amount','employee','status', 'approval_status', null];
+
+        $query = self::with(['ijo','approver:id,name,associate_id','employee:id,name,associate_id'])->where([['iou_approval_status',1],['status',1]]);
+
+        //search query
+        if (!empty($this->_iou_code)) {
+            $query->where('iou_code', 'like', '%' . $this->_iou_code . '%');
+        }
+        if (!empty($this->_iou_date)) {
+            $query->where('iou_date', $this->_iou_date);
+        }
+
+        if (!empty($this->_status)) {
+            $query->where('status', $this->_status);
+        }
+        if (!empty($this->_approved_status)) {
+            $query->where('approved_status', $this->_approved_status);
+        }
+
+
+        //order by data fetching code
+        if (isset($this->orderValue) && isset($this->dirValue)) { //orderValue is the index number of table header and dirValue is asc or desc
+            $query->orderBy($this->column_order[$this->orderValue], $this->dirValue); //fetch data order by matching column
+        } else if (isset($this->order)) {
+            $query->orderBy(key($this->order), $this->order[key($this->order)]);
+        }
+        return $query;
+    }
+
+    public function getDatatableListFinance()
+    {
+        $query = $this->get_datatable_query_finance();
+        if ($this->lengthVlaue != -1) {
+            $query->offset($this->startVlaue)->limit($this->lengthVlaue);
+        }
+        return $query->get();
+    }
+
+    public function count_filtered_finance()
+    {
+        $query = $this->get_datatable_query();
+        return $query->get()->count();
+    }
+
+    public function count_all_finance()
+    {
+        return self::toBase()->get()->count();
+    }
 }

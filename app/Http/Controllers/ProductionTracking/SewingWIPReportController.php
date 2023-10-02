@@ -159,6 +159,8 @@ class SewingWIPReportController extends Controller
             $getTarget = collect($getTarget)->map(function($q)use($floor, $line){
                 $q->floor_name = $floor[$q->hr_floor_id]['hr_floor_name']??'';
                 $q->line_name = $line[$q->hr_line_id]['hr_line_name']??'';
+                $q->serial = $line[$q->hr_line_id]['serial']??'';
+
                 return $q;
             });
 
@@ -235,7 +237,7 @@ class SewingWIPReportController extends Controller
             // });
           
 
-            $prodData = collect($getTarget)->sortBy('line_name')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData){
+            $prodData = collect($getTarget)->sortBy('serial')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData){
                 
                 return collect($f)->map(function($l)use($floor, $line,$detailsProData){
                     $l->value = collect($detailsProData)->where('hr_line_id', $l->hr_line_id)->values();
@@ -305,6 +307,8 @@ class SewingWIPReportController extends Controller
             $getTarget = collect($getTarget)->map(function($q)use($floor, $line){
                 $q->floor_name = $floor[$q->hr_floor_id]['hr_floor_name']??'';
                 $q->line_name = $line[$q->hr_line_id]['hr_line_name']??'';
+                $q->serial = $line[$q->hr_line_id]['serial']??'';
+                
                 return $q;
             });
 
@@ -379,7 +383,7 @@ class SewingWIPReportController extends Controller
             });*/
           
 
-            $dailyProductionStatusData = collect($getTarget)->sortBy('line_name')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData){
+            $dailyProductionStatusData = collect($getTarget)->sortBy('serial')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData){
                 
                 return collect($f)->map(function($l)use($floor, $line,$detailsProData){
                     $l->value = collect($detailsProData)->where('hr_line_id', $l->hr_line_id)->values();

@@ -344,7 +344,7 @@
                                                     Previous Packing Qty
                                                 </th>
                                                 <th scope="col" style="width: 100px">
-                                                    Packing Qty
+                                                    <input type="number" @keyup.enter="Select_common_Packing_qty(inputField.po_size_qty[selected_po_id])" v-model="select_common_packing_qty" style="width: 100%;border: 1px solid cadetblue; border-radius: 5px; text-align: center; background: white;" placeholder="Packing Qty" data-toggle="tooltip" data-placement="bottom" title="Press Enter for Execution"/>
                                                 </th>                                                
                                                 <th v-if="inputField.buyer=='51'&& kits_column" scope="col" style="width: 55px" data-toggle="tooltip" data-placement="bottom" title="Press Enter for Execution" class="p-1">                                                    
                                                     <input type="number" @keyup.enter="Select_common_kits(inputField.po_size_qty[selected_po_id])" v-model="select_common_kits" style="width: 50px;border: 1px solid cadetblue; border-radius: 5px; text-align: center; background: white;" placeholder="Kits" data-toggle="tooltip" data-placement="bottom" title="Press Enter for Execution"/>
@@ -829,6 +829,7 @@ export default {
     name: "Packing_list",
     data() {
         return {
+            select_common_packing_qty: null,
             grand_total_carton_qty: null,
             grand_total_cbm: null,
             grand_total_net_weight: null,
@@ -1048,7 +1049,7 @@ export default {
                     } else if (isNaN(measurement_array[0]) || isNaN(measurement_array[1]) || isNaN(measurement_array[2])) {
                         $.notify("Please Follow this pattern xx/yy/zz", "error");
                     } else {
-                        item.carton_info[key].cbm = ((parseFloat(measurement_array[0]) / 100) * (parseFloat(measurement_array[1]) / 100) * (parseFloat(measurement_array[2])) * parseFloat(carton_qty)).toFixed(2);
+                        item.carton_info[key].cbm = ((parseFloat(measurement_array[0]) / 100) * (parseFloat(measurement_array[1]) / 100) * (parseFloat(measurement_array[2]) / 100) * parseFloat(carton_qty)).toFixed(2);
                         this.calculate_total_cbm(item);
                     }
                 }
@@ -1061,7 +1062,7 @@ export default {
                     } else if (isNaN(measurement_array[0]) || isNaN(measurement_array[1]) || isNaN(measurement_array[2])) {
                         $.notify("Please Follow this pattern xx/yy/zz", "error");
                     } else {
-                        item.carton_info[key].cbm = ((parseFloat(measurement_array[0]) / 100) * (parseFloat(measurement_array[1]) / 100) * (parseFloat(measurement_array[2])) * parseFloat(carton_qty)).toFixed(2);
+                        item.carton_info[key].cbm = ((parseFloat(measurement_array[0]) / 100) * (parseFloat(measurement_array[1]) / 100) * (parseFloat(measurement_array[2]) / 100) * parseFloat(carton_qty)).toFixed(2);
                         this.calculate_total_cbm(item);
                     }
                 }
@@ -1772,6 +1773,12 @@ export default {
                 val.kits = this.select_common_kits;
             });
             this.calculatePoPackingKits(po_data);
+        },
+        Select_common_Packing_qty(po_data) {
+            po_data.forEach(val => {
+                val.packing_qty = this.select_common_packing_qty;
+            });
+            this.calculatePoPackingQty(po_data);
         },
         Select_common_Measurement(po_data) {
             if (this.inputField.buyer == '51' && this.inputField.po_carton_info[this.selected_po_id].packing_type == 'solid') {

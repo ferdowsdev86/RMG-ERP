@@ -99,9 +99,10 @@ class DailyProductionController extends Controller
             $getTarget = collect($getTarget)->map(function($q)use($floor, $line){
                 $q->floor_name = $floor[$q->hr_floor_id]['hr_floor_name'] ?? '';
                 $q->line_name = $line[$q->hr_line_id]['hr_line_name'] ?? '';
+                $q->serial = $line[$q->hr_line_id]['serial'] ?? '';
 
                 return $q;
-            })->sortBy('line_name');
+            })->sortBy('serial');
 
             // dd($getTarget);
             $targetId = collect($getTarget)->pluck('id');
@@ -299,7 +300,7 @@ class DailyProductionController extends Controller
                 return $p;
             });
             // dd($detailsProData, $getTarget);
-            $prodData = collect($getTarget)->sortBy('line_name')->groupBy('hr_floor_id', true)->map(function($f, $fk) use ($floor, $line, $detailsProData){
+            $prodData = collect($getTarget)->sortBy('serial')->groupBy('hr_floor_id', true)->map(function($f, $fk) use ($floor, $line, $detailsProData){
                 return collect($f)->map(function($l) use ($floor, $line,$detailsProData) {
                     $l->value = collect($detailsProData)->where('pt_daily_line_target_id', $l->id)->values();
                     $l->floor_name = $floor[$l->hr_floor_id]['hr_floor_name'];

@@ -11,6 +11,7 @@ use App\Models\StoreInventory\GateIn;
 use App\Services\Common\CommonService;
 use App\Exports\StoreInventory\HeadCut;
 use App\Models\PmsModels\Accounts\Entry;
+use App\Models\StoreInventory\GateInGrn;
 use App\Services\Finance\FinanceService;
 use App\Models\Commercial\ImportCfCharge;
 use App\Models\StoreInventory\GateInDetails;
@@ -3726,16 +3727,22 @@ class InitialInventoryController extends Controller
 
                 $import_child_pi = DB::table('mbmcomm.import_child_pi as icp')
                 ->join('mr_cat_item as mci','icp.mr_cat_item_id','mci.id')
+                ->join('cm_pi_details as cpd','icp.cm_pi_details_id','cpd.id')
                 ->whereIn('icp.import_child_item_details_id',$import_child_details_id)
-                ->select('icp.imp_value','icp.cm_pi_details_id','icp.mr_cat_item_id',
+                ->select('icp.imp_value','icp.qty','icp.cm_pi_details_id','icp.mr_cat_item_id','cpd.order_id','cpd.mr_order_bom_costing_booking_id','cpd.bom_type',
                 'icp.cm_pi_master_id',DB::raw("CASE WHEN icp.mr_cat_item_mcat_id = 1 THEN 1 ELSE 2 END as mr_cat_item_mcat_id"),'mci.inventory_account_id')->get();
 
                 $items = collect($import_child_pi)->groupBy('mr_cat_item_mcat_id')->map(function($q){
                     $item = collect($q)->first();
                     return (object)[
                         'cm_pi_master_id' => $item->cm_pi_master_id,
+                        'cm_pi_details_id' => $item->cm_pi_details_id,
                         'mr_cat_item_mcat_id' => $item->mr_cat_item_mcat_id,
                         'inventory_account_id' => $item->inventory_account_id,
+                        "order_id"=> $item->order_id,
+                        "mr_order_bom_costing_booking_id"=>$item->mr_order_bom_costing_booking_id,
+                        "bom_type"=> $item->bom_type,
+                        'qty' => collect($q)->sum('qty'),
                         'value' => number_format(collect($q)->sum('imp_value'),2,'.',''),
                     ];
                 })->values();
@@ -3767,6 +3774,7 @@ class InitialInventoryController extends Controller
 
                 $item_data = [];
                 foreach ($items as $item) {
+
                     $inventory_account = DB::table('pms.chart_of_accounts')->where('id',$item->inventory_account_id)->first();
                     $git_account = collect(DB::table('pms.chart_of_accounts')
                     ->whereIn('code',[102010101,102010102,102010103,102010104,102010105,102010106,102010107,102010108,102010109,102010110,102010111])
@@ -3792,6 +3800,25 @@ class InitialInventoryController extends Controller
                     $total_amount = number_format($product_price + $lc_charge + $insurance_charge + $cnf_commission + $custom_duties
                      + $port_charge + $demmurrage_charge + $micellaneous_cost + $freight_charge + $terminal_handling_charge,2,'.','');
 
+                     GateInGrn::create(collect($item)->merge([
+                        'gi_id' => $gi_id,
+                        'amount_bdt' => $total_amount,
+                        'charges' => json_encode([
+                            'product_price'=>$product_price,
+                            'lc_charge'=>$lc_charge,
+                            'insurance_charge'=>$insurance_charge,
+                            'cnf_commission'=>$cnf_commission,
+                            'custom_duties'=>$custom_duties,
+                            'port_charge'=>$port_charge,
+                            'demmurrage_charge'=>$demmurrage_charge,
+                            'micellaneous_cost'=>$micellaneous_cost,
+                            'freight_charge'=>$freight_charge,
+                            'terminal_handling_charge'=>$terminal_handling_charge
+                        ]),
+                        'consignment_value' => $consignment_value,
+                        'unit_price' => number_format($total_amount/$item->qty,2,'.',''),
+                        ])->all()
+                    );
                      array_push($item_data, [
                         'cost_centre_id' => $cost_center ? $cost_center->id : null,
                         'chart_of_account_id' => $item->inventory_account_id,

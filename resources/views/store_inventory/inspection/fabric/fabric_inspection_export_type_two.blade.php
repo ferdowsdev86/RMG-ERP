@@ -41,7 +41,11 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
                     Gmt&nbsp;Qty:
                 </b>
             </td>
-            <td></td>
+            <td>
+                <b>
+                    {{ $export['additional_info']->garments_qty??null }}
+                </b>
+            </td>
             <td colspan="2">
             </td>
             <td style="font-size: large;text-align: right;">
@@ -100,7 +104,11 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
                     Group&nbsp;Qty:
                 </b>
             </td>
-            <td></td>
+            <td>
+                <b>
+                    {{ $export['additional_info']->group_qty??null }}
+                </b>
+            </td>
             <td>
             </td>
             <td colspan="2" style="font-size: large;text-align: right;">
@@ -126,7 +134,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td style="font-size: large;">
                 <b>
-
+                    {{ $export['additional_info']->pc9_or_style??null }}
                 </b>
             </td>
             <td style="font-size: large;">
@@ -139,7 +147,11 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
                     Ex&nbsp;Fty&nbsp;Dt:
                 </b>
             </td>
-            <td></td>
+            <td>
+                <b>
+                    {{ $export['additional_info']->ex_factory_dt??null }}
+                </b>
+            </td>
             <td>
             </td>
             <td colspan="2" style="font-size: large;text-align: right;">
@@ -147,6 +159,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td style="font-size: large;">
                 <b>
+                    {{ $export['additional_info']->wash_detail??null }}
                 </b>
             </td>
         </tr>
@@ -179,7 +192,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td style="font-size: large;">
                 <b>
-                    {{ $export['gate']->composition }}
+                    {{ $export['additional_info']->fabric_content??null }}
                 </b>
             </td>
         </tr>
@@ -206,6 +219,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td style="font-size: large;background:#ffd966;">
                 <b>
+                    {{ $export['additional_info']->season??null }}
                 </b>
             </td>
             <td>
@@ -215,7 +229,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td style="font-size: large;">
                 <b>
-
+                    {{ $export['additional_info']->fabric_stretchability??null }}
                 </b>
             </td>
             <td style="font-size: large;background:#ffd966;">
@@ -225,6 +239,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td style="font-size: large;background:#ffd966;">
                 <b>
+                    {{ $export['additional_info']->fabric_weight??null }}
                 </b>
             </td>
             <td></td>

@@ -1,0 +1,13 @@
+@extends('production._layout')
+@section('title', 'Hourly Production Status')
+@section('main-content')
+    <div class="main-content">
+        <div class="main-content-inner">
+            <rtp-index :attributes="{{ json_encode($data) }}"></rtp-index>
+        </div>
+        <video width="320" height="240" autoplay loop muted style="position: absolute; bottom: 0; right: 0; z-index:-1">
+            <source src="aql-low-res.mp4" type="video/mp4" />
+            Your browser does not support the video tag.
+        </video>
+    </div>
+@endsection

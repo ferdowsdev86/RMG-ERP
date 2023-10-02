@@ -3739,18 +3739,36 @@ class InitialInventoryController extends Controller
                         'cm_pi_details_id' => $item->cm_pi_details_id,
                         'mr_cat_item_mcat_id' => $item->mr_cat_item_mcat_id,
                         'inventory_account_id' => $item->inventory_account_id,
-                        "order_id"=> $item->order_id,
-                        "mr_order_bom_costing_booking_id"=>$item->mr_order_bom_costing_booking_id,
-                        "bom_type"=> $item->bom_type,
-                        'qty' => collect($q)->sum('qty'),
+                        // "order_id"=> $item->order_id,
+                        // "mr_order_bom_costing_booking_id"=>$item->mr_order_bom_costing_booking_id,
+                        // "bom_type"=> $item->bom_type,
+                        // 'qty' => collect($q)->sum('qty'),
                         'value' => number_format(collect($q)->sum('imp_value'),2,'.',''),
+                        'pi_items' => collect($q)->groupBy('cm_pi_details_id')->map(function($p){
+                            $pitem = collect($p)->first();
+                            return (object)[
+                                'cm_pi_master_id' => $pitem->cm_pi_master_id,
+                                'cm_pi_details_id' => $pitem->cm_pi_details_id,
+                                'mr_cat_item_mcat_id' => $pitem->mr_cat_item_mcat_id,
+                                'inventory_account_id' => $pitem->inventory_account_id,
+                                'mr_cat_item_id'       => $pitem->mr_cat_item_id,
+                                "order_id"=> $pitem->order_id,
+                                "mr_order_bom_costing_booking_id"=>$pitem->mr_order_bom_costing_booking_id,
+                                "bom_type"=> $pitem->bom_type,
+                                'qty' => collect($p)->sum('qty'),
+                                'value' => number_format(collect($p)->sum('imp_value'),2,'.',''),
+                            ];
+                        })->values()
                     ];
                 })->values();
+          
+                
 
                 $btb_charge = collect(Entry::where('subject_id',$btb_master_id)->whereIn('subject_type',['lc_insurance',
                 'lc_charge'])->orderBy('id')->get())->groupBy('subject_type')->map(function($q){
                     return collect($q)->first();
                 });
+               
                 $import_git_bank = Entry::where('subject_id',$cm_bank_acpt_id)
                 ->where('subject_type','git_bank_acceptane_imp')->orderBy('id')->first();
 
@@ -3766,7 +3784,7 @@ class InitialInventoryController extends Controller
                 'git_terminal_handling_charge'])->orderBy('id')->get())->groupBy('subject_type')->map(function($q){
                     return collect($q)->first();
                 });
-
+                
                 $systemCurrency = systemCurrency();
                 $systemExchangeRates = getExchangeRates($systemCurrency->id, date('Y-m-d'), date('H:i:s'),$import_git_bank->exchange_rate_id);
                 $exchangeRateId = isset($systemExchangeRates['rate']->id) ? $systemExchangeRates['rate']->id : false;
@@ -3781,12 +3799,45 @@ class InitialInventoryController extends Controller
                     ->select('id','code','name')->get())->groupBy('code')->map(function($q){
                         return collect($q)->first();
                     });
-                    // $btb_amend = DB::table('mbmcomm.btb_child_pi as bcp')
-                    // ->join('mbmcomm.btb_child as bc','bcp.btb_child_id','bc.id')
-                    // ->where('bcp.cm_pi_master_id',$item->cm_pi_master_id)
-                    // ->first();
-                    $product_price = number_format($item->value * $exchangeRate,2,'.','');
+                    $tta = 0;
+                    foreach ($item->pi_items as $pi_item) {
+                        $pi_item_price = number_format($pi_item->value * $exchangeRate,2,'.','');
+                        $plc_charge = isset($btb_charge['lc_charge']) && $consignment_value > 0 ? number_format(($btb_charge['lc_charge']->debit/$consignment_value) * $pi_item_price,2,'.','') : 0;
+                        $pinsurance_charge = isset($btb_charge['lc_insurance']) && $consignment_value > 0 ?  number_format(($btb_charge['lc_insurance']->debit/$consignment_value) * $pi_item_price,2,'.','') : 0;
+                        $pcnf_commission = isset($import_charge['git_cnf_commission']) && $consignment_value > 0 ?  number_format(($import_charge['git_cnf_commission']->debit/$consignment_value) * $pi_item_price,2,'.','') : 0;
+                        $pcustom_duties = isset($import_charge['git_custom_duties']) && $consignment_value > 0 ?  number_format(($import_charge['git_custom_duties']->debit/$consignment_value) * $pi_item_price,2,'.','') : 0;
+                        $pport_charge = isset($import_charge['git_port_charge']) && $consignment_value > 0 ?  number_format(($import_charge['git_port_charge']->debit/$consignment_value) * $pi_item_price,2,'.','') : 0;
+                        $pdemmurrage_charge = isset($import_charge['git_demmurrage_charge']) && $consignment_value > 0 ?  number_format(($import_charge['git_demmurrage_charge']->debit/$consignment_value) * $pi_item_price,2,'.','') : 0;
+                        $pmicellaneous_cost = isset($import_charge['git_micellaneous_cost']) && $consignment_value > 0 ?  number_format(($import_charge['git_micellaneous_cost']->debit/$consignment_value) * $pi_item_price,2,'.','') : 0;
+                        $pfreight_charge = isset($import_charge['git_freight_charge']) && $consignment_value > 0 ?  number_format(($import_charge['git_freight_charge']->debit/$consignment_value) * $pi_item_price,2,'.','') : 0;
+                        $pterminal_handling_charge = isset($import_charge['git_terminal_handling_charge']) && $consignment_value > 0 ?  number_format(($import_charge['git_terminal_handling_charge']->debit/$consignment_value) * $pi_item_price,2,'.','') : 0;
 
+                        $pi_item_total_amount = number_format($pi_item_price + $plc_charge + $pinsurance_charge + $pcnf_commission + $pcustom_duties
+                        + $pport_charge + $pdemmurrage_charge + $pmicellaneous_cost + $pfreight_charge + $pterminal_handling_charge,2,'.','');
+                        
+                        GateInGrn::create(collect($pi_item)->merge([
+                            'gi_id' => $gi_id,
+                            'amount_bdt' => $pi_item_total_amount,
+                            'charges' => json_encode([
+                                'item_value'=>$pi_item_price,
+                                'lc_charge'=>$plc_charge,
+                                'insurance_charge'=>$pinsurance_charge,
+                                'cnf_commission'=>$pcnf_commission,
+                                'custom_duties'=>$pcustom_duties,
+                                'port_charge'=>$pport_charge,
+                                'demmurrage_charge'=>$pdemmurrage_charge,
+                                'micellaneous_cost'=>$pmicellaneous_cost,
+                                'freight_charge'=>$pfreight_charge,
+                                'terminal_handling_charge'=>$pterminal_handling_charge
+                            ]),
+                            'consignment_value' => $consignment_value,
+                            'unit_price' => number_format($pi_item_total_amount/$pi_item->qty,3,'.',''),
+                            'exc_rate' => $exchangeRate,
+                            ])->all()
+                        );
+                    }
+                    
+                    $product_price = number_format($item->value * $exchangeRate,2,'.','');
                     $lc_charge = isset($btb_charge['lc_charge']) && $consignment_value > 0 ? number_format(($btb_charge['lc_charge']->debit/$consignment_value) * $product_price,2,'.','') : 0;
                     $insurance_charge = isset($btb_charge['lc_insurance']) && $consignment_value > 0 ?  number_format(($btb_charge['lc_insurance']->debit/$consignment_value) * $product_price,2,'.','') : 0;
                     $cnf_commission = isset($import_charge['git_cnf_commission']) && $consignment_value > 0 ?  number_format(($import_charge['git_cnf_commission']->debit/$consignment_value) * $product_price,2,'.','') : 0;
@@ -3799,27 +3850,8 @@ class InitialInventoryController extends Controller
 
                     $total_amount = number_format($product_price + $lc_charge + $insurance_charge + $cnf_commission + $custom_duties
                      + $port_charge + $demmurrage_charge + $micellaneous_cost + $freight_charge + $terminal_handling_charge,2,'.','');
-
-                     GateInGrn::create(collect($item)->merge([
-                        'gi_id' => $gi_id,
-                        'amount_bdt' => $total_amount,
-                        'charges' => json_encode([
-                            'product_price'=>$product_price,
-                            'lc_charge'=>$lc_charge,
-                            'insurance_charge'=>$insurance_charge,
-                            'cnf_commission'=>$cnf_commission,
-                            'custom_duties'=>$custom_duties,
-                            'port_charge'=>$port_charge,
-                            'demmurrage_charge'=>$demmurrage_charge,
-                            'micellaneous_cost'=>$micellaneous_cost,
-                            'freight_charge'=>$freight_charge,
-                            'terminal_handling_charge'=>$terminal_handling_charge
-                        ]),
-                        'consignment_value' => $consignment_value,
-                        'unit_price' => number_format($total_amount/$item->qty,2,'.',''),
-                        ])->all()
-                    );
-                     array_push($item_data, [
+   
+                    array_push($item_data, [
                         'cost_centre_id' => $cost_center ? $cost_center->id : null,
                         'chart_of_account_id' => $item->inventory_account_id,
                         'debit' => $total_amount,

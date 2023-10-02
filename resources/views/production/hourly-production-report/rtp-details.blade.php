@@ -21,4 +21,23 @@
         location.reload();    
     }, 300000);
 </script>
+
+<script>
+      //$(".badge").hide();
+      if(typeof(EventSource) !== "undefined") {
+        var source = new EventSource("/call-sse");
+        source.addEventListener('message', event => {
+                let data = JSON.parse(event.data);
+                console.log(data);
+            }, false);
+        source.addEventListener('error', event => {
+            if (event.readyState == EventSource.CLOSED) {
+                console.log('Event was closed');
+                console.log(EventSource);
+            }
+        }, false);
+      } else {
+        console.log("Sorry, your browser does not support server-sent events...");
+      }
+  </script>
 @endsection

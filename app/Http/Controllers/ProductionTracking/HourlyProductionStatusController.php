@@ -2,20 +2,21 @@
 
 namespace App\Http\Controllers\ProductionTracking;
 
-use App\Http\Controllers\Controller;
-use App\Http\Requests\ProductionTracking\HourlyProductionOutputRequest;
-use App\Models\Merch\Operation;
-use App\Services\ProductionTracking\DailyProductionListService;
+use Carbon\Carbon;
+use App\Models\Hr\Floor;
 use Illuminate\Http\Request;
+use App\Models\Merch\Operation;
 use App\Models\Merch\PoSizeQty;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Resources\Json\JsonResource;
 use App\Models\ProductionTracking\HourlyProductionOutput;
 use App\Models\ProductionTracking\Sewing\DailyLineTarget;
 use App\Models\ProductionTracking\Sewing\DailyProduction;
+use App\Services\ProductionTracking\DailyProductionListService;
 use App\Services\ProductionTracking\HourlyProductionOutputService;
-use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use App\Models\Hr\Floor;
+use App\Http\Requests\ProductionTracking\HourlyProductionOutputRequest;
 
 class HourlyProductionStatusController extends Controller
 {
@@ -76,11 +77,262 @@ class HourlyProductionStatusController extends Controller
         }
     }
 
+    public function rtpIndex()
+    {
+        $data = [];
+        $data['units'] = DB::table('hr_unit')->select('hr_unit_id', 'hr_unit_short_name')->whereIn('hr_unit_id', [1,2,3,8])->get()->toArray();
+        $data['floors'] = DB::table('hr_floor')
+                                ->distinct()
+                                ->select('hr_floor.hr_floor_name', 'hr_floor.hr_floor_id', 'hr_floor.hr_floor_unit_id')
+                                ->join('hr_line', 'hr_line.hr_line_floor_id', 'hr_floor.hr_floor_id')
+                                ->whereIn('hr_floor.hr_floor_unit_id', [1,2,3,8])
+                                ->where('hr_line.opr_id', 2)
+                                ->get()->groupBy('hr_floor_unit_id')->toArray();
+        $data['current_date'] = Carbon::now()->format('Y-m-d');
+
+        return view('production.hourly-production-report.rtp-index', compact('data'));
+    }
+
+    public function rtpDetails(Request $request)
+    {
+        $isAllReport = false;
+        if (!$request->has('floor') || $request->floor == 'all') {
+            $isAllReport = true;
+        }
+
+        $data = $this->_hourlyProductionDetails($request);
+
+        $data['is_all_report'] = $isAllReport;
+        $data['floors'] = collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id');
+        $data['lines'] = collect(line_by_id())->pluck('hr_line_name', 'hr_line_id');
+        $data['production_date'] = Carbon::parse($request->date)->format('Y-m-d');
+
+        return view('production.hourly-production-report.rtp-details', compact('data'));
+    }
+
+    private function _hourlyProductionDetails(Request $request)
+    {
+        if (!$request->has('floor') || $request->floor == '' || is_null($request->floor)) {
+            $request->floor = 'all';
+        }
+        if ($request->floor != 'all') {
+            try {
+                $queryDailyLine = DailyLineTarget::select('id', 'hr_line_id', 'hour', 'target_qty', 'temp_target_qty')
+                    ->where('production_date', $request->date)->where('hr_unit_id', $request->unit_id);
+                
+                $queryDailyLine->where('hr_floor_id', $request->floor);
+                
+                $dailyLineTarget = $queryDailyLine->get();
+                
+                $data['daily_target'] = $dailyLineTarget->keyBy('hr_line_id')->toArray();
+                
+                $prodData = [];
+
+                $lineId = collect($dailyLineTarget)->pluck('hr_line_id');
+                $hourData = DB::table('hourly_production_outputs as h')
+                                ->select('h.production_date', 'dp.prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id', DB::raw("CASE WHEN pt.hour = 0 THEN '10' ELSE pt.hour END as production_hrs"), DB::raw("CASE WHEN pt.target_qty = 0 THEN pt.temp_target_qty ELSE pt.target_qty END as target_qty"), 'h.nth_hour', 'h.prod_qty', 'dp.prod_qty as daily_total')
+                                ->join('daily_productions as dp', 'dp.id', 'h.daily_production_id')
+                                ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                                ->where("h.production_date", $request->date)
+                                ->where("dp.status", "Out")
+                                ->whereIn("h.hr_line_id", $lineId)->get();
+                              
+                $main = [];
+
+                $largestNthHour = 0;
+
+                collect($hourData)->groupBy(['hr_line_id', 'nth_hour'])->map(function($lineQ, $lk) use (&$main, &$largestNthHour) {
+                    $main[$lk] = [];
+                    
+                    collect($lineQ)->map(function($hQ, $hk) use (&$main, $lk, &$largestNthHour) {
+                        $main[$lk]['hours'][$hk] = $hQ->sum('prod_qty');
+                        $main[$lk]['production_hours'] = (int)$hQ->first()->production_hrs;
+                        $main[$lk]['target_quantity'] = (int)$hQ->first()->target_qty;
+                        $maxNthHrOnThisItr = $hQ->max('nth_hour');
+                        if ($largestNthHour < $maxNthHrOnThisItr) {
+                            $largestNthHour = $maxNthHrOnThisItr;
+                        }
+
+                        return $hQ;
+                    });
+
+                    return $lineQ;
+                });
+ 
+                collect($main)->map(function($lineQ, $lineK) use (&$main, &$largestNthHour) {
+                    $main[$lineK]['total_production'] = collect($lineQ['hours'])->sum();
+                    $main[$lineK]['balance_production'] = $main[$lineK]['target_quantity'] - $main[$lineK]['total_production'];
+                    $main[$lineK]['average_target'] = round($main[$lineK]['target_quantity'] / $main[$lineK]['production_hours']);
+                    $lastHour = array_key_last($main[$lineK]['hours']); // entryed hours
+            
+                    if ($lastHour >= $main[$lineK]['production_hours']) {
+                        $main[$lineK]['current_target'] = $main[$lineK]['balance_production'];
+                        if ($largestNthHour < $lastHour) {
+                            $largestNthHour = $lastHour;
+                        }
+                    } else {
+                        $main[$lineK]['current_target'] = round($main[$lineK]['balance_production']/($main[$lineK]['production_hours'] - $lastHour));
+                        
+                        if ($largestNthHour < $main[$lineK]['production_hours']) {
+                            $largestNthHour = $main[$lineK]['production_hours'];
+                        }
+                    }
+                });
+    
+                $data['lines'] = collect(line_by_id())->pluck('hr_line_name', 'hr_line_id');
+    
+                $data['value'] = $main;
+                $data['largest_nth_hour'] = intval($largestNthHour);
+                $data['type'] = 'success';
+
+                return $data;
+            } catch (\Throwable $e) {
+                // dd($e->getMessage());
+                Log::debug($e->getMessage());
+    
+                $data['message'] = "Something went worng while generating report. Please try later. Thank you.";
+            }
+        } else {
+            try {
+                // DB::connection()->enableQueryLog();
+                $queryDailyLine = DailyLineTarget::select('id', 'hr_line_id', 'hour', 'target_qty', 'temp_target_qty', 'hr_floor_id')
+                        ->where('production_date', $request->date)->where('hr_unit_id', $request->unit_id);
+                if($request->floor != 'all') {
+                    $queryDailyLine->where('hr_floor_id', $request->floor);
+                }
+
+                $dailyLineTarget = $queryDailyLine->get();
+                // $x = DB::getQueryLog();
+                // dd($dailyLineTarget);
+
+                $data['daily_target'] = $queryDailyLine->get()->keyBy('hr_line_id')->groupBy('hr_floor_id', true);
+                
+                $lineId = collect($dailyLineTarget)->pluck('hr_line_id');
+                $hourData = DB::table('hourly_production_outputs as h')
+                                ->select('h.production_date', 'dp.prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id', DB::raw("CASE WHEN pt.hour = 0 THEN '10' ELSE pt.hour END as production_hrs"), DB::raw("CASE WHEN pt.target_qty = 0 THEN pt.temp_target_qty ELSE pt.target_qty END as target_qty"), 'h.nth_hour', 'h.prod_qty', 'dp.prod_qty as daily_total')
+                                ->join('daily_productions as dp', 'dp.id', 'h.daily_production_id')
+                                ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                                ->where("h.production_date", $request->date)
+                                ->where("dp.status", "Out")
+                                ->whereIn("h.hr_line_id", $lineId)->get();
+                $main = [];
+                $largestNthHour = 0;
+                collect($hourData)->groupBy(['hr_floor_id', 'hr_line_id', 'nth_hour'])->map(function($floorQ, $fk) use (&$main, $largestNthHour) {
+                   
+                    collect($floorQ)->map(function($lineQ, $lk) use (&$main, $fk, &$largestNthHour) {
+                      
+                        collect($lineQ)->map(function($hQ, $hk) use (&$main, $fk, $lk, &$largestNthHour) {
+                            $main[$fk][$lk]['line_id'] = $lk;
+                            $main[$fk][$lk]['hours'][$hk] = $hQ->sum('prod_qty');
+                            $main[$fk][$lk]['production_hours'] = (int)$hQ->first()->production_hrs;
+                            $main[$fk][$lk]['target_quantity'] = (int)$hQ->first()->target_qty;
+                            
+                            $maxNthHrOnThisItr = $hQ->max('nth_hour');
+                            if ($largestNthHour < $maxNthHrOnThisItr) {
+                                $largestNthHour = $maxNthHrOnThisItr;
+                            }
+                            return $hQ;
+                        });
+                        return $lineQ;
+                    });
+                    return $floorQ;
+                });
+
+
+                collect($main)->map(function($floorQ, $floorK) use (&$main, &$largestNthHour) {
+                    collect($floorQ)->map(function($lineQ, $lineK) use (&$main, &$largestNthHour, $floorK) {
+                        $main[$floorK][$lineK]['total_production'] = collect($lineQ['hours'])->sum();
+                        $main[$floorK][$lineK]['balance_production'] = $main[$floorK][$lineK]['target_quantity'] - $main[$floorK][$lineK]['total_production'];
+                        $main[$floorK][$lineK]['average_target'] = round($main[$floorK][$lineK]['target_quantity'] / $main[$floorK][$lineK]['production_hours']);
+                        $lastHour = array_key_last($main[$floorK][$lineK]['hours']); // entryed hours
+                
+                        if ($lastHour >= $main[$floorK][$lineK]['production_hours']) {
+                            $main[$floorK][$lineK]['current_target'] = $main[$floorK][$lineK]['balance_production'];
+                            
+                            if ($largestNthHour < $lastHour) {
+                                $largestNthHour = $lastHour;
+                            }
+                        } else {
+                            $main[$floorK][$lineK]['current_target'] = round($main[$floorK][$lineK]['balance_production']/($main[$floorK][$lineK]['production_hours'] - $lastHour));
+                            
+                            if ($largestNthHour < $main[$floorK][$lineK]['production_hours']) {
+                                $largestNthHour = $main[$floorK][$lineK]['production_hours'];
+                            }
+                        }
+                    });
+                });
+
+                collect($main)->map(function($floorQ, $floorK) use (&$main) {
+                    collect($floorQ)->map(function($lineQ, $lineK) use (&$main, $floorK) {
+                        collect($lineQ['hours'])->map(function($hrs, $hk) use (&$main, $floorK, $lineK) {
+                            $main[$floorK][$lineK]['_hours'][$hk]['value'] = $hrs;
+                            $main[$floorK][$lineK]['_hours'][$hk]['class'] = $hrs;
+                            if ($main[$floorK][$lineK]['average_target'] < $hrs) {
+                                $main[$floorK][$lineK]['_hours'][$hk]['class'] = 'table-success';
+                            } else {
+                                $main[$floorK][$lineK]['_hours'][$hk]['class'] = 'bg-danger text-warning font-weight-bold';
+                            }
+                        });
+                    });
+                });
+         
+                $head = [];
+                for ($i=0; $i <= $largestNthHour; $i++) { 
+                    $head[$i] = $i;
+                }
+     
+                $summary = [];
+                $summary['hours'] = collect($main)->map(function($q)use($head){
+                    $qHour = array_column($q, 'hours');
+                    return collect($head)->map(function($h)use($qHour){
+                        return collect($qHour)->sum($h)??0;
+                    });
+                });
+
+                $summary['target_qty'] = collect($data['daily_target'])->map(function ($q) {
+                    return $q->sum('target_qty');
+                });
+
+                $summary['total_target_qty'] = collect($summary['target_qty'])->sum();
+
+                $summary['total_production'] = collect($main)->map(function($q, $k) {
+                    return collect($q)->sum('total_production');
+                });
+
+                $summary['balance_production'] = collect($main)->map(function($q, $k) {
+                    return collect($q)->sum('balance_production');
+                });
+                $summary['total_hours'] = collect($head)->map(function($h) use ($summary) {
+                    return collect($summary['hours'])->sum($h);
+                });
+                $summary['total_total_production'] = collect($summary['total_production'])->sum();
+                $summary['total_balance_productions'] = collect($summary['balance_production'])->sum();
+              
+                $data['lines'] = collect(line_by_id())->pluck('hr_line_name', 'hr_line_id');
+                $data['summary'] = $summary;
+                $data['value'] = $main;
+                // dd($main);
+                $data['largest_nth_hour'] = intval($largestNthHour);
+                $data['type'] = 'success';
+
+                return $data;
+            } catch (\Throwable $e) {
+                Log::debug($e->getMessage());
+    
+                $data['message'] = "Something went worng while generating report. Please try later. Thank you.";
+            }
+            
+        }
+    }
+
     public function getHourlyProductionData(Request $request)
     {
         $statusCode = 200;
         $data['type'] = 'error';
       
+        if (!$request->has('floor_id') || $request->floor_id == '' || is_null($request->floor_id)) {
+            $request->floor_id = 'all';
+        }
         if ($request->floor_id != 'all') {
             try {
                 $queryDailyLine = DailyLineTarget::select('id', 'hr_line_id', 'hour', 'target_qty', 'temp_target_qty')

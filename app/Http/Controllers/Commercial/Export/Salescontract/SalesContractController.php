@@ -410,9 +410,9 @@ class SalesContractController extends Controller
                 $last_amend_date = date('d-m-Y', strtotime($salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->elc_amend_date??null));
 
                 if($q->last_amend_no == 0 && ($q->last_amend_lock_status == 2 || $q->last_amend_lock_status ==0)){
-    
+                    $contract_value = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->contract_value??0;
                     $q->contract_qty = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->contract_qty??0;
-                    $q->contract_value = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->contract_value??0;
+                    $q->contract_value = number_format($contract_value,2,'.','');
                     $q->amend_info = $q->last_amend_no .' ( '. $last_amend_date .' )';
                     $q->btb_status = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->btb_status??null;
                     $q->lock_status = $q->last_amend_lock_status;
@@ -420,8 +420,9 @@ class SalesContractController extends Controller
                     $q->created_by = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->created_by??null;
                     $q->last_locked_amend_id = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->id??null;
                 }else{
+                    $contract_value = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->contract_value??0;
                     $q->contract_qty = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->contract_qty??0;
-                    $q->contract_value = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->contract_value??0;
+                    $q->contract_value = number_format($contract_value,2,'.','');
                     $q->amend_info = $last_locked_amend_no .' ( '. $last_amend_date .' )';
                     $q->btb_status = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->btb_status??null;
                     $q->lock_status = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->lock_status??null;

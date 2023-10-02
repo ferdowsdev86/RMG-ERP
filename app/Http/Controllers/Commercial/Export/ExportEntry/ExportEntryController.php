@@ -3450,6 +3450,7 @@ class ExportEntryController extends Controller
         $data['type'] = 'error';
         try {
             $id = $request->id;
+
             if($id){
                 $data['sizes'] = DB::table('mbm_production.pr_po_packing as pp')
                 ->join('mr_product_size as s', 'pp.mr_product_size_id', 's.id')

@@ -225,9 +225,25 @@ class StoreIssueController extends Controller
                 }
 
                 $inv_segment = $qty_inv_seg;
+                $piDetailsIds = array_column($inv_segment, 'pi_details_id');
+                $grn_price = 0;
+                $grn_per_price = 0;
+                if(count($piDetailsIds)>0){
+                    $grnInfo = DB::table('mbm_store_inventory.gate_in_grn')->select(DB::raw('SUM(amount_bdt) as a'), DB::raw('SUM(qty) as q'))->whereIn('cm_pi_details_id', $piDetailsIds)->groupBy('cm_pi_details_id')->get()->first();
+                    if(isset($grnInfo->a) && $grnInfo->a > 0 && isset($grnInfo->q) && $grnInfo->q > 0){
+                        $grn_price = number_format($grnInfo->a/$grnInfo->q, 3, '.', '');
+                        if(isset($value['approved_consumption']) && $value['approved_consumption'] > 0){
+                            $grn_per_price = number_format($grn_price * $value['approved_consumption'], 3, '.', '');
+                        }elseif($request->item_type != 1 && isset($value['uom_name']) &&$value['uom_name'] != 'Piece'){
+                            $grn_per_price = number_format($grn_price * $value['unit_consumption'], 3, '.', '');
+                        }
+                    }
+                }
                 $singleInv = array_values($inv_segment)[0];
                 $singleInv['group'] = $singleInv['order_id'].$singleInv['item_id'];
                 $singleInv['issue_qty'] = $value['qty'];
+                $singleInv['grn_price'] = $grn_price;
+                $singleInv['grn_per_price'] = $grn_per_price;
                 $inv_details[] = $singleInv;
                 // issue update
                 $issueDetails = [
@@ -645,12 +661,20 @@ class StoreIssueController extends Controller
         // dd($value);
         try {
             $getItem = item_by_id();
+            $currencies = DB::table('currencies')->pluck('id','currency_name');
             // account journal
             $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
             $exchangeRateId = $systemExchangeRates->id;
             $exchangeRate = $systemExchangeRates->rate;
             $journalInfo = [];
             $journalInfo['item_name'] = $getItem[$value['item_id']]->item_name??null;
+            $grn_status = 0;
+            if(isset($value['grn_price']) && $value['grn_price'] > 0){
+                $grn_status = 1;
+                $value['unit_price'] = $value['grn_price'];
+            }else{
+                $value['unit_price'] = number_format($value['unit_price'] * $exchangeRate, 3, '.', '');
+            }
             $journalInfo['price'] = ($value['unit_price']*$value['issue_qty']);
             $debitAccount = $getItem[$value['item_id']]->debit_account??null;
             $debitAccountInfo = $debitAccount!=null?$debitAccount:'102010301';
@@ -671,6 +695,13 @@ class StoreIssueController extends Controller
             $costCenterId = $costCenter->id;
             $companyId = $costCenter->company_id??0;
             $journalInfo['cost_centre_id'] = $costCenterId;
+            if($grn_status == 1){
+                $currencyId = $currencies['BDT']??0;
+            }else{
+                $currencyId = $currencies['USD']??0;
+            }
+            // $unit_currency = $grn_status == 1?'BDT - ':'USD - ';
+            $unit_currency = 'BDT - ';
             $journalInfo['item_details'] = [
                 [
                     'key' => 'Unit',
@@ -701,13 +732,19 @@ class StoreIssueController extends Controller
                     'value' => $value['issue_qty']
                 ],[
                     'key' => 'Unit Price',
-                    'value' => $value['unit_price']
+                    'value' => $unit_currency.$value['unit_price']
                 ],[
                     'key' => 'Exchange rate',
                     'value' => $exchangeRate
                 ]
             ];
-            $total_amount = number_format($journalInfo['price'] * $exchangeRate, 2, '.', '');
+            // dd($journalInfo);
+            /*if($grn_status == 1){
+                $total_amount = number_format($journalInfo['price'], 3, '.', '');
+            }else{
+                $total_amount = number_format($journalInfo['price'] * $exchangeRate, 3, '.', '');
+            }*/
+            $total_amount = number_format($journalInfo['price'], 3, '.', '');
             $json_details = $journalInfo['item_details'];
             $item_data = [];
             $json_data = (object)[
@@ -736,11 +773,15 @@ class StoreIssueController extends Controller
                 'type' => 'mbm_store_inventory.st_issue_details',
                 'source' => $journalInfo['details_id']
             ]);
-
+            
             $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, $companyId, $json_data);
             // update bom costing table
             $bomId = DB::table('cm_pi_details')->where('id', $value['pi_details_id'])->pluck('mr_order_bom_costing_booking_id')->first();
-            DB::table('mr_order_bom_costing_booking')->where('id', $bomId)->update(['issue_flag' => 1, 'issue_opr'=> $issueOpr, 'issue_price'=>$value['unit_price']]);
+            $u_price = $value['unit_price'];
+            if(isset($value['grn_per_price']) && $value['grn_per_price'] > 0){
+                $u_price = $value['grn_per_price'];
+            }
+            DB::table('mr_order_bom_costing_booking')->where('id', $bomId)->update(['issue_flag' => 1, 'issue_opr'=> $issueOpr, 'issue_price'=>$u_price, 'currency_id'=>$currencyId]);
             
             $data['message'] = 'Successfully journal created';
         } catch (\Exception $e) {

@@ -6959,10 +6959,10 @@ __webpack_require__.r(__webpack_exports__);
           console.log(response.data);
           _this3.styleList = response.data.styles;
           _this3.poList = response.data.po_list;
-          if (_this3.styleList == 0) {
+          if (_this3.styleList.length == 0) {
             $.notify("Style Data Empty", "error");
           }
-          if (_this3.poList == 0) {
+          if (_this3.poList.length == 0) {
             $.notify("PO Data Empty", "error");
           }
         })["catch"](function (err) {

@@ -17,3 +17,6 @@ Route::get('operation-library-list', 'MachineInventory\OperationListController@l
 
 Route::post('skill-matrix/get-point', 'MachineInventory\SkillMatrixController@get_point');
 Route::post('skill-matrix/get-final-result', 'MachineInventory\SkillMatrixController@get_final_result');
+Route::group(['prefix' => 'ind_eng', 'namespace' => 'MachineInventory'], function () {
+    Route::resource('/day_efficiency', 'DayEfficiencyController');
+});

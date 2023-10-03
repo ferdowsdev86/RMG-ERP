@@ -79,7 +79,7 @@
                                             @endphp
                                             @foreach($purchaseOrder->relPurchaseOrderItems as $key => $item)
                                             @php
-                                                $subtotal = $item->unit_price*$item->qty;
+                                                $subtotal = $item->sub_total_price;
                                                 $sumOfSubtoal += $subtotal;
                                                 $vatCalculation = ($item->vat > 0 ? $item->vat : 0);
                                                 // $vatCalculation = ($item->product->tax > 0 ? ($subtotal*($item->product->tax/100)) : 0);
@@ -101,7 +101,7 @@
                                                     {{$item->qty}}
                                                 </td>
                                                 <td>
-                                                    <input type="number" name="po_items[{{$key}}][qty]" required class="form-control"  min="0" id="qty{{$item->product_id}}" onKeyPress="if(this.value.length==4) return false;" onkeyup="calculateSubtotal({{$item->product_id}})" onchange="calculateSubtotal({{$item->product_id}})" step='any' value="{{ $item->qty}}" >
+                                                    <input type="number" name="po_items[{{$key}}][qty]" required readonly class="form-control"  min="0" id="qty{{$item->product_id}}" onKeyPress="if(this.value.length==4) return false;" onkeyup="calculateSubtotal({{$item->product_id}})" onchange="calculateSubtotal({{$item->product_id}})" step='any' value="{{ $item->qty}}" >
 
                                                     <input type="hidden" name="po_items[{{$key}}][request_qty]" min="1" max="99999999" value="{{ $item->qty}}" class="form-control rounded">
                                                 </td>
@@ -394,7 +394,7 @@ function store_data(){
     // if(flag){
         let form = document.getElementById('po_update_form');
         let formData = new FormData(form);
-        let url = "{{url('pms/po-cash-approval-update')}}";
+        let url = "{{url('pms/internal-job-order-update')}}";
         $.ajax({
             url: url,
             type: "POST",
@@ -414,7 +414,7 @@ function store_data(){
             success: function (data) {
                 $.notify(data.message,data.status);
                 if (data.status == 'success') {
-                    window.location.replace("{{ url('pms/po-cash-approval') }}?cash_status=approved");
+                    window.location.replace("{{ url('pms/internal-job-order') }}?cash_status=approved");
                 }
 
             },

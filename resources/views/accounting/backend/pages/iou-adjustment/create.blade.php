@@ -59,6 +59,8 @@
                                     <thead>
                                         <th class="text-center bg-primary text-white">SL</th>
                                         <th class="text-center bg-primary text-white">IJO</th>
+                                        <th class="text-center bg-primary text-white">Invoice</th>
+                                        <th class="text-center bg-primary text-white">Vat</th>
                                         <th class="text-center bg-primary text-white">Adjustment Amount (BDT)</th>
                                         <th class="text-center bg-primary text-white">Check</th>
                                     </thead>
@@ -68,17 +70,30 @@
                                                 $total_adjustment_amount = 0;
                                             @endphp
                                             @foreach ($iou_data->po as $key => $value)
+
                                                 @php
+                                                //dd($value->relPoAttachment);
+                                                    $poAttachment = $value->relPoAttachment->where('bill_type','po');
                                                     $adjustment_amount = isset($po_amount[$value->id]) ? ($po_amount[$value->id] - ($value->pivot->aj_amount ?? 0)) : 0;
                                                     $total_adjustment_amount += $adjustment_amount;
                                                 @endphp
                                                 <tr>
                                                     <td class="text-center">{{$key+1}}</td>
                                                     <td>
-                                                        <b>Reference No.:</b> {{$value->reference_no}}<br>
+                                                        <b>Reference No.:</b> <a href="javascript:void(0)" onclick="purchaseOrderDetails($(this))" class="btn btn-link" data-src="{{route('pms.purchase.order-list.show',$value->id)}}">{{$value->reference_no}}</a><br>
                                                         <b>Amount:</b> {{$value->pivot->amount}}<br>
                                                         <b>Due Amount:</b> {{($value->pivot->amount - ($value->pivot->aj_amount ?? 0))}}<br>
                                                         @if($value->pivot->aj_amount > 0) <b>Adjusted Balance:</b> {{$value->pivot->aj_amount}}@endif
+                                                    </td>
+                                                    <td class="text-center">
+                                                        @if($poAttachment->count() > 0)
+                                                        <a href="{{asset($poAttachment->first()->invoice_file)}}" target="__blank" class="btn btn-success btn-xs"><i class="las la-file-invoice"></i></a>
+                                                        @endif
+                                                    </td>
+                                                    <td class="text-center">
+                                                        @if($poAttachment->count() > 0)
+                                                        <a href="{{asset($poAttachment->first()->vat_challan_file)}}" target="__blank"  class="btn btn-success btn-xs" title="Click here to view vat chalan"><i class="las la-money-check-alt"></i></a>
+                                                        @endif
                                                     </td>
                                                     <td class="text-right">
                                                         {{$adjustment_amount}}
@@ -88,7 +103,7 @@
                                                         <input type="hidden" name="iou_po[{{$key}}][aj_amount]" id="iou_po_{{$key}}_aj_amount" value="{{$adjustment_amount}}">
                                                     </td>
                                                     <td class="text-center">
-                                                        @if($adjustment_amount > 0)
+                                                        @if($adjustment_amount > 0 && isset($poAttachment->first()->status) && $poAttachment->first()->status === 'approved')
                                                         <div class="custom-control custom-checkbox custom-control-inline move-checkbox" style="margin-left: 10px;">
                                                             <input type="checkbox" class="custom-control-input" onclick="calculateTotal()" data-aj_amount="{{$adjustment_amount}}" id="iou_po_{{$key}}_po_check" name="iou_po[{{$key}}][po_check]" />
                                                             <label class="custom-control-label" for="iou_po_{{$key}}_po_check"></label>
@@ -100,6 +115,7 @@
                                             <tr>
                                                 <td></td>
                                                 <td class="text-left"><b>Total IOU Amount: {{$iou_data->total_amount}}</b></td>
+                                                <td colspan="2"></td>
                                                 <td class="text-right">
                                                     <b>Total Adjustment Amount: </b><b class="total_aj_amount">0.00</b>
                                                 </td>
@@ -120,6 +136,26 @@
             </div>
         </div>
     </div>
+</div>
+<div class="modal" id="POdetailsModel">
+	<div class="modal-dialog modal-lg">
+		<div class="modal-content">
+			<!-- Modal Header -->
+			<div class="modal-header">
+				<h4 class="modal-title">Internal Job Order</h4>
+				<button type="button" class="close" data-dismiss="modal">&times;</button>
+			</div>
+			<!-- Modal body -->
+			<div class="modal-body" id="body">
+
+			</div>
+			<!-- Modal footer -->
+			<div class="modal-footer">
+				<button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+			</div>
+
+		</div>
+	</div>
 </div>
 @endsection
 
@@ -176,12 +212,25 @@ function store_data(){
     }else{
         $.notify("Total Adjustment Value Must Be Greater Than 0!","error");
     }
+}
 
-
-
-
-
-
+function purchaseOrderDetails(element) {
+    $.ajax({
+        url: element.attr('data-src'),
+        type: 'get',
+        dataType: 'json',
+        data: '',
+    })
+    .done(function(response) {
+        if (response.result=='success') {
+            $('#POdetailsModel').find('#body').html(response.body);
+            $('#POdetailsModel').find('.modal-title').html(`Purchase Order Details`);
+            $('#POdetailsModel').modal('show');
+        }
+    })
+    .fail(function(response){
+        notify('Something went wrong!','error');
+    });
 }
 </script>
 @endsection

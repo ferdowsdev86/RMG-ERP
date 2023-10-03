@@ -10,7 +10,6 @@ use Spatie\Activitylog\Traits\LogsActivity;
 class PurchaseOrder extends Model
 {
     use LogsActivity;
-
     protected $table= 'mr_purchase_order';
     protected $primaryKey = 'po_id';
     protected $fillable = ['mr_order_entry_order_id', 'po_no', 'po_qty', 'po_ex_fty', 'po_delivery_country', 'country_fob',

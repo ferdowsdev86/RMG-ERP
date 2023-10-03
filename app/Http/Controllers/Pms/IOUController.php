@@ -7,6 +7,7 @@ use App\User;
 use Illuminate\Http\Request;
 use App\Models\PmsModels\IOU;
 use App\Http\Controllers\BaseController;
+use App\Models\PmsModels\Accounts\AccountDefaultSettings;
 
 class IOUController extends BaseController
 {
@@ -19,6 +20,10 @@ class IOUController extends BaseController
     public function index()
     {
         $data['title'] = 'IOU';
+        $settings = accountDefaultSettings();
+        $data['iou_limit'] = isset($settings['iou_limit']) ? $settings['iou_limit'] : 0;
+        $data['iou_days'] = isset($settings['iou_days']) ? $settings['iou_days'] : 0;
+
         return view('pms.backend.pages.iou.index',$data);
     }
 
@@ -243,5 +248,18 @@ class IOUController extends BaseController
             $po_list = collect($po_list)->merge($iou_po_list)->values();
         }
         return response()->json($po_list);
+    }
+
+    public function employee_due()
+    {
+        $id = auth()->user()->id;
+        $previous_data = DB::table('pms.employee_ledgers')
+                                            ->selectRaw('SUM(debit) - SUM(credit) as balance')
+                                            ->when($id,function($q) use ($id){
+                                                $q->where('employee_id',$id);
+                                            })
+                                            ->groupBy('employee_id')
+                                            ->first();
+        return $previous_data ? $previous_data->balance : 0;
     }
 }

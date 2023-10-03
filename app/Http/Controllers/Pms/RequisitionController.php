@@ -1587,9 +1587,7 @@ public function deliveredRequisitionList()
 }
 
 public function deliveredRequisitionAck(Request $request){
-
     $response=[];
-
     $deliveredRequisition = RequisitionDeliveryItem::when(isset(Auth::user()->employee->as_department_id),function($query){
         return $query->whereHas('relRequisitionDelivery.relRequisition.relUsersList.employee',function($query){
             return $query->where('as_department_id',Auth::user()->employee->as_department_id);

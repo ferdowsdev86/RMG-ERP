@@ -934,6 +934,7 @@ class ExportEntryController extends Controller
                 ->join('mr_article as a','obm.mr_article_id','a.id')
                 ->whereIn('obm.order_id',$order_ids)
                 ->where('obm.mr_material_category_mcat_id',1)
+                ->where('obm.mr_cat_item_id',23)
                 ->select('obm.order_id','a.art_name')
                 ->get())->pluck('art_name','order_id')->unique()->filter()
                 ->all();
@@ -1879,6 +1880,7 @@ class ExportEntryController extends Controller
                     ->join('mr_article as a','obm.mr_article_id','a.id')
                     ->whereIn('obm.order_id',$order_ids)
                     ->where('obm.mr_material_category_mcat_id',1)
+                    ->where('obm.mr_cat_item_id',23)
                     ->select('obm.order_id','a.art_name')
                     ->get())->pluck('art_name','order_id')->unique()->filter()
                     ->all();

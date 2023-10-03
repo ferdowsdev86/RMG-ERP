@@ -3,7 +3,6 @@
 @section('title', config('app.name', 'laravel'). ' | '.$title)
 
 @section('page-css')
-<link href="{{ asset('assets/css/jquery-ui.min.css') }}" rel="stylesheet">
 <style>
      .dt-buttons .btn-secondary{
         background: #fba144 !important;
@@ -225,7 +224,6 @@
 @endsection
 
 @section('page-script')
-<script src="{{ asset('assets/js/jquery-ui.js')}}"></script>
 <script>
 var table;
 var po_list = [];
@@ -378,13 +376,11 @@ $(document).ready(function(){
                     $('#store_or_update_modal #save-btn').html('<i class="fa fa-floppy-o"></i> Save');
 
                     let thtml = `<tr id="row_1">
-                            <td style="width:250px;">
-                                
-                                    <select id="form_data_po_id_1" name="form_data[1][po_id]" onclick="setPoData(1)" class="form-control po_id select2" required>
-                                        <option value="">Select Please</option>
-                                        ${options}
-                                    </select>
-                                
+                            <td style="width:200px;">
+                                <select id="form_data_po_id_1" name="form_data[1][po_id]" onchange="setPoData(1)" class="form-control po_id select2" required>
+                                    <option value="">Select Please</option>
+                                    ${options}
+                                </select>
                             </td>
                             <td><input type="text" readonly  id="form_data_po_date_1" name="form_data[1][po_date]" class="form-control text-right"/></td>
                             <td><input type="text" readonly  id="form_data_qty_1" name="form_data[1][qty]" class="form-control text-center qty"/></td>
@@ -406,8 +402,8 @@ $(document).ready(function(){
     function addMoreRow(count)
     {
         let trhtml = `<tr id="row_${count}">
-                <td style="width:250px;">
-                    <select id="form_data_po_id_${count}" name="form_data[${count}][po_id]" onclick="setPoData(${count})" class="form-control po_id select2" required>
+                <td style="width:200px;">
+                    <select id="form_data_po_id_${count}" name="form_data[${count}][po_id]" onchange="setPoData(${count})" class="form-control po_id select2" required>
                         <option value="">Select Please</option>
                         ${options}
                     </select>
@@ -465,11 +461,11 @@ $(document).ready(function(){
                                             let po_date = date.getDate()+'-'+month_text[date.getMonth()]+'-'+date.getFullYear();
                                             let trhtml = '';
                                             trhtml += `<tr id="row_${row}">
-                                                    <td  style="width:250px;">
-                                                            <select id="form_data_po_id_${row}" name="form_data[${row}][po_id]" onclick="setPoData(${row})" class="form-control po_id select2" required>
-                                                                <option value="">Select Please</option>
-                                                                ${options}
-                                                            </select>
+                                                    <td style="width:200px;">
+                                                        <select id="form_data_po_id_${row}" name="form_data[${row}][po_id]" onchange="setPoData(${row})" class="form-control po_id select2" required>
+                                                            <option value="">Select Please</option>
+                                                            ${options}
+                                                        </select>
                                                     </td>
                                                     <td><input type="text" readonly  id="form_data_po_date_${row}" name="form_data[${row}][po_date]" value="${po_date}" class="form-control text-right"/></td>
                                                     <td><input type="text" readonly  id="form_data_qty_${row}" name="form_data[${row}][qty]" value="${po.pivot.qty}" class="form-control text-center qty"/></td>

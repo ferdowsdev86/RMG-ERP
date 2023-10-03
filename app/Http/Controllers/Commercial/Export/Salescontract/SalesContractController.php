@@ -509,7 +509,7 @@ class SalesContractController extends Controller
 
                 return $q;
             });
-            // dd($data);
+
         return view('commercial.export.salescontract.salescontract_list', compact('data'));
     }
 

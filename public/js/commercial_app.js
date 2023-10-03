@@ -21074,6 +21074,18 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "Expiry Date",
+        value: "close_date",
+        align: "center",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Last Shipment Date",
+        value: "lsd",
+        align: "center",
+        filterable: true,
+        divider: true
+      }, {
         text: "Amend Status",
         value: "amend_info",
         align: "center",

@@ -298,6 +298,11 @@ $segment5 = request()->segment(5);
                 </li>
 				@endif
 
+                @if (auth()->user()->canany(['Buyer Payment Terms']))
+                <li class="@if ($segment2 == 'setup' && $segment3 == 'buyer-payment-terms') active @endif">
+                    <a href="{{ url('commercial/setup/buyer-payment-terms') }}"><i class="las la-folder-plus"></i>Buyer Payment Terms</a>
+                </li>
+			  @endif
                 @if (auth()->user()->canany(['Bank Account Type']))
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'bank_account_type') active @endif">
                     <a href="{{ url('commercial/setup/bank_account_type') }}"><i class="las la-folder-plus"></i>Bank Account Type</a>

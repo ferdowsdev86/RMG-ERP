@@ -18588,7 +18588,8 @@ __webpack_require__.r(__webpack_exports__);
         wash_detail: null,
         fabric_content: null,
         fabric_stretchability: null,
-        fabric_weight: null
+        fabric_weight: null,
+        measurement_complete_dt: null
       },
       number_of_wash: 1,
       loader: true,
@@ -18712,6 +18713,7 @@ __webpack_require__.r(__webpack_exports__);
       this.additional_info_input.fabric_content = null;
       this.additional_info_input.fabric_stretchability = null;
       this.additional_info_input.fabric_weight = null;
+      this.additional_info_input.measurement_complete_dt = null;
       axios.get("/store_inventory/inspection/fabric-inspection-additional-info-get", {
         params: {
           gate_in_id: this.item.gate_in_id,
@@ -18731,6 +18733,7 @@ __webpack_require__.r(__webpack_exports__);
           _this2.additional_info_input.fabric_content = response.data.value.fabric_content;
           _this2.additional_info_input.fabric_stretchability = response.data.value.fabric_stretchability;
           _this2.additional_info_input.fabric_weight = response.data.value.fabric_weight;
+          _this2.additional_info_input.measurement_complete_dt = response.data.value.measurement_complete_dt;
         }
         _this2.additional_info_dialog = true;
       });
@@ -60064,10 +60067,13 @@ var render = function render() {
   }, [_c("v-card", [_c("v-card-title", {
     staticClass: "modal-card-title"
   }, [_c("h6", {
-    staticClass: "font-weight-bold modal-h4 text-center"
+    staticClass: "font-weight-bold modal-h4 text-center",
+    staticStyle: {
+      "font-size": "12px"
+    }
   }, [_vm._v("\n                        " + _vm._s(_vm.invoice_no) + " - " + _vm._s(_vm.clr_name) + " - \n                        "), typeof _vm.pi_list[0] !== "undefined" ? _c("span", {
     staticStyle: {
-      "font-size": "1.2em"
+      "font-size": "12px"
     }
   }, [_vm._v("\n                            " + _vm._s(_vm.pi_list[0].art_name) + "\n                        ")]) : _vm._e()]), _vm._v(" "), _c("v-spacer"), _vm._v(" "), _c("button", {
     staticClass: "btn bg-danger btn-sm",
@@ -60355,7 +60361,37 @@ var render = function render() {
     attrs: {
       "for": "fabric_weight"
     }
-  }, [_vm._v("Fabric Weight")])])])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+  }, [_vm._v("Fabric Weight")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-6 py-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.additional_info_input.measurement_complete_dt,
+      expression: "additional_info_input.measurement_complete_dt"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "measurement_complete_dt",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.additional_info_input.measurement_complete_dt
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.additional_info_input, "measurement_complete_dt", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "measurement_complete_dt"
+    }
+  }, [_vm._v("Measurement Complete DT")])])])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
     staticClass: "btn btn-danger text-light btn-sm",
     on: {
       click: function click($event) {
@@ -211494,7 +211530,7 @@ var app = new Vue({
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
 
 
 /***/ })

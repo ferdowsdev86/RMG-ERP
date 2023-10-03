@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Pms;
 
 use DB;
+use App\User;
 use Illuminate\Http\Request;
-use App\Http\Controllers\BaseController;
 use App\Models\PmsModels\IOU;
+use App\Http\Controllers\BaseController;
+use App\Models\PmsModels\Accounts\AccountDefaultSettings;
 
 class IOUController extends BaseController
 {
@@ -18,6 +20,10 @@ class IOUController extends BaseController
     public function index()
     {
         $data['title'] = 'IOU';
+        $settings = accountDefaultSettings();
+        $data['iou_limit'] = isset($settings['iou_limit']) ? $settings['iou_limit'] : 0;
+        $data['iou_days'] = isset($settings['iou_days']) ? $settings['iou_days'] : 0;
+
         return view('pms.backend.pages.iou.index',$data);
     }
 
@@ -46,15 +52,13 @@ class IOUController extends BaseController
             $no = $request->input('start');
             foreach ($list as $value) {
                 $action = '';
-                if(auth()->user()->canany(['iou-edit']) && $value->approval_status == 0){
+                if(auth()->user()->canany(['IOU Edit']) && $value->iou_approval_status == 0){
                     $action .= ' <a class="dropdown-item btn btn-sm edit_item" href="javascript:void(0);" data-id="'.$value->id.'"><i class="fa fa-edit text-primary mr-2"></i> Edit</a>';
                 }
-                if(auth()->user()->canany(['iou-view'])){
+                if(auth()->user()->canany(['IOU View'])){
                     $action .= ' <a class="dropdown-item btn btn-sm view_item" href="javascript:void(0);" data-code="'.$value->iou_code.'" data-id="'.$value->id.'"><i class="fa fa-eye text-warning mr-2"></i> View</a>';
                 }
-                if(auth()->user()->canany(['iou-edit']) && $value->status == 0){
-                    $action .= ' <a class="dropdown-item btn btn-sm send_finance" href="javascript:void(0);" data-code="'.$value->iou_code.'" data-id="'.$value->id.'"><i class="fa fa-share-square-o text-success mr-2"></i> Send To Finance</a>';
-                }
+
                 $no++;
                 $row = [];
                 $row[] = $no;
@@ -62,8 +66,20 @@ class IOUController extends BaseController
                 $row[] = $value->iou_date;
                 $row[] = collect($value->ijo)->count() > 0 ? collect($value->ijo)->first()->total_ijo : 0;
                 $row[] = $value->total_amount;
+                $row[] = $value->employee->name.' ('.$value->employee->associate_id.')';
+
+                if(auth()->user()->canany(['IOU Approve']) && $value->iou_approval_status == 0){
+                    $row[] = "<select class='form-control iou_approval_status' id='iou_approval_status_.$value->id.' onchange='ChangeApprovalStatus(this.value,$value->id,`$value->iou_code`)'>
+                    <option value='0' data-id='$value->id'>Pending</option>
+                    <option value='1' data-id='$value->id'>Approve</option>
+                    <option value='2' data-id='$value->id'>Reject</option>
+                    </select>";
+                }else{
+                    $row[] = $value->iou_approval_status == 0 ? "<span class='btn btn-sm btn-warning'>Pending</span>" : ($value->iou_approval_status == 1 ? "<span class='btn btn-sm btn-success'>Approved</span>" : "<span class='btn btn-sm btn-danger'>Rejected</span>");
+                }
+
                 $row[] = $value->status == 0 ? "<span class='btn btn-sm btn-danger'>Pending</span>" : "<span class='btn btn-sm btn-success'>Sent</span>";
-                $row[] = $value->approval_status == 0 ? "<span class='btn btn-sm btn-warning'>Pending</span>" : ($value->approval_status == 1 ? "<span class='btn btn-sm btn-success'>Approved</span>" : "<span class='btn btn-sm btn-danger'>Rejected</span>");
+                $row[] = $value->status == 1 ? ( $value->approval_status == 0 ? "<span class='btn btn-sm btn-warning'>Pending</span>" : ($value->approval_status == 1 ? "<span class='btn btn-sm btn-success'>Approved</span>" : "<span class='btn btn-sm btn-danger'>Rejected</span>")) : '';
                 $row[] = action_button($action);//custom helper function for action button
                 $data[] = $row;
             }
@@ -98,7 +114,11 @@ class IOUController extends BaseController
             if(empty($request->update_id))
             {
                 $iou_code = $this->generateIOUNO();
-                $iou = IOU::create(collect($request->all())->only(['iou_date','total_amount','remarks'])->merge(['iou_code'=>$iou_code,'created_by'=>auth()->user()->id])->all());
+                $iou = IOU::create(collect($request->all())->only(['iou_date','total_amount','remarks'])->merge([
+                    'iou_code'=>$iou_code,
+                    'created_by'=>auth()->user()->id,
+                    'employee_id'=>auth()->user()->id,
+                ])->all());
                 $iou_data = IOU::with('po')->findOrFail($iou->id);
             }else{
                 $iou_data = IOU::with('po')->findOrFail($request->update_id);
@@ -128,6 +148,18 @@ class IOUController extends BaseController
                 {
                     DB::table('pms.purchase_orders')->whereIn('id',$iou_po_removed_list)->update(['iou_id'=>NULL]);
                 }
+                if(empty($request->update_id))
+                {
+                    $users = User::permission('IOU Approve')->get();
+                    if(!$users->isEmpty())
+                    {
+                        $message= '<span class="notification-links" data-src="'.url('pms/iou').'" data-title="IOU Details">IOU No:'.$iou_data->iou_code.'.Waiting for Approval.</span>';
+                        foreach ($users as $user) {
+                            CreateOrUpdateNotification('',$user->id,$message,'unread','send-to-finance','');
+                        }
+                    }
+                }
+
                 $data['status'] = 'success';
                 $data['message'] = 'Data Has Been Saved';
             }else{
@@ -145,7 +177,7 @@ class IOUController extends BaseController
     {
         $data['status'] = 'error';
         try {
-            $data['iou'] = IOU::with('po','receiver','approver')->findOrFail($id);
+            $data['iou'] = IOU::with('po','employee','iou_approver')->findOrFail($id);
             if($data['iou'])
             {
                 $data['status'] = 'success';
@@ -156,15 +188,35 @@ class IOUController extends BaseController
         return response()->json($data);
     }
 
-    public function send_to_finance($id)
+    public function change_approval_status($id,Request $request)
     {
         $data['status'] = 'error';
         try {
-            $status_update = IOU::find($id)->update(['status'=>'1']);
-            if($status_update)
+            $status = $request->status;
+            $iou = IOU::find($id);
+            $iou->iou_approval_status = $status;
+            $iou->iou_approved_by = auth()->user()->id;
+            if($iou->iou_approval_status == 1)
             {
+                $iou->status = 1;
+                $iou->finance_sent_dt = date('Y-m-d H:i:s');
+            }
+            if($iou->update())
+            {
+                if($iou->iou_approval_status == 1 && $iou->status = 1)
+                {
+                    $users = User::permission('Finance IOU Approve')->get();
+                    if(!$users->isEmpty())
+                    {
+                        $message= '<span class="notification-links" data-src="'.url('accounting/iou-list').'" data-title="IOU Details">IOU No:'.$iou->iou_code.'.Waiting for Approval.</span>';
+                        foreach ($users as $user) {
+                            CreateOrUpdateNotification('',$user->id,$message,'unread','send-to-finance','');
+                        }
+                    }
+                }
+
                 $data['status'] = 'success';
-                $data['message'] = 'Finance sent successfully';
+                $data['message'] = $iou->iou_approval_status == 1 ? 'Approved and sent to finance department' : 'Rejected successfully';
             }else{
                 $data['message'] = 'Failed!';
             }
@@ -196,5 +248,18 @@ class IOUController extends BaseController
             $po_list = collect($po_list)->merge($iou_po_list)->values();
         }
         return response()->json($po_list);
+    }
+
+    public function employee_due()
+    {
+        $id = auth()->user()->id;
+        $previous_data = DB::table('pms.employee_ledgers')
+                                            ->selectRaw('SUM(debit) - SUM(credit) as balance')
+                                            ->when($id,function($q) use ($id){
+                                                $q->where('employee_id',$id);
+                                            })
+                                            ->groupBy('employee_id')
+                                            ->first();
+        return $previous_data ? $previous_data->balance : 0;
     }
 }

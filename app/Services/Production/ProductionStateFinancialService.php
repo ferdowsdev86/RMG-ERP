@@ -23,6 +23,7 @@ class ProductionStateFinancialService extends BaseService
     public $start;
 
     public $financialData;
+    public $financeService;
 
     public $financialDataRaw;
 
@@ -86,9 +87,10 @@ class ProductionStateFinancialService extends BaseService
         ],
     ];
 
-    public function __construct(DailyProduction $dailyProduction)
+    public function __construct(DailyProduction $dailyProduction, FinanceService $financeService)
     {
         $this->dailyProduction = $dailyProduction;
+        $this->financeService = $financeService;
     }
 
     /**
@@ -186,7 +188,8 @@ class ProductionStateFinancialService extends BaseService
         $cuttingInfo = collect($cuttingInfo)->map(function($cutting) use (&$data) {
             $fabricLength = 0;
             $oprName = 'cutting';
-            $data['value'][$oprName]['po_info'] .= $cutting->po_no . ' - ' . $cutting->prod_qty . ' - $' . $cutting->cost . ', ';
+            // $data['value'][$oprName]['po_info'] .= $cutting->po_no . ' - ' . $cutting->prod_qty . ' - $' . $cutting->cost . ', ';
+            $data['value'][$oprName]['po_info'] .= $cutting->po_no . ' - ' . $cutting->prod_qty . ' - ' . $cutting->cost . ', ';
             $data['value'][$oprName]['prod_qty'] += $cutting->prod_qty;
             $data['value'][$oprName]['cost'] += $cutting->cost;
             $data['value'][$oprName]['unit_consumption'] = $cutting->per_unit_consumption;
@@ -252,8 +255,11 @@ class ProductionStateFinancialService extends BaseService
             $oprName = strtolower($fdata->opr_name);
             $washFlag = isset($orderWiseWash[$fdata->order_id])?1:0;
             $wash_price = 0;
-            if($oprName == 'wash'){
+            if(in_array($oprName, ['wash', 'finishing', 'packing'])){
                 $wash_price = $orderWiseWash[$fdata->order_id]??0;
+                $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
+                $exchangeRate = $systemExchangeRates->rate;
+                $wash_price = number_format($wash_price * $exchangeRate, 2, '.', '');
             }
             $bomData = $financialBomData[$fdata->order_id]??[];
             $unitPrice = 0;
@@ -264,7 +270,8 @@ class ProductionStateFinancialService extends BaseService
             $data['value'][$oprName]['prod_qty'] += $fdata->prod_qty;
             if($oprName == 'sewing'){
                 if($washFlag == 1){
-                    $data['value'][$oprName]['details']['wash']['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - $' . $unitPrice . ', ';
+                    // $data['value'][$oprName]['details']['wash']['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - $' . $unitPrice . ', ';
+                    $data['value'][$oprName]['details']['wash']['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - ' . $unitPrice . ', ';
                     $data['value'][$oprName]['details']['wash']['prod_qty'] += $fdata->prod_qty = intval($fdata->prod_qty);
                     $data['value'][$oprName]['cost'] += $unitPrice * $fdata->prod_qty;
                     $data['value'][$oprName]['details']['wash']['cost'] += $unitPrice * $fdata->prod_qty;
@@ -276,7 +283,8 @@ class ProductionStateFinancialService extends BaseService
                         'cost' => $unitPrice
                     ];
                 }else{
-                    $data['value'][$oprName]['details']['nonwash']['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - $' . $unitPrice . ', ';
+                    // $data['value'][$oprName]['details']['nonwash']['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - $' . $unitPrice . ', ';
+                    $data['value'][$oprName]['details']['nonwash']['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - ' . $unitPrice . ', ';
                     $fdata->prod_qty = intval($fdata->prod_qty);
                     $data['value'][$oprName]['details']['nonwash']['prod_qty'] += $fdata->prod_qty;
                     $data['value'][$oprName]['cost'] += $unitPrice * $fdata->prod_qty;
@@ -295,7 +303,8 @@ class ProductionStateFinancialService extends BaseService
                 if(in_array($oprName, ['wash', 'washing', 'finishing', 'packing']) && $washFlag == 1){
                     $data['value'][$oprName]['wash_info'] .= $fdata->po_no . ' - ' . $wash_price . ', ';
                 }
-                $data['value'][$oprName]['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - $' . $unitPrice . ', ';
+                // $data['value'][$oprName]['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - $' . $unitPrice . ', ';
+                $data['value'][$oprName]['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - ' . $unitPrice . ', ';
                 $data['value'][$oprName]['cost'] += $unitPrice * $fdata->prod_qty;
                 $data['value'][$oprName]['meta']['details'][] = [
                     'po_id' => $fdata->po_id,
@@ -372,11 +381,12 @@ class ProductionStateFinancialService extends BaseService
             ],
             [
                 'key' => 'Production Quantity',
-                'value' => number_format($productionQty, 0, '', ',') . " Pices"
+                'value' => number_format($productionQty, 0, '', ',') . " Pieces"
             ],
             [
                 'key' => 'Total Price',
-                'value' => '$' . number_format($cost, 2, '.', ',')
+                // 'value' => '$' . number_format($cost, 2, '.', ',')
+                'value' => number_format($cost, 2, '.', ',')
             ],
             [
                 'key' => 'Operation',
@@ -505,7 +515,8 @@ class ProductionStateFinancialService extends BaseService
             $exchangeRateId = $systemExchangeRates->id;
             $exchangeRate = $systemExchangeRates->rate;
             
-            $total_amount = number_format($journalInfo['price'] * $exchangeRate, 2, '.', '');
+            // $total_amount = number_format($journalInfo['price'] * $exchangeRate, 2, '.', '');
+            $total_amount = number_format($journalInfo['price'], 2, '.', '');
             $json_details = $journalInfo['item_details'];
             $item_data = [];
             $json_data = (object)[

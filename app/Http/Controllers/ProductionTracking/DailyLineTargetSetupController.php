@@ -133,6 +133,7 @@ class DailyLineTargetSetupController extends Controller
             ->where('hr_floor_unit_id', $request->unit_id)
             ->whereIn('hr_floor_id', $floorFiltter)
             ->select('hr_floor_id', 'hr_floor_name')
+            ->orderBy('serial', 'asc')
             ->get();
 
           if(count($floorData)>0)
@@ -374,18 +375,19 @@ class DailyLineTargetSetupController extends Controller
     public function getAvailableLinesForTarget(Request $request)
     {
         $lineQuery = DB::table('hr_line as l')
-                ->select('l.hr_line_id', 'l.hr_line_name', 'f.hr_floor_name', 'f.hr_floor_id')
-                ->join('hr_floor as f', 'f.hr_floor_id', 'l.hr_line_floor_id')
-                ->where('l.hr_line_unit_id', $request->unit_id)
-                ->where('l.opr_id', '<>', NULL)
-                ->Where('l.opr_id', '<>', '');
+                        ->select('l.hr_line_id', 'l.hr_line_name', 'f.hr_floor_name', 'f.hr_floor_id')
+                        ->join('hr_floor as f', 'f.hr_floor_id', 'l.hr_line_floor_id')
+                        ->where('l.hr_line_unit_id', $request->unit_id)
+                        ->where('l.opr_id', '<>', NULL)
+                        ->Where('l.opr_id', '<>', '');
 
         if ($request->has('floor_id') && ($request->floor_id != null || $request->floor_id != "")) {
             $lineQuery->where('l.hr_line_floor_id', $request->floor_id);
         }
 
         $lineResult = $lineQuery->where('l.opr_id', 'LIKE', '%'.$request->opr_id.'%')
-                ->get();
+                                ->orderBy('l.serial', 'asc')
+                                ->get();
 
         $existingLineTarget = DB::table('pt_sewing_daily_line_targets')
             ->where('hr_unit_id', $request->unit_id);
@@ -404,7 +406,7 @@ class DailyLineTargetSetupController extends Controller
             $existingLineTarget = collect($existingLineTarget)
                                         ->where('hr_line_id', $result->hr_line_id)
                                         ->where('hr_floor_id', $result->hr_floor_id)->first();
-            // dd($existingLineTarget);
+            
             $result->id = !is_null($existingLineTarget) && $existingLineTarget->id ? $existingLineTarget->id : null;
             $result->total_man_hrs = !is_null($existingLineTarget) && $existingLineTarget->total_man_hrs ? $existingLineTarget->total_man_hrs : null;
             $result->man_hrs = !is_null($existingLineTarget) && $existingLineTarget->man_hrs ? unserialize($existingLineTarget->man_hrs) : [['hour' => 8, 'worker' => $existingLineTarget->act_worker??0]];
@@ -427,7 +429,6 @@ class DailyLineTargetSetupController extends Controller
 
     public function generateAvailableLinesForTarget(Request $request)
     {
-        // dd($request->all());
         DB::beginTransaction();
         try {
             if (!$request->has('unit_id') || intval($request->unit_id) == 0) {
@@ -446,7 +447,6 @@ class DailyLineTargetSetupController extends Controller
                 return !is_null($line['target_hour']) && !is_null($line['floor_quantity']);
             });
 
-            // dd($lines_for_target);
             if ($lines_for_target->count() == 0) {
                 throw new \Exception("Please mention both target hour and plan target on at least one line.");
             }
@@ -498,7 +498,7 @@ class DailyLineTargetSetupController extends Controller
             }else{
                 $lineWisePlan = [];
             }
-            // dd($lineWisePlan);
+            
             $pt_ids = [];
             $lines_for_target->map(function($line) use ($request, $lineWisePlan, &$pt_ids) {
                 $allocated_qty = $lineWisePlan[$line['hr_line_id']]->allocated_qty??0;
@@ -519,7 +519,6 @@ class DailyLineTargetSetupController extends Controller
                 $minPart = intval(round($onlyDecimal * 60));
                 $totalManHrs = floatval($explodedHr[0] . '.' . $minPart);
                   
-                // dd($totalManHrs);
                 if ($dailyLineTarget->exists()) {
 
                     $dailyLineTarget->update([
@@ -603,7 +602,7 @@ class DailyLineTargetSetupController extends Controller
             }
 
             $dailyProductions = DailyProduction::select('id')->whereIn('pt_daily_line_target_id', $pt_ids)->get();
-            // dd($dailyProductions);
+            
             foreach($dailyProductions as $production) {
                 $broadcastableData = $this->hourlyProductionService->getBroadcastableData($production['id']);
 

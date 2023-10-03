@@ -1536,6 +1536,7 @@ class SalesContractController extends Controller
             $data['value'] = [];
             $data['type'] = 'error';
             return $data;
+            
         }
     }
 }

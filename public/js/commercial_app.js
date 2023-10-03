@@ -24731,6 +24731,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         btb_type: 0
       };
       this.isCheckAll = false;
+      this.checkedPI = [];
+      this.total_pi_qty = 0;
+      this.total_pi_value = 0;
       this.dialog = true;
       this.modalType = 'Add';
       this.modalTitle = "BTB ENTRY";

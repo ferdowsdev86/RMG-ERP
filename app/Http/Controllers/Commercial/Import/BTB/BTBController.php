@@ -162,45 +162,7 @@ class BTBController extends Controller
                                 DB::table('cm_pi_master')->whereIn('id',$btb_child_pi)->update(['btb_status'=>1]);
                             }
 
-                            //Insurance Charge Journal Create
-                            if($btb_child->insurance_charge > 0 && $btb_master->insurance_company_id)
-                            {
-                                $total_amount = number_format($btb_child->insurance_charge * $exchange_rate->rate,2,'.','');
-                                $json_data = (object)[
-                                    'source_point' => 'GIT INSURANCE PREMIUM',
-                                    'show_json_data' => 1,
-                                    'details' => [
-                                        ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
-                                        ['key'=> 'INSURANCE COMPANY','value'=> $insurance_company->company_name],
-                                        ['key'=> 'AMOUNT','value'=> $total_amount],
-                                        ['key'=> 'GIT','value'=> 'YES'],
-                                    ],
-                                    'subject_id' => $btb_master->id,
-                                    'subject_type' => 'lc_insurance',
-                                ];
-
-                                $item_data = [];
-                                array_push($item_data, [
-                                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                    'chart_of_account_id' => $coa_account[102010102]->id,
-                                    'debit' => $total_amount,
-                                    'credit' => 0,
-                                    'narration' => "GIT :: [L/C NO.: $btb_master->lc_number] Insurance Premium",
-                                    'type' => 'git_lc_insurance',
-                                    'source' => $value['id'],
-
-                                ]);
-                                array_push($item_data, [
-                                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                    'chart_of_account_id' => $coa_account[3010305]->id,
-                                    'debit' => 0,
-                                    'credit' => $total_amount,
-                                    'narration' => "GIT :: ".$btb_master->ins_comp->company_name,
-                                    'type' => 'git_lc_insurance',
-                                    'source' => $value['id']
-                                ]);
-                                $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
-                            }
+                            
                              //L/C Charge Journal Create
                             if($btb_child->lc_charge > 0 && isset($bank_coa[1]))
                             {
@@ -236,6 +198,46 @@ class BTBController extends Controller
                                     'credit' => $total_amount,
                                     'narration' => "GIT :: [L/C NO.: $btb_master->lc_number] L/C Charge",
                                     'type' => 'git_lc_charge',
+                                    'source' => $value['id']
+                                ]);
+                                $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+                            }
+
+                            //Insurance Charge Journal Create
+                            if($btb_child->insurance_charge > 0 && $btb_master->insurance_company_id)
+                            {
+                                $total_amount = number_format($btb_child->insurance_charge * $exchange_rate->rate,2,'.','');
+                                $json_data = (object)[
+                                    'source_point' => 'GIT INSURANCE PREMIUM',
+                                    'show_json_data' => 1,
+                                    'details' => [
+                                        ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
+                                        ['key'=> 'INSURANCE COMPANY','value'=> $insurance_company->company_name],
+                                        ['key'=> 'AMOUNT','value'=> $total_amount],
+                                        ['key'=> 'GIT','value'=> 'YES'],
+                                    ],
+                                    'subject_id' => $btb_master->id,
+                                    'subject_type' => 'lc_insurance',
+                                ];
+
+                                $item_data = [];
+                                array_push($item_data, [
+                                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                    'chart_of_account_id' => $coa_account[102010102]->id,
+                                    'debit' => $total_amount,
+                                    'credit' => 0,
+                                    'narration' => "GIT :: [L/C NO.: $btb_master->lc_number] Insurance Premium",
+                                    'type' => 'git_lc_insurance',
+                                    'source' => $value['id'],
+
+                                ]);
+                                array_push($item_data, [
+                                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                    'chart_of_account_id' => $coa_account[3010305]->id,
+                                    'debit' => 0,
+                                    'credit' => $total_amount,
+                                    'narration' => "GIT :: ".$btb_master->ins_comp->company_name,
+                                    'type' => 'git_lc_insurance',
                                     'source' => $value['id']
                                 ]);
                                 $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);

@@ -5079,7 +5079,7 @@ class SalesContractController extends Controller
                 $data['mail_subject'] = 'Sales contract '.$sales->lc_contract_no.' Approval Notification - Amendment No '.$amend['amend_no'];
                 // $data['mail_body'] = 'This is to inform you that Sales Contract No.: <b>"'.$sales->lc_contract_no.'"</b> Amendment No <b>'.$amend['amend_no'].'</b> is
                 // pending for approval process. Please kindly click the below button to complete the approval process.';
-                $data['mail_body'] ='This is to inform you that Sales Contract No.: <b>"'.$sales->lc_contract_no.'"</b> Amendment No <b>'.$amend['amend_no'].'"</b>Expiry Date :<b>'.$sales->close_date.'"</b> Last Shipment Date :<b>'.$sales->lsd.'</b> is pending for approval process. Please kindly click the below button to complete the approval process.';
+                $data['mail_body'] ='This is to inform you that Sales Contract No.: <b>"'.$sales->lc_contract_no.'"</b> Amendment No <b>'.$amend['amend_no'].'</b> Expiry Date :<b>'.$sales->close_date.'</b> Last Shipment Date :<b>'.$sales->lsd.'</b> is pending for approval process. Please kindly click the below button to complete the approval process.';
 
                 $notified_users = [];
 

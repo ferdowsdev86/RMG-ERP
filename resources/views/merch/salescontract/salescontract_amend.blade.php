@@ -165,6 +165,14 @@
                                           <input type="text" name="elc_date" id="elc_date" placeholder="Enter" class=" form-control" value="{{date('d-m-Y',strtotime($sales->contract_issue_date))}}" readonly=/>
                                           <label for="elc_date" > Contract Issue Date: </label>
                                       </div> --}}
+
+                                     
+
+                                    <div class="form-group has-float-label has-required">
+                                          <input type="date" name="close_date"  value="{{$sales->close_date}}" placeholder="yyyy-mm-dd" id="close_date_id" class=" form-control datepicker" required/>
+                                          <label for="close_date_id" > Contract Expiry Date: </label>
+                                    </div>
+                                      
                                       <div class="form-group has-float-label has-required">
                                           <input type="date" name="elc_amend_date" id="elc_amend_date" placeholder="Enter" class=" form-control" value="{{date('d-m-Y')}}" />
                                           <label for="elc_amend_date" > Contract Amend Date: </label>
@@ -172,6 +180,11 @@
 
                                   </div>
                                   <div class="col-md-4 ">
+
+                                    <div class="form-group has-float-label has-required">
+                                    <input type="date" name="lsd"  value="{{$sales->lsd}}" placeholder="yyyy-mm-dd" id="last_shipment_date_id" class=" form-control datepicker" required/>
+                                    <label for="last_shipment_date_id" > Last Shipment Date: </label>
+                                </div>
 
                                     <div class="row">
                                       <div class="col">

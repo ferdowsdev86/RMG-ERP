@@ -3,6 +3,7 @@
 @section('title', config('app.name', 'laravel'). ' | '.$title)
 
 @section('page-css')
+<link href="{{ asset('assets/css/jquery-ui.min.css') }}" rel="stylesheet">
 <style>
      .dt-buttons .btn-secondary{
         background: #fba144 !important;
@@ -122,6 +123,8 @@
                             <div class="form-group has-float-label has-required">
                                 <label for="iou_date">Date</label>
                                 <input type="date" name="iou_date" id="iou_date" class="form-control">
+                                <input type="hidden" name="iou_limit" id="iou_limit" value="{{$iou_limit}}" class="form-control">
+                                <input type="hidden" name="employee_due" id="employee_due" class="form-control">
                             </div>
                         </div>
                         <div class="col-md-12">
@@ -222,6 +225,7 @@
 @endsection
 
 @section('page-script')
+<script src="{{ asset('assets/js/jquery-ui.js')}}"></script>
 <script>
 var table;
 var po_list = [];
@@ -347,6 +351,7 @@ $(document).ready(function(){
 
     $(document).on('click','#addIOUBtn',function(){
         po_list = [];
+        employeeDue();
         $.ajax({
             url: `{{url('pms/iou-po-list')}}`,
             type: "GET",
@@ -373,13 +378,13 @@ $(document).ready(function(){
                     $('#store_or_update_modal #save-btn').html('<i class="fa fa-floppy-o"></i> Save');
 
                     let thtml = `<tr id="row_1">
-                            <td>
-                                <div class="form-group has-float-label has-required select-search-group">
-                                    <select id="form_data_po_id_1" name="form_data[1][po_id]" onclick="setPoData(1)" class="form-control po_id" required>
+                            <td style="width:250px;">
+                                
+                                    <select id="form_data_po_id_1" name="form_data[1][po_id]" onclick="setPoData(1)" class="form-control po_id select2" required>
                                         <option value="">Select Please</option>
                                         ${options}
                                     </select>
-                                </div>
+                                
                             </td>
                             <td><input type="text" readonly  id="form_data_po_date_1" name="form_data[1][po_date]" class="form-control text-right"/></td>
                             <td><input type="text" readonly  id="form_data_qty_1" name="form_data[1][qty]" class="form-control text-center qty"/></td>
@@ -387,6 +392,7 @@ $(document).ready(function(){
                             <td></td>
                         </tr>`;
                     $('#store_or_update_form #po_table tbody').empty().html(thtml);
+                    $('.select2').select2();
                 }
             },
             error: function (xhr, ajaxOption, thrownError) {
@@ -400,13 +406,11 @@ $(document).ready(function(){
     function addMoreRow(count)
     {
         let trhtml = `<tr id="row_${count}">
-                <td>
-                    <div class="form-group has-float-label has-required select-search-group">
-                        <select id="form_data_po_id_${count}" name="form_data[${count}][po_id]" onclick="setPoData(${count})" class="form-control po_id" required>
-                            <option value="">Select Please</option>
-                            ${options}
-                        </select>
-                    </div>
+                <td style="width:250px;">
+                    <select id="form_data_po_id_${count}" name="form_data[${count}][po_id]" onclick="setPoData(${count})" class="form-control po_id select2" required>
+                        <option value="">Select Please</option>
+                        ${options}
+                    </select>
                 </td>
                 <td><input type="text" readonly  id="form_data_po_date_${count}" name="form_data[${count}][po_date]" class="form-control text-right"/></td>
                 <td><input type="text" readonly  id="form_data_qty_${count}" name="form_data[${count}][qty]" class="form-control text-center qty"/></td>
@@ -414,6 +418,7 @@ $(document).ready(function(){
                 <td class="text-center"><button type="button" class="btn btn-danger btn-sm removeRow"><i class="fa fa-minus-square"></i></button></td>
             </tr>`;
         $('#store_or_update_form #po_table tbody').append(trhtml);
+        $('.select2').select2();
     }
     $(document).on('click','#addMoreRow',function(){
         count++;
@@ -426,6 +431,7 @@ $(document).ready(function(){
     });
     $(document).on('click','.edit_item',function(){
         const id = $(this).data('id');
+        employeeDue();
         $('#store_or_update_form #po_table tbody').empty();
         if (id) {
             po_list = [];
@@ -459,13 +465,11 @@ $(document).ready(function(){
                                             let po_date = date.getDate()+'-'+month_text[date.getMonth()]+'-'+date.getFullYear();
                                             let trhtml = '';
                                             trhtml += `<tr id="row_${row}">
-                                                    <td>
-                                                        <div class="form-group has-float-label has-required select-search-group">
-                                                            <select id="form_data_po_id_${row}" name="form_data[${row}][po_id]" onclick="setPoData(${row})" class="form-control po_id" required>
+                                                    <td  style="width:250px;">
+                                                            <select id="form_data_po_id_${row}" name="form_data[${row}][po_id]" onclick="setPoData(${row})" class="form-control po_id select2" required>
                                                                 <option value="">Select Please</option>
                                                                 ${options}
                                                             </select>
-                                                        </div>
                                                     </td>
                                                     <td><input type="text" readonly  id="form_data_po_date_${row}" name="form_data[${row}][po_date]" value="${po_date}" class="form-control text-right"/></td>
                                                     <td><input type="text" readonly  id="form_data_qty_${row}" name="form_data[${row}][qty]" value="${po.pivot.qty}" class="form-control text-center qty"/></td>
@@ -478,6 +482,7 @@ $(document).ready(function(){
                                             }
                                             trhtml += `</tr>`;
                                             $('#store_or_update_form #po_table tbody').append(trhtml);
+                                            $('.select2').select2();
                                             $(`#form_data_po_id_${row}`).val(po.id).trigger("change");
 
                                         });
@@ -629,59 +634,90 @@ function calculateTotal()
     $('#total_amount').val(total_amount);
 }
 
+function employeeDue()
+{
+    $.ajax({
+        url: "{{url('pms/iou-employee-due')}}",
+        type: "GET",
+        success: function (data) {
+            
+            document.getElementById('employee_due').value = parseFloat(data);
+        },
+        error: function (xhr, ajaxOption, thrownError) {
+            console.log(thrownError + '\r\n' + xhr.statusText + '\r\n' + xhr.responseText);
+        }
+    });
+}
+
 function store_data(){
     var rownumber = $('#po_table tbody tr:last').index();
     if (rownumber < 0) {
         $.notify("Please insert data to table!","error");
     }else{
-        let counter = 0;
-        $('#po_table .po_id').each(function() {
-            if ($(this).val() == '') {
-                counter++;
-            }
-        });
-        if(counter > 0)
-        {
-            $.notify("Please select IJO Reference No!","error");
-        }else if(!$('#iou_date').val())
-        {
-            $.notify("Date is required!","error");
-        }else{
-            let form = document.getElementById('store_or_update_form');
-            let formData = new FormData(form);
-            let url = "{{url('pms/iou')}}";
-            $.ajax({
-                url: url,
-                type: "POST",
-                data: formData,
-                dataType: "JSON",
-                contentType: false,
-                processData: false,
-                cache: false,
-                beforeSend: function(){
-                    $('#save-btn i').removeClass('fa-floppy-o');
-                    $('#save-btn i').addClass('fa-spinner fa-spin');
-                },
-                complete: function(){
-                    $('#save-btn i').removeClass('fa-spinner fa-spin');
-                    $('#save-btn i').addClass('fa-floppy-o');
-                },
-                success: function (data) {
-                    $.notify(data.message,data.status);
-                    if (data.status == 'success') {
-                        if ($('#update_id').val()) {
-                            table.ajax.reload(null, false);
-                        } else {
-                            table.ajax.reload();
-                        }
-                        $('#store_or_update_modal').modal('hide');
-                    }
+        const iou_limit = document.getElementById('iou_limit').value;
+        const total_amount = document.getElementById('total_amount').value;
+        const employee_due = document.getElementById('employee_due').value;
 
-                },
-                error: function (xhr, ajaxOption, thrownError) {
-                    console.log(thrownError + '\r\n' + xhr.statusText + '\r\n' + xhr.responseText);
+        const iou_amount= parseFloat(total_amount ? total_amount : 0) + parseFloat(employee_due ? employee_due : 0);
+        if(parseFloat(iou_amount) > (iou_limit))
+        {   let notify_text = `Total IOU Limit is ${iou_limit}.`;
+            if(parseFloat(employee_due) > 0)
+            {
+                notify_text += ` Your Previous due ${(employee_due ? employee_due : 0)}`;
+            }
+            let limit = parseFloat(iou_limit - (employee_due ? employee_due : 0));
+            notify_text += `Your can create ${limit > 0 ? limit : 0} amount IOU Now`;
+            $.notify(notify_text,'error');
+        }else{
+            let counter = 0;
+            $('#po_table .po_id').each(function() {
+                if ($(this).val() == '') {
+                    counter++;
                 }
             });
+            if(counter > 0)
+            {
+                $.notify("Please select IJO Reference No!","error");
+            }else if(!$('#iou_date').val())
+            {
+                $.notify("Date is required!","error");
+            }else{
+                let form = document.getElementById('store_or_update_form');
+                let formData = new FormData(form);
+                let url = "{{url('pms/iou')}}";
+                $.ajax({
+                    url: url,
+                    type: "POST",
+                    data: formData,
+                    dataType: "JSON",
+                    contentType: false,
+                    processData: false,
+                    cache: false,
+                    beforeSend: function(){
+                        $('#save-btn i').removeClass('fa-floppy-o');
+                        $('#save-btn i').addClass('fa-spinner fa-spin');
+                    },
+                    complete: function(){
+                        $('#save-btn i').removeClass('fa-spinner fa-spin');
+                        $('#save-btn i').addClass('fa-floppy-o');
+                    },
+                    success: function (data) {
+                        $.notify(data.message,data.status);
+                        if (data.status == 'success') {
+                            if ($('#update_id').val()) {
+                                table.ajax.reload(null, false);
+                            } else {
+                                table.ajax.reload();
+                            }
+                            $('#store_or_update_modal').modal('hide');
+                        }
+
+                    },
+                    error: function (xhr, ajaxOption, thrownError) {
+                        console.log(thrownError + '\r\n' + xhr.statusText + '\r\n' + xhr.responseText);
+                    }
+                });
+            }
         }
     }
 

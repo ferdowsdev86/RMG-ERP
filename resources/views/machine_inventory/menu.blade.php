@@ -57,7 +57,9 @@ $segment4 = request()->segment(4);
         <a href="{{ url('/industrial_engineering/style_list') }}" class="iq-waves-effect"><i class="las la-tshirt"></i><span>Style List</span></a>
         </li>
         @endif
-
+        {{-- <li class="{{ $segment2 == 'day_efficiency' ? 'active' : '' }}">
+            <a href="{{ url('/ind_eng/day_efficiency') }}" class="iq-waves-effect"><i class="fa fa-male" aria-hidden="true"></i><span>Day Efficiency</span></a>
+        </li> --}}
     </ul>
 </nav>    
    </ul>

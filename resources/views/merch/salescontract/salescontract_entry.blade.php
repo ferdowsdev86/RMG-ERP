@@ -128,15 +128,25 @@
                                    <!-- <strong id="contract_value_suggestion"></strong> -->
                                 </div>
 
-                                <div class="form-group has-float-label">
+                                <div class="form-group has-float-label has-required">
 
                                     <input type="date" name="elc_date"  value="" placeholder="yyyy-mm-dd" id="elc_date" class=" form-control datepicker" required/>
                                     <label for="elc_date" > Contract Issue Date: </label>
                                 </div>
 
+                                <div class="form-group has-float-label has-required">
+                                    <input type="date" name="close_date"  value="" placeholder="yyyy-mm-dd" id="close_date_id" class=" form-control datepicker" required/>
+                                    <label for="close_date_id" > Contract Expiry Date: </label>
+                                </div>
+
 
                             </div>
                             <div class="col-md-4 ">
+
+                               <div class="form-group has-float-label has-required">
+                                    <input type="date" name="lsd"  value="" placeholder="yyyy-mm-dd" id="last_shipment_date_id" class=" form-control datepicker" required/>
+                                    <label for="last_shipment_date_id" > Last Shipment Date: </label>
+                                </div>
 
                                 <div class="form-group file-zone ">
 
@@ -185,7 +195,7 @@
 
 
 
-                        <div class="form-group">
+                        <div class="form-group ">
                             <button class="btn btn-sm btn-success" type="submit">
                                 <i class="fa fa-save"></i> Submit
                             </button>

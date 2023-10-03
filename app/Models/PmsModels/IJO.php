@@ -1,0 +1,100 @@
+<?php
+namespace App\Models\PmsModels;
+
+use App\Models\BaseModel;
+use App\Models\PmsModels\IOU;
+use Illuminate\Support\Facades\DB;
+use App\Models\PmsModels\Quotations;
+
+class IJO extends BaseModel
+{
+	protected $table = 'pms.purchase_orders';
+	protected $primaryKey = 'id';
+    protected $guarded = [];
+
+    protected $dates = [
+        'created_at', 'updated_at'
+    ];
+
+    public function ijo()
+    {
+        return $this->belongsTo(IOU::class,'iou_id','id');
+    }
+
+    public function quotation()
+    {
+        return $this->belongsTo(Quotations::class,'quotation_id','id');
+    }
+
+    
+     /******************************************
+     * * * Begin :: Custom Datatable Code * * *
+    *******************************************/
+    //custom search column property
+    protected $order = ['po.id' => 'desc'];
+    protected $_reference_no;
+    protected $_po_date;
+
+
+    //methods to set custom search property value
+    public function setReferenceNo($reference_no)
+    {
+        $this->_reference_no = $reference_no;
+    }
+    public function setIOUDate($po_date)
+    {
+        $this->_po_date = $po_date;
+    }
+
+    private function get_datatable_query()
+    {
+        $this->column_order = ['po.id', 'po.reference_no', 'po.po_date','s.name', 'q.reference_no','po.total_price','po.vat','po.gross_price', 'iou.iou_code', null];
+
+        $query = DB::table($this->table.' as po')
+        ->leftJoin('pms.quotations as q','po.quotation_id','q.id')
+        ->leftJoin('pms.suppliers as s','q.supplier_id','s.id')
+        ->leftJoin('pms.iou as iou','po.iou_id','iou.id')
+        ->where('q.type','direct-purchase')
+        ->select('po.*','q.reference_no as quotation_no','s.name','s.code','iou.iou_code');
+
+        //search query
+        if (!empty($this->_reference_no)) {
+            $query->where('po.reference_no', 'like', '%' . $this->_reference_no . '%');
+        }
+        if (!empty($this->_po_date)) {
+            $query->where('po.po_date', $this->_po_date);
+        }
+
+        //order by data fetching code
+        if (isset($this->orderValue) && isset($this->dirValue)) { //orderValue is the index number of table header and dirValue is asc or desc
+            $query->orderBy($this->column_order[$this->orderValue], $this->dirValue); //fetch data order by matching column
+        } else if (isset($this->order)) {
+            $query->orderBy(key($this->order), $this->order[key($this->order)]);
+        }
+        return $query;
+    }
+
+    public function getDatatableList()
+    {
+        $query = $this->get_datatable_query();
+        if ($this->lengthVlaue != -1) {
+            $query->offset($this->startVlaue)->limit($this->lengthVlaue);
+        }
+        return $query->get();
+    }
+
+    public function count_filtered()
+    {
+        $query = $this->get_datatable_query();
+        return $query->get()->count();
+    }
+
+    public function count_all()
+    {
+        return  DB::table($this->table.' as po')->join('pms.quotations as q','po.quotation_id','q.id') ->where('q.type','direst-purchase')->get()->count();
+    }
+    /******************************************
+     * * * End :: Custom Datatable Code * * *
+    *******************************************/
+   
+}

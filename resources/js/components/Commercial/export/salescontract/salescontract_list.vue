@@ -711,7 +711,20 @@ export default {
                     text: "Contract Type",
                     value: "lc_contract_type",
                     align: "center",
-
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Expiry Date",
+                    value: "close_date",
+                    align: "center",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Last Shipment Date",
+                    value: "lsd",
+                    align: "center",
                     filterable: true,
                     divider: true,
                 },

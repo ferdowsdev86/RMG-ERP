@@ -230,12 +230,12 @@
                             this.styleList = response.data.styles;
                             this.poList = response.data.po_list;
 
-                            if(this.styleList == 0)
+                            if(this.styleList.length == 0)
                             {
                                 $.notify("Style Data Empty", "error");
                             }
 
-                            if(this.poList == 0)
+                            if(this.poList.length == 0)
                             {
                                 $.notify("PO Data Empty", "error");
                             }

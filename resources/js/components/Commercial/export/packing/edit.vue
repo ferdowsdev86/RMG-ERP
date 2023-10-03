@@ -1315,7 +1315,7 @@ export default {
             let carton_qty = this.po_data[this.selected_po_index].carton_qty;
             let self = this;
 
-            let overed_qty = false;
+            // let overed_qty = false;
             let kits_null_found = false;
             let carton_measurement_null_found = false;
             let carton_qty_null_found = false;
@@ -1325,9 +1325,9 @@ export default {
             Object.values(
                 this.po_data[this.selected_po_index].po_size_qty
             ).forEach(function (val) {
-                if (val.packing_qty > parseFloat(val.qty) + parseFloat(val.qty) * 0.05) {
-                    overed_qty = true;
-                }
+                // if (val.packing_qty > parseFloat(val.qty) + parseFloat(val.qty) * 0.05) {
+                //     overed_qty = true;
+                // }
 
                 if (self.buyer_id == '51' && (parseFloat(val.qty) > 0) && (packing_type == 'assort' || packing_type == 'combine') && (val.kits == null || val.kits == '')) {
                     kits_null_found = true
@@ -1401,9 +1401,10 @@ export default {
             // }
 
 
-            else if (overed_qty) {
-                $.notify("Maximum Shift Qty 5%", "error");
-            } else {
+            // else if (overed_qty) {
+            //     $.notify("Maximum Shift Qty 5%", "error");
+            // } 
+            else {
                 let total_packing_qty = 0;
 
                 Object.values(

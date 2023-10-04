@@ -195,7 +195,13 @@ class ChallanController extends Controller
                         ->where('issue_flag', 1)
                         ->get();
                     $price = collect($ordBomData)->sum('issue_price')??0;
-                    $price += $washPrice;
+                    if($washPrice > 0){
+                        $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
+                        $exchangeRateId = $systemExchangeRates->id;
+                        $exchangeRate = $systemExchangeRates->rate;
+                        $washPrice = number_format($washPrice * $exchangeRate, 3, '.', '');
+                        $price += $washPrice;
+                    }
                     $qty = $order['shift_qty']??0;
                     $price = $price*$qty;
                     $totalQty += $qty;
@@ -310,7 +316,8 @@ class ChallanController extends Controller
             $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
             $exchangeRateId = $systemExchangeRates->id;
             $exchangeRate = $systemExchangeRates->rate;
-            $total_amount = number_format($journalInfo['price'] * $exchangeRate, 2, '.', '');
+            // $total_amount = number_format($journalInfo['price'] * $exchangeRate, 2, '.', '');
+            $total_amount = number_format($journalInfo['price'], 2, '.', '');
             $json_details = $journalInfo['item_details'];
             $item_data = [];
             $json_data = (object)[

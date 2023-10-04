@@ -210,7 +210,7 @@ class LineLoadingPlanController extends Controller
                             $headFlag = 1;
                         }
                         if ($planEffKey == false) {
-                            $msg = 'Plan Eff';
+                            $msg = 'Plan Eff %';
                             $headFlag = 1;
                         }
                         if ($headFlag == 1) {

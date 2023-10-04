@@ -810,6 +810,10 @@ class ExportDocumentController extends Controller
         // account journal
         $journalInfo = [];
         $buyer = buyer_by_id();
+        $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
+        $exchangeRateId = $systemExchangeRates->id;
+        $exchangeRate = $systemExchangeRates->rate;
+        // dd($exchangeRate);
         if($accountInfo['des'] == 'GITE to COGS'){
             $getChildPo = DB::table('mbmcomm.export_child_po_info')->select('id', 'mr_order_entry_order_id', 'inv_qty')->where('export_master_id', $data->id)->get();
             $ordIds = array_column($getChildPo->toArray(), 'mr_order_entry_order_id');
@@ -824,10 +828,14 @@ class ExportDocumentController extends Controller
                 ->where('issue_flag', 1)
                 ->get();
             $ordWisePrice = collect($ordBomData)->groupBy('order_id', true)
-                ->map(function($q, $ordKey)use($washPrice){
+                ->map(function($q, $ordKey)use($washPrice, $exchangeRate){
                     $price = collect($q)->sum('issue_price')??0;
+                    // wash cost
                     $washPrice = $washPrice[$ordKey]??0;
-                    $price += $washPrice;
+                    if($washPrice > 0){
+                        $washPrice = number_format($washPrice * $exchangeRate, 3, '.', '');
+                        $price += $washPrice;
+                    }
                     return $price;
                 });
 
@@ -842,7 +850,7 @@ class ExportDocumentController extends Controller
         }else{
             $journalInfo['price'] = $data->total_invoice_value;
         }
-
+        // dd($journalInfo);
         $journalInfo['debit_account_id'] = $accountInfo['debit_account_id'];
         $journalInfo['credit_account_id'] = $accountInfo['credit_account_id'];
         $journalInfo['details_id'] = $data->id;
@@ -891,10 +899,11 @@ class ExportDocumentController extends Controller
             ]
         ];
 
-        $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
-        $exchangeRateId = $systemExchangeRates->id;
-        $exchangeRate = $systemExchangeRates->rate;
-        $total_amount = number_format($journalInfo['price'] * $exchangeRate, 2, '.', '');
+        if($accountInfo['des'] == 'GITE to COGS'){
+            $total_amount = number_format($journalInfo['price'], 2, '.', '');
+        }else{
+            $total_amount = number_format($journalInfo['price'] * $exchangeRate, 2, '.', '');
+        }
         $json_details = $journalInfo['item_details'];
         $item_data = [];
         $json_data = (object)[

@@ -312,7 +312,7 @@ class ProformaInvoiceController extends Controller
 						<i class=\"las la-cog icon-action action-icon-group\"></i>
 						</a>
 						<div class=\"dropdown-menu \">";
-                if (($edit_pi && !in_array($data->status, [1,3,6])) || $superAdmin || $developer) {
+                if ($edit_pi) {
                     $action_buttons .=
                         "<a class=\"dropdown-item btn btn-xs btn-secondary edit-files\" data-toggle=\"tooltip\" title=\"Edit Files\" data-id=" .
                         $data->id .

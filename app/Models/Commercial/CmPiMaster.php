@@ -12,7 +12,6 @@ use Spatie\Activitylog\Traits\LogsActivity;
 class CmPiMaster extends Model
 {
     use LogsActivity;
-	// public $with = ['pi_master_bom'];
     protected $table= "cm_pi_master";
     public $timestamps= false;
 
@@ -25,7 +24,7 @@ class CmPiMaster extends Model
      */
     protected $guarded = [];
 
-    protected static $logAttributes = ['id', 'pi_no', 'total_pi_qty', 'total_pi_value'];
+    protected static $logAttributes = ['pi_no', 'total_pi_qty', 'total_pi_value'];
     protected static $logName = 'PI';
     protected static $logOnlyDirty = true;
 

@@ -3216,6 +3216,8 @@ class SalesContractController extends Controller
                 ->where("co.order_type","<>",'2')
                 ->get();
 
+              
+
                $amend_info = DB::table("cm_sales_contract_amend")
                ->where("id",$last_amend_id)
                ->first();
@@ -3268,17 +3270,20 @@ class SalesContractController extends Controller
                 };
 
             $sales_order = collect($poData)
-            ->groupBy("po_no", true)
+            ->groupBy(function($item, $key){
+                return $item['mr_order_entry_order_id'];
+            })
             ->map(function ($q) {
                 $p = (object) [];
                 $p = $q->first();
-               
                 $p["total_po_qty"] = $q->sum("po_qty");
+             
                 $p["contract_value"] =
                     $p["total_po_qty"] * $p["contract_fob"];
                 return $p;
             })
             ->sortBy("id");
+
 
            $sales->amndment_no = $amend_info->amend_no;
            $sales->amndment_date = $amend_info->elc_amend_date;

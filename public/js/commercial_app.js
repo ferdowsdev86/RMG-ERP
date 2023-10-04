@@ -21338,6 +21338,18 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "Buyer Bank",
+        value: "byr_bank",
+        align: "center",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Lean Bank",
+        value: "lean_bank",
+        align: "center",
+        filterable: true,
+        divider: true
+      }, {
         text: "Amend Status",
         value: "amend_info",
         align: "center",

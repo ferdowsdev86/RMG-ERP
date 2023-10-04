@@ -123,6 +123,9 @@
                 @if( auth()->user()->can('PSF'))
                 <li class="@if($segment1 == 'psf') active @endif"><a href="{{ url('psf') }}"><i class="las la-folder-plus"></i>PSF</a></li>
                 @endif
+                @if( auth()->user()->can('B&F DAD'))
+                <li class="@if($segment1 == 'bf-dad') active @endif"><a href="{{ url('bf-dad') }}"><i class="las la-folder-plus"></i>B&F DAD</a></li>
+                @endif
                 @if( auth()->user()->can('Others Withdraw'))
                 <li class="@if($segment1 == 'others-withdraw') active @endif"><a href="{{ url('others-withdraw') }}"><i class="las la-folder-plus"></i>Others Withdraw</a></li>
                 @endif

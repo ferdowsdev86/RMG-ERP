@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Commercial\Setup;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-use App\Models\Commercial\BankLcCharge;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\Commercial\MrBuyer;
 
 class BuyerPaymentTermsController extends Controller
 {
@@ -15,15 +15,12 @@ class BuyerPaymentTermsController extends Controller
     }
     public function index()
     {
-        $data['buyers'] = DB::table('mr_buyer')->select('id','b_name')->get();
-        // $data['super_admin'] = auth()->user()->hasRole('Super Admin');
-        // $data['date'] = date('Y-m-d');
-        return view('commercial.setup.buyer_ageing',compact('data'));
+        return view('commercial.setup.buyer_ageing');
     }
 
     public function dataTable(Request $request)
     {
-        $query = DB::table('mr_buyer as b')
+        $query = DB::table('mr_buyer')
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('short_code', 'like', "%{$request->search}%")
@@ -34,7 +31,7 @@ class BuyerPaymentTermsController extends Controller
             $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
         })
         ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
-            $q->orderByDesc('id');
+            $q->orderByDesc('b_id');
         });
 
         if ($request->per_page == 'All' && $query->count() > 0) {
@@ -50,51 +47,20 @@ class BuyerPaymentTermsController extends Controller
         return new QueryBuilderBaseDataTableCollection($query);
     }
 
-    public function store(Request $request)
+    public function update(Request $request)
     {
         $data['status']='error';
-
-        if(DB::table('mbmcomm.bank_lc_charge')->where([['bank_id',$request->bank_id],['exc_date',$request->exc_date]])->exists())
-        {
-            $data['message'] = "This bank today data already entered";
-        }else{
-            $result = DB::table('mbmcomm.bank_lc_charge')
-            ->updateOrInsert( ['id' => $request->id],
-            [
-                'bank_id' => $request->bank_id,
-                'exc_rate' => $request->exc_rate,
-                'lc_charge' => $request->lc_charge,
-                'exc_date' => $request->exc_date,
-                'created_by'=> auth()->user()->id,
-                'updated_by'=> auth()->user()->id,
-                'created_at' => date('Y-m-d H:i:s'),
-                'updated_at' => date('Y-m-d H:i:s'),
-            ]);
-            if($result)
-            {
-                $data['status']='success';
-                $data['message'] = "Data has been saved";
-            }else{
-                $data['message'] = "Failed to save data";
-            }
-        }
-
-        return response()->json($data);
-    }
-
-    public function destroy($id)
-    {
-        $data['status']='error';
-        $result = BankLcCharge::findOrFail($id)->delete();
+        $result = MrBuyer::where('b_id',$request->id)
+        ->update(['ageing' => $request->ageing]);
         if($result)
         {
             $data['status']='success';
-            $data['message'] = "Data has been deleted";
+            $data['message'] = "Data has been saved";
         }else{
-            $data['message'] = "Failed to delete data";
+            $data['message'] = "Failed to save data";
         }
-
         return response()->json($data);
     }
+
 
 }

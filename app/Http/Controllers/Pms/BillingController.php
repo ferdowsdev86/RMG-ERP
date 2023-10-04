@@ -715,7 +715,7 @@ public function billingPOAdvaneList()
             ->addColumn('actions', function($values){
                 $actions = '';
                 $poAdvance = $values->relSupplierPayments->where('bill_type','po-advance');
-
+// dd($poAdvance);
                 if(isset($poAdvance[0]->status) && in_array($poAdvance[0]->status, ['audited', 'approved'])){
                     $actions.='<a class="btn btn-xs btn-success"><i class="la la-check"></i> Approved</a>';
                 }else{

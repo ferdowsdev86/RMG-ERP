@@ -1135,7 +1135,6 @@ class SalesContractController extends Controller
     
     public function salesStore(Request $request)
     {
-
         $validator = Validator::make($request->all(), [
             "buyer" => "required|max:11",
             "unit" => "required|max:11",
@@ -1143,7 +1142,8 @@ class SalesContractController extends Controller
             "exlc_contract_no" => "required|max:45",
             "contract_value" => "required",
             "elc_date" => "required",
-        ]);
+        ]);  
+
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $message) {
                 toastr()->error($message);
@@ -1171,6 +1171,8 @@ class SalesContractController extends Controller
                     $newsales->lc_contract_type = $request->lctype;
                     $newsales->contract_issue_date = $request->elc_date;
                     $newsales->lc_open_bank_id = $request->lc_bank;
+                    $newsales->close_date = $request->close_date;
+                    $newsales->lsd = $request->lsd;
                     $newsales->created_by = auth()->user()->id;
 
                     $newsales->save();
@@ -1887,10 +1889,11 @@ class SalesContractController extends Controller
     //amendment store
     public function amendmentStore(Request $request)
     {
-
         $validator = Validator::make($request->all(), [
             "total_contract_qty" => "required|max:45",
             "total_contract_value" => "required|max:45",
+            "close_date" => "required|max:45",
+            "lsd" => "required|max:45",
             // 'con_id' => 'required|max:11',
         ]);
 
@@ -2292,6 +2295,7 @@ class SalesContractController extends Controller
                                         ->bulkup($ordUp);
                                     }
                                 }
+                        
 
                                 toastr()->success("Amendment Updated");
                             } else {
@@ -2390,6 +2394,14 @@ class SalesContractController extends Controller
                     }
                     toastr()->success("Amendment Updated");
                 }
+
+                $salesContractUpdate = SalesContract::where([
+                    "id" => $request->con_id,
+                    "lc_contract_no" => $request->exlc_contract_no,
+                ])->update([
+                    "close_date" => $request->close_date,
+                    "lsd" => $request->lsd,
+                ]);
 
                 DB::commit();
                 return redirect()->back();
@@ -5031,6 +5043,7 @@ class SalesContractController extends Controller
     // }
     public function lockLastAmendment($last_amend_id)
     {
+          
 
         $data["type"] = "error";
         DB::beginTransaction();
@@ -5041,7 +5054,7 @@ class SalesContractController extends Controller
             $amend = SalesContractAmend::find($last_amend_id);
             $sales_id = $amend['cm_sales_contract_id'];
             $sales = SalesContract::with("mr_buyer", "mr_unit")->find($sales_id);
-            // dd($sales);
+
             if($getProcess != null && count($getProcess->active_process) > 0){
                 $amend->update([
                     "lock_status" => 4,
@@ -5060,12 +5073,13 @@ class SalesContractController extends Controller
                     'created_by' => auth()->user()->id,
                     'created_at' => date('Y-m-d H:i:s')
                 ];
-                
+               
                 $data = $approval;
                 $data['notifiable_type'] = 'sales_contract_amend';
                 $data['mail_subject'] = 'Sales contract '.$sales->lc_contract_no.' Approval Notification - Amendment No '.$amend['amend_no'];
-                $data['mail_body'] = 'This is to inform you that Sales Contract No.: <b>"'.$sales->lc_contract_no.'"</b> Amendment No <b>'.$amend['amend_no'].'</b> is
-                pending for approval process. Please kindly click the below button to complete the approval process.';
+                // $data['mail_body'] = 'This is to inform you that Sales Contract No.: <b>"'.$sales->lc_contract_no.'"</b> Amendment No <b>'.$amend['amend_no'].'</b> is
+                // pending for approval process. Please kindly click the below button to complete the approval process.';
+                $data['mail_body'] ='This is to inform you that Sales Contract No.: <b>"'.$sales->lc_contract_no.'"</b> Amendment No <b>'.$amend['amend_no'].'</b> Expiry Date :<b>'.$sales->close_date.'</b> Last Shipment Date :<b>'.$sales->lsd.'</b> is pending for approval process. Please kindly click the below button to complete the approval process.';
 
                 $notified_users = [];
 
@@ -5099,6 +5113,9 @@ class SalesContractController extends Controller
                 }
 
             }
+
+        
+
             Cache::forget('typewise_approval_count');
             DB::commit();
             $data["type"] = "success";

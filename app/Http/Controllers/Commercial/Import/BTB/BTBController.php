@@ -162,45 +162,7 @@ class BTBController extends Controller
                                 DB::table('cm_pi_master')->whereIn('id',$btb_child_pi)->update(['btb_status'=>1]);
                             }
 
-                            //Insurance Charge Journal Create
-                            if($btb_child->insurance_charge > 0 && $btb_master->insurance_company_id)
-                            {
-                                $total_amount = number_format($btb_child->insurance_charge * $exchange_rate->rate,2,'.','');
-                                $json_data = (object)[
-                                    'source_point' => 'GIT INSURANCE PREMIUM',
-                                    'show_json_data' => 1,
-                                    'details' => [
-                                        ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
-                                        ['key'=> 'INSURANCE COMPANY','value'=> $insurance_company->company_name],
-                                        ['key'=> 'AMOUNT','value'=> $total_amount],
-                                        ['key'=> 'GIT','value'=> 'YES'],
-                                    ],
-                                    'subject_id' => $btb_master->id,
-                                    'subject_type' => 'lc_insurance',
-                                ];
-
-                                $item_data = [];
-                                array_push($item_data, [
-                                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                    'chart_of_account_id' => $coa_account[102010102]->id,
-                                    'debit' => $total_amount,
-                                    'credit' => 0,
-                                    'narration' => "GIT :: [L/C NO.: $btb_master->lc_number] Insurance Premium",
-                                    'type' => 'git_lc_insurance',
-                                    'source' => $value['id'],
-
-                                ]);
-                                array_push($item_data, [
-                                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                    'chart_of_account_id' => $coa_account[3010305]->id,
-                                    'debit' => 0,
-                                    'credit' => $total_amount,
-                                    'narration' => "GIT :: ".$btb_master->ins_comp->company_name,
-                                    'type' => 'git_lc_insurance',
-                                    'source' => $value['id']
-                                ]);
-                                $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
-                            }
+                            
                              //L/C Charge Journal Create
                             if($btb_child->lc_charge > 0 && isset($bank_coa[1]))
                             {
@@ -236,6 +198,46 @@ class BTBController extends Controller
                                     'credit' => $total_amount,
                                     'narration' => "GIT :: [L/C NO.: $btb_master->lc_number] L/C Charge",
                                     'type' => 'git_lc_charge',
+                                    'source' => $value['id']
+                                ]);
+                                $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+                            }
+
+                            //Insurance Charge Journal Create
+                            if($btb_child->insurance_charge > 0 && $btb_master->insurance_company_id)
+                            {
+                                $total_amount = number_format($btb_child->insurance_charge * $exchange_rate->rate,2,'.','');
+                                $json_data = (object)[
+                                    'source_point' => 'GIT INSURANCE PREMIUM',
+                                    'show_json_data' => 1,
+                                    'details' => [
+                                        ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
+                                        ['key'=> 'INSURANCE COMPANY','value'=> $insurance_company->company_name],
+                                        ['key'=> 'AMOUNT','value'=> $total_amount],
+                                        ['key'=> 'GIT','value'=> 'YES'],
+                                    ],
+                                    'subject_id' => $btb_master->id,
+                                    'subject_type' => 'lc_insurance',
+                                ];
+
+                                $item_data = [];
+                                array_push($item_data, [
+                                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                    'chart_of_account_id' => $coa_account[102010102]->id,
+                                    'debit' => $total_amount,
+                                    'credit' => 0,
+                                    'narration' => "GIT :: [L/C NO.: $btb_master->lc_number] Insurance Premium",
+                                    'type' => 'git_lc_insurance',
+                                    'source' => $value['id'],
+
+                                ]);
+                                array_push($item_data, [
+                                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                    'chart_of_account_id' => $coa_account[3010305]->id,
+                                    'debit' => 0,
+                                    'credit' => $total_amount,
+                                    'narration' => "GIT :: ".$btb_master->ins_comp->company_name,
+                                    'type' => 'git_lc_insurance',
                                     'source' => $value['id']
                                 ]);
                                 $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
@@ -751,7 +753,10 @@ class BTBController extends Controller
             $q->where('pim.tt_foc_type',0)->whereIn('pim.pi_type',[0,1])->where([['sc.file_no_id',$file_id],['pim.btb_status','<>',1]]);//0=Regular,1= Direct Pi
         })
         ->when($lc_type == 3, function($q) use ($file_id){
-            $q->where('pim.tt_foc_type',0)->where('pim.pi_type',2)->where([['pim.file_id',$file_id],['pim.btb_status','<>',1]]);//Chemical PI
+            $q->where('pim.tt_foc_type',0)->where('pim.pi_type',2)->where('pim.btb_status','<>',1)
+            ->where(function($p) use ($file_id){
+                $p->where('pim.file_id',$file_id)->orWhere('sc.file_no_id',$file_id);
+            });//Chemical PI
         })
         ->when($lc_type == 4, function($q) use ($file_id){
             $q->where('pim.tt_foc_type',0)->where('pim.pi_type',3)->where([['pim.file_id',$file_id],['pim.btb_status','<>',1]]);//Machinaris PI
@@ -868,8 +873,12 @@ class BTBController extends Controller
         ->when($request->btb_type == 0, function($q) use ($request){
             $q->where('pim.tt_foc_type',0)->whereIn('pim.pi_type',[0,1])->where('sc.file_no_id',$request->file_id);//0=Regular,1= Direct Pi
         })
-        ->when($request->btb_type == 3, function($q) use ($request){//3=
-            $q->where('pim.tt_foc_type',0)->where('pim.pi_type',2)->where('pim.file_id',$request->file_id);//2=Chemical PI
+        ->when($request->btb_type == 3, function($q) use ($request){
+            // $q->where('pim.tt_foc_type',0)->where('pim.pi_type',2)->where('pim.file_id',$request->file_id);//2=Chemical PI
+            $q->where('pim.tt_foc_type',0)->where('pim.pi_type',2)->where('pim.btb_status','<>',1)
+            ->where(function($p) use ($request){
+                $p->where('pim.file_id',$request->file_id)->orWhere('sc.file_no_id',$request->file_id);
+            });//Chemical PI
         })
         ->when($request->btb_type == 4, function($q) use ($request){
             $q->where('pim.tt_foc_type',0)->where('pim.pi_type',3)->where('pim.file_id',$request->file_id);//3=Machinaris PI

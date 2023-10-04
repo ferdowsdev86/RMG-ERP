@@ -2810,7 +2810,8 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
     var packing_type = this.po_data[this.selected_po_index].packing_type;
     var carton_qty = this.po_data[this.selected_po_index].carton_qty;
     var self = this;
-    var overed_qty = false;
+
+    // let overed_qty = false;
     var kits_null_found = false;
     var carton_measurement_null_found = false;
     var carton_qty_null_found = false;
@@ -2818,9 +2819,10 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
     var net_weight_null_found = false;
     var gross_weight_null_found = false;
     Object.values(this.po_data[this.selected_po_index].po_size_qty).forEach(function (val) {
-      if (val.packing_qty > parseFloat(val.qty) + parseFloat(val.qty) * 0.05) {
-        overed_qty = true;
-      }
+      // if (val.packing_qty > parseFloat(val.qty) + parseFloat(val.qty) * 0.05) {
+      //     overed_qty = true;
+      // }
+
       if (self.buyer_id == '51' && parseFloat(val.qty) > 0 && (packing_type == 'assort' || packing_type == 'combine') && (val.kits == null || val.kits == '')) {
         kits_null_found = true;
       }
@@ -2889,9 +2891,11 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
     // else if (this.buyer_id == '51' && gross_weight_null_found) {
     //     $.notify("Size Wise Gross Weight is required", "error");
     // }
-    else if (overed_qty) {
-      $.notify("Maximum Shift Qty 5%", "error");
-    } else {
+
+    // else if (overed_qty) {
+    //     $.notify("Maximum Shift Qty 5%", "error");
+    // } 
+    else {
       var total_packing_qty = 0;
       Object.values(this.po_data[this.selected_po_index].po_size_qty).forEach(function (val) {
         if (val.packing_qty) {
@@ -3711,7 +3715,8 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       var packing_type = this.inputField.po_carton_info[this.selected_po_id].packing_type;
       var carton_qty = this.inputField.po_carton_info[this.selected_po_id].carton_qty;
       var self = this;
-      var overed_qty = false;
+
+      // let overed_qty = false;
       var kits_null_found = false;
       var carton_measurement_null_found = false;
       var carton_qty_null_found = false;
@@ -3719,9 +3724,12 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       var net_weight_null_found = false;
       var gross_weight_null_found = false;
       Object.values(this.inputField.po_size_qty[this.selected_po_id]).forEach(function (val) {
-        if (val.packing_qty > parseFloat(val.qty) + parseFloat(val.qty) * 0.05) {
-          overed_qty = true;
-        }
+        // if (
+        //     val.packing_qty >
+        //     parseFloat(val.qty) + parseFloat(val.qty) * 0.05
+        // ) {
+        //     overed_qty = true;
+        // }
         if (self.inputField.buyer == '51' && parseFloat(val.qty) > 0 && (packing_type == 'assort' || packing_type == 'combine') && (val.kits == null || val.kits == '')) {
           kits_null_found = true;
         }
@@ -3787,9 +3795,10 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       // else if (this.inputField.buyer == '51' && gross_weight_null_found) {
       //     $.notify("Size Wise Gross Weight is required", "error");
       // }
-      else if (overed_qty) {
-        $.notify("Maximum Shift Qty 5%", "error");
-      } else {
+      // else if (overed_qty) {
+      //     $.notify("Maximum Shift Qty 5%", "error");
+      // } 
+      else {
         this.inputField.final_size_qty_and_carton_info[this.selected_po_id] = {
           carton_information: this.inputField.po_carton_info[this.selected_po_id],
           size_information: this.inputField.po_size_qty[this.selected_po_id]
@@ -6959,10 +6968,10 @@ __webpack_require__.r(__webpack_exports__);
           console.log(response.data);
           _this3.styleList = response.data.styles;
           _this3.poList = response.data.po_list;
-          if (_this3.styleList == 0) {
+          if (_this3.styleList.length == 0) {
             $.notify("Style Data Empty", "error");
           }
-          if (_this3.poList == 0) {
+          if (_this3.poList.length == 0) {
             $.notify("PO Data Empty", "error");
           }
         })["catch"](function (err) {
@@ -163244,7 +163253,7 @@ Vue.component('finishing-production-report', __webpack_require__(/*! ../componen
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

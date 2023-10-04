@@ -453,10 +453,11 @@ class PIController extends Controller
     public function piFile($id)
     {
         try {
+            $pi = DB::table('cm_pi_master')->select('id', 'status')->where('id', $id)->first();
             $valeus['subject_id'] = $id;
             $valeus['subject_type'] = 'PI';
             $fileName = MrFile::files($valeus);
-            return view('merch.pi.pi_files', compact('fileName', 'id'));
+            return view('merch.pi.pi_files', compact('fileName', 'id', 'pi'));
         } catch (\Exception $e) {
             return 'error';
         }

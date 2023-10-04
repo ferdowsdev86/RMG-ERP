@@ -2449,7 +2449,7 @@ class OrderBookingController extends Controller
                             $sg->req_qty = $sg->req_qty - ((int)$totalBooking ?? 0);
                         }
                     }
-
+                    $sg->req_qty = $sg->req_qty??0;
                     $sg->booking_qty = $sg->req_qty;
                     $sg->booking_max_qty = $sg->req_qty;
                     $sg->price_variation = 0;
@@ -2699,7 +2699,7 @@ class OrderBookingController extends Controller
                         $sg->req_qty = $sg->req_qty - ((int)$totalBooking ?? 0);
                     }
                 }
-
+                $sg->req_qty = $sg->req_qty??0;
                 $sg->booking_qty = $sg->req_qty;
                 $sg->booking_max_qty = $sg->req_qty;
                 $sg->price_variation = 0;

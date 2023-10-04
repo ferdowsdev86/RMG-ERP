@@ -312,7 +312,7 @@
 
                                                         <tr>
                                                             <td style="width: 50%;font-weight: 600;  font-size: 10px;">
-                                                                {{ data.mr_buyer_b_id == "68" ? po_data.pc9 : po_data.clr_code
+                                                                {{ data.mr_buyer_b_id == "68" ? po_data.pc9 : po_data.material
                                                                 }}
                                                             </td>
                                                             <td style="width: 50%;font-weight: 600;  font-size: 10px;">

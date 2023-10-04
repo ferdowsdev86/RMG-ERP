@@ -38,12 +38,12 @@
                                 </div>
                             </div>
 
-                            <div class="col-md-2 col-sm-12">
+                            {{-- <div class="col-md-2 col-sm-12">
                                 <p class="mb-1 font-weight-bold"><label for="reference_no">{{ __('Reference No') }}:</label></p>
-                                <div class="input-group input-group-md mb-3 d-">
-                                    <input type="text" name="reference_no" id="reference_no" class="form-control rounded" readonly aria-label="Large" aria-describedby="inputGroup-sizing-sm" required value="{{ ($refNo)?($refNo):0 }}">
-                                </div>
-                            </div>
+                                <div class="input-group input-group-md mb-3 d-"> --}}
+                                    <input type="hidden" name="prefix" id="prefix" class="form-control rounded" readonly aria-label="Large" aria-describedby="inputGroup-sizing-sm" required value="{{ $prefix }}">
+                                {{-- </div>
+                            </div> --}}
                             <div class="col-md-4 col-sm-12">
                                 <p class="mb-1 font-weight-bold"><label for="supplier_id">{{ __('Supplier') }}:</label></p>
                                 <div class="input-group input-group-md mb-3 d-">
@@ -82,7 +82,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @php 
+                                    @php
                                     $totalReceiveQty=0;
                                     $totalPrice=0;
                                     $discount_amount=0;
@@ -93,10 +93,10 @@
                                     @if(isset($purchaseOrder->relPurchaseOrderItems))
                                     @foreach($purchaseOrder->relPurchaseOrderItems as $key=>$item)
                                     @php
-                                    
+
                                     $leftQty=isset($item->grn_qty)?$item->grn_qty:$item->qty;
                                     $receiveQty=0;
-                                    
+
                                     if ($item->relReceiveProduct->count() > 0){
                                         $receiveQty =  isset($item->grn_qty) && $item->grn_qty > 0  ? $item->grn_qty : 0;
                                         $totalReceiveQty += $receiveQty;
@@ -142,11 +142,11 @@
 
 
                                         <input type="hidden" name="unit_amount[{{isset($item->relProduct->id)?$item->relProduct->id:0}}]" value="{{round($unit_amount,2)}}" required readonly class="form-control calculateSumOfSubtotal" id="sub_total_price_{{isset($item->relProduct->id)?$item->relProduct->id:0}}" placeholder="0">
-                                        
+
                                         <input type="hidden" name="discount_percentage[{{isset($item->relProduct->id)?$item->relProduct->id:0}}]" class="form-control readonly rounded discountPercentage" id="discount_percentage_{{isset($item->relProduct->id)?$item->relProduct->id:0}}" readonly value="{{$item->discount_percentage}}">
 
                                         <input type="hidden" name="item_discount_amount[{{isset($item->relProduct->id)?$item->relProduct->id:0}}]" id="item_wise_discount_{{isset($item->relProduct->id)?$item->relProduct->id:0}}" class="itemWiseDiscount" value="{{$discount_amount}}">
-                                        
+
                                         <input type="hidden" name="vat_percentage[{{isset($item->relProduct->id)?$item->relProduct->id:0}}]" id="vat_percentage_{{isset($item->relProduct->id)?$item->relProduct->id:0}}" data-id="{{isset($item->relProduct->id)?$item->relProduct->id:0}}" value="{{$item->vat_percentage}}" class="form-control calculateProductVat" readonly>
 
                                         <input type="hidden" name="sub_total_vat_price[{{isset($item->relProduct->id)?$item->relProduct->id:0}}]" required class="form-control calculateSumOfVat" readonly id="sub_total_vat_price{{isset($item->relProduct->id)?$item->relProduct->id:0}}" placeholder="0.00" value="{{$vat_amount}}">
@@ -176,7 +176,7 @@
                                     @if(isset($gateOuts))
                                     @foreach($gateOuts as $key => $gateOut)
                                     @php
-                                    
+
                                     $leftQty = $gateOut->gateOuts->sum('qty')-$gateOut->received_qty;
                                     $receiveQty = $gateOut->received_qty;
                                     $totalReceiveQty += $receiveQty;
@@ -190,7 +190,7 @@
                                         'po_id' => $gateOut->relGoodsReceivedItems->relGoodsReceivedNote->purchase_order_id,
                                         'product_id' => $gateOut->relGoodsReceivedItems->product_id
                                     ])->first();
-                                    
+
                                     $unit_amount=$leftQty*$item->unit_price;
                                     $totalPrice +=$unit_amount;
 
@@ -270,7 +270,7 @@
         var ReceivingQty = item.querySelectorAll('td')[7];
         var LeftQty = item.querySelectorAll('td')[8];
 
-        
+
         var SubPrice = item.querySelector('.calculateSumOfSubtotal');
         // var SubPrice = item.querySelectorAll('td')[8];
         var DiscountPercentage = item.querySelector('.discountPercentage');
@@ -294,16 +294,16 @@
             }
             LeftQty.innerText = (parseInt(PoQty.innerText.trim()) - parseInt(PrvRcvQty.innerText.trim()) - ReceivingQty.querySelector('input').value);
 
-        
+
             SubPrice.value= parseFloat(ReceivingQty.querySelector('input').value) * parseFloat(UnitPrice.querySelector('input').value);
 
             // For Discount Calculation
             var ProductId=ReceivingQty.querySelector('input').getAttribute('data-id');
             var DiscountPercentageValue=DiscountPercentage.value;
             var ItemWiseSubPrice=SubPrice.value;
-            
+
             var DiscountAmount = (parseFloat(ItemWiseSubPrice) * (parseFloat(DiscountPercentageValue)/100));
-            
+
             $('#item_wise_discount_'+ProductId).val(parseFloat(DiscountAmount));
             //Item wise sum
             var TotalDiscountAmount=0;

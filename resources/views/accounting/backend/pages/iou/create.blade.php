@@ -30,7 +30,7 @@
                                     <label for="iou_date">IOU Reference</label>
                                     <input type="text" value="{{$iou_data->iou_code}}" class="form-control bg-white" readonly>
                                     <input type="hidden" value="{{$iou_data->id}}" name="update_id" id="update_id" class="form-control">
-                                    <input type="hidden" name="total_rcvd_amount" value="{{$iou_data->total_amount}}">
+                                    {{-- <input type="hidden" name="total_rcvd_amount" value="{{$iou_data->total_amount}}"> --}}
                                 </div>
                             </div>
                             <div class="col-md-2">

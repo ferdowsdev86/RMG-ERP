@@ -52,14 +52,13 @@
                                                             PKG Qty
                                                         </th>
                                                         <td>
-                                                            <input type="text" v-model="fields.package" class="form-control" id="pkg_qty" :readonly="fields.direct_status != '1'" />
+                                                            <input type="text" v-model="fields.package" class="form-control" id="pkg_qty"/>
                                                         </td>
                                                         <th scope="col">
                                                             PKG Uom
                                                         </th>
                                                         <td>
-                                                            <v-select class="select-data" id="pkg_uom" :disabled="fields.direct_status != '1'"
-                                                                v-model="fields.pkg_uom_id" :options="Object.values(uoms)" label="measurement_short_name"
+                                                            <v-select class="select-data" id="pkg_uom" v-model="fields.pkg_uom_id" :options="Object.values(uoms)" label="measurement_short_name"
                                                                 :reduce="(uom) => uom.id" >
                                                             </v-select>
                                                         </td>
@@ -437,7 +436,7 @@
                                                                             PKG Qty
                                                                         </th>
                                                                         <td>
-                                                                            <input type="text" v-model="fields.package" class="form-control" id="pkg_qty" :readonly="fields.direct_status != '1'" />
+                                                                            <input type="text" v-model="fields.package" class="form-control" id="pkg_qty"/>
                                                                         </td>
                                                                     </tr>
                                                                     <tr>
@@ -445,8 +444,7 @@
                                                                             PKG Uom
                                                                         </th>
                                                                         <td>
-                                                                            <v-select class="select-data" id="pkg_uom" :disabled="fields.direct_status != '1'"
-                                                                                v-model="fields.pkg_uom_id" :options="Object.values(uoms)" label="measurement_short_name"
+                                                                            <v-select class="select-data" id="pkg_uom" v-model="fields.pkg_uom_id" :options="Object.values(uoms)" label="measurement_short_name"
                                                                                 :reduce="(uom) => uom.id" >
                                                                             </v-select>
                                                                         </td>
@@ -638,8 +636,8 @@
                                                                                                             </td>
                                                                                                             <td
                                                                                                                 :class="roll.cutable_width ? 'table-warning' : 'table-danger'">
-                                                                                                                <input type="text" :id="`cut-width_${k+i}`"
-                                                                                                                    :name="`cutWidth${color.clr_id}_${k+i}`"
+                                                                                                                <input type="text" :id="`cut-width_${parseInt((k+1)+'000')+i}`"
+                                                                                                                    :name="`cutWidth${color.clr_id}_${parseInt((k+1)+'000')+i}`"
                                                                                                                     class="form-control text-center bg-white"
                                                                                                                     v-model.trim="roll.cutable_width"
                                                                                                                     @keydown.enter="focusNext($event, roll, 1)"
@@ -650,8 +648,8 @@
                                                                                                             </td>
                                                                                                             <td
                                                                                                                 :class="roll.inv_width ? 'table-warning' : 'table-danger'">
-                                                                                                                <input type="text" :id="`inv-width_${k+i}`"
-                                                                                                                    :name="`invWidth${color.clr_id}_${k+i}`"
+                                                                                                                <input type="text" :id="`inv-width_${parseInt((k+1)+'000')+i}`"
+                                                                                                                    :name="`invWidth${color.clr_id}_${parseInt((k+1)+'000')+i}`"
                                                                                                                     class="form-control text-center bg-white"
                                                                                                                     v-model.trim="roll.inv_width"
                                                                                                                     @keydown.enter="focusNext($event, roll, 2)"
@@ -663,8 +661,8 @@
 
                                                                                                             <td
                                                                                                                 :class="roll.act_width ? 'table-warning' : 'table-danger'">
-                                                                                                                <input type="text" :id="`act-width_${k+i}`"
-                                                                                                                    :name="`actWidth${color.clr_id}_${k+i}`"
+                                                                                                                <input type="text" :id="`act-width_${parseInt((k+1)+'000')+i}`"
+                                                                                                                    :name="`actWidth${color.clr_id}_${parseInt((k+1)+'000')+i}`"
                                                                                                                     class="form-control text-center bg-white"
                                                                                                                     v-model.trim="roll.act_width"
                                                                                                                     @keydown.enter="focusNext($event, roll, 3)"
@@ -675,8 +673,8 @@
                                                                                                             </td>
                                                                                                             <td
                                                                                                                 :class="roll.sup_roll_no ? 'table-warning' : 'table-danger'">
-                                                                                                                <input type="text" :id="`sup-roll_${k+i}`"
-                                                                                                                    :name="`supRoll${color.clr_id}_${k+i}`"
+                                                                                                                <input type="text" :id="`sup-roll_${parseInt((k+1)+'000')+i}`"
+                                                                                                                    :name="`supRoll${color.clr_id}_${parseInt((k+1)+'000')+i}`"
                                                                                                                     class="form-control text-center bg-white"
                                                                                                                     v-model.trim="roll.sup_roll_no"
                                                                                                                     @keydown.enter="focusNext($event, roll, 4)"
@@ -687,8 +685,8 @@
                                                                                                             </td>
                                                                                                             <td
                                                                                                                 :class="roll.inv_yds ? 'table-warning' : 'table-danger'">
-                                                                                                                <input type="text" :id="`inv-yds_${k+i}`"
-                                                                                                                    :name="`invYds${color.clr_id}_${k+i}`"
+                                                                                                                <input type="text" :id="`inv-yds_${parseInt((k+1)+'000')+i}`"
+                                                                                                                    :name="`invYds${color.clr_id}_${parseInt((k+1)+'000')+i}`"
                                                                                                                     class="form-control text-center bg-white"
                                                                                                                     v-model.trim="roll.inv_yds" @input="convertYdsToMtr(roll)"
                                                                                                                     @keydown.enter="focusNext($event, roll, 5)"
@@ -699,8 +697,8 @@
                                                                                                             </td>
                                                                                                             <td
                                                                                                                 :class="roll.inv_mtr ? 'table-warning' : 'table-danger'">
-                                                                                                                <input type="text" :id="`inv-mtr_${k+i}`"
-                                                                                                                    :name="`invMtr${color.clr_id}_${k+i}`"
+                                                                                                                <input type="text" :id="`inv-mtr_${parseInt((k+1)+'000')+i}`"
+                                                                                                                    :name="`invMtr${color.clr_id}_${parseInt((k+1)+'000')+i}`"
                                                                                                                     class="form-control text-center bg-white"
                                                                                                                     v-model.trim="roll.inv_mtr" @input="convertMtrToYds(roll)"
                                                                                                                     @keydown.enter="focusNext($event, roll, 6)"
@@ -711,8 +709,8 @@
                                                                                                             </td>
                                                                                                             <td
                                                                                                                 :class="roll.lot_no ? 'table-warning' : 'table-danger'">
-                                                                                                                <input type="text" :id="`lot-no_${k+i}`"
-                                                                                                                    :name="`lotNo${color.clr_id}_${k+i}`"
+                                                                                                                <input type="text" :id="`lot-no_${parseInt((k+1)+'000')+i}`"
+                                                                                                                    :name="`lotNo${color.clr_id}_${parseInt((k+1)+'000')+i}`"
 
                                                                                                                     class="form-control text-center bg-white"
                                                                                                                     v-model.trim="roll.lot_no"
@@ -1022,8 +1020,8 @@
                                                                                                             </td>
                                                                                                             <td
                                                                                                                 :class="roll.cutable_width ? 'table-warning' : 'table-danger'">
-                                                                                                                <input type="text" :id="`cut-width_${k+i}`"
-                                                                                                                    :name="`cutWidth${color.clr_id}_${k+i}`"
+                                                                                                                <input type="text" :id="`cut-width_${parseInt((k+1)+'000')+i}`"
+                                                                                                                    :name="`cutWidth${color.clr_id}_${parseInt((k+1)+'000')+i}`"
                                                                                                                     class="form-control text-center bg-white"
                                                                                                                     v-model.trim="roll.cutable_width" :disabled="(roll.shrinkage_group && roll.shade) ? true : false"
                                                                                                                     @keydown.enter="focusNext($event, roll, 1)"
@@ -1034,8 +1032,8 @@
                                                                                                             </td>
                                                                                                             <td
                                                                                                                 :class="roll.inv_width ? 'table-warning' : 'table-danger'">
-                                                                                                                <input type="text" :id="`inv-width_${k+i}`"
-                                                                                                                    :name="`invWidth${color.clr_id}_${k+i}`"
+                                                                                                                <input type="text" :id="`inv-width_${parseInt((k+1)+'000')+i}`"
+                                                                                                                    :name="`invWidth${color.clr_id}_${parseInt((k+1)+'000')+i}`"
                                                                                                                     class="form-control text-center bg-white"
                                                                                                                     v-model.trim="roll.inv_width" :disabled="(roll.shrinkage_group && roll.shade) ? true : false"
                                                                                                                     @keydown.enter="focusNext($event, roll, 2)"
@@ -1047,8 +1045,8 @@
 
                                                                                                             <td
                                                                                                                 :class="roll.act_width ? 'table-warning' : 'table-danger'">
-                                                                                                                <input type="text" :id="`act-width_${k+i}`"
-                                                                                                                    :name="`actWidth${color.clr_id}_${k+i}`"
+                                                                                                                <input type="text" :id="`act-width_${parseInt((k+1)+'000')+i}`"
+                                                                                                                    :name="`actWidth${color.clr_id}_${parseInt((k+1)+'000')+i}`"
                                                                                                                     class="form-control text-center bg-white"
                                                                                                                     v-model.trim="roll.act_width" :disabled="(roll.shrinkage_group && roll.shade) ? true : false"
                                                                                                                     @keydown.enter="focusNext($event, roll, 3)"
@@ -1059,8 +1057,8 @@
                                                                                                             </td>
                                                                                                             <td
                                                                                                                 :class="roll.sup_roll_no ? 'table-warning' : 'table-danger'">
-                                                                                                                <input type="text" :id="`sup-roll_${k+i}`"
-                                                                                                                    :name="`supRoll${color.clr_id}_${k+i}`"
+                                                                                                                <input type="text" :id="`sup-roll_${parseInt((k+1)+'000')+i}`"
+                                                                                                                    :name="`supRoll${color.clr_id}_${parseInt((k+1)+'000')+i}`"
                                                                                                                     class="form-control text-center bg-white"
                                                                                                                     v-model.trim="roll.sup_roll_no" :disabled="(roll.shrinkage_group && roll.shade) ? true : false"
                                                                                                                     @keydown.enter="focusNext($event, roll, 3)"
@@ -1071,8 +1069,8 @@
                                                                                                             </td>
                                                                                                             <td
                                                                                                                 :class="roll.inv_yds ? 'table-warning' : 'table-danger'">
-                                                                                                                <input type="text" :id="`inv-yds_${k+i}`"
-                                                                                                                    :name="`invYds${color.clr_id}_${k+i}`"
+                                                                                                                <input type="text" :id="`inv-yds_${parseInt((k+1)+'000')+i}`"
+                                                                                                                    :name="`invYds${color.clr_id}_${parseInt((k+1)+'000')+i}`"
                                                                                                                     class="form-control text-center bg-white" :disabled="(roll.shrinkage_group && roll.shade) ? true : false"
                                                                                                                     v-model.trim="roll.inv_yds" @input="convertYdsToMtr(roll)"
                                                                                                                     @keydown.enter="focusNext($event, roll, 5)"
@@ -1083,8 +1081,8 @@
                                                                                                             </td>
                                                                                                             <td
                                                                                                                 :class="roll.inv_mtr ? 'table-warning' : 'table-danger'">
-                                                                                                                <input type="text" :id="`inv-mtr_${k+i}`"
-                                                                                                                    :name="`invMtr${color.clr_id}_${k+i}`"
+                                                                                                                <input type="text" :id="`inv-mtr_${parseInt((k+1)+'000')+i}`"
+                                                                                                                    :name="`invMtr${color.clr_id}_${parseInt((k+1)+'000')+i}`"
                                                                                                                     class="form-control text-center bg-white" :disabled="(roll.shrinkage_group && roll.shade) ? true : false"
                                                                                                                     v-model.trim="roll.inv_mtr" @input="convertMtrToYds(roll)"
                                                                                                                     @keydown.enter="focusNext($event, roll, 6)"
@@ -1095,8 +1093,8 @@
                                                                                                             </td>
                                                                                                             <td
                                                                                                                 :class="roll.lot_no ? 'table-warning' : 'table-danger'">
-                                                                                                                <input type="text" :id="`lot-no_${k+i}`"
-                                                                                                                    :name="`lotNo${color.clr_id}_${k+i}`"
+                                                                                                                <input type="text" :id="`lot-no_${parseInt((k+1)+'000')+i}`"
+                                                                                                                    :name="`lotNo${color.clr_id}_${parseInt((k+1)+'000')+i}`"
                                                                                                                     :disabled="(roll.shrinkage_group && roll.shade) ? true : false"
                                                                                                                     class="form-control text-center bg-white"
                                                                                                                     v-model.trim="roll.lot_no"

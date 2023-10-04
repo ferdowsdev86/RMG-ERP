@@ -196,7 +196,6 @@ class DailyProductionListService extends BaseService
 
     public function storeProcess($request)
     {
-        // dd($request->all());
         $data['type'] = 'success';
         DB::beginTransaction();
         $turnOfSize = false;
@@ -220,7 +219,6 @@ class DailyProductionListService extends BaseService
                 $qtyColum = 'out_qty';
             }
             
-            // dd($request['data']);
             foreach ($request['data'] as $key => $floorWise) {
                 foreach ($floorWise as $key => $lineWise) {
                     $targetId = $lineWise['id'];
@@ -288,6 +286,14 @@ class DailyProductionListService extends BaseService
                     $val['created_by'] = auth()->user()->id;
                     $create[] = $val;
                 } else {
+                    if ((intval($val['mr_operation_type_id']) == 2 || intval($val['mr_operation_type_id']) == 3) && $val['status'] == 'Out') {
+                        $hourlyEntry = DB::table('hourly_production_outputs')->where('daily_production_id', $valD);
+
+                        if ($hourlyEntry->count() > 0) {
+                            $val['prod_qty'] = $hourlyEntry->sum('prod_qty');
+                        }
+                    }
+
                     DB::table('daily_production_target')->where('production_id', $valD)->delete();
                     if(isset($val['line_loading_plan_target'])){
                         foreach($val['line_loading_plan_target'] as $key3 => $val3) 
@@ -384,8 +390,7 @@ class DailyProductionListService extends BaseService
                 foreach($poSizeData as $key1 => $value) { 
             
                     foreach($value as $key2 => $val) {
-                        DailyProductionSize::updateOrCreate(
-                            [
+                        DailyProductionSize::updateOrCreate([
                             'production_id'=> $val['production_id'],
                             'po_id' => $val['po_id'],
                             'size_id' =>$val['mr_product_size_id']
@@ -396,29 +401,30 @@ class DailyProductionListService extends BaseService
                             'qty'=>$val['output_qty'],
                             // 'line_loading_target_id'=>$val['line_loading_target_id'],
                             'updated_by' => auth()->user()->id
-                            ]);
-                        }
+                        ]);
                     }
                 }
-                // foreach($line_loading_plan_target as $key5 => $value5) { 
+            }
             
-                //     foreach($value5 as $key2 => $val5) { 
+            // foreach($line_loading_plan_target as $key5 => $value5) { 
+        
+            //     foreach($value5 as $key2 => $val5) { 
 
-                //         if(isset($val5['selected_po'])&&$val5['selected_po']==true){
-                //             dd($val5);
-                //             DB::table('daily_production_target')
-                //             ->updateOrInsert([
-                //                 'production_id'=> $val5['production_id'],
-                //                 'target_id' => $val5['line_loading_target_id'],
-                //             ],[
-                //                 'updated_by' => auth()->user()->id
-                //             ]);
-                //         }
-                //     }
-                // }
+            //         if(isset($val5['selected_po'])&&$val5['selected_po']==true){
+            //             dd($val5);
+            //             DB::table('daily_production_target')
+            //             ->updateOrInsert([
+            //                 'production_id'=> $val5['production_id'],
+            //                 'target_id' => $val5['line_loading_target_id'],
+            //             ],[
+            //                 'updated_by' => auth()->user()->id
+            //             ]);
+            //         }
+            //     }
+            // }
              
             // update
-            if(count($update) > 0){
+            if (count($update) > 0) {
                 (new QueryExtra)
                 ->table('daily_productions')
                 ->whereKey('id')
@@ -429,6 +435,7 @@ class DailyProductionListService extends BaseService
             //     $this->dailyProduction->multi_delete($delete);
             // }
             DB::commit();
+            
             $data['message'] = 'Successfully save';
 
             return response()->json($data);

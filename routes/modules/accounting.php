@@ -160,13 +160,17 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     ->middleware('permission:unrealized-currency-event-histories');
     //unrealized currency Evaluation
 
-    Route::get('iou-list', 'Myaccounting\IOUController@index')->middleware('permission:finance-iou-list');
-    Route::get('iou/{id}', 'Myaccounting\IOUController@show')->middleware('permission:finance-iou-view');
-    Route::get('iou/{id}/edit', 'Myaccounting\IOUController@edit')->middleware('permission:finance-iou-edit');
+    Route::get('iou-list', 'Myaccounting\IOUController@index')->middleware('permission:Finance IOU List');
+    Route::get('iou/{id}', 'Myaccounting\IOUController@show')->middleware('permission:Finance IOU View');
+    Route::get('iou/{id}/edit', 'Myaccounting\IOUController@edit')->middleware('permission:Finance IOU Edit');
     Route::post('iou-data', 'Myaccounting\IOUController@dataTable');
     Route::post('iou-update', 'Myaccounting\IOUController@update');
-    Route::get('iou-reject/{id}', 'Myaccounting\IOUController@reject_iou');
+    Route::get('iou-approval-status/{id}', 'Myaccounting\IOUController@approval_iou');
 
     Route::get('employee-ledger', 'Myaccounting\EmployeeLedgerController@index')->middleware('permission:employee-ledger');
     Route::post('employee-ledger-data', 'Myaccounting\EmployeeLedgerController@report_data');
+
+    Route::resource('iou-adjustment', 'Myaccounting\IOUAdjustmentController')
+    ->middleware('permission:IOU Adjustment List|IOU Adjustment Edit|IOU Adjustment View');
+    Route::post('iou-adjustment-data', 'Myaccounting\IOUAdjustmentController@dataTable');
 });

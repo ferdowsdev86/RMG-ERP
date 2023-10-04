@@ -1135,7 +1135,6 @@ class SalesContractController extends Controller
     
     public function salesStore(Request $request)
     {
-
         $validator = Validator::make($request->all(), [
             "buyer" => "required|max:11",
             "unit" => "required|max:11",
@@ -1143,7 +1142,8 @@ class SalesContractController extends Controller
             "exlc_contract_no" => "required|max:45",
             "contract_value" => "required",
             "elc_date" => "required",
-        ]);
+        ]);  
+
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $message) {
                 toastr()->error($message);
@@ -1171,6 +1171,8 @@ class SalesContractController extends Controller
                     $newsales->lc_contract_type = $request->lctype;
                     $newsales->contract_issue_date = $request->elc_date;
                     $newsales->lc_open_bank_id = $request->lc_bank;
+                    $newsales->close_date = $request->close_date;
+                    $newsales->lsd = $request->lsd;
                     $newsales->created_by = auth()->user()->id;
 
                     $newsales->save();
@@ -1887,10 +1889,11 @@ class SalesContractController extends Controller
     //amendment store
     public function amendmentStore(Request $request)
     {
-
         $validator = Validator::make($request->all(), [
             "total_contract_qty" => "required|max:45",
             "total_contract_value" => "required|max:45",
+            "close_date" => "required|max:45",
+            "lsd" => "required|max:45",
             // 'con_id' => 'required|max:11',
         ]);
 
@@ -2292,6 +2295,7 @@ class SalesContractController extends Controller
                                         ->bulkup($ordUp);
                                     }
                                 }
+                        
 
                                 toastr()->success("Amendment Updated");
                             } else {
@@ -2390,6 +2394,14 @@ class SalesContractController extends Controller
                     }
                     toastr()->success("Amendment Updated");
                 }
+
+                $salesContractUpdate = SalesContract::where([
+                    "id" => $request->con_id,
+                    "lc_contract_no" => $request->exlc_contract_no,
+                ])->update([
+                    "close_date" => $request->close_date,
+                    "lsd" => $request->lsd,
+                ]);
 
                 DB::commit();
                 return redirect()->back();
@@ -3109,6 +3121,7 @@ class SalesContractController extends Controller
                 $q['group'] = $q['mr_order_entry_order_id'].'-'.$q['po_no'];
                 return $q;
             });
+
             $sales_order = collect($sales_order)
             ->groupBy('group', true)
             ->map(function ($q) use ($colorList,$type) {
@@ -3121,6 +3134,7 @@ class SalesContractController extends Controller
                 return $p;
             })
             ->sortBy("id");
+            
             $sales->amndment_no = $amend_info->amend_no;
             $sales->amndment_date = $amend_info->elc_amend_date;
 
@@ -3174,64 +3188,96 @@ class SalesContractController extends Controller
                 $sales_order = DB::table("cm_sales_contract_order AS co")
                 ->select([
                     "co.*",
+                    "o.order_delivery_date",
+                    "p.prd_type_name"
                 ])
+                 ->leftJoin(
+                    "mr_order_entry as o",
+                    "o.order_id",
+                    "=",
+                    "co.mr_order_entry_order_id"
+                )
+                 ->leftJoin(
+                    "mr_style AS s",
+                    "o.mr_style_stl_id",
+                    "=",
+                    "s.stl_id"
+                          )
+                ->leftJoin(
+                    "mr_product_type as p",
+                    "s.prd_type_id",
+                    "=",
+                    "p.prd_type_id"
+                )
+
                 ->orderBy("co.cm_sales_contract_amend_id", "ASC")
                 ->where("cm_sales_contract_id", $id)
                 ->where("cm_sales_contract_amend_id", $last_amend_id)
-                ->where("order_type","<>",'2')
-
+                ->where("co.order_type","<>",'2')
                 ->get();
+
+              
 
                $amend_info = DB::table("cm_sales_contract_amend")
                ->where("id",$last_amend_id)
                ->first();
 
                 $po_list = array_column($sales_order->toArray(), "po_info");
-                $po_info = [];
-                foreach($po_list as $key => $po){
-                    $p = (array)json_decode($po);
+               // $po_info = [];
+                $poData = [];
 
-                    if(!isset(array_values($p)[0])){
-                        toastr()->error('PO Not Found for Some Order!');
-                        return back();
-                    }
-                    if(count($po_info) > 0){
-                        $po_info = array_merge($po_info, array_values($p)[0]);
-                    } else {
-                        $po_info = array_values($p)[0];
-                    }
-                }
+                foreach ($sales_order as $key => $order) 
+                {
+                 $po_info = (array) json_decode($order->po_info);
 
-                $sales_order = collect($sales_order)->map(function ($q) {
-                    $p = (array) json_decode($q->po_info);
-                    $r = array_values($p);
-                    $s = $r[0];
-                    $q->po_ids = collect($s)
-                        ->pluck("po_id")
-                        ->toArray();
-                    return $q;
-                });
+               
 
-              
-                $sales_order = collect($po_info)
-                ->map(function ($q) use ($sales_order) {
-                    $p = (object) [];
-                    foreach ($sales_order as $ord) {
-                        if (in_array($q->po_id, $ord->po_ids)) {
-                            $p = collect($q)->merge($ord);
-                            return $p;
+                    if(!empty($po_info)){
+                        foreach($po_info as $po){
+                        
+                           if(gettype($po)!='object')
+                           {
+                            foreach(array_values($po) as $po_merge)
+                            {
+                                $poData[] = collect($po_merge)->merge($order);
+                            }
+
+                           }
+                           else
+                           {
+                            $poData[] = collect($po)->merge($order);
+                           }
                         }
                     }
-                }
-            )->filter()->all();
+                    else
+                    {
+                    $custom_po_info = array(
+                        'po_id' => null,
+                        'po_no' => 4500000001,
+                        'po_qty' => $order->order_qty,
+                        'po_delivery_country' =>null,
+                        'remarks' => $order->stl_no.'-00000000000',
+                        'port_id' => null,
+                        'clr_id' => null,
+                        'mr_order_entry_order_id' => null,
+                        'order_exfactory_date' => $order->order_delivery_date,
+                        'entry_status' => null
+                    );
+                   
+                    $poData[] = collect($custom_po_info)->merge($order);
+                 
+                    }
+                };
 
-            $sales_order = collect($sales_order)
-            ->groupBy("po_no", true)
+            $sales_order = collect($poData)
+            ->groupBy(function($item, $key){
+                return $item['mr_order_entry_order_id'];
+            })
             ->map(function ($q) {
                 $p = (object) [];
                 $p = $q->first();
-               
                 $p["total_po_qty"] = $q->sum("po_qty");
+             
                 $p["contract_value"] =
                     $p["total_po_qty"] * $p["contract_fob"];
                 return $p;
@@ -5002,6 +5048,7 @@ class SalesContractController extends Controller
     // }
     public function lockLastAmendment($last_amend_id)
     {
+          
 
         $data["type"] = "error";
         DB::beginTransaction();
@@ -5012,7 +5059,7 @@ class SalesContractController extends Controller
             $amend = SalesContractAmend::find($last_amend_id);
             $sales_id = $amend['cm_sales_contract_id'];
             $sales = SalesContract::with("mr_buyer", "mr_unit")->find($sales_id);
-            // dd($sales);
+
             if($getProcess != null && count($getProcess->active_process) > 0){
                 $amend->update([
                     "lock_status" => 4,
@@ -5031,12 +5078,13 @@ class SalesContractController extends Controller
                     'created_by' => auth()->user()->id,
                     'created_at' => date('Y-m-d H:i:s')
                 ];
-                
+               
                 $data = $approval;
                 $data['notifiable_type'] = 'sales_contract_amend';
                 $data['mail_subject'] = 'Sales contract '.$sales->lc_contract_no.' Approval Notification - Amendment No '.$amend['amend_no'];
-                $data['mail_body'] = 'This is to inform you that Sales Contract No.: <b>"'.$sales->lc_contract_no.'"</b> Amendment No <b>'.$amend['amend_no'].'</b> is
-                pending for approval process. Please kindly click the below button to complete the approval process.';
+                // $data['mail_body'] = 'This is to inform you that Sales Contract No.: <b>"'.$sales->lc_contract_no.'"</b> Amendment No <b>'.$amend['amend_no'].'</b> is
+                // pending for approval process. Please kindly click the below button to complete the approval process.';
+                $data['mail_body'] ='This is to inform you that Sales Contract No.: <b>"'.$sales->lc_contract_no.'"</b> Amendment No <b>'.$amend['amend_no'].'</b> Expiry Date :<b>'.$sales->close_date.'</b> Last Shipment Date :<b>'.$sales->lsd.'</b> is pending for approval process. Please kindly click the below button to complete the approval process.';
 
                 $notified_users = [];
 
@@ -5070,6 +5118,9 @@ class SalesContractController extends Controller
                 }
 
             }
+
+        
+
             Cache::forget('typewise_approval_count');
             DB::commit();
             $data["type"] = "success";

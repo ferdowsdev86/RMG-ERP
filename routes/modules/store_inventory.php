@@ -89,6 +89,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/fabric-inspection-entry', 'FabricInspectionController@inspectionEntry');
         Route::get('/fabric-inspection-excel', 'FabricInspectionController@inspectionExcel');
         Route::post('/fabric-inspection-bulk-store', 'FabricInspectionController@inspectionBulkStore');
+        Route::post('/fabric-inspection-additional-info-update', 'FabricInspectionController@additional_info_update');
+        Route::get('/fabric-inspection-additional-info-get', 'FabricInspectionController@additional_info_get');
         Route::patch('fabric-inspection-style-update/{id}', 'FabricInspectionController@styleUpdate');
 
         Route::get('/fabric-inspection-create/{id}', 'FabricInspectionController@insCreate');
@@ -278,4 +280,5 @@ Route::group(['prefix' => 'machinary-inventory', 'namespace' => 'DirectInventory
 
 Route::group(['prefix' => 'stationary-inventory', 'namespace' => 'DirectInventory'], function() {
     Route::post('get-items-by-category', 'DirectMachinaryInventoryController@getStationaryItemsByCategory');
+    Route::post('get-items-by-search', 'DirectMachinaryInventoryController@getStationaryItemsBySearch');
 });

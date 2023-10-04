@@ -71,10 +71,18 @@ class HourlyProductionController extends Controller
             if (isset($response['type']) && $response['type'] == 'error') {
                 $statusCode = 400;
             }
+            
+            if (isset($response['status_code']) && $response['status_code'] == 422) {
+                return response()->json($response, 422);
+            }
+
+            $id = $response['data']['hourly_data']->id;
+            $broadcastableData = $this->hourlyProductionService->getBoradcastableDataWithSpecificHour($id);
+            event(new HourlyProductionUpdateSpecificHourEvent($broadcastableData));
 
             return response()->json($response, $statusCode);
         } catch (\Exception $exception) {
-
+            
             return response([
                 "type" => "error",
                 "message" => "Something went wrong while running update operation. Please try later. Thank you."
@@ -89,7 +97,7 @@ class HourlyProductionController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, $id)
+    public function update(HourlyProductionOutputRequest $request, $id)
     {
         $statusCode = 200;
         try {
@@ -178,6 +186,7 @@ class HourlyProductionController extends Controller
                         ->where('pt_sewing_daily_line_targets.hr_floor_id', $request->floor_id)
                         ->where('pt_sewing_daily_line_targets.production_date', $request->production_date)
                         ->distinct()
+                        ->orderBy('hr_line.serial', 'asc')
                         ->get();
             $queries = DB::getQueryLog();
             

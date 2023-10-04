@@ -299,7 +299,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
     Route::get('elc-list', 'ElcController@getList');
     Route::get('elc-file-list/{search_text}', 'ElcController@file_list');
     Route::get('elc-contract-list/{file_id}', 'ElcController@contract_list');
-    Route::get('elc-contract-po-list', 'ElcController@contract_po_list');
+    Route::post('elc-contract-po-list', 'ElcController@contract_po_list');
     Route::post('elc-amend-contract-list', 'ElcController@amend_contract_pi_list');
     Route::get('elc-amend-po-list', 'ElcController@elc_amend_po_list');
 });
@@ -397,6 +397,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('file_list/{search_text}', 'ExportEntry\ExportEntryController@file_list');
         Route::get('file_information/{type}/{file_id}', 'ExportEntry\ExportEntryController@file_information');
         Route::get('po-size-gender/{po_id}', 'ExportEntry\ExportEntryController@poSizeGender');
+        Route::get('remove-invoice-po/{id}', 'ExportEntry\ExportEntryController@remove_invoice_po');
 
         Route::get('po_information/{type}/{contract_id}', 'ExportEntry\ExportEntryController@po_information');
         Route::get('invoice_info/{type}/{contract_id}', 'ExportEntry\ExportEntryController@invoice_info');
@@ -623,4 +624,8 @@ Route::resource('commercial/setup/export_forwarder', 'Commercial\Setup\ExportFor
 Route::get('commercial/setup/export_forwarder_list', 'Commercial\Setup\ExportForwarderController@list');
 Route::resource('commercial/setup/daily_bank_lc_charge', 'Commercial\Setup\BankLcChargeController');
 Route::get('commercial/setup/daily_bank_lc_charge_list', 'Commercial\Setup\BankLcChargeController@dataTable');
+
+Route::get('commercial/setup/buyer-payment-terms', 'Commercial\Setup\BuyerPaymentTermsController@index');
+Route::get('commercial/setup/buyer-payment-terms-data', 'Commercial\Setup\BuyerPaymentTermsController@dataTable');
+Route::post('commercial/setup/buyer-payment-terms-update', 'Commercial\Setup\BuyerPaymentTermsController@update');
 // });

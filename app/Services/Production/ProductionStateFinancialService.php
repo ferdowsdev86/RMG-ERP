@@ -23,6 +23,7 @@ class ProductionStateFinancialService extends BaseService
     public $start;
 
     public $financialData;
+    public $financeService;
 
     public $financialDataRaw;
 
@@ -69,12 +70,20 @@ class ProductionStateFinancialService extends BaseService
                 'wash' => [
                     'debit' => '102010303', // wash
                     'credit' => '102010302', // sewing
-                ]
+                ],
+                // 'wash_cm' => [
+                //     'debit' => '102010303',
+                //     'credit' => '3020103',
+                // ]
             ]
         ],
         'wash' => [
             'debit' => '102010304', // finishing
             'credit' => '102010303' // wash
+        ],
+        'wash_cm' => [
+            'debit' => '102010303',
+            'credit' => '3020103',
         ],
         'finishing' => [
             'debit' => '102010305', // packing
@@ -86,9 +95,10 @@ class ProductionStateFinancialService extends BaseService
         ],
     ];
 
-    public function __construct(DailyProduction $dailyProduction)
+    public function __construct(DailyProduction $dailyProduction, FinanceService $financeService)
     {
         $this->dailyProduction = $dailyProduction;
+        $this->financeService = $financeService;
     }
 
     /**
@@ -120,6 +130,9 @@ class ProductionStateFinancialService extends BaseService
             if ($opr == 'cutting') {
                 $data['value'][$opr]['fabric_quantity'] = 0.0;
             }
+            if($opr == 'wash'){
+                $data['value'][$opr]['wash_cm_cost'] = 0.0;
+            }
             if ($opr == 'sewing') {
                 $data['value'][$opr]['details'] = [];
 
@@ -129,6 +142,8 @@ class ProductionStateFinancialService extends BaseService
                 $data['value'][$opr]['details']['wash']['po_info'] = '';
                 $data['value'][$opr]['details']['wash']['prod_qty'] = 0;
                 $data['value'][$opr]['details']['wash']['cost'] = 0.0;
+                /*$data['value'][$opr]['details']['wash']['sew_wash_cost'] = 0.0;
+                $data['value'][$opr]['details']['wash']['wash_cm_info'] = '';*/
 
                 $data['value'][$opr]['details']['nonwash'] = [];
                 $data['value'][$opr]['details']['nonwash']['meta'] = [];
@@ -186,7 +201,8 @@ class ProductionStateFinancialService extends BaseService
         $cuttingInfo = collect($cuttingInfo)->map(function($cutting) use (&$data) {
             $fabricLength = 0;
             $oprName = 'cutting';
-            $data['value'][$oprName]['po_info'] .= $cutting->po_no . ' - ' . $cutting->prod_qty . ' - $' . $cutting->cost . ', ';
+            // $data['value'][$oprName]['po_info'] .= $cutting->po_no . ' - ' . $cutting->prod_qty . ' - $' . $cutting->cost . ', ';
+            $data['value'][$oprName]['po_info'] .= $cutting->po_no . ' - ' . $cutting->prod_qty . ' - ' . $cutting->cost . ', ';
             $data['value'][$oprName]['prod_qty'] += $cutting->prod_qty;
             $data['value'][$oprName]['cost'] += $cutting->cost;
             $data['value'][$oprName]['unit_consumption'] = $cutting->per_unit_consumption;
@@ -252,8 +268,11 @@ class ProductionStateFinancialService extends BaseService
             $oprName = strtolower($fdata->opr_name);
             $washFlag = isset($orderWiseWash[$fdata->order_id])?1:0;
             $wash_price = 0;
-            if($oprName == 'wash'){
+            $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
+            $exchangeRate = $systemExchangeRates->rate;
+            if(in_array($oprName, ['wash', 'finishing', 'packing'])){
                 $wash_price = $orderWiseWash[$fdata->order_id]??0;
+                $wash_price = number_format($wash_price * $exchangeRate, 2, '.', '');
             }
             $bomData = $financialBomData[$fdata->order_id]??[];
             $unitPrice = 0;
@@ -264,19 +283,22 @@ class ProductionStateFinancialService extends BaseService
             $data['value'][$oprName]['prod_qty'] += $fdata->prod_qty;
             if($oprName == 'sewing'){
                 if($washFlag == 1){
-                    $data['value'][$oprName]['details']['wash']['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - $' . $unitPrice . ', ';
+                    // $data['value'][$oprName]['details']['wash']['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - $' . $unitPrice . ', ';
+                    $data['value'][$oprName]['details']['wash']['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - ' . $unitPrice . ', ';
                     $data['value'][$oprName]['details']['wash']['prod_qty'] += $fdata->prod_qty = intval($fdata->prod_qty);
                     $data['value'][$oprName]['cost'] += $unitPrice * $fdata->prod_qty;
                     $data['value'][$oprName]['details']['wash']['cost'] += $unitPrice * $fdata->prod_qty;
+                    
                     $data['value'][$oprName]['details']['wash']['meta']['details'][] = [
                         'po_id' => $fdata->po_id,
                         'po_no' => $fdata->po_no,
                         'order_id' => $fdata->order_id,
                         'prod_qty' => $fdata->prod_qty,
-                        'cost' => $unitPrice
+                        'cost' => $unitPrice,
                     ];
                 }else{
-                    $data['value'][$oprName]['details']['nonwash']['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - $' . $unitPrice . ', ';
+                    // $data['value'][$oprName]['details']['nonwash']['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - $' . $unitPrice . ', ';
+                    $data['value'][$oprName]['details']['nonwash']['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - ' . $unitPrice . ', ';
                     $fdata->prod_qty = intval($fdata->prod_qty);
                     $data['value'][$oprName]['details']['nonwash']['prod_qty'] += $fdata->prod_qty;
                     $data['value'][$oprName]['cost'] += $unitPrice * $fdata->prod_qty;
@@ -295,8 +317,14 @@ class ProductionStateFinancialService extends BaseService
                 if(in_array($oprName, ['wash', 'washing', 'finishing', 'packing']) && $washFlag == 1){
                     $data['value'][$oprName]['wash_info'] .= $fdata->po_no . ' - ' . $wash_price . ', ';
                 }
-                $data['value'][$oprName]['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - $' . $unitPrice . ', ';
+                // $data['value'][$oprName]['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - $' . $unitPrice . ', ';
+                $data['value'][$oprName]['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - ' . $unitPrice . ', ';
                 $data['value'][$oprName]['cost'] += $unitPrice * $fdata->prod_qty;
+                if($oprName == 'wash'){
+                    /*$se_wash_price = $orderWiseWash[$fdata->order_id]??0;
+                    $se_wash_price = number_format($se_wash_price * $exchangeRate, 2, '.', '');*/
+                    $data['value'][$oprName]['wash_cm_cost'] += $wash_price * $fdata->prod_qty;
+                }
                 $data['value'][$oprName]['meta']['details'][] = [
                     'po_id' => $fdata->po_id,
                     'po_no' => $fdata->po_no,
@@ -372,11 +400,12 @@ class ProductionStateFinancialService extends BaseService
             ],
             [
                 'key' => 'Production Quantity',
-                'value' => number_format($productionQty, 0, '', ',') . " Pices"
+                'value' => number_format($productionQty, 0, '', ',') . " Pieces"
             ],
             [
                 'key' => 'Total Price',
-                'value' => '$' . number_format($cost, 2, '.', ',')
+                // 'value' => '$' . number_format($cost, 2, '.', ',')
+                'value' => number_format($cost, 2, '.', ',')
             ],
             [
                 'key' => 'Operation',
@@ -421,7 +450,7 @@ class ProductionStateFinancialService extends BaseService
         $productionDate = $formData['production_date'];
         $operationOut = $formData['operation'];
         $washInfo = '';
-
+        $meta = [$formData['operation_data']['meta']];
         if ($formData['operation'] == 'sewing') {
             if ($formData['operation_data']['details']['wash']['prod_qty'] > 0) {
 
@@ -432,8 +461,28 @@ class ProductionStateFinancialService extends BaseService
                 $debitAccount = $this->journalMap[$formData['operation']]['details']['wash']['debit'];
                 $creditAccount = $this->journalMap[$formData['operation']]['details']['wash']['credit'];
                 $narration = $this->narrations[$operationOut]['details']['wash'] ? $this->narrations[$operationOut]['details']['wash'] : 'WIP :: ';
-
+                /*$sew_wash_cost = $formData['operation_data']['details']['wash']['sew_wash_cost']??0;
+                if($sew_wash_cost > 0){
+                    $washCmInfo = $formData['operation_data']['details']['wash']['wash_cm_info'];
+                    $name = 'wash cm';
+                    $washDebitAccount = $this->journalMap[$formData['operation']]['details']['wash_cm']['debit'];
+                    $washCreditAccount = $this->journalMap[$formData['operation']]['details']['wash_cm']['credit'];
+                    $narrationWash = 'WIP :: Sewing to Wash CM';
+                    
+                    $journalInfo = $this->_generateJournalInfo($sew_wash_cost, $washDebitAccount, $washCreditAccount, $unitName, $productionDate, $productionQty, $name, $washCmInfo, $washInfo);
+                    // dd($journalInfo, $narrationWash, $meta);
+                    // create journal
+                    $journalStatus = $this->_issueJournal($journalInfo, $financeService, $productionDate, $name, $unitId, $narrationWash, $meta);
+                    if($journalStatus['success'] == false){
+                        return $journalStatus;
+                    }
+                }*/
                 $journalInfo = $this->_generateJournalInfo($cost, $debitAccount, $creditAccount, $unitName, $productionDate, $productionQty, $operationOut, $poInfo, $washInfo);
+                // create journal
+                $journalStatus = $this->_issueJournal($journalInfo, $financeService, $productionDate, $operationOut, $unitId, $narration, $meta);
+                if($journalStatus['success'] == false){
+                    return $journalStatus;
+                }
             }
             if ($formData['operation_data']['details']['nonwash']['prod_qty'] > 0) {
 
@@ -448,7 +497,10 @@ class ProductionStateFinancialService extends BaseService
                 $narration = $this->narrations[$operationOut]['details']['nonwash'] ? $this->narrations[$operationOut]['details']['nonwash'] : 'WIP :: ';
 
                 $journalInfo = $this->_generateJournalInfo($cost, $debitAccount, $creditAccount, $unitName, $productionDate, $productionQty, $operationOut, $poInfo, $washInfo);
+                // create journal
+                return $this->_issueJournal($journalInfo, $financeService, $productionDate, $operationOut, $unitId, $narration, $meta);
             }
+            return $journalStatus;
         } else {
             // $cost = floatval($data['value'][$formData['operation']]['cost']);
             $cost = $formData['operation_data']["cost"];
@@ -461,18 +513,32 @@ class ProductionStateFinancialService extends BaseService
 
             if ($formData['operation'] == 'wash') {
                 $washInfo = $formData['operation_data']['wash_info']??'';
+                $wash_cm_cost = $formData['operation_data']['wash_cm_cost']??0;
+                if($wash_cm_cost > 0){
+                    $name = 'wash cm';
+                    $washDebitAccount = $this->journalMap['wash_cm']['debit'];
+                    $washCreditAccount = $this->journalMap['wash_cm']['credit'];
+                    $narrationWash = 'WIP :: Sewing to Wash CM';
+                    // dd($wash_cm_cost, $washDebitAccount, $washCreditAccount, $unitName, $productionDate, $productionQty, $name, $poInfo, $washInfo);
+                    $journalInfo = $this->_generateJournalInfo($wash_cm_cost, $washDebitAccount, $washCreditAccount, $unitName, $productionDate, $productionQty, $name, $poInfo, $washInfo);
+                    // dd($journalInfo, $narrationWash, $meta);
+                    // create journal
+                    $journalStatus = $this->_issueJournal($journalInfo, $financeService, $productionDate, $name, $unitId, $narrationWash, $meta);
+                    if($journalStatus['success'] == false){
+                        return $journalStatus;
+                    }
+                }
             }
+            
             $fabricLength = 0.0;
             if ($formData['operation'] == 'cutting') {
                 $fabricLength = $formData['operation_data']['fabric_quantity'];
             }
-
             $journalInfo = $this->_generateJournalInfo($cost, $debitAccount, $creditAccount, $unitName, $productionDate, $productionQty, $operationOut, $poInfo, $washInfo, $fabricLength);
+            // create journal
+            return $this->_issueJournal($journalInfo, $financeService, $productionDate, $operationOut, $unitId, $narration, $meta);
         }
-        // dd($journalInfo);
-        $meta = [$formData['operation_data']['meta']];
-        // dd("turn off");
-        return $this->_issueJournal($journalInfo, $financeService, $productionDate, $operationOut, $unitId, $narration, $meta);
+        
     }
 
     /**
@@ -505,7 +571,8 @@ class ProductionStateFinancialService extends BaseService
             $exchangeRateId = $systemExchangeRates->id;
             $exchangeRate = $systemExchangeRates->rate;
             
-            $total_amount = number_format($journalInfo['price'] * $exchangeRate, 2, '.', '');
+            // $total_amount = number_format($journalInfo['price'] * $exchangeRate, 2, '.', '');
+            $total_amount = number_format($journalInfo['price'], 2, '.', '');
             $json_details = $journalInfo['item_details'];
             $item_data = [];
             $json_data = (object)[

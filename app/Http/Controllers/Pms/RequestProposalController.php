@@ -1,32 +1,36 @@
 <?php
 
 namespace App\Http\Controllers\Pms;
-use App\Http\Controllers\Controller;
-use App\Mail\Pms\RequestForProposalToSupplierMail;
-use App\Models\PmsModels\Category;
+use App\User;
+use App\Http\Requests;
+use PDF, URL, DataTables;
+use DB,Validator,Auth,View;
+use Illuminate\Http\Request;
 use App\Models\PmsModels\Product;
+use App\Models\PmsModels\Category;
+use App\Models\PmsModels\Suppliers;
+use App\Http\Controllers\Controller;
+use App\Models\PmsModels\Quotations;
+use Illuminate\Support\Facades\Mail;
 use App\Models\PmsModels\Requisition;
+use App\Models\PmsModels\QuotationsItems;
 use App\Models\PmsModels\RequisitionItem;
 use App\Models\PmsModels\RequisitionType;
+use App\Models\PmsModels\SupplierPayment;
+use App\Models\PmsModels\RequisitionTracking;
 use App\Models\PmsModels\Rfp\RequestProposal;
-use App\Models\PmsModels\Rfp\RequestProposalDefineSupplier;
-use App\Models\PmsModels\Rfp\RequestProposalDetails;
-use App\Models\PmsModels\Quotations;
-use App\Models\PmsModels\QuotationsItems;
-use App\Models\PmsModels\Suppliers;
+
 use App\Models\PmsModels\SupplierPaymentTerm;
-use App\Models\PmsModels\RequestProposalTracking;
-use App\Models\PmsModels\RequestProposalRequisitions;
-use App\Models\PmsModels\Purchase\PurchaseOrder;
-use App\User;
 
 use App\Models\PmsModels\Accounts\CurrencyType;
-
-use Illuminate\Http\Request;
-use App\Http\Requests;
-use DB,Validator,Auth,View;
-use Illuminate\Support\Facades\Mail;
-use PDF, URL, DataTables;
+use App\Models\PmsModels\Purchase\PurchaseOrder;
+use App\Models\PmsModels\RequestProposalTracking;
+use App\Mail\Pms\RequestForProposalToSupplierMail;
+use App\Models\PmsModels\Purchase\PurchaseOrderItem;
+use App\Models\PmsModels\Rfp\RequestProposalDetails;
+use App\Models\PmsModels\RequestProposalRequisitions;
+use App\Models\PmsModels\Purchase\PurchaseOrderRequisition;
+use App\Models\PmsModels\Rfp\RequestProposalDefineSupplier;
 
 class RequestProposalController extends Controller
 {
@@ -1130,26 +1134,22 @@ class RequestProposalController extends Controller
             "product_id"    => "required|min:1",
         ]);
 
-
         // Transaction Start Here
         DB::beginTransaction();
         try {
             $prefix = $request->prefix;
-
             $refNo = uniqueCode(14,$prefix,'pms.request_proposals','id');
             if(RequestProposal::where('reference_no',$refNo)->exists())
             {
                 $ref_no = explode('-',$refNo);
                 $refNo = $ref_no[0].'-'.$ref_no[1].'-'.$ref_no[2].'-'.($ref_no+1);
             }
-
             //update requistion id
             $requisition = Requisition::where(['id'=>$request->requisition_id,'status'=>1,'approved_id'=>1,'is_send_to_rfp'=>'yes','delivery_status'=>'processing'])
-            ->update(['delivery_status'=>'rfp','updated_by'=>\Auth::user()->id,
+            ->update(['delivery_status'=>'rfp','updated_by'=>auth()->user()->id,
                 'updated_at'=>date('Y-m-d h:i')]);
 
             $requisition = Requisition::find($request->requisition_id);
-
             $requestProposal = RequestProposal::create([
                 'type' => 'direct-purchase',
                 'reference_no'=>$refNo,
@@ -1178,11 +1178,30 @@ class RequestProposalController extends Controller
                 'status'=>'active',
                 'type'=>'direct-purchase',
                 'delivery_date' => isset($request->delivery_date) ? $request->delivery_date : date('Y-m-d'),
-                'is_approved'=> (auth()->user()->hasRole('Purchase-Employee') ? 'pre-processing' : 'processing'),
+                'is_approved'=> 'processing',
                 'supplier_payment_terms_id'=>$request->supplier_payment_terms_id,
-                'quotation_file'=>$quotationFilePath
+                'quotation_file'=>$quotationFilePath,
+                'is_approved' => 'approved',
+                'is_po_generate'=>'yes'
             ]);
 
+
+            $prefix = 'IJO-'.date('y', strtotime(date('Y-m-d'))).'-'.unitName($requisition->hr_unit_id)->hr_unit_short_name.'-';
+            $prefNo = uniqueCode(17,$prefix,'pms.purchase_orders','id');
+            $po_data              = PurchaseOrder::create([
+                'quotation_id'    => $quotation->id,
+                'hr_unit_id'      => $requisition->hr_unit_id,
+                'reference_no'    => $prefNo,
+                'po_date'         => date('Y-m-d h:i:s'),
+                'total_price'     => $request->sum_of_subtoal,
+                'discount'        => $request->discount==null?0:$request->discount,
+                'vat'             => $request->vat==null?0:$request->vat,
+                'gross_price'     => $request->gross_price,
+            ]);
+
+            $quotationItemsInput = [];
+            $purchaseItemsInput = [];
+            $collectProductId = [];
             foreach ($request->product_id as $i=>$product_id){
                 $quotationItemsInput[]=[
                     'quotation_id'=>$quotation->id,
@@ -1197,13 +1216,26 @@ class RequestProposalController extends Controller
                     'total_price'=>($request->sub_total_price[$product_id]-$request->item_discount_amount[$product_id])+$request->sub_total_vat_price[$product_id],
                     'created_at'=>date('Y-m-d h:i'),
                 ];
-
+                $purchaseItemsInput[] = [
+                    'po_id' => $po_data->id,
+                    'product_id' => $product_id,
+                    'unit_price' => $request->unit_price[$product_id],
+                    'qty' => $request->qty[$product_id],
+                    'sub_total_price' => $request->sub_total_price[$product_id],
+                    'discount_percentage' =>isset($request->item_discount_percent[$product_id]) ? $request->item_discount_percent[$product_id] : 0,
+                    'discount' => isset($request->item_discount_amount[$product_id]) ? $request->item_discount_amount[$product_id] : 0,
+                    'vat_percentage' => isset($request->product_vat[$product_id]) ? $request->product_vat[$product_id] : 0,
+                    'vat' =>isset($request->sub_total_vat_price[$product_id]) ? $request->sub_total_vat_price[$product_id] : 0,
+                    'total_price' => ($request->sub_total_price[$product_id]-$request->item_discount_amount[$product_id])+$request->sub_total_vat_price[$product_id],
+                    'created_at'=>date('Y-m-d h:i'),
+                ];
+                $collectProductId[] = $product_id;
                 $requestProposalDetailsInput[]=[
                     'request_proposal_id'=>$requestProposal->id,
                     'product_id'=>$product_id,
                     'request_qty'=>$request->request_qty[$product_id],
                     'qty'=>$request->qty[$product_id],
-                    'created_by'=>\Auth::user()->id,
+                    'created_by'=>auth()->user()->id,
                     'created_at'=>date('Y-m-d h:i'),
                 ];
 
@@ -1233,28 +1265,71 @@ class RequestProposalController extends Controller
             //Add quotation items data
             QuotationsItems::insert($quotationItemsInput);
 
-            //Notification
-            if(auth()->user()->hasRole('Purchase-Employee')){
-                $message= '<span class="notification-links" data-src="'.route('pms.quotation.quotations.cs.proposal.details',$requestProposal->id).'" data-ttile="Request Proposal Details">Reference No:'.$requestProposal->reference_no.'.Watting for purchase approval.</span>';
+            PurchaseOrderItem::insert($purchaseItemsInput);
 
-                CreateOrUpdateNotification('',getManagerInfo('Purchase-Department'), $message,'unread','send-to-purchase-department','');
-            }else{
-                $message= '<span class="notification-links" data-src="'.route('pms.quotation.quotations.cs.proposal.details',$requestProposal->id).'" data-ttile="Request Proposal Details">Reference No:'.$requestProposal->reference_no.'.Watting for Management approval.</span>';
 
-                CreateOrUpdateNotification('',getManagerInfo('Management'), $message,'unread','send-to-manager','');
+            $requisition->items()->whereIn('product_id', $collectProductId)->where('is_send','yes')
+            ->where('po_generate','no')
+            ->update(['po_generate'=>'yes']);
+
+
+            $uncommon = Category::doesntHave('category')->where('type', 'uncommon')
+            ->whereHas('subCategory.products', function($query) use($requisition){
+                return $query->where('id', $requisition->items->pluck('product_id')->toArray());
+            })->count();
+
+            PurchaseOrderRequisition::updateOrCreate([
+                'purchase_order_id' => $po_data->id,
+                'requisition_id' => $requisition->id,
+            ],[
+                'hr_department_id' => $uncommon > 0 ? $requisition->relUsersList->employee->as_department_id : 0,
+            ]);
+
+            //Requisition tracking with requisiton id
+            RequisitionTracking::storeRequisitionTracking($requisition->id,'PO-Issue');
+
+            $quotation = Quotations::find($quotation->id);
+
+            if($quotation->relSupplierPaymentTerm->type == 'paid'){
+                //Add Supplier Pyaments
+                $pay_amount = ($quotation->relSupplierPaymentTerm->payment_percent > 0 ? (($request->sub_total_price[$product_id]-$request->item_discount_amount[$product_id])+$request->sub_total_vat_price[$product_id]*($quotation->relSupplierPaymentTerm->payment_percent/100)) : 0); 
+                if($pay_amount > 0){
+                    $duration_date = $quotation->relSupplierPaymentTerm->day_duration;
+                    $pay_date=date('Y-m-d h:i:s', strtotime('+'.$duration_date.' day', strtotime($po_data->po_date)));
+                    //Payment date based on advance & due
+                    $supplier_payment = new SupplierPayment();
+                    $supplier_payment->supplier_id = $quotation->supplier_id;
+                    $supplier_payment->purchase_order_id = $po_data->id;
+                    $supplier_payment->transection_date = date('Y-m-d h:i:s');
+                    $supplier_payment->transection_type = 'purchase';
+                    $supplier_payment->exchange_rate_id = $quotation->exchange_rate_id;
+                    $supplier_payment->bill_number = $po_data->reference_no;
+                    $supplier_payment->pay_amount = $pay_amount;
+                    $supplier_payment->pay_date = $pay_date;
+                    $supplier_payment->bill_type = 'po-advance';
+                    $supplier_payment->save();
+                }
             }
+            //Notification
+            // if(auth()->user()->hasRole('Purchase-Employee')){
+            //     $message= '<span class="notification-links" data-src="'.route('pms.quotation.quotations.cs.proposal.details',$requestProposal->id).'" data-ttile="Request Proposal Details">Reference No:'.$requestProposal->reference_no.'.Watting for purchase approval.</span>';
+
+            //     CreateOrUpdateNotification('',getManagerInfo('Purchase-Department'), $message,'unread','send-to-purchase-department','');
+            // }else{
+            //     $message= '<span class="notification-links" data-src="'.route('pms.quotation.quotations.cs.proposal.details',$requestProposal->id).'" data-ttile="Request Proposal Details">Reference No:'.$requestProposal->reference_no.'.Watting for Management approval.</span>';
+
+            //     CreateOrUpdateNotification('',getManagerInfo('Management'), $message,'unread','send-to-manager','');
+            // }
 
             DB::commit();
-
-            return $this->redirectBackWithSuccess($refNo.' Successfully send to purchase department!!','pms.estimate.index');
-
+            return $this->redirectBackWithSuccess($prefNo.' successfully created','pms.ijo.index');
         }catch (\Throwable $th){
-            //If there are any exceptions, rollback the transaction`
             DB::rollback();
             return $this->backWithError($th->getMessage());
         }
         return back();
     }
+
 
     public function getSupplierPaymentTerms(Request $request, $id)
     {

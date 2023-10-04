@@ -3,7 +3,7 @@
         <div class="panel">
             <div class="panel-body py-1">
                 <ul class="nav nav-pills mb-2 mt-2" id="pills-tab" role="tablist">
-                    <li v-for="(item, k) in getType" :key="k" class="nav-item" style="position:relative;margin-right: 20px;">
+                    <li v-for="(item, k) in getType" :key="k" class="nav-item" style="position:relative;margin-right: 20px;margin-bottom: 10px;">
                         <a @click="reportChange(item.value)" data-toggle="tab" class="amend-active-tav nav-link" role="tab" aria-controls="home" aria-selected="true"
                             :href="'#tab_' + item.value" :class="item.value === fields.report_type ? 'active' : ''">
                            {{ item.key }}
@@ -121,7 +121,39 @@
                         <label for="buyer"> Month </label>
                     </div>
                 </div>
-                <div :class="(['monthly_payable_monitoring','monthly_receivable_monitoring','fund_position_summary']).includes(fields.report_type)  ? 'col-md-6 pb-0' : 'col-md-8 pb-0'">
+                <div class="col-md-4 pb-0 pt-4" v-if="(['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped']).includes(fields.report_type)">
+                    <div class="row">
+                        <div class="col py-0">
+                            <div class="form-group has-float-label">
+                                <input
+                                    type="date"
+                                    v-model="fields.from_date"
+                                    @change="setFromDate()"
+                                    class="report_date datepicker form-control"
+                                    id="from_date"
+                                    placeholder="Y-m-d"
+                                    autocomplete="off"
+                                />
+                                <label for="from_date">From Ex-Fty</label>
+                            </div>
+                        </div>
+                        <div class="col py-0">
+                            <div class="form-group has-float-label">
+                                <input
+                                    type="date"
+                                    v-model="fields.to_date"
+                                    @change="setToDate()"
+                                    class="report_date datepicker form-control"
+                                    id="to_date"
+                                    placeholder="Y-m-d"
+                                    autocomplete="off"
+                                />
+                                <label for="to_date">To Ex-Fty</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div :class="(['monthly_payable_monitoring','monthly_receivable_monitoring','fund_position_summary']).includes(fields.report_type)  ? 'col-md-6 pb-0' : ((['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped']).includes(fields.report_type) ? 'col-md-4 pb-0' : 'col-md-8 pb-0')">
                     <div class="form-group text-center pull-right mt-2">
                         <button
                             type="button"
@@ -195,6 +227,8 @@ export default {
                 file_id:[],
                 files:[],
                 bank_id:[],
+                from_date:'',
+                to_date:'',
                 columns: [
                     { sl: 1, name: "file_no" },
                     { sl: 2, name: "import_l_c_number" },
@@ -221,8 +255,12 @@ export default {
                 { key: "Cash Incentive Monitoring", value: "cash_incentive_monitoring"},
                 { key: "Fund Position Summary", value: "fund_position_summary" },
                 { key: "Overdue Monitoring", value: "overdue_monitoring" },
+                { key: "Monthly Plan", value: "monthly_plan" },
+                { key: "Monthly Receivable As Per Plan", value: "monthly_receivable_as_per_plan" },
+                { key: "Receivable VS Shipped", value: "receivable_vs_shipped" },
             ],
-            static_layout_reports:['sales_contract_monitoring','monthly_payable_monitoring','monthly_receivable_monitoring','cash_incentive_monitoring','fund_position_summary','overdue_monitoring'],
+            static_layout_reports:['sales_contract_monitoring','monthly_payable_monitoring','monthly_receivable_monitoring',
+            'cash_incentive_monitoring','fund_position_summary','overdue_monitoring','monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped'],
             dynamic_layout_reports:[]
         };
     },
@@ -303,6 +341,12 @@ export default {
                 this.columnSection = false;
             }
 
+            if((['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped']).includes(this.fields.report_type))
+            {
+                this.fields.from_date = this.attributes.from_date;
+                this.fields.to_date   = this.attributes.to_date;
+            }
+
             setTimeout(() => {
                 this.fields.month = this.attributes.current_month;
                 this.filter();
@@ -312,22 +356,21 @@ export default {
         },
         setFromDate() {
             if (this.fields.from_date) {
-                this.fields.to_date = this.fields.from_date;
+                this.fields.to_date = moment(moment(this.fields.from_date).add(1, 'M').format('YYYY-MM-DD')).subtract(1,'d').format('YYYY-MM-DD');;
             }
         },
         setToDate() {
             if (this.fields.from_date && this.fields.to_date) {
-                if (
-                    Date.parse(this.fields.to_date) <
-                    Date.parse(this.fields.from_date)
-                ) {
+                if (Date.parse(this.fields.to_date) < Date.parse(this.fields.from_date)) {
                     $.notify(
                         "To date must be greater than or equal from date",
                         "error"
                     );
+                    this.setFromDate();
                 }
             }
         },
+
 
         formatDate(input) {
             var datePart = input.match(/\d+/g),
@@ -425,6 +468,11 @@ export default {
             this.fields.report_type = this.getType[0]["value"];
             // this.reportChange(this.fields.report_type);
         }
+        if((['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped']).includes(this.fields.report_type))
+        {
+            this.fields.from_date = this.attributes.input.from_date ? this.attributes.input.from_date : this.attributes.from_date;
+            this.fields.to_date   = this.attributes.input.to_date ? this.attributes.input.to_date : this.attributes.to_date;
+        }
     },
 };
 </script>
@@ -495,4 +543,11 @@ export default {
     border-radius: 25px;
     box-shadow: 0px 0px 5px rgba(0,0,0,0.5);
 }
+#pills-tab li{
+    min-width: 220px;
+}
+#pills-tab li a{
+    text-align: center;
+}
+
 </style>

@@ -373,7 +373,7 @@ class UDController extends Controller
             ->where('ifc.file_id', $file_id)->select('ifc.id', DB::raw("CONCAT(ifc.invoice_no,' | ',mfc.foc_no) as invoice_no"))
                 ->get()->toArray();
 
-            $sales_contract = SalesContract::with('mr_unit','mr_buyer','latest_amend')->where('file_no_id', $file_id)->get();
+            $sales_contract = SalesContract::with('mr_unit','mr_buyer','last_locked_amend')->where('file_no_id', $file_id)->get();
 
             $data['sales_contracts'] = collect([]);
             if(!$sales_contract->isEmpty())
@@ -384,7 +384,7 @@ class UDController extends Controller
                         'buyer' => $q->mr_buyer->b_shortname,
                         'sc_id' => $q->id,
                         'sc_no' => $q->lc_contract_no,
-                        'sc_value' => number_format($q->latest_amend->contract_value,2,'.',''),
+                        'sc_value' => number_format($q->last_locked_amend->contract_value,2,'.',''),
                     ];
                 });
             }

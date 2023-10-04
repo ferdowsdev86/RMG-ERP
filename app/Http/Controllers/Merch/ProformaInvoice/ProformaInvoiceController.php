@@ -67,6 +67,7 @@ class ProformaInvoiceController extends Controller
         $cNbApproval = auth()->user()->can("PI C&B Notification");
         $userId = auth()->user()->id;
         $superAdmin = auth()->user()->hasRole("Super Admin");
+        $developer = auth()->user()->hasRole("Developer");
         $data = DB::table("cm_pi_master as a")
             ->leftJoin("mbmcomm.setup_shipping_mode as sm", "a.ship_mode", "=", "sm.id")
             ->select(["a.id", 'a.pi_type', 'a.booking_master_id', "a.pi_no", "a.mr_supplier_sup_id", 'a.mr_buyer_b_id', "a.total_pi_qty", "a.total_pi_value", "a.pi_category", "a.pi_date", "a.status", 'a.sent_date', "a.btb_status", 'a.created_by', 'a.block_status', 'a.approval', 'a.block_remaining_value', 'a.contract_id', 'a.c_n_b_approval', 'a.c_n_b_comment',"sm.shipping_mode_name as ship_mode",
@@ -303,7 +304,7 @@ class ProformaInvoiceController extends Controller
                 $view_booking,
                 $order_list,
                 $delete_pi,
-                $cNbApproval
+                $cNbApproval, $superAdmin, $developer
 
             ) {
                 $action_buttons = "<center><div class=\"btn-group \">

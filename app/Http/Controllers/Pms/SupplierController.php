@@ -116,9 +116,7 @@ class SupplierController extends Controller
             })
             ->when(!datatableOrdering(), function($query){
                 return $query->orderby('id', 'desc');
-            })
-            ->whereNotIn('id',[12,13])
-            ->where('id', '>', 10);
+            });
 
             $categories = collect(Category::with('subCategory')->whereHas('subCategory')->get());
             $subCategories = collect(Category::whereHas('category')->get());
@@ -755,6 +753,7 @@ class SupplierController extends Controller
                             'payment_percent' => $request->old_payment_percent[$obejct_id],
                             'day_duration' => $request->old_day_duration[$obejct_id],
                             'type' => $request->old_type[$obejct_id],
+                            'service_payment' => $request->old_service_payment[$obejct_id],
                             'parent_id' => isset($parent->id) ? $parent->id : 0,
                         ]);
                     }
@@ -773,6 +772,7 @@ class SupplierController extends Controller
                             'payment_percent' => $request->payment_percent[$key],
                             'day_duration' => $request->day_duration[$key],
                             'type' => $request->type[$key],
+                            'service_payment' => $request->service_payment[$key],
                             'parent_id' => isset($parent->id) ? $parent->id : 0,
                         ]);
                     }

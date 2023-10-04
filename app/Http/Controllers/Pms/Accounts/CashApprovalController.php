@@ -15,7 +15,7 @@ use App\Models\PmsModels\Accounts\CostCentre;
 use DB;
 use Auth;
 use App, DataTables;
-
+use App\Models\PmsModels\Purchase\PurchaseOrderItem;
 
 class CashApprovalController extends Controller
 {
@@ -65,7 +65,6 @@ class CashApprovalController extends Controller
             })->when(!datatableOrdering(), function($query){
                 return $query->orderby('id', 'desc');
             });
-
 
             if (request()->ajax()) {
                 $options = [
@@ -139,7 +138,7 @@ class CashApprovalController extends Controller
                 })
                 ->addColumn('actions', function($values) use($options){
                     $actions = '';
-                    if ($options['po-cash-permission']) {
+                    if ($options['po-cash-permission'] || auth()->user()->hasRole('Super Admin')) {
                         if ($values->cash_status!='approved') {
                             $actions.='<div class="btn-group"><button class="btn dropdown-toggle" data-toggle="dropdown"><span id="statusName'.$values->id.'">'. ucfirst($values->cash_status).'</span></button><ul class="dropdown-menu">';
                             if (stringStatusArray()) {
@@ -147,7 +146,9 @@ class CashApprovalController extends Controller
                                     $actions .='<li><a href="javascript:void(0)" class="updateCashStatus" data-id="'.$values->id.'" data-status="'.$key.'" title="Click Here To '.$status.'" onClick="updateCashStatus($(this))"> '. $status.'</a></li>';
                                 }
                             }
-                            $actions.='</ul></div>';
+                            $actions .='</ul></div>';
+                        }else{
+                            $actions .= '<a class="btn btn-primary btn-sm" target="_blank" href="'.url("pms/po-cash-approval-edit/$values->id").'"><i class="fa fa-edit"></i>Edit</a>';
                         }
                     }
                     return $actions;
@@ -257,22 +258,7 @@ class CashApprovalController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function edit($id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
+    
 
     /**
      * Remove the specified resource from storage.

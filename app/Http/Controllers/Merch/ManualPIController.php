@@ -578,7 +578,7 @@ class ManualPIController extends Controller
                 }elseif($sg->qty > 30 && $sg->qty <= 100){
                     $sg->req_qty =  (int) ceil($sg->qty + 5);
                 }
-
+                $sg->req_qty = $sg->req_qty??0;
                 $sg->booking_qty = $sg->req_qty;
                 $sg->booking_max_qty = $sg->req_qty;
                 $sg->price_variation = 0;
@@ -662,7 +662,7 @@ class ManualPIController extends Controller
                 }else{
                     $ps->req_qty = round($ps->qty * $bd->unit_consumption);
                 }
-
+                
                 $ps->booking_qty = $ps->req_qty;
                 $ps->booking_max_qty = $ps->req_qty;
 

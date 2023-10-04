@@ -344,7 +344,7 @@
                                                     Previous Packing Qty
                                                 </th>
                                                 <th scope="col" style="width: 100px">
-                                                    Packing Qty
+                                                    <input type="number" @keyup.enter="Select_common_Packing_qty(inputField.po_size_qty[selected_po_id])" v-model="select_common_packing_qty" style="width: 100%;border: 1px solid cadetblue; border-radius: 5px; text-align: center; background: white;" placeholder="Packing Qty" data-toggle="tooltip" data-placement="bottom" title="Press Enter for Execution"/>
                                                 </th>                                                
                                                 <th v-if="inputField.buyer=='51'&& kits_column" scope="col" style="width: 55px" data-toggle="tooltip" data-placement="bottom" title="Press Enter for Execution" class="p-1">                                                    
                                                     <input type="number" @keyup.enter="Select_common_kits(inputField.po_size_qty[selected_po_id])" v-model="select_common_kits" style="width: 50px;border: 1px solid cadetblue; border-radius: 5px; text-align: center; background: white;" placeholder="Kits" data-toggle="tooltip" data-placement="bottom" title="Press Enter for Execution"/>
@@ -427,8 +427,8 @@
                                                                 <td style="width: 100px;"  class="p-0">
                                                                     <input type="number" v-model="car.cbm" @input="calculate_total_cbm(item)" style="width: 100px;border: 1px solid cadetblue; border-radius: 5px;height: 35px; text-align: center;"/>
                                                                 </td>
-                                                                <td style="width: 100px;"  class="p-0">
-                                                                    <input type="number" v-model="car.per_ctn_net_weight" :readonly="car.packing_type=='Assort'&&packing_type_name=='combine'" :style="car.packing_type=='Assort'&&packing_type_name=='combine' ? 'background-color: #d4d4de; opacity: 1;':''" v-if="packing_type_name=='solid'||packing_type_name=='combine'" @input="calculate_size_wise_per_ctn_net_weight_to_total_net_weight(car, item)" style="width: 100px;border: 1px solid cadetblue; border-radius: 5px;height: 35px; text-align: center;"/>
+                                                                <td style="width: 100px;"  class="p-0" v-if="packing_type_name=='solid'||packing_type_name=='combine'">
+                                                                    <input type="number" v-model="car.per_ctn_net_weight" :readonly="car.packing_type=='Assort'&&packing_type_name=='combine'" :style="car.packing_type=='Assort'&&packing_type_name=='combine' ? 'background-color: #d4d4de; opacity: 1;':''" @input="calculate_size_wise_per_ctn_net_weight_to_total_net_weight(car, item)" style="width: 100px;border: 1px solid cadetblue; border-radius: 5px;height: 35px; text-align: center;"/>
                                                                 </td>
                                                                 <td style="width: 100px;"  class="p-0">
                                                                     <input type="number" v-model="car.net_weight" @input="calculate_total_net_weight(item)" style="width: 100px;border: 1px solid cadetblue; border-radius: 5px;height: 35px; text-align: center;"/>
@@ -829,6 +829,7 @@ export default {
     name: "Packing_list",
     data() {
         return {
+            select_common_packing_qty: null,
             grand_total_carton_qty: null,
             grand_total_cbm: null,
             grand_total_net_weight: null,
@@ -953,7 +954,6 @@ export default {
             this.calculate_grand_gross_weight();
         },
         calculate_grand_gross_weight() {
-            // this.inputField.po_carton_info[this.selected_po_id].net_weight = this.inputField.po_carton_info[this.selected_po_id].net_weight;
             if (this.inputField.buyer == '51') {
                 let grand_total_gross_weight = 0;
                 Object.values(this.inputField.po_size_qty[this.selected_po_id]).forEach(value => {
@@ -977,7 +977,6 @@ export default {
             this.calculate_grand_net_weight();
         },
         calculate_grand_net_weight() {
-            // this.inputField.po_carton_info[this.selected_po_id].net_weight = this.inputField.po_carton_info[this.selected_po_id].net_weight;
             if (this.inputField.buyer == '51') {
                 let grand_total_net_weight = 0;
                 Object.values(this.inputField.po_size_qty[this.selected_po_id]).forEach(value => {
@@ -1050,7 +1049,7 @@ export default {
                     } else if (isNaN(measurement_array[0]) || isNaN(measurement_array[1]) || isNaN(measurement_array[2])) {
                         $.notify("Please Follow this pattern xx/yy/zz", "error");
                     } else {
-                        item.carton_info[key].cbm = ((parseFloat(measurement_array[0]) / 100) * (parseFloat(measurement_array[1]) / 100) * (parseFloat(measurement_array[2])) * parseFloat(carton_qty)).toFixed(2);
+                        item.carton_info[key].cbm = ((parseFloat(measurement_array[0]) / 100) * (parseFloat(measurement_array[1]) / 100) * (parseFloat(measurement_array[2]) / 100) * parseFloat(carton_qty)).toFixed(2);
                         this.calculate_total_cbm(item);
                     }
                 }
@@ -1063,7 +1062,7 @@ export default {
                     } else if (isNaN(measurement_array[0]) || isNaN(measurement_array[1]) || isNaN(measurement_array[2])) {
                         $.notify("Please Follow this pattern xx/yy/zz", "error");
                     } else {
-                        item.carton_info[key].cbm = ((parseFloat(measurement_array[0]) / 100) * (parseFloat(measurement_array[1]) / 100) * (parseFloat(measurement_array[2])) * parseFloat(carton_qty)).toFixed(2);
+                        item.carton_info[key].cbm = ((parseFloat(measurement_array[0]) / 100) * (parseFloat(measurement_array[1]) / 100) * (parseFloat(measurement_array[2]) / 100) * parseFloat(carton_qty)).toFixed(2);
                         this.calculate_total_cbm(item);
                     }
                 }
@@ -1517,7 +1516,7 @@ export default {
             let carton_qty = this.inputField.po_carton_info[this.selected_po_id].carton_qty;
             let self = this;
 
-            let overed_qty = false;
+            // let overed_qty = false;
             let kits_null_found = false;
             let carton_measurement_null_found = false;
             let carton_qty_null_found = false;
@@ -1527,12 +1526,12 @@ export default {
             Object.values(
                 this.inputField.po_size_qty[this.selected_po_id]
             ).forEach(function (val) {
-                if (
-                    val.packing_qty >
-                    parseFloat(val.qty) + parseFloat(val.qty) * 0.05
-                ) {
-                    overed_qty = true;
-                }
+                // if (
+                //     val.packing_qty >
+                //     parseFloat(val.qty) + parseFloat(val.qty) * 0.05
+                // ) {
+                //     overed_qty = true;
+                // }
                 if (self.inputField.buyer == '51' && (parseFloat(val.qty) > 0) && (packing_type == 'assort' || packing_type == 'combine') && (val.kits == null || val.kits == '')) {
                     kits_null_found = true
                 }
@@ -1600,9 +1599,10 @@ export default {
             // else if (this.inputField.buyer == '51' && gross_weight_null_found) {
             //     $.notify("Size Wise Gross Weight is required", "error");
             // }
-            else if (overed_qty) {
-                $.notify("Maximum Shift Qty 5%", "error");
-            } else {
+            // else if (overed_qty) {
+            //     $.notify("Maximum Shift Qty 5%", "error");
+            // } 
+            else {
                 this.inputField.final_size_qty_and_carton_info[
                     this.selected_po_id
                 ] = {
@@ -1774,6 +1774,12 @@ export default {
                 val.kits = this.select_common_kits;
             });
             this.calculatePoPackingKits(po_data);
+        },
+        Select_common_Packing_qty(po_data) {
+            po_data.forEach(val => {
+                val.packing_qty = this.select_common_packing_qty;
+            });
+            this.calculatePoPackingQty(po_data);
         },
         Select_common_Measurement(po_data) {
             if (this.inputField.buyer == '51' && this.inputField.po_carton_info[this.selected_po_id].packing_type == 'solid') {

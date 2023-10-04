@@ -1182,6 +1182,8 @@ export default {
                     if(val.pt_daily_line_target_id === null){
                         val.pt_daily_line_target_id = self.result_data[fk][lk].id;
                     }
+                    val.wpInQty =  val.wp = parseFloat(val.clr_qty) - (parseFloat(val.in_qty) + parseFloat(val.out_qty));
+                    
                     self.result_data[fk][lk].value.push(val)
                 });
                 self.result_data[fk][lk].row_count = totalRow
@@ -1483,7 +1485,7 @@ export default {
 
                         this.hourlyOutputHeadingData.current_date = this.attributes.current_date;
                         this.hourlyOutputHeadingData.production_date = this.fields.production_date;
-                        this.hourlyOutputHeadingData.floor = floor;
+                        this.hourlyOutputHeadingData.floor = this.attributes.floors[parseInt(response.data.value.target.hr_floor_id)];
                         this.hourlyOutputHeadingData.line = line.name;
                         this.hourlyOutputHeadingData.per_hour_target = this.hourlyTarget;
                         this.hourlyOutputHeadingData.stl_no = data.stl_no;

@@ -74,7 +74,7 @@
                 </div>
             </div>
         </div>
-        <div v-if="!displayForm" class="row">
+        <div v-if="!displayForm && !loading" class="row">
             <div class="col-sm-12">
                 <div class="panel">
                     <div class="panel-body" id="report-section">
@@ -190,8 +190,8 @@
 
 <script>
 
-    export default {
-        name: "HourlyProductionStatus",
+export default {
+        name: "HourlyProductionStatusForTv",
         props: ["attributes"],
         data() {
             return {
@@ -557,9 +557,11 @@
                 
                 let nthHr = parseInt(e.nth_hour);
                 let key = `${e.nth_hour}${nthHr == 1 ? 'st' : nthHr == 2 ? 'nd' : nthHr == 3? 'rd' : 'th'}`;
-                let preQty = this.resultData[index][key];
+                let preQty = isNaN(parseInt(this.resultData[index][key])) ? 0 : parseInt(this.resultData[index][key]);
                 this.resultData[index][key] = parseInt(e.prod_qty) > 0 ? e.prod_qty : '-';
+                
                 this.resultData[index].total_prod = e.daily_total;
+                this.resultData[index].balance_prod = parseInt(e.target_qty) - parseInt(e.daily_total)
                 let largestNthHour = parseInt(e.production_hrs);
                 
                 let suffix = 'th';
@@ -584,27 +586,26 @@
 
                 let prevDailyTarget = parseInt(this.resultData[index].daily_target??0);
                 this.resultData[index].daily_target = parseInt(e.target_qty);
-                this.resultData[index].total_prod = totalProdQty;
-                this.resultData[index].balance_prod = parseInt(this.resultData[index].daily_target) - totalProdQty;
+                
                 this.resultData[index].current_target = Math.abs(Math.round(parseInt(this.resultData[index].balance_prod) / (parseInt(e.nth_hour) - largestNthHour)))
 
                 if (!this.isAllReport) {
                     // Floor total Row Manupulation
                     let lastRowKey = this.resultData.length - 1;
 
-                    this.resultData[lastRowKey].daily_target = parseInt(this.resultData[lastRowKey].daily_target??0) - prevDailyTarget + parseInt(e.target_qty)
-                    this.resultData[lastRowKey][key] = parseInt(this.resultData[lastRowKey][key]) - parseInt(preQty) + parseInt(this.resultData[index][key]);
-                    this.resultData[lastRowKey].total_prod = parseInt(this.resultData[lastRowKey].total_prod) - parseInt(preQty) + parseInt(this.resultData[index][key]);
-                    this.resultData[lastRowKey].balance_prod = parseInt(this.resultData[lastRowKey].daily_target) - parseInt(this.resultData[lastRowKey].total_prod);
-                    // console.log(this.resultData[lastRowKey]);
+                    this.resultData[lastRowKey].daily_target = (isNaN(parseInt(this.resultData[lastRowKey].daily_target)) ? 0 : parseInt(this.resultData[lastRowKey].daily_target)) - prevDailyTarget + ( isNaN(parseInt(e.target_qty)) ? 0 : parseInt(e.target_qty))
+                    this.resultData[lastRowKey][key] = (isNaN(parseInt(this.resultData[lastRowKey][key])) ? 0 : parseInt(this.resultData[lastRowKey][key])) - preQty + (isNaN(parseInt(this.resultData[index][key])) ? 0 : parseInt(this.resultData[index][key]));
+                    this.resultData[lastRowKey].total_prod = (isNaN(parseInt(this.resultData[lastRowKey].total_prod)) ? 0 : parseInt(this.resultData[lastRowKey].total_prod)) - preQty + (isNaN(parseInt(this.resultData[index][key])) ? 0 : parseInt(this.resultData[index][key]));
+                    this.resultData[lastRowKey].balance_prod = (isNaN(parseInt(this.resultData[lastRowKey].daily_target)) ? 0 : parseInt(this.resultData[lastRowKey].daily_target)) - (isNaN(parseInt(this.resultData[lastRowKey].total_prod)) ? 0 : parseInt(this.resultData[lastRowKey].total_prod));
+                    
                 }
                 
                 if (this.isAllReport) {
                     if (floorIndex != -1) {
-                        this.resultData[floorIndex].daily_target = parseInt(this.resultData[floorIndex].daily_target??0) - prevDailyTarget + parseInt(e.target_qty);
-                        this.resultData[floorIndex][key] = parseInt(this.resultData[floorIndex][key]) - parseInt(preQty) + parseInt(this.resultData[index][key]);
-                        this.resultData[floorIndex].total_prod = parseInt(this.resultData[floorIndex].total_prod) - parseInt(preQty) + parseInt(this.resultData[index][key]);
-                        this.resultData[floorIndex].balance_prod = parseInt(this.resultData[floorIndex].daily_target) - parseInt(this.resultData[floorIndex].total_prod);
+                        this.resultData[floorIndex].daily_target = (isNaN(parseInt(this.resultData[floorIndex].daily_target)) ? 0 : parseInt(this.resultData[floorIndex].daily_target)) - prevDailyTarget + (isNaN(parseInt(e.target_qty)) ? 0 : parseInt(e.target_qty));
+                        this.resultData[floorIndex][key] = (isNaN(parseInt(this.resultData[floorIndex][key])) ? 0 : parseInt(this.resultData[floorIndex][key])) - preQty + (isNaN(parseInt(this.resultData[index][key])) ? 0 : parseInt(this.resultData[index][key]));
+                        this.resultData[floorIndex].total_prod = (isNaN(parseInt(this.resultData[floorIndex].total_prod)) ? 0 : parseInt(this.resultData[floorIndex].total_prod)) - preQty + (isNaN(parseInt(this.resultData[index][key])) ? 0 : parseInt(this.resultData[index][key]));
+                        this.resultData[floorIndex].balance_prod = (isNaN(parseInt(this.resultData[floorIndex].daily_target)) ? 0 : parseInt(this.resultData[floorIndex].daily_target)) - (isNaN(parseInt(this.resultData[floorIndex].total_prod)) ? 0 : parseInt(this.resultData[floorIndex].total_prod));
                     }
                     
                     // all floor total
@@ -612,13 +613,11 @@
                         return res.isFloor;
                     });
 
-                    // console.log(onlyFloorTotal);
-
                     let lastRowKey = this.resultData.length - 1;
-                    this.resultData[lastRowKey].daily_target = onlyFloorTotal.reduce((sum,key)=>sum+parseFloat(key.daily_target),0)
-                    this.resultData[lastRowKey][key] = onlyFloorTotal.reduce((sum,k)=>sum+parseFloat(k[key]),0)
-                    this.resultData[lastRowKey].total_prod = onlyFloorTotal.reduce((sum,k)=>sum+parseFloat(k.total_prod),0)
-                    this.resultData[lastRowKey].balance_prod = onlyFloorTotal.reduce((sum,k)=>sum+parseFloat(k.balance_prod),0)
+                    this.resultData[lastRowKey].daily_target = onlyFloorTotal.reduce((sum,key)=>sum+parseFloat(key.daily_target??0),0)
+                    this.resultData[lastRowKey][key] = onlyFloorTotal.reduce((sum,k)=>sum+parseFloat(k[key]??0),0)
+                    this.resultData[lastRowKey].total_prod = onlyFloorTotal.reduce((sum,k)=>sum+parseFloat(k.total_prod??0),0)
+                    this.resultData[lastRowKey].balance_prod = onlyFloorTotal.reduce((sum,k)=>sum+parseFloat(k.balance_prod??0),0)
                 }
 
 
@@ -658,13 +657,13 @@
             timerId () {
                 return setInterval(this.updateTime, 1000)
             },
-            continuousCheckForUpdate() {
-                // this.backgroundFetchInterval = setInterval(() => {
-                //     // console.log('log');
-                //     if (this.backgroundFetch) {
-                //         this.filter();
-                //     }
-                // }, 5000);
+            runIn5Mins() {
+                this.backgroundFetchInterval = setInterval(() => {
+                    // console.log('log');
+                    // if (this.backgroundFetch) {
+                        this.filter();
+                    // }
+                }, 300000);
             },
             updateTime() {
                 var cd = new Date();
@@ -740,12 +739,17 @@
                             if (response.data.type === "success") {
                                 this.subscribeRealTime();
 
+                                if (this.backgroundFetchInterval == null) {
+                                    this.runIn5Mins();
+                                }
+                                
                                 this.tableData = response.data.value;
                 
                                 this.nthClass = [];
                                 if(!this.backgroundFetch) { 
                                     // do the following operation in case of initial request and ignore in case of background fetch
-                                    this.largestNthHour = response.data.largest_nth_hour;
+                                    // this.largestNthHour = response.data.largest_nth_hour;
+                                    this.largestNthHour = 23;
                                     let pushAt = 5;
                                     let columns = [
                                         {'sl':1,'name':'line_no'},{'sl':2,'name':'daily_target'},{'sl':3,'name':'average_target'},{'sl':4,'name':'current_target'},{'sl':29,'name':'total_prod'},{'sl':30,'name':'balance_prod'}

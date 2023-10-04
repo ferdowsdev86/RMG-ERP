@@ -243,7 +243,7 @@
                         <tr>
                             <td style="border:1px solid black;">{{ $item['po_no'] }}</td>
                             <td style="border:1px solid black;">{{ $item['stl_no'] }}</td>
-                            <td style="border:1px solid black; text-align:center;">{{ $item['prd_type_name'] }}</td>
+                            <td style="border:1px solid black; text-align:center;">{{ $item['stl_garment_description'] }}</td>
                             <td style="border:1px solid black; text-align:right;">{{ $item['total_po_qty'] }}</td>
                             <td style="border:1px solid black; text-align:center;">${{ $item['contract_fob'] }}</td>
                             <td style="border:1px solid black; text-align:center">

@@ -38,9 +38,12 @@ class FabricInspectionController extends Controller
                 'im.inv_no',
                 's.sup_name',
                 'b.b_name',
+                'b.b_id',
                 'g.package',
                 'st.stl_no',
                 'g.challan_no',
+                'g.id as gate_id',
+                'g.shrinkage_sheet',
                 'gid.gate_in_id',
                 // DB::raw('ROUND(sum(f.inv_yds),2) as total_inv_yds'),
                 DB::raw("CONCAT(CONCAT(gid.gate_in_id,'_',CONCAT(f.reference_clr_id,'_',CONCAT(REPLACE(f.clr_name,' ','_'),'_',f.reference_clr_code))),'_',f.stl_id) as ref_code"),
@@ -701,11 +704,11 @@ class FabricInspectionController extends Controller
 
             $shrinkage_group = DB::table('mbm_store_inventory.st_shrinkage_group');
 
-            if (isset($data['inspection_data'][0]->b_id) && $data['inspection_data'][0]->b_id == '68') {
+            /*if (isset($data['inspection_data'][0]->b_id) && $data['inspection_data'][0]->b_id == '68') {
                 $shrinkage_group->where('buyer_id', 68);
             } else {
                 $shrinkage_group->where('buyer_id', '!=', 68)->orWhereNull('buyer_id');
-            }
+            }*/
             $data['shrinkage_group'] = $shrinkage_group->get();
 
             $color = material_color_by_id();
@@ -744,8 +747,11 @@ class FabricInspectionController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-
+            // dd($request->all());
             $st_inspection_fabric_child_ids = DB::table('mbm_store_inventory.st_inspection_fabric_child')->whereIn('inspection_fabric_id', collect($request->inspection_data)->pluck('id'))->pluck('id')->toArray();
+            if(isset($request->gate_id) && $request->gate_id != '' && isset($request->shrinkage_sheet) && $request->shrinkage_sheet != ''){
+                DB::table('mbm_store_inventory.gate_in')->where('id', $request->gate_id)->update(['shrinkage_sheet' => $request->shrinkage_sheet]);
+            }
             $new_st_inspection_fabric_child_ids = [];
             $counter = 0;
             $inspectionData = collect($request->inspection_data)->chunk(50);

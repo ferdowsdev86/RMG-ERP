@@ -226,12 +226,11 @@ class LocationChangeController extends Controller
                     // check lock month
                     $checkLock = monthly_activity_close($row);
                     if($checkLock == 1){
-                        return 'This unit '.date('Y-m', strtotime($start_date)). ' month salary lock';
+                        $msg= 'This unit '.date('Y-m', strtotime($start_date)). ' month salary lock';
+                        return back()
+                            ->withErrors($msg);
                     }
-                    dd($employee->as_unit_id);
                     
-                    
-
                     if($request->requested_location != 'default'){
                         $out= new Outsides();
                         $out->as_id = $employee->associate_id;
@@ -273,14 +272,12 @@ class LocationChangeController extends Controller
                         ->pluck('date','date')->toArray();
                          // check holiday shift employee
                         
-                        
                         $shiftHolidayCount = YearlyHolyDay::
                             where('hr_yhp_unit', $employee->as_unit_id)
                             ->where('hr_yhp_dates_of_holidays','>=', $start_date)
                             ->where('hr_yhp_dates_of_holidays','<=', $end_date)
                             ->where('hr_yhp_open_status', 0)
                             ->pluck('hr_yhp_dates_of_holidays','hr_yhp_dates_of_holidays')->toArray();
-                        
                         
                         if(count($RosterHolidayCount) > 0 || count($RosterGeneralCount) > 0){
                             $all = array_merge($RosterHolidayCount,$shiftHolidayCount);
@@ -347,10 +344,8 @@ class LocationChangeController extends Controller
                                 $queue = (new ProcessAttendanceOuttime($table, $lastPunchId, $employee->as_unit_id))
                                         ->delay(Carbon::now()->addSeconds(2));
                                         dispatch($queue);
-
                             }
                         }
-
                     }
 
                     if($request->requested_location != 'default'){

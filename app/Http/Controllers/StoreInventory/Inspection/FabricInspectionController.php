@@ -853,14 +853,15 @@ class FabricInspectionController extends Controller
                     ->get()
                     ->keyBy('group');
 
+                 $inspection_data_all = $data['inspection_data'];
 
-
-                $data['shrinkageGroupData'] = collect($data['inspection_data']->unique('shrinkage_group')->whereNotNull('shrinkage_group')->groupBy(['shrinkage_group']))->map(function ($value, $key) use ($data_shrinkage_group) {
+                $data['shrinkageGroupData'] = collect($data['inspection_data']->unique('shrinkage_group')->whereNotNull('shrinkage_group')->groupBy(['shrinkage_group']))->map(function ($value, $key) use ($data_shrinkage_group,$inspection_data_all) {
 
                     $data = $value[0];
+                    $countAllData = collect($inspection_data_all)->where('shrinkage_group',$key)->count();
 
                     $data_sg = $data_shrinkage_group[$data->shrinkage_group];
-                    $value->shrinkage_string = 'SG# ' . $key . ' : L= ' . $data_sg->min_length_percentage . ' to ' . $data_sg->max_length_percentage . ' %, ' . 'W= ' . $data_sg->min_width_percentage . ' to ' . $data_sg->max_width_percentage . ' %= ' . count($value) . ' rl ';
+                    $value->shrinkage_string = 'SG# ' . $key . ' : L= ' . $data_sg->min_length_percentage . ' to ' . $data_sg->max_length_percentage . ' %, ' . 'W= ' . $data_sg->min_width_percentage . ' to ' . $data_sg->max_width_percentage . ' %= ' . $countAllData . ' rl ';
                     return $value->shrinkage_string;
                 });
             } else {

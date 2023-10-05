@@ -7,7 +7,7 @@
                     <div class="row">
                         <div class="col-md-8">
                             <div class="row">
-                                <div class="col-md-7" style="display: flex;align-items: start;">
+                                <div class="col-md-6 pr-0" style="display: flex;align-items: start;">
                                     <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal"
                                         data-placement="top" title="" data-original-title="Back to BTB List">
                                         <i class="las la-chevron-right"></i>
@@ -19,16 +19,22 @@
                                         </span>
                                     </h5>                                    
                                 </div>
-                                <div class="col-md-2">
+                                <div class="col-md-1 pr-0">
                                     <button type="button" class="btn bg-success btn-sm" @click="additional_info_modal()">
                                         <i class="fa fa-clipboard" aria-hidden="true"></i>
                                     </button>
                                 </div>
-                                <div class="col-md-3" style="display: flex;justify-content: center;align-items: start;">
+                                <div class="col-sm-2 pr-0">
+                                    <div class="form-group has-float-label select-search-group" style="background:red" v-if="item.b_id == '68'">
+                                        <v-select @input="shrinkageGroupOnChange" v-model="item.shrinkage_sheet" :options="shrinkage_sheets" label="name" :reduce="(sheet) => sheet.id" id="shrinkage_sheet" placeholder=""> </v-select>
+                                        <label for="shrinkage_sheet">Sheet </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 pr-0" style="display: flex;justify-content: center;align-items: start;">
                                     <div class="form-group has-float-label ">
                                         <input type="number" v-model="number_of_wash" class="form-control text-center" id="number_of_wash"
                                             autocomplete="off" placeholder="Number OF Wash" readonly />
-                                        <label for="number_of_wash">Number OF Wash</label>
+                                        <label for="number_of_wash">No OF Wash</label>
                                     </div>
                                     <button type="button" class="btn btn-primary mx-1" @click="no_of_wash_generate(1)"><i
                                             class="fa fa-arrow-up" aria-hidden="true"></i></button>
@@ -691,6 +697,11 @@ export default {
                 measurement_complete_dt: null,
             },
             number_of_wash: 1,
+            // shrinkage_sheet: 0,
+            shrinkage_sheets:[
+                {'id':'0','name':'100%Cotton'},
+                {'id':'1','name':'Spandex'},
+            ],
             loader: true,
             btnLoader: false,
             inspection_data: null,
@@ -774,6 +785,7 @@ export default {
     created() {
         this.invoice_no = this.item.inv_no;
         this.clr_name = this.item.ref_clr_name;
+        this.item.shrinkage_sheet = this.item.shrinkage_sheet == ''?'0':this.item.shrinkage_sheet;
         this.getFabricRollData();
     },
     computed: {
@@ -1142,7 +1154,14 @@ export default {
                 } else {
                     shrinkage_group = Object.values(this.shrinkage_group).filter(stage => stage.stage == "many");
                 }
-                console.log(avg_shrinkage_length,avg_shrinkage_width,shrinkage_group);
+                // console.log(shrinkage_group);
+                if(this.item.b_id == '68' && this.item.shrinkage_sheet == '1'){
+                    shrinkage_group = Object.values(shrinkage_group).filter(stage => stage.buyer_id == "68");
+                }else{
+                    shrinkage_group = Object.values(shrinkage_group).filter(stage => stage.buyer_id == "0");
+                }
+                // console.log(shrinkage_group);
+                // console.log(avg_shrinkage_length,avg_shrinkage_width,shrinkage_group);
                 Object.values(shrinkage_group).forEach(val => {
                     if (((val.min_length_percentage <= avg_shrinkage_length && val.max_length_percentage >= avg_shrinkage_length) || (val.max_length_percentage <= avg_shrinkage_length && val.min_length_percentage >= avg_shrinkage_length)) && ((val.min_width_percentage <= avg_shrinkage_width && val.max_width_percentage >= avg_shrinkage_width) || (val.max_width_percentage <= avg_shrinkage_width && val.min_width_percentage >= avg_shrinkage_width))) {
                         row.shrinkage_group = val.group;
@@ -1162,8 +1181,7 @@ export default {
             });
             if (counter === 0) {
                 self.btnLoader = true;
-                axios
-                    .post("/store_inventory/inspection/fabric-inspection-bulk-store", { inspection_data: this.inspection_data })
+                axios.post("/store_inventory/inspection/fabric-inspection-bulk-store", { inspection_data: this.inspection_data, shrinkage_sheet: this.item.shrinkage_sheet, gate_id:this.item.gate_id })
                     .then(function (response) {
                         $.notify(response.data.message, response.data.type);
                         self.btnLoader = false;
@@ -1183,6 +1201,15 @@ export default {
             }
 
         },
+        shrinkageGroupOnChange(){
+            $('.app-loader').show();
+            Object.values(this.inspection_data).forEach(row => {
+                if (row.avg_shrinkage_length != null && row.avg_shrinkage_width != null) {
+                    this.calculate_shrinkage_group(row);
+                }
+            });
+            $('.app-loader').hide();
+        }
     },
 };
 </script>

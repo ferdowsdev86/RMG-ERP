@@ -348,9 +348,10 @@ class CuttingProductionReportController extends Controller
                 ->where('order_id',$dailyProduction->order_id)
                 ->where('po_id',$dailyProduction->po_id)
                 ->where('clr_id',$dailyProduction->clr_id)
-                ->where('mr_operation_type_id',$dailyProduction->mr_operation_type_id)
-                ->where('status',$dailyProduction->status);
-               
+                ->where('mr_operation_type_id',1)
+                ->where('status','Out');
+
+
                 $dailyProductionQtySewing = collect($dailyProductionAllData)
                 ->where('hr_unit_id',$dailyProduction->hr_unit_id)
                 ->where('stl_id',$dailyProduction->stl_id)

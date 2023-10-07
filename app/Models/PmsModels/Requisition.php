@@ -36,6 +36,8 @@ class Requisition extends Model
         'admin_remark',
         'attachment',
         'approved_by',
+        'type',
+        'total_amount'
     ];
 
 

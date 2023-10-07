@@ -155,8 +155,8 @@ class CuttingProductionReportController extends Controller
                 ->where('order_id',$dailyProduction->order_id)
                 ->where('po_id',$dailyProduction->po_id)
                 ->where('clr_id',$dailyProduction->clr_id)
-                ->where('mr_operation_type_id',$dailyProduction->mr_operation_type_id)
-                ->where('status',$dailyProduction->status);
+                ->where('mr_operation_type_id',1)
+                ->where('status','Out');
                
                 $dailyProductionQtySewing = collect($dailyProductionAllData)
                 ->where('hr_unit_id',$dailyProduction->hr_unit_id)
@@ -169,7 +169,7 @@ class CuttingProductionReportController extends Controller
 
 
                 $created_at = Carbon::parse($dailyProduction->created_at)->format('Y-m-d');
-               // $dailyProduction->totalDayProdQty = $dailyProductionQty->whereBetween('created_at', [$created_at . " 00:00:00", $created_at . " 23:59:59"])->sum('prod_qty') ?? 0;
+               
                 $dailyProduction->totalProdQty = $dailyProductionQty->sum('prod_qty') ?? 0;
 
                 $dailyProduction->dayInputSewing = $dailyProductionQtySewing->where('prod_date',$request->production_date)->sum('prod_qty') ?? 0;

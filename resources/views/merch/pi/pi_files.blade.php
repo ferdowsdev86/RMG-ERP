@@ -1,7 +1,9 @@
 <div class="panel panel-info">
 	<div class="panel-body" style="min-height: 60px;overflow-y: auto;">
+		@if(!in_array($pi->status, [1,3,6]) || auth()->user()->hasRole("Super Admin") || auth()->user()->hasRole("Developer"))
 		<form id="multi-file-upload-ajax" method="POST"  action="javascript:void(0)" accept-charset="utf-8" enctype="multipart/form-data">
 			@csrf
+
 			<div class="form-group file-zone ">
 
 				<label> Pi Upload </label>
@@ -56,5 +58,42 @@
 	            <button type="submit" class="btn btn-outline-success"> <i class="fa fa-save"></i> Save</button> 
 	        </div>
 	    </form>
+	    @else
+	    <h5 class="text-danger">PI has already been sent, file cannot be changed for it.</h5>
+	    <br>
+	    <hr>
+	    <table class="table table-borderless " style="margin-bottom:0 !important;">
+			<tbody>
+				<tr>
+					@foreach ($fileName as $key => $fName)
+					@php
+						$ext = $fName['extension'];
+						switch ($ext) {
+							case 'pdf':
+							$fileClass = 'fa fa-file-pdf-o text-danger fa-2x';
+								break;
+								case 'xlsx':
+							$fileClass =  'fa fa-file-excel-o text-success fa-2x';
+								break;
+								case 'csv':
+							$fileClass =  'fa fa-file-excel-o text-success fa-2x';
+								break;
+								
+							default:
+							$fileClass =  'fa fa-file-image-o fa-2x';
+							}
+					@endphp
+					
+					<td class="">
+						<a href="{{ asset($fName['url']) }}" target="blank" data-toggle="tooltip" data-placement="bottom" title="" data-original-title="{{$fName['name']}}">
+							<i class="{{$fileClass}}"></i>
+						</a>
+					</td>
+					  
+					@endforeach
+				</tr>
+			</tbody>
+		</table>
+	    @endif
 	</div>
 </div>

@@ -729,6 +729,20 @@ export default {
                     divider: true,
                 },
                 {
+                    text: "Buyer Bank",
+                    value: "byr_bank",
+                    align: "center",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Lean Bank",
+                    value: "lean_bank",
+                    align: "center",
+                    filterable: true,
+                    divider: true,
+                },
+                {
                     text: "Amend Status",
                     value: "amend_info",
                     align: "center",

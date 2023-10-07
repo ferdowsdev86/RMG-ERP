@@ -21339,6 +21339,18 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "Buyer Bank",
+        value: "byr_bank",
+        align: "center",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Lean Bank",
+        value: "lean_bank",
+        align: "center",
+        filterable: true,
+        divider: true
+      }, {
         text: "Amend Status",
         value: "amend_info",
         align: "center",
@@ -326246,7 +326258,7 @@ Vue.component('right-button-action', __webpack_require__(/*! ../components/Datat
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\commercial_app.js */"./resources/js/commercial_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\commercial_app.js */"./resources/js/commercial_app.js");
 
 
 /***/ })

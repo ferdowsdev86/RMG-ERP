@@ -31,6 +31,14 @@ class Loan extends Model
         'created_by',
         'updated_by',
         'deleted_at',
+        'draw_date',
+        'daily_interest_rate',
+        'maturity_date',
+        'satelment_date',
+        'method_actual',
+        'interest_amount',
+        'currency_id',
+        'purpose'
     ];
     protected $dates = [
         'created_at', 'updated_at'
@@ -54,6 +62,11 @@ class Loan extends Model
     public function logs()
     {
         return $this->hasMany(LoanLog::class);
+    }
+
+    public function stlInterests()
+    {
+        return  $this->hasMany(FinShortTermLoanInterest::class);
     }
 
     public static function boot(){

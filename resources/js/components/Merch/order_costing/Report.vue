@@ -1213,8 +1213,8 @@
 	        		$("#update-garment-qty").notify('Garments Qty is grater than 0', 'error');
 	        		flag = 1;
 	        	}
-	        	console.log(this.categtoryType.name)
-	        	console.log(this.upItem)
+	        	// console.log(this.categtoryType.name)
+	        	// console.log(this.upItem)
 	        	if(this.upItem.mcat_id === '1'){
 	        		if(this.upItem.depends_on === '0'){
 	        			if(this.upItem.color === null || typeof this.upItem.color.text === 'undefined' || this.upItem.color.text === ''){

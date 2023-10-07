@@ -16,7 +16,7 @@
             </ul><!-- /.breadcrumb -->
         </div>
         @include('inc/message')
-        <buyer-payment-terms  :attributes="{{ json_encode($data) }}" />
+        <buyer-payment-terms  />
 
     </div>
 </div>

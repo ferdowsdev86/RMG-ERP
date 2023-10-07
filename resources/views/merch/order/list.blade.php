@@ -175,7 +175,7 @@ $(document).on('click', '.add-new', function() {
     }else if(type === 'Order View'){
       url = '/merch/orders/'+id;
     }else if(type === 'PO List'){
-      url = '/merch/orders/order-wise-po-list/'+id;
+      url = '/merch/orders/order-wise-po-info/'+id;
     }else if(type === 'Booking Report'){
       url = '/merch/orders/order-wise-booking-list/'+id;
     }

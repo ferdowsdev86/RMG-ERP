@@ -489,18 +489,20 @@ class DashboardController extends Controller
         $opr = ($groupSub[138]??0)+($groupSub[214]??0)+($groupSub[216]??0)+($groupSub[219]??0)+($groupSub[229]??0)+($groupSub[231]??0)+($groupSub[306]??0)+($groupSub[343]??0)+($groupSub[349]??0)+($groupSub[351]??0)+($groupSub[353]??0)+($groupSub[356]??0)+($groupSub[378]??0)+($groupSub[373]??0);
         
         $present = $proData->count();
-        $ot = collect($data)->sum('ot_hour');
-        $workingHour = collect($data)->sum('working_hour');
+        // $present = $data->count();
+        // dd($data->count(), $present);
+        $ot = collect($proData)->sum('ot_hour');
+        $workingHour = collect($proData)->sum('working_hour');
         $workingHour = numberToTimeClockFormat($workingHour);
         $cumulaWorkingHourMin = numberToTimeClockFormat($cumulaWorkingHour);
         $otHour = numberToTimeClockFormat($ot);
         $cumulaOt = numberToTimeClockFormat($cumulaOt);
-        $otEmp = collect($data)->where('as_emp_type_id', 3)->count();
+        $otEmp = collect($proData)->where('as_emp_type_id', 3)->count();
         $avgOt = numberToTimeClockFormat(round($ot/($otEmp == 0?1:$otEmp),2));
         $avgWorkingHour = numberToTimeClockFormat(round($cumulaWorkingHour/($present == 0?1:$present),2));
         return [
             'worker' => $otEmp,
-            'staff_mana' => collect($data)->whereIn('as_emp_type_id', [1,2])->count(),
+            'staff_mana' => collect($proData)->whereIn('as_emp_type_id', [1,2])->count(),
             'total' => $present,
             'ot' => $otHour,
             'ot_hour' => str_replace(':', '.', $otHour),

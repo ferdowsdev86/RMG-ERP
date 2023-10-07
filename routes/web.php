@@ -152,6 +152,8 @@ Route::group(['middleware' => 'auth'], function(){
 	Route::get('bank-coa-list','BankCoaController@dataTable');
 	Route::resource('psf','PSFController');
 	Route::get('psf-list','PSFController@dataTable');
+	Route::resource('bf-dad','BFDadController');
+	Route::get('bf-dad-list','BFDadController@dataTable');
 	Route::resource('others-withdraw','OthersWithdrawController');
 	Route::get('others-withdraw-list','OthersWithdrawController@dataTable');
 	Route::get('file_dad_balance/{file_no}','OthersWithdrawController@file_dad_balance');

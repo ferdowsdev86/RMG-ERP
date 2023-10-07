@@ -38,7 +38,7 @@ class AttSalTransferController extends Controller
         // $endDate = date('Y-m-t', strtotime($startDate));
         $getSalary = HrMonthlySalary::select($select)
             ->where('year', 2023)
-            ->where('month', '08')
+            ->where('month', '09')
             ->whereIn('unit_id', [2])
             ->get()
             ->toArray();
@@ -57,8 +57,8 @@ class AttSalTransferController extends Controller
         // $tableName = 'hr_attendance_cew';
         $exclude_columns = ['id'];
         $select = array_diff($table_columns, (array) $exclude_columns);
-        $startDate = date('Y-m-d', strtotime('2023-08-31'));
-        $endDate = date('Y-m-d', strtotime('2023-08-31'));
+        $startDate = date('Y-m-d', strtotime('2023-09-26'));
+        $endDate = date('Y-m-d', strtotime('2023-09-30'));
         // $endDate = date('Y-m-t', strtotime($startDate));
 
         $getAttendance = AttCEIL::select($select)
@@ -76,12 +76,12 @@ class AttSalTransferController extends Controller
     public function dataModify()
     {
         $shift_out_limit = 5;
-        $startDate = date('Y-m-d', strtotime('2023-08-28'));
-        $endDate = date('Y-m-d', strtotime('2023-08-31'));
+        $startDate = date('Y-m-d', strtotime('2023-09-23'));
+        $endDate = date('Y-m-d', strtotime('2023-09-30'));
         // $endDate = date('Y-m-t', strtotime($startDate));
         $tableName = 'hr_attendance_ceil';
         $getAttendance = DB::table($tableName)
-            ->select('id', 'as_id', 'in_date', 'in_time', 'out_time', 'hr_shift_code', 'ot_hour', 'remarks')
+            ->select('id', 'as_id', 'in_date', 'in_time', 'out_time', 'hr_shift_code', 'ot_hour', 'remarks', 'night_flag')
             ->whereBetween('in_date', [$startDate, $endDate])
             // ->whereNull('o_time')
             // ->where('ot_hour', '>', 5)
@@ -122,7 +122,17 @@ class AttSalTransferController extends Controller
             }
             $shiftDate = $outDate.' '.$shift_out;
             $outTime = Carbon::parse($shiftDate)->addMinutes($shift->hr_shift_break_time)->format('Y-m-d H:i:s');
-            $f_out_time = Carbon::parse($outTime)->addHours($shift_out_limit)->format('Y-m-d H:i:s');
+            /*if($inDate == '2023-09-22' && $q->night_flag == 0){
+                $shift_out_limit = 0;
+            }else{
+                $shift_out_limit = 5;
+            }*/
+            if($shift_out_limit == 0){
+                $f_out_time = Carbon::parse($outTime)->format('Y-m-d H:i:s');
+            }else{
+                $f_out_time = Carbon::parse($outTime)->addHours($shift_out_limit)->format('Y-m-d H:i:s');
+            }
+            
             if($extra_break != '' && $inDate >= $extra_break->start_date && $inDate <= $extra_break->end_date){
                 $extra_start = $outDate.' '.$extra_break->hr_break_start_time;
                 $extra_end = Carbon::parse($extra_start)->addMinutes($extra_break->hr_shift_break_time)->format('Y-m-d H:i:s');
@@ -134,9 +144,14 @@ class AttSalTransferController extends Controller
                 $addMin = Carbon::parse($f_out_time)->subSeconds(rand(0,539))->format('Y-m-d H:i:s');
                 $q->o_time = $q->out_time;
                 $q->out_time = $addMin;
+
                 // $q->new_ot = 5;
                 if($q->ot_hour > 0){
-                    $q->new_ot = 5;
+                    if($shift_out_limit == 0){
+                        $q->new_ot = 0;
+                    }else{
+                        $q->new_ot = 5;
+                    }
                 }else{
                     $q->new_ot = 0;
                 }
@@ -162,7 +177,7 @@ class AttSalTransferController extends Controller
                 ];
             }
         }
-        // dd($data);
+        // dd($data[0]);
         $chunked = array_chunk($data, 300);
         foreach ($chunked as $key => $update) {
             if(count($update) > 0){

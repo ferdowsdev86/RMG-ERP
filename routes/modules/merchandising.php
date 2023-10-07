@@ -154,6 +154,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::post('order_copy_store', 'OrderController@orderCopy');
     Route::post('check-reservation-for-unit-change', 'OrderController@checkReservtionForUnitChange');
     Route::get('orders/order-wise-po-list/{order_id}', 'OrderController@ordPoList');
+    Route::get('orders/order-wise-po-info/{order_id}', 'OrderController@ordPoInfo');
     Route::get('orders/order-wise-booking-list/{order_id}', 'OrderController@ordBookList');
     Route::group(['prefix' => 'order', 'namespace' => 'Orders'], function () {
         //approval

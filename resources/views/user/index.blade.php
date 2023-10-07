@@ -746,7 +746,7 @@
                        </div>
                       </div>
                       @endif
-                      @if($user->canany(['Style List', 'Order List', 'Po List', 'Booking List', 'PI List', 'Sales Contract List']))
+                      @if($user->canany(['Style List', 'Order List', 'PO List', 'Booking List', 'PI List', 'Sales Contract List']))
                       <div class="col-lg-12">
                        <div class="iq-card m-0">
                           <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -814,7 +814,7 @@
                                         </div>
                                         @endif
 
-                                        @if($user->can('Po List'))
+                                        @if($user->can('PO List'))
                                         <div class="col-sm-25 ml-4 mr-0">
                                           <a href="{{ url('merch/po') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">

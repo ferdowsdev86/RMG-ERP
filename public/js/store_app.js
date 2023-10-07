@@ -18592,6 +18592,14 @@ __webpack_require__.r(__webpack_exports__);
         measurement_complete_dt: null
       },
       number_of_wash: 1,
+      // shrinkage_sheet: 0,
+      shrinkage_sheets: [{
+        'id': '0',
+        'name': '100%Cotton'
+      }, {
+        'id': '1',
+        'name': 'Spandex'
+      }],
       loader: true,
       btnLoader: false,
       inspection_data: null,
@@ -18644,6 +18652,7 @@ __webpack_require__.r(__webpack_exports__);
       common_before_wash_length: [],
       common_before_wash_width: [],
       shrinkage_group: [],
+      shrinkage_group_data: [],
       filter_roll_no: null,
       filter_sup_roll_no: null,
       filter_inv_yds: null,
@@ -18658,6 +18667,7 @@ __webpack_require__.r(__webpack_exports__);
   created: function created() {
     this.invoice_no = this.item.inv_no;
     this.clr_name = this.item.ref_clr_name;
+    this.item.shrinkage_sheet = this.item.shrinkage_sheet == '' ? '0' : this.item.shrinkage_sheet;
     this.getFabricRollData();
   },
   computed: {
@@ -18838,7 +18848,9 @@ __webpack_require__.r(__webpack_exports__);
           _this6.order_list = response.data.order_list;
           _this6.po_list = response.data.po_list;
           _this6.pi_list = response.data.gate_id_details;
-          _this6.shrinkage_group = response.data.shrinkage_group;
+          // this.shrinkage_group = response.data.shrinkage_group;
+          _this6.shrinkage_group_data = response.data.shrinkage_group;
+          _this6.filterShrinkageGroup('load');
           _this6.loader = false;
           if (Object.values(_this6.inspection_data).length > 0) {
             _this6.number_of_wash = Object.values(_this6.inspection_data[0].wash_data).length;
@@ -18978,11 +18990,18 @@ __webpack_require__.r(__webpack_exports__);
             return stage.stage == "many";
           });
         }
-        console.log(avg_shrinkage_length, avg_shrinkage_width, shrinkage_group);
+        // console.log(shrinkage_group);
+        /*if(this.item.b_id == '68' && this.item.shrinkage_sheet == '1'){
+            shrinkage_group = Object.values(shrinkage_group).filter(stage => stage.buyer_id == "68");
+        }else{
+            shrinkage_group = Object.values(shrinkage_group).filter(stage => stage.buyer_id == "0");
+        }*/
+        // console.log(shrinkage_group);
+        // console.log(avg_shrinkage_length,avg_shrinkage_width,shrinkage_group);
         Object.values(shrinkage_group).forEach(function (val) {
           if ((val.min_length_percentage <= avg_shrinkage_length && val.max_length_percentage >= avg_shrinkage_length || val.max_length_percentage <= avg_shrinkage_length && val.min_length_percentage >= avg_shrinkage_length) && (val.min_width_percentage <= avg_shrinkage_width && val.max_width_percentage >= avg_shrinkage_width || val.max_width_percentage <= avg_shrinkage_width && val.min_width_percentage >= avg_shrinkage_width)) {
             row.shrinkage_group = val.group;
-            console.log(val.group);
+            // console.log(val.group);
           }
         });
       }
@@ -18999,7 +19018,9 @@ __webpack_require__.r(__webpack_exports__);
       if (counter === 0) {
         self.btnLoader = true;
         axios.post("/store_inventory/inspection/fabric-inspection-bulk-store", {
-          inspection_data: this.inspection_data
+          inspection_data: this.inspection_data,
+          shrinkage_sheet: this.item.shrinkage_sheet,
+          gate_id: this.item.gate_id
         }).then(function (response) {
           $.notify(response.data.message, response.data.type);
           self.btnLoader = false;
@@ -19015,6 +19036,32 @@ __webpack_require__.r(__webpack_exports__);
       } else {
         $.notify('Please select order', 'error');
       }
+    },
+    filterShrinkageGroup: function filterShrinkageGroup(type) {
+      var _this7 = this;
+      if (this.item.b_id == '68' && this.item.shrinkage_sheet == '1') {
+        this.shrinkage_group = Object.values(this.shrinkage_group_data).filter(function (stage) {
+          return stage.buyer_id == "68";
+        });
+      } else {
+        this.shrinkage_group = Object.values(this.shrinkage_group_data).filter(function (stage) {
+          return stage.buyer_id == "0";
+        });
+      }
+      if (type == 'change') {
+        $('.app-loader').show();
+        Object.values(this.inspection_data).forEach(function (row) {
+          if (row.avg_shrinkage_length != null && row.avg_shrinkage_width != null) {
+            _this7.calculate_shrinkage_group(row);
+          }
+        });
+        $('.app-loader').hide();
+      }
+    },
+    shrinkageGroupOnChange: function shrinkageGroupOnChange() {
+      // $('.app-loader').show();
+      this.filterShrinkageGroup('change');
+      // $('.app-loader').hide();
     }
   }
 });
@@ -58632,7 +58679,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-md-7",
+    staticClass: "col-md-6 pr-0",
     staticStyle: {
       display: "flex",
       "align-items": "start"
@@ -58663,7 +58710,7 @@ var render = function render() {
       "font-size": "1.2em"
     }
   }, [_vm._v("\n                                        " + _vm._s(_vm.pi_list[0].art_name) + "\n                                    ")]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2"
+    staticClass: "col-md-1 pr-0"
   }, [_c("button", {
     staticClass: "btn bg-success btn-sm",
     attrs: {
@@ -58680,7 +58727,38 @@ var render = function render() {
       "aria-hidden": "true"
     }
   })])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-3",
+    staticClass: "col-sm-2 pr-0"
+  }, [_vm.item.b_id == "68" ? _c("div", {
+    staticClass: "form-group has-float-label select-search-group",
+    staticStyle: {
+      background: "red"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.shrinkage_sheets,
+      label: "name",
+      reduce: function reduce(sheet) {
+        return sheet.id;
+      },
+      id: "shrinkage_sheet",
+      placeholder: ""
+    },
+    on: {
+      input: _vm.shrinkageGroupOnChange
+    },
+    model: {
+      value: _vm.item.shrinkage_sheet,
+      callback: function callback($$v) {
+        _vm.$set(_vm.item, "shrinkage_sheet", $$v);
+      },
+      expression: "item.shrinkage_sheet"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "shrinkage_sheet"
+    }
+  }, [_vm._v("Sheet ")])], 1) : _vm._e()]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3 pr-0",
     staticStyle: {
       display: "flex",
       "justify-content": "center",
@@ -58716,7 +58794,7 @@ var render = function render() {
     attrs: {
       "for": "number_of_wash"
     }
-  }, [_vm._v("Number OF Wash")])]), _vm._v(" "), _c("button", {
+  }, [_vm._v("No OF Wash")])]), _vm._v(" "), _c("button", {
     staticClass: "btn btn-primary mx-1",
     attrs: {
       type: "button"

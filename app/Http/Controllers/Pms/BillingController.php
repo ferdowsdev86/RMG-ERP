@@ -64,12 +64,12 @@ class BillingController extends Controller
                 'relPoAttachment'
             ])
             ->where('is_send','yes')
-            ->whereHas('relGoodReceiveNote',function ($query){
-                $query->whereRaw('purchase_orders.id=goods_received_notes.purchase_order_id');
-            })
-            ->whereHas('relGoodsReceivedItemStockIn', function($query){
-                return $query->where('is_grn_complete','yes')->where('total_amount', '>', 0);
-            })
+            // ->whereHas('relGoodReceiveNote',function ($query){
+            //     $query->whereRaw('purchase_orders.id=goods_received_notes.purchase_order_id');
+            // })
+            // ->whereHas('relGoodsReceivedItemStockIn', function($query){
+            //     return $query->where('is_grn_complete','yes')->where('total_amount', '>', 0);
+            // })
             ->when(request()->has('from_date') && !empty(request()->get('from_date')), function($query){
                 return $query->whereDate('po_date', '>=', date('Y-m-d',strtotime(request()->get('from_date'))));
             })
@@ -181,7 +181,13 @@ class BillingController extends Controller
                     if($values->relPurchaseOrderItems->sum('qty') == $total_grn_qty??0){
                         $statuss .='<button class="btn btn-default">Full Received</button>';
                     }else{
-                        $statuss.=' <button class="btn btn-default">Partial Received</button>';
+                        if($values->is_service == 1)
+                        {
+                            $statuss.=' <button class="btn btn-default">Service</button>';
+                        }else{
+                            $statuss.=' <button class="btn btn-default">Partial Received</button>';
+                        }
+
                     }
                     return $statuss;
                 })
@@ -189,6 +195,16 @@ class BillingController extends Controller
                     // if(checkPoAttachment($values->id, "po") && ($values->gross_price > (poAdvance($values->id)['advance']+$values->relPoAttachment->sum('bill_amount')))){
                     if(checkPoAttachment($values->id, "po")){
                         return '<a href="javascript:void(0)" onclick="UploadPOAttachment($(this))" class="btn btn-info btn-xs UploadPOAttachment" data-id="'.$values->id.'"><i class="las la-upload"></i></a>';
+                    }else{
+                        if($values->is_service == 1)
+                        {
+                            if(isset($values->relPoAttachment[0])){
+                                $poAttachment=$values->relPoAttachment->where('bill_type','po')->first();
+                                if(empty($poAttachment->invoice_file)){
+                                    return '<a href="javascript:void(0)" onclick="UploadPOAttachment($(this))" class="btn btn-info btn-xs UploadPOAttachment" data-id="'.$values->id.'"><i class="las la-upload"></i></a>';
+                                }
+                            }
+                        }
                     }
                 })
                 ->addColumn('invoice', function($values){
@@ -425,9 +441,9 @@ public function billingPOAttachmentList()
         ->whereHas('relPoAttachment', function($query){
             return $query->whereIn('bill_type', ['po', 'grn']);
         })
-        ->whereHas('relGoodReceiveNote',function ($query){
-            $query->whereRaw('purchase_orders.id=goods_received_notes.purchase_order_id');
-        })
+        // ->whereHas('relGoodReceiveNote',function ($query){
+        //     $query->whereRaw('purchase_orders.id=goods_received_notes.purchase_order_id');
+        // })
         ->when(request()->has('from_date') && !empty(request()->get('from_date')), function($query){
             return $query->whereDate('po_date', '>=', date('Y-m-d',strtotime(request()->get('from_date'))));
         })
@@ -533,7 +549,12 @@ public function billingPOAttachmentList()
                 if($values->relPurchaseOrderItems->sum('qty') == $total_grn_qty??0){
                     $statuss .='<button class="btn btn-default">Full Received</button>';
                 }else{
-                    $statuss.=' <button class="btn btn-default">Partial Received</button>';
+                    if($values->is_service == 1)
+                        {
+                            $statuss.=' <button class="btn btn-default">Service</button>';
+                        }else{
+                            $statuss.=' <button class="btn btn-default">Partial Received</button>';
+                        }
                 }
                 return $statuss;
             })
@@ -751,17 +772,19 @@ public function billingPOAdvaneList()
     */
     public function billingAttachmentSubmit(Request $request)
     {
-        $this->validate($request, [
-            'purchase_order_id'  => "required|max:100",
-            'bill_amount'  => "required|max:100",
-            'invoice_file' => 'mimes:jpeg,jpg,png,gif,pdf|required|max:5048',
-            'vat_challan_file' => 'mimes:jpeg,jpg,png,gif,pdf|required|max:5048'
-        ]);
 
         $model=PurchaseOrder::where('id',$request->purchase_order_id)->first();
         if (empty($model)) {
             return $this->backWithError('Purchase Order Not Found!!');
         }
+        $this->validate($request, [
+            'purchase_order_id'  => "required|max:100",
+            'bill_amount'  => "required|max:100",
+            'invoice_file' => 'mimes:jpeg,jpg,png,gif,pdf|required|max:5048',
+            'vat_challan_file' => 'mimes:jpeg,jpg,png,gif,pdf|'.($model->is_service == 1 ? 'nullable' : 'required').'|max:5048'
+        ]);
+
+
 
         $bill_amount = doubleval(str_replace(',','',$request->bill_amount));
         DB::beginTransaction();
@@ -804,8 +827,11 @@ public function billingPOAdvaneList()
                 }
 
                 $invoice_file=$this->fileUpload($request->file('invoice_file'),'upload/purchase-order/invoice');
+                if($request->has('vat_challan_file'))
+                {
+                    $vat_challan_file=$this->fileUpload($request->file('vat_challan_file'),'upload/purchase-order/vat-chalan');
+                }
 
-                $vat_challan_file=$this->fileUpload($request->file('vat_challan_file'),'upload/purchase-order/vat-chalan');
             }
 
 

@@ -316,7 +316,7 @@ class BillOfExchangeController extends Controller
                     ->leftJoin('mr_country as des', 'a.country_id', '=', 'des.cnt_id')
                     ->leftJoin('mbmcomm.bill_of_exchanges as mboe', 'mboe.id', 'a.boe_id')
                     ->select(
-                        'a.id',
+                        'a.id','a.lc_type',
                         'c.hr_unit_name',
                         'mboe.id as boe_id',
                         'mboe.total_value',
@@ -355,6 +355,7 @@ class BillOfExchangeController extends Controller
             // 'lc_no' => $invoice->elc_no,
             // 'lc_date' => $invoice->elc_date,
             'unit' => $invoice->hr_unit_name,
+            'lc_type' => $invoice->lc_type,
             'today' => Carbon::now()->format('d F, y')
         ];
 

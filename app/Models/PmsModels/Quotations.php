@@ -31,7 +31,8 @@ class Quotations extends Model
         'note',
         'delivery_date',
         'quotation_file',
-        'supplier_payment_terms_id'
+        'supplier_payment_terms_id',
+        'is_service'
     ];
 
     public function relSuppliers()

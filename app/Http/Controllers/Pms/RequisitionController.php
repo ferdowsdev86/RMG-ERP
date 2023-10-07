@@ -2,31 +2,44 @@
 
 namespace App\Http\Controllers\Pms;
 
-use App\Http\Controllers\Controller;
+use View;
 
-use App\Models\MyProject\Deliverables;
-use App\Models\PmsModels\Menu\Menu;
+use App\User;
+use Carbon\Carbon;
+use App\Http\Requests;
+use Illuminate\Http\Request;
+use App\Models\PmsModels\IOU;
+use App\Models\PmsModels\IOUPO;
+use App\Models\MyProject\Project;
 use App\Models\PmsModels\Product;
+use App\Models\PmsModels\Category;
+use DB,Validator, Str, DataTables;
+use App\Models\PmsModels\Menu\Menu;
+use App\Models\PmsModels\Suppliers;
+use App\Http\Controllers\Controller;
+use App\Models\PmsModels\Quotations;
+use Illuminate\Support\Facades\Auth;
+use App\Models\MyProject\ProjectTask;
 use App\Models\PmsModels\Requisition;
-use App\Models\PmsModels\RequestProposalRequisitions;
-use App\Models\PmsModels\RequisitionTracking;
+use App\Models\MyProject\Deliverables;
+use App\Models\PmsModels\Notification;
+use App\Models\PmsModels\QuotationsItems;
 use App\Models\PmsModels\RequisitionItem;
 use App\Models\PmsModels\RequisitionType;
-use App\Models\PmsModels\Category;
+use App\Models\PmsModels\SupplierPayment;
 use App\Models\PmsModels\CategoryDepartment;
-use App\Models\PmsModels\Notification;
 use App\Models\PmsModels\RequisitionDelivery;
-use App\Models\PmsModels\RequisitionDeliveryItem;
 use App\Models\PmsModels\RequisitionNoteLogs;
+use App\Models\PmsModels\RequisitionTracking;
+use App\Models\PmsModels\Rfp\RequestProposal;
+use App\Models\PmsModels\SupplierPaymentTerm;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
-use App\Models\MyProject\Project;
-use App\Models\MyProject\ProjectTask;
-use Illuminate\Http\Request;
-use View;
-use App\Http\Requests;
-use Illuminate\Support\Facades\Auth;
-use DB,Validator, Str, DataTables;
-use Carbon\Carbon;
+use App\Models\PmsModels\RequisitionDeliveryItem;
+use App\Models\PmsModels\Purchase\PurchaseOrderItem;
+use App\Models\PmsModels\Rfp\RequestProposalDetails;
+use App\Models\PmsModels\RequestProposalRequisitions;
+use App\Models\PmsModels\Purchase\PurchaseOrderRequisition;
+use App\Models\PmsModels\Rfp\RequestProposalDefineSupplier;
 
 class RequisitionController extends Controller
 {
@@ -385,7 +398,7 @@ class RequisitionController extends Controller
             $requisition = null;
 
             $prefix = 'RQ-'.date('y', strtotime(date('Y-m-d'))).'-'.auth()->user()->employee->unit->hr_unit_short_name.'-';
-            $refNo = uniqueCode(16,$prefix,'pms.requisitions','id');
+
 
             // $projects = [];
             // $tasks = ProjectTask::with([
@@ -403,7 +416,7 @@ class RequisitionController extends Controller
 
             $unitId = isset(auth()->user()->employee->as_unit_id)?auth()->user()->employee->as_unit_id:null;
 
-            return view('pms.backend.pages.requisitions.create', compact('title', 'requisition', 'refNo', 'categories', 'fixedAssetCategories', 'cwipCategories', 'unitId', 'task'));
+            return view('pms.backend.pages.requisitions.create', compact('title', 'requisition', 'prefix', 'categories', 'fixedAssetCategories', 'cwipCategories', 'unitId', 'task'));
         }catch (Throwable $th){
             return $this->backWithError($th->getMessage());
         }
@@ -501,13 +514,28 @@ class RequisitionController extends Controller
      * @return \Illuminate\Http\Response
      */
 
+     protected function referenceNo($prefix)
+     {
+        $refNo = uniqueCode(16,$prefix,'pms.requisitions','id');
+        if(Requisition::where('reference_no',$refNo)->exists())
+        {
+            return $this->referenceNo($prefix);
+        }else{
+            return $refNo;
+        }
+     }
+
     public function store(Request $request, $edit = false)
     {
-        $request->validate([
-            'remarks' => 'required',
-            'product_id' => 'required',
-            'product_id.*' => 'required',
-        ]);
+
+        if($request->type != 1)
+        {
+            $request->validate([
+                'remarks' => 'required',
+                'product_id' => 'required',
+                'product_id.*' => 'required',
+            ]);
+        }
 
         if($request->hasFile('file')){
             $this->validate($request, [
@@ -517,46 +545,47 @@ class RequisitionController extends Controller
 
         DB::beginTransaction();
         try {
+            $refNo = $this->referenceNo($request->prefix);
 
             //Task Budget Validation
-            $project_task_id = ($request->approval_qty=='true') ? $request->project_task_id : (isset($request->project_task_id) ? $request->project_task_id : null);
-            $projectTask = ProjectTask::find($project_task_id);
-            if(isset($projectTask->id)){
-                $consumptions = 0;
-                if(isset($projectTask->requisitions[0])){
-                    foreach($projectTask->requisitions as $key => $this_requisition){
-                        $consumptions += estimatedValue($this_requisition);
+            if($request->type != 1)
+            {
+                $project_task_id = ($request->approval_qty=='true') ? $request->project_task_id : (isset($request->project_task_id) ? $request->project_task_id : null);
+                $projectTask = ProjectTask::find($project_task_id);
+                if(isset($projectTask->id)){
+                    $consumptions = 0;
+                    if(isset($projectTask->requisitions[0])){
+                        foreach($projectTask->requisitions as $key => $this_requisition){
+                            $consumptions += estimatedValue($this_requisition);
+                        }
                     }
-                }
 
-                $requisition_consumption = 0;
-                foreach ($request->qty as $key => $qty){
-                    $requisition_consumption += Product::find($request->product_id[$key])->unit_price*$qty;
-                }
+                    $requisition_consumption = 0;
+                    foreach ($request->qty as $key => $qty){
+                        $requisition_consumption += Product::find($request->product_id[$key])->unit_price*$qty;
+                    }
 
-                $consumptions += $requisition_consumption;
+                    $consumptions += $requisition_consumption;
 
-                if($consumptions > $projectTask->subDeliverable->budget){
-                    return $this->backWithError('Project Budget allocation ('.$projectTask->budget.' BDT) has been exceeded for this requisition ('.$requisition_consumption.' BDT). Remaining Budget is ('.($projectTask->subDeliverable->budget > $consumptions ? $projectTask->subDeliverable->budget - $consumptions : 0).' BDT)');
+                    if($consumptions > $projectTask->subDeliverable->budget){
+                        return $this->backWithError('Project Budget allocation ('.$projectTask->budget.' BDT) has been exceeded for this requisition ('.$requisition_consumption.' BDT). Remaining Budget is ('.($projectTask->subDeliverable->budget > $consumptions ? $projectTask->subDeliverable->budget - $consumptions : 0).' BDT)');
+                    }
                 }
             }
             //Task Budget Validation
 
-            $requisition=Requisition::create([
+            $requisition = Requisition::create([
                 'requisition'=>uniqueStringGenerator(),
-                'reference_no'=>$request->reference_no,
-
+                'reference_no'=>$refNo,
                 'hr_unit_id'=>isset($request->hr_unit_id)?$request->hr_unit_id:null,
-
                 'requisition_date'=>date('Y-m-d h:i',strtotime($request->requisition_date)),
                 'author_id'=>($request->approval_qty=='true')?$request->author_id:Auth::user()->id,
-
                 'project_id'=>($request->approval_qty=='true')?$request->project_id:(isset($request->project_id)?$request->project_id:null),
-
                 'deliverable_id' =>($request->approval_qty=='true')?$request->deliverable_id:(isset($request->deliverable_id)?$request->deliverable_id:null),
-
                 'project_task_id' =>($request->approval_qty=='true')?$request->project_task_id:(isset($request->project_task_id)?$request->project_task_id:null),
                 'status'=>($request->approval_qty=='true')?0:3,
+                'type' => $request->type,
+                'total_amount' => $request->total_amount ?? 0,
                 'remarks'=>$request->remarks,
             ]);
 
@@ -565,26 +594,42 @@ class RequisitionController extends Controller
                 $requisition->save();
             }
 
-            foreach ($request->qty as $key=>$qty){
-                $requisitionItemInput[]=[
-                    'requisition_id'=>$requisition->id,
-                    'product_id'=>$request->product_id[$key],
-                    'qty'=>$qty,
-                    'requisition_qty'=>($request->approval_qty=='true')?(isset($request->old_qty[$key])?$request->old_qty[$key]:$qty):$qty,
-                    'created_at'=>date('Y-m-d h:i'),
-                    'created_by'=>($request->approval_qty=='true')?$request->author_id:Auth::user()->id,
-                ];
+            if($request->type != 1)
+            {
+                foreach ($request->qty as $key=>$qty){
+                    $requisitionItemInput[]=[
+                        'requisition_id'  => $requisition->id,
+                        'product_id'      => $request->product_id[$key],
+                        'qty'             => $qty,
+                        'requisition_qty' => ($request->approval_qty=='true')?(isset($request->old_qty[$key])?$request->old_qty[$key]:$qty):$qty,
+                        'created_at'      => date('Y-m-d h:i'),
+                        'created_by'      => ($request->approval_qty=='true')?$request->author_id:Auth::user()->id,
+                    ];
+                }
+            }else{
+                $service_product = accountDefaultSettings();
+                foreach($request->form_data as $key => $value){
+                    $requisitionItemInput[] = [
+                        'requisition_id'  => $requisition->id,
+                        'product_id'      => $service_product['service_product_id'],
+                        'qty'             => 1,
+                        'requisition_qty' => 1,
+                        'particulars'     => $value['particulars'],
+                        'amount'          => $value['amount'],
+                        'created_at'      => date('Y-m-d h:i'),
+                        'created_by'      => ($request->approval_qty=='true') ? $request->author_id : Auth::user()->id,
+                    ];
+                }
             }
-
             RequisitionItem::insert($requisitionItemInput);
 
             RequisitionTracking::storeRequisitionTracking($requisition->id,'pending');
 
             //Insert notes logging
             RequisitionNoteLogs::create([
-                'requisition_id'=>$requisition->id,
-                'notes'=>$request->remarks,
-                'type'=>($request->approval_qty=='true')?'department-head':'requisition',
+                'requisition_id' => $requisition->id,
+                'notes'          => $request->remarks,
+                'type'           => ($request->approval_qty=='true') ? 'department-head' : 'requisition',
             ]);
 
             //Tracking
@@ -592,10 +637,9 @@ class RequisitionController extends Controller
 
             if ($edit==false){
                 if(isset($request->where_to_go) && $request->where_to_go == 'back'){
-                    return $this->backWithSuccess('Requisition has been successfully applied');
+                    return $this->backWithSuccess($refNo.' Requisition has been successfully applied');
                 }
-
-                return $this->redirectBackWithSuccess('Requisition has been successfully applied','pms.requisition.requisition.index');
+                return $this->redirectBackWithSuccess($refNo.' Requisition has been successfully applied','pms.requisition.requisition.index');
             }else{
                 return $requisition;
             }
@@ -1130,73 +1174,282 @@ class RequisitionController extends Controller
 
     public function toggleRequisitionStatus(Request $request)
     {
-        $requisition = Requisition::where('id',$request->id)->first();
-        if(isset($requisition->id)){
-
-            $newStatus = $request->status;
-            $newText = $newStatus == 1 ? 'Acknowledge' : (($newStatus == 2)? 'Halt' : 'Pending');
-            $newApproved = $newStatus == 1 ? 1:(($newStatus == 2)? 1 : Null);
-            $newMessage= $newStatus == 1 ? 'Succesfully Updated To Acknowledgement' : (($newStatus == 2)? 'Succesfully Updated To Halt' : (($newStatus == 0)? 'Succesfully Send to '.(auth()->user()->hasRole('Department-Head') ? 'SBU head' : (auth()->user()->hasRole('SBU Head') ? 'Management' : 'Department head')):'Succesfully Updated To Pending'));
-
-            $update = $requisition->update([
-                'status' => $newStatus,
-                'approved_id' => $newApproved,
-                'admin_remark' => $request->admin_remark,
-                'updated_at' => date('Y-m-d H:i:s'),
-                'updated_by' => Auth::user()->id,
-                'approved_by' => Auth::user()->id
-            ]);
-            if ($newStatus==1) {
-                RequisitionTracking::storeRequisitionTracking($requisition->id,'approved');
-
-                $message= '<span class="notification-links" data-src="'.route('pms.store-manage.store.inventory.compare',$requisition->id).'" data-title="Requisition Details">Reference No:'.$requisition->reference_no.'.Watting for Procurement/Delivery.</span>';
-
-                CreateOrUpdateNotification('',getManagerInfo('Store-Manager',$requisition->hr_unit_id),$message,'unread','send-to-store','');
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Succesfully Updated To Acknowledgement',
-                    'new_text' => $newText
+        DB::beginTransaction();
+        try {
+            // dd($request->all());
+            $requisition = Requisition::with(['requisitionItems','relUsersList'])->where('id',$request->id)->first();
+            if(isset($requisition->id)){
+                $newStatus = $request->status;
+                $newText = $newStatus == 1 ? 'Acknowledge' : (($newStatus == 2)? 'Halt' : 'Pending');
+                $newApproved = $newStatus == 1 ? 1:(($newStatus == 2)? 1 : Null);
+                $newMessage= $newStatus == 1 ? 'Succesfully Updated To Acknowledgement' : (($newStatus == 2)? 'Succesfully Updated To Halt' : (($newStatus == 0)? 'Succesfully Send to '.(auth()->user()->hasRole('Department-Head') ? 'SBU head' : (auth()->user()->hasRole('SBU Head') ? 'Management' : 'Department head')):'Succesfully Updated To Pending'));
+                $update = $requisition->update([
+                    'status' => $newStatus,
+                    'approved_id' => $newApproved,
+                    'admin_remark' => $request->admin_remark,
+                    'updated_at' => date('Y-m-d H:i:s'),
+                    'is_send_to_rfp' => $newStatus == 1 ? ($requisition->type != 1 ? 'no' : 'yes') : 'no',
+                    'delivery_status' =>  $newStatus == 1 ? ($requisition->type != 1 ? 'processing' : 'rfp') : 'processing',
+                    'updated_by' => Auth::user()->id,
+                    'approved_by' => Auth::user()->id
                 ]);
-            }
 
-            if ($newStatus == 0) {
-                RequisitionTracking::storeRequisitionTracking($requisition->id,'pending');
-                $message= '<span class="notification-links" data-src="'.route('pms.requisition.list.view.show',$requisition->id).'" data-title="Requisition Details">Reference No:'.$requisition->reference_no.'. Watting for approval.</span>';
+                if($newStatus==1)
+                {
+                    if ($requisition->type != 1) {
+                        RequisitionTracking::storeRequisitionTracking($requisition->id,'approved');
+                        $message= '<span class="notification-links" data-src="'.route('pms.store-manage.store.inventory.compare',$requisition->id).'" data-title="Requisition Details">Reference No:'.$requisition->reference_no.'.Watting for Procurement/Delivery.</span>';
+                        CreateOrUpdateNotification('',getManagerInfo('Store-Manager',$requisition->hr_unit_id),$message,'unread','send-to-store','');
+                        return response()->json([
+                            'success' => true,
+                            'message' => 'Succesfully Updated To Acknowledgement',
+                            'new_text' => $newText
+                        ]);
+                    }else
+                    {
+                        RequisitionTracking::storeRequisitionTracking($requisition->id,'processing');
+                        $prefix = 'RP-'.date('y', strtotime(date('Y-m-d'))).'-'.$requisition->relUsersList->employee->unit->hr_unit_short_name.'-';
+                        $refNo = uniqueCode(14,$prefix,'pms.request_proposals','id');
+                        $requestProposal = RequestProposal::create([
+                            'type' => 'direct-purchase',
+                            'is_service' => 1,
+                            'reference_no'=>$refNo,
+                            'request_date'=>date('Y-m-d'),
+                        ]);
 
-                $receiver = getDepartmentHead($requisition->author_id);
-                $receiver_slug = 'send-to-department-head';
+                        $prefix='EST-'.date('y', strtotime(date('Y-m-d'))).'-'.$requisition->relUsersList->employee->unit->hr_unit_short_name.'-';
+                        $refNo=uniqueCode(15,$prefix,'pms.quotations','id');
+                        $supplier = Suppliers::where('deletable', 'no')->first();
+                        $supplier_payment_terms_id = SupplierPaymentTerm::where('supplier_id', $supplier->id)->first()->id;
+                        $quotation = Quotations::create([
+                            'supplier_id'=>$supplier->id,
+                            'request_proposal_id'=>$requestProposal->id,
+                            'reference_no'=>$refNo,
+                            'quotation_date'=>date('Y-m-d'),
+                            'total_price'=>$requisition->total_amount,
+                            'discount'=>0,
+                            'vat'=>0,
+                            'gross_price'=>$requisition->total_amount,
+                            'status'=>'active',
+                            'type'=>'direct-purchase',
+                            'delivery_date' => isset($request->delivery_date) ? $request->delivery_date : date('Y-m-d'),
+                            'is_approved'=> 'processing',
+                            'supplier_payment_terms_id'=>$supplier_payment_terms_id,
+                            'is_approved' => 'approved',
+                            'is_service' => 1,
+                            'is_po_generate'=>'yes',
+                            'created_by' => $requisition->created_by
+                        ]);
 
-                if(auth()->user()->hasRole('Department-Head')){
-                    $receiver = getManagerInfo('SBU Head', auth()->user()->employee->as_unit_id);
-                    $receiver_slug = 'send-to-sbu-head';
+                        $prefix = 'IJO-'.date('y', strtotime(date('Y-m-d'))).'-'.unitName($requisition->hr_unit_id)->hr_unit_short_name.'-';
+                        $prefNo = uniqueCode(17,$prefix,'pms.purchase_orders','id');
+                        $po_data              = PurchaseOrder::create([
+                            'quotation_id'    => $quotation->id,
+                            'hr_unit_id'      => $requisition->hr_unit_id,
+                            'reference_no'    => $prefNo,
+                            'po_date'         => date('Y-m-d h:i:s'),
+                            'total_price'     => $requisition->total_amount,
+                            'discount'        => 0,
+                            'vat'             => 0,
+                            'gross_price'     => $requisition->total_amount,
+                            'is_service'      => 1,
+                            'created_by'      => $requisition->created_by
+                        ]);
+
+                        $quotationItemsInput = [];
+                        $purchaseItemsInput = [];
+                        $collectProductId = [];
+                        foreach ($requisition->requisitionItems as $product){
+                            $quotationItemsInput[]=[
+                                'quotation_id'=>$quotation->id,
+                                'product_id'=>$product->product_id,
+                                'unit_price'=>$product->amount,
+                                'qty'=> $product->qty,
+                                'sub_total_price'=>$product->amount,
+                                'discount'=>0,
+                                'discount_amount'=>0,
+                                'vat_percentage'=>0,
+                                'vat'=>0,
+                                'total_price'=>$product->amount,
+                                'created_at'=>date('Y-m-d h:i'),
+                            ];
+                            $purchaseItemsInput[] = [
+                                'po_id' => $po_data->id,
+                                'product_id' => $product->product_id,
+                                'unit_price' => $product->amount,
+                                'qty' => $product->qty,
+                                'sub_total_price' => $product->amount,
+                                'discount_percentage' =>0,
+                                'discount' => 0,
+                                'vat_percentage' => 0,
+                                'vat' =>0,
+                                'total_price' => $product->amount,
+                                'created_at'=>date('Y-m-d h:i'),
+                            ];
+                            $collectProductId[] = $product->product_id;
+                            $requestProposalDetailsInput[]=[
+                                'request_proposal_id'=>$requestProposal->id,
+                                'product_id'=>$product->product_id,
+                                'request_qty'=>$product->qty,
+                                'qty'=>$product->qty,
+                                'created_by'=>auth()->user()->id,
+                                'created_at'=>date('Y-m-d h:i'),
+                            ];
+
+                            RequisitionItem::where([
+                                'requisition_id' => $requisition->id,
+                                'product_id' => $product->product_id
+                            ])
+                            ->update([
+                                'purchase_qty' => $product->qty
+                            ]);
+                        }
+
+                        //For update column (Is_Send) on requisition items table
+                        RequisitionItem::where('requisition_id',$requisition->id)
+                        ->whereIn('product_id',$collectProductId)
+                        ->where('is_send','no')
+                        ->update(['is_send'=>'yes']);
+
+                        RequestProposalRequisitions::create([
+                            'requisition_id' => $requisition->id,
+                            'request_proposal_id' => $requestProposal->id,
+                        ]);
+
+                        RequestProposalDefineSupplier::insert([
+                            'request_proposal_id'=>$requestProposal->id,
+                            'supplier_id'=>$supplier->id,
+                        ]);
+                        //Add request proposal details data
+                        RequestProposalDetails::insert($requestProposalDetailsInput);
+                        //Add quotation items data
+                        QuotationsItems::insert($quotationItemsInput);
+
+                        PurchaseOrderItem::insert($purchaseItemsInput);
+
+
+                        $requisition->items()->whereIn('product_id', $collectProductId)->where('is_send','yes')
+                        ->where('po_generate','no')
+                        ->update(['po_generate'=>'yes']);
+
+
+                        $uncommon = Category::doesntHave('category')->where('type', 'uncommon')
+                        ->whereHas('subCategory.products', function($query) use($collectProductId){
+                            return $query->where('id', $collectProductId);
+                        })->count();
+
+                        PurchaseOrderRequisition::updateOrCreate([
+                            'purchase_order_id' => $po_data->id,
+                            'requisition_id' => $requisition->id,
+                        ],[
+                            'hr_department_id' => $uncommon > 0 ? $requisition->relUsersList->employee->as_department_id : 0,
+                        ]);
+
+                        //Requisition tracking with requisiton id
+                        RequisitionTracking::storeRequisitionTracking($requisition->id,'PO-Issue');
+                        $quotation = Quotations::find($quotation->id);
+                        if($quotation->relSupplierPaymentTerm->type == 'paid'){
+                            //Add Supplier Pyaments
+                            $pay_amount = $requisition->total_amount;
+                            if($pay_amount > 0){
+                                $duration_date = $quotation->relSupplierPaymentTerm->day_duration;
+                                $pay_date=date('Y-m-d h:i:s', strtotime('+'.$duration_date.' day', strtotime($po_data->po_date)));
+                                //Payment date based on advance & due
+                                $supplier_payment = new SupplierPayment();
+                                $supplier_payment->supplier_id = $quotation->supplier_id;
+                                $supplier_payment->purchase_order_id = $po_data->id;
+                                $supplier_payment->transection_date = date('Y-m-d h:i:s');
+                                $supplier_payment->transection_type = 'purchase';
+                                $supplier_payment->exchange_rate_id = $quotation->exchange_rate_id;
+                                $supplier_payment->bill_number = $po_data->reference_no;
+                                $supplier_payment->pay_amount = $pay_amount;
+                                $supplier_payment->pay_date = $pay_date;
+                                $supplier_payment->bill_type = 'po-advance';
+                                $supplier_payment->save();
+                            }
+                        }
+
+                        $iou_code = $this->generateIOUNO();
+                        $iou = IOU::create([
+                            'iou_code'=>$iou_code,
+                            'iou_date' => date('Y-m-d'),
+                            'total_amount' => $requisition->total_amount,
+                            'status' => 1,
+                            'finance_sent_dt' => date('Y-m-d H:i:s'),
+                            'iou_approval_status' => 1,
+                            'iou_approved_by' => auth()->user()->id,
+                            'employee_id' => $requisition->created_by,
+                            'created_by'  =>   $requisition->created_by,
+                            'is_service'  => 1,
+                        ]);
+
+                        $iou_po = IOUPO::create([
+                            'iou_id' => $iou->id,
+                            'po_id' => $po_data->id,
+                            'qty' => collect($purchaseItemsInput)->sum('qty'),
+                            'amount' => $requisition->total_amount
+                        ]);
+
+                        $user = User::find($requisition->created_by);
+                        $message= '<span class="notification-links" data-src="'.url('pms/service-iou').'" data-title="Service IOU Details">IOU No:'.$iou->iou_code.'. created for requisition no '.$requisition->reference_no.'.</span>';
+                        CreateOrUpdateNotification('',$user->id,$message,'unread','send-to-finance','');
+                    }
                 }
 
-                if(auth()->user()->hasRole('SBU Head')){
-                    $receiver = getManagerInfo('Management');
-                    $receiver_slug = 'send-to-managment';
+                if ($newStatus == 0) {
+                    RequisitionTracking::storeRequisitionTracking($requisition->id,'pending');
+                    $message= '<span class="notification-links" data-src="'.route('pms.requisition.list.view.show',$requisition->id).'" data-title="Requisition Details">Reference No:'.$requisition->reference_no.'. Watting for approval.</span>';
+                    $receiver = getDepartmentHead($requisition->author_id);
+                    $receiver_slug = 'send-to-department-head';
+                    if(auth()->user()->hasRole('Department-Head')){
+                        $receiver = getManagerInfo('SBU Head', auth()->user()->employee->as_unit_id);
+                        $receiver_slug = 'send-to-sbu-head';
+                    }
+                    if(auth()->user()->hasRole('SBU Head')){
+                        $receiver = getManagerInfo('Management');
+                        $receiver_slug = 'send-to-managment';
+                    }
+                    CreateOrUpdateNotification('', $receiver,$message, 'unread', $receiver_slug, '');
                 }
-
-                CreateOrUpdateNotification('', $receiver,$message, 'unread', $receiver_slug, '');
+                if($update){
+                    $response = [
+                        'success' => true,
+                        'message' => $newMessage,
+                        'new_text' => $newText
+                    ];
+                }
+            }else{
+                $response = [
+                    'success' => false,
+                    'message' => 'Something Went Wrong!'
+                ];
             }
-
-            if($update){
-                return response()->json([
-                    'success' => true,
-                    'message' => $newMessage,
-                    'new_text' => $newText
-                ]);
-            }
-
-            return response()->json([
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $response = [
                 'success' => false,
-                'message' => 'Something Went Wrong!'
-            ]);
+                'message' => $th->getMessage()
+            ];
+        }
+        return response()->json($response);
+    }
+
+    private function generateIOUNO()
+    {
+        $iou = DB::table('pms.iou')->orderByDesc('id')->first();
+        $iou_no = 'IOU-'.date('y').'-01';
+        if($iou)
+        {
+            $iou_no = 'IOU-'.date('y').'-'.sprintf("%02d", $iou->id+1);
+        }
+        if(DB::table('pms.iou')->where('iou_code',$iou_no)->exists())
+        {
+            $this->generateIOUNO();
+        }else{
+            return $iou_no;
         }
 
-        return response()->json([
-            'success' => false,
-            'message' => 'Data not found!'
-        ]);
     }
 
     public function haltRequisitionStatus(Requests\Pms\RequisitionRequest $request){

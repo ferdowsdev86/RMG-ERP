@@ -25852,7 +25852,7 @@ var render = function render() {
       attrs: {
         colspan: "2"
       }
-    }, [_vm._v(_vm._s(_vm.resultData[unit].absentPer))]);
+    }, [_vm._v(_vm._s(_vm.resultData[unit].absentPer) + " %")]);
   }), _vm._v(" "), _c("td", {
     staticClass: "text-center",
     attrs: {

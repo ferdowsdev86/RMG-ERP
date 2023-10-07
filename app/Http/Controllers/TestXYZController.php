@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->billUpdate();
+        // return $this->aqlBillCheck();
         return "";
     }
 
@@ -911,18 +911,18 @@ class TestXYZController extends Controller
     }
     public function aqlBillCheck()
     {
-        $date = '2023-08-';
+        $date = '2023-09-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2023-08-01', '2023-08-31'])
+            ->whereBetween('bill_date', ['2023-09-01', '2023-09-30'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
             ->toArray();
         
-        for ($i=01; $i <= 31; $i++) { 
+        for ($i=01; $i <= 30; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_attendance_aql AS m')
@@ -936,13 +936,13 @@ class TestXYZController extends Controller
             ->where('m.in_date', $day)
             // ->where('m.out_time', '<=', $addEndDate.' 01:00:00')
             // ->where('m.out_time', '>', $day.' 23:59:59')
-            ->where('m.out_time', '>', $day.' 20:59:59')
-            ->where('m.out_time', '<=', $day.' 22:59:59')
+            ->where('m.out_time', '>', $day.' 21:59:59')
+            ->where('m.out_time', '<=', $day.' 23:59:59')
             // ->where('s.hr_shift_night_flag', 0)
             ->whereIn('b.as_location', [9])
             //->whereNotIn('b.as_location', [12,13])
             ->where('b.as_subsection_id', '!=', 108)
-            ->whereIn('m.hr_shift_code', ['THREEDA']) // THREEDETHREEDE // THREEDA/U3D-2 THREEDS/U3D(S)-1
+            ->whereIn('m.hr_shift_code', ['THREEDS']) // THREEDETHREEDE // THREEDA/U3D-2 THREEDS/U3D(S)-1
             ->get()
             ->keyBy('asdate')
             ->toArray();
@@ -971,7 +971,7 @@ class TestXYZController extends Controller
             }
 
         }
-        
+        // dd($data);
         // return ($data);
         if(count($insert) > 0){
             $chunk = collect($insert)->chunk(200);

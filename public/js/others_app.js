@@ -31782,7 +31782,16 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  })])]), _vm._v(" "), _c("tbody", _vm._l(_vm.worker_input_field.man_hrs, function (man_hrs_data, man_hrs_index) {
+  }, [0 == _vm.worker_input_field.man_hrs.length ? _c("button", {
+    staticClass: "btn btn-xs btn-success",
+    on: {
+      click: function click($event) {
+        return _vm.add_man_hours();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "ace-icon fa fa-plus"
+  })]) : _vm._e()])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.worker_input_field.man_hrs, function (man_hrs_data, man_hrs_index) {
     return _c("tr", [_c("td", {
       attrs: {
         scope: "row"
@@ -31839,7 +31848,7 @@ var render = function render() {
       }
     })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(man_hrs_data.calcTex))]), _vm._v(" "), _c("td", [_c("div", {
       staticClass: "d-flex justify-content-between"
-    }, [_c("div", [_vm.worker_input_field.man_hrs.length != 1 && man_hrs_index != 0 ? _c("button", {
+    }, [_c("div", [_c("button", {
       staticClass: "btn btn-xs btn-outline-danger",
       on: {
         click: function click($event) {
@@ -31848,7 +31857,7 @@ var render = function render() {
       }
     }, [_c("i", {
       staticClass: "ace-icon fa fa-trash"
-    })]) : _vm._e()]), _vm._v(" "), _c("div", [man_hrs_index + 1 == _vm.worker_input_field.man_hrs.length ? _c("button", {
+    })])]), _vm._v(" "), _c("div", [man_hrs_index + 1 == _vm.worker_input_field.man_hrs.length ? _c("button", {
       staticClass: "btn btn-xs btn-outline-success",
       on: {
         click: function click($event) {

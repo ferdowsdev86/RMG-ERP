@@ -285,7 +285,7 @@
             .done(function(response) {
                 button.prop('disabled', false).html(buttonContent);
                 if(response.success){
-                    location.reload();
+                    // location.reload();
                 }else{
                     toastr.error(response.message);
                 }

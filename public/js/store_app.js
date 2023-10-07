@@ -18652,6 +18652,7 @@ __webpack_require__.r(__webpack_exports__);
       common_before_wash_length: [],
       common_before_wash_width: [],
       shrinkage_group: [],
+      shrinkage_group_data: [],
       filter_roll_no: null,
       filter_sup_roll_no: null,
       filter_inv_yds: null,
@@ -18847,7 +18848,9 @@ __webpack_require__.r(__webpack_exports__);
           _this6.order_list = response.data.order_list;
           _this6.po_list = response.data.po_list;
           _this6.pi_list = response.data.gate_id_details;
-          _this6.shrinkage_group = response.data.shrinkage_group;
+          // this.shrinkage_group = response.data.shrinkage_group;
+          _this6.shrinkage_group_data = response.data.shrinkage_group;
+          _this6.filterShrinkageGroup('load');
           _this6.loader = false;
           if (Object.values(_this6.inspection_data).length > 0) {
             _this6.number_of_wash = Object.values(_this6.inspection_data[0].wash_data).length;
@@ -18988,21 +18991,17 @@ __webpack_require__.r(__webpack_exports__);
           });
         }
         // console.log(shrinkage_group);
-        if (this.item.b_id == '68' && this.item.shrinkage_sheet == '1') {
-          shrinkage_group = Object.values(shrinkage_group).filter(function (stage) {
-            return stage.buyer_id == "68";
-          });
-        } else {
-          shrinkage_group = Object.values(shrinkage_group).filter(function (stage) {
-            return stage.buyer_id == "0";
-          });
-        }
+        /*if(this.item.b_id == '68' && this.item.shrinkage_sheet == '1'){
+            shrinkage_group = Object.values(shrinkage_group).filter(stage => stage.buyer_id == "68");
+        }else{
+            shrinkage_group = Object.values(shrinkage_group).filter(stage => stage.buyer_id == "0");
+        }*/
         // console.log(shrinkage_group);
         // console.log(avg_shrinkage_length,avg_shrinkage_width,shrinkage_group);
         Object.values(shrinkage_group).forEach(function (val) {
           if ((val.min_length_percentage <= avg_shrinkage_length && val.max_length_percentage >= avg_shrinkage_length || val.max_length_percentage <= avg_shrinkage_length && val.min_length_percentage >= avg_shrinkage_length) && (val.min_width_percentage <= avg_shrinkage_width && val.max_width_percentage >= avg_shrinkage_width || val.max_width_percentage <= avg_shrinkage_width && val.min_width_percentage >= avg_shrinkage_width)) {
             row.shrinkage_group = val.group;
-            console.log(val.group);
+            // console.log(val.group);
           }
         });
       }
@@ -19038,15 +19037,31 @@ __webpack_require__.r(__webpack_exports__);
         $.notify('Please select order', 'error');
       }
     },
-    shrinkageGroupOnChange: function shrinkageGroupOnChange() {
+    filterShrinkageGroup: function filterShrinkageGroup(type) {
       var _this7 = this;
-      $('.app-loader').show();
-      Object.values(this.inspection_data).forEach(function (row) {
-        if (row.avg_shrinkage_length != null && row.avg_shrinkage_width != null) {
-          _this7.calculate_shrinkage_group(row);
-        }
-      });
-      $('.app-loader').hide();
+      if (this.item.b_id == '68' && this.item.shrinkage_sheet == '1') {
+        this.shrinkage_group = Object.values(this.shrinkage_group_data).filter(function (stage) {
+          return stage.buyer_id == "68";
+        });
+      } else {
+        this.shrinkage_group = Object.values(this.shrinkage_group_data).filter(function (stage) {
+          return stage.buyer_id == "0";
+        });
+      }
+      if (type == 'change') {
+        $('.app-loader').show();
+        Object.values(this.inspection_data).forEach(function (row) {
+          if (row.avg_shrinkage_length != null && row.avg_shrinkage_width != null) {
+            _this7.calculate_shrinkage_group(row);
+          }
+        });
+        $('.app-loader').hide();
+      }
+    },
+    shrinkageGroupOnChange: function shrinkageGroupOnChange() {
+      // $('.app-loader').show();
+      this.filterShrinkageGroup('change');
+      // $('.app-loader').hide();
     }
   }
 });

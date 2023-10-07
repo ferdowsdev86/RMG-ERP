@@ -769,6 +769,7 @@ export default {
             common_before_wash_length: [],
             common_before_wash_width: [],
             shrinkage_group: [],
+            shrinkage_group_data: [],
             filter_roll_no: null,
             filter_sup_roll_no: null,
             filter_inv_yds: null,
@@ -969,39 +970,41 @@ export default {
         },
         getFabricRollData() {
             this.color = [],
-                this.order_list = [],
-                this.po_list = [],
-                this.pi_list = [],
-                axios
-                    .get(
-                        "/store_inventory/inspection/fabric-inspection-entry",
-                        {
-                            params: {
-                                // challan_no: this.item.challan_no,
-                                gate_in_id: this.item.gate_in_id,
-                                ref_clr_name: this.item.ref_clr_name,
-                                reference_clr_id: this.item.reference_clr_id,
-                                reference_clr_code: this.item.reference_clr_code,
-                                stl_id: this.item.stl_id,
-                            },
+            this.order_list = [],
+            this.po_list = [],
+            this.pi_list = [],
+            axios
+                .get(
+                    "/store_inventory/inspection/fabric-inspection-entry",
+                    {
+                        params: {
+                            // challan_no: this.item.challan_no,
+                            gate_in_id: this.item.gate_in_id,
+                            ref_clr_name: this.item.ref_clr_name,
+                            reference_clr_id: this.item.reference_clr_id,
+                            reference_clr_code: this.item.reference_clr_code,
+                            stl_id: this.item.stl_id,
+                        },
+                    }
+                )
+                .then((response) => {
+                    if (response.data.type === "success") {
+                        this.total_page = _.chunk(response.data.inspection_data,30).length;
+                        this.current_page = 0;
+                        this.inspection_data = response.data.inspection_data;
+                        this.color = response.data.color;
+                        this.order_list = response.data.order_list;
+                        this.po_list = response.data.po_list;
+                        this.pi_list = response.data.gate_id_details;
+                        // this.shrinkage_group = response.data.shrinkage_group;
+                        this.shrinkage_group_data = response.data.shrinkage_group;
+                        this.filterShrinkageGroup('load');
+                        this.loader = false;
+                        if (Object.values(this.inspection_data).length > 0) {
+                            this.number_of_wash = Object.values(this.inspection_data[0].wash_data).length;
                         }
-                    )
-                    .then((response) => {
-                        if (response.data.type === "success") {
-                            this.total_page = _.chunk(response.data.inspection_data,30).length;
-                            this.current_page = 0;
-                            this.inspection_data = response.data.inspection_data;
-                            this.color = response.data.color;
-                            this.order_list = response.data.order_list;
-                            this.po_list = response.data.po_list;
-                            this.pi_list = response.data.gate_id_details;
-                            this.shrinkage_group = response.data.shrinkage_group;
-                            this.loader = false;
-                            if (Object.values(this.inspection_data).length > 0) {
-                                this.number_of_wash = Object.values(this.inspection_data[0].wash_data).length;
-                            }
-                        }
-                    });
+                    }
+                });
         },
         focusPrevious(event, roll, column) {
             const inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
@@ -1155,17 +1158,17 @@ export default {
                     shrinkage_group = Object.values(this.shrinkage_group).filter(stage => stage.stage == "many");
                 }
                 // console.log(shrinkage_group);
-                if(this.item.b_id == '68' && this.item.shrinkage_sheet == '1'){
+                /*if(this.item.b_id == '68' && this.item.shrinkage_sheet == '1'){
                     shrinkage_group = Object.values(shrinkage_group).filter(stage => stage.buyer_id == "68");
                 }else{
                     shrinkage_group = Object.values(shrinkage_group).filter(stage => stage.buyer_id == "0");
-                }
+                }*/
                 // console.log(shrinkage_group);
                 // console.log(avg_shrinkage_length,avg_shrinkage_width,shrinkage_group);
                 Object.values(shrinkage_group).forEach(val => {
                     if (((val.min_length_percentage <= avg_shrinkage_length && val.max_length_percentage >= avg_shrinkage_length) || (val.max_length_percentage <= avg_shrinkage_length && val.min_length_percentage >= avg_shrinkage_length)) && ((val.min_width_percentage <= avg_shrinkage_width && val.max_width_percentage >= avg_shrinkage_width) || (val.max_width_percentage <= avg_shrinkage_width && val.min_width_percentage >= avg_shrinkage_width))) {
                         row.shrinkage_group = val.group;
-                        console.log(val.group);
+                        // console.log(val.group);
                     }
                 });
             }
@@ -1201,14 +1204,26 @@ export default {
             }
 
         },
+        filterShrinkageGroup(type){
+            if(this.item.b_id == '68' && this.item.shrinkage_sheet == '1'){
+                this.shrinkage_group = Object.values(this.shrinkage_group_data).filter(stage => stage.buyer_id == "68");
+            }else{
+                this.shrinkage_group = Object.values(this.shrinkage_group_data).filter(stage => stage.buyer_id == "0");
+            }
+            if(type == 'change'){
+                $('.app-loader').show();
+                Object.values(this.inspection_data).forEach(row => {
+                    if (row.avg_shrinkage_length != null && row.avg_shrinkage_width != null) {
+                        this.calculate_shrinkage_group(row);
+                    }
+                });
+                $('.app-loader').hide();
+            }
+        },
         shrinkageGroupOnChange(){
-            $('.app-loader').show();
-            Object.values(this.inspection_data).forEach(row => {
-                if (row.avg_shrinkage_length != null && row.avg_shrinkage_width != null) {
-                    this.calculate_shrinkage_group(row);
-                }
-            });
-            $('.app-loader').hide();
+            // $('.app-loader').show();
+            this.filterShrinkageGroup('change');
+            // $('.app-loader').hide();
         }
     },
 };

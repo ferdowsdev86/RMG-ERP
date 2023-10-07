@@ -62,7 +62,7 @@ class DayEfficiencyController extends Controller
     {
         $fields = json_decode($request->fields);
         $query = DB::table('pt_sewing_daily_line_targets as a')
-            ->leftJoin('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
+            ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
             ->leftJoin('hr_floor as b', 'a.hr_floor_id', 'b.hr_floor_id')
             ->leftJoin('hr_line as c', 'a.hr_line_id', 'c.hr_line_id')
             ->leftJoin('mr_style as e', 'd.stl_id', 'e.stl_id')
@@ -70,18 +70,40 @@ class DayEfficiencyController extends Controller
             ->leftJoin('mr_stl_bom_other_costing as g', 'e.stl_id', 'g.mr_style_stl_id')
             ->leftJoin('mr_order_entry as h', 'd.order_id', 'h.order_id')
             ->leftJoin('mr_purchase_order as i', 'd.po_id', 'i.po_id')
-            ->select('a.*', 'b.hr_floor_name', 'c.hr_line_name', 'e.stl_no', 'e.mr_buyer_b_id', 'f.prd_type_name', 'e.stl_smv', 'e.production_smv', 'g.cm', 'h.order_code', 'd.order_id', 'd.status as d_p_status', 'd.prod_qty as d_p_prod_qty', 'd.po_id', 'i.po_no', 'i.clr_id', 'd.mr_operation_type_id', 'd.prod_date as d_prod_date')
-            ->where('d.mr_operation_type_id', '2')
+            ->select(
+                'a.*',
+                'b.hr_floor_name',
+                'c.hr_line_name',
+                'e.stl_no',
+                'e.mr_buyer_b_id',
+                'f.prd_type_name',
+                'e.stl_smv',
+                'e.production_smv',
+                'g.cm',
+                'h.order_code',
+                'd.order_id',
+                'd.status as d_p_status',
+                'd.prod_qty as d_p_prod_qty',
+                'd.po_id',
+                'i.po_no',
+                'i.clr_id',
+                'd.mr_operation_type_id',
+                'd.prod_date as d_prod_date',
+                DB::raw("CONCAT_WS('-',a.hr_line_id, d.hr_unit_id) as group_key")
+            )
+            
+            ->where('d.prod_date', '<=', $fields->production_date)
+            ->where('d.mr_operation_type_id', 2)
             ->where('d.prod_qty', '>', '0')
-            // ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
-            ->orderBy('c.serial', 'asc')
-            ->where('a.hr_unit_id', $fields->unit_id)
-            ->where('a.production_date', $fields->production_date)
+            ->where('d.prod_unit_id', $fields->unit_id)
+            // ->where('a.production_date', '<=', $fields->production_date)
+            ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
+            // ->orderBy('c.serial', 'asc')
             ->get();
         $buyers = buyer_by_id();
         $color = material_color_by_id();
 
-        $line_target_data = $query->groupBy(['id', 'order_id', 'po_id']);
+        $line_target_data = $query->groupBy(['group_key', 'order_id', 'po_id']);
 
         $line_target_data = collect($line_target_data)->map(function ($q) use ($buyers, $color) {
             $q = collect($q)->map(function ($a) use ($buyers, $color) {
@@ -98,7 +120,7 @@ class DayEfficiencyController extends Controller
                     $d['sewing_start_date'] = isset($r->where('mr_operation_type_id', 2)->where('d_p_status', 'Out')->sortBy('d_prod_date')->first()->d_prod_date) ? $r->where('mr_operation_type_id', 2)->where('d_p_status', 'Out')->sortBy('d_prod_date')->first()->d_prod_date : null;
                     $d['sewing_end_date'] = isset($r->where('mr_operation_type_id', 2)->where('d_p_status', 'Out')->sortBy('d_prod_date')->first()->d_prod_date) ? $r->where('mr_operation_type_id', 2)->where('d_p_status', 'Out')->sortByDesc('d_prod_date')->first()->d_prod_date : null;
                     $diff = $d['sewing_end_date'] != null && $d['sewing_start_date'] != null ? strtotime($d['sewing_end_date']) - strtotime($d['sewing_start_date']) : null;
-                    $d['running_days'] = $d['sewing_end_date'] != null && $d['sewing_start_date'] != null ? abs(round($diff / 86400))+1 : null;
+                    $d['running_days'] = $d['sewing_end_date'] != null && $d['sewing_start_date'] != null ? abs(round($diff / 86400)) + 1 : null;
                     $d['out_d_p_prod_qty'] = isset($status_wise_out_qty['Out']) ? $status_wise_out_qty['Out']->sum('d_p_prod_qty') : null;
                     $d['in_d_p_prod_qty'] = isset($status_wise_out_qty['In']) ? $status_wise_out_qty['In']->sum('d_p_prod_qty') : null;
                     $d['efficiency_percentage'] = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((($d['out_d_p_prod_qty'] * $r[0]->stl_smv) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;

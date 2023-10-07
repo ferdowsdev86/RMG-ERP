@@ -40,7 +40,7 @@
 </script>
 @yield('page-script')
 @include('accounting.backend.layouts.toster-script')
-@include('contextmenu')
+<!-- @include('contextmenu') -->
 </body>
 
 </html>

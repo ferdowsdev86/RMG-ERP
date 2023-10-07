@@ -9,6 +9,8 @@ class LoanType extends Model
 {
     use SoftDeletes;
 
+    protected $connection = 'pms';
+
 	protected $table = 'pms.loan_types';
 	protected $primaryKey = 'id';
     protected $guarded = [];

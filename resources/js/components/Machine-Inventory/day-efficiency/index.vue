@@ -517,7 +517,13 @@
                                             <th scope="col" class="t_head">N<sup>th</sup> Hour</th>
                                             <th scope="col" class="t_head">Workers</th>
                                             <th scope="col" class="t_head">Action</th>
-                                            <th scope="col" class="t_head" style="width: 80px;"></th>
+                                            <th scope="col" class="t_head" style="width: 80px;">
+                                                <button class="btn btn-xs btn-success"
+                                                    @click="add_man_hours()"
+                                                    v-if="0 == worker_input_field.man_hrs.length">
+                                                    <i class="ace-icon fa fa-plus"></i>
+                                                </button>
+                                            </th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -534,8 +540,8 @@
                                             <td>
                                                 <div class="d-flex justify-content-between">
                                                     <div>
+                                                        <!-- v-if="worker_input_field.man_hrs.length != 1 && man_hrs_index != 0" -->
                                                         <button class="btn btn-xs btn-outline-danger"
-                                                            v-if="worker_input_field.man_hrs.length != 1 && man_hrs_index != 0"
                                                             @click="remove_man_hours(man_hrs_index)">
                                                             <i class="ace-icon fa fa-trash">
                                                             </i>

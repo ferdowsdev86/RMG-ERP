@@ -46,11 +46,11 @@
                     <table class="table table-hover table-bordered table-sm">
                         <thead>
                             <tr class="sticky-top">
-                                <th scope="col" class="t_head" colspan="6">Order Details</th>
+                                <th scope="col" class="t_head" colspan="8">Order Details</th>
                                 <th scope="col" class="t_head" colspan="2">SMV</th>
                                 <th scope="col" class="t_head" colspan="7">Plan</th>
-                                <th scope="col" class="t_head" colspan="7">Total Worker Present</th>
-                                <th scope="col" class="t_head" :colspan="7 + input_field.count_man_hours">
+                                <th scope="col" class="t_head" colspan="6">Total Worker Present</th>
+                                <th scope="col" class="t_head" colspan="8">
                                     Productivity & Efficiency
                                 </th>
                                 <th scope="col" class="t_head" colspan="5">Profit Margin</th>
@@ -62,6 +62,8 @@
                                 <th scope="col" class="t_head">Order No/Style</th>
                                 <th scope="col" class="t_head">Product Category</th>
                                 <th scope="col" class="t_head">MBM Order No.</th>
+                                <th scope="col" class="t_head">PO NO</th>
+                                <th scope="col" class="t_head">Color</th>
                                 <th scope="col" class="t_head">Sewing SMV</th>
                                 <th scope="col" class="t_head">Costing SMV</th>
                                 <th scope="col" class="t_head">Plan MP</th>
@@ -77,10 +79,6 @@
                                 <th scope="col" class="t_head">Total Manpower</th>
                                 <th scope="col" class="t_head">Plan Vs Present MP</th>
                                 <th scope="col" class="t_head">Day Working Hour</th>
-                                <th scope="col" class="t_head" v-for="man_hours_index in input_field.count_man_hours"
-                                    :key="man_hours_index">
-                                    {{ 7 + man_hours_index }} th
-                                </th>
                                 <th scope="col" class="t_head">Input Qty (Pcs)</th>
                                 <th scope="col" class="t_head">Total Output Qty (Pcs)</th>
                                 <th scope="col" class="t_head">WIP</th>
@@ -98,64 +96,524 @@
                         </thead>
                         <tbody>
                             <tr v-if="input_field.data.length == 0">
-                                <td colspan="35">No Data Found!</td>
+                                <td colspan="36">No Data Found!</td>
                             </tr>
-                            <tr v-for="(item, index) in input_field.data" :key="index">
-                                <th scope="row">{{ item.hr_floor_name }}</th>
-                                <td>{{ item.hr_line_name }}</td>
-                                <td>{{ item.buyer }}</td>
-                                <td>{{ item.stl_no }}</td>
-                                <td>{{ item.prd_type_name }}</td>
-                                <td>{{ item.order_code }}</td>
-                                <td>{{ item.stl_smv }}</td>
-                                <td>{{ item.production_smv }}</td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>${{ item.cm }}</td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td v-for="man_hours_index in input_field.count_man_hours" :key="man_hours_index">{{
-                                    item.man_hrs_data[man_hours_index + 7].worker }}</td>
-                                <td>
-                                    <span v-if="item.d_p_status=='In'"></span>
-                                    {{ item.d_p_status }}
-                                </td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                            </tr>
+                            <template v-for="(line_data, line_index) in input_field.data">
+                                <template v-for="(order_data, order_index) in line_data">
+                                    <template v-for="(item, po_index) in order_data">
+                                        <tr>
+                                            <th scope="row">
+                                                {{ item.hr_floor_name }}
+                                            </th>
+                                            <td>
+                                                {{ item.hr_line_name }}
+                                            </td>
+                                            <td>{{ item.buyer }}</td>
+                                            <td>{{ item.stl_no }}</td>
+                                            <td>{{ item.prd_type_name }}</td>
+                                            <td>{{ item.order_code }}</td>
+                                            <td>{{ item.po_no }}</td>
+                                            <td>{{ item.color_name }}</td>
+                                            <td>{{ item.stl_smv }}</td>
+                                            <td>{{ item.production_smv }}</td>
+                                            <td>{{ item.number_worker }}</td>
+                                            <td>{{ item.plan_target }}</td>
+                                            <td>{{ item.hour }}</td>
+                                            <td>
+                                                {{
+                                                    parseFloat((item.number_worker == null || isNaN(item.number_worker) ? 0 :
+                                                        parseFloat(item.number_worker)) *
+                                                        (item.hour == null || isNaN(item.hour) ? 0 :
+                                                            parseFloat(item.hour))).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td>
+                                                {{
+                                                    parseFloat(((item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
+                                                        parseFloat(item.stl_smv)) *
+                                                        (item.plan_target == null || isNaN(item.plan_target) ? 0 :
+                                                            parseFloat(item.plan_target))) / 60).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td>
+                                                {{ parseFloat(((((item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
+                                                    parseFloat(item.stl_smv)) *
+                                                    (item.plan_target == null || isNaN(item.plan_target) ? 0 :
+                                                        parseFloat(item.plan_target))) / 60) /
+                                                    ((item.number_worker == null || isNaN(item.number_worker) ? 0 :
+                                                        parseFloat(item.number_worker)) *
+                                                        (item.hour == null || isNaN(item.hour) ? 0 :
+                                                            parseFloat(item.hour)))) * 100).toFixed(2)
+                                                }}%
+                                            </td>
+                                            <td>${{ item.cm }}</td>
+                                            <td>{{ item.mo }}</td>
+                                            <td>{{ item.helper }}</td>
+                                            <td>{{ item.iron_man }}</td>
+                                            <td @click="worker_calculation(item)" style="color: #0db5c8; cursor: pointer;">
+                                                <b>
+                                                    {{
+                                                        (item.total_man_power == null || isNaN(item.total_man_power) ? 0 :
+                                                            parseFloat(item.total_man_power))
+
+                                                    }}
+                                                </b>
+                                            </td>
+                                            <td>
+                                                {{
+                                                    (item.number_worker == null || isNaN(item.number_worker) ? 0 :
+                                                        parseFloat(item.number_worker)) -
+                                                    (item.total_man_power == null || isNaN(item.total_man_power) ? 0 :
+                                                        parseFloat(item.total_man_power))
+                                                }}
+                                            </td>
+                                            <td @click="worker_calculation(item)" style="color: #0db5c8; cursor: pointer;">
+                                                <b>
+                                                    {{ item.day_working_hour }}
+                                                </b>
+                                            </td>
+                                            <td>{{ item.in_d_p_prod_qty }}</td>
+                                            <td>{{ item.out_d_p_prod_qty }}</td>
+                                            <td>
+                                                {{
+                                                    parseFloat((item.in_d_p_prod_qty == null || isNaN(item.in_d_p_prod_qty) ? 0
+                                                        : parseFloat(item.in_d_p_prod_qty)) -
+                                                        (item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 :
+                                                            parseFloat(item.out_d_p_prod_qty))).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td>{{ item.sewing_start_date }}</td>
+                                            <td>{{ item.running_days }}</td>
+                                            <td>{{ item.total_man_hrs }}</td>
+                                            <td>
+                                                {{
+                                                    parseFloat(((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ?
+                                                        0 : parseFloat(item.out_d_p_prod_qty)) *
+                                                        (item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
+                                                            parseFloat(item.stl_smv))) / 60).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td>{{ parseFloat(item.efficiency_percentage).toFixed(2) }}%</td>
+                                            <td>
+                                                {{
+                                                    parseFloat((item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm)) /
+                                                        (item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
+                                                            parseFloat(item.stl_smv))).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td>{{ parseFloat(item.line_cost_as_per_cpm).toFixed(2) }}</td>
+                                            <td>
+                                                {{ parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty)
+                                                    ? 0 : parseFloat(item.out_d_p_prod_qty))
+                                                    * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td>
+                                                {{
+                                                    parseFloat(parseFloat((item.out_d_p_prod_qty == null ||
+                                                        isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty))
+                                                        * (item.cm == null || isNaN(item.cm) ? 0 :
+                                                            parseFloat(item.cm))) - parseFloat(item.line_cost_as_per_cpm)).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td @click="remarks_modal(item)" style="color: #0db5c8; cursor: pointer;">{{ item.remarks }}</td>
+                                        </tr>
+                                        <!-- <tr v-if="order_index == 0 && po_index == 0">
+                                            <th scope="row" :rowspan="total_line_span_count(line_data)">
+                                                {{ item.hr_floor_name }}
+                                            </th>
+                                            <td :rowspan="total_line_span_count(line_data)">
+                                                {{ item.hr_line_name }}
+                                            </td>
+                                            <td :rowspan="order_data.length">{{ item.buyer }}</td>
+                                            <td :rowspan="order_data.length">{{ item.stl_no }}</td>
+                                            <td :rowspan="order_data.length">{{ item.prd_type_name }}</td>
+                                            <td :rowspan="order_data.length">{{ item.order_code }}</td>
+                                            <td>{{ item.po_no }}</td>
+                                            <td>{{ item.color_name }}</td>
+                                            <td :rowspan="order_data.length">{{ item.stl_smv }}</td>
+                                            <td :rowspan="order_data.length">{{ item.production_smv }}</td>
+                                            <td :rowspan="total_line_span_count(line_data)">{{ item.number_worker }}</td>
+                                            <td :rowspan="total_line_span_count(line_data)">{{ item.plan_target }}</td>
+                                            <td :rowspan="total_line_span_count(line_data)">{{ item.hour }}</td>
+                                            <td :rowspan="total_line_span_count(line_data)">
+                                                {{
+                                                    parseFloat((item.number_worker == null || isNaN(item.number_worker) ? 0 :
+                                                        parseFloat(item.number_worker)) *
+                                                        (item.hour == null || isNaN(item.hour) ? 0 :
+                                                            parseFloat(item.hour))).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td :rowspan="order_data.length">
+                                                {{
+                                                    parseFloat(((item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
+                                                        parseFloat(item.stl_smv)) *
+                                                        (item.plan_target == null || isNaN(item.plan_target) ? 0 :
+                                                            parseFloat(item.plan_target))) / 60).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td :rowspan="order_data.length">
+                                                {{ parseFloat(((((item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
+                                                    parseFloat(item.stl_smv)) *
+                                                    (item.plan_target == null || isNaN(item.plan_target) ? 0 :
+                                                        parseFloat(item.plan_target))) / 60) /
+                                                    ((item.number_worker == null || isNaN(item.number_worker) ? 0 :
+                                                        parseFloat(item.number_worker)) *
+                                                        (item.hour == null || isNaN(item.hour) ? 0 :
+                                                            parseFloat(item.hour)))) * 100).toFixed(2)
+                                                }}%
+                                            </td>
+                                            <td :rowspan="order_data.length">${{ item.cm }}</td>
+                                            <td :rowspan="total_line_span_count(line_data)">{{ item.mo }}</td>
+                                            <td :rowspan="total_line_span_count(line_data)">{{ item.helper }}</td>
+                                            <td :rowspan="total_line_span_count(line_data)">{{ item.iron_man }}</td>
+                                            <td :rowspan="total_line_span_count(line_data)"
+                                                @click="worker_calculation(item)" style="color: #0db5c8; cursor: pointer;">
+                                                <b>
+                                                    {{
+                                                        (item.total_man_power == null || isNaN(item.total_man_power) ? 0 :
+                                                            parseFloat(item.total_man_power))
+
+                                                    }}
+                                                </b>
+                                            </td>
+                                            <td :rowspan="total_line_span_count(line_data)">
+                                                {{
+                                                    (item.number_worker == null || isNaN(item.number_worker) ? 0 :
+                                                        parseFloat(item.number_worker)) -
+                                                    (item.total_man_power == null || isNaN(item.total_man_power) ? 0 :
+                                                        parseFloat(item.total_man_power))
+                                                }}
+                                            </td>
+                                            <td :rowspan="total_line_span_count(line_data)"
+                                                @click="worker_calculation(item)" style="color: #0db5c8; cursor: pointer;">
+                                                <b>
+                                                    {{ item.day_working_hour }}
+                                                </b>
+                                            </td>
+                                            <td>{{ item.in_d_p_prod_qty }}</td>
+                                            <td>{{ item.out_d_p_prod_qty }}</td>
+                                            <td>
+                                                {{
+                                                    parseFloat((item.in_d_p_prod_qty == null || isNaN(item.in_d_p_prod_qty) ? 0
+                                                        : parseFloat(item.in_d_p_prod_qty)) -
+                                                        (item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 :
+                                                            parseFloat(item.out_d_p_prod_qty))).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td>{{ item.sewing_start_date }}</td>
+                                            <td></td>
+                                            <td>{{ item.total_man_hrs }}</td>
+                                            <td>
+                                                {{
+                                                    parseFloat(((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ?
+                                                        0 : parseFloat(item.out_d_p_prod_qty)) *
+                                                        (item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
+                                                            parseFloat(item.stl_smv))) / 60).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td>{{ parseFloat(item.efficiency_percentage).toFixed(2) }}%</td>
+                                            <td>
+                                                {{
+                                                    parseFloat((item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm)) /
+                                                        (item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
+                                                            parseFloat(item.stl_smv))).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td>{{ parseFloat(item.line_cost_as_per_cpm).toFixed(2) }}</td>
+                                            <td>
+                                                {{ parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty)
+                                                    ? 0 : parseFloat(item.out_d_p_prod_qty))
+                                                    * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td>
+                                                {{
+                                                    parseFloat(parseFloat((item.out_d_p_prod_qty == null ||
+                                                        isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty))
+                                                        * (item.cm == null || isNaN(item.cm) ? 0 :
+                                                            parseFloat(item.cm))) - parseFloat(item.line_cost_as_per_cpm)).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td></td>
+                                        </tr>
+                                        <tr v-else-if="po_index == 0">
+                                            <td :rowspan="order_data.length">{{ item.buyer }}</td>
+                                            <td :rowspan="order_data.length">{{ item.stl_no }}</td>
+                                            <td :rowspan="order_data.length">{{ item.prd_type_name }}</td>
+                                            <td :rowspan="order_data.length">{{ item.order_code }}</td>
+                                            <td>{{ item.po_no }}</td>
+                                            <td>{{ item.color_name }}</td>
+                                            <td :rowspan="order_data.length">{{ item.stl_smv }}</td>
+                                            <td :rowspan="order_data.length">{{ item.production_smv }}</td>
+                                            <td :rowspan="order_data.length">
+                                                {{
+                                                    parseFloat(((item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
+                                                        parseFloat(item.stl_smv)) *
+                                                        (item.plan_target == null || isNaN(item.plan_target) ? 0 :
+                                                            parseFloat(item.plan_target))) / 60).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td :rowspan="order_data.length">
+                                                {{ parseFloat(((((item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
+                                                    parseFloat(item.stl_smv)) *
+                                                    (item.plan_target == null || isNaN(item.plan_target) ? 0 :
+                                                        parseFloat(item.plan_target))) / 60) /
+                                                    ((item.number_worker == null || isNaN(item.number_worker) ? 0 :
+                                                        parseFloat(item.number_worker)) *
+                                                        (item.hour == null || isNaN(item.hour) ? 0 :
+                                                            parseFloat(item.hour)))) * 100).toFixed(2)
+                                                }}%
+                                            </td>
+                                            <td :rowspan="order_data.length">${{ item.cm }}</td>
+                                            <td>{{ item.in_d_p_prod_qty }}</td>
+                                            <td>{{ item.out_d_p_prod_qty }}</td>
+                                            <td>
+                                                {{
+                                                    parseFloat((item.in_d_p_prod_qty == null || isNaN(item.in_d_p_prod_qty) ? 0
+                                                        : parseFloat(item.in_d_p_prod_qty)) -
+                                                        (item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 :
+                                                            parseFloat(item.out_d_p_prod_qty))).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td>{{ item.sewing_start_date }}</td>
+                                            <td></td>
+                                            <td>{{ item.total_man_hrs }}</td>
+                                            <td>
+                                                {{
+                                                    parseFloat(((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ?
+                                                        0 : parseFloat(item.out_d_p_prod_qty)) *
+                                                        (item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
+                                                            parseFloat(item.stl_smv))) / 60).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td>{{ parseFloat(item.efficiency_percentage).toFixed(2) }}%</td>
+                                            <td>
+                                                {{
+                                                    parseFloat((item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm)) /
+                                                        (item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
+                                                            parseFloat(item.stl_smv))).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td>{{ parseFloat(item.line_cost_as_per_cpm).toFixed(2) }}</td>
+                                            <td>
+                                                {{ parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty)
+                                                    ? 0 : parseFloat(item.out_d_p_prod_qty))
+                                                    * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td>
+                                                {{
+                                                    parseFloat(parseFloat((item.out_d_p_prod_qty == null ||
+                                                        isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty))
+                                                        * (item.cm == null || isNaN(item.cm) ? 0 :
+                                                            parseFloat(item.cm))) - parseFloat(item.line_cost_as_per_cpm)).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td></td>
+                                        </tr>
+                                        <tr v-else>
+                                            <td>{{ item.po_no }}</td>
+                                            <td>{{ item.color_name }}</td>
+                                            <td>{{ item.in_d_p_prod_qty }}</td>
+                                            <td>{{ item.out_d_p_prod_qty }}</td>
+                                            <td>
+                                                {{
+                                                    parseFloat((item.in_d_p_prod_qty == null || isNaN(item.in_d_p_prod_qty) ? 0
+                                                        : parseFloat(item.in_d_p_prod_qty)) -
+                                                        (item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 :
+                                                            parseFloat(item.out_d_p_prod_qty))).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td>{{ item.sewing_start_date }}</td>
+                                            <td></td>
+                                            <td>{{ item.total_man_hrs }}</td>
+                                            <td>
+                                                {{
+                                                    parseFloat(((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ?
+                                                        0 : parseFloat(item.out_d_p_prod_qty)) *
+                                                        (item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
+                                                            parseFloat(item.stl_smv))) / 60).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td>{{ parseFloat(item.efficiency_percentage).toFixed(2) }}%</td>
+                                            <td>
+                                                {{
+                                                    parseFloat((item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm)) /
+                                                        (item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
+                                                            parseFloat(item.stl_smv))).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td>{{ parseFloat(item.line_cost_as_per_cpm).toFixed(2) }}</td>
+                                            <td>
+                                                {{ parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty)
+                                                    ? 0 : parseFloat(item.out_d_p_prod_qty))
+                                                    * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td>
+                                                {{
+                                                    parseFloat(parseFloat((item.out_d_p_prod_qty == null ||
+                                                        isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty))
+                                                        * (item.cm == null || isNaN(item.cm) ? 0 :
+                                                            parseFloat(item.cm))) - parseFloat(item.line_cost_as_per_cpm)).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td></td>
+                                        </tr> -->
+                                    </template>
+                                </template>
+                            </template>
                         </tbody>
                     </table>
                 </div>
-                <div class="row my-0">
-                    <div class="col-sm-12 py-0">
-                        <div class="submit-invoice invoice-save-btn pull-right">
-                            <button type="button" class="btn btn-outline-success">
-                                <i class="fa fa-save"></i>
-                                Update
-                            </button>
-                        </div>
-                    </div>
-                </div>
+
             </div>
         </div>
+        <v-app>
+            <!-- Worker Calculation modal -->
+            <v-dialog v-model="worker_calculation_dialog" persistent max-width="800px">
+                <v-card>
+                    <v-card-title class="modal-card-title">
+                        <h6 class="font-weight-bold modal-h4 text-center">
+                            {{ this.worker_input_field.hr_floor_name }} - {{ this.worker_input_field.hr_line_name }}
+                        </h6>
+                        <v-spacer></v-spacer>
+                        <button type="button" class="btn btn-danger btn-sm" @click="worker_calculation_dialog = false">
+                            <i class="fa fa-times" aria-hidden="true"></i>
+                        </button>
+
+                    </v-card-title>
+                    <v-card-text class="card-padding">
+                        <v-container>
+                            <div class="row">
+                                <div class="col-4">
+                                    <div class="form-group has-float-label">
+                                        <input type="number" v-model="worker_input_field.mo" class="form-control" id="mo"
+                                            placeholder="Please Enter MO" />
+                                        <label for="mo">MO :</label>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="form-group has-float-label">
+                                        <input type="number" v-model="worker_input_field.helper" class="form-control"
+                                            id="helper" placeholder="Please Enter Helper" />
+                                        <label for="helper">Helper :</label>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="form-group has-float-label">
+                                        <input type="number" v-model="worker_input_field.iron_man" class="form-control"
+                                            id="iron_man" placeholder="Please Enter Iron Man" />
+                                        <label for="iron_man">Iron Man :</label>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover table-bordered table-sm">
+                                    <thead>
+                                        <tr class="sticky-top">
+                                            <th scope="col" class="t_head">N<sup>th</sup> Hour</th>
+                                            <th scope="col" class="t_head">Workers</th>
+                                            <th scope="col" class="t_head">Action</th>
+                                            <th scope="col" class="t_head" style="width: 80px;">
+                                                <button class="btn btn-xs btn-success"
+                                                    @click="add_man_hours()"
+                                                    v-if="0 == worker_input_field.man_hrs.length">
+                                                    <i class="ace-icon fa fa-plus"></i>
+                                                </button>
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(man_hrs_data, man_hrs_index) in worker_input_field.man_hrs">
+                                            <td scope="row">
+                                                <input type="number" v-model="man_hrs_data.hour" class="form-control"
+                                                    autocomplete="off" @input="hourChange(man_hrs_index)" />
+                                            </td>
+                                            <td scope="row">
+                                                <input type="number" v-model="man_hrs_data.worker" class="form-control"
+                                                    autocomplete="off" @input="hourChange(man_hrs_index)" />
+                                            </td>
+                                            <td>{{ man_hrs_data.calcTex }}</td>
+                                            <td>
+                                                <div class="d-flex justify-content-between">
+                                                    <div>
+                                                        <!-- v-if="worker_input_field.man_hrs.length != 1 && man_hrs_index != 0" -->
+                                                        <button class="btn btn-xs btn-outline-danger"
+                                                            @click="remove_man_hours(man_hrs_index)">
+                                                            <i class="ace-icon fa fa-trash">
+                                                            </i>
+                                                        </button>
+                                                    </div>
+                                                    <div>
+                                                        <button class="btn btn-xs btn-outline-success"
+                                                            @click="add_man_hours()"
+                                                            v-if="(man_hrs_index + 1) == worker_input_field.man_hrs.length">
+                                                            <i class="ace-icon fa fa-plus"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </v-container>
+                    </v-card-text>
+                    <v-card-actions>
+                        <v-spacer></v-spacer>
+                        <v-btn color="blue darken-1" text>
+                            {{ totalManHrs }}
+                        </v-btn>
+                        <v-btn color="blue darken-1" @click="worker_calculation_data_store()" style="color: white;">
+                            <i class="fa fa-spinner fa-spin" v-if="btn_loader"></i>
+                            <i class="fa fa-save" v-else></i>
+                            Save
+                        </v-btn>
+                    </v-card-actions>
+                </v-card>
+            </v-dialog>
+            <!-- Worker Calculation modal -->
+            <!-- Remarks modal -->
+            <v-dialog v-model="remarks_modal_dialog" persistent max-width="500px">
+                <v-card>
+                    <v-card-title class="modal-card-title">
+                        <h6 class="font-weight-bold modal-h4 text-center">
+                            {{ this.remarks_input_field.hr_floor_name }} - {{ this.remarks_input_field.hr_line_name }}
+                        </h6>
+                        <v-spacer></v-spacer>
+                        <button type="button" class="btn btn-danger btn-sm" @click="remarks_modal_dialog = false">
+                            <i class="fa fa-times" aria-hidden="true"></i>
+                        </button>
+
+                    </v-card-title>
+                    <v-card-text class="card-padding">
+                        <v-container>
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="form-group has-float-label">
+                                        <textarea id="remarks" v-model="remarks_input_field.remarks"
+                                            placeholder="Enter Remarks..." style="border-radius: 6px; border: 1px solid #d7dbda;  border-color: #d7dbda; width: 100%; padding: 5px 12px;" autocomplete="off" rows="4"></textarea>
+                                        <label for="remarks">Remarks</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </v-container>
+                    </v-card-text>
+                    <v-card-actions>
+                        <v-spacer></v-spacer>
+                        <v-btn color="blue darken-1" @click="remarks_data_store()" style="color: white;">
+                            <i class="fa fa-spinner fa-spin" v-if="remarks_btn_loader"></i>
+                            <i class="fa fa-save" v-else></i>
+                            Save
+                        </v-btn>
+                    </v-card-actions>
+                </v-card>
+            </v-dialog>
+            <!-- Remarks Calculation modal -->
+        </v-app>
     </div>
 </template>
 
@@ -167,6 +625,8 @@ export default {
 
     data() {
         return {
+            btn_loader: false,
+            remarks_btn_loader: false,
             yesterday: null,
             fields: {
                 unit_id: null,
@@ -175,9 +635,27 @@ export default {
             input_field: {
                 unit_name: null,
                 production_date: null,
-                count_man_hours: 1,
+                unit_id: null,
                 data: [],
-            }
+            },
+            worker_calculation_dialog: false,
+            worker_input_field: {
+                id: null,
+                hr_floor_name: null,
+                hr_line_name: null,
+                mo: null,
+                helper: null,
+                iron_man: null,
+                total_man_hrs: null,
+                man_hrs: [],
+            },
+            remarks_modal_dialog: false,
+            remarks_input_field: {
+                id: null,
+                hr_floor_name: null,
+                hr_line_name: null,
+                remarks: null,
+            },
         };
     },
 
@@ -198,11 +676,30 @@ export default {
     created() {
     },
     computed: {
+        totalManHrs() {
+            let calc = this.worker_input_field.man_hrs.reduce((a, b) => parseFloat(a) + parseFloat(b.calcResMin), 0);
+            let total = 0
+            this.worker_input_field.man_hrs.map(hr => {
+                total += hr.calcResMin
+            });
+
+            let calcInHr = parseFloat(total / 60);
+            let splitedCalcInHr = calcInHr.toString().split('.');
+            let remainingDicimalHrPart = calcInHr - parseInt(splitedCalcInHr[0]);
+            let minPart = (parseFloat(remainingDicimalHrPart) * 60).toFixed(0);
+
+            let _total = splitedCalcInHr[0] + '.' + minPart;
+            // this.$parent.fields.lines_for_target[this.key].total_man_hrs = _total;
+
+            return _total;
+        }
     },
     methods: {
         async getListData() {
             let self = this;
-            this.input_field.count_man_hours = 1;
+            this.input_field.unit_name = null;
+            this.input_field.production_date = null;
+            this.input_field.data = [];
             if (this.fields.unit_id && this.fields.production_date) {
                 await axios
                     .get(`/ind_eng/day_efficiency/${this.fields.unit_id}/edit`, {
@@ -213,11 +710,146 @@ export default {
                     .then(function (response) {
                         self.input_field.unit_name = response.data.unit_name;
                         self.input_field.production_date = response.data.production_date;
-                        self.input_field.count_man_hours = response.data.count_man_hours;
+                        self.input_field.unit_id = self.fields.unit_id;
                         self.input_field.data = response.data.value ? Object.values(response.data.value) : [];
                     });
 
             }
+        },
+        total_line_span_count(line_data) {
+            let count = 0
+            Object.values(line_data).forEach((val) => {
+                count += parseInt(Object.values(val).length);
+            });
+            return count;
+        },
+        worker_calculation(item) {
+            this.worker_input_field.id = item.id;
+            this.worker_input_field.hr_floor_name = item.hr_floor_name;
+            this.worker_input_field.hr_line_name = item.hr_line_name;
+            axios
+                .get("/ind_eng/day_efficiency_sewing_daily_line_targets/" + item.id)
+                .then((response) => {
+                    this.worker_input_field.mo = response.data.value.mo;
+                    this.worker_input_field.helper = response.data.value.helper;
+                    this.worker_input_field.iron_man = response.data.value.iron_man;
+                    this.worker_input_field.total_man_hrs = response.data.value.total_man_hrs;
+                    this.worker_input_field.man_hrs = response.data.value.man_hrs ? Object.values(response.data.value.man_hrs) : [];
+                    this.worker_calculation_dialog = true;
+                });
+        },
+        remarks_modal(item) {
+            this.remarks_input_field.id = item.id;
+            this.remarks_input_field.hr_floor_name = item.hr_floor_name;
+            this.remarks_input_field.hr_line_name = item.hr_line_name;
+            this.remarks_input_field.remarks = item.remarks;
+            this.remarks_modal_dialog = true;
+        },
+        add_man_hours() {
+            this.worker_input_field.man_hrs.push({ hour: null, worker: null, calcTex: null, calcResHr: null, calcResMin: null });
+        },
+        remove_man_hours(index) {
+            this.worker_input_field.man_hrs.splice(index, 1);
+            let len = this.worker_input_field.man_hrs.length;
+
+            for (let i = 0; i <= len - 1; i++) {
+                this.hourChange(i)
+            }
+        },
+        hourChange(k) {
+
+            let prevHrInMin = 0;
+            let worker = parseFloat(this.worker_input_field.man_hrs[k].worker);
+            if (k > 0) {
+                let prevHr = parseFloat(this.worker_input_field.man_hrs[k - 1].hour);
+                let splitedPrevHr = prevHr.toString().split('.');
+                prevHrInMin = parseFloat(parseInt(splitedPrevHr[0]) * 60);
+                if (splitedPrevHr[1] != undefined) {
+                    if (splitedPrevHr[1].length == 1) splitedPrevHr[1] = parseFloat(splitedPrevHr[1]) * 10;
+                    prevHrInMin += parseFloat(splitedPrevHr[1])
+                }
+            }
+
+            let curHr = parseFloat(this.worker_input_field.man_hrs[k].hour);
+            let splitedCurHr = curHr.toString().split('.');
+
+            let curHrInMin = parseFloat((parseInt(splitedCurHr[0]) * 60));
+            if (splitedCurHr[1] != undefined) {
+                if (splitedCurHr[1].length == 1) splitedCurHr[1] = parseFloat(splitedCurHr[1]) * 10;
+                curHrInMin += parseFloat(splitedCurHr[1])
+            }
+
+            let differenceInMin = curHrInMin - prevHrInMin;
+
+            let differenceInHr = parseFloat(differenceInMin) / 60;
+            let splitedDifferenceInHr = differenceInHr.toString().split('.');
+            splitedDifferenceInHr[0]
+            if (splitedDifferenceInHr[1] != undefined) {
+                splitedDifferenceInHr[1] = Math.round(parseFloat(splitedDifferenceInHr[1]) * 60)
+            }
+
+            let difference = parseFloat(splitedDifferenceInHr[0] + '.' + splitedDifferenceInHr[1]).toFixed(2);
+
+            let res = (differenceInMin * worker) / 60;
+            let splitedRes = res.toString().split('.');
+
+            let minPartIn100 = res - parseFloat(splitedRes[0]);
+
+            if (splitedRes[1] != undefined && splitedRes[1].length == 1) {
+                splitedRes[1] = parseFloat(splitedRes[1]) * 10;
+            } else {
+                splitedRes[1] = 0
+            }
+
+            this.worker_input_field.man_hrs[k].calcTex = `${difference} x ${worker} = ${splitedRes[0] + '.' + (minPartIn100 * 60).toFixed(0)}`
+            this.worker_input_field.man_hrs[k].calcResHr = splitedRes[0] + '.' + splitedRes[1].toFixed(0);
+            this.worker_input_field.man_hrs[k].calcResMin = differenceInMin * worker;
+
+            let len = this.worker_input_field.man_hrs.length;
+            if (k < len - 1) {
+                for (let i = k + 1; i <= len - 1; i++) {
+                    this.hourChange(i)
+                }
+            }
+
+        },
+        worker_calculation_data_store() {
+            this.btn_loader = true;
+            this.worker_input_field.total_man_hrs = this.totalManHrs;
+            axios
+                .put("/ind_eng/day_efficiency/" + this.worker_input_field.id, this.worker_input_field)
+                .then((res) => {
+                    if (res.data.type === 'success') {
+                        this.btn_loader = false;
+                        this.worker_calculation_dialog = false;
+                        this.fields.production_date = this.input_field.production_date;
+                        this.fields.unit_id = this.input_field.unit_id;
+                        this.getListData();
+                    }
+                    $.notify(res.data.message, res.data.type);
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
+        },
+        remarks_data_store() {
+            this.remarks_btn_loader = true;
+            this.remarks_input_field.total_man_hrs = this.totalManHrs;
+            axios
+                .put("/ind_eng/day_efficiency_remarks_update/" + this.remarks_input_field.id, this.remarks_input_field)
+                .then((res) => {
+                    if (res.data.type === 'success') {
+                        this.remarks_btn_loader = false;
+                        this.remarks_modal_dialog = false;
+                        this.fields.production_date = this.input_field.production_date;
+                        this.fields.unit_id = this.input_field.unit_id;
+                        this.getListData();
+                    }
+                    $.notify(res.data.message, res.data.type);
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
         },
     },
 };
@@ -229,7 +861,7 @@ export default {
 }
 
 .table-responsive {
-    height: calc(100vh - 370px);
+    height: calc(100vh - 375px);
     text-align: center;
     white-space: nowrap;
 }

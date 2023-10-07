@@ -19,7 +19,9 @@ class RequisitionItem extends Model
         'qc_qty',
         'comment',
         'is_send',
-        'po_generate'
+        'po_generate',
+        'particulars',
+        'amount'
     ];
 
     public function requisition()

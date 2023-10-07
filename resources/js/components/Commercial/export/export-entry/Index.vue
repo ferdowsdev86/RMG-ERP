@@ -3612,6 +3612,7 @@ export default {
             console.log(po.rand_code);
             const rand_code = po.rand_code+this.fields.po_list.length;
             clone_po.rand_code = rand_code;
+            clone_po.id = '';
             this.fields.po_list.push(clone_po);
             this.po_list.push(clone_po);
             this.checkedPO.push(clone_po.rand_code);
@@ -4326,8 +4327,8 @@ export default {
                     $.notify('No Packing Data Found!','warning');
                 }
             });
-          
-            
+
+
         },
         addMoreGenderSize(po_size_gender)
         {

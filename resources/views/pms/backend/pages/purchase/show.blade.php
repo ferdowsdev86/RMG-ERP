@@ -1,7 +1,7 @@
 @if(isset($purchaseOrder))
 
 <div class="row">
-<?php 
+<?php
     $TS = systemDoubleValue($purchaseOrder->relQuotation->relSuppliers->SupplierRatings->sum('total_score'),2);
     $TC = $purchaseOrder->relQuotation->relSuppliers->SupplierRatings->count();
 
@@ -19,7 +19,7 @@
                     <ul class="list-unstyled mb0">
                         <li>
                             <div class="ratings">
-                                <a href="{{route('pms.supplier.profile',$purchaseOrder->relQuotation->relSuppliers->id)}}" target="_blank"><span>Rating:</span></a> 
+                                <a href="{{route('pms.supplier.profile',$purchaseOrder->relQuotation->relSuppliers->id)}}" target="_blank"><span>Rating:</span></a>
 
                                 @if(in_array($purchaseOrder->relQuotation->type,['manual','online']))
                                 ({!!ratingGenerate($totalScore,$totalCount)!!})
@@ -47,7 +47,7 @@
             </div>
         </div>
         <div class="table-responsive">
-
+            @if($purchaseOrder->is_service != 1)
             <table class="table table-bordered table-hover">
                 <thead>
                     <tr class="text-center">
@@ -93,7 +93,7 @@
                         <td colspan="6" class="text-right">(-) Discount</td>
                         <td><?= $purchaseOrder->discount?></td>
                     </tr> --}}
-                    
+
                     <tr>
                         <td colspan="6" class="text-right">(+) Vat</td>
                         <td class="text-right">{{systemMoneyFormat($purchaseOrder->vat)}}</td>
@@ -110,6 +110,33 @@
                     </tr>
                 </tbody>
             </table>
+            @else
+            <table class="table table-bordered table-hover">
+                <thead>
+                    <tr class="text-center">
+                        <th>SL</th>
+                        <th>Particulars</th>
+                        <th>Amount ({{ $systemCurrency->code }})</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    @foreach($requisition->requisitionItems as $key=>$item)
+                    <tr>
+                        <td class="text-center">{{$key+1}}</td>
+                        <td>{{$item->particulars}}</td>
+                        <td class="text-right">{{number_format($item->amount,2,'.',',')}}</td>
+                    </tr>
+                    @endforeach
+
+                    <tr>
+                        <td colspan="2" class="text-right">Total</td>
+                        <td class="text-right">{{number_format($requisition->total_amount,2,'.',',')}}</td>
+                    </tr>
+
+                </tbody>
+            </table>
+            @endif
 
         </div>
         <div class="form-group">

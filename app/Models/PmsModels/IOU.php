@@ -109,9 +109,20 @@ class IOU extends BaseModel
     private function get_datatable_query()
     {
         $this->column_order = ['id', 'iou_code', 'iou_date',null, 'total_amount','iou_approval_status','status', 'approval_status', null];
+        $includeUsers = includeUsers();
+        $query = self::with(['ijo','employee:id,name,associate_id'])
+        ->where(function($q)  use ($includeUsers){
+            if(!auth()->user()->hasRole('Super Admin'))
+            {
+                if(auth()->user()->hasRole('Department-Head') || auth()->user()->hasRole('Purchase-Department'))
+                {
+                    $q->where('created_by',auth()->user()->id)->orWhereIn('po.created_by',$includeUsers);
+                }elseif (auth()->user()->hasRole('Employee')) {
+                    $q->where('po.created_by',auth()->user()->id);
+                }
+            }
 
-        $query = self::with(['ijo','employee:id,name,associate_id']);
-
+        });
         //search query
         if (!empty($this->_iou_code)) {
             $query->where('iou_code', 'like', '%' . $this->_iou_code . '%');

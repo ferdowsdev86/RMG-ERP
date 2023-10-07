@@ -1676,7 +1676,7 @@
                                                 <td width="20%"></td>
                                             </tr>
                                             <tr>
-                                                <td colspan="5"><b>Run Time:</b> {{resultData.run_time}}</td>
+                                                <td width="100%" colspan="3"><b>Run Time:</b> {{resultData.run_time}}</td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -1687,6 +1687,7 @@
                                             <tr>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;white-space:nowrap;">SL.</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;white-space:nowrap;">Unit</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;white-space:nowrap;">Bank</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;white-space:nowrap;">Buyer</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;white-space:nowrap;">Order No.</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;white-space:nowrap;">PO No.</th>
@@ -1706,6 +1707,7 @@
                                             <tr v-for="(po,i) in Object.values(resultData.master_data)" :key="i">
                                                 <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ i+1 }}</td>
                                                 <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.unit }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.bank }}</td>
                                                 <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.buyer }}</td>
                                                 <td style="border: 1px solid #dee2e6;text-align: center;white-space:nowrap;">{{ po.order_code }}</td>
                                                 <td style="border: 1px solid #dee2e6;text-align: center;white-space:nowrap;">{{ po.po_no }}</td>
@@ -1722,7 +1724,7 @@
                                             </tr>
 
                                             <tr class="bg-primary text-white table-footer">
-                                                <th colspan="6" style="text-align:right;"><b>Total</b></th>
+                                                <th colspan="7" style="text-align:right;"><b>Total</b></th>
                                                 <th style="text-align:center;">{{parseFloat(resultData.total_qty).toLocaleString('en-US')}}</th>
                                                 <th></th>
                                                 <th style="text-align:right;">${{parseFloat(resultData.total_value).toLocaleString('en-US')}}</th>

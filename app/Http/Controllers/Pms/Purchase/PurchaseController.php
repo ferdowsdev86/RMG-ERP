@@ -236,7 +236,11 @@ class PurchaseController extends Controller
                 'relPurchaseOrderItems.relProduct.category.category',
                 'relPurchaseOrderItems.relProduct.productUnit',
                 'relPurchaseOrderItems.relProduct.attributes.attributeOption.attribute',
+                'purchaseOrderRequisitions'
             ])->findOrFail($id);
+
+            $requisition = Requisition::with('requisitionItems')->find($modal->purchaseOrderRequisitions[0]['requisition_id']);
+
             $systemCurrency = systemCurrency();
             $currency = $modal->relQuotation->exchangeRate->currency->code;
             $exchangeRate = exchangeRate($modal->relQuotation->exchangeRate, $systemCurrency->id);
@@ -248,6 +252,7 @@ class PurchaseController extends Controller
                     'currency' => $currency,
                     'exchangeRate' => $exchangeRate,
                     'same' => $same,
+                    'requisition' => $requisition
                 ]);
 
                 if (request()->has('view')) {

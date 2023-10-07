@@ -891,7 +891,7 @@
             <td colspan="10"><b>Run Time: </b> {{ $data['run_time'] }}</td>
         </tr>
         @endif
-       
+
 
         <tr>
             <td style="text-align:center;border: 1px solid #000;"><b>UNIT</b></td>
@@ -944,6 +944,7 @@
 
         <tr>
             <td style="text-align:center;border: 1px solid #000;"><b>UNIT</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>BANK</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>BUYER</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>ORDER NO</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>PO NO</b></td>
@@ -964,6 +965,7 @@
             @foreach ($data['master_data'] as $i => $po)
             <tr>
                 <td style="border: 1px solid #000;text-align: center;">{{ $po->unit }}</td>
+                <td style="border: 1px solid #000;text-align: center;">{{ $po->bank }}</td>
                 <td style="border: 1px solid #000;text-align: center;">{{ $po->buyer }}</td>
                 <td style="border: 1px solid #000;text-align: center;">{{ $po->order_code }}</td>
                 <td style="border: 1px solid #000;text-align: left;">{{ $po->po_no }}</td>
@@ -979,7 +981,7 @@
                 <td style="border: 1px solid #000;text-align: center;">{{ $po->export_expected_dt ? $po->export_expected_dt : 'X' }}</td>
             @endforeach
             <tr class="bg-primary text-white">
-                <th colspan="5" style="border: 1px solid #000;text-align: right;"><b>Total</b></th>
+                <th colspan="6" style="border: 1px solid #000;text-align: right;"><b>Total</b></th>
                 <th style="border: 1px solid #000;text-align: center;"><b>{{$data['total_qty']}}</b></th>
                 <th style="border: 1px solid #000;text-align: right;"></th>
                 <th style="border: 1px solid #000;text-align: right;"><b>{{$data['total_value']}}</b></th>

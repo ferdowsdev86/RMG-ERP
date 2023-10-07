@@ -1,0 +1,14 @@
+@media print {
+    .hide-on-print {
+        display: none !important;
+    }
+
+    .height-80vh {
+        height: 100vh;
+    }
+    .scroll-within-height {
+        height: inherit; 
+        width: inherit; 
+        overflow-y: hidden;
+    }
+ }

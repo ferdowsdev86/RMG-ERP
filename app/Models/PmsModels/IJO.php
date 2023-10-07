@@ -26,7 +26,7 @@ class IJO extends BaseModel
         return $this->belongsTo(Quotations::class,'quotation_id','id');
     }
 
-    
+
      /******************************************
      * * * Begin :: Custom Datatable Code * * *
     *******************************************/
@@ -49,12 +49,31 @@ class IJO extends BaseModel
     private function get_datatable_query()
     {
         $this->column_order = ['po.id', 'po.reference_no', 'po.po_date','s.name', 'q.reference_no','po.total_price','po.vat','po.gross_price', 'iou.iou_code', null];
-
+        $includeUsers = includeUsers();
+        // dd(auth()->user()->hasRole('Department-Head'),$includeUsers);
         $query = DB::table($this->table.' as po')
         ->leftJoin('pms.quotations as q','po.quotation_id','q.id')
         ->leftJoin('pms.suppliers as s','q.supplier_id','s.id')
         ->leftJoin('pms.iou as iou','po.iou_id','iou.id')
         ->where('q.type','direct-purchase')
+        // ->when(auth()->user()->hasRole('Department-Head') || auth()->user()->hasRole('Purchase-Department'),function($q) use ($includeUsers){
+
+        // })
+        // ->when(auth()->user()->hasRole('Employee'),function($q){
+        //     $q->where('po.created_by',auth()->user()->id);
+        // })
+        ->where(function($q)  use ($includeUsers){
+            if(!auth()->user()->hasRole('Super Admin'))
+            {
+                if(auth()->user()->hasRole('Department-Head') || auth()->user()->hasRole('Purchase-Department'))
+                {
+                    $q->where('po.created_by',auth()->user()->id)->orWhereIn('po.created_by',$includeUsers);
+                }elseif (auth()->user()->hasRole('Employee')) {
+                    $q->where('po.created_by',auth()->user()->id);
+                }
+            }
+
+        })
         ->select('po.*','q.reference_no as quotation_no','s.name','s.code','iou.iou_code');
 
         //search query
@@ -96,5 +115,5 @@ class IJO extends BaseModel
     /******************************************
      * * * End :: Custom Datatable Code * * *
     *******************************************/
-   
+
 }

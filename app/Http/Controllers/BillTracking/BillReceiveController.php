@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use App\Models\Merch\Supplier;
 use Barryvdh\DomPDF\Facade as PDF;
 use App\Http\Controllers\Controller;
+use App\Models\Commercial\BTBMaster;
 use Illuminate\Support\Facades\File;
 use DB, Validator, Excel, ZipArchive;
 use App\Models\BillTracking\BtInvoice;
@@ -16,6 +17,7 @@ use App\Services\Common\CommonService;
 use App\Models\BillTracking\AccountHead;
 use App\Models\BillTracking\BillReceive;
 use App\Models\PmsModels\Accounts\Entry;
+use App\Models\PmsModels\EmployeeLedger;
 use App\Services\Finance\FinanceService;
 use Illuminate\Database\Eloquent\Builder;
 use App\Models\BillTracking\accountJournal;
@@ -33,7 +35,6 @@ use App\Exports\BillReceive\BillReceiveReportExport;
 use App\Models\Commercial\Setup\InsuranceCompanyName;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Http\Resources\BillTracking\BillReceiveDataTableCollection;
-use App\Models\Commercial\BTBMaster;
 
 class BillReceiveController extends Controller
 {
@@ -343,7 +344,7 @@ class BillReceiveController extends Controller
                     'type' => 'ics',
                     'source' =>$btb->id,
                 ]);
-                  
+
                 $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'PCP', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
 
             }
@@ -835,6 +836,8 @@ class BillReceiveController extends Controller
                     60 => ['git_freight_charge','FREIGHT CHARGE'],
                     63 => ['git_micellaneous_cost','MICELLANEOUS COST'],
                 ];
+                $user = auth()->user();
+
                 if($input->type == 'Internal')
                 {
                     if($input->internal->total_miscellaneous_cost > 0 && $input->internal->miscellaneous_account_id)
@@ -870,7 +873,7 @@ class BillReceiveController extends Controller
                             'chart_of_account_id' => $input->internal->miscellaneous_account_id,
                             'debit' => 0,
                             'credit' => $total_amount,
-                            'narration' => "Provision Charge Payable :: [B/L NO.:$input->bill_no] Miscellanous Cost",
+                            'narration' => "Provision Charge Payable :: $user->name ($user->associate_id)",
                             'type' => 'pcp',
                             'source' => $input->import_master_id
                         ]);
@@ -891,12 +894,26 @@ class BillReceiveController extends Controller
                                 'chart_of_account_id' => $coa[15010104]->id,
                                 'debit' => 0,
                                 'credit' => number_format($misc_cost_diff,2,'.',''),
-                                'narration' => "Provision Charge Payable :: [B/L NO.:$input->bill_no] Miscellanous Cost",
+                                'narration' => "Provision Charge Payable :: $user->name ($user->associate_id)",
                                 'type' => 'pcp',
                                 'source' => $input->import_master_id,
                             ]);
                         }
                         $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'PCP', $item_data, $exchange_rate->id, 0, 0, 0, 0, $json_data);
+
+                        $el = EmployeeLedger::create([
+                            'employee_id' => $user->id,
+                            'date' => date('Y-m-d'),
+                            'debit' => 0,
+                            'credit' => $total_amount,
+                            'payment_type' => 'cash',
+                            'payment_details' => 'Provision Charge Payable',
+                            'notes' => "Provision Charge Payable :: [B/L NO.:$input->bill_no] Miscellanous Cost @ $user->name ($user->associate_id)",
+                            'bank_account_id' => 0,
+                            'exchange_rate_id' => $exchange_rate->id,
+                            'subject_type' => 'App\Models\Commercial\ImportMaster',
+                            'subject_id'   => $input->import_master_id
+                        ]);
                     }
 
                     foreach ($input->internal->category_groups as $group) {
@@ -948,7 +965,7 @@ class BillReceiveController extends Controller
                                             'chart_of_account_id' => $type->account_id,
                                             'debit' => 0,
                                             'credit' => $total_amount,
-                                            'narration' => "Provision Charge Payable :: [B/L NO.:$input->bill_no] ".$provision_types[$type->type_id][1],
+                                            'narration' => "Provision Charge Payable :: $user->name ($user->associate_id)",
                                             'type' => 'pcp',
                                             'source' => $input->import_master_id
                                         ]);
@@ -976,6 +993,19 @@ class BillReceiveController extends Controller
                                         }
                                         $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'PCP', $item_data, $exchange_rate->id, 0, 0, 0, 0, $json_data);
 
+                                        EmployeeLedger::create([
+                                            'employee_id' => $user->id,
+                                            'date' => date('Y-m-d'),
+                                            'debit' => 0,
+                                            'credit' => $total_amount,
+                                            'payment_type' => 'cash',
+                                            'payment_details' => 'Provision Charge Payable',
+                                            'notes' => "Provision Charge Payable :: [B/L NO.:$input->bill_no] ".$provision_types[$type->type_id][1]." @ $user->name ($user->associate_id)",
+                                            'bank_account_id' => 0,
+                                            'exchange_rate_id' => $exchange_rate->id,
+                                            'subject_type' => 'App\Models\Commercial\ImportMaster',
+                                            'subject_id'   => $input->import_master_id
+                                        ]);
                                     }
                                 }
                             }
@@ -1027,7 +1057,7 @@ class BillReceiveController extends Controller
                                     'chart_of_account_id' =>$type->account_id,
                                     'debit' => 0,
                                     'credit' => $total_amount,
-                                    'narration' => "Provision Charge Payable :: [B/L NO.:$input->bill_no] ".$provision_types[$type->id][1],
+                                    'narration' => "Provision Charge Payable :: $user->name ($user->associate_id)",
                                     'type' => 'pcp',
                                     'source' => $input->import_master_id
                                 ]);
@@ -1054,6 +1084,20 @@ class BillReceiveController extends Controller
                                     ]);
                                 }
                                 $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'PCP', $item_data, $exchange_rate->id, 0, 0, 0, 0, $json_data);
+
+                                EmployeeLedger::create([
+                                    'employee_id' => $user->id,
+                                    'date' => date('Y-m-d'),
+                                    'debit' => 0,
+                                    'credit' => $total_amount,
+                                    'payment_type' => 'cash',
+                                    'payment_details' => 'Provision Charge Payable',
+                                    'notes' => "Provision Charge Payable :: [B/L NO.:$input->bill_no] ".$provision_types[$type->type_id][1]." @ $user->name ($user->associate_id)",
+                                    'bank_account_id' => 0,
+                                    'exchange_rate_id' => $exchange_rate->id,
+                                    'subject_type' => 'App\Models\Commercial\ImportMaster',
+                                    'subject_id'   => $input->import_master_id
+                                ]);
                             }
                         }
                     }

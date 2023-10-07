@@ -132,7 +132,7 @@
 
                                     $cuttingDay = !empty($cuttingInColor)  ? $cuttingInColor->prod_qty : 0;
                                     $poNo =  $colorWiseData->first()->first()->po_no;
-                                    $cuttingTotal = !empty($cuttingInColor)  ? $cuttingInColor->totalProdQty : 0;
+                                    $cuttingTotal = $colorWiseData->first()->first()->totalProdQty;
 
 
                                     $dayInputSewing = $colorWiseData->first()->first()->dayInputSewing;

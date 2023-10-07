@@ -784,6 +784,8 @@ function check_all() {
         if($('#is_amend').prop('checked')) {
           console.log($('#is_amend').prop('checked'));
           is_amend = 1;
+          let currentDate = new Date().toISOString().slice(0, 10);
+          $("#elc_amend_date").val(currentDate);
           if(b_id == 68){
             lev_info='<div class="col">\
                                         <div class="form-group has-float-label">\
@@ -804,6 +806,7 @@ function check_all() {
       } else {
         $("#lev_info").html('');
         is_amend = 0;
+        $("#elc_amend_date").val(amendment_date);
         console.log($('#is_amend').prop('checked'))
       }
     });

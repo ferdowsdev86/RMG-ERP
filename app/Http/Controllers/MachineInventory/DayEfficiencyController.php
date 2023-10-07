@@ -71,6 +71,7 @@ class DayEfficiencyController extends Controller
             ->leftJoin('mr_order_entry as h', 'd.order_id', 'h.order_id')
             ->leftJoin('mr_purchase_order as i', 'd.po_id', 'i.po_id')
             ->select('a.*', 'b.hr_floor_name', 'c.hr_line_name', 'e.stl_no', 'e.mr_buyer_b_id', 'f.prd_type_name', 'e.stl_smv', 'e.production_smv', 'g.cm', 'h.order_code', 'd.order_id', 'd.status as d_p_status', 'd.prod_qty as d_p_prod_qty', 'd.po_id', 'i.po_no', 'i.clr_id', 'd.mr_operation_type_id', 'd.prod_date as d_prod_date')
+            ->where('d.mr_operation_type_id', '2')
             ->where('d.prod_qty', '>', '0')
             // ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
             ->orderBy('c.serial', 'asc')

@@ -48,7 +48,7 @@
                                                                 <tbody>
                                                                     <template v-for="(lc, k) in item.lc_no">
                                                                     <tr :key="k">
-                                                                        <td style="padding: 5px 28px">L/C No. {{ item.lc_no[k] }}</td>
+                                                                        <td style="padding: 5px 28px">{{parseInt(item.lc_type[k]) === 2 ? 'L/C' : 'Contract'}} No. {{ item.lc_no[k] }}</td>
                                                                         <td style="padding: 10px 8px">Dated {{ item.lc_date[k] }}</td>
                                                                     </tr>
                                                                     </template>
@@ -88,7 +88,7 @@
                                                                 <tbody>
                                                                     <template v-for="(lc, k) in item.lc_no">
                                                                     <tr :key="k">
-                                                                        <td style="padding: 5px 28px">L/C No. {{ item.lc_no[k] }}</td>
+                                                                        <td style="padding: 5px 28px">{{parseInt(item.lc_type[k]) === 2 ? 'L/C' : 'Contract'}} No. {{ item.lc_no[k] }}</td>
                                                                         <td style="padding: 10px 8px">Dated {{ item.lc_date[k] }}</td>
                                                                     </tr>
                                                                     </template>

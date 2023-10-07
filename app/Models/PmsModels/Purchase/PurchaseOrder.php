@@ -33,8 +33,8 @@ class PurchaseOrder extends Model
         'cash_status',
         'cash_note',
         'revise_count',
-
         'cost_centre_id',
+        'is_service'
     ];
 
     public function relQuotation()

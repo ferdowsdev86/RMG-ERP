@@ -19,4 +19,6 @@ Route::post('skill-matrix/get-point', 'MachineInventory\SkillMatrixController@ge
 Route::post('skill-matrix/get-final-result', 'MachineInventory\SkillMatrixController@get_final_result');
 Route::group(['prefix' => 'ind_eng', 'namespace' => 'MachineInventory'], function () {
     Route::resource('/day_efficiency', 'DayEfficiencyController');
+    Route::put('/day_efficiency_remarks_update/{line_id}', 'DayEfficiencyController@day_efficiency_remarks_update');
+    Route::get('/day_efficiency_sewing_daily_line_targets/{id}', 'DayEfficiencyController@get_sewing_daily_line_targets');
 });

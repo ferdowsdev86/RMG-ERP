@@ -92,7 +92,7 @@
                                 </tr>
                                 <tr>
                                     <td>Absent</td>
-                                    <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">{{ resultData[unit].absentPer }}</td>
+                                    <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">{{ resultData[unit].absentPer }} %</td>
                                     <td colspan="2" class="text-center"><b>{{ summary.absentPer }} %</b></td>
                                 </tr>
                                 

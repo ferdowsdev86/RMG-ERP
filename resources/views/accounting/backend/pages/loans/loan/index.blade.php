@@ -87,7 +87,7 @@
 @section('page-script')
 @include('yajra.js')
 
-<script src="https://unpkg.com/simple-print/lib/bundle/simple-print.min.js"></script>
+<script src="{{ asset('assets/js/simple-print.min.js') }}"></script>
 <script>
     var print = new SimplePrint({
         styles: [

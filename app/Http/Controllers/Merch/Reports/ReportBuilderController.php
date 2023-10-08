@@ -2263,6 +2263,7 @@ class ReportBuilderController extends Controller
             });
 
         $bryShortCode = collect($buyer)->pluck('b_id', 'b_shortname');
+
         $mornthbyr = collect($resBuyerUnit)->map(function($p, $ukey)use($getOrders, $months, $bryShortCode){
             return collect($p)->map(function($q, $bkey)use($getOrders, $months, $ukey, $bryShortCode){
                 return collect($months)->map(function ($x) use ($q, $bkey, $ukey, $getOrders, $bryShortCode) {
@@ -2446,6 +2447,16 @@ class ReportBuilderController extends Controller
         $data['to_month_year'] = date('M-Y', strtotime($toMonYear.'-01'));
 
         $data['mornthbyr'] = $mornthbyr;
+        $main_unit = [];
+        $other_unit = [];
+        foreach ($mornthbyr as $ukey => $mrnData) {
+            // dd($months);
+            if(in_array($ukey, ['MBM', 'CEIL', 'AQL'])){
+
+            }else{
+
+            }
+        }
         // $data['mornthbyr'] = $mornthbyr;
         $data['report_main_unit'] = collect($mornthbyr)->map(function($q, $k){
             if(in_array($k, ['MBM', 'CEIL', 'AQL'])){

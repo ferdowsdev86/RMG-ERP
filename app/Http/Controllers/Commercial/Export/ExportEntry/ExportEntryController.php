@@ -1115,7 +1115,7 @@ class ExportEntryController extends Controller
                             $d->gender        = $sk;
                             $d->qty           = collect($s)->sum('qty');
                             $d->unit_price    = collect($s)->first()->unit_price;
-                            $d->description   = collect($s)->first()->garment_description;
+                            $d->description   = $sk."' ".str_replace($sk."'",'',collect($s)->first()->garment_description);
                             $d->composition   = collect($s)->first()->fabric_description;
                             $d->value         = number_format($d->qty * $d->unit_price, 2, '.', '');
                             $d->carton        = round(collect($s)->sum('carton_qty'));

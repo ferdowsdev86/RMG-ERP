@@ -53,7 +53,7 @@
             <div class="content-area p-4" id="printable-area">
                 <h4 class="font-weight-bold text-center"> Show Loan Details</h4>
                 <hr>
-                <!-- <div>
+                <div id="loading-content">
                     <div id="container-loader">
                         <div id="one"></div>
                         <div id="two"></div>
@@ -63,8 +63,8 @@
                     <div id="five"></div>
                     <div id="six"></div>
                     <div id="seven"></div>
-                </div> -->
-                <div class="height-80vh">
+                </div>
+                <div class="height-80vh" id="loaded-content" style="display: none;">
                     <div class="item_section scroll-within-height">
                         <div class="row">
                             <div class="col pt-0" style="height:auto; overflow:auto;" id="content-area"></div>
@@ -86,7 +86,8 @@
 
 @section('page-script')
 @include('yajra.js')
-<script src="https://unpkg.com/simple-print/lib/bundle/simple-print.min.js"></script>
+
+<script src="{{ asset('assets/js/simple-print.min.js') }}"></script>
 <script>
     var print = new SimplePrint({
         styles: [
@@ -99,43 +100,44 @@
         print.render(document.getElementById('printable-area'))
     }
 
-    // $(document).ready(function() {
-        
-
-        function currencyFormat(number, currency = 'USD', locale) {
-            if (locale == undefined) {
-                switch (currency) {
-                    case 'USD':
-                        locale = 'en-US';
-                        break;
-                    // case 'BDT':
-                    //     locale = 'bn-BD';
-                    //     break;
-                    case 'EUR':
-                        locale = 'en-GB'
-                        break;
-                    case 'CNY':
-                        locale = 'zh-CN'
-                        break;
-                    case 'JPY':
-                        locale = 'ja-JP'
-                        break;
-                    case 'HKD':
-                        locale = 'zh-HK'
-                        break;
-                    default:
-                        locale = 'en-US';
-                        break;
-                }
+    function currencyFormat(number, currency = 'USD', locale) {
+        if (locale == undefined) {
+            switch (currency) {
+                case 'USD':
+                    locale = 'en-US';
+                    break;
+                // case 'BDT':
+                //     locale = 'bn-BD';
+                //     break;
+                case 'EUR':
+                    locale = 'en-GB'
+                    break;
+                case 'CNY':
+                    locale = 'zh-CN'
+                    break;
+                case 'JPY':
+                    locale = 'ja-JP'
+                    break;
+                case 'HKD':
+                    locale = 'zh-HK'
+                    break;
+                default:
+                    locale = 'en-US';
+                    break;
             }
-            return new Intl.NumberFormat(locale, { style: 'currency', currency: currency, currencySign: 'accounting' }).format(number);
         }
+        return new Intl.NumberFormat(locale, { style: 'currency', currency: currency, currencySign: 'accounting' }).format(number);
+    }
 
+    $(document).ready(function() {
         $(".hideModal").click(function() {
             $("#loanDetailsModal").modal('hide');
         });
+    });
 
-        function openViewModal(loanId) {
+    function openViewModal(loanId) {
+        $("#loaded-content").css("display", "none");
+        $("#loading-content").css("display", "block");
             $("#loanDetailsModal").modal('show');
             
             $.ajax({
@@ -146,6 +148,8 @@
                 processData: false, 
             })
             .done(function(response) {
+                $("#loaded-content").css("display", "block");
+                $("#loading-content").css("display", "none");
                 let data = response.data;
                 let table;
                 table = "<table class='table table-bordered'>"+
@@ -201,6 +205,5 @@
 
             console.log(loanId)
         }
-    // });
 </script>
 @endsection

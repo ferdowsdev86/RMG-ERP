@@ -136,7 +136,7 @@
                                                 }}
                                             </td>
                                             <td>
-                                                {{ parseFloat(((((item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
+                                                <!-- {{ parseFloat(((((item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
                                                     parseFloat(item.stl_smv)) *
                                                     (item.plan_target == null || isNaN(item.plan_target) ? 0 :
                                                         parseFloat(item.plan_target))) / 60) /
@@ -144,7 +144,8 @@
                                                         parseFloat(item.number_worker)) *
                                                         (item.hour == null || isNaN(item.hour) ? 0 :
                                                             parseFloat(item.hour)))) * 100).toFixed(2)
-                                                }}%
+                                                }}% -->
+                                                {{ item.plan_target_efficiency ? item.plan_target_efficiency + '%' : '' }}
                                             </td>
                                             <td>${{ item.cm }}</td>
                                             <td>{{ item.mo }}</td>
@@ -216,7 +217,8 @@
                                                             parseFloat(item.cm))) - parseFloat(item.line_cost_as_per_cpm)).toFixed(2)
                                                 }}
                                             </td>
-                                            <td @click="remarks_modal(item)" style="color: #0db5c8; cursor: pointer;">{{ item.remarks }}</td>
+                                            <td @click="remarks_modal(item)" style="color: #0db5c8; cursor: pointer;">{{
+                                                item.remarks }}</td>
                                         </tr>
                                         <!-- <tr v-if="order_index == 0 && po_index == 0">
                                             <th scope="row" :rowspan="total_line_span_count(line_data)">
@@ -518,8 +520,7 @@
                                             <th scope="col" class="t_head">Workers</th>
                                             <th scope="col" class="t_head">Action</th>
                                             <th scope="col" class="t_head" style="width: 80px;">
-                                                <button class="btn btn-xs btn-success"
-                                                    @click="add_man_hours()"
+                                                <button class="btn btn-xs btn-success" @click="add_man_hours()"
                                                     v-if="0 == worker_input_field.man_hrs.length">
                                                     <i class="ace-icon fa fa-plus"></i>
                                                 </button>
@@ -595,7 +596,9 @@
                                 <div class="col-12">
                                     <div class="form-group has-float-label">
                                         <textarea id="remarks" v-model="remarks_input_field.remarks"
-                                            placeholder="Enter Remarks..." style="border-radius: 6px; border: 1px solid #d7dbda;  border-color: #d7dbda; width: 100%; padding: 5px 12px;" autocomplete="off" rows="4"></textarea>
+                                            placeholder="Enter Remarks..."
+                                            style="border-radius: 6px; border: 1px solid #d7dbda;  border-color: #d7dbda; width: 100%; padding: 5px 12px;"
+                                            autocomplete="off" rows="4"></textarea>
                                         <label for="remarks">Remarks</label>
                                     </div>
                                 </div>

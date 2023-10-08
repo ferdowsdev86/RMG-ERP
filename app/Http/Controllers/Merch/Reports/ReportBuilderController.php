@@ -2460,6 +2460,7 @@ class ReportBuilderController extends Controller
         
         $sorted = $mornthbyr->sortKeysDesc();
         foreach ($sorted as $ukey => $mrnData) {
+            $untrackData[$ukey]['others'] = [];
             foreach ($mrnData as $bkey => $byrData) {
                 $checkQty = collect($byrData)->sum('o_qty')??0;
                 if($checkQty != 0){

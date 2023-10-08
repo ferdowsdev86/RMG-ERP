@@ -117,7 +117,7 @@ class LoanController extends Controller
         }
 
         DB::beginTransaction();
-        // try{
+        try{
             if (intval($request->loan_type_id) == 1) {
                 $requestFormData = $request->all();
                 $pipe = new Pipeline(app());
@@ -175,13 +175,13 @@ class LoanController extends Controller
                 ]);
             }
             
-        // } catch (\Throwable $th){
-        //     DB::rollback();
-        //     return response()->json([
-        //         'success' => false,
-        //         'message' => $th->getMessage()
-        //     ]);
-        // }
+        } catch (\Throwable $th){
+            DB::rollback();
+            return response()->json([
+                'success' => false,
+                'message' => $th->getMessage()
+            ]);
+        }
     }
 
     public function show($id)

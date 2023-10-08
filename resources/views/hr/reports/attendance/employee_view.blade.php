@@ -15,7 +15,7 @@
 		@php
 			$urldata = http_build_query($request) . "\n";
 		@endphp
-		<!-- <a href='{{ url("hr/reports/get_att_summary_report?$urldata")}}&export=excel' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute;top: 15px;left: 60px;"><i class="fa fa-file-excel-o"></i></a> -->
+		<a href='{{ url("hr/reports/get_att_summary_report?$urldata")}}&export=excel' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute;top: 15px;left: 60px;"><i class="fa fa-file-excel-o"></i></a>
 		<div class="report_section" id="report_section">
 			
 			<div class="top_summery_section">
@@ -72,7 +72,7 @@
 							@foreach($att as $key => $employee)
 				            	<tr>
 				            		<td>{{ ++$i }}</td>
-					            	<td><a class="job_card11" data-name="{{ $employee->as_name }}" data-associate="{{ $employee->associate_id }}" data-month-year="{{ $month }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Job Card">{{ $employee->associate_id }}</a></td>
+					            	<td><a class="job_card" data-name="{{ $employee->as_name }}" data-associate="{{ $employee->associate_id }}" data-month-year="{{ $month }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Job Card">{{ $employee->associate_id }}</a></td>
 					            	<td>
 					            		<b>{{ $employee->as_name }}</b>
 					            		<p>{{ $employee->as_contact }}</p>

@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->buyerAttProcessWithSalary();
+        // return $this->buyerSalaryProcess();
         return "";
     }
 
@@ -3479,13 +3479,17 @@ class TestXYZController extends Controller
 
     public function buyerSalaryProcess($value='')
     {
-        $buyerId = 5; //3 = ceil2, 4 = ceil4, 8 =ceil, 9=mbm
+        $buyerId = 7; //3 = ceil2, 4 = ceil4, 8 =ceil, 9=mbm
         
         $insert = [
-            1968
+            30261,
+            30261,
+            30261,
+            29122,
+            29122
         ];
         // dd($insert);
-        $date = '2023-05-01';
+        $date = '2023-09-01';
 
         $buyer = DB::table('hr_buyer_template')->where('id', $buyerId)->first();
 

@@ -2263,7 +2263,6 @@ class ReportBuilderController extends Controller
             });
 
         $bryShortCode = collect($buyer)->pluck('b_id', 'b_shortname');
-
         $mornthbyr = collect($resBuyerUnit)->map(function($p, $ukey)use($getOrders, $months, $bryShortCode){
             return collect($p)->map(function($q, $bkey)use($getOrders, $months, $ukey, $bryShortCode){
                 return collect($months)->map(function ($x) use ($q, $bkey, $ukey, $getOrders, $bryShortCode) {
@@ -2449,16 +2448,58 @@ class ReportBuilderController extends Controller
         $data['mornthbyr'] = $mornthbyr;
         $main_unit = [];
         $other_unit = [];
-        foreach ($mornthbyr as $ukey => $mrnData) {
-            // dd($months);
-            if(in_array($ukey, ['MBM', 'CEIL', 'AQL'])){
+        $monFlag = 0;
+        $checkMonth = [];
+        $untrackData = [];
+        $trackData = [];
+        if(count($months) > 1){
+            $monFlag = 1;
+            $checkMonth = [$months[0], $months[1]];
 
-            }else{
-
-            }
         }
-        // $data['mornthbyr'] = $mornthbyr;
-        $data['report_main_unit'] = collect($mornthbyr)->map(function($q, $k){
+        
+        $sorted = $mornthbyr->sortKeysDesc();
+        foreach ($sorted as $ukey => $mrnData) {
+            foreach ($mrnData as $bkey => $byrData) {
+                $checkQty = collect($byrData)->sum('o_qty')??0;
+                if($checkQty != 0){
+                    $checkOrd = collect($byrData)->take(2)->where('o_qty', '>', 0);
+                    if(count($checkOrd) > 1){
+                        $trackData[$ukey][$bkey]['value'] = 'y';
+                    }else{
+                        $trackData[$ukey][$bkey]['value'] = 'n';
+                        foreach ($byrData as $key => $d) {
+                            if(isset($untrackData[$ukey]['others'][$key])){
+                                $untrackData[$ukey]['others'][$key]['r_qty'] += $d->r_qty;
+                                $untrackData[$ukey]['others'][$key]['o_qty'] += $d->o_qty;
+                                $untrackData[$ukey]['others'][$key]['o_sah'] += $d->o_sah;
+                                $untrackData[$ukey]['others'][$key]['d_qty'] += $d->d_qty;
+                                $untrackData[$ukey]['others'][$key]['month'] = $d->month;
+                                $untrackData[$ukey]['others'][$key]['per_divi'] += $d->per_divi;
+                            }else{
+                                $untrackData[$ukey]['others'][$key]['r_qty'] = $d->r_qty;
+                                $untrackData[$ukey]['others'][$key]['o_qty'] = $d->o_qty;
+                                $untrackData[$ukey]['others'][$key]['o_sah'] = $d->o_sah;
+                                $untrackData[$ukey]['others'][$key]['d_qty'] = $d->d_qty;
+                                $untrackData[$ukey]['others'][$key]['month'] = $d->month;
+                                $untrackData[$ukey]['others'][$key]['per_divi'] = $d->per_divi;
+                            }
+                        }
+                        $untrackData[$ukey]['order_qty'] = collect($untrackData[$ukey]['others'])->sum('o_qty')??0;
+                    }
+                    
+                    if(in_array($ukey, ['MBM', 'CEIL', 'AQL'])){
+                        $main_unit[$ukey][$bkey] = $byrData;
+                    }else{
+                        $other_unit[$ukey][$bkey] = $byrData;
+                    }
+                    
+                }
+            }
+            
+        }
+        // dd($untrackData);
+        /*$data['report_main_unit'] = collect($mornthbyr)->map(function($q, $k){
             if(in_array($k, ['MBM', 'CEIL', 'AQL'])){
                 return $q;
             }
@@ -2468,8 +2509,10 @@ class ReportBuilderController extends Controller
             if(!in_array($k, ['MBM', 'CEIL', 'AQL'])){
                 return $q;
             }
-        })->filter();
+        })->filter();*/
         // dd($data);
+        $data['report_main_unit'] = collect($main_unit)->sortByDesc('');
+        $data['report_other_unit'] = $other_unit;
         $data['months'] = $months;
         $data['byrTotal'] = $byrTotal;
         $data['byrmnthtot'] = $byrmnthtot;
@@ -2477,6 +2520,8 @@ class ReportBuilderController extends Controller
         $data['reserveNdevi'] = $reserveNdevi;
         // dd($data['reserveNdevi']);
         $data['reserveNdeviSum'] = $reserveNdeviSum;
+        $data['trackData'] = $trackData;
+        $data['untrackData'] = $untrackData;
         // dd($data['reserveNdeviSum']);
         return $data;
     }

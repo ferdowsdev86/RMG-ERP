@@ -11622,6 +11622,27 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       lc_list: [],
       viewData: [],
       editIndex: '',
+      calculations: [{
+        key: 'Include (+)',
+        value: 1
+      }, {
+        key: 'Exclude (-)',
+        value: 2
+      }],
+      import_export: [{
+        key: 'Import',
+        value: 1
+      }, {
+        key: 'Export',
+        value: 2
+      }],
+      provision: [{
+        key: 'Yes',
+        value: 1
+      }, {
+        key: 'No',
+        value: 0
+      }],
       top: "0px",
       left: "0px",
       defaultOrder: "",
@@ -11640,30 +11661,44 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           orderable: true,
           textAlign: 'center'
         }, {
-          title: "Bank",
+          title: "Type Name",
           type: "text",
-          key: "bank",
+          key: "type_name",
           isVisible: true,
           orderable: true,
-          textAlign: 'left'
+          textAlign: 'center'
         }, {
-          title: "Exchange Rate ($)",
+          title: "Category",
           type: "text",
-          key: "exc_rate",
+          key: "cat_name",
           isVisible: true,
           orderable: true,
-          textAlign: 'right'
+          textAlign: 'center'
         }, {
-          title: "LC Charge (%)",
+          title: "COA",
           type: "text",
-          key: "lc_charge",
+          key: "coa",
           isVisible: true,
           orderable: true,
-          textAlign: 'right'
+          textAlign: 'center'
         }, {
-          title: "Date",
+          title: "Calculation",
           type: "text",
-          key: "exc_date",
+          key: "calculation",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
+          title: "Import/Export",
+          type: "text",
+          key: "imp_exp",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
+          title: "Is Provision",
+          type: "text",
+          key: "provision_status",
           isVisible: true,
           orderable: true,
           textAlign: 'center'
@@ -11826,56 +11861,64 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     addItem: function addItem() {
       this.fields = {
         id: "",
-        bank_id: "",
-        exc_rate: "",
-        lc_charge: "",
-        exc_date: this.attributes.date
+        imp_bill_cat_id: "",
+        type_name: "",
+        calculation: 1,
+        imp_exp: "",
+        provision_status: 0,
+        coa_id: ''
       };
       this.dialog = true;
       this.modalType = 'Add';
-      this.modalTitle = "Bank LC Charge Entry";
+      this.modalTitle = "Bill Type Entry";
       this.editIndex = '';
     },
     editItem: function editItem(data) {
       this.fields = {
         id: data.id,
-        bank_id: data.bank_id,
-        exc_rate: data.exc_rate,
-        lc_charge: data.lc_charge,
-        exc_date: data.exc_date
+        imp_bill_cat_id: data.imp_bill_cat_id,
+        type_name: data.type_name,
+        calculation: parseInt(data.calculation),
+        imp_exp: parseInt(data.imp_exp),
+        provision_status: parseInt(data.provision_status),
+        coa_id: data.coa_id ? parseInt(data.coa_id) : null
       };
       this.dialog = true;
       this.modalType = 'Edit';
-      this.modalTitle = "Bank LC Charge Edit";
+      this.modalTitle = "Bill Type Edit - ".concat(data.type_name);
     },
     save: function save() {
       var _this3 = this;
-      if (this.fields.bank_id) {
-        if (this.fields.exc_date) {
-          if (parseFloat(this.fields.exc_rate) > 0) {
-            if (parseFloat(this.fields.lc_charge) > 0) {
-              this.btnLoader = true;
-              axios.post('provision-charges-coa', this.fields).then(function (res) {
-                _this3.btnLoader = false;
-                $.notify(res.data.message, res.data.status);
-                if (res.data.status === 'success') {
-                  _this3.dialog = false;
-                  _this3.getListData();
-                }
-              })["catch"](function (err) {
-                console.log(err);
-              });
+      if (this.fields.type_name) {
+        if (this.fields.imp_bill_cat_id) {
+          if (this.fields.calculation) {
+            if (this.fields.imp_exp) {
+              if (this.fields.provision_status) {
+                this.btnLoader = true;
+                axios.post('provision-charges-coa', this.fields).then(function (res) {
+                  _this3.btnLoader = false;
+                  $.notify(res.data.message, res.data.status);
+                  if (res.data.status === 'success') {
+                    _this3.dialog = false;
+                    _this3.getListData();
+                  }
+                })["catch"](function (err) {
+                  console.log(err);
+                });
+              } else {
+                $.notify('Is provision is required', 'error');
+              }
             } else {
-              $.notify('The LC charge percentage is required', 'error');
+              $.notify('Import/Export is required', 'error');
             }
           } else {
-            $.notify('The exchange rate is required', 'error');
+            $.notify('Calculation is required', 'error');
           }
         } else {
-          $.notify('Date is required', 'error');
+          $.notify('Category is required', 'error');
         }
       } else {
-        $.notify('Bank is required', 'error');
+        $.notify('Type name is required', 'error');
       }
     }
   }
@@ -70211,7 +70254,37 @@ var render = function render() {
       return _c("td", {
         key: column_index,
         style: "text-align:".concat(column.textAlign)
-      }, [column.type === "sl" ? [_vm._v("\n                                                        " + _vm._s(parseInt(row_index) + parseInt(1)) + "\n                                                    ")] : column.type === "text" ? [_vm._v("\n                                                            " + _vm._s(row[column.key]) + "\n                                                    ")] : column.type === "link" ? [_c("a", {
+      }, [column.type === "sl" ? [_vm._v("\n                                                        " + _vm._s(parseInt(row_index) + parseInt(1)) + "\n                                                    ")] : column.type === "text" ? [column.key === "calculation" ? [parseInt(row.calculation) === 1 ? _c("button", {
+        staticClass: "btn btn-primary btn-sm",
+        attrs: {
+          type: "button"
+        }
+      }, [_vm._v("Include (+)")]) : _c("button", {
+        staticClass: "btn btn-danger btn-sm",
+        attrs: {
+          type: "button"
+        }
+      }, [_vm._v("Exclude (-)")])] : column.key === "imp_exp" ? [parseInt(row.imp_exp) === 1 ? _c("button", {
+        staticClass: "btn btn-success btn-sm",
+        attrs: {
+          type: "button"
+        }
+      }, [_vm._v("Import")]) : _c("button", {
+        staticClass: "btn btn-warning btn-sm",
+        attrs: {
+          type: "button"
+        }
+      }, [_vm._v("Export")])] : column.key === "provision_status" ? [parseInt(row.provision_status) === 1 ? _c("button", {
+        staticClass: "btn btn-primary btn-sm",
+        attrs: {
+          type: "button"
+        }
+      }, [_vm._v("Yes")]) : _c("button", {
+        staticClass: "btn btn-danger btn-sm",
+        attrs: {
+          type: "button"
+        }
+      }, [_vm._v("No")])] : [_vm._v("\n                                                            " + _vm._s(row[column.key]) + "\n                                                        ")]] : column.type === "link" ? [_c("a", {
         attrs: {
           href: column.url
         }
@@ -70254,21 +70327,7 @@ var render = function render() {
         staticClass: "ace-icon fa fa-pencil bigger-120"
       }), _vm._v(" "), _c("span", {
         staticClass: "text-black"
-      }, [_vm._v("Edit")])]), _vm._v(" "), _vm.attributes.super_admin ? _c("a", {
-        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
-        attrs: {
-          type: "button"
-        },
-        on: {
-          click: function click($event) {
-            return _vm.deleteItem(row);
-          }
-        }
-      }, [_c("i", {
-        staticClass: "text-danger fa fa-trash bigger-120"
-      }), _vm._v(" "), _c("span", {
-        staticClass: "text-black"
-      }, [_vm._v("Delete")])]) : _vm._e()])])] : column.type === "custom-html" ? [_c("span", {
+      }, [_vm._v("Edit")])])])])] : column.type === "custom-html" ? [_c("span", {
         "class": column.className,
         domProps: {
           innerHTML: _vm._s(column.modifier(row[column.key], row))
@@ -70372,7 +70431,7 @@ var render = function render() {
       "aria-modal": "true"
     }
   }, [_c("div", {
-    staticClass: "modal-dialog modal-lg right-modal-width",
+    staticClass: "modal-dialog modal-md right-modal-width",
     attrs: {
       role: "document"
     }
@@ -70404,7 +70463,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-md-4"
+    staticClass: "col-md-12"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
@@ -70414,7 +70473,7 @@ var render = function render() {
       value: _vm.fields.type_name,
       expression: "fields.type_name"
     }],
-    staticClass: "form-control text-right",
+    staticClass: "form-control",
     attrs: {
       type: "text",
       id: "type_name",
@@ -70464,87 +70523,103 @@ var render = function render() {
     staticClass: "form-group has-required has-float-label"
   }, [_c("v-select", {
     attrs: {
-      options: _vm.attributes.categories,
-      label: "cat_name",
-      reduce: function reduce(bank) {
-        return bank.id;
+      options: _vm.calculations,
+      label: "key",
+      reduce: function reduce(cal) {
+        return cal.value;
       },
-      id: "imp_bill_cat_id",
+      id: "calculation",
       placeholder: "Select Please"
     },
     model: {
-      value: _vm.fields.imp_bill_cat_id,
+      value: _vm.fields.calculation,
       callback: function callback($$v) {
-        _vm.$set(_vm.fields, "imp_bill_cat_id", $$v);
+        _vm.$set(_vm.fields, "calculation", $$v);
       },
-      expression: "fields.imp_bill_cat_id"
+      expression: "fields.calculation"
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "bank_id"
+      "for": "calculation"
     }
-  }, [_vm._v("Bill Category")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-4"
+  }, [_vm._v("Calculation (+/-)")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-12"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.lc_charge,
-      expression: "fields.lc_charge"
-    }],
-    staticClass: "form-control text-right",
+  }, [_c("v-select", {
     attrs: {
-      type: "number",
-      min: "0",
-      id: "lc_charge",
-      autocomplete: "off"
+      options: _vm.import_export,
+      label: "key",
+      reduce: function reduce(cal) {
+        return cal.value;
+      },
+      id: "imp_exp",
+      placeholder: "Select Please"
     },
-    domProps: {
-      value: _vm.fields.lc_charge
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "lc_charge", $event.target.value);
-      }
+    model: {
+      value: _vm.fields.imp_exp,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "imp_exp", $$v);
+      },
+      expression: "fields.imp_exp"
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "lc_charge"
+      "for": "imp_exp"
     }
-  }, [_vm._v("LC Charge (%)")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-4"
+  }, [_vm._v("Import/Export")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-12"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.exc_date,
-      expression: "fields.exc_date"
-    }],
-    staticClass: "form-control text-right",
+  }, [_c("v-select", {
     attrs: {
-      type: "date",
-      id: "exc_date",
-      autocomplete: "off"
+      options: _vm.provision,
+      label: "key",
+      reduce: function reduce(cal) {
+        return cal.value;
+      },
+      id: "provision_status",
+      placeholder: "Select Please"
     },
-    domProps: {
-      value: _vm.fields.exc_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "exc_date", $event.target.value);
-      }
+    model: {
+      value: _vm.fields.provision_status,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "provision_status", $$v);
+      },
+      expression: "fields.provision_status"
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "exc_date"
+      "for": "provision_status"
     }
-  }, [_vm._v("Date")])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Is Provision?")])], 1)]), _vm._v(" "), _vm.fields.provision_status === 1 ? _c("div", {
+    staticClass: "col-md-12"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: Object.values(_vm.attributes.chart_of_accounts),
+      label: "value",
+      reduce: function reduce(acc) {
+        return acc.id;
+      },
+      selectable: function selectable(acc) {
+        return acc.selectable;
+      },
+      placeholder: "Select Account..."
+    },
+    model: {
+      value: _vm.fields.coa_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "coa_id", $$v);
+      },
+      expression: "fields.coa_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "coa_id"
+    }
+  }, [_vm._v("Ledger Account")])], 1)]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-md-12 text-right"

@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers\Myaccounting\Loan;
 
+use Carbon\Carbon;
 use App, DataTables;
+
 use Illuminate\Http\Request;
-
 use App\Packages\Loan\CreateLoan;
-use Illuminate\Pipeline\Pipeline;
 
+use Illuminate\Pipeline\Pipeline;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use \App\Models\PmsModels\Accounts\Loan;
@@ -16,6 +17,7 @@ use App\Packages\Loan\CreateLoanJournal;
 use App\Models\PmsModels\Accounts\Currency;
 use \App\Models\PmsModels\Accounts\LoanType;
 use \App\Models\PmsModels\Accounts\BankAccount;
+use App\Models\PmsModels\Accounts\FinShortTermLoanInterest;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Packages\Loan\CreateInterestQuarterNMonth;
 use App\Packages\Loan\VerifiesInputForShortTermLoan;
@@ -188,7 +190,7 @@ class LoanController extends Controller
     {
         $data = [];
         $data['loan'] = DB::table('pms.loans as l')
-                    ->select('lt.name', 'ba.name as benificiary_name', 'ba.number as ac_no', 'ba.bank_name', 'l.code', 'l.name', 'l.cycle', 'l.principal', 'l.interest_rate', 'l.number_of_installments', 'l.installment_amount', 'l.first_instalment_date', 'l.interest_calculation_starts_from', 'l.status', 'l.draw_date', 'l.maturity_date', 'l.satelment_date', 'l.method_actual', 'l.daily_interest_rate', 'l.interest_amount', 'l.currency_id', 'l.purpose', 'c.code as currency')
+                    ->select('lt.name as loan_type', 'ba.name as benificiary_name', 'ba.number as ac_no', 'ba.bank_name', 'l.code', 'l.name', 'l.cycle', 'l.principal', 'l.interest_rate', 'l.number_of_installments', 'l.installment_amount', 'l.first_instalment_date', 'l.interest_calculation_starts_from', 'l.status', 'l.draw_date', 'l.maturity_date', 'l.satelment_date', 'l.method_actual', 'l.daily_interest_rate', 'l.interest_amount', 'l.currency_id', 'l.purpose', 'c.code as currency')
                     ->join('pms.loan_types as lt', 'lt.id', 'l.loan_type_id')
                     ->join('pms.bank_accounts as ba', 'ba.id', 'l.bank_account_id')
                     ->join('pms.currencies as c', 'c.id', 'l.currency_id')
@@ -298,5 +300,90 @@ class LoanController extends Controller
                 'message' => $th->getMessage()
             ]);
         }
+    }
+
+    public function processInterest(Request $request)
+    {
+        if (!$request->has('month')) {
+            throw new \Exception('Month required.');
+        }
+
+        DB::beginTransaction();
+        $loans = Loan::where('loan_type_id', Loan::TYPE_SHORT_TERM)->get();
+
+        $returnable = [];
+        $returnable['loans'] = [];
+        foreach ($loans as $loan) {
+            $date = Carbon::parse($request->month);
+
+            $data = [];
+            $data['cycle'] = 'monthly';
+            // dd($loan->stlInterests->where('cycle', 'quarterly'));
+            if ($loan->stlInterests->where('cycle', 'monthly')->count() > 0) {
+                $monthly = $loan->stlInterests->where('cycle', 'monthly')->last();
+
+                // dd($date->addDays(31)->endOfMonth());
+                $endOfInstallmentDate = $date->endOfMonth();
+                $isMaturityIsLessThanEndOfThisMonth = Carbon::parse($loan->maturity_date)->lte($endOfInstallmentDate);
+                if ($isMaturityIsLessThanEndOfThisMonth) {
+                    $endOfInstallmentDate = Carbon::parse($loan->maturity_date);
+                }
+                // dd($endOfInstallmentDate);
+
+                $alreadyExists = FinShortTermLoanInterest::where('installment_at', $endOfInstallmentDate->format('Y-m-d'))->where('loan_id', $loan->id)->where("cycle", "monthly")->exists();
+                
+                if ($alreadyExists) continue;
+
+                $data['installment_at'] = $endOfInstallmentDate->format('Y-m-d');
+                $data['installment_no'] = intval($monthly->installment_no) + 1;
+                $data['num_of_days'] = $endOfInstallmentDate->diffInDays(Carbon::parse($monthly->installment_at));
+                $data['interest_amount'] = number_format($data['num_of_days'] * $loan->daily_interest_rate, 2, '.', '');
+                $data['remarks'] = '';
+                $data['status'] = FinShortTermLoanInterest::STATUS_DRAFT;
+                
+                $x = $loan->stlInterests()->create($data);
+                if ($x != false && $x instanceof FinShortTermLoanInterest) {
+                    $returnable['loans'][] = [
+                        'name' => $loan->name,
+                        'code' => $loan->code,
+                        'installment_no' => $x->installment_no,
+                        'interest_amount' => $x->interest_amount,
+                        'installment_at' => $x->installment_at,
+                        'num_of_days' => $x->num_of_days,
+                        'daily_interest_amount' => $loan->daily_interest_rate
+                    ];
+                }
+            } else {
+                $endOfInstallmentDate = $date->endOfMonth();
+                $isMaturityIsLessThanEndOfThisMonth = Carbon::parse($loan->maturity_date)->lte($endOfInstallmentDate);
+                if ($isMaturityIsLessThanEndOfThisMonth) {
+                    $endOfInstallmentDate = Carbon::parse($loan->maturity_date);
+                }
+
+                $data['installment_at'] = $endOfInstallmentDate->format('Y-m-d');
+                $data['installment_no'] = 1;
+                $data['num_of_days'] = $endOfInstallmentDate->diffInDays(Carbon::parse($loan->draw_date));
+                $data['interest_amount'] = number_format($data['num_of_days'] * $loan->daily_interest_rate, 2, '.', '');
+                $data['remarks'] = '';
+                $data['status'] = FinShortTermLoanInterest::STATUS_DRAFT;
+
+                $x = $loan->stlInterests()->create($data);
+                if ($x != false && $x instanceof FinShortTermLoanInterest) {
+                    $returnable['loans'][] = [
+                        'name' => $loan->name,
+                        'code' => $loan->code,
+                        'installment_no' => $x->installment_no,
+                        'interest_amount' => $x->interest_amount,
+                        'installment_at' => $x->installment_at,
+                        'num_of_days' => $x->num_of_days,
+                        'daily_interest_amount' => $loan->daily_interest_rate
+                    ];
+                }
+            }
+        }
+
+        DB::commit();
+
+        return response($returnable, 200);
     }
 }

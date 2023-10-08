@@ -272,6 +272,10 @@ Route::group(['prefix' => 'direct-inventory', 'namespace' => 'DirectInventory'],
     Route::apiResource('stationary-receives', 'DirectStationaryInventoryController');
     Route::get('stationary-stocks', 'DirectStationaryInventoryController@stocks');
     Route::post('stationary-stocks', 'DirectStationaryInventoryController@stockReports');
+
+    //Stock Report
+    Route::get('stock_report', 'DirectStationaryInventoryController@monthWishStock');
+    Route::post('direct_stock_excel_report', 'DirectStationaryInventoryController@monthWishExcelReports');
 });
 
 Route::group(['prefix' => 'machinary-inventory', 'namespace' => 'DirectInventory'], function() {

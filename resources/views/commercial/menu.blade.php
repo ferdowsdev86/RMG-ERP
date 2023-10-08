@@ -297,6 +297,11 @@ $segment5 = request()->segment(5);
                     <a href="{{ url('commercial/setup/daily_bank_lc_charge') }}"><i class="las la-folder-plus"></i>Daily Bank LC Charge</a>
                 </li>
 				@endif
+                @if (auth()->user()->canany(['Provision Charges COA']))
+                <li class="@if ($segment2 == 'setup' && $segment3 == 'lc_charge') active @endif">
+                    <a href="{{ url('commercial/setup/provision-charges-coa') }}"><i class="las la-folder-plus"></i>Provision Charges COA</a>
+                </li>
+				@endif
 
                 @if (auth()->user()->canany(['Buyer Payment Terms']))
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'buyer-payment-terms') active @endif">

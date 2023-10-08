@@ -5,7 +5,7 @@
                 <div class="well col-6">
                     <ul class="list-unstyled mb0">
                         <li><strong>{{__('Name') }} :</strong> {{isset($requisition->relUsersList->name)?$requisition->relUsersList->name:''}}</li>
-                        
+
                         <li><strong>{{__('Unit')}} :</strong> {{isset($requisition->relUsersList->employee->unit->hr_unit_short_name)?$requisition->relUsersList->employee->unit->hr_unit_short_name:''}}</li>
                         <li><strong>{{__('Location')}} :</strong> {{isset($requisition->relUsersList->employee->location->hr_location_name)?$requisition->relUsersList->employee->location->hr_location_name:''}}</li>
                         <li><strong>{{__('Department')}} :</strong> {{isset($requisition->relUsersList->employee->department->hr_department_name)?$requisition->relUsersList->employee->department->hr_department_name:''}}</li>
@@ -13,7 +13,7 @@
                 </div>
                 <div class="col-6">
                     <ul class="list-unstyled mb0 pull-right">
-                        
+
                         <li><strong>{{__('Date')}} :</strong> {{date('d-m-Y',strtotime($requisition->requisition_date))}}</li>
                         <li><strong>{{__('Reference No')}}:</strong> {{$requisition->reference_no}}</li>
                     </ul>
@@ -38,11 +38,12 @@
                         <td>{{ isset($requisition->projectTask->subDeliverable->deliverable)?$requisition->projectTask->subDeliverable->deliverable->name:'' }}</td>
                         <td>{{ isset($requisition->projectTask->subDeliverable)?$requisition->projectTask->subDeliverable->name:'' }}</td>
                         <td>{{ isset($requisition->projectTask)?$requisition->projectTask->name:'' }}</td>
-                        
+
                     </tr>
                 </tbody>
             </table>
             @endif
+            @if($requisition->type != 1)
             <table class="table table-bordered table-hover">
                 <thead>
                     <tr class="text-center">
@@ -62,7 +63,7 @@
                 </thead>
 
                 <tbody>
-                    @php 
+                    @php
                     $total_stock_qty = 0;
                     $total_requisition_qty = 0;
                     $total_approved_qty = 0;
@@ -89,7 +90,7 @@
 
                     @endphp
                     @endcan
-                    @php 
+                    @php
                     $total_requisition_qty += $item->requisition_qty;
                     $total_approved_qty += $item->qty;
                     @endphp
@@ -109,7 +110,6 @@
                     </tr>
                 </tbody>
             </table>
-            
             @if(auth()->user()->hasRole('Department-Head'))
                 <div>
                     <strong>Estimated Total Amount:</strong>&nbsp;{{systemMoneyFormat(estimatedValue($requisition))}} BDT
@@ -120,6 +120,33 @@
                 <strong> Notes: </strong>
                 {{$requisition->remarks}}
             </div>
+            @else
+            <table class="table table-bordered table-hover">
+                <thead>
+                    <tr class="text-center">
+                        <th>SL</th>
+                        <th>Particulars</th>
+                        <th>Amount (BDT)</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach($requisition->items as $key => $item)
+                    <tr>
+                        <td class="text-center">{{ $key+1 }}</td>
+                        <td>{{ $item->particulars }}</td>
+                        <td class="text-right">{{number_format($item->amount,2,'.',',')}}</td>
+                    </tr>
+                    @endforeach
+                    <tr>
+                        <td colspan="2" class="text-right">Total</td>
+                        <td class="text-right">{{number_format($requisition->total_amount,2,'.',',')}}</td>
+                    </tr>
+                </tbody>
+            </table>
+            @endif
+
+
             @if($requisition->status==2 && !empty($requisition->admin_remark))
             <div>
                 <strong> Holding Reason: </strong>

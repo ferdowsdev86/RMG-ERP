@@ -120,7 +120,7 @@
                 </ul>
             </li>
         @endif
-        @if(auth()->user()->canany(['Manage Po', 'Create Po', 'Edit Po', 'Po List', 'Create Po BOM', 'Create Po Costing', 'Edit Po Bom', 'Edit Po Costing', 'View Po']) || $user->hasRole('Super Admin'))
+        @if(auth()->user()->canany(['Manage Po', 'Create Po', 'Edit Po', 'PO List', 'Create Po BOM', 'Create Po Costing', 'Edit Po Bom', 'Edit Po Costing', 'View Po']) || $user->hasRole('Super Admin'))
             <li class="@if($segment2 == 'po') active @endif">
                 <a href="#po" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                         class="las la-shopping-cart"></i><span>PO</span><i
@@ -131,7 +131,7 @@
                             <a href="{{ url('merch/po/create')}}"><i class="las la-folder-plus"></i> Create PO</a>
                         </li>
                     @endif
-                    @if($user->can('Po List') || $user->hasRole('Super Admin'))
+                    @if($user->can('PO List') || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'po' && $segment3=='') active @endif">
                             <a href="{{ url('merch/po')}}"><i class="las la-list-ol"></i> PO List</a>
                         </li>
@@ -331,11 +331,11 @@
 
         @endif
 
-        @if(auth()->user()->canany(['Manage Contract PI']) || $user->hasRole('Super Admin'))
+        {{-- @if(auth()->user()->canany(['Manage Contract PI']) || $user->hasRole('Super Admin'))
         <li class="{{ $segment2 == 'contract-pi'?'active':'' }}">
             <a href="{{url('merch/contract-pi')}}" class="iq-waves-effect"><i class="las la-share-square"></i><span>Contract PI</span></a>
         </li>
-        @endif
+        @endif --}}
 
         @if(auth()->user()->canany(['Manage Report','Load Vs Capacity','Capacity Utilization','Style Details','Production Status','Order Details','Order & Po Details']) || $user->hasRole('Super Admin'))
 

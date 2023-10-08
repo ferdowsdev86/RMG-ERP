@@ -2081,6 +2081,63 @@ class OrderController extends Controller
         return view("merch.po.po_list", $data);
     }
 
+    public function ordPoInfo($ordId)
+    {
+        $data["buyer"] = buyer_by_id();
+        $data["unit"] = unit_by_id();
+        $data["season"] = season_by_id();
+        $data["country"] = country_by_id();
+        $data["color"] = material_color_by_id();
+        $queryOrder = DB::table("mr_order_entry")->select(
+            "order_id",
+            "mr_style_stl_id",
+            "order_code",
+            "mr_buyer_b_id",
+            "unit_id",
+            "created_by",
+            "order_qty"
+        )
+        ->where('order_id', $ordId);
+        
+        $getOrder = $queryOrder->first();
+
+        $getStyle = DB::table("mr_style")->where('stl_id', $getOrder->mr_style_stl_id)->select("stl_no", "stl_id")->first();
+
+        
+        $getPoOtherCosting = DB::table("mr_po_bom_other_costing")->where('mr_order_entry_order_id', $ordId)->pluck(
+            "agent_fob",
+            "po_id"
+        );
+        
+        $purchaseOrder = DB::table("mr_purchase_order")
+            ->select(
+                "mr_order_entry_order_id",
+                "po_no",
+                "po_qty",
+                "remarks",
+                "po_ex_fty",
+                "po_delivery_country",
+                "country_fob",
+                "clr_id",
+                "po_id",
+                "sent_commercial"
+            )
+            ->where("mr_order_entry_order_id", $ordId)
+            ->get();
+        $getPurchase = collect($purchaseOrder)
+            ->map(function ($q) use ($getOrder, $getStyle, $getPoOtherCosting) {
+                $p = (object) [];
+                $p = (object) array_merge((array) $q, (array) $getOrder);
+                $p->stl_no = $getStyle->stl_no;
+                $p->agent_fob = $getPoOtherCosting[$q->po_id] ?? 0;
+                $p->order_sl = $p->order_id . $p->po_id;
+                return $p;
+            })
+            ->sortByDesc("order_sl");
+        $data["getPo"] = array_filter($getPurchase->toArray());
+        return view("merch.po.po_list", $data);
+    }
+
     public function ordBookList($id)
     {
         $getSupplier = supplier_by_id();

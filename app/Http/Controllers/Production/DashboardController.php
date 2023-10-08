@@ -4,17 +4,20 @@ namespace App\Http\Controllers\Production;
 
 use App\Http\Controllers\Controller;
 use App\Repository\Hr\AttendanceRepository;
+use App\Repository\Hr\EmployeeRepository;
 use DB;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
     protected $attendanceRepository;
+    protected $employeeRepository;
 
-    public function __construct(AttendanceRepository $attendanceRepository)
+    public function __construct(AttendanceRepository $attendanceRepository, EmployeeRepository $employeeRepository)
     {
         ini_set('zlib.output_compression', 1);
         $this->attendanceRepository = $attendanceRepository;
+        $this->employeeRepository = $employeeRepository;
     }
 
     public function index()
@@ -63,27 +66,38 @@ class DashboardController extends Controller
                 })
                 ->get()
                 ->keyBy('as_id');
-
+            
             $requirement = collect($getEmployee)->whereBetween('as_doj', [$startDate, $endDate])->groupBy('as_unit_id', true);
 
             $lefty = collect($getEmployee)->whereBetween('as_status_date', [$startDate, $endDate])->whereIn('as_status', [2,5])->groupBy('as_unit_id', true);
+
+            $params = [];
+            $params['unit'] = [1,2,3];
+            $params['excludes']['as_department_id'] = [67];
+            $params['excludes']['as_location'] = [12,13];
+            $getEmp = $this->employeeRepository->getEmployeeBy($params, $date, ['as_id', 'associate_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_subsection_id', 'as_department_id', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id")]);
+            $getEmp = collect($getEmp)->keyBy('as_id');
+            $getUnitGroupEmp = collect($getEmp)->groupby('as_unit_id', true);
             
-            $mbmData = $this->getAttendanceData('hr_attendance_mbm', $startDate, $date, $getEmployee);
+            $associates = collect($getEmp)->pluck('associate_id', 'as_id')->toArray();
+            $holidayOT = $this->getDashHolidays($date, $getEmp, $associates);
+            // get leave by associate_id
+            $leave = $this->attendanceRepository->getLeave($date)->toArray();   
             
-            $ceilData = $this->getAttendanceData('hr_attendance_ceil', $startDate, $date, $getEmployee); 
-            $aqlData = $this->getAttendanceData('hr_attendance_aql', $startDate, $date, $getEmployee);
+            $mbmData = $this->getAttendanceData('hr_attendance_mbm', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[1]);
+            // dd($mbmData);
+            $ceilData = $this->getAttendanceData('hr_attendance_ceil', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[2]); 
+            $aqlData = $this->getAttendanceData('hr_attendance_aql', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[3]);
             // absent 
-            $absent = DB::table("hr_absent")
+            /*$absent = DB::table("hr_absent")
                 ->select('associate_id', DB::raw("CASE WHEN hr_unit IN (1,4,5) then 1 ELSE hr_unit END AS hr_unit"))
                 ->where('date', $date)
                 ->get();
             $absentUnit = collect($absent)->groupBy('hr_unit', true)->map(function($q){
                 return $q->count();
-            });
-
-            $totalActive = collect($getEmployee)->whereNotIn('as_location', [12,13])->whereNotIn('as_department_id', [67]);
-
-            $employeeOnroll = collect($totalActive)->groupBy('as_unit_id', true)->map(function($q){
+            });*/
+            $absentUnit = [];
+            $employeeOnroll = collect($getEmp)->groupBy('as_unit_id', true)->map(function($q){
                 return $q->count();
             });
             
@@ -479,9 +493,8 @@ class DashboardController extends Controller
     {
         $cumulaOt = $unitData['cumulativeOt']??0;
         $cumulaWorkingHour = $unitData['cumulativeWorking']??0;
-        $data = $unitData['att']??[];
-
-        $proData = collect($data)->whereNotIn('as_location', [12,13])->whereNotIn('as_department_id', [67]);
+        $proData = $unitData['att']??[];
+        $absCount = $unitData['absent']??0;
         $groupSub = collect($proData)->groupBy('as_subsection_id', true)->map(function($q){
             return $q->count();
         });
@@ -489,18 +502,19 @@ class DashboardController extends Controller
         $opr = ($groupSub[138]??0)+($groupSub[214]??0)+($groupSub[216]??0)+($groupSub[219]??0)+($groupSub[229]??0)+($groupSub[231]??0)+($groupSub[306]??0)+($groupSub[343]??0)+($groupSub[349]??0)+($groupSub[351]??0)+($groupSub[353]??0)+($groupSub[356]??0)+($groupSub[378]??0)+($groupSub[373]??0);
         
         $present = $proData->count();
-        $ot = collect($data)->sum('ot_hour');
-        $workingHour = collect($data)->sum('working_hour');
+        $ot = collect($proData)->sum('ot_hour');
+        $workingHour = collect($proData)->sum('working_hour');
         $workingHour = numberToTimeClockFormat($workingHour);
         $cumulaWorkingHourMin = numberToTimeClockFormat($cumulaWorkingHour);
         $otHour = numberToTimeClockFormat($ot);
         $cumulaOt = numberToTimeClockFormat($cumulaOt);
-        $otEmp = collect($data)->where('as_emp_type_id', 3)->count();
+        $otEmp = collect($proData)->where('as_emp_type_id', 3)->count();
         $avgOt = numberToTimeClockFormat(round($ot/($otEmp == 0?1:$otEmp),2));
         $avgWorkingHour = numberToTimeClockFormat(round($cumulaWorkingHour/($present == 0?1:$present),2));
+        
         return [
             'worker' => $otEmp,
-            'staff_mana' => collect($data)->whereIn('as_emp_type_id', [1,2])->count(),
+            'staff_mana' => collect($proData)->whereIn('as_emp_type_id', [1,2])->count(),
             'total' => $present,
             'ot' => $otHour,
             'ot_hour' => str_replace(':', '.', $otHour),
@@ -511,14 +525,14 @@ class DashboardController extends Controller
             'avgOtHour' => str_replace(':', '.', $avgOt),
             'cumulaOt' => $cumulaOt,
             'cumulaOtHour' => str_replace(':', '.', $cumulaOt),
-            'absentPer' => round(($absent/$present)*100,2),
+            'absentPer' => $absCount > 0 && $totalEmp > 0? round(($absCount/$totalEmp)*100,2):0,
             'mmr' => round(($present/($opr < 1?1:$opr)),2),
             'total_emp' => $totalEmp,
             'total_vari' => round($totalEmp - $present)
         ];
     }
 
-    public function getAttendanceData($tableName, $startDate, $date, $employee)
+    public function getAttendanceData($tableName, $startDate, $date, $holidayOT, $leave, $employee)
     {
         $cumulativeOt = DB::table($tableName)
             ->select('ot_hour')
@@ -536,26 +550,39 @@ class DashboardController extends Controller
             ->select('as_id', 'ot_hour', 'in_time', 'out_time')
             ->where('in_date', $date)
             ->get();
-        
+        $present = collect($data)->pluck('as_id')->unique();
+        $present = collect($present)->map(function($q, $i)use($employee) {
+            return $employee[$q]->associate_id??null;
+        })->filter()->toArray();
+        $otButHoliday = collect($holidayOT['ot'])->diff($present);
+        $holiday = collect($holidayOT['holiday'])->merge($otButHoliday)->toArray();
+        $empIds = collect($employee)->pluck('associate_id');
+        $removePresent = collect($empIds)->diff($present);
+        $removeHoliday = collect($removePresent)->diff($holiday);
+        $removeLeave = collect($removeHoliday)->diff($leave);
+        $absentCount = count($removeLeave)??0;
         $att = collect($data)->map(function($q)use($employee){
-            $q->as_emp_type_id = $employee[$q->as_id]->as_emp_type_id??'';
-            $q->as_subsection_id = $employee[$q->as_id]->as_subsection_id??'';
-            $q->as_department_id = $employee[$q->as_id]->as_department_id??'';
-            if($q->in_time != null && $q->out_time != null){
-                $starttimestamp = strtotime($q->in_time);
-                $endtimestamp = strtotime($q->out_time);
-                $q->working_hour = abs($endtimestamp - $starttimestamp)/3600;
-            }else{
-                $q->working_hour = 0;
+            if(isset($employee[$q->as_id])){
+                $q->as_emp_type_id = $employee[$q->as_id]->as_emp_type_id??'';
+                $q->as_subsection_id = $employee[$q->as_id]->as_subsection_id??'';
+                $q->as_department_id = $employee[$q->as_id]->as_department_id??'';
+                if($q->in_time != null && $q->out_time != null){
+                    $starttimestamp = strtotime($q->in_time);
+                    $endtimestamp = strtotime($q->out_time);
+                    $q->working_hour = abs($endtimestamp - $starttimestamp)/3600;
+                }else{
+                    $q->working_hour = 0;
+                }
+                unset($q->in_time, $q->out_time);
+                return $q;
             }
-            unset($q->in_time, $q->out_time);
-            return $q;
-        });
-
+            
+        })->filter();
         return [
             'cumulativeOt' => $cumulativeOt,
             'cumulativeWorking' => $cumulativeWorking,
-            'att' =>$att
+            'att' =>$att,
+            'absent' => $absentCount
         ];
     }
 
@@ -1007,5 +1034,54 @@ class DashboardController extends Controller
             return $this->getWeekByDateRange($dates, $strDate, $endDate);
         }
         
+    }
+
+    public function getDashHolidays($date, $employees, $associates)
+    {
+        
+        // get holidays form holiday roaster
+        $roaster = $this->getDashHolidayRoaster($date, $associates);
+        $holiday = collect($roaster)
+            ->where('remarks','Holiday')
+            ->pluck('as_id');
+
+        $ot = collect($roaster)
+            ->where('remarks','OT')
+            ->pluck('as_id');
+
+        // check is there any global holiday
+        $holidayUnits = $this->attendanceRepository->getHolidayPlanner($date);
+        if(count($holidayUnits) > 0){
+            $shiftEmployee = collect($employees)
+                ->where('shift_roaster_status', 0)
+                ->whereIn('as_unit_id', $holidayUnits)
+                ->pluck('associate_id', 'as_id');
+
+            $general = collect($roaster)
+                ->whereIn('as_id', $shiftEmployee )
+                ->where('remarks','General')
+                ->pluck('as_id');
+
+            $holiday = collect($holiday)
+                ->merge($shiftEmployee) // merge global holiday employees
+                ->diff($general) // remove general employees
+                ->diff($ot)
+                ->unique();  
+        }
+
+        return [
+            'ot' => $ot,
+            'holiday' => $holiday
+        ];
+    }
+
+    public function getDashHolidayRoaster($date, $associate)
+    {
+        return DB::table('holiday_roaster')
+            ->select('remarks','as_id')
+            ->where('date', $date)
+            ->whereIn('as_id', $associate)
+            ->get()
+            ->keyBy('as_id');
     }
 }

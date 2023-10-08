@@ -66,7 +66,7 @@ class LoanTypeController extends Controller
 
         DB::beginTransaction();
         try{
-            LoanType::create($request->all());
+            $s = LoanType::create($request->only('name', 'desc'));
             DB::commit();
             return $this->backWithSuccess("Loan Type has been created successfully");
         }catch (\Throwable $th){

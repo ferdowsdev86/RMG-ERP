@@ -585,7 +585,9 @@
                                             <th class="table-head-sticky bg-primary text-center">ELC PO Qty</th>
                                             <th class="table-head-sticky bg-primary text-center">ELC PO Price</th>
                                             <th class="table-head-sticky bg-primary text-center">ELC PO Value</th>
-                                            <th class="table-head-sticky bg-primary text-center"></th>
+                                            <th class="table-head-sticky bg-primary text-center">
+                                                
+                                            </th>
                                         </tr>
                                     </thead>
                                     <tbody>

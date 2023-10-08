@@ -32,6 +32,7 @@ class ExportEntryController extends Controller
     public function __construct()
     {
         ini_set('zlib.output_compression', 1);
+        ini_set('max_execution_time', 800);
     }
 
     public function index()
@@ -232,7 +233,7 @@ class ExportEntryController extends Controller
             if ($export) {
                 if (count($request->po_list) > 0) {
                     foreach ($request->po_list as $po) {
-                       
+
                         $po_collection = collect($po)->except([
                             "po_id", "po_no", "order_id", "order_no", "n_n_weight", "upx", "upx_uom", "order_uom",
                             "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item","hs_code_id", "cnt_name",
@@ -1506,7 +1507,7 @@ class ExportEntryController extends Controller
                     $headline->title = $hl;
                     $headline->carton = round(collect($psize)->where('headline', $hl)->sum('carton_qty'));
                     $headline->qty = collect($psize)->where('headline', $hl)->sum('qty');
-                   
+
                     $headline->sizes = [];
                     foreach ($sizes as $size) {
                         $psize_qty = collect($psize)->where('headline', $hl)->where('size', $size)->sum('qty');
@@ -3466,7 +3467,7 @@ class ExportEntryController extends Controller
             }else{
                 $data['sizes'] = $this->po_size_packing($po_id);
             }
-            
+
             $data['packing_data'] = collect($data['sizes'])->groupBy('gender')->map(function($q,$g){
                 $gender = (Object)[];
                 $gender->gender = $g;

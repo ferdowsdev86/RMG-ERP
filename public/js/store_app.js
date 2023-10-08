@@ -5809,10 +5809,10 @@ module.exports = {
 /*!*****************************************!*\
   !*** ./node_modules/axios/package.json ***!
   \*****************************************/
-/*! exports provided: name, version, description, main, scripts, repository, keywords, author, license, bugs, homepage, devDependencies, browser, jsdelivr, unpkg, typings, dependencies, bundlesize, default */
+/*! exports provided: _args, _development, _from, _id, _inBundle, _integrity, _location, _phantomChildren, _requested, _requiredBy, _resolved, _spec, _where, author, browser, bugs, bundlesize, dependencies, description, devDependencies, homepage, jsdelivr, keywords, license, main, name, repository, scripts, typings, unpkg, version, default */
 /***/ (function(module) {
 
-module.exports = JSON.parse("{\"name\":\"axios\",\"version\":\"0.21.4\",\"description\":\"Promise based HTTP client for the browser and node.js\",\"main\":\"index.js\",\"scripts\":{\"test\":\"grunt test\",\"start\":\"node ./sandbox/server.js\",\"build\":\"NODE_ENV=production grunt build\",\"preversion\":\"npm test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\",\"postversion\":\"git push && git push --tags\",\"examples\":\"node ./examples/server.js\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"fix\":\"eslint --fix lib/**/*.js\"},\"repository\":{\"type\":\"git\",\"url\":\"https://github.com/axios/axios.git\"},\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"author\":\"Matt Zabriskie\",\"license\":\"MIT\",\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"homepage\":\"https://axios-http.com\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"jsdelivr\":\"dist/axios.min.js\",\"unpkg\":\"dist/axios.min.js\",\"typings\":\"./index.d.ts\",\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}]}");
+module.exports = JSON.parse("{\"_args\":[[\"axios@0.21.4\",\"D:\\\\fuad.fahim\\\\erpdev\"]],\"_development\":true,\"_from\":\"axios@0.21.4\",\"_id\":\"axios@0.21.4\",\"_inBundle\":false,\"_integrity\":\"sha512-ut5vewkiu8jjGBdqpM44XxjuCjq9LAKeHVmoVfHVzy8eHgxxq8SbAVQNovDA8mVi05kP0Ea/n/UzcSHcTJQfNg==\",\"_location\":\"/axios\",\"_phantomChildren\":{},\"_requested\":{\"type\":\"version\",\"registry\":true,\"raw\":\"axios@0.21.4\",\"name\":\"axios\",\"escapedName\":\"axios\",\"rawSpec\":\"0.21.4\",\"saveSpec\":null,\"fetchSpec\":\"0.21.4\"},\"_requiredBy\":[\"#DEV:/\"],\"_resolved\":\"https://registry.npmjs.org/axios/-/axios-0.21.4.tgz\",\"_spec\":\"0.21.4\",\"_where\":\"D:\\\\fuad.fahim\\\\erpdev\",\"author\":{\"name\":\"Matt Zabriskie\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}],\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"description\":\"Promise based HTTP client for the browser and node.js\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"homepage\":\"https://axios-http.com\",\"jsdelivr\":\"dist/axios.min.js\",\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"license\":\"MIT\",\"main\":\"index.js\",\"name\":\"axios\",\"repository\":{\"type\":\"git\",\"url\":\"git+https://github.com/axios/axios.git\"},\"scripts\":{\"build\":\"NODE_ENV=production grunt build\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"examples\":\"node ./examples/server.js\",\"fix\":\"eslint --fix lib/**/*.js\",\"postversion\":\"git push && git push --tags\",\"preversion\":\"npm test\",\"start\":\"node ./sandbox/server.js\",\"test\":\"grunt test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\"},\"typings\":\"./index.d.ts\",\"unpkg\":\"dist/axios.min.js\",\"version\":\"0.21.4\"}");
 
 /***/ }),
 
@@ -18654,6 +18654,14 @@ __webpack_require__.r(__webpack_exports__);
         measurement_complete_dt: null
       },
       number_of_wash: 1,
+      // shrinkage_sheet: 0,
+      shrinkage_sheets: [{
+        'id': '0',
+        'name': '100%Cotton'
+      }, {
+        'id': '1',
+        'name': 'Spandex'
+      }],
       loader: true,
       btnLoader: false,
       inspection_data: null,
@@ -18706,6 +18714,7 @@ __webpack_require__.r(__webpack_exports__);
       common_before_wash_length: [],
       common_before_wash_width: [],
       shrinkage_group: [],
+      shrinkage_group_data: [],
       filter_roll_no: null,
       filter_sup_roll_no: null,
       filter_inv_yds: null,
@@ -18720,6 +18729,7 @@ __webpack_require__.r(__webpack_exports__);
   created: function created() {
     this.invoice_no = this.item.inv_no;
     this.clr_name = this.item.ref_clr_name;
+    this.item.shrinkage_sheet = this.item.shrinkage_sheet == '' ? '0' : this.item.shrinkage_sheet;
     this.getFabricRollData();
   },
   computed: {
@@ -18900,7 +18910,9 @@ __webpack_require__.r(__webpack_exports__);
           _this6.order_list = response.data.order_list;
           _this6.po_list = response.data.po_list;
           _this6.pi_list = response.data.gate_id_details;
-          _this6.shrinkage_group = response.data.shrinkage_group;
+          // this.shrinkage_group = response.data.shrinkage_group;
+          _this6.shrinkage_group_data = response.data.shrinkage_group;
+          _this6.filterShrinkageGroup('load');
           _this6.loader = false;
           if (Object.values(_this6.inspection_data).length > 0) {
             _this6.number_of_wash = Object.values(_this6.inspection_data[0].wash_data).length;
@@ -19040,11 +19052,18 @@ __webpack_require__.r(__webpack_exports__);
             return stage.stage == "many";
           });
         }
-        console.log(avg_shrinkage_length, avg_shrinkage_width, shrinkage_group);
+        // console.log(shrinkage_group);
+        /*if(this.item.b_id == '68' && this.item.shrinkage_sheet == '1'){
+            shrinkage_group = Object.values(shrinkage_group).filter(stage => stage.buyer_id == "68");
+        }else{
+            shrinkage_group = Object.values(shrinkage_group).filter(stage => stage.buyer_id == "0");
+        }*/
+        // console.log(shrinkage_group);
+        // console.log(avg_shrinkage_length,avg_shrinkage_width,shrinkage_group);
         Object.values(shrinkage_group).forEach(function (val) {
           if ((val.min_length_percentage <= avg_shrinkage_length && val.max_length_percentage >= avg_shrinkage_length || val.max_length_percentage <= avg_shrinkage_length && val.min_length_percentage >= avg_shrinkage_length) && (val.min_width_percentage <= avg_shrinkage_width && val.max_width_percentage >= avg_shrinkage_width || val.max_width_percentage <= avg_shrinkage_width && val.min_width_percentage >= avg_shrinkage_width)) {
             row.shrinkage_group = val.group;
-            console.log(val.group);
+            // console.log(val.group);
           }
         });
       }
@@ -19061,7 +19080,9 @@ __webpack_require__.r(__webpack_exports__);
       if (counter === 0) {
         self.btnLoader = true;
         axios.post("/store_inventory/inspection/fabric-inspection-bulk-store", {
-          inspection_data: this.inspection_data
+          inspection_data: this.inspection_data,
+          shrinkage_sheet: this.item.shrinkage_sheet,
+          gate_id: this.item.gate_id
         }).then(function (response) {
           $.notify(response.data.message, response.data.type);
           self.btnLoader = false;
@@ -19077,6 +19098,32 @@ __webpack_require__.r(__webpack_exports__);
       } else {
         $.notify('Please select order', 'error');
       }
+    },
+    filterShrinkageGroup: function filterShrinkageGroup(type) {
+      var _this7 = this;
+      if (this.item.b_id == '68' && this.item.shrinkage_sheet == '1') {
+        this.shrinkage_group = Object.values(this.shrinkage_group_data).filter(function (stage) {
+          return stage.buyer_id == "68";
+        });
+      } else {
+        this.shrinkage_group = Object.values(this.shrinkage_group_data).filter(function (stage) {
+          return stage.buyer_id == "0";
+        });
+      }
+      if (type == 'change') {
+        $('.app-loader').show();
+        Object.values(this.inspection_data).forEach(function (row) {
+          if (row.avg_shrinkage_length != null && row.avg_shrinkage_width != null) {
+            _this7.calculate_shrinkage_group(row);
+          }
+        });
+        $('.app-loader').hide();
+      }
+    },
+    shrinkageGroupOnChange: function shrinkageGroupOnChange() {
+      // $('.app-loader').show();
+      this.filterShrinkageGroup('change');
+      // $('.app-loader').hide();
     }
   }
 });
@@ -58881,7 +58928,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-md-7",
+    staticClass: "col-md-6 pr-0",
     staticStyle: {
       display: "flex",
       "align-items": "start"
@@ -58912,7 +58959,7 @@ var render = function render() {
       "font-size": "1.2em"
     }
   }, [_vm._v("\n                                        " + _vm._s(_vm.pi_list[0].art_name) + "\n                                    ")]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2"
+    staticClass: "col-md-1 pr-0"
   }, [_c("button", {
     staticClass: "btn bg-success btn-sm",
     attrs: {
@@ -58929,7 +58976,38 @@ var render = function render() {
       "aria-hidden": "true"
     }
   })])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-3",
+    staticClass: "col-sm-2 pr-0"
+  }, [_vm.item.b_id == "68" ? _c("div", {
+    staticClass: "form-group has-float-label select-search-group",
+    staticStyle: {
+      background: "red"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.shrinkage_sheets,
+      label: "name",
+      reduce: function reduce(sheet) {
+        return sheet.id;
+      },
+      id: "shrinkage_sheet",
+      placeholder: ""
+    },
+    on: {
+      input: _vm.shrinkageGroupOnChange
+    },
+    model: {
+      value: _vm.item.shrinkage_sheet,
+      callback: function callback($$v) {
+        _vm.$set(_vm.item, "shrinkage_sheet", $$v);
+      },
+      expression: "item.shrinkage_sheet"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "shrinkage_sheet"
+    }
+  }, [_vm._v("Sheet ")])], 1) : _vm._e()]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3 pr-0",
     staticStyle: {
       display: "flex",
       "justify-content": "center",
@@ -58965,7 +59043,7 @@ var render = function render() {
     attrs: {
       "for": "number_of_wash"
     }
-  }, [_vm._v("Number OF Wash")])]), _vm._v(" "), _c("button", {
+  }, [_vm._v("No OF Wash")])]), _vm._v(" "), _c("button", {
     staticClass: "btn btn-primary mx-1",
     attrs: {
       type: "button"
@@ -211918,7 +211996,7 @@ var app = new Vue({
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
+module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
 
 
 /***/ })

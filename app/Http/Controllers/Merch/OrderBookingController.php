@@ -2305,7 +2305,7 @@ class OrderBookingController extends Controller
                         $size = $k;
                     }
 
-
+    
                     if ($style_reference) {
                         $measurement = $k || $k == '0' ? collect($size_measurements)->where('style_reference', $style_reference)->where('size', $size)->first() : '';
                         // dd($style_reference,collect($size_measurements)->where('style_reference', $style_reference),$size,$k);

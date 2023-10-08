@@ -4,6 +4,7 @@ namespace App\Http\Controllers\MachineInventory;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Carbon\Carbon;
 use DB;
 
 class DayEfficiencyController extends Controller
@@ -61,30 +62,112 @@ class DayEfficiencyController extends Controller
     public function edit($id, Request $request)
     {
         $fields = json_decode($request->fields);
+        $startOfTheMonth = Carbon::parse($fields->production_date)->startOfMonth()->format('Y-m-d');
+        $endOfTheMonth = Carbon::parse($fields->production_date)->endOfMonth()->format('Y-m-d');
         $query = DB::table('pt_sewing_daily_line_targets as a')
-            ->leftJoin('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
+            ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
             ->leftJoin('hr_floor as b', 'a.hr_floor_id', 'b.hr_floor_id')
             ->leftJoin('hr_line as c', 'a.hr_line_id', 'c.hr_line_id')
             ->leftJoin('mr_style as e', 'd.stl_id', 'e.stl_id')
             ->leftJoin('mr_product_type as f', 'e.prd_type_id', 'f.prd_type_id')
             ->leftJoin('mr_stl_bom_other_costing as g', 'e.stl_id', 'g.mr_style_stl_id')
             ->leftJoin('mr_order_entry as h', 'd.order_id', 'h.order_id')
-            ->select('a.*', 'b.hr_floor_name', 'c.hr_line_name', 'e.stl_no', 'e.mr_buyer_b_id', 'f.prd_type_name', 'e.stl_smv', 'e.production_smv', 'g.cm', 'h.order_code', 'd.status as d_p_status', 'd.prod_qty as d_p_prod_qty')
+            ->leftJoin('mr_purchase_order as i', 'd.po_id', 'i.po_id')
+            ->select(
+                'a.*',
+                'b.hr_floor_name',
+                'c.hr_line_name',
+                'e.stl_no',
+                'e.mr_buyer_b_id',
+                'f.prd_type_name',
+                'e.stl_smv as production_smv',
+                'e.production_smv as stl_smv',
+                'g.cm',
+                'h.order_code',
+                'd.order_id',
+                'd.status as d_p_status',
+                'd.prod_qty as d_p_prod_qty',
+                'd.po_id',
+                'i.po_no',
+                'd.clr_id',
+                'd.mr_operation_type_id',
+                'd.prod_date as d_prod_date',
+                'd.stl_id',
+                'a.hr_line_id',
+                DB::raw("CONCAT_WS('-',a.hr_line_id, d.hr_unit_id) as group_key")
+            )
+
+            // ->where('d.prod_date', '<=', $fields->production_date)
+            ->where('d.mr_operation_type_id', 2)
+            ->where('d.prod_qty', '>', '0')
+            // ->where('d.prod_unit_id', $fields->unit_id)
             ->where('a.hr_unit_id', $fields->unit_id)
             ->where('a.production_date', $fields->production_date)
+            ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
+            // ->orderBy('c.serial', 'asc')
             ->get();
+        $count_day = DB::table('daily_productions as dp')
+            ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+            ->whereBetween('pt.production_date', [$startOfTheMonth, $endOfTheMonth])
+            ->whereBetween('dp.prod_date', [$startOfTheMonth, $endOfTheMonth])
+            ->where('dp.mr_operation_type_id', 2)
+            ->where('pt.hr_unit_id', $fields->unit_id)
+            ->where('dp.prod_unit_id', $fields->unit_id)
+            ->whereIn('pt.hr_line_id', $query->pluck('hr_line_id')->unique())
+            ->whereIn('dp.stl_id', $query->pluck('stl_id')->unique())
+            ->whereIn('dp.order_id', $query->pluck('order_id')->unique())
+            ->whereIn('dp.po_id', $query->pluck('po_id')->unique())
+            ->whereIn('dp.clr_id', $query->pluck('clr_id')->unique())
+            ->where('dp.status', 'Out')
+            ->get();
+        $countDay = $count_day->groupBy(['hr_line_id', 'stl_id', 'order_id', 'po_id', 'clr_id']);
+        $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', $fields->unit_id)->whereIn('line_id', $query->pluck('hr_line_id')->unique())->get();
+        $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_no']);
+        $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
         $buyers = buyer_by_id();
-        collect($query)->map(function ($q) use ($buyers) {
-            $q->buyer = isset($q->mr_buyer_b_id) ? $buyers[$q->mr_buyer_b_id]->b_name : null;
-            $q->man_hrs_data = isset($q->man_hrs) ? collect(unserialize($q->man_hrs))->keyBy('hour') : null;
-            $q->man_hrs_data_count = isset($q->man_hrs) ? collect(unserialize($q->man_hrs))->max('hour') : 8;
+        $color = material_color_by_id();
+
+        $line_target_data = $query->groupBy(['group_key', 'order_id', 'po_id']);
+
+        $line_target_data = collect($line_target_data)->map(function ($q) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o) {
+            $q = collect($q)->map(function ($a) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o) {
+                $a = collect($a)->map(function ($r) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o) {
+                    $d = collect($r[0])->except(['d_p_status', 'd_p_prod_qty']);
+                    $status_wise_out_qty = $r->groupBy('d_p_status');
+                    $d['buyer'] = isset($r[0]->mr_buyer_b_id) ? $buyers[$r[0]->mr_buyer_b_id]->b_shortname : null;
+                    $d['color_name'] = isset($r[0]->clr_id) ? $color[$r[0]->clr_id]->clr_name : null;
+                    $d['man_hrs'] = isset($r[0]->man_hrs) ? unserialize($r[0]->man_hrs) : null;
+                    $d['total_man_power'] = $r[0]->mo + $r[0]->helper + $r[0]->iron_man;
+                    $d['day_working_hour'] = isset($d['total_man_power']) && $d['total_man_power'] > 0 ? ((collect($d['man_hrs'])->sum('calcResMin') / $d['total_man_power']) / 60) : 0;
+                    $hour_data = explode(".", $d['day_working_hour']) ?? 0;
+                    $d['day_working_hour'] = $hour_data[0] . '.' . (int)ceil(($d['day_working_hour'] - $hour_data[0]) * 60);
+                    $d['sewing_start_date'] = isset($r->where('mr_operation_type_id', 2)->where('d_p_status', 'Out')->sortBy('d_prod_date')->first()->d_prod_date) ? $r->where('mr_operation_type_id', 2)->where('d_p_status', 'Out')->sortBy('d_prod_date')->first()->d_prod_date : null;
+                    // $d['sewing_end_date'] = isset($r->where('mr_operation_type_id', 2)->where('d_p_status', 'Out')->sortBy('d_prod_date')->first()->d_prod_date) ? $r->where('mr_operation_type_id', 2)->where('d_p_status', 'Out')->sortByDesc('d_prod_date')->first()->d_prod_date : null;
+                    // $diff = $d['sewing_end_date'] != null && $d['sewing_start_date'] != null ? strtotime($d['sewing_end_date']) - strtotime($d['sewing_start_date']) : null;
+                    // $diff =$d['sewing_end_date'] != null && $d['sewing_start_date'] != null ? abs(round($diff / 86400)) + 1 : null;
+                    $d['running_days'] = isset($countDay[$r[0]->hr_line_id][$r[0]->stl_id][$r[0]->order_id][$r[0]->po_id][$r[0]->clr_id]) ? $countDay[$r[0]->hr_line_id][$r[0]->stl_id][$r[0]->order_id][$r[0]->po_id][$r[0]->clr_id]->count() : null;
+                    $d['out_d_p_prod_qty'] = isset($status_wise_out_qty['Out']) ? $status_wise_out_qty['Out']->sum('d_p_prod_qty') : null;
+                    $d['in_d_p_prod_qty'] = isset($status_wise_out_qty['In']) ? $status_wise_out_qty['In']->sum('d_p_prod_qty') : null;
+                    $d['efficiency_percentage'] = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((($d['out_d_p_prod_qty'] * $r[0]->stl_smv) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;
+                    $d['line_cost_as_per_cpm'] =  ($r[0]->stl_smv != 0 && $r[0]->stl_smv != null && $r[0]->stl_smv != '') ? (($r[0]->cm / $r[0]->stl_smv) * (collect($d['man_hrs'])->sum('calcResMin') / 60) * 60) : 0;
+                    if (isset($r[0]->po_id) && $r[0]->po_id != '') {
+                        $line_loading_plan_data = $line_loading_plan_l_p[$r[0]->hr_line_id][$r[0]->po_no] ?? null;
+                        if ($line_loading_plan_data == null) {
+                            $line_loading_plan_data = $line_loading_plan_l_o[$r[0]->hr_line_id][$r[0]->order_code] ?? null;
+                        }
+                    } else {
+                        $line_loading_plan_data = $line_loading_plan_l_o[$r[0]->hr_line_id][$r[0]->order_code] ?? null;
+                    }
+                    $d['plan_target_efficiency'] = isset($line_loading_plan_data) ? $line_loading_plan_data->first()->plan_eff : null;
+                    return $d;
+                })->values();
+                return $a;
+            })->values();
             return $q;
-        });
-        // dd($query);
-        $data['value'] = $query;
+        })->values();
+        $data['value'] = $line_target_data;
         $data['unit_name'] = isset($fields->unit_id) ? unit_by_id()[$fields->unit_id]['hr_unit_short_name'] : null;
         $data['production_date'] = $fields->production_date;
-        $data['count_man_hours'] = $query->max('man_hrs_data_count')-7;
         return $data;
     }
 
@@ -97,6 +180,29 @@ class DayEfficiencyController extends Controller
      */
     public function update(Request $request, $id)
     {
+
+        DB::beginTransaction();
+        try {
+            DB::table('pt_sewing_daily_line_targets')
+                ->where('id', $id)
+                ->update([
+                    'man_hrs' => isset($request->man_hrs) ? serialize($request->man_hrs) : null,
+                    'total_man_hrs' => $request->total_man_hrs ?? null,
+                    'mo' => $request->mo ?? null,
+                    'helper' => $request->helper ?? null,
+                    'iron_man' => $request->iron_man ?? null,
+                ]);
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully Update';
+            return $data;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
     }
 
     /**
@@ -108,5 +214,33 @@ class DayEfficiencyController extends Controller
     public function destroy($id)
     {
         //
+    }
+    public function get_sewing_daily_line_targets($id)
+    {
+        $data['value'] = DB::table('pt_sewing_daily_line_targets')->select('man_hrs', 'total_man_hrs', 'mo', 'helper', 'iron_man')->where('id', $id)->first();
+        $data['value']->man_hrs = isset($data['value']->man_hrs) ? unserialize($data['value']->man_hrs) : null;
+        return $data;
+    }
+    public function day_efficiency_remarks_update(Request $request, $id)
+    {
+
+        DB::beginTransaction();
+        try {
+            DB::table('pt_sewing_daily_line_targets')
+                ->where('id', $id)
+                ->update([
+                    'remarks' => $request->remarks ?? null,
+                ]);
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully Update';
+            return $data;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
     }
 }

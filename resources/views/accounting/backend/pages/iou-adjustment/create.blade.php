@@ -72,9 +72,15 @@
                                             @foreach ($iou_data->po as $key => $value)
 
                                                 @php
-                                                //dd($value->relPoAttachment);
+                                                // dd($value);
                                                     $poAttachment = $value->relPoAttachment->where('bill_type','po');
-                                                    $adjustment_amount = isset($po_amount[$value->id]) ? ($po_amount[$value->id] - ($value->pivot->aj_amount ?? 0)) : 0;
+                                                    if($iou_data->is_service == 1)
+                                                    {
+                                                        $adjustment_amount = $value->gross_price;
+                                                    }else{
+                                                        $adjustment_amount = isset($po_amount[$value->id]) ? ($po_amount[$value->id] - ($value->pivot->aj_amount ?? 0)) : 0;
+                                                    }
+
                                                     $total_adjustment_amount += $adjustment_amount;
                                                 @endphp
                                                 <tr>

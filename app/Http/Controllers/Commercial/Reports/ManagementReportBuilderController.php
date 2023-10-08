@@ -3431,11 +3431,18 @@ class ManagementReportBuilderController extends Controller
 
         $master_data = DB::table('mr_purchase_order as x')
         ->leftJoin('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
-        ->leftJoin('hr_unit as hu','o.unit_id','hu.hr_unit_id')
+        // ->leftJoin('hr_unit as hu','o.unit_id','hu.hr_unit_id')
         ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
         ->leftJoin('mr_country as des', 'x.po_delivery_country','des.cnt_id')
         ->leftJoin('mbmcomm.export_child_po_info as epo', 'x.po_id','epo.mr_purchase_order_id')
         ->leftJoin('mbmcomm.export_master as e', 'epo.export_master_id','e.id')
+        ->leftJoin('cm_file as file', 'e.file_id', '=', 'file.id')
+        ->leftJoin('hr_unit as hu', 'file.hr_unit', '=', 'hu.hr_unit_id')
+        ->leftJoin('cm_sales_contract as sc', 'e.cm_sales_contract_id', 'sc.id')
+        ->leftJoin('bank as lean_bnk', 'sc.lc_open_bank_id', '=', 'lean_bnk.id')
+        ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', 'elc.id')
+        ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+
         ->selectRaw("x.po_id,hu.hr_unit_short_name as unit,(CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
             WHEN mb.b_shortname = 'H&M' THEN 'HNM'
             WHEN mb.b_shortname = 'G-STAR' THEN 'GST'
@@ -3502,7 +3509,12 @@ class ManagementReportBuilderController extends Controller
                 OR des.cnt_name = 'Korea'
                 OR des.cnt_name = 'Canada'
                 ) THEN LAST_DAY(DATE_ADD(e.ex_factory_date,INTERVAL 63 DAY))
-                ELSE DATE_ADD(e.ex_factory_date, INTERVAL (10 + mb.ageing) DAY) END) as export_expected_dt,epo.value as export_value,e.invoice_no as invno,epo.inv_qty
+                ELSE DATE_ADD(e.ex_factory_date, INTERVAL (10 + mb.ageing) DAY) END) as export_expected_dt,epo.value as export_value,
+                e.invoice_no as invno,epo.inv_qty,
+                CASE WHEN COALESCE(lean_bnk.short_code,leanb.short_code)='DBL' THEN 'DBM'
+                WHEN COALESCE(lean_bnk.short_code,leanb.short_code)='HSBC' THEN 'HBC'
+                ELSE COALESCE(lean_bnk.short_code,leanb.short_code) END
+                 as bank
             ")
         ->whereRaw("(CASE WHEN mb.b_shortname = 'LEVIS' AND (
         des.cnt_name = 'Turkey'
@@ -3533,7 +3545,7 @@ class ManagementReportBuilderController extends Controller
         ) THEN LAST_DAY(DATE_ADD(x.po_ex_fty,INTERVAL 63 DAY))
         ELSE DATE_ADD(x.po_ex_fty, INTERVAL (10 + mb.ageing) DAY) END) BETWEEN ? AND ?",[$from_date,$to_date])
         ->when($unit_id != '',function($q) use ($unit_id){
-            $q->where('o.unit_id',$unit_id);
+            $q->where('file.hr_unit',$unit_id);
         })
         ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
             $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
@@ -3546,10 +3558,12 @@ class ManagementReportBuilderController extends Controller
             $po->export_value = collect($q)->sum('export_value') == 0 ? 0 : number_format(collect($q)->sum('export_value'),2,'.','');
             $po->inv_qty   = collect($q)->sum('inv_qty');
             $po->export_expected_dt   = collect($q)->count() > 0 ? collect($q)->sortByDesc('export_expected_dt')->first()->export_expected_dt : null;
+            $po->unit   = collect($q)->count() > 0 ? collect($q)->pluck('unit')->all()[0] : '';
+            $po->bank   = collect($q)->count() > 0 ? collect($q)->pluck('bank')->all()[0] : '';
             $po->invno   = implode(',',collect($q)->pluck('invno')->all());
             return $po;
         });
-       
+
         $not_export = collect($master_data)->whereNull('export_expected_dt')->pluck('po_no')->unique()->filter()->values()->all();
 
         $oracleDB = oracle_db();
@@ -3560,7 +3574,7 @@ class ManagementReportBuilderController extends Controller
             ->on('EXPORT01B.invdt', 'EXPORT123_ERP_INT.invdt');
         })
         ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123_ERP_INT.byr','=','BYER_PAYMENT_PLAN.buyer_name')
-        ->select('EXPORT123_ERP_INT.fno','EXPORT123_ERP_INT.bnk','EXPORT123_ERP_INT.value','EXPORT123_ERP_INT.ram','EXPORT123_ERP_INT.bsd','EXPORT123_ERP_INT.rdt',
+        ->select('EXPORT123_ERP_INT.fno','EXPORT123_ERP_INT.unit','EXPORT123_ERP_INT.bnk','EXPORT123_ERP_INT.value','EXPORT123_ERP_INT.ram','EXPORT123_ERP_INT.bsd','EXPORT123_ERP_INT.rdt',
         'EXPORT123_ERP_INT.ex_fty','EXPORT123_ERP_INT.REMRKS','EXPORT123_ERP_INT.byr','EXPORT123_ERP_INT.invno',
         DB::raw("to_char(EXPORT123_ERP_INT.invdt,'yyyy-mm-dd') AS invdt"),
         DB::raw("to_char(EXPORT123_ERP_INT.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
@@ -3604,12 +3618,14 @@ class ManagementReportBuilderController extends Controller
         })
         ->get();
         $erp_master_data = collect($master_data)->whereNotNull('export_expected_dt')->values();
-        
+
         $oracle_master_data =  collect($master_data)->whereNull('export_expected_dt')->map(function($po) use ($expected_po){
             $export = collect($expected_po)->where('br4',$po->po_no);
             $po->export_value = $export->count() > 0 ? number_format($export->sum('po_value'),2,'.','') : 0;
             $po->inv_qty   = $export->count() > 0 ? $export->sum('qty') : 0;
             $po->export_expected_dt   = $export->count() > 0 ? $export->sortByDesc('expected_dt')->first()->expected_dt : null;
+            $po->unit   = $export->count() > 0 ? ($export->pluck('unit')->all()[0] == 'CEG' ? 'CEIL' : $export->pluck('unit')->all()[0]) : '';
+            $po->bank   = $export->count() > 0 ? $export->pluck('bnk')->all()[0] : '';
             $po->invno   = $export->count() > 0 ? rtrim(implode(',',$export->pluck('invno')->all()),',') : '';
             return $po;
         })->whereNotNull('export_expected_dt')->values();

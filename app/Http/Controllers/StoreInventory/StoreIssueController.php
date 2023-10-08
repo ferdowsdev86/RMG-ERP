@@ -234,11 +234,14 @@ class StoreIssueController extends Controller
                         $grn_price = number_format($grnInfo->a/$grnInfo->q, 3, '.', '');
                         if(isset($value['approved_consumption']) && $value['approved_consumption'] > 0){
                             $grn_per_price = number_format($grn_price * $value['approved_consumption'], 3, '.', '');
-                        }elseif($request->item_type != 1 && isset($value['uom_name']) &&$value['uom_name'] != 'Piece'){
+                        }elseif($request->item_type != 1 && isset($value['uom_name']) && $value['uom_name'] != 'Piece'){
                             $grn_per_price = number_format($grn_price * $value['unit_consumption'], 3, '.', '');
+                        }elseif($value['item_name'] == 'Thread'){
+                            $grn_per_price = number_format($grn_price / 8.33, 3, '.', '');
                         }
                     }
                 }
+                // dd($grn_price, $grn_per_price);
                 $singleInv = array_values($inv_segment)[0];
                 $singleInv['group'] = $singleInv['order_id'].$singleInv['item_id'];
                 $singleInv['issue_qty'] = $value['qty'];

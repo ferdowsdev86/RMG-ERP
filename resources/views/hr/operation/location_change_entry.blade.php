@@ -24,11 +24,17 @@
             <div class="panel-body">
                 {{ Form::open(['url'=>'hr/operation/location_change/entry', 'class'=>'form-horizontal', 'method'=>'POST']) }}
                     <div class="row"> 
-                        <div class="col-sm-3">
+                        <div class="col-sm-6">
                             <div class="form-group has-required has-float-label select-search-group">
+                                {{ Form::select('employee_ids[]', [], null, ['id'=>'employee_id', 'class'=> 'associates no-select form-control', 'required'=>'required', 'multiple'=>true]) }}  
+                                <label for="employee_id"> Associate's ID </label>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <!-- <div class="form-group has-required has-float-label select-search-group">
                                 {{ Form::select('employee_id', [], null, ['placeholder'=>'Select Associate\'s ID', 'id'=>'employee_id', 'class'=> 'associates no-select form-control', 'required'=>'required']) }}  
                                 <label for="employee_id"> Associate's ID </label>
-                            </div> 
+                            </div> --> 
 
                             
                             <div class="form-group has-float-label select-search-group">
@@ -85,7 +91,7 @@
                             </div> 
                             
                         </div>
-                        <div class="col-sm-6">
+                        <!-- <div class="col-sm-6">
                             <div class="user-details-block" style="padding-top: 1rem;">
                                 <div class="user-profile text-center mt-0">
                                     <img id="avatar" class="avatar-130 img-fluid" src="{{ asset('assets/images/user/09.jpg') }} " onerror="this.onerror=null;this.src='{{ asset("assets/images/user/09.jpg") }}';">
@@ -104,7 +110,7 @@
                                  
                                 </div>
                             </div>
-                        </div>  
+                        </div> -->  
                
                     </div>
                 {{ Form::close() }}
@@ -130,7 +136,7 @@
         }
         //datepicker end
 
-        $(document).on('change', '#employee_id', function(){ 
+        /*$(document).on('change', '#employee_id', function(){ 
             var url = '{{url("/")}}'; 
             if( $(this).val() != ''){
                 $.ajax({
@@ -155,7 +161,7 @@
                 });
             }
 
-        });
+        });*/
 
 
         $('body').on('change', '.to_date', function(){           

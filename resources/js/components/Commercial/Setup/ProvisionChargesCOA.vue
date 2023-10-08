@@ -61,7 +61,22 @@
                                                             {{ (parseInt(row_index) + parseInt(1)) }}
                                                         </template>
                                                         <template v-else-if="column.type === 'text'">
+                                                            <template v-if="column.key === 'calculation'">
+                                                                <button type="button"  class="btn btn-primary btn-sm" v-if="parseInt(row.calculation) === 1">Include (+)</button>
+                                                                <button type="button"  class="btn btn-danger btn-sm" v-else>Exclude (-)</button>
+                                                            </template>
+                                                            <template v-else-if="column.key === 'imp_exp'">
+                                                                <button type="button"  class="btn btn-success btn-sm" v-if="parseInt(row.imp_exp) === 1">Import</button>
+                                                                <button type="button"  class="btn btn-warning btn-sm" v-else>Export</button>
+                                                            </template>
+                                                            <template v-else-if="column.key === 'provision_status'">
+                                                                <button type="button"  class="btn btn-primary btn-sm" v-if="parseInt(row.provision_status) === 1">Yes</button>
+                                                                <button type="button"  class="btn btn-danger btn-sm" v-else>No</button>
+                                                            </template>
+                                                            <template v-else>
                                                                 {{ row[column.key] }}
+                                                            </template>
+
                                                         </template>
                                                         <template v-else-if="column.type === 'link'">
                                                             <a :href="column.url">{{ row[column.key] }}</a>
@@ -81,9 +96,6 @@
                                                                 <div class="dropdown-menu dropdown-button-menu">
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="editItem(row)"><i class="ace-icon fa fa-pencil bigger-120"></i> <span class="text-black">Edit</span>
-                                                                    </a>
-                                                                    <a type="button" v-if="attributes.super_admin" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="deleteItem(row)"><i class="text-danger fa fa-trash bigger-120"></i> <span class="text-black">Delete</span>
                                                                     </a>
 
                                                                 </div>
@@ -144,7 +156,7 @@
 
         <div id="splTrack-modal" v-if="dialog" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
             class="modal fade show" style="display: block;padding-left: 0px;background: rgba(0, 0, 0, 0.5);overflow: scroll;" aria-modal="true">
-            <div class="modal-dialog modal-lg right-modal-width" role="document" >
+            <div class="modal-dialog modal-md right-modal-width" role="document" >
                 <div class="modal-content">
                     <div class="modal-header bg-primary text-white">
                         <h5 class="modal-title right-modal-title text-center capitalize text-white" id="modal-title-right"> {{ modalTitle }} </h5>
@@ -157,9 +169,9 @@
                             <div class="modal-body" style="padding: 10px 0 0 0;">
                                 <div class="container-fluid pt-3">
                                     <div class="row">
-                                        <div class="col-md-4">
+                                        <div class="col-md-12">
                                             <div class="form-group has-required has-float-label">
-                                                <input type="text" id="type_name" class="form-control text-right" v-model="fields.type_name" autocomplete="off" />
+                                                <input type="text" id="type_name" class="form-control" v-model="fields.type_name" autocomplete="off" />
                                                 <label for="type_name">Type Name</label>
                                             </div>
                                         </div>
@@ -172,22 +184,34 @@
                                         </div>
                                         <div class="col-md-12">
                                             <div class="form-group has-required has-float-label">
-                                                <v-select v-model="fields.imp_bill_cat_id" :options="attributes.categories" label="cat_name" :reduce="(bank) => bank.id" id="imp_bill_cat_id" placeholder="Select Please">
+                                                <v-select v-model="fields.calculation" :options="calculations" label="key" :reduce="(cal) => cal.value" id="calculation" placeholder="Select Please">
                                                 </v-select>
-                                                <label for="bank_id">Bill Category</label>
+                                                <label for="calculation">Calculation (+/-)</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12">
+                                            <div class="form-group has-required has-float-label">
+                                                <v-select v-model="fields.imp_exp" :options="import_export" label="key" :reduce="(cal) => cal.value" id="imp_exp" placeholder="Select Please">
+                                                </v-select>
+                                                <label for="imp_exp">Import/Export</label>
                                             </div>
                                         </div>
 
-                                        <div class="col-md-4">
+                                        <div class="col-md-12">
                                             <div class="form-group has-required has-float-label">
-                                                <input type="number" min="0" id="lc_charge" class="form-control text-right" v-model="fields.lc_charge" autocomplete="off" />
-                                                <label for="lc_charge">LC Charge (%)</label>
+                                                <v-select v-model="fields.provision_status" :options="provision" label="key" :reduce="(cal) => cal.value" id="provision_status" placeholder="Select Please">
+                                                </v-select>
+                                                <label for="provision_status">Is Provision?</label>
                                             </div>
                                         </div>
-                                        <div class="col-md-4">
-                                            <div class="form-group has-required has-float-label">
-                                                <input type="date" id="exc_date" class="form-control text-right" v-model="fields.exc_date" autocomplete="off" />
-                                                <label for="exc_date">Date</label>
+                                        <div class="col-md-12" v-if="fields.provision_status === 1">
+                                            <div class="form-group has-float-label">
+                                                <v-select v-model="fields.coa_id"
+                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                    placeholder="Select Account...">
+                                                </v-select>
+                                                <label for="coa_id">Ledger Account</label>
                                             </div>
                                         </div>
                                     </div>
@@ -224,7 +248,9 @@ export default {
             lc_list:[],
             viewData:[],
             editIndex:'',
-            
+            calculations:[{key:'Include (+)',value:1},{key:'Exclude (-)',value:2}],
+            import_export:[{key:'Import',value:1},{key:'Export',value:2}],
+            provision:[{key:'Yes',value:1},{key:'No',value:0}],
             top: "0px",
             left: "0px",
             defaultOrder: "",
@@ -245,34 +271,50 @@ export default {
                         textAlign:'center'
                     },
                     {
-                        title: "Bank",
+                        title: "Type Name",
                         type: "text",
-                        key: "bank",
+                        key: "type_name",
                         isVisible: true,
                         orderable: true,
-                        textAlign:'left'
+                        textAlign:'center'
                     },
                     {
-                        title: "Exchange Rate ($)",
+                        title: "Category",
                         type: "text",
-                        key: "exc_rate",
+                        key: "cat_name",
                         isVisible: true,
                         orderable: true,
-                        textAlign:'right'
+                        textAlign:'center'
                     },
                     {
-                        title: "LC Charge (%)",
+                        title: "COA",
                         type: "text",
-                        key: "lc_charge",
+                        key: "coa",
                         isVisible: true,
                         orderable: true,
-                        textAlign:'right'
+                        textAlign:'center'
                     },
 
                     {
-                        title: "Date",
+                        title: "Calculation",
                         type: "text",
-                        key: "exc_date",
+                        key: "calculation",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Import/Export",
+                        type: "text",
+                        key: "imp_exp",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Is Provision",
+                        type: "text",
+                        key: "provision_status",
                         isVisible: true,
                         orderable: true,
                         textAlign:'center'
@@ -412,64 +454,72 @@ export default {
         addItem(){
             this.fields = {
                 id:"",
-                bank_id:"",
-                exc_rate:"",
-                lc_charge:"",
-                exc_date: this.attributes.date
+                imp_bill_cat_id:"",
+                type_name:"",
+                calculation:1,
+                imp_exp:"",
+                provision_status:0,
+                coa_id:''
             };
             this.dialog = true;
             this.modalType = 'Add';
-            this.modalTitle = `Bank LC Charge Entry`;
+            this.modalTitle = `Bill Type Entry`;
             this.editIndex = '';
         },
         editItem(data){
             this.fields = {
                 id:data.id,
-                bank_id:data.bank_id,
-                exc_rate:data.exc_rate,
-                lc_charge:data.lc_charge,
-                exc_date: data.exc_date
+                imp_bill_cat_id: data.imp_bill_cat_id,
+                type_name:data.type_name,
+                calculation:parseInt(data.calculation),
+                imp_exp:parseInt(data.imp_exp),
+                provision_status:parseInt(data.provision_status),
+                coa_id: data.coa_id ? parseInt(data.coa_id) : null
             };
             this.dialog = true;
             this.modalType = 'Edit';
-            this.modalTitle = `Bank LC Charge Edit`;
+            this.modalTitle = `Bill Type Edit - ${data.type_name}`;
         },
 
         save(){
-            if(this.fields.bank_id)
+            if(this.fields.type_name)
             {
-                if(this.fields.exc_date)
+                if(this.fields.imp_bill_cat_id)
                 {
-                    if(parseFloat(this.fields.exc_rate) > 0)
+                    if(this.fields.calculation)
                     {
-                        if(parseFloat(this.fields.lc_charge) > 0)
+                        if(this.fields.imp_exp)
                         {
-                            this.btnLoader = true;
-                            axios.post('provision-charges-coa',this.fields)
-                            .then(res => {
-                                this.btnLoader = false;
-                                $.notify(res.data.message,res.data.status);
-                                if(res.data.status === 'success')
-                                {
-                                    this.dialog=false;
-                                    this.getListData();
-                                }
-
-                            })
-                            .catch(err=>{
-                                console.log(err);
-                            });
+                            if(this.fields.provision_status)
+                            {
+                                this.btnLoader = true;
+                                axios.post('provision-charges-coa',this.fields)
+                                .then(res => {
+                                    this.btnLoader = false;
+                                    $.notify(res.data.message,res.data.status);
+                                    if(res.data.status === 'success')
+                                    {
+                                        this.dialog=false;
+                                        this.getListData();
+                                    }
+                                })
+                                .catch(err=>{
+                                    console.log(err);
+                                });
+                            }else{
+                                $.notify('Is provision is required','error');
+                            }
                         }else{
-                            $.notify('The LC charge percentage is required','error');
+                            $.notify('Import/Export is required','error');
                         }
                     }else{
-                        $.notify('The exchange rate is required','error');
+                        $.notify('Calculation is required','error');
                     }
                 }else{
-                    $.notify('Date is required','error');
+                    $.notify('Category is required','error');
                 }
             }else{
-                $.notify('Bank is required','error');
+                $.notify('Type name is required','error');
             }
         },
 

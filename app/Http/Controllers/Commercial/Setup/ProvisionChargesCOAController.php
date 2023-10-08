@@ -5,6 +5,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\Commercial\ImportBillCategoryType;
 
 class ProvisionChargesCOAController extends Controller
 {
@@ -14,29 +15,31 @@ class ProvisionChargesCOAController extends Controller
     }
     public function index()
     {
-        $data['banks'] = DB::table('bank')->where('status',1)->get();
+        $data['categories'] = DB::table('mbmcomm.import_bill_categories')->select('id','cat_name')->where('status','1')->get();
+        $getAllGroupAndLedgers = getAllGroupAndLedgers();
+        $data['chart_of_accounts'] = chartOfAccountsWithGroup([], 0, $getAllGroupAndLedgers, []);
         $data['super_admin'] = auth()->user()->hasRole('Super Admin');
         $data['date'] = date('Y-m-d');
-        return view('commercial.setup.daily_bank_lc_charge',compact('data'));
+        return view('commercial.setup.provision_charges_coa',compact('data'));
     }
 
     public function dataTable(Request $request)
     {
-        $query = DB::table('mbmcomm.bank_lc_charge as blc')
-        ->select('blc.*','b.bank_name as bank')
-        ->leftJoin('bank as b','blc.bank_id','b.id')
+        $query = DB::table('mbmcomm.import_bill_category_types as bct')
+        ->selectRaw("bct.*,ibc.cat_name,CONCAT(coa.name,' - ',coa.code) as coa")
+        ->leftJoin('mbmcomm.import_bill_categories as ibc','bct.imp_bill_cat_id','ibc.id')
+        ->leftJoin('pms.chart_of_accounts as coa','bct.coa_id','coa.id')
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
-                $o->where('b.short_code', 'like', "%{$request->search}%")
-                ->orWhere('b.bank_name', 'like', "%{$request->search}%")
-                ->orWhere('blc.exc_date', 'like', "%{$request->search}%");
+                $o->where('bct.type_name', 'like', "%{$request->search}%")
+                ->orWhere('ibc.cat_name', 'like', "%{$request->search}%");
             });
         })
         ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
             $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
         })
         ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
-            $q->orderByDesc('blc.id');
+            $q->orderByDesc('bct.id');
         });
 
         if ($request->per_page == 'All' && $query->count() > 0) {
@@ -55,23 +58,17 @@ class ProvisionChargesCOAController extends Controller
     public function store(Request $request)
     {
         $data['status']='error';
-
-        if(DB::table('mbmcomm.bank_lc_charge')->where([['bank_id',$request->bank_id],['exc_date',$request->exc_date]])->exists())
-        {
-            $data['message'] = "This bank today data already entered";
-        }else{
-            $result = DB::table('mbmcomm.bank_lc_charge')
-            ->updateOrInsert( ['id' => $request->id],
-            [
-                'bank_id' => $request->bank_id,
-                'exc_rate' => $request->exc_rate,
-                'lc_charge' => $request->lc_charge,
-                'exc_date' => $request->exc_date,
-                'created_by'=> auth()->user()->id,
-                'updated_by'=> auth()->user()->id,
-                'created_at' => date('Y-m-d H:i:s'),
-                'updated_at' => date('Y-m-d H:i:s'),
-            ]);
+        try {
+   
+            $result = ImportBillCategoryType::updateOrCreate(
+                ['id' => $request->id,'type_name'=>$request->type_name,'imp_bill_cat_id'=>$request->imp_bill_cat_id],
+                collect($request->all())->merge([
+                    'created_by'=> auth()->user()->id,
+                    'updated_by'=> $request->id ? auth()->user()->id : null,
+                    'created_at' => date('Y-m-d H:i:s'),
+                    'updated_at' => $request->id ? date('Y-m-d H:i:s') : null,
+                ])->all()
+            );
             if($result)
             {
                 $data['status']='success';
@@ -79,23 +76,9 @@ class ProvisionChargesCOAController extends Controller
             }else{
                 $data['message'] = "Failed to save data";
             }
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
         }
-
-        return response()->json($data);
-    }
-
-    public function destroy($id)
-    {
-        $data['status']='error';
-        $result = BankLcCharge::findOrFail($id)->delete();
-        if($result)
-        {
-            $data['status']='success';
-            $data['message'] = "Data has been deleted";
-        }else{
-            $data['message'] = "Failed to delete data";
-        }
-
         return response()->json($data);
     }
 

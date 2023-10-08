@@ -2600,10 +2600,10 @@ module.exports = {
 /*!*****************************************!*\
   !*** ./node_modules/axios/package.json ***!
   \*****************************************/
-/*! exports provided: _args, _development, _from, _id, _inBundle, _integrity, _location, _phantomChildren, _requested, _requiredBy, _resolved, _spec, _where, author, browser, bugs, bundlesize, dependencies, description, devDependencies, homepage, jsdelivr, keywords, license, main, name, repository, scripts, typings, unpkg, version, default */
+/*! exports provided: name, version, description, main, scripts, repository, keywords, author, license, bugs, homepage, devDependencies, browser, jsdelivr, unpkg, typings, dependencies, bundlesize, default */
 /***/ (function(module) {
 
-module.exports = JSON.parse("{\"_args\":[[\"axios@0.21.4\",\"D:\\\\fuad.fahim\\\\erpdev\"]],\"_development\":true,\"_from\":\"axios@0.21.4\",\"_id\":\"axios@0.21.4\",\"_inBundle\":false,\"_integrity\":\"sha512-ut5vewkiu8jjGBdqpM44XxjuCjq9LAKeHVmoVfHVzy8eHgxxq8SbAVQNovDA8mVi05kP0Ea/n/UzcSHcTJQfNg==\",\"_location\":\"/axios\",\"_phantomChildren\":{},\"_requested\":{\"type\":\"version\",\"registry\":true,\"raw\":\"axios@0.21.4\",\"name\":\"axios\",\"escapedName\":\"axios\",\"rawSpec\":\"0.21.4\",\"saveSpec\":null,\"fetchSpec\":\"0.21.4\"},\"_requiredBy\":[\"#DEV:/\"],\"_resolved\":\"https://registry.npmjs.org/axios/-/axios-0.21.4.tgz\",\"_spec\":\"0.21.4\",\"_where\":\"D:\\\\fuad.fahim\\\\erpdev\",\"author\":{\"name\":\"Matt Zabriskie\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}],\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"description\":\"Promise based HTTP client for the browser and node.js\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"homepage\":\"https://axios-http.com\",\"jsdelivr\":\"dist/axios.min.js\",\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"license\":\"MIT\",\"main\":\"index.js\",\"name\":\"axios\",\"repository\":{\"type\":\"git\",\"url\":\"git+https://github.com/axios/axios.git\"},\"scripts\":{\"build\":\"NODE_ENV=production grunt build\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"examples\":\"node ./examples/server.js\",\"fix\":\"eslint --fix lib/**/*.js\",\"postversion\":\"git push && git push --tags\",\"preversion\":\"npm test\",\"start\":\"node ./sandbox/server.js\",\"test\":\"grunt test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\"},\"typings\":\"./index.d.ts\",\"unpkg\":\"dist/axios.min.js\",\"version\":\"0.21.4\"}");
+module.exports = JSON.parse("{\"name\":\"axios\",\"version\":\"0.21.4\",\"description\":\"Promise based HTTP client for the browser and node.js\",\"main\":\"index.js\",\"scripts\":{\"test\":\"grunt test\",\"start\":\"node ./sandbox/server.js\",\"build\":\"NODE_ENV=production grunt build\",\"preversion\":\"npm test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\",\"postversion\":\"git push && git push --tags\",\"examples\":\"node ./examples/server.js\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"fix\":\"eslint --fix lib/**/*.js\"},\"repository\":{\"type\":\"git\",\"url\":\"https://github.com/axios/axios.git\"},\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"author\":\"Matt Zabriskie\",\"license\":\"MIT\",\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"homepage\":\"https://axios-http.com\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"jsdelivr\":\"dist/axios.min.js\",\"unpkg\":\"dist/axios.min.js\",\"typings\":\"./index.d.ts\",\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}]}");
 
 /***/ }),
 
@@ -22589,6 +22589,12 @@ $(document).on('click', '.order-new', function () {
         });
       });
       this.showOrderDetailsReportModal(unit, buyer_ids, month_year);
+    },
+    delailsInfoShow: function delailsInfoShow(u, data) {
+      $.each(data, function (b, item) {
+        item.value = 'y';
+      });
+      this.resultData.untrackData[u]['others'] = [];
     },
     //end Capacity Utilization
     //start Load Vs Capacity
@@ -78706,7 +78712,7 @@ var render = function render() {
         staticClass: "table-customization cursor-pointer p-0 line-height-15 tr-right-border"
       }, [_vm._v("\n                                            Var.\n                                        ")])];
     })], 2), _vm._v(" "), _vm._l(unitData, function (d, b) {
-      return _c("tr", {
+      return _vm.resultData.trackData[u][b].value === "y" ? _c("tr", {
         key: b,
         staticClass: "text-center"
       }, [_c("td", {
@@ -78755,8 +78761,40 @@ var render = function render() {
             return _vm.showOrderDetailsReportModal(u, [d[0].b_id]);
           }
         }
-      }, [_vm._v("\n                                        " + _vm._s(_vm.resultData.byrTotal[u][b] ? _vm.resultData.byrTotal[u][b].bTotal : 0) + "\n                                    ")])], 2);
-    }), _vm._v(" "), _c("tr", {
+      }, [_vm._v("\n                                        " + _vm._s(_vm.resultData.byrTotal[u][b] ? _vm.resultData.byrTotal[u][b].bTotal : 0) + "\n                                    ")])], 2) : _vm._e();
+    }), _vm._v(" "), _vm.resultData.untrackData[u]["others"].length > 0 ? _c("tr", [_c("td", {
+      staticClass: "text-left",
+      on: {
+        click: function click($event) {
+          return _vm.delailsInfoShow(u, _vm.resultData.trackData[u]);
+        }
+      }
+    }, [_c("a", {
+      staticClass: "fwb text-indigo5"
+    }, [_vm._v("Others")])]), _vm._v(" "), _c("td", {
+      staticClass: "empty-cell"
+    }), _vm._v(" "), _vm._l(_vm.resultData.untrackData[u]["others"], function (bm, bmkey) {
+      return [_c("td", {
+        staticClass: "cursor-pointer td-fields-text"
+      }, [_c("a", {
+        staticClass: "min-width-td text-indigo5"
+      }, [_vm._v(_vm._s(bm.r_qty))])]), _vm._v(" "), _c("td", {
+        staticClass: "cursor-pointer td-fields-text"
+      }, [_c("a", {
+        staticClass: "min-width-td text-black"
+      }, [_vm._v(_vm._s(bm.o_qty))])]), _vm._v(" "), _c("td", {
+        staticClass: "cursor-pointer td-fields-text tr-right-border"
+      }, [parseInt(bm.per_divi) > 5 ? _c("p", [bm.d_qty < 0 ? _c("a", {
+        staticClass: "min-width-td",
+        "class": !_vm.attributes.reqMonth.includes(bm.month) ? "text-red" : "text-blue5"
+      }, [_vm._v("\n                                                    (" + _vm._s(Math.abs(bm.d_qty)) + ")\n                                                ")]) : _c("a", {
+        staticClass: "min-width-td text-indigo5"
+      }, [_vm._v("\n                                                    " + _vm._s(bm.d_qty) + "\n                                                ")])]) : _vm._e()])];
+    }), _vm._v(" "), _c("td", {
+      staticClass: "empty-cell"
+    }), _vm._v(" "), _c("td", {
+      staticClass: "cursor-pointer"
+    }, [_vm._v("\n                                        " + _vm._s(_vm.resultData.untrackData[u]["order_qty"]) + "\n                                    ")])], 2) : _vm._e(), _vm._v(" "), _c("tr", {
       staticClass: "table-success text-center"
     }, [_c("td", {
       staticClass: "text-left uppercase"
@@ -109990,7 +110028,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.sticky-heading[data-v-0dcabfbb] {\r\n    position: sticky;\r\n    top: 62px;\r\n    z-index: 999;\r\n    background: #fff;\n}\n.sticky-heading-2[data-v-0dcabfbb] {\r\n    position: sticky;\r\n    top: 92px;\r\n    z-index: 999;\r\n    background: #ceebee;\n}\n.tsticky-bottom[data-v-0dcabfbb] {\r\n    background: white;\r\n    position: sticky;\r\n    bottom: 0;\r\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\r\n    color: #000;\r\n    z-index: 999;\n}\r\n", ""]);
+exports.push([module.i, "\n.sticky-heading[data-v-0dcabfbb] {\n    position: sticky;\n    top: 62px;\n    z-index: 999;\n    background: #fff;\n}\n.sticky-heading-2[data-v-0dcabfbb] {\n    position: sticky;\n    top: 92px;\n    z-index: 999;\n    background: #ceebee;\n}\n.tsticky-bottom[data-v-0dcabfbb] {\n    background: white;\n    position: sticky;\n    bottom: 0;\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\n    color: #000;\n    z-index: 999;\n}\n", ""]);
 
 // exports
 
@@ -110560,7 +110598,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.empty-cell[data-v-0c6d8adf] {\r\n    border: none;\r\n    background: white;\r\n    padding: 5px;\n}\n.total[data-v-0c6d8adf] {\r\n    background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\r\n    width: 100px !important;\n}\n.custom-control-label[data-v-0c6d8adf] {\r\n    min-width: 45px;\n}\n.report-section-fixed[data-v-0c6d8adf] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\n#report-section table thead tr th[data-v-0c6d8adf] {\r\n    position: sticky;\r\n    top: 0;\r\n    border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-0c6d8adf] {\r\n    padding-top: 4px;\n}\n.table-warning[data-v-0c6d8adf] {\r\n    background-color: #fff271;\n}\n.table-danger[data-v-0c6d8adf] {\r\n    background-color: #ff7775;\n}\n.table-success[data-v-0c6d8adf] {\r\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-0c6d8adf] {\r\n        white-space: nowrap !important;\r\n        width: 80px !important;\n}\n.total[data-v-0c6d8adf] {\r\n        background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\r\n        width: 100px !important;\n}\n.empty-cell[data-v-0c6d8adf] {\r\n        border: none;\n}\n.hidden-print[data-v-0c6d8adf] {\r\n        display: none !important;\n}\n}\n.text-block[data-v-0c6d8adf] {\r\n    white-space: nowrap;\r\n    width: 80px;\n}\n.text-block-extra[data-v-0c6d8adf] {\r\n    width: 200px;\n}\n.bg-yellow[data-v-0c6d8adf] {\r\n    background: yellow;\n}\n.modal[data-v-0c6d8adf] {\r\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-0c6d8adf] {\r\n    margin-bottom: 10px;\r\n    position: relative;\r\n    float: right;\n}\n.icon-input i[data-v-0c6d8adf] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.cursor-pointer[data-v-0c6d8adf] {\r\n    cursor: pointer;\n}\n.line-height-15[data-v-0c6d8adf] {\r\n    line-height: 15px;\n}\n.bt-1[data-v-0c6d8adf] {\r\n    border-top: 1px solid #ccc;\n}\n.min-width-td[data-v-0c6d8adf] {\r\n    min-width: 50px;\r\n    display: block;\n}\n.td-fields-text[data-v-0c6d8adf] {\r\n    padding: 3px 4px !important;\n}\n.table-customization[data-v-0c6d8adf] {\r\n    color: #fff;\r\n    background: linear-gradient(to right, #089bab 0, #0db5c8 100%);\n}\n.red-bold[data-v-0c6d8adf] {\r\n    color: red;\r\n    font-weight: bold;\n}\n.tr-right-border[data-v-0c6d8adf] {\r\n    border-right: 2px solid #29b0ce5e;\n}\n.table-warning th[data-v-0c6d8adf], .table-warning td[data-v-0c6d8adf], .table-warning thead th[data-v-0c6d8adf], .table-warning tbody + tbody[data-v-0c6d8adf] {\r\n    border-color: #e0d994;\n}\n.text-blue5[data-v-0c6d8adf]{\r\n    color: #0066ff;\n}\n.width_date[data-v-0c6d8adf]{\r\n  width:100px;\r\n  display:inline-block;\n}\r\n", ""]);
+exports.push([module.i, "\n.empty-cell[data-v-0c6d8adf] {\r\n    border: none;\r\n    background: white;\r\n    padding: 5px;\n}\n.total[data-v-0c6d8adf] {\r\n    background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\r\n    width: 100px !important;\n}\n.custom-control-label[data-v-0c6d8adf] {\r\n    min-width: 45px;\n}\n.report-section-fixed[data-v-0c6d8adf] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\n#report-section table thead tr th[data-v-0c6d8adf] {\r\n    position: sticky;\r\n    top: 0;\r\n    border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-0c6d8adf] {\r\n    padding-top: 4px;\n}\n.table-warning[data-v-0c6d8adf] {\r\n    background-color: #fff271;\n}\n.table-danger[data-v-0c6d8adf] {\r\n    background-color: #ff7775;\n}\n.table-success[data-v-0c6d8adf] {\r\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-0c6d8adf] {\r\n        white-space: nowrap !important;\r\n        width: 80px !important;\n}\n.total[data-v-0c6d8adf] {\r\n        background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\r\n        width: 100px !important;\n}\n.empty-cell[data-v-0c6d8adf] {\r\n        border: none;\n}\n.hidden-print[data-v-0c6d8adf] {\r\n        display: none !important;\n}\n}\n.text-block[data-v-0c6d8adf] {\r\n    white-space: nowrap;\r\n    width: 80px;\n}\n.text-block-extra[data-v-0c6d8adf] {\r\n    width: 200px;\n}\n.bg-yellow[data-v-0c6d8adf] {\r\n    background: yellow;\n}\n.modal[data-v-0c6d8adf] {\r\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-0c6d8adf] {\r\n    margin-bottom: 10px;\r\n    position: relative;\r\n    float: right;\n}\n.icon-input i[data-v-0c6d8adf] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.cursor-pointer[data-v-0c6d8adf] {\r\n    cursor: pointer;\n}\n.line-height-15[data-v-0c6d8adf] {\r\n    line-height: 15px;\n}\n.bt-1[data-v-0c6d8adf] {\r\n    border-top: 1px solid #ccc;\n}\n.min-width-td[data-v-0c6d8adf] {\r\n    min-width: 50px;\r\n    display: block;\n}\n.td-fields-text[data-v-0c6d8adf] {\r\n    padding: 3px 4px !important;\n}\n.table-customization[data-v-0c6d8adf] {\r\n    color: #fff;\r\n    background: linear-gradient(to right, #089bab 0, #0db5c8 100%);\n}\n.red-bold[data-v-0c6d8adf] {\r\n    color: red;\r\n    font-weight: bold;\n}\n.tr-right-border[data-v-0c6d8adf] {\r\n    border-right: 2px solid #29b0ce5e;\n}\n.table-warning th[data-v-0c6d8adf], .table-warning td[data-v-0c6d8adf], .table-warning thead th[data-v-0c6d8adf], .table-warning tbody + tbody[data-v-0c6d8adf] {\r\n    border-color: #e0d994;\n}\n.text-blue5[data-v-0c6d8adf]{\r\n    color: #0066ff;\n}\n.text-indigo5[data-v-0c6d8adf]{\r\n    color: #843ee1;\n}\n.width_date[data-v-0c6d8adf]{\r\n  width:100px;\r\n  display:inline-block;\n}\r\n", ""]);
 
 // exports
 
@@ -111187,7 +111225,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\ntable[data-v-adc98f9a] {\r\n    position: relative;\r\n    border-collapse: collapse;\n}\nth[data-v-adc98f9a] {\r\n    background: white;\r\n    position: fixed;\r\n    top: 0;\r\n    border-top: 0 !important;\r\n    vertical-align: middle !important;\n}\ntr[data-v-adc98f9a] {\r\n    text-align: center;\n}\n.three-dot[data-v-adc98f9a] {\r\n    font-size: 18px;\r\n    color: #ff9562;\n}\n.fa[data-v-adc98f9a]:hover {\r\n    color: #51b0c2;\n}\n.text-warning[data-v-adc98f9a] {\r\n    color: #ffc107 !important;\n}\r\n", ""]);
+exports.push([module.i, "\ntable[data-v-adc98f9a] {\n    position: relative;\n    border-collapse: collapse;\n}\nth[data-v-adc98f9a] {\n    background: white;\n    position: fixed;\n    top: 0;\n    border-top: 0 !important;\n    vertical-align: middle !important;\n}\ntr[data-v-adc98f9a] {\n    text-align: center;\n}\n.three-dot[data-v-adc98f9a] {\n    font-size: 18px;\n    color: #ff9562;\n}\n.fa[data-v-adc98f9a]:hover {\n    color: #51b0c2;\n}\n.text-warning[data-v-adc98f9a] {\n    color: #ffc107 !important;\n}\n", ""]);
 
 // exports
 
@@ -111206,7 +111244,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\nspan[data-v-07712d3c] {\r\n    font-size: 14px;\n}\n.col-4[data-v-07712d3c] {\r\n    /*background-color: #f1f7f8;*/\r\n    background-color: #ceebee;\n}\n.border-left[data-v-07712d3c], .list-group-item[data-v-07712d3c], .feature[data-v-07712d3c] {\r\n    background-color: #f5f4f4;\n}\n.image[data-v-07712d3c] {\r\n    max-width: 300px;\r\n    max-height: 330px;\n}\n@media only screen and (max-width: 480px) {\n.modal-xl[data-v-07712d3c]{\r\n        max-width: 470px!important;\r\n        min-width: 460px!important;\n}\n}\n@media only screen and (max-width: 900px) {\n.modal-xl[data-v-07712d3c]{\r\n        max-width: 850px!important;\r\n        min-width: 780px!important;\n}\n}\r\n\r\n\r\n/*@media screen and (max-width: 1000px) {*/\r\n/*    img {*/\r\n/*        width: 400px !important;*/\r\n/*    }*/\r\n/*    .modal-xl{*/\r\n/*        max-width: 200px!important;*/\r\n/*    }*/\r\n/*}*/\n.fullscreen[data-v-07712d3c]:-webkit-full-screen {\r\n    width: auto !important;\r\n    height: auto !important;\r\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-moz-full-screen {\r\n    width: auto !important;\r\n    height: auto !important;\r\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-ms-fullscreen {\r\n    width: auto !important;\r\n    height: auto !important;\r\n    margin: auto !important;\n}\r\n\r\n", ""]);
+exports.push([module.i, "\nspan[data-v-07712d3c] {\n    font-size: 14px;\n}\n.col-4[data-v-07712d3c] {\n    /*background-color: #f1f7f8;*/\n    background-color: #ceebee;\n}\n.border-left[data-v-07712d3c], .list-group-item[data-v-07712d3c], .feature[data-v-07712d3c] {\n    background-color: #f5f4f4;\n}\n.image[data-v-07712d3c] {\n    max-width: 300px;\n    max-height: 330px;\n}\n@media only screen and (max-width: 480px) {\n.modal-xl[data-v-07712d3c]{\n        max-width: 470px!important;\n        min-width: 460px!important;\n}\n}\n@media only screen and (max-width: 900px) {\n.modal-xl[data-v-07712d3c]{\n        max-width: 850px!important;\n        min-width: 780px!important;\n}\n}\n\n\n/*@media screen and (max-width: 1000px) {*/\n/*    img {*/\n/*        width: 400px !important;*/\n/*    }*/\n/*    .modal-xl{*/\n/*        max-width: 200px!important;*/\n/*    }*/\n/*}*/\n.fullscreen[data-v-07712d3c]:-webkit-full-screen {\n    width: auto !important;\n    height: auto !important;\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-moz-full-screen {\n    width: auto !important;\n    height: auto !important;\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-ms-fullscreen {\n    width: auto !important;\n    height: auto !important;\n    margin: auto !important;\n}\n\n", ""]);
 
 // exports
 
@@ -248469,7 +248507,7 @@ Vue.component('mkt-style-sample-create', __webpack_require__(/*! ../components/m
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\merchandising_app.js */"./resources/js/merchandising_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\merchandising_app.js */"./resources/js/merchandising_app.js");
 
 
 /***/ })

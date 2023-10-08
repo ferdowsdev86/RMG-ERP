@@ -352,7 +352,7 @@ class BillOfExchangeController extends Controller
             'buyer_bank_address' => $invoice->buyer_bank_branch_address,
             'lean_bank' => $invoice->lean_bank,
             'lean_bank_address' => $invoice->lc_bank_branch_address,
-            // 'lc_no' => $invoice->elc_no,
+            'buyer_id' => $invoice->buyer_id,
             // 'lc_date' => $invoice->elc_date,
             'unit' => $invoice->hr_unit_name,
             'lc_type' => $invoice->lc_type,

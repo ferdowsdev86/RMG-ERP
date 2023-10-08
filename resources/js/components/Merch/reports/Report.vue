@@ -396,7 +396,7 @@
 
                                     <tr v-for="(d, b) in unitData"
                                         :key="b"
-                                        class="text-center">
+                                        class="text-center" v-if="resultData.trackData[u][b].value === 'y'">
                                         <td class="text-left">{{ b }}</td>
                                         <td class="empty-cell"></td>
                                         <template v-for="(bm, bmkey) in d">
@@ -469,7 +469,47 @@
                                             }}
                                         </td>
                                     </tr>
+                                    <tr v-if="resultData.untrackData[u]['others'].length > 0">
+                                        <td class="text-left" @click="delailsInfoShow(u, resultData.trackData[u])">
+                                            <a class="fwb text-indigo5">Others</a>
+                                        </td>
+                                        <td class="empty-cell"></td>
+                                        <template v-for="(bm, bmkey) in resultData.untrackData[u]['others']">
+                                            <td class="cursor-pointer td-fields-text">
+                                                <a class="min-width-td text-indigo5">{{
+                                                    bm.r_qty
+                                                }}</a>
+                                            </td>
+                                            <td class="cursor-pointer td-fields-text">
+                                                <a class="min-width-td text-black">{{
+                                                    bm.o_qty
+                                                }}</a>
+                                            </td>
+                                            <td class="cursor-pointer td-fields-text tr-right-border">
+                                                <p v-if="parseInt(bm.per_divi) > 5">
+                                                    <a v-if="bm.d_qty < 0"
+                                                    class="min-width-td"
+                                                    :class="
+                                                        !attributes.reqMonth.includes(
+                                                            bm.month
+                                                        )
+                                                            ? 'text-red'
+                                                            : 'text-blue5'
+                                                    ">
+                                                        ({{ Math.abs(bm.d_qty) }})
+                                                    </a>
+                                                    <a class="min-width-td text-indigo5" v-else>
+                                                        {{ bm.d_qty }}
+                                                    </a>
+                                                </p>
+                                            </td>
+                                        </template>
 
+                                        <td class="empty-cell"></td>
+                                        <td class="cursor-pointer">
+                                            {{ resultData.untrackData[u]['order_qty'] }}
+                                        </td>    
+                                    </tr>
                                     <tr class="table-success text-center">
                                         <td class="text-left uppercase">
                                             Total
@@ -4620,6 +4660,13 @@ export default {
             });
             this.showOrderDetailsReportModal(unit, buyer_ids, month_year);
         },
+        delailsInfoShow(u, data){
+            $.each(data, function(b, item){
+                item.value = 'y';
+            });
+            
+            this.resultData.untrackData[u]['others'] = [];
+        },
         //end Capacity Utilization
         //start Load Vs Capacity
         yearMonth(yearmonth) {
@@ -5251,6 +5298,9 @@ export default {
 }
 .text-blue5{
     color: #0066ff;
+}
+.text-indigo5{
+    color: #843ee1;
 }
 .width_date{
   width:100px;

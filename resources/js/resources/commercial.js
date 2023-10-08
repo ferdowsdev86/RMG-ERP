@@ -91,6 +91,7 @@ Vue.component('foc-entry-list', require('./../components/Commercial/import/foc_e
 Vue.component('tt-payment', require('./../components/Commercial/import/tt-payment/Index.vue').default);
 Vue.component('insurance-charge', require('./../components/Commercial/import/insurance-charge/Index.vue').default);
 Vue.component('daily-bank-lc-charge', require('./../components/Commercial/Setup/DailyBankLcCharge.vue').default);
+Vue.component('provision-charges-coa', require('./../components/Commercial/Setup/ProvisionChargesCOA.vue').default);
 Vue.component('import-provision-charge', require('./../components/Commercial/import/provision-charge/Index.vue').default);
 Vue.component('commercial-management-report', require('./../components/Commercial/management-reports/Index.vue').default);
 Vue.component('buyer-notify-contact', require('./../components/Merch/setup/BuyerNotifyContacts.vue').default);

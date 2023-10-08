@@ -53,7 +53,7 @@
             <div class="content-area p-4" id="printable-area">
                 <h4 class="font-weight-bold text-center"> Show Loan Details</h4>
                 <hr>
-                <!-- <div>
+                <div id="loading-content">
                     <div id="container-loader">
                         <div id="one"></div>
                         <div id="two"></div>
@@ -63,8 +63,8 @@
                     <div id="five"></div>
                     <div id="six"></div>
                     <div id="seven"></div>
-                </div> -->
-                <div class="height-80vh">
+                </div>
+                <div class="height-80vh" id="loaded-content" style="display: none;">
                     <div class="item_section scroll-within-height">
                         <div class="row">
                             <div class="col pt-0" style="height:auto; overflow:auto;" id="content-area"></div>
@@ -136,6 +136,8 @@
     });
 
     function openViewModal(loanId) {
+        $("#loaded-content").css("display", "none");
+        $("#loading-content").css("display", "block");
             $("#loanDetailsModal").modal('show');
             
             $.ajax({
@@ -146,6 +148,8 @@
                 processData: false, 
             })
             .done(function(response) {
+                $("#loaded-content").css("display", "block");
+                $("#loading-content").css("display", "none");
                 let data = response.data;
                 let table;
                 table = "<table class='table table-bordered'>"+

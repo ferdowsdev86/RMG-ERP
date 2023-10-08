@@ -10699,6 +10699,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   name: "IE_Day_Efficiency_List",
   data: function data() {
     return {
+      btn_loader: false,
+      remarks_btn_loader: false,
       yesterday: null,
       fields: {
         unit_id: null,
@@ -10707,8 +10709,26 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       input_field: {
         unit_name: null,
         production_date: null,
-        count_man_hours: 1,
+        unit_id: null,
         data: []
+      },
+      worker_calculation_dialog: false,
+      worker_input_field: {
+        id: null,
+        hr_floor_name: null,
+        hr_line_name: null,
+        mo: null,
+        helper: null,
+        iron_man: null,
+        total_man_hrs: null,
+        man_hrs: []
+      },
+      remarks_modal_dialog: false,
+      remarks_input_field: {
+        id: null,
+        hr_floor_name: null,
+        hr_line_name: null,
+        remarks: null
       }
     };
   },
@@ -10724,7 +10744,25 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   },
   watch: {},
   created: function created() {},
-  computed: {},
+  computed: {
+    totalManHrs: function totalManHrs() {
+      var calc = this.worker_input_field.man_hrs.reduce(function (a, b) {
+        return parseFloat(a) + parseFloat(b.calcResMin);
+      }, 0);
+      var total = 0;
+      this.worker_input_field.man_hrs.map(function (hr) {
+        total += hr.calcResMin;
+      });
+      var calcInHr = parseFloat(total / 60);
+      var splitedCalcInHr = calcInHr.toString().split('.');
+      var remainingDicimalHrPart = calcInHr - parseInt(splitedCalcInHr[0]);
+      var minPart = (parseFloat(remainingDicimalHrPart) * 60).toFixed(0);
+      var _total = splitedCalcInHr[0] + '.' + minPart;
+      // this.$parent.fields.lines_for_target[this.key].total_man_hrs = _total;
+
+      return _total;
+    }
+  },
   methods: {
     getListData: function getListData() {
       var _this = this;
@@ -10735,12 +10773,14 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             switch (_context.prev = _context.next) {
               case 0:
                 self = _this;
-                _this.input_field.count_man_hours = 1;
+                _this.input_field.unit_name = null;
+                _this.input_field.production_date = null;
+                _this.input_field.data = [];
                 if (!(_this.fields.unit_id && _this.fields.production_date)) {
-                  _context.next = 5;
+                  _context.next = 7;
                   break;
                 }
-                _context.next = 5;
+                _context.next = 7;
                 return axios.get("/ind_eng/day_efficiency/".concat(_this.fields.unit_id, "/edit"), {
                   params: {
                     fields: _this.fields
@@ -10748,16 +10788,139 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 }).then(function (response) {
                   self.input_field.unit_name = response.data.unit_name;
                   self.input_field.production_date = response.data.production_date;
-                  self.input_field.count_man_hours = response.data.count_man_hours;
+                  self.input_field.unit_id = self.fields.unit_id;
                   self.input_field.data = response.data.value ? Object.values(response.data.value) : [];
                 });
-              case 5:
+              case 7:
               case "end":
                 return _context.stop();
             }
           }
         }, _callee);
       }))();
+    },
+    total_line_span_count: function total_line_span_count(line_data) {
+      var count = 0;
+      Object.values(line_data).forEach(function (val) {
+        count += parseInt(Object.values(val).length);
+      });
+      return count;
+    },
+    worker_calculation: function worker_calculation(item) {
+      var _this2 = this;
+      this.worker_input_field.id = item.id;
+      this.worker_input_field.hr_floor_name = item.hr_floor_name;
+      this.worker_input_field.hr_line_name = item.hr_line_name;
+      axios.get("/ind_eng/day_efficiency_sewing_daily_line_targets/" + item.id).then(function (response) {
+        _this2.worker_input_field.mo = response.data.value.mo;
+        _this2.worker_input_field.helper = response.data.value.helper;
+        _this2.worker_input_field.iron_man = response.data.value.iron_man;
+        _this2.worker_input_field.total_man_hrs = response.data.value.total_man_hrs;
+        _this2.worker_input_field.man_hrs = response.data.value.man_hrs ? Object.values(response.data.value.man_hrs) : [];
+        _this2.worker_calculation_dialog = true;
+      });
+    },
+    remarks_modal: function remarks_modal(item) {
+      this.remarks_input_field.id = item.id;
+      this.remarks_input_field.hr_floor_name = item.hr_floor_name;
+      this.remarks_input_field.hr_line_name = item.hr_line_name;
+      this.remarks_input_field.remarks = item.remarks;
+      this.remarks_modal_dialog = true;
+    },
+    add_man_hours: function add_man_hours() {
+      this.worker_input_field.man_hrs.push({
+        hour: null,
+        worker: null,
+        calcTex: null,
+        calcResHr: null,
+        calcResMin: null
+      });
+    },
+    remove_man_hours: function remove_man_hours(index) {
+      this.worker_input_field.man_hrs.splice(index, 1);
+      var len = this.worker_input_field.man_hrs.length;
+      for (var i = 0; i <= len - 1; i++) {
+        this.hourChange(i);
+      }
+    },
+    hourChange: function hourChange(k) {
+      var prevHrInMin = 0;
+      var worker = parseFloat(this.worker_input_field.man_hrs[k].worker);
+      if (k > 0) {
+        var prevHr = parseFloat(this.worker_input_field.man_hrs[k - 1].hour);
+        var splitedPrevHr = prevHr.toString().split('.');
+        prevHrInMin = parseFloat(parseInt(splitedPrevHr[0]) * 60);
+        if (splitedPrevHr[1] != undefined) {
+          if (splitedPrevHr[1].length == 1) splitedPrevHr[1] = parseFloat(splitedPrevHr[1]) * 10;
+          prevHrInMin += parseFloat(splitedPrevHr[1]);
+        }
+      }
+      var curHr = parseFloat(this.worker_input_field.man_hrs[k].hour);
+      var splitedCurHr = curHr.toString().split('.');
+      var curHrInMin = parseFloat(parseInt(splitedCurHr[0]) * 60);
+      if (splitedCurHr[1] != undefined) {
+        if (splitedCurHr[1].length == 1) splitedCurHr[1] = parseFloat(splitedCurHr[1]) * 10;
+        curHrInMin += parseFloat(splitedCurHr[1]);
+      }
+      var differenceInMin = curHrInMin - prevHrInMin;
+      var differenceInHr = parseFloat(differenceInMin) / 60;
+      var splitedDifferenceInHr = differenceInHr.toString().split('.');
+      splitedDifferenceInHr[0];
+      if (splitedDifferenceInHr[1] != undefined) {
+        splitedDifferenceInHr[1] = Math.round(parseFloat(splitedDifferenceInHr[1]) * 60);
+      }
+      var difference = parseFloat(splitedDifferenceInHr[0] + '.' + splitedDifferenceInHr[1]).toFixed(2);
+      var res = differenceInMin * worker / 60;
+      var splitedRes = res.toString().split('.');
+      var minPartIn100 = res - parseFloat(splitedRes[0]);
+      if (splitedRes[1] != undefined && splitedRes[1].length == 1) {
+        splitedRes[1] = parseFloat(splitedRes[1]) * 10;
+      } else {
+        splitedRes[1] = 0;
+      }
+      this.worker_input_field.man_hrs[k].calcTex = "".concat(difference, " x ").concat(worker, " = ").concat(splitedRes[0] + '.' + (minPartIn100 * 60).toFixed(0));
+      this.worker_input_field.man_hrs[k].calcResHr = splitedRes[0] + '.' + splitedRes[1].toFixed(0);
+      this.worker_input_field.man_hrs[k].calcResMin = differenceInMin * worker;
+      var len = this.worker_input_field.man_hrs.length;
+      if (k < len - 1) {
+        for (var i = k + 1; i <= len - 1; i++) {
+          this.hourChange(i);
+        }
+      }
+    },
+    worker_calculation_data_store: function worker_calculation_data_store() {
+      var _this3 = this;
+      this.btn_loader = true;
+      this.worker_input_field.total_man_hrs = this.totalManHrs;
+      axios.put("/ind_eng/day_efficiency/" + this.worker_input_field.id, this.worker_input_field).then(function (res) {
+        if (res.data.type === 'success') {
+          _this3.btn_loader = false;
+          _this3.worker_calculation_dialog = false;
+          _this3.fields.production_date = _this3.input_field.production_date;
+          _this3.fields.unit_id = _this3.input_field.unit_id;
+          _this3.getListData();
+        }
+        $.notify(res.data.message, res.data.type);
+      })["catch"](function (err) {
+        console.log(err);
+      });
+    },
+    remarks_data_store: function remarks_data_store() {
+      var _this4 = this;
+      this.remarks_btn_loader = true;
+      this.remarks_input_field.total_man_hrs = this.totalManHrs;
+      axios.put("/ind_eng/day_efficiency_remarks_update/" + this.remarks_input_field.id, this.remarks_input_field).then(function (res) {
+        if (res.data.type === 'success') {
+          _this4.remarks_btn_loader = false;
+          _this4.remarks_modal_dialog = false;
+          _this4.fields.production_date = _this4.input_field.production_date;
+          _this4.fields.unit_id = _this4.input_field.unit_id;
+          _this4.getListData();
+        }
+        $.notify(res.data.message, res.data.type);
+      })["catch"](function (err) {
+        console.log(err);
+      });
     }
   }
 });
@@ -31421,13 +31584,418 @@ var render = function render() {
     staticClass: "table-responsive"
   }, [_c("table", {
     staticClass: "table table-hover table-bordered table-sm"
+  }, [_vm._m(1), _vm._v(" "), _c("tbody", [_vm.input_field.data.length == 0 ? _c("tr", [_c("td", {
+    attrs: {
+      colspan: "36"
+    }
+  }, [_vm._v("No Data Found!")])]) : _vm._e(), _vm._v(" "), _vm._l(_vm.input_field.data, function (line_data, line_index) {
+    return [_vm._l(line_data, function (order_data, order_index) {
+      return [_vm._l(order_data, function (item, po_index) {
+        return [_c("tr", [_c("th", {
+          attrs: {
+            scope: "row"
+          }
+        }, [_vm._v("\n                                            " + _vm._s(item.hr_floor_name) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(item.hr_line_name) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.buyer))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.prd_type_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.color_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.stl_smv))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.production_smv))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.number_worker))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.plan_target))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.hour))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.number_worker == null || isNaN(item.number_worker) ? 0 : parseFloat(item.number_worker)) * (item.hour == null || isNaN(item.hour) ? 0 : parseFloat(item.hour))).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.stl_smv == null || isNaN(item.stl_smv) ? 0 : parseFloat(item.stl_smv)) * (item.plan_target == null || isNaN(item.plan_target) ? 0 : parseFloat(item.plan_target)) / 60).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(item.plan_target_efficiency ? item.plan_target_efficiency + "%" : "") + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("$" + _vm._s(item.cm))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.mo))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.helper))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.iron_man))]), _vm._v(" "), _c("td", {
+          staticStyle: {
+            color: "#0db5c8",
+            cursor: "pointer"
+          },
+          on: {
+            click: function click($event) {
+              return _vm.worker_calculation(item);
+            }
+          }
+        }, [_c("b", [_vm._v("\n                                                " + _vm._s(item.total_man_power == null || isNaN(item.total_man_power) ? 0 : parseFloat(item.total_man_power)) + "\n                                            ")])]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s((item.number_worker == null || isNaN(item.number_worker) ? 0 : parseFloat(item.number_worker)) - (item.total_man_power == null || isNaN(item.total_man_power) ? 0 : parseFloat(item.total_man_power))) + "\n                                        ")]), _vm._v(" "), _c("td", {
+          staticStyle: {
+            color: "#0db5c8",
+            cursor: "pointer"
+          },
+          on: {
+            click: function click($event) {
+              return _vm.worker_calculation(item);
+            }
+          }
+        }, [_c("b", [_vm._v("\n                                                " + _vm._s(item.day_working_hour) + "\n                                            ")])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.in_d_p_prod_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.out_d_p_prod_qty))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.in_d_p_prod_qty == null || isNaN(item.in_d_p_prod_qty) ? 0 : parseFloat(item.in_d_p_prod_qty)) - (item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty))).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sewing_start_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.running_days))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.total_man_hrs))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.stl_smv == null || isNaN(item.stl_smv) ? 0 : parseFloat(item.stl_smv)) / 60).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(parseFloat(item.efficiency_percentage).toFixed(2)) + "%")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm)) / (item.stl_smv == null || isNaN(item.stl_smv) ? 0 : parseFloat(item.stl_smv))).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(parseFloat(item.line_cost_as_per_cpm).toFixed(2)))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))) - parseFloat(item.line_cost_as_per_cpm)).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", {
+          staticStyle: {
+            color: "#0db5c8",
+            cursor: "pointer"
+          },
+          on: {
+            click: function click($event) {
+              return _vm.remarks_modal(item);
+            }
+          }
+        }, [_vm._v(_vm._s(item.remarks))])])];
+      })];
+    })];
+  })], 2)])])])]), _vm._v(" "), _c("v-app", [_c("v-dialog", {
+    attrs: {
+      persistent: "",
+      "max-width": "800px"
+    },
+    model: {
+      value: _vm.worker_calculation_dialog,
+      callback: function callback($$v) {
+        _vm.worker_calculation_dialog = $$v;
+      },
+      expression: "worker_calculation_dialog"
+    }
+  }, [_c("v-card", [_c("v-card-title", {
+    staticClass: "modal-card-title"
+  }, [_c("h6", {
+    staticClass: "font-weight-bold modal-h4 text-center"
+  }, [_vm._v("\n                        " + _vm._s(this.worker_input_field.hr_floor_name) + " - " + _vm._s(this.worker_input_field.hr_line_name) + "\n                    ")]), _vm._v(" "), _c("v-spacer"), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-danger btn-sm",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: function click($event) {
+        _vm.worker_calculation_dialog = false;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-times",
+    attrs: {
+      "aria-hidden": "true"
+    }
+  })])], 1), _vm._v(" "), _c("v-card-text", {
+    staticClass: "card-padding"
+  }, [_c("v-container", [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-4"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.worker_input_field.mo,
+      expression: "worker_input_field.mo"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      id: "mo",
+      placeholder: "Please Enter MO"
+    },
+    domProps: {
+      value: _vm.worker_input_field.mo
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.worker_input_field, "mo", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "mo"
+    }
+  }, [_vm._v("MO :")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-4"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.worker_input_field.helper,
+      expression: "worker_input_field.helper"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      id: "helper",
+      placeholder: "Please Enter Helper"
+    },
+    domProps: {
+      value: _vm.worker_input_field.helper
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.worker_input_field, "helper", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "helper"
+    }
+  }, [_vm._v("Helper :")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-4"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.worker_input_field.iron_man,
+      expression: "worker_input_field.iron_man"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      id: "iron_man",
+      placeholder: "Please Enter Iron Man"
+    },
+    domProps: {
+      value: _vm.worker_input_field.iron_man
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.worker_input_field, "iron_man", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "iron_man"
+    }
+  }, [_vm._v("Iron Man :")])])])]), _vm._v(" "), _c("div", {
+    staticClass: "table-responsive"
+  }, [_c("table", {
+    staticClass: "table table-hover table-bordered table-sm"
   }, [_c("thead", [_c("tr", {
     staticClass: "sticky-top"
   }, [_c("th", {
     staticClass: "t_head",
     attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("N"), _c("sup", [_vm._v("th")]), _vm._v(" Hour")]), _vm._v(" "), _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Workers")]), _vm._v(" "), _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Action")]), _vm._v(" "), _c("th", {
+    staticClass: "t_head",
+    staticStyle: {
+      width: "80px"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [0 == _vm.worker_input_field.man_hrs.length ? _c("button", {
+    staticClass: "btn btn-xs btn-success",
+    on: {
+      click: function click($event) {
+        return _vm.add_man_hours();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "ace-icon fa fa-plus"
+  })]) : _vm._e()])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.worker_input_field.man_hrs, function (man_hrs_data, man_hrs_index) {
+    return _c("tr", [_c("td", {
+      attrs: {
+        scope: "row"
+      }
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: man_hrs_data.hour,
+        expression: "man_hrs_data.hour"
+      }],
+      staticClass: "form-control",
+      attrs: {
+        type: "number",
+        autocomplete: "off"
+      },
+      domProps: {
+        value: man_hrs_data.hour
+      },
+      on: {
+        input: [function ($event) {
+          if ($event.target.composing) return;
+          _vm.$set(man_hrs_data, "hour", $event.target.value);
+        }, function ($event) {
+          return _vm.hourChange(man_hrs_index);
+        }]
+      }
+    })]), _vm._v(" "), _c("td", {
+      attrs: {
+        scope: "row"
+      }
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: man_hrs_data.worker,
+        expression: "man_hrs_data.worker"
+      }],
+      staticClass: "form-control",
+      attrs: {
+        type: "number",
+        autocomplete: "off"
+      },
+      domProps: {
+        value: man_hrs_data.worker
+      },
+      on: {
+        input: [function ($event) {
+          if ($event.target.composing) return;
+          _vm.$set(man_hrs_data, "worker", $event.target.value);
+        }, function ($event) {
+          return _vm.hourChange(man_hrs_index);
+        }]
+      }
+    })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(man_hrs_data.calcTex))]), _vm._v(" "), _c("td", [_c("div", {
+      staticClass: "d-flex justify-content-between"
+    }, [_c("div", [_c("button", {
+      staticClass: "btn btn-xs btn-outline-danger",
+      on: {
+        click: function click($event) {
+          return _vm.remove_man_hours(man_hrs_index);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "ace-icon fa fa-trash"
+    })])]), _vm._v(" "), _c("div", [man_hrs_index + 1 == _vm.worker_input_field.man_hrs.length ? _c("button", {
+      staticClass: "btn btn-xs btn-outline-success",
+      on: {
+        click: function click($event) {
+          return _vm.add_man_hours();
+        }
+      }
+    }, [_c("i", {
+      staticClass: "ace-icon fa fa-plus"
+    })]) : _vm._e()])])])]);
+  }), 0)])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+    attrs: {
+      color: "blue darken-1",
+      text: ""
+    }
+  }, [_vm._v("\n                        " + _vm._s(_vm.totalManHrs) + "\n                    ")]), _vm._v(" "), _c("v-btn", {
+    staticStyle: {
+      color: "white"
+    },
+    attrs: {
+      color: "blue darken-1"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.worker_calculation_data_store();
+      }
+    }
+  }, [_vm.btn_loader ? _c("i", {
+    staticClass: "fa fa-spinner fa-spin"
+  }) : _c("i", {
+    staticClass: "fa fa-save"
+  }), _vm._v("\n                        Save\n                    ")])], 1)], 1)], 1), _vm._v(" "), _c("v-dialog", {
+    attrs: {
+      persistent: "",
+      "max-width": "500px"
+    },
+    model: {
+      value: _vm.remarks_modal_dialog,
+      callback: function callback($$v) {
+        _vm.remarks_modal_dialog = $$v;
+      },
+      expression: "remarks_modal_dialog"
+    }
+  }, [_c("v-card", [_c("v-card-title", {
+    staticClass: "modal-card-title"
+  }, [_c("h6", {
+    staticClass: "font-weight-bold modal-h4 text-center"
+  }, [_vm._v("\n                        " + _vm._s(this.remarks_input_field.hr_floor_name) + " - " + _vm._s(this.remarks_input_field.hr_line_name) + "\n                    ")]), _vm._v(" "), _c("v-spacer"), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-danger btn-sm",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: function click($event) {
+        _vm.remarks_modal_dialog = false;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-times",
+    attrs: {
+      "aria-hidden": "true"
+    }
+  })])], 1), _vm._v(" "), _c("v-card-text", {
+    staticClass: "card-padding"
+  }, [_c("v-container", [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-12"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("textarea", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.remarks_input_field.remarks,
+      expression: "remarks_input_field.remarks"
+    }],
+    staticStyle: {
+      "border-radius": "6px",
+      border: "1px solid #d7dbda",
+      "border-color": "#d7dbda",
+      width: "100%",
+      padding: "5px 12px"
+    },
+    attrs: {
+      id: "remarks",
+      placeholder: "Enter Remarks...",
+      autocomplete: "off",
+      rows: "4"
+    },
+    domProps: {
+      value: _vm.remarks_input_field.remarks
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.remarks_input_field, "remarks", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "remarks"
+    }
+  }, [_vm._v("Remarks")])])])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+    staticStyle: {
+      color: "white"
+    },
+    attrs: {
+      color: "blue darken-1"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.remarks_data_store();
+      }
+    }
+  }, [_vm.remarks_btn_loader ? _c("i", {
+    staticClass: "fa fa-spinner fa-spin"
+  }) : _c("i", {
+    staticClass: "fa fa-save"
+  }), _vm._v("\n                        Save\n                    ")])], 1)], 1)], 1)], 1)], 1);
+};
+var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "col pb-0"
+  }, [_c("span", {
+    staticClass: "header-title"
+  }, [_vm._v("Day Efficiency")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("thead", [_c("tr", {
+    staticClass: "sticky-top"
+  }, [_c("th", {
+    staticClass: "t_head",
+    attrs: {
       scope: "col",
-      colspan: "6"
+      colspan: "8"
     }
   }, [_vm._v("Order Details")]), _vm._v(" "), _c("th", {
     staticClass: "t_head",
@@ -31445,13 +32013,13 @@ var render = function render() {
     staticClass: "t_head",
     attrs: {
       scope: "col",
-      colspan: "7"
+      colspan: "6"
     }
   }, [_vm._v("Total Worker Present")]), _vm._v(" "), _c("th", {
     staticClass: "t_head",
     attrs: {
       scope: "col",
-      colspan: 7 + _vm.input_field.count_man_hours
+      colspan: "8"
     }
   }, [_vm._v("\n                                Productivity & Efficiency\n                            ")]), _vm._v(" "), _c("th", {
     staticClass: "t_head",
@@ -31492,6 +32060,16 @@ var render = function render() {
       scope: "col"
     }
   }, [_vm._v("MBM Order No.")]), _vm._v(" "), _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("PO NO")]), _vm._v(" "), _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Color")]), _vm._v(" "), _c("th", {
     staticClass: "t_head",
     attrs: {
       scope: "col"
@@ -31566,15 +32144,7 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Day Working Hour")]), _vm._v(" "), _vm._l(_vm.input_field.count_man_hours, function (man_hours_index) {
-    return _c("th", {
-      key: man_hours_index,
-      staticClass: "t_head",
-      attrs: {
-        scope: "col"
-      }
-    }, [_vm._v("\n                                " + _vm._s(7 + man_hours_index) + " th\n                            ")]);
-  }), _vm._v(" "), _c("th", {
+  }, [_vm._v("Day Working Hour")]), _vm._v(" "), _c("th", {
     staticClass: "t_head",
     attrs: {
       scope: "col"
@@ -31639,49 +32209,7 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Remarks")])], 2)]), _vm._v(" "), _c("tbody", [_vm.input_field.data.length == 0 ? _c("tr", [_c("td", {
-    attrs: {
-      colspan: "35"
-    }
-  }, [_vm._v("No Data Found!")])]) : _vm._e(), _vm._v(" "), _vm._l(_vm.input_field.data, function (item, index) {
-    return _c("tr", {
-      key: index
-    }, [_c("th", {
-      attrs: {
-        scope: "row"
-      }
-    }, [_vm._v(_vm._s(item.hr_floor_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.hr_line_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.buyer))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.prd_type_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.stl_smv))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.production_smv))]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v("$" + _vm._s(item.cm))]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _vm._l(_vm.input_field.count_man_hours, function (man_hours_index) {
-      return _c("td", {
-        key: man_hours_index
-      }, [_vm._v(_vm._s(item.man_hrs_data[man_hours_index + 7].worker))]);
-    }), _vm._v(" "), _c("td", [item.d_p_status == "In" ? _c("span") : _vm._e(), _vm._v("\n                                " + _vm._s(item.d_p_status) + "\n                            ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td")], 2);
-  })], 2)])]), _vm._v(" "), _vm._m(1)])])]);
-};
-var staticRenderFns = [function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("div", {
-    staticClass: "col pb-0"
-  }, [_c("span", {
-    staticClass: "header-title"
-  }, [_vm._v("Day Efficiency")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("div", {
-    staticClass: "row my-0"
-  }, [_c("div", {
-    staticClass: "col-sm-12 py-0"
-  }, [_c("div", {
-    staticClass: "submit-invoice invoice-save-btn pull-right"
-  }, [_c("button", {
-    staticClass: "btn btn-outline-success",
-    attrs: {
-      type: "button"
-    }
-  }, [_c("i", {
-    staticClass: "fa fa-save"
-  }), _vm._v("\n                            Update\n                        ")])])])]);
+  }, [_vm._v("Remarks")])])]);
 }];
 render._withStripped = true;
 
@@ -39399,7 +39927,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.t_head[data-v-7f6f0421] {\r\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\r\n    color: white;\n}\n.table-responsive[data-v-7f6f0421] {\r\n    height: calc(100vh - 370px);\r\n    text-align: center;\r\n    white-space: nowrap;\n}\n.sticky-top[data-v-7f6f0421] {\r\n    z-index: 0 !important;\n}\r\n", ""]);
+exports.push([module.i, "\n.t_head[data-v-7f6f0421] {\r\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\r\n    color: white;\n}\n.table-responsive[data-v-7f6f0421] {\r\n    height: calc(100vh - 375px);\r\n    text-align: center;\r\n    white-space: nowrap;\n}\n.sticky-top[data-v-7f6f0421] {\r\n    z-index: 0 !important;\n}\r\n", ""]);
 
 // exports
 
@@ -176759,7 +177287,7 @@ Vue.component('day-efficiency-list', __webpack_require__(/*! ../components/Machi
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\others_app.js */"./resources/js/others_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\others_app.js */"./resources/js/others_app.js");
 
 
 /***/ })

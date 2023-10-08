@@ -313,7 +313,7 @@ class PoService
             $input['files']['size color breakdown'] = $resquestFile;
         }else{
             $resquestFile = $resquestFile != null?$resquestFile:$request->file("size_color_file");
-            $fname = $summery['value']['po_no'] . '-size-color-breakdown.' . pathinfo($resquestFile->getClientOriginalName(), PATHINFO_EXTENSION);
+            $fname = $summery['value']['po_no'].'-'. uniqid() . '-size-color-breakdown.' . pathinfo($resquestFile->getClientOriginalName(), PATHINFO_EXTENSION);
             $input['files']['size color breakdown'] = $this->fileSore($resquestFile, $fname);
         }
         $dataFormat['summery'] = $summery['value'];
@@ -1228,9 +1228,9 @@ class PoService
         $input = $request->all();
 
         // purchase order file
-        $fname = $totalSummer[0][0]['po_no'] . '-size-color-breakdown.' . pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
+        $fname = $totalSummer[0][0]['po_no'].'-'. uniqid() . '-size-color-breakdown.' . pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
         $input['files']['size color breakdown'] = $this->fileSore($request->file('size_color_file'), $fname);
-        $fname = $totalSummer[0][0]['po_no'] . '-purchase-order.' . pathinfo($request->file("purchase_order_file")->getClientOriginalName(), PATHINFO_EXTENSION);
+        $fname = $totalSummer[0][0]['po_no'].'-'. uniqid() . '-purchase-order.' . pathinfo($request->file("purchase_order_file")->getClientOriginalName(), PATHINFO_EXTENSION);
         $input['files']['purchase order'] = $this->fileSore($request->file('purchase_order_file'), $fname);
         $dataFormat['input'] = $input;
 
@@ -1691,7 +1691,7 @@ class PoService
         // }
         $input = $request->all();
         // purchase order file
-        $fname = $summeryValue[0]['po_no'] . ',' . end($summeryValue)['po_no'] . '-size-color-breakdown.' . pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
+        $fname = $summeryValue[0]['po_no'] . ',' . end($summeryValue)['po_no']. uniqid() . '-size-color-breakdown.' . pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
         $input['files']['size color breakdown'] = $this->fileSore($request->file('size_color_file'), $fname);
 
         $dataFormat['input'] = $input;
@@ -1962,7 +1962,7 @@ class PoService
         // }
         $input = $request->all();
         // purchase order file
-        $fname = $summeryValue[0]['po_no'] . ',' . end($summeryValue)['po_no'] . '-size-color-breakdown.' . pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
+        $fname = $summeryValue[0]['po_no'] . ',' . end($summeryValue)['po_no'].uniqid() . '-size-color-breakdown.' . pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
         $input['files']['size color breakdown'] = $this->fileSore($request->file('size_color_file'), $fname);
 
         $dataFormat['input'] = $input;
@@ -2214,7 +2214,7 @@ class PoService
         }
         $input = $request->all();
         // purchase order file
-        $fname = $summeryValue[0]['po_no'] . ',' . end($summeryValue)['po_no'] . '-size-color-breakdown.' . pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
+        $fname = $summeryValue[0]['po_no'] . ',' . end($summeryValue)['po_no']. uniqid() . '-size-color-breakdown.' . pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
         $input['files']['size color breakdown'] = $this->fileSore($request->file('size_color_file'), $fname);
 
         $dataFormat['input'] = $input;
@@ -2561,7 +2561,7 @@ class PoService
             $resultData['message'] = $request->style . ' Style Size Not Found!';;
             return $resultData;
         }
-        $fname = $data_result[0]['summery']['po_no'].'-size-color-breakdown.' . pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
+        $fname = $data_result[0]['summery']['po_no'].'-'. uniqid().'-size-color-breakdown.' . pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
         $input['files']['size color breakdown'] = $this->fileSore($request->file('size_color_file'), $fname);
 
         $dataFormat['input'] = $input;

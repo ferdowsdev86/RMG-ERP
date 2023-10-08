@@ -25852,7 +25852,7 @@ var render = function render() {
       attrs: {
         colspan: "2"
       }
-    }, [_vm._v(_vm._s(_vm.resultData[unit].absentPer))]);
+    }, [_vm._v(_vm._s(_vm.resultData[unit].absentPer) + " %")]);
   }), _vm._v(" "), _c("td", {
     staticClass: "text-center",
     attrs: {
@@ -163253,7 +163253,7 @@ Vue.component('finishing-production-report', __webpack_require__(/*! ../componen
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

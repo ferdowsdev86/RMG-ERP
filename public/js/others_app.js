@@ -31572,6 +31572,12 @@ var render = function render() {
     staticClass: "panel panel-info"
   }, [_c("div", {
     staticClass: "panel-body"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-4"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "col-4"
   }, [_c("p", {
     staticStyle: {
       "text-align": "center"
@@ -31580,7 +31586,26 @@ var render = function render() {
     staticStyle: {
       "text-align": "center"
     }
-  }, [_c("b", [_vm._v("Date : " + _vm._s(_vm.input_field.production_date))])]), _vm._v(" "), _c("div", {
+  }, [_c("b", [_vm._v("Date : " + _vm._s(_vm.input_field.production_date))])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-4"
+  }, [_c("div", {
+    staticClass: "d-flex flex-row-reverse bd-highlight w-100"
+  }, [_c("div", {
+    staticClass: "bd-highlight"
+  }, [_c("a", {
+    staticClass: "btn btn-success btn-sm",
+    staticStyle: {
+      color: "white"
+    },
+    attrs: {
+      type: "button",
+      href: "/ind_eng/day_efficiency_excel_data/" + _vm.fields.unit_id + "/" + _vm.fields.production_date,
+      tabindex: "0",
+      target: "_blank"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o"
+  })])])])])]), _vm._v(" "), _c("div", {
     staticClass: "table-responsive"
   }, [_c("table", {
     staticClass: "table table-hover table-bordered table-sm"
@@ -31615,10 +31640,11 @@ var render = function render() {
               return _vm.worker_calculation(item);
             }
           }
-        }, [_c("b", [_vm._v("\n                                                " + _vm._s(item.day_working_hour) + "\n                                            ")])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.in_d_p_prod_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.out_d_p_prod_qty))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.in_d_p_prod_qty == null || isNaN(item.in_d_p_prod_qty) ? 0 : parseFloat(item.in_d_p_prod_qty)) - (item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty))).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sewing_start_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.running_days))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.total_man_hrs))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.stl_smv == null || isNaN(item.stl_smv) ? 0 : parseFloat(item.stl_smv)) / 60).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(parseFloat(item.efficiency_percentage).toFixed(2)) + "%")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm)) / (item.stl_smv == null || isNaN(item.stl_smv) ? 0 : parseFloat(item.stl_smv))).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(parseFloat(item.line_cost_as_per_cpm).toFixed(2)))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))) - parseFloat(item.line_cost_as_per_cpm)).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", {
+        }, [_c("b", [_vm._v("\n                                                " + _vm._s(item.day_working_hour) + "\n                                            ")])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.in_d_p_prod_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.out_d_p_prod_qty))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.in_d_p_prod_qty == null || isNaN(item.in_d_p_prod_qty) ? 0 : parseFloat(item.in_d_p_prod_qty)) - (item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty))).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sewing_start_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.running_days))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.total_man_hrs))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.stl_smv == null || isNaN(item.stl_smv) ? 0 : parseFloat(item.stl_smv)) / 60).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(parseFloat(item.efficiency_percentage).toFixed(2)) + "%")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm)) / (item.production_smv == null || isNaN(item.production_smv) ? 0 : parseFloat(item.production_smv))).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(parseFloat(item.line_cost_as_per_cpm).toFixed(2)))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))) - parseFloat(item.line_cost_as_per_cpm)).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", {
           staticStyle: {
             color: "#0db5c8",
-            cursor: "pointer"
+            cursor: "pointer",
+            background: "#e2f4f8"
           },
           on: {
             click: function click($event) {

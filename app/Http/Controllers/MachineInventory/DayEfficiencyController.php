@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\MachineInventory;
 
 use App\Http\Controllers\Controller;
+use App\Exports\MachineInventory\ExportDayEfficiency;
+use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 use DB;
@@ -62,6 +64,12 @@ class DayEfficiencyController extends Controller
     public function edit($id, Request $request)
     {
         $fields = json_decode($request->fields);
+        $data = $this->line_target_data($fields);
+
+        return $data;
+    }
+    private function line_target_data($fields)
+    {
         $startOfTheMonth = Carbon::parse($fields->production_date)->startOfMonth()->format('Y-m-d');
         $endOfTheMonth = Carbon::parse($fields->production_date)->endOfMonth()->format('Y-m-d');
         $query = DB::table('pt_sewing_daily_line_targets as a')
@@ -149,7 +157,7 @@ class DayEfficiencyController extends Controller
                     $d['out_d_p_prod_qty'] = isset($status_wise_out_qty['Out']) ? $status_wise_out_qty['Out']->sum('d_p_prod_qty') : null;
                     $d['in_d_p_prod_qty'] = isset($status_wise_out_qty['In']) ? $status_wise_out_qty['In']->sum('d_p_prod_qty') : null;
                     $d['efficiency_percentage'] = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((($d['out_d_p_prod_qty'] * $r[0]->stl_smv) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;
-                    $d['line_cost_as_per_cpm'] =  ($r[0]->stl_smv != 0 && $r[0]->stl_smv != null && $r[0]->stl_smv != '') ? (($r[0]->cm / $r[0]->stl_smv) * (collect($d['man_hrs'])->sum('calcResMin') / 60) * 60) : 0;
+                    $d['line_cost_as_per_cpm'] =  ($r[0]->production_smv != 0 && $r[0]->production_smv != null && $r[0]->production_smv != '') ? (($r[0]->cm / $r[0]->production_smv) * (collect($d['man_hrs'])->sum('calcResMin') / 60) * 60) : 0;
                     if (isset($r[0]->po_id) && $r[0]->po_id != '') {
                         $line_loading_plan_data = $line_loading_plan_l_p[$r[0]->hr_line_id][$r[0]->po_no] ?? null;
                         if ($line_loading_plan_data == null) {
@@ -242,5 +250,16 @@ class DayEfficiencyController extends Controller
             $data['message'] = $e->getMessage();
             return $data;
         }
+    }
+    public function day_efficiency_excel_data($unit_id, $production_date)
+    {
+
+        $fields['production_date'] = $production_date;
+        $fields['unit_id'] = $unit_id;
+        $fields = (object)$fields;
+        $data = $this->line_target_data($fields);
+        $filename = 'Day_efficiency' . $data['unit_name'] . $production_date;
+        $filename .= '.xlsx';
+        return Excel::download(new ExportDayEfficiency($data), $filename);
     }
 }

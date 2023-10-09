@@ -44,6 +44,9 @@ class Loan extends Model
         'created_at', 'updated_at'
     ];
 
+    const TYPE_SHORT_TERM = 1;
+    const TYPE_LONG_TERM = 2;
+
     public function loanType()
     {
         return $this->belongsTo(LoanType::class);

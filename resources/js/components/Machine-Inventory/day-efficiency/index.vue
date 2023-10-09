@@ -36,12 +36,29 @@
 
         <div class="panel panel-info">
             <div class="panel-body">
-                <p style="text-align: center;">
-                    <b>Unit : {{ input_field.unit_name }}</b>
-                </p>
-                <p style="text-align: center;">
-                    <b>Date : {{ input_field.production_date }}</b>
-                </p>
+                <div class="row">
+                    <div class="col-4"></div>
+                    <div class="col-4">
+                        <p style="text-align: center;">
+                            <b>Unit : {{ input_field.unit_name }}</b>
+                        </p>
+                        <p style="text-align: center;">
+                            <b>Date : {{ input_field.production_date }}</b>
+                        </p>
+                    </div>
+                    <div class="col-4">
+                        <div class="d-flex flex-row-reverse bd-highlight w-100">
+                            <div class="bd-highlight">
+                                <a type="button" class="btn btn-success btn-sm"
+                                    :href="'/ind_eng/day_efficiency_excel_data/' + fields.unit_id + '/' + fields.production_date"
+                                    tabindex="0" style="color: white;" target="_blank" >
+                                    <i class="fa fa-file-excel-o"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="table-responsive">
                     <table class="table table-hover table-bordered table-sm">
                         <thead>
@@ -198,8 +215,8 @@
                                             <td>
                                                 {{
                                                     parseFloat((item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm)) /
-                                                        (item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
-                                                            parseFloat(item.stl_smv))).toFixed(2)
+                                                        (item.production_smv == null || isNaN(item.production_smv) ? 0 :
+                                                            parseFloat(item.production_smv))).toFixed(2)
                                                 }}
                                             </td>
                                             <td>{{ parseFloat(item.line_cost_as_per_cpm).toFixed(2) }}</td>
@@ -217,7 +234,7 @@
                                                             parseFloat(item.cm))) - parseFloat(item.line_cost_as_per_cpm)).toFixed(2)
                                                 }}
                                             </td>
-                                            <td @click="remarks_modal(item)" style="color: #0db5c8; cursor: pointer;">{{
+                                            <td @click="remarks_modal(item)" style="color: #0db5c8; cursor: pointer; background: #e2f4f8;">{{
                                                 item.remarks }}</td>
                                         </tr>
                                         <!-- <tr v-if="order_index == 0 && po_index == 0">

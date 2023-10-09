@@ -1010,10 +1010,14 @@ class ExportEntryController extends Controller
                 return $size;
             })->values();
 
+        }
+
+        if($export->mr_buyer_b_id == 56 || $export->mr_buyer_b_id == 51)
+        {
             $containers = DB::table('mbmcomm.export_child_container')
-                ->where('export_master_id', $id)
-                ->orderBy('id', 'asc')
-                ->pluck('container_no');
+            ->where('export_master_id', $id)
+            ->orderBy('id', 'asc')
+            ->pluck('container_no');
 
             $export->container = collect($containers)->count() > 0 ? implode(', ', collect($containers)->all()) : "";
         }

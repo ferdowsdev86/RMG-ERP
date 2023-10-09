@@ -424,8 +424,9 @@
                         <td style="text-align:right;border: 1px solid #000;"><b>{{ $unit->unit_total_btb_opened }}</b></td>
                         <td style="border: 1px solid #000;"></td>
                         <td style="border: 1px solid #000;"></td>
-                        <td style="text-align:right;border: 1px solid #000;"><b>{{ $unit->unit_total_bills_due }}</b></td>
                         <td style="text-align:right;border: 1px solid #000;"><b>{{ $unit->unit_total_bills_paid }}</b></td>
+                        <td style="text-align:right;border: 1px solid #000;"><b>{{ $unit->unit_total_bills_due }}</b></td>
+
                         <td style="text-align:right;border: 1px solid #000;"><b>{{ $unit->unit_total_accp_due }}</b></td>
                         <td style="text-align:right;border: 1px solid #000;"><b>{{ $unit->unit_total_btb_due }}</b></td>
                         <td style="text-align:right;border: 1px solid #000;background: #d6f5b0;"><b>{{ $unit->unit_total_lib }}</b></td>
@@ -457,8 +458,9 @@
                     <td style="border: 1px solid #000;text-align:right;"><b>{{ $bank->bank_total_btb_opened }}</b></td>
                     <td style="border: 1px solid #000;"></td>
                     <td style="border: 1px solid #000;"></td>
-                    <td style="border: 1px solid #000;text-align:right;"><b>{{ $bank->bank_total_bills_due }}</b></td>
                     <td style="border: 1px solid #000;text-align:right;"><b>{{ $bank->bank_total_bills_paid }}</b></td>
+                    <td style="border: 1px solid #000;text-align:right;"><b>{{ $bank->bank_total_bills_due }}</b></td>
+
                     <td style="border: 1px solid #000;text-align:right;"><b>{{ $bank->bank_total_accp_due }}</b></td>
                     <td style="border: 1px solid #000;text-align:right;"><b>{{ $bank->bank_total_btb_due }}</b></td>
                     <td style="text-align:right;border: 1px solid #000;background: #d6f5b0;"><b>{{ $bank->bank_total_lib }}</b></td>
@@ -493,8 +495,9 @@
                 <td style="text-align:right;border: 1px solid #000;"><b>{{ $data->grand_total_btb_opened }}</b></td>
                 <td style="text-align:right;border: 1px solid #000;"></td>
                 <td style="text-align:right;border: 1px solid #000;"></td>
-                <td style="text-align:right;border: 1px solid #000;"><b>{{ $data->grand_total_bills_due }}</b></td>
                 <td style="text-align:right;border: 1px solid #000;"><b>{{ $data->grand_total_bills_paid }}</b></td>
+                <td style="text-align:right;border: 1px solid #000;"><b>{{ $data->grand_total_bills_due }}</b></td>
+
                 <td style="text-align:right;border: 1px solid #000;"><b>{{ $data->grand_total_accp_due }}</b></td>
                 <td style="text-align:right;border: 1px solid #000;"><b>{{ $data->grand_total_btb_due }}</b></td>
                 <td style="text-align:right;border: 1px solid #000;"><b>{{ $data->grand_total_lib }}</b></td>

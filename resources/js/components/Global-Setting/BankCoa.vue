@@ -226,6 +226,16 @@
                                         </div>
                                         <div class="col-md-12">
                                             <div class="form-group has-required has-float-label">
+                                                <v-select v-model="fields.lc_charge_acc_id"
+                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                    placeholder="Select Account...">
+                                                </v-select>
+                                                <label for="lc_charge_acc_id">LC Charge</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12">
+                                            <div class="form-group has-required has-float-label">
                                                 <v-select v-model="fields.upas_acc_id"
                                                     :options="Object.values(attributes.chart_of_accounts)" label="value"
                                                     :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
@@ -272,6 +282,16 @@
                                                     placeholder="Select Account...">
                                                 </v-select>
                                                 <label for="cf_acc_id">Central Fund</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12">
+                                            <div class="form-group has-float-label">
+                                                <v-select v-model="fields.fcc_acc_id"
+                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                    placeholder="Select Account...">
+                                                </v-select>
+                                                <label for="fcc_acc_id">FCC</label>
                                             </div>
                                         </div>
 
@@ -355,6 +375,14 @@ export default {
                         textAlign: 'center'
                     },
                     {
+                        title: "LC Charge",
+                        type: "text",
+                        key: "lc_acc",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
                         title: "UPAS",
                         type: "text",
                         key: "upas_acc",
@@ -396,6 +424,14 @@ export default {
                         textAlign: 'center'
                     },
                     {
+                        title: "FCC",
+                        type: "text",
+                        key: "fcc_acc",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
                         title: "Action",
                         type: "action",
                         key: "actions",
@@ -432,15 +468,6 @@ export default {
             this.getListData();
         },
         "options.request.search": function () {
-            this.getListData();
-        },
-        "options.filter.lc_code": function () {
-            this.getListData();
-        },
-        "options.filter.file_id": function () {
-            this.getListData();
-        },
-        "options.filter.buyer_id": function () {
             this.getListData();
         },
     },
@@ -540,11 +567,13 @@ export default {
                 id: "",
                 bank_id: null,
                 unit_id: null,
+                lc_charge_acc_id: null,
                 upas_acc_id: null,
                 upas_int_acc_id: null,
                 upas_expense_acc_id: null,
                 discount_acc_id: null,
                 cf_acc_id: null,
+                fcc_acc_id: null,
             };
             this.dialog = true;
             this.modalType = 'Add';
@@ -588,9 +617,11 @@ export default {
                 id: data.id,
                 bank_id: parseInt(data.bank_id),
                 unit_id: parseInt(data.unit_id),
+                lc_charge_acc_id: data.lc_charge_acc_id ? parseInt(data.lc_charge_acc_id) : null,
                 upas_acc_id: parseInt(data.upas_acc_id),
                 upas_int_acc_id: parseInt(data.upas_int_acc_id),
                 cf_acc_id: data.cf_acc_id ? parseInt(data.cf_acc_id) : null,
+                fcc_acc_id: data.fcc_acc_id ? parseInt(data.fcc_acc_id) : null,
                 discount_acc_id: data.discount_acc_id ? parseInt(data.discount_acc_id) : null,
                 upas_expense_acc_id: data.upas_expense_acc_id ? parseInt(data.upas_expense_acc_id) : null,
             };

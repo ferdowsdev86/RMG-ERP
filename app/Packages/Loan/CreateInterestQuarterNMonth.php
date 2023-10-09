@@ -14,9 +14,9 @@ class CreateInterestQuarterNMonth
         }
 
         // Monthly
-        foreach($data['data']['short_term_loan_interest']['monthly'] as $item) {
-            $data['loan']->stlInterests()->create($item);
-        }
+        // foreach($data['data']['short_term_loan_interest']['monthly'] as $item) {
+        //     $data['loan']->stlInterests()->create($item);
+        // }
 
         return $next($data);
     }

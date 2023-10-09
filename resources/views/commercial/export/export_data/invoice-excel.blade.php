@@ -923,6 +923,276 @@
                         </td>
                     </tr>
                     @endforeach
+                @elseif ($export->mr_buyer_b_id == 159)
+                    <tr class="text-center">
+                        <th style="
+                                text-align: center;
+                                font-weight: bold;
+                                border: 1px solid black;
+                                vertical-align: top;
+                                font-size: 9px;
+                                margin-top: 0px !important;
+                                margin-bottom: 0px !important;
+                                padding-top: 0px !important;
+                                padding-bottom: 0px !important;
+
+                            ">
+                            PO NO.
+                        </th>
+                        <th style="
+                                text-align: center;
+                                font-weight: bold;
+                                border: 1px solid black;
+                                vertical-align: top;
+                                font-size: 9px;
+                                margin-top: 0px !important;
+                                margin-bottom: 0px !important;
+                                padding-top: 0px !important;
+                                padding-bottom: 0px !important;
+
+                            ">
+                            STYLE NO
+                        </th>
+                        <th style="
+                                text-align: center;
+                                font-weight: bold;
+                                border: 1px solid black;
+                                vertical-align: top;
+                                font-size: 9px;
+                                margin-top: 0px !important;
+                                margin-bottom: 0px !important;
+                                padding-top: 0px !important;
+                                padding-bottom: 0px !important;
+
+                            ">
+                            DESCRIPTION OF GOODS
+                        </th>
+                        <th style="
+                                text-align: center;
+                                font-weight: bold;
+                                border: 1px solid black;
+                                vertical-align: top;
+                                font-size: 9px;
+                                margin-top: 0px !important;
+                                margin-bottom: 0px !important;
+                                padding-top: 0px !important;
+                                padding-bottom: 0px !important;
+
+                            ">
+                            FABRIC COMPOSITION
+                        </th>
+                        <th style="
+                                text-align: center;
+                                font-weight: bold;
+                                border: 1px solid black;
+                                vertical-align: top;
+                                font-size: 9px;
+                                margin-top: 0px !important;
+                                margin-bottom: 0px !important;
+                                padding-top: 0px !important;
+                                padding-bottom: 0px !important;
+
+                            ">
+                            HS CODE
+                        </th>
+                        <th style="
+                                text-align: center;
+                                font-weight: bold;
+                                border: 1px solid black;
+                                vertical-align: top;
+                                font-size: 9px;
+                                margin-top: 0px !important;
+                                margin-bottom: 0px !important;
+                                padding-top: 0px !important;
+                                padding-bottom: 0px !important;
+
+                            ">
+                            CARTON QTY
+                        </th>
+                        <th style="
+                                text-align: center;
+                                font-weight: bold;
+                                border: 1px solid black;
+                                vertical-align: top;
+                                font-size: 9px;
+                                margin-top: 0px !important;
+                                margin-bottom: 0px !important;
+                                padding-top: 0px !important;
+                                padding-bottom: 0px !important;
+
+                            ">
+                            QUANTITY(PCS)
+                        </th>
+                        <th style="
+                                text-align: center;
+                                font-weight: bold;
+                                border: 1px solid black;
+                                vertical-align: top;
+                                font-size: 9px;
+                                margin-top: 0px !important;
+                                margin-bottom: 0px !important;
+                                padding-top: 0px !important;
+                                padding-bottom: 0px !important;
+
+                            ">
+                            UNIT PRICE <br />
+                            FOB/PC
+                        </th>
+                        <th style="
+                                text-align: center;
+                                font-weight: bold;
+                                border: 1px solid black;
+                                vertical-align: top;
+                                font-size: 9px;
+                                margin-top: 0px !important;
+                                margin-bottom: 0px !important;
+                                padding-top: 0px !important;
+                                padding-bottom: 0px !important;
+
+                            ">
+                            AMOUNT <br />
+                            FOB USD
+                        </th>
+                    </tr>
+                    @foreach ($export->po_info as $key => $value)
+                    <tr class="text-center">
+                        <td style="
+                                text-align: center;
+                                font-weight: bold;
+                                border: 1px solid black;
+                                vertical-align: top;
+                                font-size: 9px;
+                                margin-top: 0px !important;
+                                margin-bottom: 0px !important;
+                                padding-top: 0px !important;
+                                padding-bottom: 0px !important;
+
+                            ">
+                            {{$value->po_no}}
+                        </td>
+                        <td style="
+                                text-align: center;
+                                font-weight: bold;
+                                border: 1px solid black;
+                                vertical-align: top;
+                                font-size: 9px;
+                                margin-top: 0px !important;
+                                margin-bottom: 0px !important;
+                                padding-top: 0px !important;
+                                padding-bottom: 0px !important;
+
+                            ">
+                            {{$value->stl_no}}
+                        </td>
+                        <td style="
+                                text-align: center;
+                                font-weight: bold;
+                                border: 1px solid black;
+                                vertical-align: top;
+                                font-size: 9px;
+                                margin-top: 0px !important;
+                                margin-bottom: 0px !important;
+                                padding-top: 0px !important;
+                                padding-bottom: 0px !important;
+
+                            ">
+                            {{$value->garment_description}}
+                        </td>
+                        <td style="
+                                text-align: center;
+                                font-weight: bold;
+                                border: 1px solid black;
+                                vertical-align: top;
+                                font-size: 9px;
+                                margin-top: 0px !important;
+                                margin-bottom: 0px !important;
+                                padding-top: 0px !important;
+                                padding-bottom: 0px !important;
+
+                            ">
+                            {{$value->fabric_description}}
+                        </td>
+                        <td style="
+                                text-align: center;
+                                font-weight: bold;
+                                border: 1px solid black;
+                                vertical-align: top;
+                                font-size: 9px;
+                                margin-top: 0px !important;
+                                margin-bottom: 0px !important;
+                                padding-top: 0px !important;
+                                padding-bottom: 0px !important;
+
+                            ">
+                            {{$value->hs_code}}
+                        </td>
+                        <td style="
+                                text-align: center;
+                                font-weight: bold;
+                                border: 1px solid black;
+                                vertical-align: top;
+                                font-size: 9px;
+                                margin-top: 0px !important;
+                                margin-bottom: 0px !important;
+                                padding-top: 0px !important;
+                                padding-bottom: 0px !important;
+
+                            ">
+                            {{$value->carton_qty}}
+                        </td>
+                        <td style="
+                                text-align: center;
+                                font-weight: bold;
+                                border: 1px solid black;
+                                vertical-align: top;
+                                font-size: 9px;
+                                margin-top: 0px !important;
+                                margin-bottom: 0px !important;
+                                padding-top: 0px !important;
+                                padding-bottom: 0px !important;
+
+                            ">
+                            {{$value->inv_qty}}
+                        </td>
+                        <td style="
+                                text-align: right;
+                                font-weight: bold;
+                                border: 1px solid black;
+                                vertical-align: top;
+                                font-size: 9px;
+                                margin-top: 0px !important;
+                                margin-bottom: 0px !important;
+                                padding-top: 0px !important;
+                                padding-bottom: 0px !important;
+
+                            ">
+                            @if ($export->mr_buyer_b_id == 72)
+                            ${{ ($export->view_type == 1) ? $value->unit_price : $value->custom_price }}
+                            @else
+                            ${{ $value->unit_price}}
+                            @endif
+
+                        </td>
+                        <td style="
+                                text-align: right;
+                                font-weight: bold;
+                                border: 1px solid black;
+                                vertical-align: top;
+                                font-size: 9px;
+                                margin-top: 0px !important;
+                                margin-bottom: 0px !important;
+                                padding-top: 0px !important;
+                                padding-bottom: 0px !important;
+
+                            ">
+                            @if ($export->mr_buyer_b_id == 72)
+                            ${{ ($export->view_type == 1) ? $value->value : $value->custom_total }}
+                            @else
+                            ${{ $value->value}}
+                            @endif
+                        </td>
+                    </tr>
+                    @endforeach
                 @else
                     <tr class="text-center">
                         <th style="
@@ -1195,7 +1465,7 @@
 
                     @endforeach
                 @endif
-                
+
                 @if($export->mr_buyer_b_id == 157)
                 <tr>
                     <td style="text-align:right;border: 1px solid black;" colspan="5"></td>

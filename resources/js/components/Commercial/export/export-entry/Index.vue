@@ -1739,16 +1739,16 @@
                 background: rgba(0, 0, 0, 0.5);
                 overflow: scroll;
             " aria-modal="true">
-            <div role="document" class="modal-dialog modal-xl" style="width: 1150px !important">
+            <div role="document" style="width: 1250px !important;margin:1.75rem auto !important;">
                 <div class="modal-content">
                     <div class="modal-header row m-0">
                         <div class="col-md-12 px-0">
-                            <h4 class="modal-title text-primary">
+                            <h4 class="modal-title text-primary" style="border-bottom: 1px solid #eee;">
                                 ELC {{ fields.elc_no }} PO List
                             </h4>
                         </div>
 
-                        <div class="col-md-4 col-sm-4 p-0" >
+                        <div class="col-md-8 col-sm-8 p-0" >
                             <div class="form-group has-float-label">
                                 <v-select v-model="checkedPO" multiple  :options="poList" label="po_no" :reduce="
                                         (po) => po.rand_code"  id="po_no" placeholder="Search PO No. ...">
@@ -1756,7 +1756,6 @@
                                 <label for="po_no">PO No.</label>
                             </div>
                         </div>
-                        <div class="col-md-4"></div>
                         <div class="icon-input col-md-4 p-0">
                             <input class="form-control float-right" style="width: 250px" type="text"
                                 v-model="searchValue" placeholder="Search..." />
@@ -1768,26 +1767,26 @@
                                 padding: 0px;
                                height: 50vh;overflow: scroll;
                             ">
-                            <div class="container p-o">
-                                <table class="table table-bordered m-0 c-table">
+                            <div class="col-md-12">
+                                <table class="table table-bordered table-sm m-0 c-table">
                                     <thead>
-                                        <tr>
-                                            <th class="text-center sticky-head" width="25px">
+                                        <tr class="bg-primary">
+                                            <th class="bg-primary text-center sticky-head" width="25px">
                                                 SL
                                             </th>
-                                            <th class="text-center sticky-head">PO No.</th>
-                                            <th class="text-center sticky-head">Order No.</th>
-                                            <th class="text-center sticky-head">Style No.</th>
-                                            <th class="text-center sticky-head">Country</th>
-                                            <th class="text-center sticky-head">Color</th>
-                                            <th class="text-center sticky-head">Fob Date</th>
-                                            <th class="text-center sticky-head">UPX $</th>
-                                            <th class="text-center sticky-head"></th>
-                                            <th class="text-center sticky-head">Order Qty</th>
-                                            <th class="text-center sticky-head">Export Qty</th>
-                                            <th class="text-center sticky-head"></th>
-                                            <!-- <th class="text-center sticky-head">Total Export Qty</th> -->
-                                            <th class="text-center sticky-head">Check</th>
+                                            <th class="bg-primary text-center sticky-head">PO No.</th>
+                                            <th class="bg-primary text-center sticky-head">Order No.</th>
+                                            <th class="bg-primary text-center sticky-head">Style No.</th>
+                                            <th class="bg-primary text-center sticky-head">Country</th>
+                                            <th class="bg-primary text-center sticky-head">Color</th>
+                                            <th class="bg-primary text-center sticky-head">Fob Date</th>
+                                            <th class="bg-primary text-center sticky-head">UPX $</th>
+                                            <th class="bg-primary text-center sticky-head"></th>
+                                            <th class="bg-primary text-center sticky-head">Order Qty</th>
+                                            <th class="bg-primary text-center sticky-head">Export Qty</th>
+                                            <th class="bg-primary text-center sticky-head"></th>
+                                            <!-- <th class="bg-primary text-center sticky-head">Total Export Qty</th> -->
+                                            <th class="bg-primary text-center sticky-head">Check</th>
                                         </tr>
                                     </thead>
                                     <tbody>

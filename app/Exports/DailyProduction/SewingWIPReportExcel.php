@@ -24,8 +24,8 @@ class SewingWIPReportExcel implements FromView, WithHeadingRow, ShouldAutoSize
         $dailyProductionStatusData = $this->data;
         $heading = $this->heading;
 
-        return view('production_tracking.report.sewing-wip-report', compact('dailyProductionStatusData','heading'));
-
+        // return view('production_tracking.report.sewing-wip-report', compact('dailyProductionStatusData','heading'));
+    return view('production_tracking.report.sewing-wip-report-new', compact('dailyProductionStatusData','heading'));
     }
 
     public function headingRow(): int

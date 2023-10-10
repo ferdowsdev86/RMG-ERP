@@ -3,7 +3,8 @@
 @section('main-content')
     <div class="main-content">
         <div class="main-content-inner">
-            <sewing-wip-report :attributes="{{ json_encode($data) }}"></sewing-wip-report>
+            <!-- <sewing-wip-report :attributes="{{ json_encode($data) }}"></sewing-wip-report> -->
+            <sewing-wip-report-new :attributes="{{ json_encode($data) }}"></sewing-wip-report-new>
         </div>
     </div>
 @endsection

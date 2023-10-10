@@ -3900,7 +3900,7 @@ class OrderBookingController extends Controller
             $data['summary'] = [
                 'item' => collect($bookItems)->first(),
                 'item_key' => array_key_first(collect($bookItems)->all()),
-                'item_description' => collect($bookItems)->first()->item_description
+                'item_description' => collect($bookItems)->first()->item_description??''
             ];
             return response()->json($data);
         } catch (\Exception $e) {

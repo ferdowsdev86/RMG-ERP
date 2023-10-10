@@ -3033,9 +3033,12 @@
                                         <tr v-for="(d, k) in b_data.items">
                                             <td>{{ d.stl_no }}</td>
                                             <td>{{ d.prod_name }}</td>
-                                            <td>{{ d.total_qty }}</td>
-                                            <template v-for="w_qty in d.weeks">
-                                                <td>{{ w_qty }}</td>
+                                            <td ><a @click="orderDetailsInfo(d.total_ord_ids, 'sin_prod','total')">{{ d.total_qty }}</a></td>
+                                            <template v-for="(w_qty, k) in d.weeks">
+                                                <td>
+                                                    <a v-if="w_qty > 0" @click="orderDetailsInfo(d.weeks_ord_ids[k], 'sin_prod','total')">{{ w_qty }}</a>
+                                                    <p v-else>{{ w_qty }}</p>
+                                                </td>
                                             </template>
                                         </tr>
                                         <tr>
@@ -5164,6 +5167,21 @@ export default {
         showUnlockStyleModal(stl_id)
         {
 
+        },
+        orderDetailsInfo(ids, cat, type){
+            $('#right_modal_item').modal('show');
+            $("#right_modal_item #content-result").html(loaderContent);
+
+            axios.get('/merch/style/order-ids-wise-order-list', {
+                    params: {ord_ids: ids}
+                })
+            .then((response) => {
+                console.log(response);
+                $("#right_modal_item #content-result").html(response.data);
+            })
+            .catch((error) => {
+                console.log(error);
+            });
         }
     },
     mounted() {

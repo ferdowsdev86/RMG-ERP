@@ -1,6 +1,6 @@
 <template>
     <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
-        <div class="modal-dialog modal-lg right-modal-width" role="document" >
+        <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:95% !important;">
             <div class="modal-content">
                 <div class="modal-header">
                     <div class="row">
@@ -64,7 +64,9 @@
                                     <th class="sticky-head bg-primary" style="text-align:center;">ORDER NO</th>
                                     <th class="sticky-head bg-primary" style="text-align:center;">STYLE NO</th>
                                     <th class="sticky-head bg-primary" style="text-align:center;">COUNTRY</th>
-                                    <th class="sticky-head bg-primary" style="text-align:center;">EX-FTY DATE</th>
+                                    <th class="sticky-head bg-primary" style="text-align:center;">PO EX-FTY</th>
+                                    <th class="sticky-head bg-primary" style="text-align:center;">INVOICE NO</th>
+                                    <th class="sticky-head bg-primary" style="text-align:center;">EXPORT EX-FTY</th>
                                     <th class="sticky-head bg-primary" style="text-align:center;">PO QTY</th>
                                     <th class="sticky-head bg-primary" style="text-align:center;">PO VALUE</th>
                                     <th class="sticky-head bg-primary" style="text-align:center;">EXPORT QTY</th>
@@ -75,14 +77,19 @@
                                 <tbody>
                                     <template v-if="Object.values(report_data.master_data).length > 0">
                                         <template v-for="(amend,amend_no) in report_data.master_data">
-                                            <tr :key="amend_no"> <td colspan="12"><b>Amend No.: </b>{{ amend_no }}</td></tr>
-                                            <tr v-for="(po,i) in amend.po_list" :key="amend_no+'_'+i" :style="parseFloat(po.export_qty) > 0 ? '' : 'background:#ffc0c0;'">
+                                            <tr :key="amend_no">
+                                                <td colspan="7"><b>Amend No.: </b>{{ amend_no }}</td>
+                                                <td colspan="7" style="text-align:right;"><b>Amend Value: </b>${{ amend.total_value }}</td>
+                                            </tr>
+                                            <tr v-for="(po,i) in amend.po_list" :key="amend_no+'_'+i" :style="parseFloat(po.export_qty) > 0 ? 'background:rgb(197 255 192);' : ''">
                                                 <td style="text-align:center;">{{ i+1 }}</td>
                                                 <td style="text-align:center;white-space: nowrap;">{{ po.po_no }}</td>
                                                 <td style="text-align:center;white-space: nowrap;">{{ po.order_code }}</td>
                                                 <td style="text-align:center;white-space: nowrap;">{{ po.stl_no }}</td>
                                                 <td style="text-align:center;">{{ po.cnt_name }}</td>
                                                 <td style="text-align:center;">{{ po.po_ex_fty }}</td>
+                                                <td style="text-align:center;">{{ po.invoice_no }}</td>
+                                                <td style="text-align:center;">{{ po.export_ex_fty }}</td>
                                                 <td style="text-align:center;">{{ po.po_qty }}</td>
                                                 <td style="text-align:right;">${{ po.po_value }}</td>
                                                 <td style="text-align:center;">{{ po.export_qty }}</td>
@@ -91,7 +98,7 @@
                                                 <td style="text-align:right;">${{ po.due_value }}</td>
                                             </tr>
                                             <tr :key="amend_no+'_'+Object.values(amend.po_list).length">
-                                                <td colspan="6"><b>Amend {{ amend_no }} Total</b></td>
+                                                <td colspan="8"><b>Amend {{ amend_no }} Total</b></td>
                                                 <td style="text-align:center;"><b>{{ amend.po_qty }}</b></td>
                                                 <td style="text-align:right;"><b>${{ amend.po_value }}</b></td>
                                                 <td style="text-align:center;"><b>{{ amend.export_qty }}</b></td>
@@ -101,7 +108,7 @@
                                             </tr>
                                         </template>
                                         <tr>
-                                            <td class="bg-primary" colspan="6"><b>Grand Total</b></td>
+                                            <td class="bg-primary" colspan="8"><b>Grand Total</b></td>
                                             <td class="bg-primary" style="text-align:center;"><b>{{ report_data.po_qty }}</b></td>
                                             <td class="bg-primary" style="text-align:right;"><b>${{ report_data.po_value }}</b></td>
                                             <td class="bg-primary" style="text-align:center;"><b>{{ report_data.export_qty }}</b></td>
@@ -111,7 +118,7 @@
                                         </tr>
                                     </template>
                                     <template v-else>
-                                        <tr><td colspan="12" style="text-align: center;color: red;">NO DATA AVAILABLE</td></tr>
+                                        <tr><td colspan="14" style="text-align: center;color: red;">NO DATA AVAILABLE</td></tr>
                                     </template>
 
                                 </tbody>

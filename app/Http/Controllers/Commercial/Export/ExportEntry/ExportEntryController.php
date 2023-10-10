@@ -1713,7 +1713,7 @@ class ExportEntryController extends Controller
                     DB::raw("CASE WHEN cnt.cnt_code = 'ITALY' THEN 'OVS-IT'
                     WHEN cnt.cnt_code = 'WARM' THEN 'OVS-W'
                     WHEN cnt.cnt_code = 'COLD' THEN 'OVS-C'
-                    WHEN cnt.cnt_code = 'ZALANDO' THEN 'OVS-EZ'
+                    WHEN (cnt.cnt_code = 'ZALANDO' OR cnt.cnt_code = 'E-COMM ZALANDO,') THEN 'OVS-EZ'
                     WHEN cnt.cnt_code = 'MIDDLE EAST' THEN 'OVS-ME'
                     WHEN cnt.cnt_code = 'SOUTH EAST ASIA' THEN 'OVS-SA'
                     WHEN cnt.cnt_code = 'UPIM' THEN 'UPIM'
@@ -1723,7 +1723,7 @@ class ExportEntryController extends Controller
                     DB::raw("CONCAT(d.po_no,' ',(CASE WHEN cnt.cnt_code = 'ITALY' THEN 'OVS-IT'
                     WHEN cnt.cnt_code = 'WARM' THEN 'OVS-W'
                     WHEN cnt.cnt_code = 'COLD' THEN 'OVS-C'
-                    WHEN cnt.cnt_code = 'ZALANDO' THEN 'OVS-EZ'
+                    WHEN (cnt.cnt_code = 'ZALANDO' OR cnt.cnt_code = 'E-COMM ZALANDO,') THEN 'OVS-EZ'
                     WHEN cnt.cnt_code = 'MIDDLE EAST' THEN 'OVS-ME'
                     WHEN cnt.cnt_code = 'SOUTH EAST ASIA' THEN 'OVS-SA'
                     WHEN cnt.cnt_code = 'UPIM' THEN 'UPIM'
@@ -1744,7 +1744,7 @@ class ExportEntryController extends Controller
                     DB::raw("CASE WHEN cnt.cnt_code = 'ITALY' THEN '0'
                     WHEN cnt.cnt_code = 'WARM' THEN '1'
                     WHEN cnt.cnt_code = 'COLD' THEN '2'
-                    WHEN cnt.cnt_code = 'ZALANDO' THEN '3'
+                    WHEN (cnt.cnt_code = 'ZALANDO' OR cnt.cnt_code = 'E-COMM ZALANDO,') THEN '3'
                     WHEN cnt.cnt_code = 'MIDDLE EAST' THEN '4'
                     WHEN cnt.cnt_code = 'SOUTH EAST ASIA' THEN '5'
                     WHEN cnt.cnt_code = 'UPIM' THEN '6'
@@ -1754,8 +1754,12 @@ class ExportEntryController extends Controller
                 ->whereIn('c.mr_purchase_order_id', $export_po_ids)
                 ->orderBy('c.id', 'asc')
                 ->get();
+        $headings = collect([]);
+        foreach (collect($packing_list)->sortBy('headline_sorting')->groupBy('po_no') as $value) {
+            $headings = collect($headings)->merge(collect($value)->pluck('style')->unique()->values()->all());
+        }
 
-        $export->packing_heading  = collect($packing_list)->sortBy('headline_sorting')->pluck('style')->unique()->filter()->values()->all();
+        $export->packing_heading  = $headings;
         $export->garment_description  = collect($packing_list)->sortBy('headline_sorting')->sortBy('gender_sorting')->pluck('garment_description')->unique()->filter()->values()->all();
         // $export->gdescription = rtrim(implode(', ',$export->garment_description),', ');
         $export->fabric_description  = collect($packing_list)->sortBy('headline_sorting')->sortBy('gender_sorting')->pluck('fabric_description')->unique()->filter()->values()->all();

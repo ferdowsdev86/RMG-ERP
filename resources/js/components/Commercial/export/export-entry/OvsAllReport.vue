@@ -1134,7 +1134,7 @@
             currentDate() {
                 const current = new Date();
                 let month = current.getMonth() + 1;
-                month =  month.length === 2 ? month : ('0'+month);
+                month =  month.toString().length === 2 ? month : ('0'+month);
                 const date = `${current.getDate()}-${month}-${current.getFullYear()}`;
                 return date;
             },

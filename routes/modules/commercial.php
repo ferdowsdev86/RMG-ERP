@@ -302,6 +302,8 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
     Route::post('elc-contract-po-list', 'ElcController@contract_po_list');
     Route::post('elc-amend-contract-list', 'ElcController@amend_contract_pi_list');
     Route::get('elc-amend-po-list', 'ElcController@elc_amend_po_list');
+    Route::get('elc-forwarding-report', 'ElcController@elc_forwarding_report');
+    Route::get('elc-amend-list/{id}', 'ElcController@amend_list');
 });
 
 //--EXPORT-Data Entry

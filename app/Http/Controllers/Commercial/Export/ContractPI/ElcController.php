@@ -15,12 +15,12 @@ use App\Models\Merch\PurchaseOrder;
 
 class ElcController extends Controller
 {
+    public function __construct()
+    {
+        ini_set('zlib.output_compression', 1);
+    }
     public function index()
     {
-        $elc_po = DB::table('mbmcomm.elc_amend_po')->get();
-        foreach ($elc_po as $key => $value) {
-            DB::table('mr_purchase_order')->where('po_id',$value->po_id)->update(['elc_id'=>$value->elc_id,'elc_status'=>1]);
-        }
         $data['buyers'] = DB::table('mr_buyer')->select('b_id','b_name')->orderBy('b_name','asc')->get();
         $data['banks'] = DB::table('bank')->where('status',1)->select('bank_name', 'id')->orderBy('bank_name','asc')->get();
         return view('commercial.export.elc.index',compact('data'));
@@ -411,6 +411,56 @@ class ElcController extends Controller
             $data['message'] = $th->getMessage();
         }
         return response()->json($data);
+    }
+
+    public function elc_forwarding_report(Request $request)
+    {
+        $elc_id = $request->elc_id;
+        $amend_id = $request->amend_id;
+        $elc = DB::table('mbmcomm.elc as e')
+        ->join('bank as b','e.lean_bank_id','b.id')
+        ->join('bank_branch as bb','e.lean_bank_branch_id','bb.id')
+        ->join('mr_buyer as byr','e.buyer_id','byr.b_id')
+        ->join('cm_file as f','e.file_id','f.id')
+        ->join('hr_unit as u','f.hr_unit','u.hr_unit_id')
+        ->selectRaw("e.id,e.elc_no,DATE_FORMAT(e.elc_date,'%d-%b-%Y') as elc_date,f.file_no,byr.b_name,
+        byr.b_shortname,b.bank_name,b.short_code,STRIP_TAGS(bb.address) as bank_address,e.sc_id,u.hr_unit_name,u.hr_unit_short_name,u.hr_unit_logo,u.hr_unit_address,u.hr_unit_telephone")
+        ->where('e.id',$elc_id)
+        ->first();
+
+        $sales_contracts = SalesContract::with('last_locked_amend')->whereIn('id',explode(',',$elc->sc_id))->get();
+
+        $sc_list = [];
+        $sc_no   = [];
+        foreach ($sales_contracts as $value) {
+            $sc_no[]   = $value->lc_contract_no;
+            $sc_list[] = $value->lc_contract_no.' DATED '.date('d-M-Y',strtotime($value->contract_issue_date));
+        }
+        $elc->sc_text = count($sc_list) > 2 ? rtrim(implode(", ",$sc_list),", ") : rtrim(implode(" AND ",$sc_list)," AND ");
+        $elc->sc_no   = rtrim(implode("<br> ",$sc_no),"<br> ");
+        $elc->code = $elc->file_no.'/'.$elc->b_shortname.'/'.date('Y');
+        $elc->current_date = date('M d, Y');
+
+        $amend = ELCAmend::findOrFail($amend_id);
+
+        $elc->amend_no = $amend->amend_no;
+        $elc->amend_value = number_format($amend->total_value,2,'.',',');
+        if($amend->amend_no === '0')
+        {
+            $elc->elc_value = number_format($amend->total_value,2,'.',',');
+        }else{
+            $elc->elc_value = number_format(ELCAmend::where('elc_id',$elc_id)->whereBetween('amend_no',['0',$amend->amend_no])->sum('total_value'),2,'.',',');
+        }
+
+
+        return response()->json($elc);
+
+    }
+
+    public function amend_list(int $id)
+    {
+        $elc_amends = ELCAmend::where('elc_id',$id)->get();
+        return response()->json($elc_amends);
     }
 }
 

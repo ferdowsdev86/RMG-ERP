@@ -76,7 +76,7 @@
                                                 <v-select
                                                     class="select-data"
                                                     id="lc_bank_branch_id"
-                                                    v-model="fields.amend_list" multiple
+                                                    v-model="fields.amend_list"
                                                     :options="amendList"
                                                     label="amend_no"
                                                     :reduce="(amend) => amend.amend_no" placeholder="Select Amend No. ..."
@@ -145,40 +145,43 @@
                                                 <p>{{report_data.bank_name}}</p>
                                                 <p>{{ report_data.bank_address}}</p>
                                                 <br />
+                                              
+                                                <p>Dear Sir,</p>
                                                 <br />
                                                 <table class="table table-borderless subject">
                                                     <tbody>
                                                         <tr>
-                                                            <td width="80px;padding:0;vertical-align: top;"><b>Subject: </b></td>
-                                                            <td style="vertical-align: top;"><b>Submission of Amendment No. {{ report_data.amend_list }} against Contract No. {{ report_data.lc_contract_no }} dated {{ report_data.contract_date }}</b></td>
+                                                            <td width="60px;padding:0;vertical-align: top;"><b>Subject: </b></td>
+                                                            <td style="vertical-align: top; font-weight: bold; text-decoration:underline;">Submission of Original Export Sales Contract(AM-{{fields.amend_list}}).</td>
                                                         </tr>
                                                     </tbody>
                                                 </table>
-                                                <br />
-                                                <p>Dear Sir,</p>
-                                                <br />
+                                                
                                                 <p style="text-align:justify;">
-                                                    We are submitting here with the following Contract Amendment {{ report_data.amend_list }}:
+                                                    We are submitting herewith the following Original Sales Contract to your Good Bank for lien purpose. <br>
+                                                     <br>
+                                                    Details as below:
                                                 </p>
-                                               <table class="table table-borderless amend" style="width:100%;">
+                                              
+                                               <table class="table table-bordered border-black amend" style="width:100%;">
                                                     <tbody>
                                                         <tr>
-                                                            <td><p style="text-decoration:underline;">amendment_section No. &amp; Date</p></td>
-                                                            <td><p style="text-decoration:underline;">Buyer/Consignee</p></td>
-                                                            <td style="text-align:center;"><p style="text-decoration:underline;">Increased/Decreased Value</p></td>
-                                                            <td style="text-align:center;"><p style="text-decoration:underline;">Total Valued</p></td>
+                                                            <td><p >Sales Contract No</p></td>
+                                                            <td><p >AM No</p></td>
+                                                            <td><p >Buyer Name</p></td>
+                                                            <td style="text-align:center;"><p>Increase/Decrease Value (USD)</p></td>
+                                                            <td style="text-align:center;"><p>Total Amount (USD)</p></td>
                                                         </tr>
-                                                        <tr v-for="(amend,i) in report_data.amends" :key="i">
-                                                            <td  style="vertical-align: top;">
-                                                                {{ amend.amend_no }}  Dated {{ amend.amend_date }}
-                                                            </td>
-                                                            <td v-html="report_data.buyer_address" style="vertical-align: top;"></td>
-                                                            <td style="text-align:center;vertical-align: top;">{{ report_data.currency_symbol ? report_data.currency_symbol : '$' }} {{ amend.amend_value }}</td>
-                                                            <td style="text-align:center;vertical-align: top;">{{ report_data.currency_symbol ? report_data.currency_symbol : '$' }} {{ amend.after_amend_currenct_value }}</td>
+                                                        <tr>
+                                                            <td> <p>{{ report_data.lc_contract_no }}</p> </td>
+                                                            <td> <p>{{ fields.amend_list }}</p> </td>
+                                                            <td> <p>{{ report_data.b_name }}</p> </td>
+                                                            <td style="text-align:center;">{{report_data.increase_decrease_value}}</td>
+                                                            <td style="text-align:center;">{{report_data.contact_value}}</td>
                                                         </tr>
                                                     </tbody>
                                                </table>
-                                               <p>Kindly acknowledge receipt.</p>
+                                               <p>Kindly acknowledge receipt & update the same to BBOEMS portal.</p>
                                                 <br />
                                                 <p>Thanking you,</p>
                                                 <p>Yours faithfully,</p>
@@ -281,7 +284,7 @@ export default {
             fields:{
                 sc_id:'',
                 lc_contract_no:'',
-                amend_list:[]
+                amend_list:''
             },
             report_data:{},
             showReport:false,
@@ -312,7 +315,7 @@ export default {
             }
         },
         generateReport() {
-            if(this.fields.amend_list.length > 0)
+            if(this.fields.amend_list != '')
             {
                 this.report_loader = true;
                 this.report_data = {};

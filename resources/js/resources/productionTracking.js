@@ -3,6 +3,7 @@ Vue.component('daily-production-list', require('../components/ProductionTracking
 Vue.component('daily-production-manage', require('../components/ProductionTracking/DailyProductionManage.vue').default);
 Vue.component('daily-production-status', require('../components/ProductionTracking/DailyProductionStatus.vue').default);
 Vue.component('sewing-wip-report', require('../components/ProductionTracking/SewingWIPReport.vue').default);
+Vue.component('sewing-wip-report-new', require('../components/ProductionTracking/SewingWIPReportNew.vue').default);
 Vue.component('cutting-production-report', require('../components/ProductionTracking/CuttingProductionReport.vue').default);
 
 Vue.component('hourly-production-manage', require('../components/ProductionTracking/HourlyProductionManage.vue').default);

@@ -23022,7 +23022,21 @@ $(document).on('click', '.order-new', function () {
         return '<p class="text-blue5">' + total + '</p>';
       }
     },
-    showUnlockStyleModal: function showUnlockStyleModal(stl_id) {}
+    showUnlockStyleModal: function showUnlockStyleModal(stl_id) {},
+    orderDetailsInfo: function orderDetailsInfo(ids, cat, type) {
+      $('#right_modal_item').modal('show');
+      $("#right_modal_item #content-result").html(loaderContent);
+      axios.get('/merch/style/order-ids-wise-order-list', {
+        params: {
+          ord_ids: ids
+        }
+      }).then(function (response) {
+        console.log(response);
+        $("#right_modal_item #content-result").html(response.data);
+      })["catch"](function (error) {
+        console.log(error);
+      });
+    }
   },
   mounted: function mounted() {
     this.loader = true;
@@ -80166,8 +80180,20 @@ var render = function render() {
         rowspan: b_data.count
       }
     }, [_vm._v(_vm._s(b_data.b_name))])]), _vm._v(" "), _vm._l(b_data.items, function (d, k) {
-      return _c("tr", [_c("td", [_vm._v(_vm._s(d.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(d.prod_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(d.total_qty))]), _vm._v(" "), _vm._l(d.weeks, function (w_qty) {
-        return [_c("td", [_vm._v(_vm._s(w_qty))])];
+      return _c("tr", [_c("td", [_vm._v(_vm._s(d.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(d.prod_name))]), _vm._v(" "), _c("td", [_c("a", {
+        on: {
+          click: function click($event) {
+            return _vm.orderDetailsInfo(d.total_ord_ids, "sin_prod", "total");
+          }
+        }
+      }, [_vm._v(_vm._s(d.total_qty))])]), _vm._v(" "), _vm._l(d.weeks, function (w_qty, k) {
+        return [_c("td", [w_qty > 0 ? _c("a", {
+          on: {
+            click: function click($event) {
+              return _vm.orderDetailsInfo(d.weeks_ord_ids[k], "sin_prod", "total");
+            }
+          }
+        }, [_vm._v(_vm._s(w_qty))]) : _c("p", [_vm._v(_vm._s(w_qty))])])];
       })], 2);
     }), _vm._v(" "), _c("tr", [_vm._m(22, true), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(b_data.b_qty))])]), _vm._v(" "), _vm._l(_vm.resultData.weeks, function (w_sum, wk) {
       return [_c("td", [_c("b", [_vm._v(_vm._s(b_data.weeks[wk]))])])];

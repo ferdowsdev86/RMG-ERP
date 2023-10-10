@@ -8,6 +8,7 @@
                     <th class="bg-primary" width="15%">Unit</th>
                     <th class="bg-primary" width="10%">Buyer</th>
                     <th class="bg-primary" width="8%">Brand</th>
+                    <th class="bg-primary" width="8%">Product</th>
                     <th class="bg-primary" width="8%">Season</th>
                     <th class="bg-primary" width="13%">Style No</th>
                     <th class="bg-primary" width="5%">Quantity</th>
@@ -29,6 +30,7 @@
                     <td>{{ $unit[$order->unit_id]['hr_unit_short_name'] ?? '' }}</td>
                     <td>{{ $buyer[$order->mr_buyer_b_id]->b_shortname ?? '' }}</td>
                     <td>{{ $brand[$order->style->mr_brand_br_id]->br_name ?? '' }}</td>
+                    <td>{{ $product_type[$order->style->prd_type_id]->prd_type_name ?? '' }}</td>
                     <td>
                         {{ $season[$order->style->mr_season_se_id]->se_name ?? '' }}
                         - {{ date('y', strtotime($order->style->stl_year.'-01-01')) }}

@@ -52,6 +52,7 @@ Route::group(['prefix' => 'merch/style', 'namespace' => 'Merch\Style'], function
     Route::post('style_update', 'StyleController@styleUpdate');
 
     Route::get('style-wise-order-list/{stl_id}', 'StyleController@stlOrdList');
+    Route::get('order-ids-wise-order-list', 'StyleController@planOrdidSList');
     // Route::get('style_copy/{stl_id}', 'StyleController@styleCopyForm');
 
     Route::get('style_copy/{stl_id}', 'StyleController@styleNewCopyForm');

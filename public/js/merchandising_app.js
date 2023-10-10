@@ -22590,6 +22590,12 @@ $(document).on('click', '.order-new', function () {
       });
       this.showOrderDetailsReportModal(unit, buyer_ids, month_year);
     },
+    delailsInfoShow: function delailsInfoShow(u, data) {
+      $.each(data, function (b, item) {
+        item.value = 'y';
+      });
+      this.resultData.untrackData[u]['others'] = [];
+    },
     //end Capacity Utilization
     //start Load Vs Capacity
     yearMonth: function yearMonth(yearmonth) {
@@ -23016,7 +23022,21 @@ $(document).on('click', '.order-new', function () {
         return '<p class="text-blue5">' + total + '</p>';
       }
     },
-    showUnlockStyleModal: function showUnlockStyleModal(stl_id) {}
+    showUnlockStyleModal: function showUnlockStyleModal(stl_id) {},
+    orderDetailsInfo: function orderDetailsInfo(ids, cat, type) {
+      $('#right_modal_item').modal('show');
+      $("#right_modal_item #content-result").html(loaderContent);
+      axios.get('/merch/style/order-ids-wise-order-list', {
+        params: {
+          ord_ids: ids
+        }
+      }).then(function (response) {
+        console.log(response);
+        $("#right_modal_item #content-result").html(response.data);
+      })["catch"](function (error) {
+        console.log(error);
+      });
+    }
   },
   mounted: function mounted() {
     this.loader = true;
@@ -78706,7 +78726,7 @@ var render = function render() {
         staticClass: "table-customization cursor-pointer p-0 line-height-15 tr-right-border"
       }, [_vm._v("\n                                            Var.\n                                        ")])];
     })], 2), _vm._v(" "), _vm._l(unitData, function (d, b) {
-      return _c("tr", {
+      return _vm.resultData.trackData[u][b].value === "y" ? _c("tr", {
         key: b,
         staticClass: "text-center"
       }, [_c("td", {
@@ -78755,8 +78775,40 @@ var render = function render() {
             return _vm.showOrderDetailsReportModal(u, [d[0].b_id]);
           }
         }
-      }, [_vm._v("\n                                        " + _vm._s(_vm.resultData.byrTotal[u][b] ? _vm.resultData.byrTotal[u][b].bTotal : 0) + "\n                                    ")])], 2);
-    }), _vm._v(" "), _c("tr", {
+      }, [_vm._v("\n                                        " + _vm._s(_vm.resultData.byrTotal[u][b] ? _vm.resultData.byrTotal[u][b].bTotal : 0) + "\n                                    ")])], 2) : _vm._e();
+    }), _vm._v(" "), _vm.resultData.untrackData[u]["others"].length > 0 ? _c("tr", [_c("td", {
+      staticClass: "text-left",
+      on: {
+        click: function click($event) {
+          return _vm.delailsInfoShow(u, _vm.resultData.trackData[u]);
+        }
+      }
+    }, [_c("a", {
+      staticClass: "fwb text-indigo5"
+    }, [_vm._v("Others")])]), _vm._v(" "), _c("td", {
+      staticClass: "empty-cell"
+    }), _vm._v(" "), _vm._l(_vm.resultData.untrackData[u]["others"], function (bm, bmkey) {
+      return [_c("td", {
+        staticClass: "cursor-pointer td-fields-text"
+      }, [_c("a", {
+        staticClass: "min-width-td text-indigo5"
+      }, [_vm._v(_vm._s(bm.r_qty))])]), _vm._v(" "), _c("td", {
+        staticClass: "cursor-pointer td-fields-text"
+      }, [_c("a", {
+        staticClass: "min-width-td text-black"
+      }, [_vm._v(_vm._s(bm.o_qty))])]), _vm._v(" "), _c("td", {
+        staticClass: "cursor-pointer td-fields-text tr-right-border"
+      }, [parseInt(bm.per_divi) > 5 ? _c("p", [bm.d_qty < 0 ? _c("a", {
+        staticClass: "min-width-td",
+        "class": !_vm.attributes.reqMonth.includes(bm.month) ? "text-red" : "text-blue5"
+      }, [_vm._v("\n                                                    (" + _vm._s(Math.abs(bm.d_qty)) + ")\n                                                ")]) : _c("a", {
+        staticClass: "min-width-td text-indigo5"
+      }, [_vm._v("\n                                                    " + _vm._s(bm.d_qty) + "\n                                                ")])]) : _vm._e()])];
+    }), _vm._v(" "), _c("td", {
+      staticClass: "empty-cell"
+    }), _vm._v(" "), _c("td", {
+      staticClass: "cursor-pointer"
+    }, [_vm._v("\n                                        " + _vm._s(_vm.resultData.untrackData[u]["order_qty"]) + "\n                                    ")])], 2) : _vm._e(), _vm._v(" "), _c("tr", {
       staticClass: "table-success text-center"
     }, [_c("td", {
       staticClass: "text-left uppercase"
@@ -80128,8 +80180,20 @@ var render = function render() {
         rowspan: b_data.count
       }
     }, [_vm._v(_vm._s(b_data.b_name))])]), _vm._v(" "), _vm._l(b_data.items, function (d, k) {
-      return _c("tr", [_c("td", [_vm._v(_vm._s(d.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(d.prod_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(d.total_qty))]), _vm._v(" "), _vm._l(d.weeks, function (w_qty) {
-        return [_c("td", [_vm._v(_vm._s(w_qty))])];
+      return _c("tr", [_c("td", [_vm._v(_vm._s(d.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(d.prod_name))]), _vm._v(" "), _c("td", [_c("a", {
+        on: {
+          click: function click($event) {
+            return _vm.orderDetailsInfo(d.total_ord_ids, "sin_prod", "total");
+          }
+        }
+      }, [_vm._v(_vm._s(d.total_qty))])]), _vm._v(" "), _vm._l(d.weeks, function (w_qty, k) {
+        return [_c("td", [w_qty > 0 ? _c("a", {
+          on: {
+            click: function click($event) {
+              return _vm.orderDetailsInfo(d.weeks_ord_ids[k], "sin_prod", "total");
+            }
+          }
+        }, [_vm._v(_vm._s(w_qty))]) : _c("p", [_vm._v(_vm._s(w_qty))])])];
       })], 2);
     }), _vm._v(" "), _c("tr", [_vm._m(22, true), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(b_data.b_qty))])]), _vm._v(" "), _vm._l(_vm.resultData.weeks, function (w_sum, wk) {
       return [_c("td", [_c("b", [_vm._v(_vm._s(b_data.weeks[wk]))])])];
@@ -110560,7 +110624,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.empty-cell[data-v-0c6d8adf] {\r\n    border: none;\r\n    background: white;\r\n    padding: 5px;\n}\n.total[data-v-0c6d8adf] {\r\n    background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\r\n    width: 100px !important;\n}\n.custom-control-label[data-v-0c6d8adf] {\r\n    min-width: 45px;\n}\n.report-section-fixed[data-v-0c6d8adf] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\n#report-section table thead tr th[data-v-0c6d8adf] {\r\n    position: sticky;\r\n    top: 0;\r\n    border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-0c6d8adf] {\r\n    padding-top: 4px;\n}\n.table-warning[data-v-0c6d8adf] {\r\n    background-color: #fff271;\n}\n.table-danger[data-v-0c6d8adf] {\r\n    background-color: #ff7775;\n}\n.table-success[data-v-0c6d8adf] {\r\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-0c6d8adf] {\r\n        white-space: nowrap !important;\r\n        width: 80px !important;\n}\n.total[data-v-0c6d8adf] {\r\n        background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\r\n        width: 100px !important;\n}\n.empty-cell[data-v-0c6d8adf] {\r\n        border: none;\n}\n.hidden-print[data-v-0c6d8adf] {\r\n        display: none !important;\n}\n}\n.text-block[data-v-0c6d8adf] {\r\n    white-space: nowrap;\r\n    width: 80px;\n}\n.text-block-extra[data-v-0c6d8adf] {\r\n    width: 200px;\n}\n.bg-yellow[data-v-0c6d8adf] {\r\n    background: yellow;\n}\n.modal[data-v-0c6d8adf] {\r\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-0c6d8adf] {\r\n    margin-bottom: 10px;\r\n    position: relative;\r\n    float: right;\n}\n.icon-input i[data-v-0c6d8adf] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.cursor-pointer[data-v-0c6d8adf] {\r\n    cursor: pointer;\n}\n.line-height-15[data-v-0c6d8adf] {\r\n    line-height: 15px;\n}\n.bt-1[data-v-0c6d8adf] {\r\n    border-top: 1px solid #ccc;\n}\n.min-width-td[data-v-0c6d8adf] {\r\n    min-width: 50px;\r\n    display: block;\n}\n.td-fields-text[data-v-0c6d8adf] {\r\n    padding: 3px 4px !important;\n}\n.table-customization[data-v-0c6d8adf] {\r\n    color: #fff;\r\n    background: linear-gradient(to right, #089bab 0, #0db5c8 100%);\n}\n.red-bold[data-v-0c6d8adf] {\r\n    color: red;\r\n    font-weight: bold;\n}\n.tr-right-border[data-v-0c6d8adf] {\r\n    border-right: 2px solid #29b0ce5e;\n}\n.table-warning th[data-v-0c6d8adf], .table-warning td[data-v-0c6d8adf], .table-warning thead th[data-v-0c6d8adf], .table-warning tbody + tbody[data-v-0c6d8adf] {\r\n    border-color: #e0d994;\n}\n.text-blue5[data-v-0c6d8adf]{\r\n    color: #0066ff;\n}\n.width_date[data-v-0c6d8adf]{\r\n  width:100px;\r\n  display:inline-block;\n}\r\n", ""]);
+exports.push([module.i, "\n.empty-cell[data-v-0c6d8adf] {\r\n    border: none;\r\n    background: white;\r\n    padding: 5px;\n}\n.total[data-v-0c6d8adf] {\r\n    background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\r\n    width: 100px !important;\n}\n.custom-control-label[data-v-0c6d8adf] {\r\n    min-width: 45px;\n}\n.report-section-fixed[data-v-0c6d8adf] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\n#report-section table thead tr th[data-v-0c6d8adf] {\r\n    position: sticky;\r\n    top: 0;\r\n    border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-0c6d8adf] {\r\n    padding-top: 4px;\n}\n.table-warning[data-v-0c6d8adf] {\r\n    background-color: #fff271;\n}\n.table-danger[data-v-0c6d8adf] {\r\n    background-color: #ff7775;\n}\n.table-success[data-v-0c6d8adf] {\r\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-0c6d8adf] {\r\n        white-space: nowrap !important;\r\n        width: 80px !important;\n}\n.total[data-v-0c6d8adf] {\r\n        background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\r\n        width: 100px !important;\n}\n.empty-cell[data-v-0c6d8adf] {\r\n        border: none;\n}\n.hidden-print[data-v-0c6d8adf] {\r\n        display: none !important;\n}\n}\n.text-block[data-v-0c6d8adf] {\r\n    white-space: nowrap;\r\n    width: 80px;\n}\n.text-block-extra[data-v-0c6d8adf] {\r\n    width: 200px;\n}\n.bg-yellow[data-v-0c6d8adf] {\r\n    background: yellow;\n}\n.modal[data-v-0c6d8adf] {\r\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-0c6d8adf] {\r\n    margin-bottom: 10px;\r\n    position: relative;\r\n    float: right;\n}\n.icon-input i[data-v-0c6d8adf] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.cursor-pointer[data-v-0c6d8adf] {\r\n    cursor: pointer;\n}\n.line-height-15[data-v-0c6d8adf] {\r\n    line-height: 15px;\n}\n.bt-1[data-v-0c6d8adf] {\r\n    border-top: 1px solid #ccc;\n}\n.min-width-td[data-v-0c6d8adf] {\r\n    min-width: 50px;\r\n    display: block;\n}\n.td-fields-text[data-v-0c6d8adf] {\r\n    padding: 3px 4px !important;\n}\n.table-customization[data-v-0c6d8adf] {\r\n    color: #fff;\r\n    background: linear-gradient(to right, #089bab 0, #0db5c8 100%);\n}\n.red-bold[data-v-0c6d8adf] {\r\n    color: red;\r\n    font-weight: bold;\n}\n.tr-right-border[data-v-0c6d8adf] {\r\n    border-right: 2px solid #29b0ce5e;\n}\n.table-warning th[data-v-0c6d8adf], .table-warning td[data-v-0c6d8adf], .table-warning thead th[data-v-0c6d8adf], .table-warning tbody + tbody[data-v-0c6d8adf] {\r\n    border-color: #e0d994;\n}\n.text-blue5[data-v-0c6d8adf]{\r\n    color: #0066ff;\n}\n.text-indigo5[data-v-0c6d8adf]{\r\n    color: #843ee1;\n}\n.width_date[data-v-0c6d8adf]{\r\n  width:100px;\r\n  display:inline-block;\n}\r\n", ""]);
 
 // exports
 

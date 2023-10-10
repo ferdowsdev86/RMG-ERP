@@ -137,6 +137,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     //Loans
     Route::resource('loan-types','Myaccounting\Loan\LoanTypeController');//->middleware('permission:loan-types');
+    Route::post('loans/process-interest','Myaccounting\Loan\LoanController@processInterest');//->middleware('permission:loans');
     Route::resource('loans','Myaccounting\Loan\LoanController');//->middleware('permission:loans');
     Route::resource('loan-payments','Myaccounting\Loan\LoanPaymentController');//->middleware('permission:loan-payments');
 

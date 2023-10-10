@@ -396,7 +396,7 @@
 
                                     <tr v-for="(d, b) in unitData"
                                         :key="b"
-                                        class="text-center">
+                                        class="text-center" v-if="resultData.trackData[u][b].value === 'y'">
                                         <td class="text-left">{{ b }}</td>
                                         <td class="empty-cell"></td>
                                         <template v-for="(bm, bmkey) in d">
@@ -469,7 +469,47 @@
                                             }}
                                         </td>
                                     </tr>
+                                    <tr v-if="resultData.untrackData[u]['others'].length > 0">
+                                        <td class="text-left" @click="delailsInfoShow(u, resultData.trackData[u])">
+                                            <a class="fwb text-indigo5">Others</a>
+                                        </td>
+                                        <td class="empty-cell"></td>
+                                        <template v-for="(bm, bmkey) in resultData.untrackData[u]['others']">
+                                            <td class="cursor-pointer td-fields-text">
+                                                <a class="min-width-td text-indigo5">{{
+                                                    bm.r_qty
+                                                }}</a>
+                                            </td>
+                                            <td class="cursor-pointer td-fields-text">
+                                                <a class="min-width-td text-black">{{
+                                                    bm.o_qty
+                                                }}</a>
+                                            </td>
+                                            <td class="cursor-pointer td-fields-text tr-right-border">
+                                                <p v-if="parseInt(bm.per_divi) > 5">
+                                                    <a v-if="bm.d_qty < 0"
+                                                    class="min-width-td"
+                                                    :class="
+                                                        !attributes.reqMonth.includes(
+                                                            bm.month
+                                                        )
+                                                            ? 'text-red'
+                                                            : 'text-blue5'
+                                                    ">
+                                                        ({{ Math.abs(bm.d_qty) }})
+                                                    </a>
+                                                    <a class="min-width-td text-indigo5" v-else>
+                                                        {{ bm.d_qty }}
+                                                    </a>
+                                                </p>
+                                            </td>
+                                        </template>
 
+                                        <td class="empty-cell"></td>
+                                        <td class="cursor-pointer">
+                                            {{ resultData.untrackData[u]['order_qty'] }}
+                                        </td>    
+                                    </tr>
                                     <tr class="table-success text-center">
                                         <td class="text-left uppercase">
                                             Total
@@ -2993,9 +3033,12 @@
                                         <tr v-for="(d, k) in b_data.items">
                                             <td>{{ d.stl_no }}</td>
                                             <td>{{ d.prod_name }}</td>
-                                            <td>{{ d.total_qty }}</td>
-                                            <template v-for="w_qty in d.weeks">
-                                                <td>{{ w_qty }}</td>
+                                            <td ><a @click="orderDetailsInfo(d.total_ord_ids, 'sin_prod','total')">{{ d.total_qty }}</a></td>
+                                            <template v-for="(w_qty, k) in d.weeks">
+                                                <td>
+                                                    <a v-if="w_qty > 0" @click="orderDetailsInfo(d.weeks_ord_ids[k], 'sin_prod','total')">{{ w_qty }}</a>
+                                                    <p v-else>{{ w_qty }}</p>
+                                                </td>
                                             </template>
                                         </tr>
                                         <tr>
@@ -4620,6 +4663,13 @@ export default {
             });
             this.showOrderDetailsReportModal(unit, buyer_ids, month_year);
         },
+        delailsInfoShow(u, data){
+            $.each(data, function(b, item){
+                item.value = 'y';
+            });
+            
+            this.resultData.untrackData[u]['others'] = [];
+        },
         //end Capacity Utilization
         //start Load Vs Capacity
         yearMonth(yearmonth) {
@@ -5117,6 +5167,21 @@ export default {
         showUnlockStyleModal(stl_id)
         {
 
+        },
+        orderDetailsInfo(ids, cat, type){
+            $('#right_modal_item').modal('show');
+            $("#right_modal_item #content-result").html(loaderContent);
+
+            axios.get('/merch/style/order-ids-wise-order-list', {
+                    params: {ord_ids: ids}
+                })
+            .then((response) => {
+                console.log(response);
+                $("#right_modal_item #content-result").html(response.data);
+            })
+            .catch((error) => {
+                console.log(error);
+            });
         }
     },
     mounted() {
@@ -5251,6 +5316,9 @@ export default {
 }
 .text-blue5{
     color: #0066ff;
+}
+.text-indigo5{
+    color: #843ee1;
 }
 .width_date{
   width:100px;

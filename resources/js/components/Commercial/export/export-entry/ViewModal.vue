@@ -606,7 +606,7 @@
                                         <td width="25%" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.elc_date }}</b></td>
                                     </tr>
                                     <tr>
-                                        <td colspan="2" rowspan="5" style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;" width="50%">
+                                        <td colspan="2" rowspan="6" style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;" width="50%">
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;">For Accounts & Risk Of:</b></p>
                                             <p style="margin:0;" v-html="item.address"></p>
                                         </td>
@@ -628,6 +628,10 @@
                                     <tr>
                                         <td width="25%" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>Vessel Name & Voyage No.</b></td>
                                         <td width="25%" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ item.feeder_vessel }} {{  item.feeder_voyage_no ? ', '+item.feeder_voyage_no : ''}}</b></td>
+                                    </tr>
+                                    <tr>
+                                        <td width="25%" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>Container No.</b></td>
+                                        <td width="25%" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ item.container }} </b></td>
                                     </tr>
                                     <tr>
                                         <td colspan="2" style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">

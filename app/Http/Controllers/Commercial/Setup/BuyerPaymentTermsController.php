@@ -23,7 +23,7 @@ class BuyerPaymentTermsController extends Controller
         $query = DB::table('mr_buyer')
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
-                $o->where('short_code', 'like', "%{$request->search}%")
+                $o->where('b_shortname', 'like', "%{$request->search}%")
                 ->orWhere('b_name', 'like', "%{$request->search}%");
             });
         })

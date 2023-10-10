@@ -2884,6 +2884,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           orderable: true,
           textAlign: 'center'
         }, {
+          title: "LC Charge",
+          type: "text",
+          key: "lc_acc",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
           title: "UPAS",
           type: "text",
           key: "upas_acc",
@@ -2915,6 +2922,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           title: "Central Fund",
           type: "text",
           key: "central_fund_acc",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
+          title: "FCC",
+          type: "text",
+          key: "fcc_acc",
           isVisible: true,
           orderable: true,
           textAlign: 'center'
@@ -2954,15 +2968,6 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.getListData();
     },
     "options.request.search": function optionsRequestSearch() {
-      this.getListData();
-    },
-    "options.filter.lc_code": function optionsFilterLc_code() {
-      this.getListData();
-    },
-    "options.filter.file_id": function optionsFilterFile_id() {
-      this.getListData();
-    },
-    "options.filter.buyer_id": function optionsFilterBuyer_id() {
       this.getListData();
     }
   },
@@ -3088,11 +3093,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         id: "",
         bank_id: null,
         unit_id: null,
+        lc_charge_acc_id: null,
         upas_acc_id: null,
         upas_int_acc_id: null,
         upas_expense_acc_id: null,
         discount_acc_id: null,
-        cf_acc_id: null
+        cf_acc_id: null,
+        fcc_acc_id: null
       };
       this.dialog = true;
       this.modalType = 'Add';
@@ -3130,9 +3137,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         id: data.id,
         bank_id: parseInt(data.bank_id),
         unit_id: parseInt(data.unit_id),
+        lc_charge_acc_id: data.lc_charge_acc_id ? parseInt(data.lc_charge_acc_id) : null,
         upas_acc_id: parseInt(data.upas_acc_id),
         upas_int_acc_id: parseInt(data.upas_int_acc_id),
         cf_acc_id: data.cf_acc_id ? parseInt(data.cf_acc_id) : null,
+        fcc_acc_id: data.fcc_acc_id ? parseInt(data.fcc_acc_id) : null,
         discount_acc_id: data.discount_acc_id ? parseInt(data.discount_acc_id) : null,
         upas_expense_acc_id: data.upas_expense_acc_id ? parseInt(data.upas_expense_acc_id) : null
       };
@@ -7012,6 +7021,33 @@ var render = function render() {
       placeholder: "Select Account..."
     },
     model: {
+      value: _vm.fields.lc_charge_acc_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "lc_charge_acc_id", $$v);
+      },
+      expression: "fields.lc_charge_acc_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "lc_charge_acc_id"
+    }
+  }, [_vm._v("LC Charge")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-12"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: Object.values(_vm.attributes.chart_of_accounts),
+      label: "value",
+      reduce: function reduce(acc) {
+        return acc.id;
+      },
+      selectable: function selectable(acc) {
+        return acc.selectable;
+      },
+      placeholder: "Select Account..."
+    },
+    model: {
       value: _vm.fields.upas_acc_id,
       callback: function callback($$v) {
         _vm.$set(_vm.fields, "upas_acc_id", $$v);
@@ -7130,7 +7166,34 @@ var render = function render() {
     attrs: {
       "for": "cf_acc_id"
     }
-  }, [_vm._v("Central Fund")])], 1)])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Central Fund")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-12"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: Object.values(_vm.attributes.chart_of_accounts),
+      label: "value",
+      reduce: function reduce(acc) {
+        return acc.id;
+      },
+      selectable: function selectable(acc) {
+        return acc.selectable;
+      },
+      placeholder: "Select Account..."
+    },
+    model: {
+      value: _vm.fields.fcc_acc_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "fcc_acc_id", $$v);
+      },
+      expression: "fields.fcc_acc_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "fcc_acc_id"
+    }
+  }, [_vm._v("FCC")])], 1)])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-md-12 text-right"

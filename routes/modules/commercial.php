@@ -624,6 +624,8 @@ Route::resource('commercial/setup/export_forwarder', 'Commercial\Setup\ExportFor
 Route::get('commercial/setup/export_forwarder_list', 'Commercial\Setup\ExportForwarderController@list');
 Route::resource('commercial/setup/daily_bank_lc_charge', 'Commercial\Setup\BankLcChargeController');
 Route::get('commercial/setup/daily_bank_lc_charge_list', 'Commercial\Setup\BankLcChargeController@dataTable');
+Route::resource('commercial/setup/provision-charges-coa', 'Commercial\Setup\ProvisionChargesCOAController');
+Route::get('commercial/setup/provision-charges-coa-list', 'Commercial\Setup\ProvisionChargesCOAController@dataTable');
 
 Route::get('commercial/setup/buyer-payment-terms', 'Commercial\Setup\BuyerPaymentTermsController@index');
 Route::get('commercial/setup/buyer-payment-terms-data', 'Commercial\Setup\BuyerPaymentTermsController@dataTable');

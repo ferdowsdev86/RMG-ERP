@@ -1888,7 +1888,7 @@ class ReportBuilderController extends Controller
         }
         $oracleOrderList = collect([]);
         $getData = DB::table('mr_order_entry as o')
-            ->select('s.stl_no', 's.stl_id', 's.prd_type_id', 'o.mr_buyer_b_id','o.order_qty', 'o.order_delivery_date', 'o.unit_id')
+            ->select('s.stl_no', 's.stl_id', 's.prd_type_id', 'o.mr_buyer_b_id','o.order_qty', 'o.order_delivery_date', 'o.unit_id', 'o.order_id')
             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', '=', 's.stl_id')
             ->when(isset($input['buyer']) && count($input['buyer']) > 0, function ($q) use ($input) {
                 $q->whereIn('o.mr_buyer_b_id', $input['buyer']);
@@ -1903,9 +1903,10 @@ class ReportBuilderController extends Controller
             ->orderBy('o.mr_buyer_b_id', 'asc')
             ->orderBy('s.prd_type_id', 'asc')
             ->get();
+
         $getData = collect($getData)->map(function($q)use($unit, $prodType, $buyer){
             $q->unit_name = $unit[$q->unit_id]['hr_unit_short_name'];
-            $q->prod_name = $prodType[$q->prd_type_id]->prd_type_name;
+            $q->prod_name = $prodType[$q->prd_type_id]->prd_type_name??'';
             $q->buyer_name = $buyer[$q->mr_buyer_b_id]->b_shortname;
             $q->group = $q->mr_buyer_b_id.'-'.$q->stl_id.'-'.$q->prd_type_id;
             if($q->buyer_name == 'LEVIS'){
@@ -1948,10 +1949,16 @@ class ReportBuilderController extends Controller
                     $p = (object)[];
                     $p = array_values($q->toArray())[0];
                     $p->total_qty = $q->sum('order_qty')??0;
+                    $p->total_ord_ids = $q->pluck('order_id')??[];
                     $p->weeks = collect($weeks)->map(function($w)use($q){
                         $s_date = $w[0];
                         $e_date = end($w);
                         return collect($q)->whereBetween('order_delivery_date', [$s_date, $e_date])->sum('order_qty')??0;
+                    });
+                    $p->weeks_ord_ids = collect($weeks)->map(function($w)use($q){
+                        $s_date = $w[0];
+                        $e_date = end($w);
+                        return collect($q)->whereBetween('order_delivery_date', [$s_date, $e_date])->pluck('order_id')??[];
                     });
                     return $p;
                 });
@@ -1966,7 +1973,7 @@ class ReportBuilderController extends Controller
                 // dd($groupWise);
                 return $groupWise;
             });
-        // dd($getOrder);
+        // dd($getOrder[68]);
         return ['values'=>$getOrder, 'weeks'=>$weeks];
     }
 

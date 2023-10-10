@@ -1027,9 +1027,16 @@ class ExportEntryController extends Controller
         $buyer_contract = collect($exp_po)->pluck('buyer_contract')->all();
         $export->buyer_contract = count($buyer_contract) > 0 ? $buyer_contract[0] : "";
         $packing_data = collect([]);
-        $cat_no = collect($exp_po)->pluck('cat_no')->unique()->filter()->all();
+        $po_cats = collect([]);
+        foreach ($exp_po as $value) {
+            if($value->cat_no)
+            {
+                $catNo = explode(',',$value->cat_no);
+                $po_cats = collect($po_cats)->merge($catNo);
+            }
+        }
+        $cat_no = collect($po_cats)->unique()->filter()->all();
         $export->cat_no = count($cat_no) > 0 ? rtrim(implode(", ", $cat_no), ',') : "";
-
 
         $export->packing_hs_code = "";
         if ($export->mr_buyer_b_id == 51) {

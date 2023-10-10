@@ -923,7 +923,7 @@
                         </td>
                     </tr>
                     @endforeach
-                @elseif ($export->mr_buyer_b_id == 159)
+                @elseif ($export->mr_buyer_b_id == 159 || $export->mr_buyer_b_id == 161)
                     <tr class="text-center">
                         <th style="
                                 text-align: center;

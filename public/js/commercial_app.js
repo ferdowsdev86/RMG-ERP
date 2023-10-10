@@ -21280,7 +21280,7 @@ __webpack_require__.r(__webpack_exports__);
       fields: {
         sc_id: '',
         lc_contract_no: '',
-        amend_list: []
+        amend_list: ''
       },
       report_data: {},
       showReport: false,
@@ -21310,7 +21310,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     generateReport: function generateReport() {
       var _this2 = this;
-      if (this.fields.amend_list.length > 0) {
+      if (this.fields.amend_list != '') {
         this.report_loader = true;
         this.report_data = {};
         try {
@@ -99468,7 +99468,6 @@ var render = function render() {
     staticClass: "select-data",
     attrs: {
       id: "lc_bank_branch_id",
-      multiple: "",
       options: _vm.amendList,
       label: "amend_no",
       reduce: function reduce(amend) {
@@ -99530,47 +99529,28 @@ var render = function render() {
     staticClass: "row fixed-a4-height"
   }, [_c("div", {
     staticClass: "col"
-  }, [_c("p", [_vm._v(_vm._s(_vm.report_data.code))]), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                            " + _vm._s(_vm.report_data.current_date) + "\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("The Manager,")]), _vm._v(" "), _c("p", [_vm._v(_vm._s(_vm.report_data.bank_name))]), _vm._v(" "), _c("p", [_vm._v(_vm._s(_vm.report_data.bank_address))]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
+  }, [_c("p", [_vm._v(_vm._s(_vm.report_data.code))]), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                            " + _vm._s(_vm.report_data.current_date) + "\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("The Manager,")]), _vm._v(" "), _c("p", [_vm._v(_vm._s(_vm.report_data.bank_name))]), _vm._v(" "), _c("p", [_vm._v(_vm._s(_vm.report_data.bank_address))]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Dear Sir,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless subject"
   }, [_c("tbody", [_c("tr", [_vm._m(2), _vm._v(" "), _c("td", {
     staticStyle: {
-      "vertical-align": "top"
+      "vertical-align": "top",
+      "font-weight": "bold",
+      "text-decoration": "underline"
     }
-  }, [_c("b", [_vm._v("Submission of Amendment No. " + _vm._s(_vm.report_data.amend_list) + " against Contract No. " + _vm._s(_vm.report_data.lc_contract_no) + " dated " + _vm._s(_vm.report_data.contract_date))])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Dear Sir,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
-    staticStyle: {
-      "text-align": "justify"
-    }
-  }, [_vm._v("\n                                                We are submitting here with the following Contract Amendment " + _vm._s(_vm.report_data.amend_list) + ":\n                                            ")]), _vm._v(" "), _c("table", {
-    staticClass: "table table-borderless amend",
+  }, [_vm._v("Submission of Original Export Sales Contract(AM-" + _vm._s(_vm.fields.amend_list) + ").")])])])]), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("table", {
+    staticClass: "table table-bordered border-black amend",
     staticStyle: {
       width: "100%"
     }
-  }, [_c("tbody", [_vm._m(3), _vm._v(" "), _vm._l(_vm.report_data.amends, function (amend, i) {
-    return _c("tr", {
-      key: i
-    }, [_c("td", {
-      staticStyle: {
-        "vertical-align": "top"
-      }
-    }, [_vm._v("\n                                                            " + _vm._s(amend.amend_no) + "  Dated " + _vm._s(amend.amend_date) + "\n                                                        ")]), _vm._v(" "), _c("td", {
-      staticStyle: {
-        "vertical-align": "top"
-      },
-      domProps: {
-        innerHTML: _vm._s(_vm.report_data.buyer_address)
-      }
-    }), _vm._v(" "), _c("td", {
-      staticStyle: {
-        "text-align": "center",
-        "vertical-align": "top"
-      }
-    }, [_vm._v(_vm._s(_vm.report_data.currency_symbol ? _vm.report_data.currency_symbol : "$") + " " + _vm._s(amend.amend_value))]), _vm._v(" "), _c("td", {
-      staticStyle: {
-        "text-align": "center",
-        "vertical-align": "top"
-      }
-    }, [_vm._v(_vm._s(_vm.report_data.currency_symbol ? _vm.report_data.currency_symbol : "$") + " " + _vm._s(amend.after_amend_currenct_value))])]);
-  })], 2)]), _vm._v(" "), _c("p", [_vm._v("Kindly acknowledge receipt.")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("p", [_vm._v("Yours faithfully,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                For " + _vm._s(_vm.report_data.hr_unit_name) + "\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(4), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(5)])]), _vm._v(" "), _c("div", {
+  }, [_c("tbody", [_vm._m(4), _vm._v(" "), _c("tr", [_c("td", [_c("p", [_vm._v(_vm._s(_vm.report_data.lc_contract_no))])]), _vm._v(" "), _c("td", [_c("p", [_vm._v(_vm._s(_vm.fields.amend_list))])]), _vm._v(" "), _c("td", [_c("p", [_vm._v(_vm._s(_vm.report_data.b_name))])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v(_vm._s(_vm.report_data.increase_decrease_value))]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v(_vm._s(_vm.report_data.contact_value))])])])]), _vm._v(" "), _c("p", [_vm._v("Kindly acknowledge receipt & update the same to BBOEMS portal.")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("p", [_vm._v("Yours faithfully,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                For " + _vm._s(_vm.report_data.hr_unit_name) + "\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(5), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(6)])]), _vm._v(" "), _c("div", {
     staticClass: "content-footer-part"
   }, [_c("div", {
     staticClass: "row bb-2",
@@ -99581,7 +99561,7 @@ var render = function render() {
     staticClass: "row footer-address-section"
   }, [_c("div", {
     staticClass: "col br-2"
-  }, [_c("p", [_vm._v("\n                                                        Factory:" + _vm._s(_vm.report_data.hr_unit_address) + "\n                                                    ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                        " + _vm._s(_vm.report_data.hr_unit_telephone) + "\n                                                    ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                        Email:mbmcomm@mbmdhaka.com\n                                                    ")])]), _vm._v(" "), _vm._m(6)])])])]) : _vm._e()])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("p", [_vm._v("\n                                                        Factory:" + _vm._s(_vm.report_data.hr_unit_address) + "\n                                                    ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                        " + _vm._s(_vm.report_data.hr_unit_telephone) + "\n                                                    ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                        Email:mbmcomm@mbmdhaka.com\n                                                    ")])]), _vm._v(" "), _vm._m(7)])])])]) : _vm._e()])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("a", {
     staticClass: "prev_btn btn btn-danger btn-sm",
@@ -99700,37 +99680,29 @@ var staticRenderFns = [function () {
     _c = _vm._self._c;
   return _c("td", {
     attrs: {
-      width: "80px;padding:0;vertical-align: top;"
+      width: "60px;padding:0;vertical-align: top;"
     }
   }, [_c("b", [_vm._v("Subject: ")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("tr", [_c("td", [_c("p", {
+  return _c("p", {
     staticStyle: {
-      "text-decoration": "underline"
+      "text-align": "justify"
     }
-  }, [_vm._v("amendment_section No. & Date")])]), _vm._v(" "), _c("td", [_c("p", {
-    staticStyle: {
-      "text-decoration": "underline"
-    }
-  }, [_vm._v("Buyer/Consignee")])]), _vm._v(" "), _c("td", {
-    staticStyle: {
-      "text-align": "center"
-    }
-  }, [_c("p", {
-    staticStyle: {
-      "text-decoration": "underline"
-    }
-  }, [_vm._v("Increased/Decreased Value")])]), _vm._v(" "), _c("td", {
+  }, [_vm._v("\n                                                We are submitting herewith the following Original Sales Contract to your Good Bank for lien purpose. "), _c("br"), _vm._v(" "), _c("br"), _vm._v("\n                                                Details as below:\n                                            ")]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("tr", [_c("td", [_c("p", [_vm._v("Sales Contract No")])]), _vm._v(" "), _c("td", [_c("p", [_vm._v("AM No")])]), _vm._v(" "), _c("td", [_c("p", [_vm._v("Buyer Name")])]), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "center"
     }
-  }, [_c("p", {
+  }, [_c("p", [_vm._v("Increase/Decrease Value (USD)")])]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "text-decoration": "underline"
+      "text-align": "center"
     }
-  }, [_vm._v("Total Valued")])])]);
+  }, [_c("p", [_vm._v("Total Amount (USD)")])])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -327311,7 +327283,7 @@ Vue.component('right-button-action', __webpack_require__(/*! ../components/Datat
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\commercial_app.js */"./resources/js/commercial_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\commercial_app.js */"./resources/js/commercial_app.js");
 
 
 /***/ })

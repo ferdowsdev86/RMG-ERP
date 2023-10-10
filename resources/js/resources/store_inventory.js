@@ -74,3 +74,6 @@ Vue.component("direct-stationary-inventory-stock",require("../components/Store-I
 
 Vue.component('sub-store-requisition', require('./../components/Store-Inventory/SubStoreRequisition/Index.vue').default);
 Vue.component('sub-store-requisition-list', require('./../components/Store-Inventory/SubStoreRequisition/List.vue').default);
+
+//Direct Store Report
+Vue.component("direct-store-report",require("../components/Store-Inventory/DirectStoreReport/Index.vue").default);

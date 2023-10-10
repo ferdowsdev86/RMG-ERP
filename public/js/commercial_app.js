@@ -19995,7 +19995,7 @@ __webpack_require__.r(__webpack_exports__);
     currentDate: function currentDate() {
       var current = new Date();
       var month = current.getMonth() + 1;
-      month = month.length === 2 ? month : '0' + month;
+      month = month.toString().length === 2 ? month : '0' + month;
       var date = "".concat(current.getDate(), "-").concat(month, "-").concat(current.getFullYear());
       return date;
     },
@@ -96452,7 +96452,7 @@ var render = function render() {
     attrs: {
       width: "25%"
     }
-  }, [_c("b", [_vm._v(": " + _vm._s(_vm.item.shipping_bill_no))])])]), _vm._v(" "), _c("tr", [_vm._m(9), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v(": " + _vm._s(_vm.item.bl_no))])])]), _vm._v(" "), _c("tr", [_vm._m(9), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "left",
       "border-bottom": "0px",
@@ -96462,7 +96462,7 @@ var render = function render() {
     attrs: {
       width: "25%"
     }
-  }, [_c("b", [_vm._v(": " + _vm._s(_vm.item.shipping_bill_date))])])]), _vm._v(" "), _c("tr", [_vm._m(10), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v(": " + _vm._s(_vm.item.vessel_sail))])])]), _vm._v(" "), _c("tr", [_vm._m(10), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "left",
       "border-bottom": "0px",

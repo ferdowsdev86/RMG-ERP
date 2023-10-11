@@ -21388,6 +21388,10 @@ __webpack_require__.r(__webpack_exports__);
         axios.get("/commercial/export/sales_contract/amend_list/" + this.item.id).then(function (response) {
           _this.amendList = response.data;
           _this.loader = false;
+          if (_this.amendList.length === 1) {
+            _this.fields.amend_list = _this.amendList[0].amend_no;
+            _this.generateReport();
+          }
         });
       } catch (e) {
         console.log(e);
@@ -100117,23 +100121,66 @@ var render = function render() {
   }, [_c("tbody", [_c("tr", [_vm._m(2), _vm._v(" "), _c("td", {
     staticStyle: {
       "vertical-align": "top",
-      "font-weight": "bold",
       "text-decoration": "underline"
     }
-  }, [_vm._v("Submission of Original Export Sales Contract(AM-" + _vm._s(_vm.fields.amend_list) + ").")])])])]), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("table", {
+  }, [_vm.report_data.lc_contract_type === "Contract" ? [_vm.report_data.amend_no === "0" ? _c("b", [_vm._v("Submission of Original Export Sales Contract.")]) : _c("b", [_vm._v("Submission of Original Export Sales Contract (AM-" + _vm._s(_vm.report_data.amend_no.toString().length === 1 ? "0" + _vm.report_data.amend_no : _vm.report_data.amend_no) + ")          ")])] : [_c("b", [_vm._v("Submission of Original Export LC.")])]], 2)])])]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-align": "justify"
+    }
+  }, [_vm.report_data.lc_contract_type === "ELC" ? [_vm._v("\n                                                    We are submitting herewith the following original LC to your Good Bank for lien purpose.\n                                                ")] : [_vm.report_data.amend_no === "0" ? [_vm._v("\n                                                        We are submitting herewith the following Original Sales Contract to your Good Bank for lien purpose.\n                                                    ")] : [_vm._v("\n                                                        We are submitting herewith the following Original Sales Contract to your Good Bank for lien purpose.\n                                                    ")]], _vm._v(" "), _c("br"), _vm._v("\n                                                Details as below:\n                                            ")], 2), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered border-black amend",
     staticStyle: {
       width: "100%"
     }
-  }, [_c("tbody", [_vm._m(4), _vm._v(" "), _c("tr", [_c("td", [_c("p", [_vm._v(_vm._s(_vm.report_data.lc_contract_no))])]), _vm._v(" "), _c("td", [_c("p", [_vm._v(_vm._s(_vm.fields.amend_list))])]), _vm._v(" "), _c("td", [_c("p", [_vm._v(_vm._s(_vm.report_data.b_name))])]), _vm._v(" "), _c("td", {
+  }, [_c("tbody", [_c("tr", [_c("td", {
     staticStyle: {
       "text-align": "center"
     }
-  }, [_vm._v(_vm._s(_vm.report_data.increase_decrease_value))]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.report_data.lc_contract_type === "ELC" ? "Export LC No." : "Sales Contract No"))]), _vm._v(" "), _vm.report_data.amend_no === "0" ? _c("td", {
     staticStyle: {
       "text-align": "center"
     }
-  }, [_vm._v(_vm._s(_vm.report_data.contact_value))])])])]), _vm._v(" "), _c("p", [_vm._v("Kindly acknowledge receipt & update the same to BBOEMS portal.")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("p", [_vm._v("Yours faithfully,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                For " + _vm._s(_vm.report_data.hr_unit_name) + "\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(5), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(6)])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Date")]) : _vm._e(), _vm._v(" "), _vm.report_data.amend_no !== "0" ? _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("AM No")]) : _vm._e(), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("Buyer Name")]), _vm._v(" "), _vm.report_data.amend_no !== "0" ? _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("Increase/Decrease Value")]) : _vm._e(), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v(_vm._s(_vm.report_data.lc_contract_type === "ELC" ? "LC Value" : "Total Amount"))])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v(_vm._s(_vm.report_data.lc_contract_no))]), _vm._v(" "), _vm.report_data.amend_no === "0" ? _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v(_vm._s(_vm.report_data.contract_date))]) : _vm._e(), _vm._v(" "), _vm.report_data.amend_no !== "0" ? _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v(_vm._s(_vm.report_data.amend_no))]) : _vm._e(), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v(_vm._s(_vm.report_data.b_name))]), _vm._v(" "), _vm.report_data.amend_no !== "0" ? _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("USD " + _vm._s(_vm.report_data.amend_value))]) : _vm._e(), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("USD " + _vm._s(_vm.report_data.contract_value))])])])]), _vm._v(" "), _c("p", [_vm._v("Kindly acknowledge receipt & update the same to BBOEMS Portal. ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("p", [_vm._v("Yours Truly,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                For " + _vm._s(_vm.report_data.hr_unit_name) + "\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(4)])]), _vm._v(" "), _c("div", {
     staticClass: "content-footer-part"
   }, [_c("div", {
     staticClass: "row bb-2",
@@ -100144,7 +100191,7 @@ var render = function render() {
     staticClass: "row footer-address-section"
   }, [_c("div", {
     staticClass: "col br-2"
-  }, [_c("p", [_vm._v("\n                                                        Factory:" + _vm._s(_vm.report_data.hr_unit_address) + "\n                                                    ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                        " + _vm._s(_vm.report_data.hr_unit_telephone) + "\n                                                    ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                        Email:mbmcomm@mbmdhaka.com\n                                                    ")])]), _vm._v(" "), _vm._m(7)])])])]) : _vm._e()])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("p", [_vm._v("\n                                                        Factory:" + _vm._s(_vm.report_data.hr_unit_address) + "\n                                                    ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                        " + _vm._s(_vm.report_data.hr_unit_telephone) + "\n                                                    ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                        Email:mbmcomm@mbmdhaka.com\n                                                    ")])]), _vm._v(" "), _vm._m(5)])])])]) : _vm._e()])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("a", {
     staticClass: "prev_btn btn btn-danger btn-sm",
@@ -100266,26 +100313,6 @@ var staticRenderFns = [function () {
       width: "60px;padding:0;vertical-align: top;"
     }
   }, [_c("b", [_vm._v("Subject: ")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("p", {
-    staticStyle: {
-      "text-align": "justify"
-    }
-  }, [_vm._v("\n                                                We are submitting herewith the following Original Sales Contract to your Good Bank for lien purpose. "), _c("br"), _vm._v(" "), _c("br"), _vm._v("\n                                                Details as below:\n                                            ")]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("tr", [_c("td", [_c("p", [_vm._v("Sales Contract No")])]), _vm._v(" "), _c("td", [_c("p", [_vm._v("AM No")])]), _vm._v(" "), _c("td", [_c("p", [_vm._v("Buyer Name")])]), _vm._v(" "), _c("td", {
-    staticStyle: {
-      "text-align": "center"
-    }
-  }, [_c("p", [_vm._v("Increase/Decrease Value (USD)")])]), _vm._v(" "), _c("td", {
-    staticStyle: {
-      "text-align": "center"
-    }
-  }, [_c("p", [_vm._v("Total Amount (USD)")])])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -101806,23 +101833,6 @@ var render = function render() {
             type: "button",
             "data-toggle": "tooltip",
             "data-placement": "top",
-            title: "LC Forwarding"
-          },
-          on: {
-            click: function click($event) {
-              return _vm.viewLCForwarding(item);
-            }
-          }
-        }, [_c("i", {
-          staticClass: "text-warning fa fa-file bigger-120"
-        }), _vm._v(" "), _c("span", {
-          staticClass: "text-black"
-        }, [_vm._v("LC Forwarding")])]), _vm._v(" "), _c("a", {
-          staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
-          attrs: {
-            type: "button",
-            "data-toggle": "tooltip",
-            "data-placement": "top",
             title: "Sales Contract Forwarding"
           },
           on: {
@@ -101834,7 +101844,7 @@ var render = function render() {
           staticClass: "text-warning fa fa-file bigger-120"
         }), _vm._v(" "), _c("span", {
           staticClass: "text-black"
-        }, [_vm._v("Sales Contract Forwarding")])]), _vm._v(" "), _c("a", {
+        }, [_vm._v(_vm._s(item.lc_contract_type === "ELC" ? "LC" : "SC") + " Forwarding")])]), _vm._v(" "), _c("a", {
           staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
           attrs: {
             type: "button",

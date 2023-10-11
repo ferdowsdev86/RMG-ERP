@@ -428,7 +428,8 @@ class ElcController extends Controller
         ->where('e.id',$elc_id)
         ->first();
 
-        $sales_contracts = SalesContract::with('last_locked_amend')->whereIn('id',explode(',',$elc->sc_id))->get();
+        $amend = ELCAmend::findOrFail($amend_id);
+        $sales_contracts = SalesContract::with('last_locked_amend')->whereIn('id',explode(',',$amend->sales_contracts))->get();
 
         $sc_list = [];
         $sc_no   = [];
@@ -441,7 +442,6 @@ class ElcController extends Controller
         $elc->code = $elc->file_no.'/'.$elc->b_shortname.'/'.date('Y');
         $elc->current_date = date('M d, Y');
 
-        $amend = ELCAmend::findOrFail($amend_id);
 
         $elc->amend_no = $amend->amend_no;
         $elc->amend_value = number_format($amend->total_value,2,'.',',');

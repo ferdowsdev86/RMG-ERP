@@ -190,7 +190,7 @@
                     axios
                         .post(this.url + "/production-tracking/sewing_wip_report_new", this.fields)
                         .then((response) => {
-                            console.table(response.data.value)
+                            // console.table(response.data.value)
                             if (response.data.type === "success") {
                                 this.tableData = response.data.value;
                                 this.headerData = response.data.heading;

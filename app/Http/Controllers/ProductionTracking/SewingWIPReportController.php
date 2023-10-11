@@ -2,19 +2,23 @@
 
 namespace App\Http\Controllers\ProductionTracking;
 
-use App\Http\Controllers\Controller;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
-use App\Exports\DailyProduction\DailyProductionStatusExcel;
-use App\Exports\DailyProduction\SewingWIPReportExcel;
+use Illuminate\Http\Response;
 use App\Models\Merch\Operation;
-use App\Models\ProductionTracking\Sewing\DailyProduction;
-use App\Services\Common\CommonService;
-use App\Services\ProductionTracking\DailyProductionListService;
 use App\Models\Merch\PoSizeQty;
 use Barryvdh\DomPDF\Facade as PDF;
-use Excel;
-use DB;
-use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Services\Common\CommonService;
+use Illuminate\Support\Facades\Storage;
+use App\Exceptions\UserDisplayableException;
+use Illuminate\Http\Resources\Json\JsonResource;
+use App\Exports\DailyProduction\SewingWIPReportExcel;
+use App\Models\ProductionTracking\Sewing\DailyProduction;
+use App\Exports\DailyProduction\DailyProductionStatusExcel;
+use App\Services\ProductionTracking\DailyProductionListService;
 
 class SewingWIPReportController extends Controller
 {
@@ -109,7 +113,272 @@ class SewingWIPReportController extends Controller
         //
     }
 
-       /**
+    public function getDailyProductionDataNew(Request $request)
+    {
+        // Validation
+        if (!$request->has('unit_id') || intval($request->unit_id) == 0) {
+            throw new UserDisplayableException('Unit required.');
+        }
+
+        if (!$request->has('production_date')) {
+            throw new UserDisplayableException('Production date required.');
+        }
+
+        if ($request->has('floor_id') && $request->floor_id != '' && intval($request->floor_id) == 0) {
+            throw new UserDisplayableException('Valid floor required.');
+        }
+
+        // Setting input variables
+        $productionDate = $request->production_date;
+        $unitId = intval($request->unit_id);
+        $floorId = intval($request->floor_id);
+        $action = $request->action;
+        
+        // variables
+        $oprId = 2; // sewing id
+
+        // today production
+        $todaysProduction = DB::table('daily_productions as dp')
+                                ->select('f.hr_floor_name', 'h.hr_line_name', 'h.hr_line_id', 'h.serial as line_serial', 's.stl_no', 'o.order_code', 'p.po_no', 'p.po_qty', 'c.clr_id', 'c.clr_name', 'c.clr_code', 'dp.prod_qty', 'dp.status', DB::raw("CONCAT_WS('-',dp.stl_id,dp.order_id,dp.po_id,dp.clr_id,pt.hr_line_id,dp.status) as group_key"))
+                                ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                                ->leftJoin('hr_line as h', 'h.hr_line_id', 'pt.hr_line_id')
+                                ->leftJoin('hr_floor as f', 'f.hr_floor_id', 'pt.hr_floor_id')
+                                ->leftJoin('mr_style as s', 's.stl_id', 'dp.stl_id')
+                                ->leftJoin('mr_order_entry as o', 'o.order_id', 'dp.order_id')
+                                ->leftJoin('mr_purchase_order as p', 'p.po_id', 'dp.po_id')
+                                ->leftJoin('mr_material_color as c', 'c.clr_id', 'dp.clr_id')
+                                ->where('prod_date', $productionDate)
+                                ->where('mr_operation_type_id', $oprId)
+                                ->where('prod_unit_id', $unitId);
+
+        if ($floorId != 0) {
+            $todaysProduction = $todaysProduction->where('pt.hr_floor_id', $floorId);
+        }                         
+
+        $todaysProduction = $todaysProduction->orderBy('line_serial')->get()->groupBy(['group_key']);
+
+        $lockPo = DB::table('daily_productions')
+                ->select('po_id', 'prod_date', DB::raw("CONCAT_WS('-',po_id, pt_daily_line_target_id) as key_prod"))
+                ->where('prod_date', '<=',  $productionDate)
+                ->where('out_status', 1)
+                ->get()
+                ->keyBy('key_prod');
+
+        // All till yesterday
+        $allTillYesterday = DB::table('daily_productions as dp')
+                                    ->select('pt.id as pt_id', 'dp.prod_date', 'f.hr_floor_id', 'f.hr_floor_name', 'h.hr_line_name', 'h.hr_line_id', 'h.serial as line_serial', 'b.b_id', 'b.b_shortname', 's.stl_no', 'o.order_code', 'p.po_id', 'p.po_no', 'p.po_qty', 'c.clr_id', 'c.clr_name', 'c.clr_code', 'dp.prod_qty', 'dp.status', DB::raw("CONCAT_WS('-',dp.stl_id,dp.order_id,dp.po_id,dp.clr_id,pt.hr_line_id,dp.status) as group_key"), DB::raw("CONCAT_WS('-',dp.stl_id,dp.order_id,dp.po_id,dp.clr_id,pt.hr_line_id) as group_key_l"))
+                                    ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                                    ->leftJoin('hr_line as h', 'h.hr_line_id', 'pt.hr_line_id')
+                                    ->leftJoin('hr_floor as f', 'f.hr_floor_id', 'pt.hr_floor_id')
+                                    ->leftJoin('mr_style as s', 's.stl_id', 'dp.stl_id')
+                                    ->leftJoin('mr_order_entry as o', 'o.order_id', 'dp.order_id')
+                                    ->leftJoin('mr_buyer as b', 'b.b_id', 'o.mr_buyer_b_id')
+                                    ->leftJoin('mr_purchase_order as p', 'p.po_id', 'dp.po_id')
+                                    ->leftJoin('mr_material_color as c', 'c.clr_id', 'dp.clr_id')
+                                    ->where('prod_date', '<=', $productionDate)
+                                    ->where('mr_operation_type_id', $oprId)
+                                    ->where('prod_unit_id', $unitId);
+
+        if ($floorId != 0) {
+            $allTillYesterday = $allTillYesterday->where('pt.hr_floor_id', $floorId);
+        }
+
+        $allTillYesterday = $allTillYesterday->orderBy('line_serial')->get();
+
+        $allTillYesterday =  collect($allTillYesterday)->filter(function ($value) use ($productionDate, $lockPo) {
+            if (intval($value->prod_qty) == 0) {
+                return false;
+            }
+
+            return true;
+        });
+
+        $allTillYesterday =  collect($allTillYesterday)->filter(function ($value) use ($productionDate, $lockPo) {
+            $lockData = $lockPo[$value->po_id.'-'.$value->pt_id]??'';
+            if ($lockData == '') return true;
+            else if (Carbon::parse($lockData->prod_date)->gte(Carbon::parse($productionDate))) return true;
+            else return false;
+        });
+
+        unset($lockPo);
+        
+        $allTillYesterday = $allTillYesterday->groupBy(['hr_floor_id', 'hr_line_id','po_id','clr_id','status']);
+        
+        $data = [];
+        
+        $allTillYesterday->map(function($floor, $floorKey) use (&$data, $todaysProduction) {
+            $floor->map(function($line, $lineKey) use (&$data, $floorKey, $todaysProduction) {
+                $line->map(function($po, $poKey) use (&$data, $floorKey, $lineKey, $todaysProduction) {
+                    $po->map(function($color, $colorKey) use (&$data, $floorKey, $lineKey, $poKey, $todaysProduction) {
+                        $color->map(function($status, $statusKey) use (&$data, $floorKey, $lineKey, $poKey, $colorKey, $todaysProduction) {
+                            
+                            $total = $status->map(function($dp) { 
+                                $dp->prod_qty = intval($dp->prod_qty);
+
+                                return $dp;
+                            })->sum('prod_qty');
+                            
+                            $r = count($data);
+                            
+                            $data[$r] = [
+                                'type' => 'regular',
+                                'line_serial' => $status->first()->line_serial,
+                                'floor' => $status->first()->hr_floor_name,
+                                'floor_id' => $status->first()->hr_floor_id,
+                                'line' => $status->first()->hr_line_name,
+                                'line_id' => $status->first()->hr_line_id,
+                                'buyer' => $status->first()->b_shortname,
+                                'style' => $status->first()->stl_no,
+                                'order' => $status->first()->order_code,
+                                'po_id' => $status->first()->po_id,
+                                'po' => $status->first()->po_no,
+                                'clr' => $status->first()->clr_name,
+                                'clr_qty' => $status->first()->po_qty,
+                                'group_key' => $status->first()->group_key,
+                                'group_key_l' => $status->first()->group_key_l,
+                                'in' => 0,
+                                'out' => 0,
+                                'total_in' => 0,
+                                'total_out' => 0
+                            ];
+                            
+                            if (isset($todaysProduction->toArray()[$status->first()->group_key])) {
+                                $data[$r][strtolower($statusKey)] = intval($todaysProduction->toArray()[$status->first()->group_key][0]->prod_qty);
+                            }
+                            
+                            $data[$r]['total_'.strtolower($statusKey)] = $total;
+                        });
+                    });
+                });
+                
+            });
+        });
+
+        unset($allTillYesterday);
+
+        $o = [];
+        collect($data)->groupBy('group_key_l')->map(function($v, $k) use(&$o) {
+            if (count($v->toArray()) > 1) {
+                $x = $v->toArray()[0];
+                if ($x['in'] < $v->toArray()[1]['in']) {
+                    $x['in'] = $v->toArray()[1]['in'];
+                }
+                if ($x['out'] < $v->toArray()[1]['out']) {
+                    $x['out'] = $v->toArray()[1]['out'];
+                }
+                if ($x['total_in'] < $v->toArray()[1]['total_in']) {
+                    $x['total_in'] = $v->toArray()[1]['total_in'];
+                }
+                if ($x['total_out'] < $v->toArray()[1]['total_out']) {
+                    $x['total_out'] = $v->toArray()[1]['total_out'];
+                }
+
+                $x['wip'] = $x['total_in'] - $x['total_out'];
+
+                $o[] = $x;
+            } else {
+                $x = $v->toArray()[0];
+                if (intval($x['total_in']) == 0) {
+                    $x['wip'] = 0 - intval($x['total_out']);
+                } 
+                if (intval($x['total_out']) == 0) {
+                    $x['wip'] = intval($x['total_in']);
+                }
+                $o[] = $x;
+            }
+        });
+
+        unset($data);
+  
+        $d = [];
+        $o = collect($o)->groupBy(['floor_id', 'line_id']);
+        $grand_in = 0;
+        $grand_out = 0;
+        $grand_in_total = 0;
+        $grand_out_total = 0;
+        $grand_wip = 0;
+        $o->map(function($f, $fk) use (&$d, &$grand_in, &$grand_out, &$grand_in_total, &$grand_out_total, &$grand_wip) {
+            $floor_in_total = 0;
+            $floor_out_total = 0;
+            $floor_total_in_total = 0;
+            $floor_total_out_total = 0;
+            $floor_wip_total = 0;
+            $f->map(function($l, $lk) use (&$d, &$grand_in, &$grand_out, &$grand_in_total, &$grand_out_total, &$grand_wip, &$floor_in_total, &$floor_out_total, &$floor_total_in_total, &$floor_total_out_total, &$floor_wip_total) {
+                $l->map(function ($dp) use (&$d) {
+                    array_push($d, $dp);
+                });
+                $grand_in += $floor_in_total += $in = $l->sum('in');
+                $grand_out += $floor_out_total += $out = $l->sum('out');
+                $grand_in_total += $floor_total_in_total += $total_in = $l->sum('total_in');
+                $grand_out_total += $floor_total_out_total += $total_out = $l->sum('total_out');
+                $grand_wip += $floor_wip_total += $wip = $l->sum('wip');
+                array_push($d, [
+                    'type' => 'line_total',
+                    'in' => $in,
+                    'out' => $out,
+                    'total_in' => $total_in,
+                    'total_out' => $total_out,
+                    'wip' => $wip
+                ]);
+            });
+            array_push($d, [
+                'type' => 'floor_total',
+                'in' => $floor_in_total,
+                'out' => $floor_out_total,
+                'total_in' => $floor_total_in_total,
+                'total_out' => $floor_total_out_total,
+                'wip' => $floor_wip_total
+            ]);
+        });
+
+        unset($o);
+
+        array_push($d, [
+            'type' => 'grand_total',
+            'in' => $grand_in,
+            'out' => $grand_out,
+            'total_in' => $grand_in_total,
+            'total_out' => $grand_out_total,
+            'wip' => $grand_wip
+        ]);
+
+        $unitName = DB::table('hr_unit')
+            ->where('hr_unit_id',$unitId)
+            ->first()->hr_unit_name;
+
+
+        if($request->floor_id==null){
+            $floorName = 'ALL FlOORS';
+        }
+        else{
+            $floorName = DB::table('hr_floor')
+            ->where('hr_floor_id',$floorId)
+            ->first()->hr_floor_name;
+        }
+        
+        $heading =  ['unit_name'=>$unitName, 'production_date'=>date("d-M-Y", strtotime($request->production_date)),'floor_name'=>$floorName]; 
+
+        $data = [
+            'type' => 'success',
+            'heading' => $heading,
+            'value' => $d
+        ];
+
+        if (isset($action) && $action == 'excel') {
+            return Excel::store(new SewingWIPReportExcel($d, $heading), 'public/production/report/sewing-wip-report.xlsx');
+        }
+
+        return response()->json($data);
+    }
+
+    public function download()
+    {
+        return Storage::download('public/production/report/sewing-wip-report.xlsx', 'sewing-wip-report.xlsx', [
+            'Content-Type: application/vnd.ms-excel'
+        ]);
+    }
+
+    /**
      * Store a newly created resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
@@ -191,7 +460,7 @@ class SewingWIPReportController extends Controller
                             ->select('p.*','t.hr_line_id','s.stl_no', 'o.order_code', 'po.po_no','buyer.b_shortname','t.production_date','c.clr_name',
                                 DB::raw("SUM(CASE WHEN p.status = 'Out' THEN p.prod_qty ELSE 0 END) as totalOutQty"),
                                 DB::raw("SUM(CASE WHEN p.status = 'In' THEN p.prod_qty ELSE 0 END) as totalInQty"),
-                                DB::raw("CONCAT_WS('-',p.stl_id,p.order_id,p.po_id,p.clr_id,p.clr_qty,t.hr_line_id,p.prod_unit_id,p.mr_operation_type_id) as group_key"),
+                                DB::raw("CONCAT_WS('-',p.stl_id,p.order_id,p.po_id,p.clr_id,po.po_qty,t.hr_line_id,p.prod_unit_id,p.mr_operation_type_id) as group_key"),
                                 DB::raw("'0' as prod_qty"),
                                 DB::raw("'0' as in_qty"),
                                 DB::raw("'0' as out_qty")
@@ -206,36 +475,20 @@ class SewingWIPReportController extends Controller
                 ->where('out_status', 1)
                 ->get()
                 ->keyBy('key_prod');
-          
-            // $styleNullId = array_diff($targetId->all(), $getProductionId);
-            // if(count($styleNullId)>0)
-            // {
-            //   $getTarget = collect($getTarget)->whereNotIn('id', $styleNullId)->all();
-            // }
 
             $productionData = $getProduction;
-            // dd($getDailyProductionAllData);
+            
             $detailsProData =  collect($getDailyProductionAllData)->map(function ($value) use ($productionData,$productionDate, $lockPo) {
                 $lockData = $lockPo[$value->po_id.'-'.$value->pt_daily_line_target_id]??'';
                 if($lockData != '' && date('Y-m-d', strtotime($lockData->prod_date)) >= date('Y-m-d', strtotime($productionDate)) || $lockData == ''){
-                    $value->in_qty = $productionData->where('hr_line_id',$value->hr_line_id)->where('po_id',$value->po_id)->where('clr_id',$value->clr_id)->where('clr_qty',$value->clr_qty)->where('status', 'In')->where('production_date', $productionDate)->pluck('prod_qty')->first()??0;
-                    $value->out_qty = $productionData->where('hr_line_id',$value->hr_line_id)->where('po_id',$value->po_id)->where('clr_id',$value->clr_id)->where('clr_qty',$value->clr_qty)->where('status', 'Out')->where('production_date', $productionDate)->pluck('prod_qty')->first()??0;
+                    $value->in_qty = $productionData->where('hr_line_id',$value->hr_line_id)->where('po_id',$value->po_id)->where('clr_id',$value->clr_id)->where('status', 'In')->where('production_date', $productionDate)->pluck('prod_qty')->first()??0;
+                    $value->out_qty = $productionData->where('hr_line_id',$value->hr_line_id)->where('po_id',$value->po_id)->where('clr_id',$value->clr_id)->where('status', 'Out')->where('production_date', $productionDate)->pluck('prod_qty')->first()??0;
                     $value->variation = $value->totalInQty-$value->totalOutQty;
                     if($value->totalInQty != 0 && $value->totalInQty != 0){
                         return $value;
                     }
                 }
             })->filter()->values();
-            // dd($detailsProData);
-            // $detailsProData =  collect($getDailyProductionAllData)->map(function ($value) use ($productionData,$productionDate) {
-            //     $value->in_qty = $productionData->where('hr_line_id',$value->hr_line_id)->where('po_id',$value->po_id)->where('clr_id',$value->clr_id)->where('clr_qty',$value->clr_qty)->where('status', 'In')->where('production_date', $productionDate)->pluck('prod_qty')->first()??0;
-            //     $value->out_qty = $productionData->where('hr_line_id',$value->hr_line_id)->where('po_id',$value->po_id)->where('clr_id',$value->clr_id)->where('clr_qty',$value->clr_qty)->where('status', 'Out')->where('production_date', $productionDate)->pluck('prod_qty')->first()??0;
-            //     $value->variation = $value->totalInQty-$value->totalOutQty;
-            //      return $value;
-            // })->reject(function ($value) {
-            //     return  ($value->totalInQty == $value->totalOutQty);
-            // });
-          
 
             $prodData = collect($getTarget)->sortBy('serial')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData){
                 

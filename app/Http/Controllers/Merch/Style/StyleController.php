@@ -5128,5 +5128,31 @@ class StyleController extends Controller
         return view("merch.order.order_list", $data);
     }
 
+    public function planOrdidSList(Request $request)
+    {
+        $data["buyer"] = buyer_by_id();
+        $data["unit"] = unit_by_id();
+        $data["season"] = season_by_id();
+        $data["brand"] = brand_by_id();
+        $data["product_type"] = product_type_by_id();
+        $data["unitList"] = $data["unit"];
+        $data["getOrder"] = OrderEntry::with("style")
+            ->whereHas("style")
+            ->whereIn(
+                "mr_buyer_b_id",
+                auth()
+                    ->user()
+                    ->buyer_permissions()
+            )
+            ->whereIn("order_id", $request->ord_ids)
+            ->get();
+        $data["orderFOB"] = DB::table("mr_order_bom_other_costing")->pluck(
+            "agent_fob",
+            "mr_order_entry_order_id"
+        );
+        // dd($data['getOrder']);
+        return view("merch.order.order_list", $data);
+    }
+
     //new style controller methods
 }

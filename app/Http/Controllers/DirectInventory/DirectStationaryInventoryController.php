@@ -15,9 +15,15 @@ use App\Http\Controllers\Controller;
 use Rap2hpoutre\FastExcel\FastExcel;
 use App\Models\Inventory\MrMatarialCatagory;
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Models\StoreInventory\StoreDirectMachinaryStock;
 use App\Models\StoreInventory\StoreDirectStationaryStock;
+use App\Models\StoreInventory\StoreDirectMachinaryReceive;
 use App\Models\StoreInventory\StoreDirectStationaryReceive;
 use App\Http\Requests\DirectInventory\DirectStationaryInventoryRequest;
+use App\Models\Merch\Operation;
+use App\Models\StoreInventory\StoreDirectMatetialStock;
+use App\Models\StoreInventory\StoreDirectMatetialReceive;
+use Carbon\Carbon;
 
 class DirectStationaryInventoryController extends Controller
 {
@@ -379,5 +385,202 @@ class DirectStationaryInventoryController extends Controller
         $stocks = $stocks->paginate(10);
 
         return JsonResource::collection($stocks);
+    }
+
+    public function monthWishStock(Request $request)
+    {
+
+        try {
+            $data = [
+                'product_types' =>array (
+                    array("product_id"=> 1, "product_type"=>"Material"),
+                    array("product_id"=> 2, "product_type"=>"Machinery"),
+                    array("product_id"=> 3, "product_type"=>"Stationary")
+                ),
+                'current_date' => date('Y-m')
+                 ];
+  
+            $data['html'] = '<div></div>';     
+            return view('store_inventory.direct_report.index', compact('data'));
+        } catch (\Exception $exception) {
+
+            toastr()->error($exception->getMessage());
+            return redirect()->back();
+        }
+
+       
+    }
+
+    public function monthWishExcelReports(Request $request)
+    {
+
+        $date = Carbon::parse($request->store_month."-01"); 
+        $start = $date->startOfMonth()->format('Y-m-d H:i:s');
+        $end = $date->endOfMonth()->format('Y-m-d H:i:s'); 
+
+        $receivesWithoutThisMonth = StoreDirectMatetialReceive::whereNotBetween('receive_date', [$start,$end])->get();
+
+        $receives = StoreDirectMatetialReceive::query();
+        $receives->select(
+    
+            'st_dir_material_rcv.id',
+            'st_dir_material_rcv.receive_date', 
+            'st_dir_material_rcv.challan_no',
+            'st_dir_material_rcv.grn',
+            'st_dir_material_rcv.mrr',
+            'st_dir_material_rcv.mr_order_no',
+            'st_dir_material_rcv.mr_po_no',
+            'st_dir_material_rcv.mr_style_no',
+            'st_dir_material_rcv.size',
+            'st_dir_material_rcv.width',
+            'st_dir_material_rcv.quantity',
+            'st_dir_material_rcv.unit_price',
+            'st_dir_material_rcv.value',
+            'st_dir_material_rcv.item_name',
+            'st_dir_material_rcv.mr_item_description',
+            'st_dir_material_rcv.shade',
+            'st_dir_material_rcv.uom',
+            'st_dir_material_rcv.cm_file_id',
+
+
+
+            'hr_unit.hr_unit_short_name',
+            'mr_material_category.mcat_name as category',
+            'st_dir_material_rcv.art_name',
+            'mr_buyer.b_name',
+            'st_dir_material_rcv.clr_name',
+            'mr_supplier.sup_name',
+            'st_dir_material_rcv.remarks',
+            'st_dir_material_rcv.additionals',
+
+            'st_dir_material_rcv.category as category_id',
+            'st_dir_material_rcv.hr_unit_id',
+            'st_dir_material_rcv.mr_buyer_id',
+
+        );
+        $receives->leftJoin('hr_unit', 'hr_unit.hr_unit_id', 'st_dir_material_rcv.hr_unit_id');
+        $receives->leftJoin('mr_material_category', 'mr_material_category.mcat_id', 'st_dir_material_rcv.category');
+        $receives->leftJoin('mr_buyer', 'mr_buyer.b_id', 'st_dir_material_rcv.mr_buyer_id');
+        $receives->leftJoin('mr_supplier', 'mr_supplier.sup_id', 'st_dir_material_rcv.mr_supplier_id');
+        $receives->whereIn('st_dir_material_rcv.hr_unit_id', explode(",", auth()->user()->unit_permissions))
+                 ->whereBetween('st_dir_material_rcv.receive_date', [$start,$end]);
+
+        $allData = StoreDirectMatetialStock::query();
+        $allData->select(
+            'st_dir_material_stocks.id',
+            'st_dir_material_stocks.category',
+            'st_dir_material_stocks.hr_unit_id',
+            'st_dir_material_stocks.mr_buyer_id',
+            'st_dir_material_stocks.item_name',
+            'st_dir_material_stocks.art_name',
+            'st_dir_material_stocks.mr_style_no',
+            'st_dir_material_stocks.clr_name',
+            'st_dir_material_stocks.size',
+            'st_dir_material_stocks.shade',
+            'st_dir_material_stocks.stock_qty',
+            'st_dir_material_stocks.unit_price',
+            'st_dir_material_stocks.uom',
+            'st_dir_material_stocks.mr_order_no',
+
+            'st_dir_issue_details.issue_id',
+            'st_dir_issue_details.stock_id',
+            'st_dir_issue_details.stock_type',
+            'st_dir_issue_details.item_description',
+            'st_dir_issue_details.issue_qty',
+            'st_dir_issue_details.item_price',
+            'st_dir_issue.issue_no',
+            'st_dir_issue.requisition_no',
+            'st_dir_issue.issue_date',
+            'st_dir_issue.type',
+            'st_dir_issue.unit_id',
+            'st_dir_issue.buyer_id',
+            'st_dir_issue.remarks',
+            'st_dir_issue.total_amount',
+            'st_dir_issue.po_id',
+            'st_dir_issue.order_id',
+            'st_dir_issue.floor_id',
+            'st_dir_issue.line_id',
+            'st_dir_issue.employee_id',
+        );
+        $allData->leftJoin('st_dir_issue_details', 'st_dir_material_stocks.id', 'st_dir_issue_details.stock_id');
+        $allData->leftJoin('st_dir_issue','st_dir_issue_details.issue_id','st_dir_issue.id')->get();
+    
+        $receiveAllData = $receives->get();
+
+        $exportedFilePath = (new FastExcel($receives->get()))->export('direct-stationary-report.xlsx', function($receive) use ($receiveAllData,$allData,$start,$end,$receivesWithoutThisMonth) {
+
+        $totalReceiveWithoutThisMonth = collect($receivesWithoutThisMonth)
+                                        ->where('category',$receive->category_id)
+                                        ->where('hr_unit_id',$receive->hr_unit_id)
+                                        ->where('mr_buyer_id',$receive->mr_buyer_id)
+                                        ->where('item_name',$receive->item_name)
+                                        ->where('art_name',$receive->art_name)
+                                        ->where('mr_style_no',$receive->mr_style_no)
+                                        ->where('clr_name',$receive->clr_name)
+                                        ->where('size',$receive->size)
+                                        ->where('shade',$receive->shade)
+                                        ->where('unit_price',$receive->unit_price)
+                                        ->where('uom',$receive->uom)
+                                        ->sum('quantity');   
+         
+         
+        $totalIssue = collect($allData)
+                      ->where('category',$receive->category_id)
+                      ->where('hr_unit_id',$receive->hr_unit_id)
+                      ->where('mr_buyer_id',$receive->mr_buyer_id)
+                      ->where('item_name',$receive->item_name)
+                      ->where('art_name',$receive->art_name)
+                      ->where('mr_style_no',$receive->mr_style_no)
+                      ->where('clr_name',$receive->clr_name)
+                      ->where('size',$receive->size)
+                      ->where('shade',$receive->shade)
+                      ->where('unit_price',$receive->unit_price)
+                      ->where('uom',$receive->uom)
+                      ->sum('issue_qty');
+
+         $totalReceive  = collect($receiveAllData)
+                        ->where('category',$receive->category_id)
+                        ->where('hr_unit_id',$receive->hr_unit_id)
+                        ->where('mr_buyer_id',$receive->mr_buyer_id)
+                        ->where('item_name',$receive->item_name)
+                        ->where('art_name',$receive->art_name)
+                        ->where('mr_style_no',$receive->mr_style_no)
+                        ->where('clr_name',$receive->clr_name)
+                        ->where('size',$receive->size)
+                        ->where('shade',$receive->shade)
+                        ->where('unit_price',$receive->unit_price)
+                        ->where('uom',$receive->uom)
+                        ->sum('quantity');  
+
+            
+                        
+         $openingBalanceQty = $totalReceiveWithoutThisMonth-$totalIssue;
+
+         $balance = ($openingBalanceQty+$totalReceive)-$totalIssue;
+
+            return [
+                'Rcvd Date' => $receive->receive_date,
+                'Supplier Name' => $receive->sup_name,
+                'Buyer Name' => $receive->b_name,
+                'Invoice No' => '',
+                'Style' => $receive->mr_style_no,
+                'PO' => $receive->mr_po_no,
+                'Item Name' => $receive->item_name,
+                'Descriptions' => $receive->mr_item_description,
+                'Color' => $receive->sup_name,
+                'UOM' => $receive->uom,
+                'Opening Balance Qty' => $openingBalanceQty,
+                'Challan Qty/Rcvd qty' => $totalReceive,
+                'Issued Qty' => $totalIssue,
+                'Balance Qty' =>  $balance,
+                'Remarks' => $receive->remarks,
+            ];
+        });    
+
+        $explodedPath = explode('/', $exportedFilePath);
+        $fileName = $explodedPath[count($explodedPath) - 1];
+
+        return response()->json(['download' => config('app.url').'/'.$fileName]);
+
     }
 }

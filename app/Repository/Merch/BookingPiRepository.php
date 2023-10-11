@@ -291,6 +291,7 @@ class BookingPiRepository
             //->leftJoin('cm_sales_contract as csc', 'csco.cm_sales_contract_id', '=', 'csc.id')
             // ->where('o.unit_id', $input['unit_id'])
             ->where('o.mr_buyer_b_id', $input['buyer_id'])
+            ->whereDate('o.order_delivery_date', '>', date('Y-m-d', strtotime('-1 month')))
             ->where('c.booking_status', '<>', 1)
             ->where('c.booking_status', '<>', 4);
         // if($input['buyer_id'] != '68'){

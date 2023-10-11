@@ -176,7 +176,7 @@
                                                 {{ item.lc_contract_no }}
                                             </td>
                                         </template>
-                                        
+
                                         <template
                                             #item.contract_issue_date="{ item }"
                                         >
@@ -187,12 +187,12 @@
                                         <template
                                             #item.amend_info="{ item }"
                                         >
-                                            <td class="text-center v-data-table__divider" 
+                                            <td class="text-center v-data-table__divider"
                                             :class="item.status_color">
                                                 {{ item.amend_info }}
                                             </td>
                                         </template>
-                                        
+
                                         <template
                                             v-slot:item.actions="{ item }"
                                         >
@@ -316,41 +316,25 @@
                                                             >Return</span
                                                         >
                                                     </a>
-                                                    <a
+                                                    <!-- <a
                                                         type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         data-toggle="tooltip"
                                                         data-placement="top"
                                                         title="LC Forwarding"
-                                                        @click="
-                                                            viewLCForwarding(
-                                                                item
-                                                            )
-                                                        "
-                                                        ><i
-                                                            class="text-warning fa fa-file bigger-120"
-                                                        ></i>
-                                                        <span class="text-black"
-                                                            >LC Forwarding</span
-                                                        >
-                                                    </a>
+                                                        @click="viewLCForwarding(item)"
+                                                        ><i class="text-warning fa fa-file bigger-120"></i>
+                                                        <span class="text-black">{{ item.lc_contract_type === 'ELC' ? 'LC' : 'SC' }} Forwarding</span>
+                                                    </a> -->
                                                     <a
                                                         type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         data-toggle="tooltip"
                                                         data-placement="top"
                                                         title="Sales Contract Forwarding"
-                                                        @click="
-                                                            viewLCAmendmentForwarding(
-                                                                item
-                                                            )
-                                                        "
-                                                        ><i
-                                                            class="text-warning fa fa-file bigger-120"
-                                                        ></i>
-                                                        <span class="text-black"
-                                                            >Sales Contract Forwarding</span
-                                                        >
+                                                        @click="viewLCAmendmentForwarding(item)"
+                                                        ><i class="text-warning fa fa-file bigger-120"></i>
+                                                        <span class="text-black">{{ item.lc_contract_type === 'ELC' ? 'LC' : 'SC' }} Forwarding</span>
                                                     </a>
                                                     <a
                                                     type="button"
@@ -382,7 +366,7 @@
                                                             >Sales Contract (Commercial)</span
                                                         >
                                                     </a>
-                                                    <a 
+                                                    <a
                                                         :href="url+item.march_sales_contract_pdf"
                                                         type="button"
                                                         target="_blank"
@@ -406,7 +390,7 @@
                                                             >Amendment Report</span
                                                         >
                                                     </a>
-                                                    
+
 
                                                 </div>
                                             </div>

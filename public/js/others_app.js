@@ -29142,8 +29142,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "text",
-      id: "new_employee_salary",
-      readonly: ""
+      id: "new_employee_salary"
     },
     domProps: {
       value: _vm.fields.new_employee_salary
@@ -29688,7 +29687,7 @@ var render = function render() {
     staticClass: "content-area p-4"
   }, [_c("h4", {
     staticClass: "font-weight-bold text-center"
-  }, [_vm._v("New Employess List")]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+  }, [_vm._v("New Employees List")]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "item_section quick-bom-table"
   }, [_vm.po_loading ? _c("div", {
     staticClass: "animationLoading"
@@ -30097,7 +30096,8 @@ var staticRenderFns = [function () {
   }, [_vm._v("Contract No")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align bg-primary",
     staticStyle: {
-      width: "2% !important"
+      width: "2% !important",
+      "z-index": "2"
     }
   })])]);
 }];

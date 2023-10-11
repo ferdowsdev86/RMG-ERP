@@ -423,7 +423,7 @@
                                         </div>
                                         <div class="col-md-2 p-1" v-if="this.fields.employee_type">
                                             <div class="form-group has-float-label">
-                                                <input type="text" class="form-control" id="new_employee_salary" v-model="fields.new_employee_salary" readonly>
+                                                <input type="text" class="form-control" id="new_employee_salary" v-model="fields.new_employee_salary" >
                                                 <label for="present_salary">Salary</label>
                                                 <small v-if="errors.new_employee_salary" class="text-danger">{{ errors.new_employee_salary[0] }}</small>
                                             </div>
@@ -609,7 +609,7 @@
                 <div class="modal-content" style="height:auto; width: 75%; left: 8%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 400px;">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
                     <div class="content-area p-4">
-                        <h4 class="font-weight-bold text-center">New Employess List</h4>
+                        <h4 class="font-weight-bold text-center">New Employees List</h4>
                         <hr>
                        <div class="item_section quick-bom-table">
                             <div v-if="po_loading" class="animationLoading">
@@ -634,7 +634,7 @@
                                             <th width="100" class="vertical-align bg-primary text-white">Sub Section</th>
                                             <th width="100" class="vertical-align bg-primary text-white">DOJ</th>
                                             <th width="100" class="vertical-align bg-primary text-white">Contract No</th>
-                                            <th style="width:2% !important" class="vertical-align bg-primary">
+                                            <th style="width:2% !important; z-index: 2;" class="vertical-align bg-primary">
                                           </th>
                                         </tr>
                                     </thead>

@@ -2866,15 +2866,18 @@ class SalesContractController extends Controller
 
             $pData = [];
 
+            $getType = '';
+
             foreach ($po_list as $key => $po) 
              {
                 $p = (array) json_decode($po);
 
                  foreach($p as $pm)
                 { 
+                $getType = gettype($pm);
                 $poData[] =  $pm;
                 }
-
+                
                 if(!isset(array_values($p)[0])){
                     toastr()->error('PO Not Found for Some Order!');
                     return back();
@@ -2882,32 +2885,64 @@ class SalesContractController extends Controller
                
             } 
 
-            $sales_order_info = collect($sales_order_info)->map(function ($q) 
+            $sales_order_info = collect($sales_order_info)->map(function ($q) use ($getType)
             {
                 
                 $p = (array) json_decode($q->po_info);
-                $r = array_values($p);
-                if(!empty($r))
-                 {
-                 $s = $r;
-                 $q->po_ids = collect($s)->pluck("po_id")->toArray();
-                 return $q;
-                 }
+
+                if($getType!='object')
+                {
+                    $r = array_values($p);
+                    if(!empty($r[0]))
+                    {
+                    $q->po_ids = collect($r[0])->pluck("po_id")->toArray();
+                    return $q;
+                    }
+
+                }
+                else
+                {
+                    $r = array_values($p);
+                    if(!empty($r))
+                     {
+                     $q->po_ids = collect($r)->pluck("po_id")->toArray();
+                     return $q;
+                     }
+                }
             
             });
+
            
             $sales_order = collect($poData)
                 ->map(function ($q) use ($sales_order_info) {
                     $p = (object) [];
-                   
+
+                if(gettype($q)!='object')
+                {
                     foreach ($sales_order_info as $ord)
-                     {
-                        if (in_array($q->po_id, $ord->po_ids)) 
+                    {
+                        foreach($q as $po_info)
                         {
-                            $p = collect($q)->merge($ord);
-                            return $p;
+                                if (in_array($po_info->po_id, $ord->po_ids)) 
+                                {
+                                    $p = collect($po_info)->merge($ord);
+                                    return $p;
+                                }
                         }
-                     }
+                    }
+                }
+                else
+                {
+                    foreach ($sales_order_info as $ord)
+                    {
+                       if (in_array($q->po_id, $ord->po_ids)) 
+                       {
+                           $p = collect($q)->merge($ord);
+                           return $p;
+                       }
+                    }
+                }
+
                 })
                 ->filter()
                 ->all();

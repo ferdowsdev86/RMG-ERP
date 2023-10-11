@@ -11347,7 +11347,7 @@ __webpack_require__.r(__webpack_exports__);
         this.loading = true;
         this.po_loading = false;
         axios.post(this.url + "/production-tracking/sewing_wip_report_new", this.fields).then(function (response) {
-          console.table(response.data.value);
+          // console.table(response.data.value)
           if (response.data.type === "success") {
             _this.tableData = response.data.value;
             _this.headerData = response.data.heading;
@@ -163962,7 +163962,7 @@ Vue.component('finishing-production-report', __webpack_require__(/*! ../componen
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

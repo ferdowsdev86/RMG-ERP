@@ -2148,7 +2148,11 @@
                                                 <th class="bg-primary sticky-head" style="text-align:center;"></th>
                                                 <th class="bg-primary sticky-head" style="text-align:center;"><b>ELC NO.</b></th>
                                                 <th class="bg-primary sticky-head" style="text-align:center;"><b>ELC DATE</b></th>
+                                                <th class="bg-primary sticky-head" style="text-align:center;"><b>EXPIRY DATE</b></th>
                                                 <th class="bg-primary sticky-head" style="text-align:center;"><b>BANK</b></th>
+                                                <th class="bg-primary sticky-head" style="text-align:center;"><b>ELC QTY</b></th>
+                                                <th class="bg-primary sticky-head" style="text-align:center;"><b>EXPORT QTY</b></th>
+                                                <th class="bg-primary sticky-head" style="text-align:center;"><b>EXPORT QTY DUE</b></th>
                                                 <th class="bg-primary sticky-head" style="text-align:center;"><b>ELC VALUE</b></th>
                                                 <th class="bg-primary sticky-head" style="text-align:center;"><b>EXPORT VALUE</b></th>
                                                 <th class="bg-primary sticky-head" style="text-align:center;"><b>EXPORT DUE</b></th>
@@ -2169,35 +2173,48 @@
                                                         <tr v-for="(elc, i) in file.elc_list" :key="b+'_'+fno+'_'+i">
                                                             <td v-if="i===0" :rowspan="file.rows" style="text-align:center;vertical-align:top !important;">{{ fno }}</td>
                                                             <td style="text-align:center;">{{ i+1 }}</td>
-                                                            <td style="text-align:center;" :style="parseFloat(elc.total_value) > 0 ? 'color:blue;cursor:pointer;' : ''" @click="parseFloat(elc.total_value) > 0 ? showElcDetailsReport(b,fno,elc) : null">{{ elc.elc_no }}</td>
+                                                            <td style="text-align:center;" :style="parseFloat(elc.total_value) > 0 ? 'color:#008f9f;cursor:pointer;' : ''" @click="parseFloat(elc.total_value) > 0 ? showElcDetailsReport(b,fno,elc) : null">{{ elc.elc_no }}</td>
                                                             <td style="text-align:center;">{{ elc.elc_date }}</td>
+                                                            <td style="text-align:center;">{{ elc.expiry_date }}</td>
                                                             <td style="text-align:center;">{{ elc.bank }}</td>
-                                                            <td style="text-align:right;">${{ parseFloat(elc.total_value).toLocaleString('en-US') }}</td>
-                                                            <td style="text-align:right;">${{ parseFloat(elc.export_value).toLocaleString('en-US') }}</td>
-                                                            <td style="text-align:right;">${{ parseFloat(elc.remaining_value).toLocaleString('en-US') }}</td>
+                                                            <td style="text-align:center;" :style="parseInt(elc.total_qty) <= 0 || elc.total_qty === null ? 'color:red;' : ''">{{ elc.total_qty ? elc.total_qty : 0 }}</td>
+                                                            <td style="text-align:center;">{{ elc.export_qty ? elc.export_qty : 0 }}</td>
+                                                            <td style="text-align:center;">{{ (elc.total_qty ? elc.total_qty : 0) - (elc.export_qty ? elc.export_qty : 0) }}</td>
+                                                            <td style="text-align:right;">${{ parseFloat(elc.total_value) > 0 ? parseFloat(elc.total_value).toLocaleString('en-US') : 0 }}</td>
+                                                            <td style="text-align:right;">${{ parseFloat(elc.export_value) > 0 ? parseFloat(elc.export_value).toLocaleString('en-US') : 0 }}</td>
+                                                            <td style="text-align:right;">${{ parseFloat(((elc.total_value ? elc.total_value : 0) - (elc.export_value ? elc.export_value : 0))).toLocaleString('en-US') }}</td>
                                                         </tr>
                                                         <tr :key="fno">
                                                             <td style="text-align:center;border-right:1px solid white;"><b>{{ fno }} Total</b></td>
-                                                            <td colspan="4" style="border-left:1px solid white;"></td>
-                                                            <td style="text-align:right;"><b>${{ parseFloat(file.total_value).toLocaleString('en-US') }}</b></td>
-                                                            <td style="text-align:right;"><b>${{ parseFloat(file.export_value).toLocaleString('en-US') }}</b></td>
-                                                            <td style="text-align:right;"><b>${{ parseFloat(file.remaining_value).toLocaleString('en-US') }}</b></td>
+                                                            <td colspan="5" style="border-left:1px solid white;"></td>
+                                                            <td style="text-align:center;"><b>{{ file.total_qty ? file.total_qty : 0 }}</b></td>
+                                                            <td style="text-align:center;"><b>{{ file.export_qty ? file.export_qty : 0 }}</b></td>
+                                                            <td style="text-align:center;"><b>{{ file.remaining_qty ? file.remaining_qty : 0 }}</b></td>
+                                                            <td style="text-align:right;"><b>${{ parseFloat(file.total_value) > 0 ? parseFloat(file.total_value).toLocaleString('en-US') : 0 }}</b></td>
+                                                            <td style="text-align:right;"><b>${{ parseFloat(file.export_value) > 0 ? parseFloat(file.export_value).toLocaleString('en-US') : 0 }}</b></td>
+                                                            <td style="text-align:right;"><b>${{ parseFloat(file.remaining_value) > 0 ? parseFloat(file.remaining_value).toLocaleString('en-US') : 0 }}</b></td>
                                                         </tr>
                                                     </template>
                                                     <tr :key="b+'_1'">
                                                         <td style="text-align:left;border-right:1px solid white;"><b>{{ b }} Total</b></td>
-                                                        <td colspan="4" style="border-left:1px solid white;"></td>
-                                                        <td style="text-align:right;"><b>${{ parseFloat(buyer.total_value).toLocaleString('en-US') }}</b></td>
-                                                        <td style="text-align:right;"><b>${{ parseFloat(buyer.export_value).toLocaleString('en-US') }}</b></td>
-                                                        <td style="text-align:right;"><b>${{ parseFloat(buyer.remaining_value).toLocaleString('en-US') }}</b></td>
+                                                        <td colspan="5" style="border-left:1px solid white;"></td>
+                                                        <td style="text-align:center;"><b>{{ buyer.total_qty ? buyer.total_qty : 0 }}</b></td>
+                                                        <td style="text-align:center;"><b>{{ buyer.export_qty ? buyer.export_qty : 0 }}</b></td>
+                                                        <td style="text-align:center;"><b>{{ buyer.remaining_qty ? buyer.remaining_qty : 0 }}</b></td>
+                                                        <td style="text-align:right;"><b>${{ parseFloat(buyer.total_value) > 0 ? parseFloat(buyer.total_value).toLocaleString('en-US') : 0 }}</b></td>
+                                                        <td style="text-align:right;"><b>${{ parseFloat(buyer.export_value) > 0 ? parseFloat(buyer.export_value).toLocaleString('en-US') : 0 }}</b></td>
+                                                        <td style="text-align:right;"><b>${{ parseFloat(buyer.remaining_value) > 0 ? parseFloat(buyer.remaining_value).toLocaleString('en-US') : 0 }}</b></td>
                                                     </tr>
                                                 </template>
                                                 <tr>
                                                     <td style="text-align:left;border-right:1px solid white;"><b>Grand Total</b></td>
-                                                    <td colspan="4" style="border-left:1px solid white;"></td>
-                                                    <td style="text-align:right;"><b>${{ parseFloat(resultData.total_value).toLocaleString('en-US') }}</b></td>
-                                                    <td style="text-align:right;"><b>${{ parseFloat(resultData.export_value).toLocaleString('en-US') }}</b></td>
-                                                    <td style="text-align:right;"><b>${{ parseFloat(resultData.remaining_value).toLocaleString('en-US') }}</b></td>
+                                                    <td colspan="5" style="border-left:1px solid white;"></td>
+                                                    <td style="text-align:center;"><b>{{ resultData.total_qty ? resultData.total_qty : 0 }}</b></td>
+                                                    <td style="text-align:center;"><b>{{ resultData.export_qty ? resultData.export_qty : 0 }}</b></td>
+                                                    <td style="text-align:center;"><b>{{ resultData.remaining_qty ? resultData.remaining_qty : 0 }}</b></td>
+                                                    <td style="text-align:right;"><b>${{ parseFloat(resultData.total_value) > 0 ? parseFloat(resultData.total_value).toLocaleString('en-US') : 0 }}</b></td>
+                                                    <td style="text-align:right;"><b>${{ parseFloat(resultData.export_value) > 0 ? parseFloat(resultData.export_value).toLocaleString('en-US') : 0 }}</b></td>
+                                                    <td style="text-align:right;"><b>${{ parseFloat(resultData.remaining_value) > 0 ? parseFloat(resultData.remaining_value).toLocaleString('en-US') : 0 }}</b></td>
                                                 </tr>
                                             </template>
                                         </tbody>

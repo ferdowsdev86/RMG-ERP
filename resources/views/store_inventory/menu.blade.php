@@ -198,9 +198,9 @@
                     <a href="{{ url('direct-inventory/stationary-stocks') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Stationary Stocks</a>
                 </li>
 
-                 <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'stock_report') active @endif">
+                 {{-- <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'stock_report') active @endif">
                     <a href="{{ url('direct-inventory/stock_report') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Stock Report</a>
-                </li>
+                </li> --}}
 
             </ul>
         </li>

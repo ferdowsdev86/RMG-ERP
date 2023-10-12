@@ -1662,6 +1662,9 @@
                         TOTAL NET WEIGHT : {{$export->total_net_weight}} KG <br />
                         TOTAL CBM : {{$export->total_cbm}} <br />
                         CARTON MEASUREMENT : {{$export->carton_measurement}}<br />
+                        @if ($export->mr_buyer_b_id == 161)
+                        CAT NO : {{$export->cat_no}}
+                        @endif
                     </td>
                 </tr>
 

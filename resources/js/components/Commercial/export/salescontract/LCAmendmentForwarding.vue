@@ -145,46 +145,66 @@
                                                 <p>{{report_data.bank_name}}</p>
                                                 <p>{{ report_data.bank_address}}</p>
                                                 <br />
-                                              
+
                                                 <p>Dear Sir,</p>
                                                 <br />
                                                 <table class="table table-borderless subject">
                                                     <tbody>
                                                         <tr>
                                                             <td width="60px;padding:0;vertical-align: top;"><b>Subject: </b></td>
-                                                            <td style="vertical-align: top; font-weight: bold; text-decoration:underline;">Submission of Original Export Sales Contract(AM-{{fields.amend_list}}).</td>
+                                                            <td style="vertical-align: top;text-decoration:underline;">
+                                                                <template v-if="report_data.lc_contract_type === 'Contract'">
+                                                                    <b v-if="report_data.amend_no === '0'">Submission of Original Export Sales Contract.</b>
+                                                                    <b v-else>Submission of Original Export Sales Contract (AM-{{ report_data.amend_no.toString().length === 1 ? '0'+report_data.amend_no : report_data.amend_no }})          </b>
+                                                                </template>
+                                                                <template v-else>
+                                                                    <b>Submission of Original Export LC.</b>
+                                                                </template>
+                                                            </td>
                                                         </tr>
                                                     </tbody>
                                                 </table>
-                                                
+
                                                 <p style="text-align:justify;">
-                                                    We are submitting herewith the following Original Sales Contract to your Good Bank for lien purpose. <br>
-                                                     <br>
+                                                    <template v-if="report_data.lc_contract_type === 'ELC'">
+                                                        We are submitting herewith the following original LC to your Good Bank for lien purpose.
+                                                    </template>
+                                                    <template v-else>
+                                                        <template v-if="report_data.amend_no === '0'">
+                                                            We are submitting herewith the following Original Sales Contract to your Good Bank for lien purpose.
+                                                        </template>
+                                                        <template v-else>
+                                                            We are submitting herewith the following Original Sales Contract to your Good Bank for lien purpose.
+                                                        </template>
+                                                    </template>
+                                                    <br>
                                                     Details as below:
                                                 </p>
-                                              
+
                                                <table class="table table-bordered border-black amend" style="width:100%;">
                                                     <tbody>
                                                         <tr>
-                                                            <td><p >Sales Contract No</p></td>
-                                                            <td><p >AM No</p></td>
-                                                            <td><p >Buyer Name</p></td>
-                                                            <td style="text-align:center;"><p>Increase/Decrease Value (USD)</p></td>
-                                                            <td style="text-align:center;"><p>Total Amount (USD)</p></td>
+                                                            <td style="text-align:center;">{{ report_data.lc_contract_type === 'ELC' ? 'Export LC No.' : 'Sales Contract No' }}</td>
+                                                            <td style="text-align:center;" v-if="report_data.amend_no === '0'">Date</td>
+                                                            <td style="text-align:center;" v-if="report_data.amend_no !== '0'">AM No</td>
+                                                            <td style="text-align:center;">Buyer Name</td>
+                                                            <td style="text-align:center;" v-if="report_data.amend_no !== '0'">{{ report_data.inc_dec }} Value</td>
+                                                            <td style="text-align:center;">{{ report_data.lc_contract_type === 'ELC' ? 'LC Value' : 'Total Amount' }}</td>
                                                         </tr>
                                                         <tr>
-                                                            <td> <p>{{ report_data.lc_contract_no }}</p> </td>
-                                                            <td> <p>{{ fields.amend_list }}</p> </td>
-                                                            <td> <p>{{ report_data.b_name }}</p> </td>
-                                                            <td style="text-align:center;">{{report_data.increase_decrease_value}}</td>
-                                                            <td style="text-align:center;">{{report_data.contact_value}}</td>
+                                                            <td style="text-align:center;">{{ report_data.lc_contract_no }}</td>
+                                                            <td style="text-align:center;" v-if="report_data.amend_no === '0'">{{ report_data.contract_date }}</td>
+                                                            <td style="text-align:center;" v-if="report_data.amend_no !== '0'">{{ report_data.amend_no.toString().length === 1 ? '0'+report_data.amend_no : report_data.amend_no }}                     </td>
+                                                            <td style="text-align:center;">{{ report_data.b_name }}</td>
+                                                            <td style="text-align:center;" v-if="report_data.amend_no !== '0'">USD {{report_data.amend_value}}</td>
+                                                            <td style="text-align:center;">USD {{report_data.contract_value}}</td>
                                                         </tr>
                                                     </tbody>
                                                </table>
-                                               <p>Kindly acknowledge receipt & update the same to BBOEMS portal.</p>
+                                               <p>Kindly acknowledge receipt & update the same to BBOEMS Portal. </p>
                                                 <br />
                                                 <p>Thanking you,</p>
-                                                <p>Yours faithfully,</p>
+                                                <p>Yours Truly,</p>
                                                 <p>
                                                     For {{ report_data.hr_unit_name }}
                                                 </p>
@@ -309,6 +329,11 @@ export default {
                     .then((response) => {
                         this.amendList = response.data;
                         this.loader = false;
+                        if(this.amendList.length === 1)
+                        {
+                            this.fields.amend_list =  this.amendList[0].amend_no;
+                            this.generateReport();
+                        }
                     });
             } catch (e) {
                 console.log(e);

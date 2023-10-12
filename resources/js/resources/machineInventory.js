@@ -6,4 +6,5 @@ Vue.component('employee-qrcode-scan', require('../components/Machine-Inventory/S
 Vue.component('operation-library', require('../components/Machine-Inventory/OperationLibrary.vue').default);
 Vue.component('sk-style-list', require('../components/Machine-Inventory/Style/index.vue').default);
 Vue.component('day-efficiency-list', require('../components/Machine-Inventory/day-efficiency/index.vue').default);
+Vue.component('top-sheet-list', require('../components/Machine-Inventory/top-sheet/index.vue').default);
 

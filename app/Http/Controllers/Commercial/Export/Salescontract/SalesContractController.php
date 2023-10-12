@@ -1229,7 +1229,7 @@ class SalesContractController extends Controller
         ->leftJoin('cm_file AS f','sc.file_no_id','f.id')
         ->leftJoin('hr_unit AS u','sc.hr_unit_id','u.hr_unit_id')
         ->select('sc.lc_contract_no',DB::raw('DATE_FORMAT(sc.contract_issue_date,"%d-%b-%Y") as contract_date'),
-        'f.file_no','bn.bank_name','bb.address as bank_address','b.b_name','b.b_shortname','u.hr_unit_name',
+        'f.file_no','bn.bank_name',DB::raw("STRIP_TAGS(bb.address) as bank_address"),'b.b_name','b.b_shortname','u.hr_unit_name',
         'u.hr_unit_short_name','sc.mr_buyer_b_id','u.hr_unit_address','u.hr_unit_telephone','u.hr_unit_logo','sc.lc_contract_type')
         ->where('sc.id',$request->sc_id)
         ->first();

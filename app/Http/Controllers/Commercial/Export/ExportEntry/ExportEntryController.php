@@ -905,7 +905,7 @@ class ExportEntryController extends Controller
                 'a.carton_qty',
                 'a.value',
                 // 'd.carton_size',
-                DB::raw("COALESCE(a.size,d.carton_size) as carton_size"),
+                'a.size as carton_size',
                 'a.hs_code_id',
                 'a.fabric_description',
                 'a.garment_description',

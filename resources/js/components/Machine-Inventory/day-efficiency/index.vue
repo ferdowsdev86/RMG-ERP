@@ -118,7 +118,7 @@
                             <template v-for="(line_data, line_index) in input_field.data">
                                 <template v-for="(order_data, order_index) in line_data">
                                     <template v-for="(item, po_index) in order_data">
-                                        <tr>
+                                        <tr v-if="order_index == 0 && po_index == 0">
                                             <th scope="row">
                                                 {{ item.hr_floor_name }}
                                             </th>
@@ -153,22 +153,13 @@
                                                 }}
                                             </td>
                                             <td>
-                                                <!-- {{ parseFloat(((((item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
-                                                    parseFloat(item.stl_smv)) *
-                                                    (item.plan_target == null || isNaN(item.plan_target) ? 0 :
-                                                        parseFloat(item.plan_target))) / 60) /
-                                                    ((item.number_worker == null || isNaN(item.number_worker) ? 0 :
-                                                        parseFloat(item.number_worker)) *
-                                                        (item.hour == null || isNaN(item.hour) ? 0 :
-                                                            parseFloat(item.hour)))) * 100).toFixed(2)
-                                                }}% -->
                                                 {{ item.plan_target_efficiency ? item.plan_target_efficiency + '%' : '' }}
                                             </td>
                                             <td>${{ item.cm }}</td>
                                             <td>{{ item.mo }}</td>
                                             <td>{{ item.helper }}</td>
                                             <td>{{ item.iron_man }}</td>
-                                            <td @click="worker_calculation(item)" style="color: #0db5c8; cursor: pointer;">
+                                            <td :rowspan="total_line_span_count(line_data)" @click="worker_calculation(item)" style="color: #0db5c8; cursor: pointer;">
                                                 <b>
                                                     {{
                                                         (item.total_man_power == null || isNaN(item.total_man_power) ? 0 :
@@ -177,6 +168,108 @@
                                                     }}
                                                 </b>
                                             </td>
+                                            <td>
+                                                {{
+                                                    (item.number_worker == null || isNaN(item.number_worker) ? 0 :
+                                                        parseFloat(item.number_worker)) -
+                                                    (item.total_man_power == null || isNaN(item.total_man_power) ? 0 :
+                                                        parseFloat(item.total_man_power))
+                                                }}
+                                            </td>
+                                            <td @click="worker_calculation(item)" style="color: #0db5c8; cursor: pointer;">
+                                                <b>
+                                                    {{ item.day_working_hour }}
+                                                </b>
+                                            </td>
+                                            <td>{{ item.in_d_p_prod_qty }}</td>
+                                            <td>{{ item.out_d_p_prod_qty }}</td>
+                                            <td>
+                                                {{
+                                                    parseFloat((item.in_d_p_prod_qty == null || isNaN(item.in_d_p_prod_qty) ? 0
+                                                        : parseFloat(item.in_d_p_prod_qty)) -
+                                                        (item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 :
+                                                            parseFloat(item.out_d_p_prod_qty))).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td>{{ item.sewing_start_date }}</td>
+                                            <td>{{ item.running_days }}</td>
+                                            <td>{{ item.total_man_hrs }}</td>
+                                            <td>
+                                                {{
+                                                    parseFloat(((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ?
+                                                        0 : parseFloat(item.out_d_p_prod_qty)) *
+                                                        (item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
+                                                            parseFloat(item.stl_smv))) / 60).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td>{{ parseFloat(item.efficiency_percentage).toFixed(2) }}%</td>
+                                            <td>
+                                                {{
+                                                    parseFloat((item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm)) /
+                                                        (item.production_smv == null || isNaN(item.production_smv) ? 0 :
+                                                            parseFloat(item.production_smv))).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td>{{ parseFloat(item.line_cost_as_per_cpm).toFixed(2) }}</td>
+                                            <td>
+                                                {{ parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty)
+                                                    ? 0 : parseFloat(item.out_d_p_prod_qty))
+                                                    * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td>
+                                                {{
+                                                    parseFloat(parseFloat((item.out_d_p_prod_qty == null ||
+                                                        isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty))
+                                                        * (item.cm == null || isNaN(item.cm) ? 0 :
+                                                            parseFloat(item.cm))) - parseFloat(item.line_cost_as_per_cpm)).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td @click="remarks_modal(item)" style="color: #0db5c8; cursor: pointer; background: #e2f4f8;">{{
+                                                item.remarks }}</td>
+                                        </tr>
+                                        <tr v-else>
+                                            <th scope="row">
+                                                {{ item.hr_floor_name }}
+                                            </th>
+                                            <td>
+                                                {{ item.hr_line_name }}
+                                            </td>
+                                            <td>{{ item.buyer }}</td>
+                                            <td>{{ item.stl_no }}</td>
+                                            <td>{{ item.prd_type_name }}</td>
+                                            <td>{{ item.order_code }}</td>
+                                            <td>{{ item.po_no }}</td>
+                                            <td>{{ item.color_name }}</td>
+                                            <td>{{ item.stl_smv }}</td>
+                                            <td>{{ item.production_smv }}</td>
+                                            <td>{{ item.number_worker }}</td>
+                                            <td>{{ item.plan_target }}</td>
+                                            <td>{{ item.hour }}</td>
+                                            <td>
+                                                {{
+                                                    parseFloat((item.number_worker == null || isNaN(item.number_worker) ? 0 :
+                                                        parseFloat(item.number_worker)) *
+                                                        (item.hour == null || isNaN(item.hour) ? 0 :
+                                                            parseFloat(item.hour))).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td>
+                                                {{
+                                                    parseFloat(((item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
+                                                        parseFloat(item.stl_smv)) *
+                                                        (item.plan_target == null || isNaN(item.plan_target) ? 0 :
+                                                            parseFloat(item.plan_target))) / 60).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td>
+                                                {{ item.plan_target_efficiency ? item.plan_target_efficiency + '%' : '' }}
+                                            </td>
+                                            <td>${{ item.cm }}</td>
+                                            <td>{{ item.mo }}</td>
+                                            <td>{{ item.helper }}</td>
+                                            <td>{{ item.iron_man }}</td>
+                                            
                                             <td>
                                                 {{
                                                     (item.number_worker == null || isNaN(item.number_worker) ? 0 :

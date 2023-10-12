@@ -100204,7 +100204,7 @@ var render = function render() {
     staticStyle: {
       "text-align": "center"
     }
-  }, [_vm._v("Increase/Decrease Value")]) : _vm._e(), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.report_data.inc_dec) + " Value")]) : _vm._e(), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "center"
     }
@@ -100220,7 +100220,7 @@ var render = function render() {
     staticStyle: {
       "text-align": "center"
     }
-  }, [_vm._v(_vm._s(_vm.report_data.amend_no))]) : _vm._e(), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.report_data.amend_no.toString().length === 1 ? "0" + _vm.report_data.amend_no : _vm.report_data.amend_no) + "                     ")]) : _vm._e(), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "center"
     }

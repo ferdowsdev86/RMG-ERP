@@ -188,13 +188,13 @@
                                                             <td style="text-align:center;" v-if="report_data.amend_no === '0'">Date</td>
                                                             <td style="text-align:center;" v-if="report_data.amend_no !== '0'">AM No</td>
                                                             <td style="text-align:center;">Buyer Name</td>
-                                                            <td style="text-align:center;" v-if="report_data.amend_no !== '0'">Increase/Decrease Value</td>
+                                                            <td style="text-align:center;" v-if="report_data.amend_no !== '0'">{{ report_data.inc_dec }} Value</td>
                                                             <td style="text-align:center;">{{ report_data.lc_contract_type === 'ELC' ? 'LC Value' : 'Total Amount' }}</td>
                                                         </tr>
                                                         <tr>
                                                             <td style="text-align:center;">{{ report_data.lc_contract_no }}</td>
                                                             <td style="text-align:center;" v-if="report_data.amend_no === '0'">{{ report_data.contract_date }}</td>
-                                                            <td style="text-align:center;" v-if="report_data.amend_no !== '0'">{{ report_data.amend_no }}</td>
+                                                            <td style="text-align:center;" v-if="report_data.amend_no !== '0'">{{ report_data.amend_no.toString().length === 1 ? '0'+report_data.amend_no : report_data.amend_no }}                     </td>
                                                             <td style="text-align:center;">{{ report_data.b_name }}</td>
                                                             <td style="text-align:center;" v-if="report_data.amend_no !== '0'">USD {{report_data.amend_value}}</td>
                                                             <td style="text-align:center;">USD {{report_data.contract_value}}</td>

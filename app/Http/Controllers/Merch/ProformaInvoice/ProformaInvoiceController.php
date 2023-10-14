@@ -69,8 +69,8 @@ class ProformaInvoiceController extends Controller
         $superAdmin = auth()->user()->hasRole("Super Admin");
         $developer = auth()->user()->hasRole("Developer");
         $data = DB::table("cm_pi_master as a")
-            ->leftJoin("mbmcomm.setup_shipping_mode as sm", "a.ship_mode", "=", "sm.id")
-            ->select(["a.id", 'a.pi_type', 'a.booking_master_id', "a.pi_no", "a.mr_supplier_sup_id", 'a.mr_buyer_b_id', "a.total_pi_qty", "a.total_pi_value", "a.pi_category", "a.pi_date", "a.status", 'a.sent_date', "a.btb_status", 'a.created_by', 'a.block_status', 'a.approval', 'a.block_remaining_value', 'a.contract_id', 'a.c_n_b_approval', 'a.c_n_b_comment',"sm.shipping_mode_name as ship_mode",
+            // ->leftJoin("mbmcomm.setup_shipping_mode as sm", "a.ship_mode", "=", "sm.id")
+            ->select(["a.id", 'a.pi_type', 'a.booking_master_id', "a.pi_no", "a.mr_supplier_sup_id", 'a.mr_buyer_b_id', "a.total_pi_qty", "a.total_pi_value", "a.pi_category", "a.pi_date", "a.status", 'a.sent_date', "a.btb_status", 'a.created_by', 'a.block_status', 'a.approval', 'a.block_remaining_value', 'a.contract_id', 'a.c_n_b_approval', 'a.c_n_b_comment',"a.ship_mode",
                 DB::raw("(SELECT mr_booking_masters.mr_booking_id FROM mr_booking_masters WHERE mr_booking_masters.id = a.booking_master_id LIMIT 1) AS booking_no"),"a.tt_foc_type","a.tt_approval_status","a.tt_payment_type"
                 /*DB::raw("(SELECT b.mr_booking_id FROM cm_pi_details AS pid LEFT JOIN mr_booking AS b ON pid.booking_id=b.id
                      WHERE pid.pi_id = a.id ORDER BY pid.id ASC LIMIT 1) AS booking_no"),*/
@@ -132,7 +132,7 @@ class ProformaInvoiceController extends Controller
             ->select('cm_pi_master_id')->get()->keyBy('cm_pi_master_id');
         $supplier = supplier_by_id();
         $buyer = buyer_by_id();
-
+        $shipmode = ship_mode_by_id();
         return DataTables::of($data)
             ->addIndexColumn()
             ->editColumn("buyer_name", function ($data) use($buyer) {
@@ -151,6 +151,9 @@ class ProformaInvoiceController extends Controller
                     ">" .
                     $data->booking_no .
                     "</a>";
+            })
+            ->addColumn("ship_mode", function ($data) use ($shipmode) {
+                return $shipmode[$data->ship_mode]->shipping_mode_name ?? "";
             })
             ->addColumn("supplier", function ($data) use ($supplier) {
                 $sup = $supplier[$data->mr_supplier_sup_id]->sup_name ?? "";

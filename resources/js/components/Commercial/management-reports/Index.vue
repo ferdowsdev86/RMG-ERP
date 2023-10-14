@@ -121,6 +121,12 @@
                         <label for="buyer"> Month </label>
                     </div>
                 </div>
+                <div class="col-md-1" v-if="fields.report_type === 'receivable_vs_shipped'">
+                    <div class="form-group has-float-label">
+                        <input type="radio" v-model="fields.date_type" name="date_type" value="1"> PO<br>
+                        <input type="radio" v-model="fields.date_type" name="date_type" value="2"> Invoice
+                    </div>
+                </div>
                 <div class="col-md-4 pb-0 pt-4" v-if="(['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped']).includes(fields.report_type)">
                     <div class="row">
                         <div class="col py-0">
@@ -134,7 +140,8 @@
                                     placeholder="Y-m-d"
                                     autocomplete="off"
                                 />
-                                <label for="from_date">From Ex-Fty</label>
+                                <label for="from_date" v-if="fields.report_type === 'receivable_vs_shipped'">From Expected Date</label>
+                                <label for="from_date" v-else>From Ex-Fty</label>
                             </div>
                         </div>
                         <div class="col py-0">
@@ -148,12 +155,13 @@
                                     placeholder="Y-m-d"
                                     autocomplete="off"
                                 />
-                                <label for="to_date">To Ex-Fty</label>
+                                <label for="from_date" v-if="fields.report_type === 'receivable_vs_shipped'">To Expected Date</label>
+                                <label for="from_date" v-else>To Ex-Fty</label>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div :class="(['monthly_payable_monitoring','monthly_receivable_monitoring','fund_position_summary']).includes(fields.report_type)  ? 'col-md-6 pb-0' : ((['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped']).includes(fields.report_type) ? 'col-md-4 pb-0' : 'col-md-8 pb-0')">
+                <div :class="(['monthly_payable_monitoring','monthly_receivable_monitoring','fund_position_summary']).includes(fields.report_type)  ? 'col-md-6 pb-0' : ((['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped']).includes(fields.report_type) ? 'col-md-3 pb-0' : 'col-md-8 pb-0')">
                     <div class="form-group text-center pull-right mt-2">
                         <button
                             type="button"
@@ -229,6 +237,7 @@ export default {
                 bank_id:[],
                 from_date:'',
                 to_date:'',
+                date_type:1,
                 columns: [
                     { sl: 1, name: "file_no" },
                     { sl: 2, name: "import_l_c_number" },
@@ -343,6 +352,7 @@ export default {
 
             if((['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped']).includes(this.fields.report_type))
             {
+                this.fields.date_type = 1;
                 this.fields.from_date = this.attributes.from_date;
                 this.fields.to_date   = this.attributes.to_date;
             }
@@ -470,6 +480,7 @@ export default {
         }
         if((['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped']).includes(this.fields.report_type))
         {
+            this.fields.date_type = this.attributes.input.date_type ? this.attributes.input.date_type : 1;
             this.fields.from_date = this.attributes.input.from_date ? this.attributes.input.from_date : this.attributes.from_date;
             this.fields.to_date   = this.attributes.input.to_date ? this.attributes.input.to_date : this.attributes.to_date;
         }

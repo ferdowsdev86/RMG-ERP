@@ -2661,8 +2661,11 @@ class ReportBuilderController extends Controller
             ->leftJoin('mr_buyer as byr','e.buyer_id','byr.b_id')
             ->leftJoin('cm_file as f','e.file_id','f.id')
             ->leftJoin('bank as b','e.lean_bank_id','b.id')
-            ->selectRaw("e.id,e.elc_no,DATE_FORMAT(e.elc_date,'%d-%b-%y') as elc_date,e.total_qty,e.total_value,byr.b_shortname as buyer,f.file_no,b.short_code as bank,
-            (SELECT REPLACE(FORMAT(IFNULL(SUM(exp.total_invoice_value),0),2),',','') FROM mbmcomm.export_master as exp WHERE exp.elc_id = e.id) as export_value")
+            ->selectRaw("e.id,e.elc_no,DATE_FORMAT(e.elc_date,'%d-%b-%y') as elc_date,DATE_FORMAT(e.expiry_date,'%d-%b-%y') as expiry_date,e.total_value,byr.b_shortname as buyer,f.file_no,b.short_code as bank,
+            (SELECT IFNULL(SUM(epo.elc_po_qty),0) FROM mbmcomm.elc_amend_po as epo WHERE epo.elc_id = e.id) as total_qty,
+            (SELECT IFNULL(SUM(exp.total_invoice_value),0) FROM mbmcomm.export_master as exp WHERE exp.elc_id = e.id) as export_value,
+            (SELECT IFNULL(SUM(exp.total_invoice_qty),0) FROM mbmcomm.export_master as exp WHERE exp.elc_id = e.id) as export_qty
+            ")
             ->when(count($file_ids) > 0,function($q) use ($file_ids){
                 $q->whereIn('e.file_id',$file_ids);
             })
@@ -2675,30 +2678,39 @@ class ReportBuilderController extends Controller
             ->when(!empty($elc_id),function($q) use ($elc_id){
                 $q->where('e.id',$elc_id);
             })
-            ->get())->map(function($q){
-                $q->remaining_value = ($q->total_value - $q->export_value) > 0 ? number_format($q->total_value - $q->export_value,2,'.','') : 0;
-                return $q;
-            })->groupBy('buyer')->map(function($q){
+            ->orderBy('e.buyer_id','asc')
+            ->orderBy('e.file_id','asc')
+            ->orderBy('e.id','asc')
+            ->get())->groupBy('buyer')->map(function($q){
                 $byr = (object)[];
                 $byr->files = collect($q)->groupBy('file_no')->map(function($f){
                     $file                     = (object)[];
                     $file->elc_list           = collect($f)->values();
-                    $file->total_value        = number_format(collect($f)->sum('total_value'),2,'.','');
-                    $file->export_value       = number_format(collect($f)->sum('export_value'),2,'.','');
-                    $file->remaining_value    = number_format(collect($f)->sum('remaining_value'),2,'.','');
+                    $file->total_value        = collect($f)->sum('total_value');
+                    $file->export_value       = collect($f)->sum('export_value');
+                    $file->remaining_value    = ($file->total_value ?? 0) - ($file->export_value ?? 0);
+                    $file->total_qty          = collect($f)->sum('total_qty');
+                    $file->export_qty         = collect($f)->sum('export_qty');
+                    $file->remaining_qty      = ($file->total_qty ?? 0) - ($file->export_qty ?? 0);
                     $file->rows               = collect($f)->count();
                     return $file;
                 });
-                $byr->total_value       = number_format(collect($q)->sum('total_value'),2,'.','');
-                $byr->export_value      = number_format(collect($q)->sum('export_value'),2,'.','');
-                $byr->remaining_value   = number_format(collect($q)->sum('remaining_value'),2,'.','');
+                $byr->total_value       = collect($q)->sum('total_value');
+                $byr->export_value      = collect($q)->sum('export_value');
+                $byr->remaining_value   = ($byr->total_value ?? 0) - ($byr->export_value ?? 0);
+                $byr->total_qty         = collect($q)->sum('total_qty');
+                $byr->export_qty        = collect($q)->sum('export_qty');
+                $byr->remaining_qty     = ($byr->total_qty ?? 0) - ($byr->export_qty ?? 0);
                 $byr->rows              = collect($q)->count();
                 return $byr;
             });
         $data['master_data']        = $elc;
-        $data['total_value']        = number_format(collect($elc)->sum('total_value'),2,'.','');
-        $data['export_value']       = number_format(collect($elc)->sum('export_value'),2,'.','');
-        $data['remaining_value']    = number_format(collect($elc)->sum('remaining_value'),2,'.','');
+        $data['total_value']        = collect($elc)->sum('total_value');
+        $data['export_value']       = collect($elc)->sum('export_value');
+        $data['remaining_value']    = ($data['total_value'] ?? 0) - ($data['export_value'] ?? 0);
+        $data['total_qty']          = collect($elc)->sum('total_qty');
+        $data['export_qty']         = collect($elc)->sum('export_qty');
+        $data['remaining_qty']      = collect($elc)->sum('remaining_qty');
         $data['run_time']           = date('l, F d Y').' '.date('h:i A');
         return $data;
     }
@@ -2707,30 +2719,38 @@ class ReportBuilderController extends Controller
     {
         $export_po = DB::table('mbmcomm.export_child_po_info as epo')
         ->join('mbmcomm.export_master as em','epo.export_master_id','em.id')
-        ->select('epo.mr_purchase_order_id as po_id','epo.inv_qty','epo.value')
+        ->select('epo.mr_purchase_order_id as po_id','epo.inv_qty','epo.unit_price','epo.value','em.invoice_no','em.ex_factory_date')
         ->where('em.elc_id',$request->elc_id)
         ->get();
-
-        $elc_orders = collect(DB::table('contract_pi_orders as cpo')
-        ->leftJoin('contract_pi as cp','cpo.contract_pi_id','cp.id')
-        ->leftJoin('mbmcomm.elc_amends as ea','cp.amend_id','ea.id')
-        ->leftJoin('mr_purchase_order as mpo','cpo.order_id','mpo.mr_order_entry_order_id')
-        ->leftJoin('mr_style as st', 'cpo.stl_id', '=', 'st.stl_id')
-        ->leftJoin('mr_material_color as m','mpo.clr_id','=','m.clr_id')
-        ->leftjoin('mr_country as c', 'mpo.po_delivery_country', '=', 'c.cnt_id')
-        ->selectRaw("cp.amend_id,ea.amend_no,ea.total_qty as amend_qty,ea.total_value as amend_value,mpo.po_id,mpo.po_no,mpo.po_qty,
-        REPLACE(FORMAT((mpo.po_qty * mpo.selling_fob),2),',','') as po_value,cpo.order_code,DATE_FORMAT(mpo.po_ex_fty,'%d-%b-%y') as po_ex_fty,
-        st.stl_no,m.clr_name,c.cnt_name")
-        ->where('cp.elc_id',$request->elc_id)
+        
+        $elc_po = collect(DB::table('mbmcomm.elc_amend_po as epo')
+        ->leftJoin('mbmcomm.elc_amends as ea', 'epo.amend_id', '=', 'ea.id')
+        ->leftJoin('mr_purchase_order as po', 'epo.po_id', '=', 'po.po_id')
+        ->leftJoin('mr_order_entry as ord', 'po.mr_order_entry_order_id', '=', 'ord.order_id')
+        ->leftJoin('mr_style as st', 'ord.mr_style_stl_id', '=', 'st.stl_id')
+        ->leftJoin('mr_material_color as m','po.clr_id','=','m.clr_id')
+        ->leftJoin('cm_sales_contract as sc', 'epo.sc_id', '=', 'sc.id')
+        ->leftjoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
+        ->select(
+           'epo.po_id', 'po.po_no', 'po.po_ex_fty', 'ord.order_code',
+            'c.cnt_name','st.stl_no','m.clr_name','po.material_group','ea.amend_no','ea.total_value',
+            'epo.elc_po_qty as po_qty','epo.elc_po_price as po_price','epo.elc_po_value as po_value'
+        )
+        ->where('epo.elc_id',$request->elc_id)
+        // ->where('epo.po_id',17571)
+        ->orderBy('epo.po_id','asc')
         ->get())->map(function($q) use ($export_po){
             $exportPo = collect($export_po)->where('po_id',$q->po_id);
-            $q->export_qty   = $exportPo->count() > 0 ? $exportPo->sum('inv_qty') : 0;
-            $q->export_value = $exportPo->count() > 0 ? number_format($exportPo->sum('value'),2,'.','') : 0;
+            $q->export_qty   = $exportPo->count() > 0 ? $q->po_qty : 0;
+            $q->export_value = $exportPo->count() > 0 ? $q->po_value : 0;
             $q->due_qty = ($q->po_qty - $q->export_qty) > 0 ? ($q->po_qty - $q->export_qty) : 0;
             $q->due_value = ($q->po_value - $q->export_value) > 0 ? number_format($q->po_value - $q->export_value,2,'.','') : 0;
+            $q->invoice_no =  $exportPo->count() > 0 ? rtrim(implode(',',collect($exportPo)->pluck('invoice_no')->unique()->all()),',') : '';
+            $q->export_ex_fty = $exportPo->count() > 0 ? collect($exportPo)->sortByDesc('ex_factory_date')->pluck('ex_factory_date')->all()[0] : '';
             return $q;
         })->groupBy('amend_no')->map(function($q){
             $amend = (object)[];
+            $amend->total_value = collect($q)->first()->total_value;
             $amend->po_list = collect($q)->values();
             $amend->po_qty = collect($q)->sum('po_qty');
             $amend->po_value = number_format(collect($q)->sum('po_value'),2,'.','');
@@ -2740,13 +2760,13 @@ class ReportBuilderController extends Controller
             $amend->due_value = number_format(collect($q)->sum('due_value'),2,'.','');
             return $amend;
         });
-        $data['master_data'] = $elc_orders;
-        $data['po_qty'] = collect($elc_orders)->sum('po_qty');
-        $data['po_value'] = number_format(collect($elc_orders)->sum('po_value'),2,'.','');
-        $data['export_qty'] = collect($elc_orders)->sum('export_qty');
-        $data['export_value'] = number_format(collect($elc_orders)->sum('export_value'),2,'.','');
-        $data['due_qty'] = collect($elc_orders)->sum('due_qty');
-        $data['due_value'] = number_format(collect($elc_orders)->sum('due_value'),2,'.','');
+        $data['master_data'] = $elc_po;
+        $data['po_qty'] = collect($elc_po)->sum('po_qty');
+        $data['po_value'] = number_format(collect($elc_po)->sum('po_value'),2,'.','');
+        $data['export_qty'] = collect($elc_po)->sum('export_qty');
+        $data['export_value'] = number_format(collect($elc_po)->sum('export_value'),2,'.','');
+        $data['due_qty'] = collect($elc_po)->sum('due_qty');
+        $data['due_value'] = number_format(collect($elc_po)->sum('due_value'),2,'.','');
         $data['buyer'] = $request->buyer;
         $data['file_no'] = $request->file_no;
         $data['elc_no'] = $request->elc_no;

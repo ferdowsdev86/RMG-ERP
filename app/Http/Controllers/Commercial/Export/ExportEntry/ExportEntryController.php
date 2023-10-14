@@ -905,7 +905,7 @@ class ExportEntryController extends Controller
                 'a.carton_qty',
                 'a.value',
                 // 'd.carton_size',
-                DB::raw("COALESCE(a.size,d.carton_size) as carton_size"),
+                'a.size as carton_size',
                 'a.hs_code_id',
                 'a.fabric_description',
                 'a.garment_description',
@@ -1300,16 +1300,18 @@ class ExportEntryController extends Controller
                 $export->hs_code = '';
             }
         }
-        $declaration_hscode = collect($export_po)->map(function ($q) {
-            $hs_code = (object) [];
-            $hs_code->hs_code = substr($q->hs_code, 0, 4);
-            return $hs_code;
-        })
-            ->pluck('hs_code')
-            ->unique()
-            ->filter()
-            ->all();
-            $export->declaration_hscode = count($declaration_hscode) > 2 ? rtrim(implode(", ", $declaration_hscode), ',') : rtrim(implode(" & ", $declaration_hscode), '&');
+        $dec_hs_code = collect([]);
+
+        foreach ($export_po as $key => $value) {
+            $dec_hs_code = collect($dec_hs_code)->merge(explode(', ',$value->hs_code));
+        }
+
+        $declaration_hscode = collect($dec_hs_code)->unique()
+        ->filter()->map(function ($q) {
+            return substr($q, 0, 4);
+        })->all();
+
+        $export->declaration_hscode = count($declaration_hscode) > 2 ? rtrim(implode(", ", $declaration_hscode), ',') : rtrim(implode(" & ", $declaration_hscode), '&');
         if (count($order_code) > 0) {
             $export->order_code = str_replace('-', '/', rtrim(implode(", ", $order_code), ','));
         } else {

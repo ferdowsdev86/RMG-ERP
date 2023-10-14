@@ -1663,7 +1663,7 @@
                                                         <i class="fa fa-file-excel-o"></i>
                                                     </a>
                                                 </td>
-                                                <td width="60%" colspan="3" style="text-align:center;" class="report-head">
+                                                <td width="60%" style="text-align:center;" class="report-head">
                                                     <h5 class="report-title"
                                                     style="
                                                         margin: 0;
@@ -1698,32 +1698,37 @@
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;white-space:nowrap;">Price</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;white-space:nowrap;">Value</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;white-space:nowrap;">PO Ex-Fty Date</th>
-                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;white-space:nowrap;">PO Expected Date</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;white-space:nowrap;">Expected Date AS PO</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;white-space:nowrap;">Invoice</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;white-space:nowrap;">Shipped Qty</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;white-space:nowrap;">Shipped Value</th>
-                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;white-space:nowrap;">Expected Date</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;white-space:nowrap;">Expected Date AS Invoice</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;white-space:nowrap;">Invoice Stage</th>
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <tr v-for="(po,i) in Object.values(resultData.master_data)" :key="i">
-                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ i+1 }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.unit }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.bank }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.buyer }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align: center;white-space:nowrap;">{{ po.order_code }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align: center;white-space:nowrap;">{{ po.po_no }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align: center;white-space:nowrap;">{{ po.cnt_name }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.po_qty }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align:right;">${{ po.selling_fob }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align:right;">${{ parseFloat(po.value).toLocaleString('en-US') }}</td>
-                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;white-space:nowrap;">{{ po.po_ex_fty }}</td>
-                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;white-space:nowrap;">{{ po.expected_dt }}</td>
-                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.invno }}</td>
-                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.inv_qty }}</td>
-                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: right;">{{ parseFloat(po.export_value).toLocaleString('en-US') }}</td>
-                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;white-space:nowrap;">{{ po.export_expected_dt ? po.export_expected_dt : 'X' }}</td>
-                                            </tr>
+                                            <template v-for="(po,i) in Object.values(resultData.master_data)">
+                                                <tr v-for="(inv,j) in Object.values(po.invoice_list)" :key="i+'_'+j">
+                                                    <td v-if="j === 0" :rowspan="po.rows" class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ i+1 }}</td>
+                                                    <td v-if="j === 0" :rowspan="po.rows" style="border: 1px solid #dee2e6;text-align: center;">{{ po.unit }}</td>
+                                                    <td v-if="j === 0" :rowspan="po.rows" style="border: 1px solid #dee2e6;text-align: center;">{{ po.bank }}</td>
+                                                    <td v-if="j === 0" :rowspan="po.rows" style="border: 1px solid #dee2e6;text-align: center;">{{ po.buyer }}</td>
+                                                    <td v-if="j === 0" :rowspan="po.rows" style="border: 1px solid #dee2e6;text-align: center;white-space:nowrap;">{{ po.order_code }}</td>
+                                                    <td v-if="j === 0" :rowspan="po.rows" style="border: 1px solid #dee2e6;text-align: center;white-space:nowrap;">{{ po.po_no }}</td>
+                                                    <td v-if="j === 0" :rowspan="po.rows" style="border: 1px solid #dee2e6;text-align: center;white-space:nowrap;">{{ po.cnt_name }}</td>
+                                                    <td v-if="j === 0" :rowspan="po.rows" style="border: 1px solid #dee2e6;text-align: center;">{{ po.po_qty }}</td>
+                                                    <td v-if="j === 0" :rowspan="po.rows" style="border: 1px solid #dee2e6;text-align:right;">${{ po.selling_fob }}</td>
+                                                    <td v-if="j === 0" :rowspan="po.rows" style="border: 1px solid #dee2e6;text-align:right;">${{ parseFloat(po.value).toLocaleString('en-US') }}</td>
+                                                    <td v-if="j === 0" :rowspan="po.rows" class="text-center" style="border: 1px solid #dee2e6;text-align: center;white-space:nowrap;">{{ po.po_ex_fty }}</td>
+                                                    <td v-if="j === 0" :rowspan="po.rows" class="text-center" style="border: 1px solid #dee2e6;text-align: center;white-space:nowrap;">{{ po.expected_dt }}</td>
+                                                    <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ inv.inv_no }}</td>
+                                                    <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ inv.inv_qty }}</td>
+                                                    <td style="border: 1px solid #dee2e6;text-align: right;">{{ parseFloat(inv.inv_value).toLocaleString('en-US') }}</td>
+                                                    <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;white-space:nowrap;">{{ inv.inv_exfty ? inv.inv_exfty : 'X' }}</td>
+                                                    <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;white-space:nowrap;">{{ inv.stage ? inv.stage : 'X' }}</td>
+                                                </tr>
+                                            </template>
+
 
                                             <tr class="bg-primary text-white table-footer">
                                                 <th colspan="7" style="text-align:right;"><b>Total</b></th>
@@ -1733,7 +1738,7 @@
                                                 <th colspan="3"></th>
                                                 <th style="text-align:center;">{{parseFloat(resultData.shipped_qty).toLocaleString('en-US')}}</th>
                                                 <th style="text-align:right;">${{parseFloat(resultData.shipped_value).toLocaleString('en-US')}}</th>
-                                                <th></th>
+                                                <th colspan="2"></th>
                                             </tr>
                                         </tbody>
                                     </table>

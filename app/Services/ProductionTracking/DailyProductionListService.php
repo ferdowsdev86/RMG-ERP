@@ -200,7 +200,7 @@ class DailyProductionListService extends BaseService
         DB::beginTransaction();
         $turnOfSize = false;
         
-        try {
+        // try {
             $oprId = $request['input']['opr_id'];
             $status = $request['input']['status'];
             if ((intval($oprId) == 2 || intval($oprId) == 3) && strtolower($status) == 'out') {
@@ -245,8 +245,15 @@ class DailyProductionListService extends BaseService
                             'line_loading_plan_target' => isset($value['line_loading_plan_target']) ? $value['line_loading_plan_target']:null,
                             'total_plan_target' => isset($value['total_plan_target'])  ? $value['total_plan_target']:0,
                         ];
+                        
                         $poId[] = $value['po_id'];
                         if (!$turnOfSize) {
+                            if (isset($value['po_size'])) {
+                                foreach($value['po_size'] as $key => $size) {
+                                    $value['po_size'][$key]['production_id'] = $value['id'];
+                                }
+                            }
+
                             $poSizeData[] = $value['po_size'];
                         }
                         if(isset($value['line_loading_plan_target']) && is_array($value['line_loading_plan_target']) && count($value['line_loading_plan_target']) > 0){
@@ -410,8 +417,7 @@ class DailyProductionListService extends BaseService
                     }
                 }                   
             } else {
-                foreach($poSizeData as $key1 => $value) { 
-            
+                foreach($poSizeData as $key1 => $value) {
                     foreach($value as $key2 => $val) {
                         DailyProductionSize::updateOrCreate([
                             'production_id'=> $val['production_id'],
@@ -462,12 +468,12 @@ class DailyProductionListService extends BaseService
             $data['message'] = 'Successfully save';
 
             return response()->json($data);
-        } catch (\Exception $e) {
-            DB::rollback();
-            $data['type'] = 'error';
-            $data['message'] = $e->getMessage();
+        // } catch (\Exception $e) {
+        //     DB::rollback();
+        //     $data['type'] = 'error';
+        //     $data['message'] = $e->getMessage();
 
-            return response()->json($data);
-        }
+        //     return response()->json($data);
+        // }
     }
 }

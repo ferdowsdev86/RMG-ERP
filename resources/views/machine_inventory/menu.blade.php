@@ -63,6 +63,9 @@ $segment4 = request()->segment(4);
         <li class="{{ $segment2 == 'top_sheet' ? 'active' : '' }}">
             <a href="{{ url('/ind_eng/top_sheet') }}" class="iq-waves-effect"><i class="fa fa-pie-chart" aria-hidden="true"></i><span>Top Sheet</span></a>
         </li>
+        <li class="{{ $segment2 == 'line_wise_efficiency' ? 'active' : '' }}">
+            <a href="{{ url('/ind_eng/line_wise_efficiency') }}" class="iq-waves-effect"><i class="fa fa-line-chart" aria-hidden="true"></i><span>Line Wise Efficiency</span></a>
+        </li>
     </ul>
 </nav>    
    </ul>

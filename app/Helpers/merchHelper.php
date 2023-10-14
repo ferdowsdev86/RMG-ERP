@@ -25,6 +25,16 @@ if(!function_exists('uom_by_id')){
     }
 }
 
+if(!function_exists('ship_mode_by_id')){
+    function ship_mode_by_id()
+    {
+       return  Cache::remember('ship_mode_by_id', Carbon::now()->addHour(23), function () {
+            return DB::table('mbmcomm.setup_shipping_mode')->get()->keyBy('id')->toArray();
+        });
+
+    }
+}
+
 if(!function_exists('country_by_id')){
     function country_by_id()
     {

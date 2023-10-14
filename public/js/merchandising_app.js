@@ -53108,7 +53108,7 @@ var render = function render() {
   }, [_c("v-select", {
     staticClass: "select-data",
     attrs: {
-      id: "sales_contract",
+      id: "payment_type",
       options: _vm.tt_payment_types,
       label: "name",
       reduce: function reduce(type) {
@@ -53125,7 +53125,7 @@ var render = function render() {
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "sales_contract"
+      "for": "payment_type"
     }
   }, [_vm._v("PI Payment Type")])], 1)])]), _vm._v(" "), _c("div", {
     staticClass: "item_section"
@@ -55900,7 +55900,7 @@ var render = function render() {
     staticClass: "col-xs-12 col-sm-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
-  }, [_c("v-select", {
+  }, [_vm.getdata.item_name !== "Fabric" || _vm.getdata.contract_id == "" ? _c("v-select", {
     staticClass: "select-data",
     attrs: {
       id: "sales_contract",
@@ -55917,6 +55917,19 @@ var render = function render() {
         _vm.$set(_vm.getdata, "contract_id", $$v);
       },
       expression: "getdata.contract_id"
+    }
+  }) : _c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "sales_contract",
+      value: _vm.getdata.contract_id,
+      options: _vm.sales_contract,
+      label: "lc_contract_no",
+      reduce: function reduce(contract) {
+        return contract.id;
+      },
+      placeholder: "Choose Sales Contract...",
+      disabled: ""
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
@@ -57221,7 +57234,7 @@ var render = function render() {
     staticClass: "col-xs-12 col-sm-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
-  }, [_c("v-select", {
+  }, [_vm.summary.category_name != "fabric" || _vm.contract_id == "" || _vm.contract_id == null ? _c("v-select", {
     staticClass: "select-data",
     attrs: {
       id: "sales_contract",
@@ -57239,6 +57252,19 @@ var render = function render() {
       },
       expression: "contract_id"
     }
+  }) : _c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "sales_contract",
+      value: _vm.contract_id,
+      options: _vm.sales_contract,
+      label: "lc_contract_no",
+      reduce: function reduce(contract) {
+        return contract.id;
+      },
+      placeholder: "Choose Sales Contract...",
+      disabled: ""
+    }
   }), _vm._v(" "), _c("label", {
     attrs: {
       "for": "sales_contract"
@@ -57252,7 +57278,7 @@ var render = function render() {
   }, [_c("v-select", {
     staticClass: "select-data",
     attrs: {
-      id: "sales_contract",
+      id: "pi_type",
       options: _vm.tt_types,
       label: "name",
       reduce: function reduce(type) {
@@ -57269,7 +57295,7 @@ var render = function render() {
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "sales_contract"
+      "for": "pi_type"
     }
   }, [_vm._v("PI Type")])], 1)])]), _vm._v(" "), _c("div", {
     staticClass: "col-xs-12 col-sm-2"
@@ -57278,7 +57304,7 @@ var render = function render() {
   }, [_c("v-select", {
     staticClass: "select-data",
     attrs: {
-      id: "sales_contract",
+      id: "payment_type",
       options: _vm.tt_payment_types,
       label: "name",
       reduce: function reduce(type) {
@@ -57295,7 +57321,7 @@ var render = function render() {
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "sales_contract"
+      "for": "payment_type"
     }
   }, [_vm._v("PI Payment Type")])], 1)])]), _vm._v(" "), _c("div", {
     staticClass: "item_section"
@@ -60845,10 +60871,19 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "modal-content"
   }, [_c("div", {
-    staticClass: "modal-header"
+    staticClass: "modal-header pb-0"
   }, [_c("div", {
     staticClass: "row w-100"
-  }, [_vm._m(0), _vm._v(" "), _vm._m(1), _vm._v(" "), _c("div", {
+  }, [_c("div", {
+    staticClass: "col-md-4 d-flex"
+  }, [_vm._m(0), _vm._v(" "), _c("h5", {
+    staticClass: "modal-title right-modal-title capitalize",
+    attrs: {
+      id: "modal-title-common"
+    }
+  }, [_vm._v(" \n                            Choose Item "), _c("br"), _vm._v(" "), _c("span", {
+    staticClass: "text-danger"
+  }, [_vm._v("* Last Order Ex-factory  " + _vm._s(_vm.attributes.last_showing_date))])])]), _vm._v(" "), _vm._m(1), _vm._v(" "), _c("div", {
     staticClass: "col-md-4 d-flex justify-content-end"
   }, [_c("div", {
     staticClass: "icon-input"
@@ -61184,7 +61219,7 @@ var render = function render() {
       width: "2% !important"
     }
   }, [_c("div", {
-    staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
+    staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox pr-1"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -61303,9 +61338,9 @@ var render = function render() {
       key: f
     }, [_c("td", {
       staticClass: "text-center",
-      "class": item.lc_contract_no == "" ? "bg-warning" : item.costing_status != "1" ? "bg-danger" : ""
+      "class": item.sales_contract_id == "" || item.sales_contract_id == null ? "bg-warning" : item.costing_status != "1" ? "bg-danger" : ""
     }, [item.item_name === "Thread" || item.item_name === "Zipper" || item.item_name === "Hidden Zipper" ? [item.item_name === "Thread" ? _c("div", {
-      staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
+      staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox pr-1"
     }, [_c("input", {
       directives: [{
         name: "model",
@@ -61315,7 +61350,7 @@ var render = function render() {
       }],
       staticClass: "custom-control-input",
       attrs: {
-        disabled: parseInt(item.depends_on) === 0 || item.lc_contract_no == "" || item.costing_status != "1",
+        disabled: parseInt(item.depends_on) === 0 || item.sales_contract_id == "" || item.sales_contract_id == null || item.costing_status != "1",
         type: "checkbox",
         id: "item-" + item.id
       },
@@ -61349,7 +61384,7 @@ var render = function render() {
         "for": "item-" + item.id
       }
     })]) : _vm._e(), _vm._v(" "), item.item_name === "Zipper" || item.item_name === "Hidden Zipper" ? _c("div", {
-      staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
+      staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox pr-1"
     }, [_c("input", {
       directives: [{
         name: "model",
@@ -61359,7 +61394,7 @@ var render = function render() {
       }],
       staticClass: "custom-control-input",
       attrs: {
-        disabled: parseInt(item.depends_on) !== 3 || item.lc_contract_no == "" || item.costing_status != "1",
+        disabled: parseInt(item.depends_on) !== 3 || item.sales_contract_id == "" || item.sales_contract_id == null || item.costing_status != "1",
         type: "checkbox",
         id: "item-" + item.id
       },
@@ -61393,7 +61428,7 @@ var render = function render() {
         "for": "item-" + item.id
       }
     })]) : _vm._e()] : [_c("div", {
-      staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
+      staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox pr-1"
     }, [_c("input", {
       directives: [{
         name: "model",
@@ -61404,7 +61439,7 @@ var render = function render() {
       staticClass: "custom-control-input",
       attrs: {
         type: "checkbox",
-        disabled: item.lc_contract_no == "" || item.costing_status != "1",
+        disabled: item.sales_contract_id == "" || item.sales_contract_id == null || item.costing_status != "1",
         id: "item-" + item.id
       },
       domProps: {
@@ -61437,7 +61472,17 @@ var render = function render() {
       }
     })])]], 2), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.order_code) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.order_delivery_date) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.stl_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.season_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.item_name))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.supplier_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.article_name))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [parseInt(item.depends_on) === 0 ? _c("span", [_vm._v("None")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 1 ? _c("span", [_vm._v("Color")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 2 ? _c("span", [_vm._v("Size")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 3 ? _c("span", [_vm._v("Color & Size")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 4 ? _c("span", [_vm._v("Country")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 5 ? _c("span", [_vm._v("PO")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 6 ? _c("span", [_vm._v("Waist")]) : _vm._e()]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.unit_consumption))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.uom))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.order_type_data))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.lc_contract_no))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.precost_unit_price))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.precost_req_qty))])]);
+    }, [parseInt(item.depends_on) === 0 ? _c("span", [_vm._v("None")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 1 ? _c("span", [_vm._v("Color")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 2 ? _c("span", [_vm._v("Size")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 3 ? _c("span", [_vm._v("Color & Size")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 4 ? _c("span", [_vm._v("Country")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 5 ? _c("span", [_vm._v("PO")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 6 ? _c("span", [_vm._v("Waist")]) : _vm._e()]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.unit_consumption))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.uom))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.order_type_data))]), _vm._v(" "), _c("td", {
+      "class": item.sales_contract_id == "" || item.sales_contract_id == null ? "bg-warning" : ""
+    }, [item.sales_contract_id == "" || item.sales_contract_id == null ? _c("a", {
+      attrs: {
+        "data-toggle": "tooltip",
+        "data-dismiss": "modal",
+        "data-placement": "top",
+        title: "Sales contract is not locked",
+        "data-original-title": "Sales contract is not locked"
+      }
+    }, [_vm._v(_vm._s(item.lc_contract_no) + " ")]) : _c("p", [_vm._v(_vm._s(item.lc_contract_no))])]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.precost_unit_price))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.precost_req_qty))])]);
   }), _vm._v(" "), _vm.orderList.length === 0 ? _c("tr", [_vm._m(4)]) : _vm._e()], 2)])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("div", {
@@ -61508,9 +61553,7 @@ var render = function render() {
 var staticRenderFns = [function () {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("div", {
-    staticClass: "col-md-4 d-flex"
-  }, [_c("a", {
+  return _c("a", {
     staticClass: "view prev_btn-job",
     attrs: {
       "data-toggle": "tooltip",
@@ -61521,12 +61564,7 @@ var staticRenderFns = [function () {
     }
   }, [_c("i", {
     staticClass: "las la-chevron-left"
-  })]), _vm._v(" "), _c("h5", {
-    staticClass: "modal-title right-modal-title text-center capitalize",
-    attrs: {
-      id: "modal-title-common"
-    }
-  }, [_vm._v(" Choose Booking Item ")])]);
+  })]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;

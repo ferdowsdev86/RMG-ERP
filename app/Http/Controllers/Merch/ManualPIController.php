@@ -38,6 +38,7 @@ class ManualPIController extends Controller
         $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
         $data['carton_types'] = collect(carton_by_id())->values();
         $data['date'] = date('Y-m-d');
+        $data['last_showing_date']= date('Y-m-d', strtotime('-1 month'));
 
         return view('merch.pi.manual-create', compact('data'));
     }
@@ -747,6 +748,16 @@ class ManualPIController extends Controller
         $result['type'] = 'error';
         DB::beginTransaction();
         try {
+            $scCheck = $request->contract_id??'';
+            if($scCheck == ''){
+                $result['message'] = "This Sales Contract is required!";
+                return response()->json($result);
+            }
+            $scAmendId = $this->bookingPiRepository->scIdByLockAmendId($request->contract_id);
+            if($scAmendId == null){
+                $result['message'] = "This Sales Contract Amend not found!";
+                return response()->json($result);
+            }
             if(CmPiMaster::where('pi_no',$request->pi_no)->exists())
             {
                 $result['message'] = "This PI Number is already exist!";
@@ -798,6 +809,7 @@ class ManualPIController extends Controller
                     "pi_status" => "Active",
                     "block_pi_id" => $request->block_pi_id ?? null,
                     "contract_id" => $request->contract_id ?? null,
+                    "sc_amend_id" => $scAmendId,
                     'created_by'=>auth()->user()->id])->all();
                 // process pi master
                 $pi_master_id = $this->bookingPiRepository->storePiMaster($pi_master);
@@ -898,6 +910,8 @@ class ManualPIController extends Controller
                                 'pi_value'=> $bookingdetail['total_booking_value'],
                                 'garments_qty'=>$bookingdetail['garments_qty'],
                                 'description' => $request->description,
+                                'contract_id' => $bookingdetail['sales_contract_id']??null,
+                                'sc_amend_id' => $bookingdetail['sc_amend_id']??null
                             ]);
 
                             if($bookingdetail['item_name'] == 'Zipper'  || $bookingdetail['item_name'] == 'Hidden Zipper'){
@@ -1100,6 +1114,16 @@ class ManualPIController extends Controller
             if(isset($input->pi_no)){
                 $input->pi_no = trim($input->pi_no);
             }
+            $scCheck = $input->contract_id??'';
+            if($scCheck == ''){
+                $result['message'] = "This Sales Contract is required!";
+                return response()->json($result);
+            }
+            $scAmendId = $this->bookingPiRepository->scIdByLockAmendId($input->contract_id);
+            if($scAmendId == null){
+                $result['message'] = "This Sales Contract Amend not found!";
+                return response()->json($result);
+            }
             if(CmPiMaster::where('pi_no',$input->pi_no)->exists())
             {
                 $result['message'] = "This PI Number is already exist!";
@@ -1124,6 +1148,8 @@ class ManualPIController extends Controller
                 $bookingRefId = null;
                 $refDate = null;
                 $poids = [];
+                
+                // dd($scAmendId, $input->data);
                 $booking_master = MrBookingMaster::create([
                     'mr_booking_id' => $bookingID,
                     'mr_buyer_b_id' => $input->buyer_id,
@@ -1148,6 +1174,7 @@ class ManualPIController extends Controller
                         $input->tt_payment_type = 0;
                     }
                 }
+                
                 $pi_master = collect($input)->only([
                     "pi_no","ship_mode","pi_date","pi_category","remarks","tt_foc_type", "tt_payment_type"
                 ])->merge(["total_pi_qty" => $total_booking_qty,
@@ -1158,6 +1185,7 @@ class ManualPIController extends Controller
                     "mr_supplier_sup_id" => $input->booking_supplier_id,
                     "block_pi_id" => $input->block_pi_id ?? null,
                     "contract_id" => $input->contract_id ?? null,
+                    "sc_amend_id" => $scAmendId,
                     "pi_status" => "Active",
                     'created_by'=>auth()->user()->id])->all();
                 $getUom = uom_by_id();
@@ -1332,7 +1360,9 @@ class ManualPIController extends Controller
                                 'bk_value'=> $bookingdetail->total_booking_value,
                                 'pi_value'=> $bookingdetail->total_booking_value,
                                 'garments_qty' => $bookingdetail->garments_qty,
-                                'description' => $item_description
+                                'description' => $item_description,
+                                'contract_id' => $bookingdetail->sales_contract_id??null,
+                                'sc_amend_id' => $bookingdetail->sc_amend_id??null
                             ]);
 
                             if($bookingdetail->booking_type == 'po_costing')

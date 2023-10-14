@@ -391,7 +391,18 @@ class PIController extends Controller
             return $q;
         })->filter();
         $pi_master->piDetails = $piDetails;
-        $pi_master->item_name = collect($piDetails)->first()->item_name;
+        // $pi_master->item_name = collect($piDetails)->first()->item_name;
+        $colItem = array_column($piDetails->toArray(), 'item_name');
+        $colCategory = array_column($piDetails->toArray(), 'category_name');
+        if(array_intersect(['Thread', 'D-CORE'], $colItem)){
+            $pi_master->item_name = 'Thread';
+        }elseif(array_intersect(['Zipper', 'Hidden Zipper', 'Drawcord'], $colItem)){
+            $pi_master->item_name = 'Zipper';
+        }elseif(array_intersect(['fabric'], $colCategory)){
+            $pi_master->item_name = 'Fabric';
+        }else{
+            $pi_master->item_name = collect($piDetails)->first()->item_name;
+        }
         $data['pi_data'] = $pi_master;
         $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
         $data['suppliers'] = collect($supplier)->where('status', 1)->values();

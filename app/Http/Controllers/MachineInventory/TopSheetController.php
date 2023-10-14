@@ -250,28 +250,7 @@ class TopSheetController extends Controller
     public function update(Request $request, $id)
     {
 
-        DB::beginTransaction();
-        try {
-            DB::table('pt_sewing_daily_line_targets')
-                ->where('id', $id)
-                ->update([
-                    'man_hrs' => isset($request->man_hrs) ? serialize($request->man_hrs) : null,
-                    'total_man_hrs' => $request->total_man_hrs ?? null,
-                    'mo' => $request->mo ?? null,
-                    'helper' => $request->helper ?? null,
-                    'iron_man' => $request->iron_man ?? null,
-                ]);
-
-            DB::commit();
-            $data['type'] = 'success';
-            $data['message'] = 'Successfully Update';
-            return $data;
-        } catch (\Exception $e) {
-            DB::rollback();
-            $data['type'] = 'error';
-            $data['message'] = $e->getMessage();
-            return $data;
-        }
+        
     }
 
     /**

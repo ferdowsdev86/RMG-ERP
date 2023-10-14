@@ -377,8 +377,16 @@ class BlockPiController extends Controller
             }
             $data['block_pi'] = $query->get();
             $data['contract_id'] = null;
-            $data['sales_contract'] = DB::table('cm_sales_contract')->where('mr_buyer_b_id', $request->buyer_id)->get();
-            
+            // $data['sales_contract'] = DB::table('cm_sales_contract')->where('mr_buyer_b_id', $request->buyer_id)->get();
+            // dd($data['sales_contract']);
+            $data['sales_contract'] = DB::table('cm_sales_contract_amend as a')
+                ->select(DB::raw('max(a.id) as sc_amend_id'), 'a.cm_sales_contract_id as id', 's.lc_contract_no')
+                ->leftJoin('cm_sales_contract as s', 'a.cm_sales_contract_id', 's.id')
+                ->where('s.mr_buyer_b_id', $request->buyer_id)
+                ->where('a.lock_status', 1)
+                ->groupBy('cm_sales_contract_id')
+                ->orderBy('a.id', 'desc')
+                ->get();
             /*$first_order_id = null;
             if(isset($request->booking_id) && $request->booking_id != null){
                 $first_order_id = DB::table('mr_booking')->where('mr_booking_id', $request->booking_id)->pluck('order_id')->first();

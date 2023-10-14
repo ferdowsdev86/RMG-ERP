@@ -61,26 +61,25 @@
                         </div>
                         <div class="col-xs-12 col-sm-2">
                             <div  class="form-group has-float-label has-required">
-                                <v-select id="sales_contract" class="select-data" v-model="contract_id" :options="sales_contract"
-                                    label="lc_contract_no" :reduce="(contract) => contract.id" placeholder="Choose Sales Contract..."></v-select>
-
+                                <v-select v-if="summary.category_name != 'fabric' || contract_id == '' || contract_id == null" id="sales_contract" class="select-data" v-model="contract_id" :options="sales_contract" label="lc_contract_no" :reduce="(contract) => contract.id" placeholder="Choose Sales Contract..."></v-select>
+                                <v-select v-else id="sales_contract" class="select-data" :value="contract_id" :options="sales_contract" label="lc_contract_no" :reduce="(contract) => contract.id" placeholder="Choose Sales Contract..." disabled></v-select>
                                 <label for="sales_contract"> Sales Contract </label>
                             </div>
                         </div>
                         <div class="col-xs-12 col-sm-2">
                             <div class="form-group has-float-label has-required">
                                 <div  class="form-group has-float-label has-required">
-                                    <v-select id="sales_contract" class="select-data" v-model="fields.tt_foc_type" :options="tt_types" label="name" :reduce="(type) => type.value" placeholder="Choose PI Type..."></v-select>
+                                    <v-select id="pi_type" class="select-data" v-model="fields.tt_foc_type" :options="tt_types" label="name" :reduce="(type) => type.value" placeholder="Choose PI Type..."></v-select>
 
-                                    <label for="sales_contract">PI Type</label>
+                                    <label for="pi_type">PI Type</label>
                                 </div>
                             </div>
                         </div>
                         <div class="col-xs-12 col-sm-2">
                             <div class="form-group has-float-label">
-                                <v-select id="sales_contract" class="select-data" v-model="fields.tt_payment_type" :options="tt_payment_types" label="name" :reduce="(type) => type.value" placeholder="Choose PI Payment Type..."></v-select>
+                                <v-select id="payment_type" class="select-data" v-model="fields.tt_payment_type" :options="tt_payment_types" label="name" :reduce="(type) => type.value" placeholder="Choose PI Payment Type..."></v-select>
 
-                                <label for="sales_contract">PI Payment Type</label>
+                                <label for="payment_type">PI Payment Type</label>
                             </div>
                         </div>
                     </div>

@@ -1,0 +1,287 @@
+<?php
+
+namespace App\Http\Controllers\MachineInventory;
+
+use App\Http\Controllers\Controller;
+use App\Exports\MachineInventory\ExportDayEfficiency;
+use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Http\Request;
+use Carbon\Carbon;
+use DB;
+
+class TopSheetController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        $data['units'] = unit_by_id();
+        $data['auth_user_unit'] = auth()->user()->employee->as_unit_id ?? null;
+        return view('machine_inventory/top_sheet/index', compact('data'));
+    }
+
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        //
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        //
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show($id)
+    {
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function edit($id, Request $request)
+    {
+        $fields = json_decode($request->fields);
+
+        $startOfTheMonth = Carbon::parse($fields->production_date)->startOfMonth()->format('Y-m-d');
+
+        $query = DB::table('pt_sewing_daily_line_targets as a')
+            ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
+            ->leftJoin('hr_floor as b', 'a.hr_floor_id', 'b.hr_floor_id')
+            ->leftJoin('hr_line as c', 'a.hr_line_id', 'c.hr_line_id')
+            ->leftJoin('mr_style as e', 'd.stl_id', 'e.stl_id')
+            ->leftJoin('mr_product_type as f', 'e.prd_type_id', 'f.prd_type_id')
+            ->leftJoin('mr_stl_bom_other_costing as g', 'e.stl_id', 'g.mr_style_stl_id')
+            ->leftJoin('mr_order_entry as h', 'd.order_id', 'h.order_id')
+            ->leftJoin('mr_purchase_order as i', 'd.po_id', 'i.po_id')
+            ->select(
+                'a.*',
+                'b.hr_floor_name',
+                'c.hr_line_name',
+                'e.stl_no',
+                'e.mr_buyer_b_id',
+                'f.prd_type_name',
+                'e.stl_smv',
+                'e.production_smv',
+                'g.cm',
+                'h.order_code',
+                'd.order_id',
+                'd.status as d_p_status',
+                'd.prod_qty as d_p_prod_qty',
+                'd.po_id',
+                'i.po_no',
+                'd.clr_id',
+                'd.mr_operation_type_id',
+                'd.prod_date as d_prod_date',
+                'd.stl_id',
+                'a.hr_line_id',
+            )
+
+            ->where('d.mr_operation_type_id', 2)
+            ->where('d.prod_qty', '>', '0')
+            ->where('a.hr_unit_id', $fields->unit_id)
+            ->where('a.production_date', $fields->production_date)
+            ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
+            ->get();
+        $monthly_query = DB::table('pt_sewing_daily_line_targets as a')
+            ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
+            ->leftJoin('hr_floor as b', 'a.hr_floor_id', 'b.hr_floor_id')
+            ->leftJoin('hr_line as c', 'a.hr_line_id', 'c.hr_line_id')
+            ->leftJoin('mr_style as e', 'd.stl_id', 'e.stl_id')
+            ->leftJoin('mr_product_type as f', 'e.prd_type_id', 'f.prd_type_id')
+            ->leftJoin('mr_stl_bom_other_costing as g', 'e.stl_id', 'g.mr_style_stl_id')
+            ->leftJoin('mr_order_entry as h', 'd.order_id', 'h.order_id')
+            ->leftJoin('mr_purchase_order as i', 'd.po_id', 'i.po_id')
+            ->select(
+                'a.*',
+                'b.hr_floor_name',
+                'c.hr_line_name',
+                'e.stl_no',
+                'e.mr_buyer_b_id',
+                'f.prd_type_name',
+                'e.stl_smv',
+                'e.production_smv',
+                'g.cm',
+                'h.order_code',
+                'd.order_id',
+                'd.status as d_p_status',
+                'd.prod_qty as d_p_prod_qty',
+                'd.po_id',
+                'i.po_no',
+                'd.clr_id',
+                'd.mr_operation_type_id',
+                'd.prod_date as d_prod_date',
+                'd.stl_id',
+                'a.hr_line_id',
+            )
+
+            ->where('d.mr_operation_type_id', 2)
+            ->where('d.prod_qty', '>', '0')
+            ->where('a.hr_unit_id', $fields->unit_id)
+            ->whereBetween('a.production_date', [$startOfTheMonth, $fields->production_date])
+            ->whereIn('b.hr_floor_name', $query->pluck('hr_floor_name'))
+            ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
+            ->get();
+        $monthly_line_target_data = $monthly_query->groupBy('hr_floor_name');
+
+        $line_target_data = $query->groupBy('hr_floor_name');
+
+        $line_target_data = collect($line_target_data)->map(function ($q) use ($monthly_line_target_data) {
+            $d = collect($q[0]);
+            // daily Calculation
+            $line_item = $q->groupBy('id');
+            $present_mp = 0;
+            $man_hrs = 0;
+            $plan_target = 0;
+            foreach ($line_item as $l_item) {
+                $present_mp += $l_item[0]->mo + $l_item[0]->helper + $l_item[0]->iron_man;
+                $man_hrs += isset($l_item[0]->man_hrs) ? collect(unserialize($l_item[0]->man_hrs))->sum('calcResMin') : null;
+                $plan_target += $l_item[0]->plan_target;
+            }
+            $d['present_mp'] = $present_mp;
+            $d['day_working_hour'] = isset($d['present_mp']) && $d['present_mp'] > 0 ? (($man_hrs / $d['present_mp']) / 60) : 0;
+            $hour_data = explode(".", $d['day_working_hour']) ?? 0;
+            $d['day_working_hour'] = $hour_data[0] . '.' . (int)ceil(($d['day_working_hour'] - $hour_data[0]) * 60);
+            $d['plan_target'] = $plan_target;
+            $d['output_qty'] = isset($q->groupBy('d_p_status')['Out']) ? $q->groupBy('d_p_status')['Out']->sum('d_p_prod_qty') : 0;
+
+            $d['day_man_hrs'] =  ($man_hrs  / 60);
+            $d['without_minute_day_man_hrs'] = $d['day_man_hrs'];
+            $day_man_hour_data = explode(".", $d['day_man_hrs']) ?? 0;
+            $d['day_man_hrs'] = $day_man_hour_data[0] . '.' . (int)ceil(($d['day_man_hrs'] - $day_man_hour_data[0]) * 60);
+
+            $style_wise_item = $q->groupBy('stl_id');
+            $production_smv = 0;
+            foreach ($style_wise_item as $s_item) {
+                $production_smv += $s_item[0]->production_smv;
+            }
+            $d['plan_day_sah'] = ($production_smv / $style_wise_item->count()) * $plan_target / 60;
+            $d['plan_day_sah'] = number_format((float) ($d['plan_day_sah']), 2, '.', '');
+            $d['day_achieve_sah'] = ($production_smv / $style_wise_item->count()) * $d['output_qty'] / 60;
+            $d['day_achieve_sah'] = number_format((float) ($d['day_achieve_sah']), 2, '.', '');
+
+
+
+            //monthly calculation
+            $monthly_data = $monthly_line_target_data[$q[0]->hr_floor_name];
+
+            $monthly_line_item = $monthly_data->groupBy('id');
+            $monthly_present_mp = 0;
+            $monthly_man_hrs = 0;
+            $monthly_plan_target = 0;
+            foreach ($monthly_line_item as $m_l_item) {
+                $monthly_present_mp += $m_l_item[0]->mo + $m_l_item[0]->helper + $m_l_item[0]->iron_man;
+                $monthly_man_hrs += isset($m_l_item[0]->man_hrs) ? collect(unserialize($m_l_item[0]->man_hrs))->sum('calcResMin') : null;
+                $monthly_plan_target += $m_l_item[0]->plan_target;
+            }
+            $d['monthly_present_mp'] = $monthly_present_mp;
+            $d['monthly_day_working_hour'] = isset($d['monthly_present_mp']) && $d['monthly_present_mp'] > 0 ? (($monthly_man_hrs / $d['monthly_present_mp']) / 60) : 0;
+            $monthly_hour_data = explode(".", $d['monthly_day_working_hour']) ?? 0;
+            $d['monthly_day_working_hour'] = $monthly_hour_data[0] . '.' . (int)ceil(($d['monthly_day_working_hour'] - $monthly_hour_data[0]) * 60);
+            $d['monthly_plan_target'] = $monthly_plan_target;
+            $d['monthly_output_qty'] = isset($monthly_data->groupBy('d_p_status')['Out']) ? $monthly_data->groupBy('d_p_status')['Out']->sum('d_p_prod_qty') : 0;
+
+            $d['monthly_day_man_hrs'] =  ($monthly_man_hrs  / 60);
+            $d['without_minute_monthly_day_man_hrs'] = $d['monthly_day_man_hrs'];
+            $monthly_day_man_hour_data = explode(".", $d['monthly_day_man_hrs']) ?? 0;
+            $d['monthly_day_man_hrs'] = $monthly_day_man_hour_data[0] . '.' . (int)ceil(($d['monthly_day_man_hrs'] - $monthly_day_man_hour_data[0]) * 60);
+
+
+            $monthly_style_wise_item = $monthly_data->groupBy('stl_id');
+            $monthly_production_smv = 0;
+            $monthly_cm = 0;
+            $monthly_cpm = 0;
+            foreach ($monthly_style_wise_item as $m_s_item) {
+                $monthly_production_smv += $m_s_item[0]->production_smv;
+                $monthly_cm += $m_s_item[0]->cm;
+                $monthly_cpm += isset($m_s_item[0]->stl_smv) && $m_s_item[0]->stl_smv != 0 ? $m_s_item[0]->cm / $m_s_item[0]->stl_smv : 0;
+            }
+            $d['monthly_plan_day_sah'] = ($monthly_production_smv / $monthly_style_wise_item->count()) * $monthly_plan_target / 60;
+            $d['monthly_plan_day_sah'] = number_format((float) ($d['monthly_plan_day_sah']), 2, '.', '');
+            $d['monthly_day_achieve_sah'] = ($monthly_production_smv / $monthly_style_wise_item->count()) * $d['monthly_output_qty'] / 60;
+            $d['monthly_day_achieve_sah'] = number_format((float) ($d['monthly_day_achieve_sah']), 2, '.', '');
+            $d['earn_mtd'] = $d['monthly_output_qty'] * ($monthly_cm / $monthly_style_wise_item->count());
+            $d['earn_mtd'] = number_format((float) ($d['earn_mtd']), 2, '.', '');
+            $d['cost_mtd'] = $d['without_minute_monthly_day_man_hrs'] * ($monthly_cpm / $monthly_style_wise_item->count()) * 60;
+            $d['cost_mtd'] = number_format((float) ($d['cost_mtd']), 2, '.', '');
+
+
+
+            return $d;
+        })->values();
+
+        $data['value'] = $line_target_data;
+        $data['unit_name'] = isset($fields->unit_id) ? unit_by_id()[$fields->unit_id]['hr_unit_short_name'] : null;
+        $data['production_date'] = $fields->production_date;
+
+        return $data;
+    }
+
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $id)
+    {
+
+        DB::beginTransaction();
+        try {
+            DB::table('pt_sewing_daily_line_targets')
+                ->where('id', $id)
+                ->update([
+                    'man_hrs' => isset($request->man_hrs) ? serialize($request->man_hrs) : null,
+                    'total_man_hrs' => $request->total_man_hrs ?? null,
+                    'mo' => $request->mo ?? null,
+                    'helper' => $request->helper ?? null,
+                    'iron_man' => $request->iron_man ?? null,
+                ]);
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully Update';
+            return $data;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        //
+    }
+}

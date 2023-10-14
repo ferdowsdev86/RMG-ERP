@@ -24,7 +24,7 @@ class CmPiMaster extends Model
      */
     protected $guarded = [];
 
-    protected static $logAttributes = ['pi_no', 'total_pi_qty', 'total_pi_value', 'mr_supplier_sup_id', 'pi_date', 'ship_mode', 'status', 'contract_id'];
+    protected static $logAttributes = ['pi_no', 'total_pi_qty', 'total_pi_value', 'mr_supplier_sup_id', 'pi_date', 'ship_mode', 'status', 'contract_id', 'sc_amend_id'];
     protected static $logName = 'PI';
     protected static $logOnlyDirty = true;
 

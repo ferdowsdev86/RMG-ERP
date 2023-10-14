@@ -22,4 +22,7 @@ Route::group(['prefix' => 'ind_eng', 'namespace' => 'MachineInventory'], functio
     Route::put('/day_efficiency_remarks_update/{line_id}', 'DayEfficiencyController@day_efficiency_remarks_update');
     Route::get('/day_efficiency_sewing_daily_line_targets/{id}', 'DayEfficiencyController@get_sewing_daily_line_targets');
     Route::get('/day_efficiency_excel_data/{unit_id}/{production_date}', 'DayEfficiencyController@day_efficiency_excel_data');
+
+    //top sheet
+    Route::resource('/top_sheet', 'TopSheetController');
 });

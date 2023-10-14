@@ -257,7 +257,16 @@ class BookingPiService
         try {
 
             $input = json_decode($request->inputs);
-
+            $scCheck = $input->contract_id??'';
+            if($scCheck == ''){
+                $result['message'] = "This Sales Contract is required!";
+                return response()->json($result);
+            }
+            $scAmendId = $this->bookingPiRepository->scIdByLockAmendId($scCheck);
+            if($scAmendId == null){
+                $result['message'] = "This Sales Contract Amend not found!";
+                return response()->json($result);
+            }
             $item_names = ['Zipper', 'Hidden Zipper', 'Thread', 'D-CORE', 'Drawcord'];
             $itemDetails = $input->pi_details;
             $total_bk_qty = 0;
@@ -293,6 +302,7 @@ class BookingPiService
                 "booking_master_id" => $input->booking_master->id,
                 "block_pi_id" => $input->block_pi_id ?? null,
                 "contract_id" => $input->contract_id ?? null,
+                "sc_amend_id" => $scAmendId,
                 "pi_status" => "Active",
                 'created_by' => auth()->id()])->all();
             // process pi master
@@ -413,6 +423,8 @@ class BookingPiService
                         'bk_value' => $bookingdetail->total_booking_value,
                         'pi_value' => $bookingdetail->total_pi_value,
                         'garments_qty' => $bookingdetail->garments_qty ?? '',
+                        'contract_id' => $bookingdetail->sales_contract_id??null,
+                        'sc_amend_id' => $bookingdetail->sc_amend_id??null
                     ]);
 
                     if (in_array($bookingdetail->item_name, ['Thread', 'D-CORE'])) {
@@ -526,7 +538,16 @@ class BookingPiService
         try {
 
             $input = json_decode($request->inputs);
-
+            $scCheck = $input->contract_id??'';
+            if($scCheck == ''){
+                $result['message'] = "This Sales Contract is required!";
+                return response()->json($result);
+            }
+            $scAmendId = $this->bookingPiRepository->scIdByLockAmendId($scCheck);
+            if($scAmendId == null){
+                $result['message'] = "This Sales Contract Amend not found!";
+                return response()->json($result);
+            }
             $item_names = ['Zipper', 'Hidden Zipper', 'Thread', 'D-CORE', 'Drawcord'];
             $itemDetail = $input->piDetails;
             $total_pi_qty = 0;
@@ -554,6 +575,7 @@ class BookingPiService
                 "total_pi_value" => $total_pi_value,
                 "block_pi_id" => $input->block_pi_id ?? null,
                 "contract_id" => $input->contract_id ?? null,
+                "sc_amend_id" => $scAmendId,
                 'updated_by' => auth()->id()])->all());
             
             $tt_approval_process = false;
@@ -731,6 +753,16 @@ class BookingPiService
         DB::beginTransaction();
         try {
             $input = json_decode($request->inputs);
+            $scCheck = $input->contract_id??'';
+            if($scCheck == ''){
+                $result['message'] = "This Sales Contract is required!";
+                return response()->json($result);
+            }
+            $scAmendId = $this->bookingPiRepository->scIdByLockAmendId($scCheck);
+            if($scAmendId == null){
+                $result['message'] = "This Sales Contract Amend not found!";
+                return response()->json($result);
+            }
             // dd($input);
             $total_pi_qty = 0.00;
             $total_pi_value = 0.00;
@@ -764,6 +796,7 @@ class BookingPiService
                 "mr_supplier_sup_id" => $input->booking_master->mr_supplier_sup_id??$input->booking_master->booking_supplier_id,
                 "block_pi_id" => $input->block_pi_id ?? null,
                 "contract_id" => $input->contract_id ?? null,
+                "sc_amend_id" => $scAmendId,
                 "pi_status" => "Active",
                 'created_by'=>auth()->user()->id])->all();
             $getUom = uom_by_id();
@@ -845,7 +878,9 @@ class BookingPiService
                         'bk_unit_price'=> $bookingdetail->booking_unit_price,
                         'bk_value'=> $bookingdetail->total_booking_value,
                         'pi_value'=> $bookingdetail->booking_value,
-                        'garments_qty' => $bookingdetail->booking_gatments_qty
+                        'garments_qty' => $bookingdetail->booking_gatments_qty,
+                        'contract_id' => $bookingdetail->sales_contract_id??null,
+                        'sc_amend_id' => $bookingdetail->sc_amend_id??null
                     ]);
                     if($bookingdetail->depends_on == '1'){
                         foreach ($bookItemdetails->orderPo as $key => $po) {
@@ -971,6 +1006,16 @@ class BookingPiService
         DB::beginTransaction();
         try {
             $input = $request->all();
+            $scCheck = $input['contract_id']??'';
+            if($scCheck == ''){
+                $result['message'] = "This Sales Contract is required!";
+                return response()->json($result);
+            }
+            $scAmendId = $this->bookingPiRepository->scIdByLockAmendId($scCheck);
+            if($scAmendId == null){
+                $result['message'] = "This Sales Contract Amend not found!";
+                return response()->json($result);
+            }
 
             $total_pi_qty = 0.00;
             $total_pi_value = 0.00;
@@ -1098,6 +1143,7 @@ class BookingPiService
                 "tt_foc_type" => $input['tt_foc_type'],
                 "tt_payment_type" => $input['tt_payment_type'],
                 'remarks' => $input['remarks'],
+                "sc_amend_id" => $scAmendId,
                 'updated_by' => auth()->user()->id
             ]);
             MrCommonApproval::where('subject_id', $pi_master_id)->where('approval_name', 'pi_tt_payment')->delete();
@@ -1123,7 +1169,6 @@ class BookingPiService
                     'block_remaining_value' => $pre_total_block_value - $pre_block_use_value
                 ]);
             }
-
             // pi history
             DB::table('cm_pi_history')->insertOrIgnore($piHistory);
 
@@ -1244,13 +1289,11 @@ class BookingPiService
     {
         $input = $request->all();
         if($input['booking_category'] == 'Greige'){
-
             $items = $this->bookingPiRepository->getOrderCostingList($input);
         }else{
             $items = $this->bookingPiRepository->getOrderPoCostingList($input);
         }
         $getItems = $this->bomItemData($items);
-
         return $getItems;
     }
 
@@ -1342,8 +1385,30 @@ class BookingPiService
 
             $booking_details = count($items) > 0 ?  DB::table('mr_booking_details')->whereIn('booking_id',collect($items)->pluck('booking_id')->all())->get() : [];
             $zipper_details = count($items) > 0 ?  DB::table('mr_booking_size_details')->whereIn('booking_id',collect($items)->pluck('booking_id')->all())->get() : [];
+            $scIds = [];
+            if(count($items) > 0){
+                $scIds = array_unique(array_filter(array_column($items->toArray(), 'sales_contract_id')));
+            }
+            // dd($scIds);
+            $getScAmend = [];
+            $scOrdList = [];
+            if(count($scIds) > 0){
+                $getScAmend = DB::table('cm_sales_contract_amend as a')
+                    ->select(DB::raw('max(id) as id'), 'a.cm_sales_contract_id')
+                    ->whereIn('a.cm_sales_contract_id', $scIds)
+                    ->where('a.lock_status', 1)
+                    ->groupBy('cm_sales_contract_id')
+                    ->orderBy('a.id', 'desc')
+                    ->pluck('id', 'cm_sales_contract_id');
+                if(count($getScAmend) > 0){
+                    $scOrdList = DB::table('cm_sales_contract_order as a')
+                        ->select('a.cm_sales_contract_id', DB::raw("CONCAT_WS('-', mr_order_entry_order_id, cm_sales_contract_amend_id) as ord_contract"))
+                        ->whereIn('a.cm_sales_contract_amend_id', $getScAmend)
+                        ->pluck('cm_sales_contract_id', 'ord_contract');
+                }
+            }
 
-            $getItems = collect($items)->map(function($q)use($supplier, $item, $color, $article, $season,$booking_master){
+            $getItems = collect($items)->map(function($q)use($supplier, $item, $color, $article, $season,$booking_master, $getScAmend, $scOrdList){
                 $q->item_name = isset($item[$q->mr_cat_item_id]) ? $item[$q->mr_cat_item_id]->item_name : '';
                 $q->article_name = isset($article[$q->mr_article_id]) ? $article[$q->mr_article_id]->art_name : '';
                 $q->composition = isset($article[$q->mr_article_id]) ? $article[$q->mr_article_id]->composition : '';
@@ -1362,7 +1427,16 @@ class BookingPiService
                 $q->season_name = isset($season[$q->mr_season_se_id]) ? $season[$q->mr_season_se_id]->se_name : '';
                 $q->currency = "USD";
                 $q->pi_qty = $q->precost_req_qty;
-                $q->total_price = number_format((float)$q->precost_unit_price * $q->unit_consumption, 4, '.', '');;
+                $q->total_price = number_format((float)$q->precost_unit_price * $q->unit_consumption, 4, '.', '');
+                $q->sc_amend_id = '';
+                if($q->sales_contract_id != null && $q->sales_contract_id != ''){
+                    $q->sc_amend_id = $getScAmend[$q->sales_contract_id]??'';
+                    if($q->sc_amend_id != ''){
+                        $q->sales_contract_id = $scOrdList[$q->order_id.'-'.$q->sc_amend_id]??'';
+                    }else{
+                        $q->sales_contract_id = '';
+                    }
+                }
                 unset($q->created_at, $q->updated_at, $q->created_by, $q->updated_by);
                 return $q;
             })->filter();
@@ -2126,7 +2200,7 @@ class BookingPiService
             $data['article'] = article_by_id();
             $data['season'] = season_by_id();
             $data['getSize'] = size_by_id();
-            $getPi = $this->bookingPiRepository->getPiMasterById($id, ['id', 'pi_no', 'mr_supplier_sup_id', 'pi_date', 'pi_category', 'ship_mode', 'total_pi_value', 'total_pi_qty', 'mr_buyer_b_id', 'unit_id', 'hs_code', 'remarks', 'booking_master_id', 'contract_id', 'last_shipment_date']);
+            $getPi = $this->bookingPiRepository->getPiMasterById($id, ['id', 'pi_no', 'mr_supplier_sup_id', 'pi_date', 'pi_category', 'ship_mode', 'total_pi_value', 'total_pi_qty', 'mr_buyer_b_id', 'unit_id', 'hs_code', 'remarks', 'booking_master_id', 'contract_id', 'last_shipment_date', 'sc_amend_id']);
             $getPi->pi_no = $getPi->pi_no.'-REVISE';
             $getPi->buyer_name = $buyer[$getPi->mr_buyer_b_id]->b_name??'';
             $getPi->supplier_name = $supplier[$getPi->mr_supplier_sup_id]->sup_name??'';
@@ -2134,7 +2208,16 @@ class BookingPiService
             $getPi->ref_pi_value = $getPi->total_pi_value;
             $data['pi'] = $getPi;
             $data['pi_details'] = $this->piDetailsByPiId($id);
-            $data['sales_contract'] = DB::table('cm_sales_contract')->select('id', 'lc_contract_no')->where('mr_buyer_b_id', $getPi->mr_buyer_b_id)->get();
+            // $data['sales_contract'] = DB::table('cm_sales_contract')->select('id', 'lc_contract_no')->where('mr_buyer_b_id', $getPi->mr_buyer_b_id)->get();
+            $data['sales_contract'] = DB::table('cm_sales_contract_amend as a')
+                ->select(DB::raw('max(a.id) as sc_amend_id'), 'a.cm_sales_contract_id as id', 's.lc_contract_no')
+                ->leftJoin('cm_sales_contract as s', 'a.cm_sales_contract_id', 's.id')
+                ->where('s.mr_buyer_b_id', $getPi->mr_buyer_b_id)
+                ->where('a.lock_status', 1)
+                ->groupBy('cm_sales_contract_id')
+                ->orderBy('a.id', 'desc')
+                ->get();
+
             $request['supplier_id'] = $getPi->mr_supplier_sup_id;
             $request['buyer_id'] = $getPi->mr_buyer_b_id;
             $request['unit_id'] = $getPi->unit_id;
@@ -2571,6 +2654,11 @@ class BookingPiService
             ];
             $bookingId = $this->bookingPiRepository->storeBookingMaster($bookingInfo);
             // pi
+            $scAmendId = $this->bookingPiRepository->scIdByLockAmendId($pi->contract_id);
+            if($scAmendId == null){
+                $result['message'][] = "This Sales Contract Amend not found!";
+                return response()->json($result);
+            }
             $pi_master = collect($pi)->only([
                 'pi_no', 'mr_supplier_sup_id', 'pi_date', 'pi_category', 'ship_mode', 'mr_buyer_b_id', 'unit_id', 'hs_code', 'remarks', 'contract_id', 'last_shipment_date', 'ref_pi_id', 'ref_pi_value'
             ])->merge([
@@ -2579,6 +2667,7 @@ class BookingPiService
                 "booking_master_id" => $bookingId,
                 'booking_sup_id' => $pi->mr_supplier_sup_id,
                 "pi_status" => "Active",
+                "sc_amend_id" => $scAmendId,
                 'created_by'=>auth()->user()->id])->all();
             $bookingCode = $randOrder . $pi->mr_supplier_sup_id;
             // process pi master
@@ -2645,6 +2734,8 @@ class BookingPiService
                         'bk_value'=> $details->bk_value,
                         'pi_value'=> $details->pi_value,
                         'garments_qty' => $details->garments_qty,
+                        'contract_id' => $details->sales_contract_id??$details->contract_id,
+                        'sc_amend_id' => $details->sc_amend_id,
                         'description' => $details->description
                     ]);
 

@@ -200,7 +200,7 @@ class DailyProductionListService extends BaseService
         DB::beginTransaction();
         $turnOfSize = false;
         
-        // try {
+        try {
             $oprId = $request['input']['opr_id'];
             $status = $request['input']['status'];
             if ((intval($oprId) == 2 || intval($oprId) == 3) && strtolower($status) == 'out') {
@@ -468,12 +468,12 @@ class DailyProductionListService extends BaseService
             $data['message'] = 'Successfully save';
 
             return response()->json($data);
-        // } catch (\Exception $e) {
-        //     DB::rollback();
-        //     $data['type'] = 'error';
-        //     $data['message'] = $e->getMessage();
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
 
-        //     return response()->json($data);
-        // }
+            return response()->json($data);
+        }
     }
 }

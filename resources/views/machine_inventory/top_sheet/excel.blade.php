@@ -75,10 +75,11 @@
             <td style="text-align: center; border: solid;">{{ $item['monthly_day_man_hrs'] }}</td>
             <td style="text-align: center; border: solid;">
                 {{ isset($item['without_minute_day_man_hrs'])&&$item['without_minute_day_man_hrs']!=0?
-                $item['day_achieve_sah']/$item['without_minute_day_man_hrs']* 100:o }}%
+                $item['day_achieve_sah']/$item['without_minute_day_man_hrs']* 100:0 }}%
             </td>
             <td style="text-align: center; border: solid;">
-                {{ isset($item['without_minute_monthly_day_man_hrs'])&&$item['without_minute_monthly_day_man_hrs']!=0 ?$item['monthly_day_achieve_sah']/$item['without_minute_monthly_day_man_hrs']* 100 }}%
+                {{ (isset($item['without_minute_monthly_day_man_hrs'])&&$item['without_minute_monthly_day_man_hrs']!=0
+                )?$item['monthly_day_achieve_sah']/$item['without_minute_monthly_day_man_hrs']* 100:0 }}%
             </td>
             <td style="text-align: center; border: solid;">{{ $item['earn_mtd'] }}</td>
             <td style="text-align: center; border: solid;">{{ $item['cost_mtd'] }}</td>

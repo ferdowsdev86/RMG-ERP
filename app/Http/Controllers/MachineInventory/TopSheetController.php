@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\MachineInventory;
 
 use App\Http\Controllers\Controller;
-use App\Exports\MachineInventory\ExportDayEfficiency;
+use App\Exports\MachineInventory\ExportTopSheet;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
@@ -65,6 +65,13 @@ class TopSheetController extends Controller
     {
         $fields = json_decode($request->fields);
 
+        $data = $this->line_target_data($fields);
+
+        return $data;
+    }
+
+    private function line_target_data($fields)
+    {
         $startOfTheMonth = Carbon::parse($fields->production_date)->startOfMonth()->format('Y-m-d');
 
         $query = DB::table('pt_sewing_daily_line_targets as a')
@@ -249,8 +256,6 @@ class TopSheetController extends Controller
      */
     public function update(Request $request, $id)
     {
-
-        
     }
 
     /**
@@ -262,5 +267,17 @@ class TopSheetController extends Controller
     public function destroy($id)
     {
         //
+    }
+
+    public function top_sheet_excel_data($unit_id, $production_date)
+    {
+
+        $fields['production_date'] = $production_date;
+        $fields['unit_id'] = $unit_id;
+        $fields = (object)$fields;
+        $data = $this->line_target_data($fields);
+        $filename = 'Top_Sheet' . $data['unit_name'] . $production_date;
+        $filename .= '.xlsx';
+        return Excel::download(new ExportTopSheet($data), $filename);
     }
 }

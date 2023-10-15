@@ -11073,22 +11073,22 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     calculate_plan_efficiency: function calculate_plan_efficiency(line_data) {
       var plan_man_hours = this.calculate_plan_man_hours(line_data);
       var plan_sah = this.calculate_plan_sah(line_data);
-      return parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%';
+      return isFinite(plan_man_hours / plan_sah) ? parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%' : '0%';
     },
     calculate_grant_plan_efficiency: function calculate_grant_plan_efficiency(data) {
       var plan_man_hours = this.calculate_grant_plan_man_hours(data);
       var plan_sah = this.calculate_grant_plan_sah(data);
-      return parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%';
+      return isFinite(plan_man_hours / plan_sah) ? parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%' : '0%';
     },
     calculate_efficiency: function calculate_efficiency(line_data) {
       var plan_man_hours = this.calculate_actual_man_hours(line_data);
       var plan_sah = this.calculate_actual_sah(line_data);
-      return parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%';
+      return isFinite(plan_man_hours / plan_sah) ? parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%' : '0%';
     },
     calculate_grant_efficiency: function calculate_grant_efficiency(data) {
       var plan_man_hours = this.calculate_grant_actual_man_hours(data);
       var plan_sah = this.calculate_grant_actual_sah(data);
-      return parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%';
+      return isFinite(plan_man_hours / plan_sah) ? parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%' : '0%';
     },
     calculate_plan_target: function calculate_plan_target(line_data) {
       var plan_target = 0;
@@ -32653,6 +32653,12 @@ var render = function render() {
     staticClass: "panel panel-info"
   }, [_c("div", {
     staticClass: "panel-body"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-4"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "col-4"
   }, [_c("p", {
     staticStyle: {
       "text-align": "center"
@@ -32661,13 +32667,32 @@ var render = function render() {
     staticStyle: {
       "text-align": "center"
     }
-  }, [_c("b", [_vm._v("Date : " + _vm._s(_vm.input_field.production_date))])]), _vm._v(" "), _c("div", {
+  }, [_c("b", [_vm._v("Date : " + _vm._s(_vm.input_field.production_date))])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-4"
+  }, [_c("div", {
+    staticClass: "d-flex flex-row-reverse bd-highlight w-100"
+  }, [_c("div", {
+    staticClass: "bd-highlight"
+  }, [_c("a", {
+    staticClass: "btn btn-success btn-sm",
+    staticStyle: {
+      color: "white"
+    },
+    attrs: {
+      type: "button",
+      href: "/ind_eng/line_wise_efficiency_excel_data/" + _vm.fields.unit_id + "/" + _vm.fields.production_date,
+      tabindex: "0",
+      target: "_blank"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o"
+  })])])])])]), _vm._v(" "), _c("div", {
     staticClass: "table-responsive"
   }, [_c("table", {
     staticClass: "table table-hover table-bordered table-sm"
   }, [_vm._m(1), _vm._v(" "), _c("tbody", [_vm.input_field.data.length == 0 ? _c("tr", [_c("td", {
     attrs: {
-      colspan: "21"
+      colspan: "11"
     }
   }, [_vm._v("No Data Found!")])]) : [_vm._l(_vm.input_field.data, function (line_data, line_index) {
     return [_vm._l(line_data, function (item, item_index) {
@@ -34561,6 +34586,12 @@ var render = function render() {
     staticClass: "panel panel-info"
   }, [_c("div", {
     staticClass: "panel-body"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-4"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "col-4"
   }, [_c("p", {
     staticStyle: {
       "text-align": "center"
@@ -34569,7 +34600,26 @@ var render = function render() {
     staticStyle: {
       "text-align": "center"
     }
-  }, [_c("b", [_vm._v("Date : " + _vm._s(_vm.input_field.production_date))])]), _vm._v(" "), _c("div", {
+  }, [_c("b", [_vm._v("Date : " + _vm._s(_vm.input_field.production_date))])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-4"
+  }, [_c("div", {
+    staticClass: "d-flex flex-row-reverse bd-highlight w-100"
+  }, [_c("div", {
+    staticClass: "bd-highlight"
+  }, [_c("a", {
+    staticClass: "btn btn-success btn-sm",
+    staticStyle: {
+      color: "white"
+    },
+    attrs: {
+      type: "button",
+      href: "/ind_eng/top_sheet_excel_data/" + _vm.fields.unit_id + "/" + _vm.fields.production_date,
+      tabindex: "0",
+      target: "_blank"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o"
+  })])])])])]), _vm._v(" "), _c("div", {
     staticClass: "table-responsive"
   }, [_c("table", {
     staticClass: "table table-hover table-bordered table-sm"

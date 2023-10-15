@@ -215,8 +215,9 @@
                 </li>
                 <li class="active">Style Create</li>
                 <li class="top-nav-btn">
-                    <!-- <a class="btn btn-sm btn-outline-success style-tech-pack" data-toggle="tooltip" data-placement="top" title="" data-original-title=" Upload Tech-pack"><i class="las la-folder-plus"></i> Upload Tech-pack</a> -->
-
+                    @if(auth()->user()->hasRole('Super Admin'))
+                    <a class="btn btn-sm btn-outline-success style-tech-pack" data-toggle="tooltip" data-placement="top" title="" data-original-title=" Upload Tech-pack"><i class="las la-folder-plus"></i> Upload Costing File</a>
+                    @endif
                     <a class="btn btn-sm btn-primary" data-toggle="tooltip" data-placement="top" title=""
                         data-original-title="Style List" href="{{ url('merch/style/style_list') }}"><i
                             class="las la-list"></i></a>
@@ -799,8 +800,15 @@
                                    </div>
                                 </div> -->
                                 <div class="form-group has-required file-zone">
-                                    <label  for="file"> File </label>
+                                    <label  for="file"> Costing File </label>
                                     <input type="file" name="file" class="file-type-validation" data-file-allow='["csv", "txt", "xlsx", "xls"]' autocomplete="off" required />
+                                    <div class="invalid-feedback" role="alert">
+                                        <strong>Select a file</strong>
+                                    </div>
+                                </div>
+                                <div class="form-group has-required file-zone">
+                                    <label  for="file"> Tech-pack File </label>
+                                    <input type="file" name="tech_pack" class="file-type-validation" autocomplete="off" />
                                     <div class="invalid-feedback" role="alert">
                                         <strong>Select a file</strong>
                                     </div>
@@ -809,7 +817,6 @@
                                     <button type="submit" class="btn btn-primary" id="upload" type="button">
                                         <i class="fa fa-check bigger-110"></i> Upload
                                     </button>
-                                    
                                 </div> 
                             </div>
                         </div>
@@ -1933,6 +1940,50 @@
 
         });
 
+    });
+    $('#fileProcess').submit(function(e) {
+        e.preventDefault();
+        $("#alert-section").hide();
+        let formData = new FormData(this);
+        $(".app-loader").show();
+        $.ajax({
+            type:'POST',
+            url: url+"/merch/style/style-import",
+            data: formData,
+            contentType: false,
+            processData: false,
+            success: (response) => {
+                $(".app-loader").hide();
+                if(response.type === 'success'){
+                    $.notify('Successfully file Upload', 'success');
+                    location.reload();
+                }else{
+                    $("#alert-message").html(response.message);
+                    $("#alert-section").show();
+                }
+            },
+            error: function (jqXHR, exception) {
+                var msg = '';
+                if (jqXHR.status === 0) {
+                    msg = 'Not connect.\n Verify Network.';
+                } else if (jqXHR.status == 404) {
+                    msg = 'Requested page not found. [404]';
+                } else if (jqXHR.status == 500) {
+                    msg = 'Internal Server Error [500].';
+                } else if (exception === 'parsererror') {
+                    msg = 'Requested JSON parse failed.';
+                } else if (exception === 'timeout') {
+                    msg = 'Time out error.';
+                } else if (exception === 'abort') {
+                    msg = 'Ajax request aborted.';
+                } else {
+                    msg = 'Uncaught Error.\n' + jqXHR.responseText;
+                }
+                $(".app-loader").hide();
+                $("#alert-message").html(msg);
+                $("#alert-section").show();
+            }
+       });
     });
 </script>
 

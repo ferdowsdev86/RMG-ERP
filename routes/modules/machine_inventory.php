@@ -25,4 +25,7 @@ Route::group(['prefix' => 'ind_eng', 'namespace' => 'MachineInventory'], functio
 
     //top sheet
     Route::resource('/top_sheet', 'TopSheetController');
+    
+    //LineWiseEfficiency
+    Route::resource('/line_wise_efficiency', 'LineWiseEfficiencyController');
 });

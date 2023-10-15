@@ -34,7 +34,7 @@
                     <a href="#">Merchandising</a>
                 </li>
 
-                <li class="active">Sales Contract View</li>
+                <li class="active">Sales Contract View1</li>
                 <li class="top-nav-btn">
                     @if ($last_amend_lock_status == 1)
 
@@ -70,17 +70,27 @@
                                                 <td class="border-right-none">: {{$sales->lc_contract_no}} </td>
                                                 <th class="border-right-none">Contract Qty</th>
                                                 <td class="border-left-none">: {{$total_qty}}</td>
-                                                <th class="border-right-none">Export Type</th>
-                                                <td>: {{ $sales->lc_contract_type }} </td>  
+                                                <th class="border-right-none">Contract Value</th>
+                                                <td class="border-left-none">: {{$total_value}}</td>
                                             </tr>
                                             <tr class="">
                                                 <th class="border-right-none">Unit</th>
                                                 <td class="border-left-none">: {{ $unit[$sales->hr_unit_id]}} </td>
-                                                <th class="border-right-none margin-right">Contract Source</th>
+                                                <th class="border-right-none">File</th>
+                                                <td class="border-left-none">: {{ $file[$sales->file_no_id]}} </td>
+                                                <th class="border-right-none margin-right">Buyer Bank</th>
                                                 <td class="border-right-none">: {{$sales->contract_no_by}} </td>
-                                                <th class="border-right-none">Contract Value</th>
+                                                <th class="border-right-none">Lien Bank</th>
                                                 <td class="border-left-none">: {{$total_value}}</td>
+                                            </tr>
+                                            <tr class="">
+                                                <th class="border-right-none">Export Type</th>
+                                                <td>: {{ $sales->lc_contract_type }} </td> 
                                                 <th class="border-right-none"> Contract Issue Date</th>
+                                                <td>: {{$sales->contract_issue_date ? date('d-m-Y',strtotime($sales->contract_issue_date)):''}}</td>
+                                                <th class="border-right-none"> Last Shipment Date</th>
+                                                <td>: {{$sales->contract_issue_date ? date('d-m-Y',strtotime($sales->contract_issue_date)):''}}</td>
+                                                <th class="border-right-none"> Expiry Date</th>
                                                 <td>: {{$sales->contract_issue_date ? date('d-m-Y',strtotime($sales->contract_issue_date)):''}}</td>
                                             </tr>
                                             {{-- <tr class="border-bottom-none">
@@ -127,6 +137,7 @@
 		                            <thead>
                                         <tr>
                                           <th width="30%">Order Number</th>
+                                          <th width="30%">Style</th>
                                           <th width="30%">FOB</th>
                                           <th width="30%">Qty</th>
                                           <th width="30%">Value</th>
@@ -137,10 +148,11 @@
                                         
                                         @foreach($order->details as $key1 => $data)
                                           <tr class="edit_rows" id="{{$data->mr_order_entry_order_id}}">
-                                            <td width="20%">{{$data->order_code}}</td>
-                                            <td width="20%">{{$data->agent_fob}}</td>
+                                            <td width="20%">{{$data->order_no}}</td>
+                                            <td width="20%">{{$data->stl_no}}</td>
+                                            <td width="20%">{{$data->contract_fob}}</td>
                                             <td width="20%">{{$data->order_qty}}</td>
-                                            <td width="20%">{{$order_value=$data->agent_fob*$data->order_qty}}</td>
+                                            <td width="20%">{{$order_value=$data->contract_fob*$data->order_qty}}</td>
                                           </tr>
       
                                           <?php $amend_qty+=$data->order_qty;
@@ -149,7 +161,7 @@
                                     </tbody>
 
                                     <tfoot>
-                                        <th width="20%" align="right" colspan="2" ><b>Total :</b></th>
+                                        <th width="20%" align="right" colspan="3" ><b>Total :</b></th>
                                         <th >{{$amend_qty}}</th>
     
                                         <th width="20%">{{$amend_order_val}}</th>

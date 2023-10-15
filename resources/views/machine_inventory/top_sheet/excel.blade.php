@@ -57,7 +57,8 @@
             <td style="text-align: center; border: solid;">{{ $item['monthly_day_working_hour'] }}</td>
             <td style="text-align: center; border: solid;">{{ $item['plan_target'] }}</td>
             <td style="text-align: center; border: solid;">{{ $item['output_qty'] }}</td>
-            <td style="{{ ($item['output_qty'] - $item['plan_target']) < 0 ? 'text-align: center; border: solid; color:red;' : 'text-align: center; border: solid; color:#4BACC6;' }}">
+            <td
+                style="{{ ($item['output_qty'] - $item['plan_target']) < 0 ? 'text-align: center; border: solid; color:red;' : 'text-align: center; border: solid; color:#4BACC6;' }}">
                 {{ $item['output_qty'] - $item['plan_target'] }}
             </td>
             <td style="text-align: center; border: solid;">{{ $item['monthly_plan_target'] }}</td>
@@ -73,14 +74,16 @@
             <td style="text-align: center; border: solid;">{{ $item['day_man_hrs'] }}</td>
             <td style="text-align: center; border: solid;">{{ $item['monthly_day_man_hrs'] }}</td>
             <td style="text-align: center; border: solid;">
-                {{ $item['day_achieve_sah']/$item['without_minute_day_man_hrs']* 100 }}%
+                {{ isset($item['without_minute_day_man_hrs'])&&$item['without_minute_day_man_hrs']!=0?
+                $item['day_achieve_sah']/$item['without_minute_day_man_hrs']* 100:o }}%
             </td>
             <td style="text-align: center; border: solid;">
-                {{ $item['monthly_day_achieve_sah']/$item['without_minute_monthly_day_man_hrs']* 100 }}%
+                {{ isset($item['without_minute_monthly_day_man_hrs'])&&$item['without_minute_monthly_day_man_hrs']!=0 ?$item['monthly_day_achieve_sah']/$item['without_minute_monthly_day_man_hrs']* 100 }}%
             </td>
             <td style="text-align: center; border: solid;">{{ $item['earn_mtd'] }}</td>
             <td style="text-align: center; border: solid;">{{ $item['cost_mtd'] }}</td>
-            <td style="{{ ($item['earn_mtd']-$item['cost_mtd']) < 0 ? 'text-align: center; border: solid; color:red;' : 'text-align: center; border: solid; color:#4BACC6;' }}">
+            <td
+                style="{{ ($item['earn_mtd']-$item['cost_mtd']) < 0 ? 'text-align: center; border: solid; color:red;' : 'text-align: center; border: solid; color:#4BACC6;' }}">
                 {{ $item['earn_mtd']-$item['cost_mtd'] }}
             </td>
         </tr>

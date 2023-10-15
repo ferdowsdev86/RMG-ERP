@@ -36,12 +36,28 @@
 
         <div class="panel panel-info">
             <div class="panel-body">
-                <p style="text-align: center;">
-                    <b>Unit : {{ input_field.unit_name }}</b>
-                </p>
-                <p style="text-align: center;">
-                    <b>Date : {{ input_field.production_date }}</b>
-                </p>
+                <div class="row">
+                    <div class="col-4"></div>
+                    <div class="col-4">
+                        <p style="text-align: center;">
+                            <b>Unit : {{ input_field.unit_name }}</b>
+                        </p>
+                        <p style="text-align: center;">
+                            <b>Date : {{ input_field.production_date }}</b>
+                        </p>
+                    </div>
+                    <div class="col-4">
+                        <div class="d-flex flex-row-reverse bd-highlight w-100">
+                            <div class="bd-highlight">
+                                <a type="button" class="btn btn-success btn-sm"
+                                    :href="'/ind_eng/line_wise_efficiency_excel_data/' + fields.unit_id + '/' + fields.production_date"
+                                    tabindex="0" style="color: white;" target="_blank">
+                                    <i class="fa fa-file-excel-o"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
                 <div class="table-responsive">
                     <table class="table table-hover table-bordered table-sm">
@@ -63,7 +79,7 @@
                         </thead>
                         <tbody>
                             <tr v-if="input_field.data.length == 0">
-                                <td colspan="21">No Data Found!</td>
+                                <td colspan="11">No Data Found!</td>
                             </tr>
                             <template v-else>
                                 <template v-for="(line_data, line_index) in input_field.data">
@@ -329,25 +345,25 @@ export default {
             let plan_man_hours = this.calculate_plan_man_hours(line_data);
             let plan_sah = this.calculate_plan_sah(line_data);
 
-            return parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%';
+            return isFinite(plan_man_hours / plan_sah) ? parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%' : '0%';
         },
         calculate_grant_plan_efficiency(data) {
             let plan_man_hours = this.calculate_grant_plan_man_hours(data);
             let plan_sah = this.calculate_grant_plan_sah(data);
 
-            return parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%';
+            return isFinite(plan_man_hours / plan_sah) ? parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%' : '0%';
         },
         calculate_efficiency(line_data) {
             let plan_man_hours = this.calculate_actual_man_hours(line_data);
             let plan_sah = this.calculate_actual_sah(line_data);
 
-            return parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%';
+            return isFinite(plan_man_hours / plan_sah) ? parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%' : '0%';
         },
         calculate_grant_efficiency(data) {
             let plan_man_hours = this.calculate_grant_actual_man_hours(data);
             let plan_sah = this.calculate_grant_actual_sah(data);
 
-            return parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%';
+            return isFinite(plan_man_hours / plan_sah) ? parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%' : '0%';
         },
         calculate_plan_target(line_data) {
             let plan_target = 0;

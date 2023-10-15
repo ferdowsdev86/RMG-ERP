@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\MachineInventory;
 
 use App\Http\Controllers\Controller;
-use App\Exports\MachineInventory\ExportDayEfficiency;
+use App\Exports\MachineInventory\ExportLineWiseEfficiency;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
@@ -64,8 +64,12 @@ class LineWiseEfficiencyController extends Controller
     public function edit($id, Request $request)
     {
         $fields = json_decode($request->fields);
+        $data = $this->line_target_data($fields);
+        return $data;
+    }
 
-
+    private function line_target_data($fields)
+    {
         $query = DB::table('pt_sewing_daily_line_targets as a')
             ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
             ->leftJoin('hr_floor as b', 'a.hr_floor_id', 'b.hr_floor_id')
@@ -157,8 +161,6 @@ class LineWiseEfficiencyController extends Controller
 
         return $data;
     }
-
-
     /**
      * Update the specified resource in storage.
      *
@@ -179,5 +181,17 @@ class LineWiseEfficiencyController extends Controller
     public function destroy($id)
     {
         //
+    }
+
+    public function line_wise_efficiency_excel_data($unit_id, $production_date)
+    {
+
+        $fields['production_date'] = $production_date;
+        $fields['unit_id'] = $unit_id;
+        $fields = (object)$fields;
+        $data = $this->line_target_data($fields);
+        $filename = 'Line_Wise_Efficiency' . $data['unit_name'] . $production_date;
+        $filename .= '.xlsx';
+        return Excel::download(new ExportLineWiseEfficiency($data), $filename);
     }
 }

@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 use Rap2hpoutre\FastExcel\FastExcel;
 use Validator,DB,Excel;
 
-class SizeMeasurementController extends Controller
+class SizeMeasurementBackupController extends Controller
 {
 
     /**
@@ -109,7 +109,7 @@ class SizeMeasurementController extends Controller
                 return $data;
             }
 
-          
+
             if(count($input['style_id']) > 0){
                 foreach ($input['style_id'] as $key => $val) {
                     if(DB::table('mr_size_measurements')->where([['style_id',$val],['size',$request->size]])->whereNull('deleted_at')->exists())
@@ -157,9 +157,9 @@ class SizeMeasurementController extends Controller
             }
 
             else{
-                foreach($request->supplier_id as $x => $val) 
+                foreach($request->supplier_id as $x => $val)
                 {
-                   
+
                     if(DB::table('mr_size_measurements')->where([['supplier_id',$val],['size',$request->size]])->whereNull('deleted_at')->exists())
                     {
                         $data["message"] = "This record already used!";
@@ -242,7 +242,7 @@ class SizeMeasurementController extends Controller
           return $data;
       }
       else{
-       
+
           if($request->supplier_id && DB::table('mr_size_measurements')->where([['supplier_id',$request->supplier_id],['size',$request->size],['measurement',$request->measurement],['id','<>',$id]])->whereNull('deleted_at')->exists())
           {
               $data["message"] = "This record already used!";
@@ -313,17 +313,17 @@ class SizeMeasurementController extends Controller
             $getSupplier = array();
 		    if ($request->hasFile('excelDataFile')) {
                 $extension =pathinfo($request->file("excelDataFile")->getClientOriginalName(), PATHINFO_EXTENSION);
-               
+
                 if($extension!='xlsx' && $extension!='xls')
                 {
                     $data["message"] = "Only .xls or .xlsx file supported!";
                     return $data;
                 }
-               
+
                }
 
                if ($extension=='xlsx' || $extension=='xls')
-               { 
+               {
 
             $SM = Excel::toArray(new sizeMeasurementFileImport, request()->file('excelDataFile'));
 
@@ -375,12 +375,12 @@ class SizeMeasurementController extends Controller
                     $sizeMeasurement['created_by'] = auth()->user()->id;
                     $sizeMeasurement['created_at'] = date('Y-m-d H:i:s');
                     $collection->push($sizeMeasurement);
-                   
+
                 }
 
                 }
                 $chunk = collect($collection)->chunk(20);
-                foreach ($chunk as $key => $n) {   
+                foreach ($chunk as $key => $n) {
                     DB::table('mr_size_measurements')->insertOrIgnore(collect($n)->toArray());
                 }
 			}
@@ -389,12 +389,12 @@ class SizeMeasurementController extends Controller
                 $data["message"] = "File not Found!";
                 return $data;
 			}
-          
+
             $data["id"]= $getId;
             $data["value"] = MrSizeMeasurement::with(['supplier','style'])
             ->whereIn('id',$getId)
             ->get();
-           
+
             $data['status'] = true;
             $data["message"] = "Excel upload successfully.";
             DB::commit();

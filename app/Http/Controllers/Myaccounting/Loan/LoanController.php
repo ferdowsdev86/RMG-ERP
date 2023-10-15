@@ -7,24 +7,32 @@ use App, DataTables;
 
 use Illuminate\Http\Request;
 use App\Packages\Loan\CreateLoan;
-
 use Illuminate\Pipeline\Pipeline;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Services\Finance\LoanService;
 use \App\Models\PmsModels\Accounts\Loan;
 use App\Packages\Loan\CalcShortTermLoan;
 use App\Packages\Loan\CreateLoanJournal;
 use App\Models\PmsModels\Accounts\Currency;
 use \App\Models\PmsModels\Accounts\LoanType;
 use \App\Models\PmsModels\Accounts\BankAccount;
-use App\Models\PmsModels\Accounts\FinShortTermLoanInterest;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Packages\Loan\CreateInterestQuarterNMonth;
 use App\Packages\Loan\VerifiesInputForShortTermLoan;
 use App\Packages\Loan\CreateInstallmentQuarterJournal;
+use App\Models\PmsModels\Accounts\LoanInterest;
 
 class LoanController extends Controller
 {
+
+    private $_loanService;
+
+    public function __construct(LoanService $loanService)
+    {
+        $this->_loanService = $loanService;
+    }
+
     public function headerColumns($value='')
     {
         return array(
@@ -97,7 +105,7 @@ class LoanController extends Controller
 
     public function store(Request $request)
     {
-        // dd($request->all());
+
         $request->validate([
             'code' => 'required|unique:pms.loans',
             'loan_type_id' => 'required',
@@ -117,7 +125,7 @@ class LoanController extends Controller
                 'attachments.*' => 'max:10000',
             ]);
         }
-
+        // dd($request->all());
         DB::beginTransaction();
         try{
             if (intval($request->loan_type_id) == 1) {
@@ -129,7 +137,7 @@ class LoanController extends Controller
                         CalcShortTermLoan::class,
                         CreateLoan::class,
                         CreateInterestQuarterNMonth::class,
-                        // CreateLoanJournal::class,
+                        CreateLoanJournal::class,
                         // CreateInstallmentQuarterJournal::class
                     ])
                     ->then(function($data) use ($request) {
@@ -155,7 +163,26 @@ class LoanController extends Controller
                         ]);
 
                     });
-            } else {
+            }elseif (intval($request->loan_type_id) == 3) {
+                $result = $this->_loanService->storeLease($request);
+                DB::commit();
+                if($result)
+                {
+                    session()->flash('message', "Loan has been saved successfully");
+                    session()->flash('alert-type', 'success');
+                    return response()->json([
+                        'success' => true
+                    ]);
+                }else{
+                    session()->flash('message', "Failed to save!");
+                    session()->flash('alert-type', 'error');
+                    return response()->json([
+                        'success' => false
+                    ]);
+                }
+
+
+            }else {
                 $loan = Loan::create($request->except(['attachments']));
 
                 $attachments = [];
@@ -176,7 +203,7 @@ class LoanController extends Controller
                     'success' => true
                 ]);
             }
-            
+
         } catch (\Throwable $th){
             DB::rollback();
             return response()->json([
@@ -319,8 +346,8 @@ class LoanController extends Controller
             $data = [];
             $data['cycle'] = 'monthly';
             // dd($loan->stlInterests->where('cycle', 'quarterly'));
-            if ($loan->stlInterests->where('cycle', 'monthly')->count() > 0) {
-                $monthly = $loan->stlInterests->where('cycle', 'monthly')->last();
+            if ($loan->interests->where('cycle', 'monthly')->count() > 0) {
+                $monthly = $loan->interests->where('cycle', 'monthly')->last();
 
                 // dd($date->addDays(31)->endOfMonth());
                 $endOfInstallmentDate = $date->endOfMonth();
@@ -330,8 +357,8 @@ class LoanController extends Controller
                 }
                 // dd($endOfInstallmentDate);
 
-                $alreadyExists = FinShortTermLoanInterest::where('installment_at', $endOfInstallmentDate->format('Y-m-d'))->where('loan_id', $loan->id)->where("cycle", "monthly")->exists();
-                
+                $alreadyExists = LoanInterest::where('installment_at', $endOfInstallmentDate->format('Y-m-d'))->where('loan_id', $loan->id)->where("cycle", "monthly")->exists();
+
                 if ($alreadyExists) continue;
 
                 $data['installment_at'] = $endOfInstallmentDate->format('Y-m-d');
@@ -339,10 +366,10 @@ class LoanController extends Controller
                 $data['num_of_days'] = $endOfInstallmentDate->diffInDays(Carbon::parse($monthly->installment_at));
                 $data['interest_amount'] = number_format($data['num_of_days'] * $loan->daily_interest_rate, 2, '.', '');
                 $data['remarks'] = '';
-                $data['status'] = FinShortTermLoanInterest::STATUS_DRAFT;
-                
-                $x = $loan->stlInterests()->create($data);
-                if ($x != false && $x instanceof FinShortTermLoanInterest) {
+                $data['status'] = LoanInterest::STATUS_DRAFT;
+
+                $x = $loan->interests()->create($data);
+                if ($x != false && $x instanceof LoanInterest) {
                     $returnable['loans'][] = [
                         'name' => $loan->name,
                         'code' => $loan->code,
@@ -365,10 +392,10 @@ class LoanController extends Controller
                 $data['num_of_days'] = $endOfInstallmentDate->diffInDays(Carbon::parse($loan->draw_date));
                 $data['interest_amount'] = number_format($data['num_of_days'] * $loan->daily_interest_rate, 2, '.', '');
                 $data['remarks'] = '';
-                $data['status'] = FinShortTermLoanInterest::STATUS_DRAFT;
+                $data['status'] = LoanInterest::STATUS_DRAFT;
 
-                $x = $loan->stlInterests()->create($data);
-                if ($x != false && $x instanceof FinShortTermLoanInterest) {
+                $x = $loan->interests()->create($data);
+                if ($x != false && $x instanceof LoanInterest) {
                     $returnable['loans'][] = [
                         'name' => $loan->name,
                         'code' => $loan->code,

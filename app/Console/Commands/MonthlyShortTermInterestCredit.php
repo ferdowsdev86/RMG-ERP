@@ -6,7 +6,7 @@ use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use App\Services\Finance\FinanceService;
-use App\Models\PmsModels\Accounts\FinShortTermLoanInterest;
+use App\Models\PmsModels\Accounts\LoanInterest;
 
 class MonthlyShortTermInterestCredit extends Command
 {
@@ -47,10 +47,10 @@ class MonthlyShortTermInterestCredit extends Command
     {
         DB::beginTransaction();
         try {
-            $installments = FinShortTermLoanInterest::
+            $installments = LoanInterest::
 							where('installment_at', Carbon::now()->format('Y-m-d'))
 							->where('cycle', 'monthly')
-							->where('status', FinShortTermLoanInterest::STATUS_DRAFT)
+							->where('status', LoanInterest::STATUS_DRAFT)
 							->get();
 
             foreach($installments as $installment) {
@@ -87,7 +87,7 @@ class MonthlyShortTermInterestCredit extends Command
 
                 $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'LOAN', $item_data,$exchangeRateId, 0, 0, 0, '', $json_data);
 
-                $installment->status = FinShortTermLoanInterest::STATUS_CREDITED_ON_JOURNAL;
+                $installment->status = LoanInterest::STATUS_CREDITED_ON_JOURNAL;
                 $installment->save();
 
                 DB::commit();
@@ -96,10 +96,10 @@ class MonthlyShortTermInterestCredit extends Command
             }
         } catch (\Exception $exception) {
             DB::rollBack();
-            
+
             return response()->json(['message' => $exception->getMessage()], 500);
         }
-        
+
         return 0;
     }
 }

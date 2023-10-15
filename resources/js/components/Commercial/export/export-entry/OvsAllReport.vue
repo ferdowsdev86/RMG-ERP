@@ -294,15 +294,15 @@
                                                             <td><b>L/C NO.</b></td>
                                                             <td>:&nbsp;&nbsp;<b>{{item.elc_no}}</b></td>
                                                         </tr>
-                                                        <tr v-for="(po,i) in item.packing_heading" :key="i">
+                                                        <tr v-for="(po,i) in item.packing_heading" :key="i+'_1'">
                                                             <td v-if="i==0" :rowspan="item.packing_heading.length" style="vertical-align: top;"><b>STLYE NO.</b></td>
                                                             <td style="vertical-align: top;"><b>{{po}}</b></td>
                                                         </tr>
-                                                        <tr v-for="(gdesc,i) in item.garment_description" :key="i">
+                                                        <tr v-for="(gdesc,i) in item.garment_description" :key="i+'_2'">
                                                             <td v-if="i==0" :rowspan="item.garment_description.length" style="vertical-align: top;"><b>ITEM DESCRIPTION</b></td>
                                                             <td style="vertical-align: top;"><b>{{gdesc}}</b></td>
                                                         </tr>
-                                                        <tr v-for="(fdesc,i) in item.fabric_description" :key="i">
+                                                        <tr v-for="(fdesc,i) in item.fabric_description" :key="i+'_3'">
                                                             <td v-if="i==0" :rowspan="item.fabric_description.length" style="vertical-align: top;"><b>ITEM FABRICATION</b></td>
                                                             <td style="vertical-align: top;"><b>{{fdesc}}</b></td>
                                                         </tr>

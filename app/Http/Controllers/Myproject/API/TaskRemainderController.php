@@ -51,7 +51,7 @@ class TaskRemainderController extends Controller
                 CreateOrUpdateNotification('',$task->user_id,$message,'unread','','');
             }
         }
-        
+
         return response()->json([
             'message' => 'Notification send successfully',
             'tasks' => $tasks,

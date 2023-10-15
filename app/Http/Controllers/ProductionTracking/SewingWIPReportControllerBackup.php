@@ -16,7 +16,7 @@ use Excel;
 use DB;
 use Carbon\Carbon;
 
-class SewingWIPReportController extends Controller
+class SewingWIPReportControllerBackup extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -34,7 +34,7 @@ class SewingWIPReportController extends Controller
                 'current_date' => date('Y-m-d', strtotime('-1 day')),
                 'floors' => collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id')
                    ];
-          
+
           return view('production.sewing-wip-report.index', compact('data'));
         } catch (\Exception $exception) {
 
@@ -117,7 +117,7 @@ class SewingWIPReportController extends Controller
      */
     public function getDailyProductionData(Request $request)
     {
-    
+
         $data['type'] = 'error';
         try {
 
@@ -145,11 +145,11 @@ class SewingWIPReportController extends Controller
                 ->where('hr_floor_id',$request->floor_id)
                 ->first()->hr_floor_name;
             }
-           
-            $data['heading'] =  ['unit_name'=>$unitName, 'production_date'=>date("d-M-Y", strtotime($request->production_date)),'floor_name'=>$floorName]; 
-           
 
-               
+            $data['heading'] =  ['unit_name'=>$unitName, 'production_date'=>date("d-M-Y", strtotime($request->production_date)),'floor_name'=>$floorName];
+
+
+
             $getTarget = DB::table('pt_sewing_daily_line_targets')
                 ->select('id','hr_unit_id', 'hr_floor_id', 'hr_line_id', 'production_date', 'hour', 'target_qty')
                 ->where('hr_unit_id',$request->unit_id)
@@ -178,9 +178,9 @@ class SewingWIPReportController extends Controller
                 ->leftJoin('pt_sewing_daily_line_targets as t','p.pt_daily_line_target_id', 't.id')
                 ->whereIn('p.pt_daily_line_target_id', $targetId)
                 ->where('p.mr_operation_type_id', 2);
-           
+
             $getProduction = $prodQuery->get();
-       
+
             $getProductionId = collect($getProduction)->unique('pt_daily_line_target_id')->pluck('pt_daily_line_target_id')->all();
 
             $productionDate = $request->production_date;
@@ -204,7 +204,7 @@ class SewingWIPReportController extends Controller
                             ->where('p.out_status', '==', 0)
                             ->groupBy('group_key')
                             ->get();
-          
+
             $styleNullId = array_diff($targetId->all(), $getProductionId);
             if(count($styleNullId)>0)
             {
@@ -221,10 +221,10 @@ class SewingWIPReportController extends Controller
             })->reject(function ($value) {
                 return ($value->totalInQty < $value->totalOutQty) || ($value->totalInQty == 0) || ($value->totalInQty == $value->totalOutQty);
             });
-          
+
 
             $prodData = collect($getTarget)->sortBy('line_name')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData){
-                
+
                 return collect($f)->map(function($l)use($floor, $line,$detailsProData){
                     $l->value = collect($detailsProData)->where('hr_line_id', $l->hr_line_id)->values();
                     $l->floor_name = $floor[$l->hr_floor_id]['hr_floor_name'];
@@ -240,7 +240,7 @@ class SewingWIPReportController extends Controller
                     return $l;
                 })->values();
             })->values();
-           
+
             $data['value'] = $prodData;
             $data['type'] = 'success';
         } catch (\Throwable $th) {
@@ -254,7 +254,7 @@ class SewingWIPReportController extends Controller
     public function sewingWIPReportExcel (Request $request)
     {
         //
-       
+
         $data['type'] = 'error';
         try {
 
@@ -276,9 +276,9 @@ class SewingWIPReportController extends Controller
                 ->where('hr_floor_id',$request->floor_id)
                 ->first()->hr_floor_name;
             }
-           
-            $heading =  ['unit_name'=>$unitName, 'production_date'=>date("d-M-Y", strtotime($request->production_date)),'floor_name'=>$floorName]; 
-           
+
+            $heading =  ['unit_name'=>$unitName, 'production_date'=>date("d-M-Y", strtotime($request->production_date)),'floor_name'=>$floorName];
+
             $getTarget = DB::table('pt_sewing_daily_line_targets')
                 ->select('id','hr_unit_id', 'hr_floor_id', 'hr_line_id', 'production_date', 'hour', 'target_qty')
                 ->where('hr_unit_id',$request->unit_id)
@@ -307,9 +307,9 @@ class SewingWIPReportController extends Controller
                 ->leftJoin('pt_sewing_daily_line_targets as t','p.pt_daily_line_target_id', 't.id')
                 ->whereIn('p.pt_daily_line_target_id', $targetId)
                 ->where('p.mr_operation_type_id', 2);
-           
+
             $getProduction = $prodQuery->get();
-       
+
             $getProductionId = collect($getProduction)->unique('pt_daily_line_target_id')->pluck('pt_daily_line_target_id')->all();
 
             $productionDate = $request->production_date;
@@ -333,7 +333,7 @@ class SewingWIPReportController extends Controller
                             ->where('p.out_status', '==', 0)
                             ->groupBy('group_key')
                             ->get();
-          
+
             $styleNullId = array_diff($targetId->all(), $getProductionId);
             if(count($styleNullId)>0)
             {
@@ -350,10 +350,10 @@ class SewingWIPReportController extends Controller
             })->reject(function ($value) {
                 return ($value->totalInQty < $value->totalOutQty) || ($value->totalInQty == 0) || ($value->totalInQty == $value->totalOutQty);
             });
-          
+
 
             $dailyProductionStatusData = collect($getTarget)->sortBy('line_name')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData){
-                
+
                 return collect($f)->map(function($l)use($floor, $line,$detailsProData){
                     $l->value = collect($detailsProData)->where('hr_line_id', $l->hr_line_id)->values();
                     $l->floor_name = $floor[$l->hr_floor_id]['hr_floor_name'];
@@ -369,15 +369,15 @@ class SewingWIPReportController extends Controller
                     return $l;
                 })->values();
             })->values();
-            
+
          $data['type'] = 'success';
-       
+
          return Excel::download(
             new SewingWIPReportExcel($dailyProductionStatusData,$heading),
             'sewing-wip-report.xlsx'
         );
-        
-          
+
+
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
         }

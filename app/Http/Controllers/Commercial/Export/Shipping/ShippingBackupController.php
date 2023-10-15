@@ -7,7 +7,7 @@ use DB;
 use Illuminate\Http\Request;
 use App\Models\Commercial\Export\StuffingLocation;
 
-class ShippingController extends Controller
+class ShippingBackupController extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -34,7 +34,7 @@ class ShippingController extends Controller
         DB::raw("COALESCE(byr.b_name,buyer.b_name) as b_name"),'c.cnt_name')
         ->orderByDesc('e.id')
         ->get();
-        
+
         $data['permission'] = auth()->user()->hasRole('C&F Admin');
 
         return view('commercial.export.shipping.index', compact('data'));

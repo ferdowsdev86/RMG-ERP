@@ -36,12 +36,28 @@
 
         <div class="panel panel-info">
             <div class="panel-body">
-                <p style="text-align: center;">
-                    <b>Unit : {{ input_field.unit_name }}</b>
-                </p>
-                <p style="text-align: center;">
-                    <b>Date : {{ input_field.production_date }}</b>
-                </p>
+                <div class="row">
+                    <div class="col-4"></div>
+                    <div class="col-4">
+                        <p style="text-align: center;">
+                            <b>Unit : {{ input_field.unit_name }}</b>
+                        </p>
+                        <p style="text-align: center;">
+                            <b>Date : {{ input_field.production_date }}</b>
+                        </p>
+                    </div>
+                    <div class="col-4">
+                        <div class="d-flex flex-row-reverse bd-highlight w-100">
+                            <div class="bd-highlight">
+                                <a type="button" class="btn btn-success btn-sm"
+                                    :href="'/ind_eng/top_sheet_excel_data/' + fields.unit_id + '/' + fields.production_date"
+                                    tabindex="0" style="color: white;" target="_blank">
+                                    <i class="fa fa-file-excel-o"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
                 <div class="table-responsive">
                     <table class="table table-hover table-bordered table-sm">
@@ -139,12 +155,13 @@
                                     </td>
                                     <td>{{ item.earn_mtd }}</td>
                                     <td>{{ item.cost_mtd }}</td>
-                                    <td :class="(parseFloat(item.earn_mtd == null || isNaN(item.earn_mtd) ? 0 : parseFloat(item.earn_mtd)) - parseFloat(item.cost_mtd == null || isNaN(item.cost_mtd) ? 0 : parseFloat(item.cost_mtd))) < 0 ? 'text-danger' : 'text-success'">
+                                    <td
+                                        :class="(parseFloat(item.earn_mtd == null || isNaN(item.earn_mtd) ? 0 : parseFloat(item.earn_mtd)) - parseFloat(item.cost_mtd == null || isNaN(item.cost_mtd) ? 0 : parseFloat(item.cost_mtd))) < 0 ? 'text-danger' : 'text-success'">
                                         {{
                                             parseFloat(parseFloat(item.earn_mtd == null || isNaN(item.earn_mtd) ? 0 :
                                                 parseFloat(item.earn_mtd)) -
-                                            parseFloat(item.cost_mtd == null || isNaN(item.cost_mtd) ? 0 :
-                                                parseFloat(item.cost_mtd))).toFixed(2)
+                                                parseFloat(item.cost_mtd == null || isNaN(item.cost_mtd) ? 0 :
+                                                    parseFloat(item.cost_mtd))).toFixed(2)
                                         }}
                                     </td>
 

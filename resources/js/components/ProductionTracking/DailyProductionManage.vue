@@ -38,8 +38,13 @@
                                             <strong v-if="fields.opr_id === '1'">Cutting </strong> 
                                             <strong v-else-if="fields.opr_id === '2'">Sewing </strong> 
                                             <strong v-else-if="fields.opr_id === '3'">Finishing </strong> 
-                                            <strong v-else-if="fields.opr_id === '9'">Wash </strong> 
-                                            <strong>In</strong>
+                                            <strong v-else-if="fields.opr_id === '9'">Wash </strong>
+                                            <template v-if="fields.opr_id == '9'">
+                                                <strong>Send</strong>
+                                            </template>
+                                            <template v-else>
+                                                <strong>In</strong>
+                                            </template>
                                         </label>
                                     </div>
                                     <div class="form-check form-check-inline">
@@ -50,7 +55,12 @@
                                             <strong v-else-if="fields.opr_id === '2'">Sewing </strong> 
                                             <strong v-else-if="fields.opr_id === '3'">Finishing </strong> 
                                             <strong v-else-if="fields.opr_id === '9'">Wash </strong> 
-                                            <strong>Production</strong>
+                                            <template v-if="fields.opr_id == '9'">
+                                                <strong>Receive</strong>
+                                            </template>
+                                            <template v-else>
+                                                <strong>Production</strong>
+                                            </template>
                                         </label>
                                     </div>
 
@@ -488,8 +498,13 @@
                                                                 step="any" disabled>
                                                         </td>
                                                         <td v-if="fields.status == 'Out'">
-                                                            <button type="button" class="btn btn-success"  v-if="pro.out_status==1" @click="outStatus(0,pro)">Yes</button>
-                                                            <button type="button" class="btn btn-danger"   v-else @click="outStatus(1,pro)">No</button>
+                                                            <template v-if="pro.closable">
+                                                                <button type="button" class="btn btn-success"  v-if="pro.out_status==1" @click="outStatus(0,pro)">Yes</button>
+                                                                <button type="button" class="btn btn-danger"   v-else @click="outStatus(1,pro)">No</button>
+                                                            </template>
+                                                            <template v-else>
+                                                                <span :title="pro.last_production_date">-</span>
+                                                            </template>
                                                         </td>
                                                         <td v-if="fields.status == 'In' && fields.opr_id != 1">
                                                             {{ pro.totalQty }}</td>

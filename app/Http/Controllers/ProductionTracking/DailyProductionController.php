@@ -124,6 +124,25 @@ class DailyProductionController extends Controller
             }
            
             $getProduction = $prodQuery->get();
+
+            $maxProductionDates = null;
+            if($request->status == 'Out') {
+                $pos = [];
+                $lines = [];
+                collect($getProduction)->map(function ($dp) use (&$pos, &$lines) {
+                    $pos[] = $dp->po_id;
+                    $lines[] = $dp->hr_line_id;
+                });
+
+                $maxProductionDates = DB::table('daily_productions as dp')
+                    ->select('pt.hr_line_id', 'dp.po_id', DB::raw('MAX(dp.prod_date) as last_production_at'), DB::raw("CONCAT_WS('-',pt.hr_line_id, dp.po_id) as group_key"))
+                    ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                    ->where('dp.mr_operation_type_id', $request->opr_id)
+                    ->whereIn('dp.po_id', $pos)
+                    ->whereIn('pt.hr_line_id', $lines)
+                    ->groupBy("group_key")->get()->keyBy('group_key');
+            }
+            
            
             $poWiseProd = collect($getProduction)->where('status', 'Out')->groupBy('po_id', true)->map(function($q){
                 return $q->po_qty = collect($q)->sum('prod_qty')??0;
@@ -183,8 +202,19 @@ class DailyProductionController extends Controller
             }
             $detailsProData = collect($getProduction)->groupBy(function($item, $key) use ($floor, $line, $color, $productionData, $getTarget, $status, $poWiseProd, $productionDate, $operationId, $poSizeQty, $poSizeQtyExists,$getDailyProductionAllData, $groupProdSum, $getPoSizeQtyExists, $lineLoading) {
                 return $item->pt_daily_line_target_id.'-'.$item->po_id.'-'.$item->clr_id;
-            })->map(function($q) use ($floor, $line, $color, $productionData, $getTarget, $status, $poWiseProd, $productionDate, $operationId, $poSizeQty, $poSizeQtyExists,$getDailyProductionAllData, $groupProdSum, $getPoSizeQtyExists, $turnOfSize, $lineLoading) {
+            })->map(function($q) use ($floor, $line, $color, $productionData, $getTarget, $status, $poWiseProd, $productionDate, $operationId, $poSizeQty, $poSizeQtyExists,$getDailyProductionAllData, $groupProdSum, $getPoSizeQtyExists, $turnOfSize, $lineLoading, $maxProductionDates) {
                 $p = clone $q->first();
+                
+                if (!is_null($maxProductionDates)) {
+                    $maxProdDate = $maxProductionDates[$p->hr_line_id . "-" . $p->po_id] ?? "";
+                
+                    $p->last_production_date = $maxProdDate->last_production_at;
+                    $p->closable = false; // ability to not show in wip report
+                    if ($maxProdDate->last_production_at == $p->prod_date) {
+                        $p->closable = true;    
+                    }
+                }
+                
                 
                 unset($p->prod_qty, $p->status, $p->washing_status, $p->created_by, $p->created_at, $p->updated_at);
                 $target = $getTarget[$p->pt_daily_line_target_id] ?? '';
@@ -312,6 +342,7 @@ class DailyProductionController extends Controller
                     return $l;
                 })->values();
             })->values();
+            
             $data['value'] = $prodData;
             return response()->json($data);
         } catch (\Exception $e) {

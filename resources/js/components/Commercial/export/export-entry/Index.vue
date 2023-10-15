@@ -113,11 +113,17 @@
                                                                             class="text-success fa fa-file-text bigger-120"></i>
                                                                         <span class="text-black">View</span>
                                                                     </a>
-                                                                    <a v-if="attributes.invoice_view && parseInt(row.b_id) === 51" type="button"
+                                                                    <!-- <a v-if="attributes.invoice_view && parseInt(row.b_id) === 51" type="button"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="viewWeightListReport(row)"><i
                                                                             class="text-info fa fa-file-text bigger-120"></i>
                                                                         <span class="text-black">Weight List Report</span>
+                                                                    </a> -->
+                                                                    <a v-if="attributes.invoice_view && parseInt(row.b_id) === 51" type="button"
+                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="ovsAllReport(row.id)"><i
+                                                                            class="text-info fa fa-file-text bigger-120"></i>
+                                                                        <span class="text-black">ALL Report</span>
                                                                     </a>
                                                                     <a v-if="attributes.invoice_view && parseInt(row.b_id) === 56" type="button"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
@@ -2251,7 +2257,7 @@
 
 
         <ViewModal v-if="viewModal" :item="viewData"
-        @hideModal="viewModal = false" />
+        @hideModal="viewModal = false" @showAllReport="ovsReportShow" />
 
         <SanmarReportModal v-if="viewSanmarReportModal" :item="viewReportData"
         @hideModal="viewSanmarReportModal = false" />

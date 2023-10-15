@@ -5,9 +5,9 @@ namespace App\Models\PmsModels\Accounts;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class FinShortTermLoanInterest extends Model
+class LoanInterest extends Model
 {
-	protected $table = 'pms.fin_stl_interests';
+	protected $table = 'pms.loan_interests';
     public $timestamps = false;
 	protected $primaryKey = 'id';
     protected $guarded = [];

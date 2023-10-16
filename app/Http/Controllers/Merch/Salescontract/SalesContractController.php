@@ -1696,9 +1696,10 @@ class SalesContractController extends Controller
     {
         $buyer = Buyer::pluck("b_name", "b_id");
         $file = DB::table("cm_file")->get()->pluck("file_no", "id");
+        $bank = DB::table("bank")->get()->pluck("bank_name", "id");
         $unit = Unit::pluck("hr_unit_name", "hr_unit_id");
         $sales = SalesContract::where("id", $id)->first();
-        //  dd($id);
+
 
         $amend = SalesContractAmend::where("cm_sales_contract_id", $id)
             ->get()
@@ -1739,7 +1740,7 @@ class SalesContractController extends Controller
                 "amendData",
                 "total_qty",
                 "total_value",
-                'last_amend_lock_status','file'
+                'last_amend_lock_status','file','bank'
             )
         );
     }

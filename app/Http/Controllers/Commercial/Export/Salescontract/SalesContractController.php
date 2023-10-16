@@ -1227,8 +1227,10 @@ class SalesContractController extends Controller
         ->leftJoin('bank_branch AS bb','sc.lc_bank_branch_id','bb.id')
         ->leftJoin('bank AS bn','sc.lc_open_bank_id','bn.id')
         ->leftJoin('cm_file AS f','sc.file_no_id','f.id')
-        ->leftJoin('hr_unit AS u','sc.hr_unit_id','u.hr_unit_id')
+        ->leftJoin('hr_unit AS u','f.hr_unit','u.hr_unit_id')
         ->select('sc.lc_contract_no',DB::raw('DATE_FORMAT(sc.contract_issue_date,"%d-%b-%Y") as contract_date'),
+        DB::raw('DATE_FORMAT(sc.lsd,"%d-%b-%Y") as lsd'),
+        DB::raw('DATE_FORMAT(sc.close_date,"%d-%b-%Y") as expiry_date'),
         'f.file_no','bn.bank_name',DB::raw("STRIP_TAGS(bb.address) as bank_address"),'b.b_name','b.b_shortname','u.hr_unit_name',
         'u.hr_unit_short_name','sc.mr_buyer_b_id','u.hr_unit_address','u.hr_unit_telephone','u.hr_unit_logo','sc.lc_contract_type')
         ->where('sc.id',$request->sc_id)
@@ -1252,7 +1254,8 @@ class SalesContractController extends Controller
             ->orderBy('amend_no','asc')
             ->first();
            $sales_contract->amend_value = number_format(abs($sales_contract_amend->contract_value - $sales_contract_prev_amend->contract_value),2,'.',',');
-           $sales_contract->inc_dec = ($sales_contract_amend->contract_value - $sales_contract_prev_amend->contract_value) > 0 ? 'Increase' : 'Descrease';
+           $diff_value = ($sales_contract_amend->contract_value - $sales_contract_prev_amend->contract_value);
+           $sales_contract->inc_dec =  $diff_value == 0 ? 'Description' : ($diff_value > 0 ? 'Increase Value' : 'Descrease Value');
         }else
         {
             $sales_contract->amend_value = number_format($sales_contract_amend->contract_value,2,'.',',');

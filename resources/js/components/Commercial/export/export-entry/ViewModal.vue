@@ -1037,31 +1037,31 @@
                                         <tr>
                                             <td width="20%"><b>Total Qty</b></td>
                                             <td width="2%"><b>:</b></td>
-                                            <td width="20%" style="text-align:right;"><b>{{item.qty}} Pcs</b></td>
+                                            <td width="20%" style="text-align:right;"><b>{{weightReportData.qty}} Pcs</b></td>
                                             <td width="78%"></td>
                                         </tr>
                                         <tr>
                                             <td width="20%"><b>Total Ctn</b></td>
                                             <td width="2%"><b>:</b></td>
-                                            <td width="20%" style="text-align:right;"><b>{{item.carton}} CTN</b></td>
+                                            <td width="20%" style="text-align:right;"><b>{{weightReportData.carton}} CTN</b></td>
                                             <td width="78%"></td>
                                         </tr>
                                         <tr>
                                             <td width="20%"><b>Total Net Wt.</b></td>
                                             <td width="2%"><b>:</b></td>
-                                            <td width="20%" style="text-align:right;"><b>{{parseFloat(item.net_weight).toFixed(2)}} KGS</b></td>
+                                            <td width="20%" style="text-align:right;"><b>{{parseFloat(weightReportData.net_weight).toFixed(2)}} KGS</b></td>
                                             <td width="78%"></td>
                                         </tr>
                                         <tr>
                                             <td width="20%"><b>Total Gross Wt.</b></td>
                                             <td width="2%"><b>:</b></td>
-                                            <td width="20%" style="text-align:right;"><b>{{parseFloat(item.gross_weight).toFixed(2)}} KGS</b></td>
+                                            <td width="20%" style="text-align:right;"><b>{{parseFloat(weightReportData.gross_weight).toFixed(2)}} KGS</b></td>
                                             <td width="78%"></td>
                                         </tr>
                                         <tr>
                                             <td width="20%"><b>Total CBM</b></td>
                                             <td width="2%"><b>:</b></td>
-                                            <td width="20%" style="text-align:right;"><b>{{parseFloat(item.cbm).toFixed(2)}} CBM</b></td>
+                                            <td width="20%" style="text-align:right;"><b>{{parseFloat(weightReportData.cbm).toFixed(2)}} CBM</b></td>
                                             <td width="78%"></td>
                                         </tr>
                                     </tbody>

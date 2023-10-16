@@ -51,7 +51,7 @@
 
                                                             this first bill of exchange (second being unpaid) Pay to {{ item.lean_bank }}, {{ item.lean_bank_address }}. Or order the sum of</p>
                                                         <p>U.S. {{ item.total_value_in_words }} </p>
-                                                        <p style="text-align: justify;">Value received and charge the same to account of {{ item.buyer_bank }}, {{ item.buyer_bank_address }} <br />Down under: {{ item.address }}</p>
+                                                        <p style="text-align: justify;">Value received and charge the same to account of {{ item.address }} <br />Drawn under: {{ item.buyer_bank }}, {{ item.buyer_bank_address }}</p>
                                                         <div style="margin-left: 100px;">
                                                             <table>
                                                                 <tbody>
@@ -97,7 +97,7 @@
                                                             </span> this second bill of exchange (first being unpaid) Pay to {{ item.lean_bank }}, {{ item.lean_bank_address }}. Or order the sum of
                                                         </p>
                                                         <p>U.S. {{ item.total_value_in_words }} </p>
-                                                        <p style="text-align: justify;">Value received and charge the same to account of {{ item.buyer_bank }}, {{ item.buyer_bank_address }} <br />Down under: {{ item.address }}</p>
+                                                        <p style="text-align: justify;">Value received and charge the same to account of {{ item.address }} <br />Drawn under: {{ item.buyer_bank }}, {{ item.buyer_bank_address }}</p>
                                                         <div style="margin-left: 100px;">
                                                             <table>
                                                                 <tbody>

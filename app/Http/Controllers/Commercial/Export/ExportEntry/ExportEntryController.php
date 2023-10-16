@@ -1623,21 +1623,21 @@ class ExportEntryController extends Controller
         }
 
 
-        $decleration = DB::table('mbmcomm.cm_declaration')
-            ->where(['buyer_id' => $export->mr_buyer_b_id, 'country_id' => $export->country_id])
-            ->first();
-        $export->decleration = false;
-        if ($decleration) {
-
+        // $decleration = DB::table('mbmcomm.cm_declaration')
+        //     ->where(['buyer_id' => $export->mr_buyer_b_id, 'country_id' => $export->country_id])
+        //     ->first();
+        // $export->decleration = false;
+        // if ($decleration) {
+            $export->decleration = true;
             $decleration_data = DB::table('mbmcomm.cm_unit_setup')
                 ->select('rex_no', DB::raw('DATE_FORMAT(rex_date,"%d-%m-%Y") as rex_date'))
                 ->where(['unit_id' => $export->hr_unit_id])
                 ->first();
             if ($decleration_data) {
-                $export->decleration = true;
+
                 $export->decleration_data = $decleration_data;
             }
-        }
+        // }
 
         $exp_po = DB::table('mbmcomm.export_child_po_info as a')
             ->leftJoin('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')

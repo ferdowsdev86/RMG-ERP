@@ -77,8 +77,7 @@ class ExportInvoiceExport extends DefaultValueBinder implements FromView, WithHe
         elseif ($export->mr_buyer_b_id == 162)
         {
             return view('commercial.export.export_data.sixpm-invoice-excel', compact('export'));
-        }
-        else
+        } else
         {
             return view('commercial.export.export_data.invoice-excel', compact('export'));
         }

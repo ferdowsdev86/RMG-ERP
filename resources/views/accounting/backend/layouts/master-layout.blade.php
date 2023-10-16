@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 @include('accounting.backend.layouts.head')
+<script src="{{ asset('assets/js/jquery.min.js') }}" type="text/javascript"></script> 
 <body>
     <!------------------------------------------------------------------------------------------------>
     @include('accounting.backend.layouts.pre-loader')
@@ -40,7 +41,7 @@
 </script>
 @yield('page-script')
 @include('accounting.backend.layouts.toster-script')
-@include('contextmenu')
+<!-- @include('contextmenu') -->
 </body>
 
 </html>

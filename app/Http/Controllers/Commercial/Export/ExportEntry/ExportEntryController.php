@@ -32,6 +32,7 @@ class ExportEntryController extends Controller
     public function __construct()
     {
         ini_set('zlib.output_compression', 1);
+        ini_set('max_execution_time', 800);
     }
 
     public function index()
@@ -232,7 +233,7 @@ class ExportEntryController extends Controller
             if ($export) {
                 if (count($request->po_list) > 0) {
                     foreach ($request->po_list as $po) {
-                       
+
                         $po_collection = collect($po)->except([
                             "po_id", "po_no", "order_id", "order_no", "n_n_weight", "upx", "upx_uom", "order_uom",
                             "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item","hs_code_id", "cnt_name",
@@ -264,7 +265,7 @@ class ExportEntryController extends Controller
 
                         if ($purchase_order) {
 
-                            $export_qty = ($purchase_order->export_qty ?? 0) + ($po['invoice_qty'] ?? 0);
+                            $export_qty = $purchase_order->export_qty > 0 ? ($purchase_order->export_qty ?? 0) + ($po['invoice_qty'] ?? 0) : $po['invoice_qty'];
                             if ($export_qty >= ($purchase_order->po_qty + ($purchase_order->po_qty * (5/100)))) {
                                 $export_status = 1;
                             } elseif ($export_qty > 0 && $export_qty < ($purchase_order->po_qty + ($purchase_order->po_qty * (5/100)))) {
@@ -578,7 +579,7 @@ class ExportEntryController extends Controller
 
                                 $purchase_order = PurchaseOrder::findOrFail($po['po_id']);
                                 if ($purchase_order) {
-                                    $export_qty = ($purchase_order->export_qty ?? 0) - ($old_qty ?? 0);
+                                    $export_qty = $purchase_order->export_qty > 0 ? $purchase_order->export_qty - ($old_qty ?? 0) : 0;
                                     $export_qty += $po['invoice_qty'] ?? 0;
                                     if ($export_qty >= ($purchase_order->po_qty + ($purchase_order->po_qty * (5/100)))) {
                                         $export_status = 1;
@@ -593,6 +594,7 @@ class ExportEntryController extends Controller
                                         'export_qty' => $export_qty,
                                         'export_status' => $request->buyer_id == 51 ? 1 : $export_status,
                                     ]);
+
                                 }
                             } else {
                                 $po_collection = collect($po)->except([
@@ -627,7 +629,7 @@ class ExportEntryController extends Controller
                                 }
                                 $purchase_order = PurchaseOrder::findOrFail($po['po_id']);
                                 if ($purchase_order) {
-                                    $export_qty = ($purchase_order->export_qty ?? 0) - ($old_qty ?? 0);
+                                    $export_qty = $purchase_order->export_qty > 0 ? ($purchase_order->export_qty ?? 0) - ($old_qty ?? 0) : 0;
                                     $export_qty += $po['invoice_qty'] ?? 0;
                                     if ($export_qty >= ($purchase_order->po_qty + ($purchase_order->po_qty * (5/100)))) {
                                         $export_status = 1;
@@ -904,10 +906,10 @@ class ExportEntryController extends Controller
                 'a.carton_qty',
                 'a.value',
                 // 'd.carton_size',
-                DB::raw("COALESCE(a.size,d.carton_size) as carton_size"),
+                'a.size as carton_size',
                 'a.hs_code_id',
                 'a.fabric_description',
-                'a.garment_description',
+                'a.garment_description',DB::raw("REPLACE(d.remarks,'_','/') as job_no"),
                 DB::raw("(CASE WHEN d.po_type= 'regular' THEN m.clr_name ELSE d.remarks END) as pc9"),'m.clr_code',
                 'd.buyer_contract',
                 'a.sl_no',
@@ -1009,10 +1011,14 @@ class ExportEntryController extends Controller
                 return $size;
             })->values();
 
+        }
+
+        if($export->mr_buyer_b_id == 56 || $export->mr_buyer_b_id == 51)
+        {
             $containers = DB::table('mbmcomm.export_child_container')
-                ->where('export_master_id', $id)
-                ->orderBy('id', 'asc')
-                ->pluck('container_no');
+            ->where('export_master_id', $id)
+            ->orderBy('id', 'asc')
+            ->pluck('container_no');
 
             $export->container = collect($containers)->count() > 0 ? implode(', ', collect($containers)->all()) : "";
         }
@@ -1022,9 +1028,16 @@ class ExportEntryController extends Controller
         $buyer_contract = collect($exp_po)->pluck('buyer_contract')->all();
         $export->buyer_contract = count($buyer_contract) > 0 ? $buyer_contract[0] : "";
         $packing_data = collect([]);
-        $cat_no = collect($exp_po)->pluck('cat_no')->unique()->filter()->all();
+        $po_cats = collect([]);
+        foreach ($exp_po as $value) {
+            if($value->cat_no)
+            {
+                $catNo = explode(',',$value->cat_no);
+                $po_cats = collect($po_cats)->merge($catNo);
+            }
+        }
+        $cat_no = collect($po_cats)->unique()->filter()->all();
         $export->cat_no = count($cat_no) > 0 ? rtrim(implode(", ", $cat_no), ',') : "";
-
 
         $export->packing_hs_code = "";
         if ($export->mr_buyer_b_id == 51) {
@@ -1114,7 +1127,7 @@ class ExportEntryController extends Controller
                             $d->gender        = $sk;
                             $d->qty           = collect($s)->sum('qty');
                             $d->unit_price    = collect($s)->first()->unit_price;
-                            $d->description   = collect($s)->first()->garment_description;
+                            $d->description   = $sk."' ".str_replace($sk."'",'',collect($s)->first()->garment_description);
                             $d->composition   = collect($s)->first()->fabric_description;
                             $d->value         = number_format($d->qty * $d->unit_price, 2, '.', '');
                             $d->carton        = round(collect($s)->sum('carton_qty'));
@@ -1288,16 +1301,18 @@ class ExportEntryController extends Controller
                 $export->hs_code = '';
             }
         }
-        $declaration_hscode = collect($export_po)->map(function ($q) {
-            $hs_code = (object) [];
-            $hs_code->hs_code = substr($q->hs_code, 0, 4);
-            return $hs_code;
-        })
-            ->pluck('hs_code')
-            ->unique()
-            ->filter()
-            ->all();
-            $export->declaration_hscode = count($declaration_hscode) > 2 ? rtrim(implode(", ", $declaration_hscode), ',') : rtrim(implode(" & ", $declaration_hscode), '&');
+        $dec_hs_code = collect([]);
+
+        foreach ($export_po as $key => $value) {
+            $dec_hs_code = collect($dec_hs_code)->merge(explode(', ',$value->hs_code));
+        }
+
+        $declaration_hscode = collect($dec_hs_code)->unique()
+        ->filter()->map(function ($q) {
+            return substr($q, 0, 4);
+        })->all();
+
+        $export->declaration_hscode = count($declaration_hscode) > 2 ? rtrim(implode(", ", $declaration_hscode), ',') : rtrim(implode(" & ", $declaration_hscode), '&');
         if (count($order_code) > 0) {
             $export->order_code = str_replace('-', '/', rtrim(implode(", ", $order_code), ','));
         } else {
@@ -1506,7 +1521,7 @@ class ExportEntryController extends Controller
                     $headline->title = $hl;
                     $headline->carton = round(collect($psize)->where('headline', $hl)->sum('carton_qty'));
                     $headline->qty = collect($psize)->where('headline', $hl)->sum('qty');
-                   
+
                     $headline->sizes = [];
                     foreach ($sizes as $size) {
                         $psize_qty = collect($psize)->where('headline', $hl)->where('size', $size)->sum('qty');
@@ -1608,21 +1623,21 @@ class ExportEntryController extends Controller
         }
 
 
-        $decleration = DB::table('mbmcomm.cm_declaration')
-            ->where(['buyer_id' => $export->mr_buyer_b_id, 'country_id' => $export->country_id])
-            ->first();
-        $export->decleration = false;
-        if ($decleration) {
-
+        // $decleration = DB::table('mbmcomm.cm_declaration')
+        //     ->where(['buyer_id' => $export->mr_buyer_b_id, 'country_id' => $export->country_id])
+        //     ->first();
+        // $export->decleration = false;
+        // if ($decleration) {
+            $export->decleration = true;
             $decleration_data = DB::table('mbmcomm.cm_unit_setup')
                 ->select('rex_no', DB::raw('DATE_FORMAT(rex_date,"%d-%m-%Y") as rex_date'))
                 ->where(['unit_id' => $export->hr_unit_id])
                 ->first();
             if ($decleration_data) {
-                $export->decleration = true;
+
                 $export->decleration_data = $decleration_data;
             }
-        }
+        // }
 
         $exp_po = DB::table('mbmcomm.export_child_po_info as a')
             ->leftJoin('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
@@ -1701,7 +1716,7 @@ class ExportEntryController extends Controller
                     DB::raw("CASE WHEN cnt.cnt_code = 'ITALY' THEN 'OVS-IT'
                     WHEN cnt.cnt_code = 'WARM' THEN 'OVS-W'
                     WHEN cnt.cnt_code = 'COLD' THEN 'OVS-C'
-                    WHEN cnt.cnt_code = 'ZALANDO' THEN 'OVS-EZ'
+                    WHEN (cnt.cnt_code = 'ZALANDO' OR cnt.cnt_code = 'E-COMM ZALANDO,') THEN 'OVS-EZ'
                     WHEN cnt.cnt_code = 'MIDDLE EAST' THEN 'OVS-ME'
                     WHEN cnt.cnt_code = 'SOUTH EAST ASIA' THEN 'OVS-SA'
                     WHEN cnt.cnt_code = 'UPIM' THEN 'UPIM'
@@ -1711,7 +1726,7 @@ class ExportEntryController extends Controller
                     DB::raw("CONCAT(d.po_no,' ',(CASE WHEN cnt.cnt_code = 'ITALY' THEN 'OVS-IT'
                     WHEN cnt.cnt_code = 'WARM' THEN 'OVS-W'
                     WHEN cnt.cnt_code = 'COLD' THEN 'OVS-C'
-                    WHEN cnt.cnt_code = 'ZALANDO' THEN 'OVS-EZ'
+                    WHEN (cnt.cnt_code = 'ZALANDO' OR cnt.cnt_code = 'E-COMM ZALANDO,') THEN 'OVS-EZ'
                     WHEN cnt.cnt_code = 'MIDDLE EAST' THEN 'OVS-ME'
                     WHEN cnt.cnt_code = 'SOUTH EAST ASIA' THEN 'OVS-SA'
                     WHEN cnt.cnt_code = 'UPIM' THEN 'UPIM'
@@ -1732,7 +1747,7 @@ class ExportEntryController extends Controller
                     DB::raw("CASE WHEN cnt.cnt_code = 'ITALY' THEN '0'
                     WHEN cnt.cnt_code = 'WARM' THEN '1'
                     WHEN cnt.cnt_code = 'COLD' THEN '2'
-                    WHEN cnt.cnt_code = 'ZALANDO' THEN '3'
+                    WHEN (cnt.cnt_code = 'ZALANDO' OR cnt.cnt_code = 'E-COMM ZALANDO,') THEN '3'
                     WHEN cnt.cnt_code = 'MIDDLE EAST' THEN '4'
                     WHEN cnt.cnt_code = 'SOUTH EAST ASIA' THEN '5'
                     WHEN cnt.cnt_code = 'UPIM' THEN '6'
@@ -1742,8 +1757,12 @@ class ExportEntryController extends Controller
                 ->whereIn('c.mr_purchase_order_id', $export_po_ids)
                 ->orderBy('c.id', 'asc')
                 ->get();
+        $headings = collect([]);
+        foreach (collect($packing_list)->sortBy('headline_sorting')->groupBy('po_no') as $value) {
+            $headings = collect($headings)->merge(collect($value)->pluck('style')->unique()->values()->all());
+        }
 
-        $export->packing_heading  = collect($packing_list)->sortBy('headline_sorting')->pluck('style')->unique()->filter()->values()->all();
+        $export->packing_heading  = $headings;
         $export->garment_description  = collect($packing_list)->sortBy('headline_sorting')->sortBy('gender_sorting')->pluck('garment_description')->unique()->filter()->values()->all();
         // $export->gdescription = rtrim(implode(', ',$export->garment_description),', ');
         $export->fabric_description  = collect($packing_list)->sortBy('headline_sorting')->sortBy('gender_sorting')->pluck('fabric_description')->unique()->filter()->values()->all();
@@ -1859,7 +1878,7 @@ class ExportEntryController extends Controller
                     'd.carton_size',
                     'a.hs_code_id',
                     'a.fabric_description',
-                    'a.garment_description',
+                    'a.garment_description',DB::raw("REPLACE(d.remarks,'_','/') as job_no"),
                     DB::raw("(CASE WHEN d.po_type= 'regular' THEN m.clr_name ELSE d.remarks END) as pc9"),
                     'd.buyer_contract',
                     'a.sl_no',
@@ -3466,7 +3485,7 @@ class ExportEntryController extends Controller
             }else{
                 $data['sizes'] = $this->po_size_packing($po_id);
             }
-            
+
             $data['packing_data'] = collect($data['sizes'])->groupBy('gender')->map(function($q,$g){
                 $gender = (Object)[];
                 $gender->gender = $g;

@@ -45,8 +45,7 @@
                         </div>
                         <div class="col-xs-12 col-sm-2">
                             <div  class="form-group has-float-label has-required">
-                                <v-select id="sales_contract" class="select-data" v-model="contract_id" :options="sales_contract"
-                                    label="lc_contract_no" :reduce="(contract) => contract.id" placeholder="Choose Sales Contract..."></v-select>
+                                <v-select id="sales_contract" class="select-data" v-model="contract_id" :options="sales_contract" label="lc_contract_no" :reduce="(contract) => contract.id" placeholder="Choose Sales Contract..."></v-select>
 
                                 <label for="sales_contract"> Sales Contract </label>
                             </div>
@@ -122,9 +121,9 @@
                         </div>
                         <div class="col-xs-12 col-sm-2">
                             <div class="form-group has-float-label">
-                                <v-select id="sales_contract" class="select-data" v-model="inputs.tt_payment_type" :options="tt_payment_types" label="name" :reduce="(type) => type.value" placeholder="Choose PI Payment Type..."></v-select>
+                                <v-select id="payment_type" class="select-data" v-model="inputs.tt_payment_type" :options="tt_payment_types" label="name" :reduce="(type) => type.value" placeholder="Choose PI Payment Type..."></v-select>
 
-                                <label for="sales_contract">PI Payment Type</label>
+                                <label for="payment_type">PI Payment Type</label>
                             </div>
                         </div>
                     </div>

@@ -64,13 +64,15 @@
         <div class="modal right fade" id="right_modal_common" tabindex="-1" role="dialog" aria-labelledby="right_modal_common">
           <div class="modal-dialog modal-lg right-modal-width" role="document" >
             <div class="modal-content">
-                <div class="modal-header">
+                <div class="modal-header pb-0">
                     <div class="row w-100">
                         <div class="col-md-4 d-flex">
                             <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
                             <i class="las la-chevron-left"></i>
                             </a>
-                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Choose Booking Item </h5>
+                            <h5 class="modal-title right-modal-title capitalize" id="modal-title-common"> 
+                                Choose Item <br>
+                                <span class="text-danger">* Last Order Ex-factory  {{ attributes.last_showing_date }}</span></h5>
                         </div>
                         <div class="col-4 p-0 text-center">
                             <ul class="color-bar1 m-0 p-0">
@@ -165,7 +167,7 @@
                                         <thead>
                                             <tr class="text-center sticky-top active">
                                                 <th style= " width:2% !important" class="text-center" > 
-                                                    <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                    <div class="custom-control custom-checkbox custom-control-inline move-checkbox pr-1">
                                                             <input type="checkbox" class="custom-control-input" :id="'itemAll'" v-model="fields.all_checked" @input="allChecked($event)">
                                                             <label class="custom-control-label" :for="'itemAll'" ></label>
                                                     </div>
@@ -195,20 +197,20 @@
                                         <tbody class="xyz-body">
                                             <tr v-for="(item, f) in orderList" :key="f" class="">
                                                 <!-- <td class="text-center" :class="item.lc_contract_no ==''?'bg-warning':''"> -->
-                                                <td class="text-center" :class="item.lc_contract_no ==''?'bg-warning':item.costing_status != '1'?'bg-danger':''">
+                                                <td class="text-center" :class="item.sales_contract_id =='' || item.sales_contract_id ==null?'bg-warning':item.costing_status != '1'?'bg-danger':''">
                                                     <template v-if="item.item_name === 'Thread' || item.item_name === 'Zipper' || item.item_name === 'Hidden Zipper'">
-                                                        <div v-if="item.item_name === 'Thread'" class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                            <input :disabled="parseInt(item.depends_on) === 0 || item.lc_contract_no=='' || item.costing_status != '1'" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked">
+                                                        <div v-if="item.item_name === 'Thread'" class="custom-control custom-checkbox custom-control-inline move-checkbox pr-1">
+                                                            <input :disabled="parseInt(item.depends_on) === 0 || item.sales_contract_id=='' || item.sales_contract_id==null || item.costing_status != '1'" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked">
                                                             <label class="custom-control-label" :class="parseInt(item.depends_on) === 0 ? 'disable-color' : ''" :for="'item-'+item.id"></label>
                                                         </div>
-                                                        <div v-if="item.item_name === 'Zipper' || item.item_name === 'Hidden Zipper'" class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                            <input :disabled="parseInt(item.depends_on) !== 3 || item.lc_contract_no=='' || item.costing_status != '1'" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked">
+                                                        <div v-if="item.item_name === 'Zipper' || item.item_name === 'Hidden Zipper'" class="custom-control custom-checkbox custom-control-inline move-checkbox pr-1">
+                                                            <input :disabled="parseInt(item.depends_on) !== 3 || item.sales_contract_id=='' || item.sales_contract_id==null || item.costing_status != '1'" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked">
                                                             <label class="custom-control-label" :class="parseInt(item.depends_on) === 0 ? 'disable-color' : ''" :for="'item-'+item.id"></label>
                                                         </div>
                                                     </template>
                                                     <template v-else>
-                                                        <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                            <input type="checkbox" :disabled="item.lc_contract_no=='' || item.costing_status != '1'" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked">
+                                                        <div class="custom-control custom-checkbox custom-control-inline move-checkbox pr-1">
+                                                            <input type="checkbox" :disabled="item.sales_contract_id=='' || item.sales_contract_id==null || item.costing_status != '1'" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked">
                                                             <label class="custom-control-label" :for="'item-'+item.id"></label>
                                                         </div>
                                                     </template>
@@ -244,7 +246,10 @@
                                                 </td> -->
                                                 <!-- <td> {{ item.currency }}</td> -->
                                                 <td> {{ item.order_type_data}}</td>
-                                                <td> {{ item.lc_contract_no}}</td>
+                                                <td :class="item.sales_contract_id == '' || item.sales_contract_id == null?'bg-warning':''">
+                                                    <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="Sales contract is not locked" data-original-title="Sales contract is not locked" v-if="item.sales_contract_id == '' || item.sales_contract_id == null">{{ item.lc_contract_no}} </a> 
+                                                    <p v-else>{{ item.lc_contract_no }}</p>
+                                                </td>
                                                 <td> {{ item.precost_unit_price }}</td>
                                                 <td> {{ item.precost_req_qty }}</td>
                                      

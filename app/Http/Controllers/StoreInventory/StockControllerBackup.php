@@ -11,7 +11,7 @@ use App\Models\StoreInventory\StInventory;
 use App\Models\StoreInventory\Setup\Bin;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
-class StockController extends Controller
+class StockControllerBackup extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -91,7 +91,7 @@ class StockController extends Controller
 
         $query = $query->paginate($per_page);
         return new QueryBuilderBaseDataTableCollection($query);
-    } 
+    }
 
     /**
      * Show the form for creating a new resource.

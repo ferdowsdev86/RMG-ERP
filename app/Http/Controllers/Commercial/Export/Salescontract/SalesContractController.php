@@ -302,7 +302,7 @@ class SalesContractController extends Controller
     {
 
         $data = DB::table('cm_sales_contract as co')
-                ->select(                   
+                ->select(
                     "co.*",
                     "b.b_name",
                     "u.hr_unit_short_name as hr_unit_name",
@@ -328,9 +328,9 @@ class SalesContractController extends Controller
             $salesContractAmend = SalesContractAmend::get();
             // $salesContractAmend = $amendInfo->where('lock_status',1);
             $salesContractFile = DB::table('mr_file')->where('subject_type', 'sales_contract')->groupBy('subject_id')->get();
-    
+
             $data = collect($data)->map(function ($q) use ($salesContractAmend, $salesContractFile, $cm_pi_all) {
-              
+
                 $q->last_amend_id = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->id;
                 $q->last_amend_no = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->amend_no;
                 $q->last_amend_lock_status = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->lock_status;
@@ -378,24 +378,24 @@ class SalesContractController extends Controller
                 {
                     $q->comm_sales_contract_pdf = '';
                 }
-                
-                
-    
+
+
+
                 if( $q->last_amend_id == $q->last_locked_amend_id && $q->btb_status==0 && $q->lock_status == 1){
                     $q->last_amend_status = 0; // last amendment and btb not done and not returned
-                    $q->status_color = 'bg-danger'; 
+                    $q->status_color = 'bg-danger';
                 }else if($q->last_amend_id== $q->last_locked_amend_id && $q->btb_status==0 && ($q->lock_status == 2 || $q->lock_status == 0)){
                     $q->last_amend_status = 2; // last amendment and btb not done and already returned
-                    $q->status_color = 'bg-warning'; 
+                    $q->status_color = 'bg-warning';
                 }else if ($q->last_amend_id== $q->last_locked_amend_id && $q->btb_status==1 && $q->lock_status == 1){
                     $q->last_amend_status = 1; // last amendment and btb done and not returned
-                    $q->status_color = 'bg-success'; 
+                    $q->status_color = 'bg-success';
                 }else if ($q->last_amend_id!= $q->last_locked_amend_id && $q->btb_status==0 && $q->lock_status == 1){
                     $q->last_amend_status = 3; // not last amendment and btb done and not returned
-                    $q->status_color = 'bg-warning'; 
+                    $q->status_color = 'bg-warning';
                 }
-    
-    
+
+
                 $q->file_exists = false;
                 if ($salesContractFile->where('subject_id', $q->id)->first()) {
                     $q->file_exists = true;
@@ -424,10 +424,10 @@ class SalesContractController extends Controller
                         return number_format(collect($q)->sum('total_pi_value'),2,'.','');
                     });
                 }
-             
+
                 $q->btb_value = $contract_btb_value[$q->id];
                 $q->percentage = $q->contract_value > 0 ? number_format(($q->btb_value/$q->contract_value) * 100,2,'.','') : 0;
-              
+
             }
             else
             {
@@ -565,7 +565,7 @@ class SalesContractController extends Controller
 										</div>
 
 									</div></center>";
-            
+
                 return $return;
             })
             ->rawColumns([
@@ -1135,7 +1135,7 @@ class SalesContractController extends Controller
             }else{
                 $user = User::where('id',$request["contractInfo"]["created_by"])->first();
             }
-            
+
 
             $sales_contract_id = $request["contractInfo"]["id"];
             DB::table('mbmcomm.return_history')->insert([
@@ -1150,7 +1150,7 @@ class SalesContractController extends Controller
             }else{
                 DB::table('cm_sales_contract_amend')->where('id', $request["contractInfo"]["last_amend_id"])->update(['lock_status' => 2]);
             }
-            
+
 
             $userName = $user["name"];
 
@@ -1168,7 +1168,7 @@ class SalesContractController extends Controller
             $data['message'] = 'Successfully Return to Merchandiser';
 
             return response($data);
-        } catch (\Exception $e) {          
+        } catch (\Exception $e) {
             DB::rollback();
             $data['message'] = $e->getMessage();
             return response($data);
@@ -1198,11 +1198,13 @@ class SalesContractController extends Controller
         ->where('cm_sales_contract_id',$id)
         ->get();
         $sales_contract->code = $sales_contract->file_no.'/'.date('Y');
+       // $sales_contract->code = '';
         $sales_contract->current_date = date('F d, Y');
         // $sales_contract->value = collect($sales_contract_amend)->groupBy('amend_no')->first()->sum('contract_value');
         $sales_contract->value = $sales_contract_amend->last()->contract_value??0;
         $sales_contract->buyer_address = $buyer_address;
 
+        dd($sales_contract);
         // dd($id,$sales_contract,$sales_contract_amend);
         return response()->json($sales_contract);
     }
@@ -1211,8 +1213,7 @@ class SalesContractController extends Controller
     {
         $sales_contract_amend = DB::table('cm_sales_contract_amend')
         ->select('amend_no')
-        ->where([['cm_sales_contract_id',$id],['amend_no','<>',0]])
-        ->distinct()
+        ->where([['cm_sales_contract_id',$id],['lock_status',1]])
         ->orderBy('amend_no','asc')
         ->get();
         return response()->json($sales_contract_amend);
@@ -1220,46 +1221,48 @@ class SalesContractController extends Controller
 
     public function lc_amendment_forwarding(Request $request)
     {
-        // dd(sort($request->amend_list));
-        $amend_list = $request->amend_list;
+        $amend_list     = $request->amend_list;
         $sales_contract = DB::table('cm_sales_contract as sc')
         ->leftJoin('mr_buyer as b','sc.mr_buyer_b_id','b.b_id')
         ->leftJoin('bank_branch AS bb','sc.lc_bank_branch_id','bb.id')
         ->leftJoin('bank AS bn','sc.lc_open_bank_id','bn.id')
         ->leftJoin('cm_file AS f','sc.file_no_id','f.id')
-        ->leftJoin('hr_unit AS u','sc.hr_unit_id','u.hr_unit_id')
-        ->leftJoin('currencies AS c','sc.currency_id','c.id')
-        ->select('sc.lc_contract_no',DB::raw('DATE_FORMAT(sc.contract_issue_date,"%d-%m-%Y") as contract_date'),
-        'f.file_no','bn.bank_name','bb.branch_name','bb.address as bank_address','b.b_name','b.b_country','u.hr_unit_name',
-        'u.hr_unit_short_name','sc.mr_buyer_b_id','u.hr_unit_address','u.hr_unit_telephone','u.hr_unit_logo','c.currency_symbol')
+        ->leftJoin('hr_unit AS u','f.hr_unit','u.hr_unit_id')
+        ->select('sc.lc_contract_no',DB::raw('DATE_FORMAT(sc.contract_issue_date,"%d-%b-%Y") as contract_date'),
+        DB::raw('DATE_FORMAT(sc.lsd,"%d-%b-%Y") as lsd'),
+        DB::raw('DATE_FORMAT(sc.close_date,"%d-%b-%Y") as expiry_date'),
+        'f.file_no','bn.bank_name',DB::raw("STRIP_TAGS(bb.address) as bank_address"),'b.b_name','b.b_shortname','u.hr_unit_name',
+        'u.hr_unit_short_name','sc.mr_buyer_b_id','u.hr_unit_address','u.hr_unit_telephone','u.hr_unit_logo','sc.lc_contract_type')
         ->where('sc.id',$request->sc_id)
         ->first();
 
         $sales_contract_amend = DB::table('cm_sales_contract_amend')
-        ->select('amend_no','contract_value',DB::raw('DATE_FORMAT(elc_amend_date,"%d-%m-%Y") as amend_date'))
-        ->where('cm_sales_contract_id',$request->sc_id)
+        ->select('amend_no','contract_value')
+        ->where([['cm_sales_contract_id',$request->sc_id],['amend_no',$request->amend_list]])
         ->orderBy('amend_no','asc')
-        ->get();
+        ->first();
 
-        $buyer_address = DB::table('buyer_addresses')->where('mr_buyer_id',$sales_contract->mr_buyer_b_id)->value('address');
+        $sales_contract->contract_value = number_format($sales_contract_amend->contract_value,2,'.',',');
+        $sales_contract->amend_no      = $sales_contract_amend->amend_no;
 
-        $sales_contract->code = $sales_contract->file_no.'/'.date('Y');
-        $sales_contract->current_date = date('F d, Y');
-        $sales_contract->amends = [];
-        foreach($amend_list as $key => $amend)
+        if($request->amend_list != '0')
         {
-            $preAmendData =  collect($sales_contract_amend)->where('amend_no',$amend-1);
-            $amendData =  collect($sales_contract_amend)->where('amend_no',$amend);
-            $amend_value = abs(($preAmendData->first()->contract_value??0) - ($amendData->first()->contract_value??0));
-            $sales_contract->amends[$key]['amend_no'] = sprintf("%02d", $amend);;
-            $sales_contract->amends[$key]['amend_date'] = $amendData->count() > 0 ? $amendData->first()->amend_date : '';
-            // $sales_contract->amends[$key]['amend_value'] = $amendData->count() > 0 ? number_format($amendData->sum('contract_value'),2,'.',',') : 0;
-            $sales_contract->amends[$key]['amend_value'] = $amendData->count() > 0 ? number_format($amend_value,2,'.',',') : 0;
-            // $sales_contract->amends[$key]['after_amend_currenct_value'] = $amendData->count() > 0 ?  number_format(collect($sales_contract_amend)->where('amend_no','<=',$amend)->sum('contract_value'),2,'.',',') : 0;
-            $sales_contract->amends[$key]['after_amend_currenct_value'] = $amendData->count() > 0 ? number_format($amendData->sum('contract_value'),2,'.',',') : 0;
+           $previousAmendNo = $request->amend_list - 1;
+           $sales_contract_prev_amend = DB::table('cm_sales_contract_amend')
+            ->select('amend_no','contract_value')
+            ->where([['cm_sales_contract_id',$request->sc_id],['amend_no',$previousAmendNo]])
+            ->orderBy('amend_no','asc')
+            ->first();
+           $sales_contract->amend_value = number_format(abs($sales_contract_amend->contract_value - $sales_contract_prev_amend->contract_value),2,'.',',');
+           $diff_value = ($sales_contract_amend->contract_value - $sales_contract_prev_amend->contract_value);
+           $sales_contract->inc_dec =  $diff_value == 0 ? 'Description' : ($diff_value > 0 ? 'Increase Value' : 'Descrease Value');
+        }else
+        {
+            $sales_contract->amend_value = number_format($sales_contract_amend->contract_value,2,'.',',');
+            $sales_contract->inc_dec = '';
         }
-        $sales_contract->amend_list = rtrim(implode(', ',collect($sales_contract->amends)->pluck('amend_no')->all()),',')  ;
-        $sales_contract->buyer_address = $buyer_address;
+        $sales_contract->code = $sales_contract->file_no.'/'. $sales_contract->b_shortname.'/'.date('Y');
+        $sales_contract->current_date = date('M d, Y');
         return response()->json($sales_contract);
     }
     public function scbg_letter($id)
@@ -1412,7 +1415,7 @@ class SalesContractController extends Controller
 
                 return $q;
             });
-            
+
             if(isset($search)){
                 $data = collect($data)->filter(function ($item) use ($search) {
                     if(false !== stripos($item->lc_contract_no, $search)){

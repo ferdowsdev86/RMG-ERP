@@ -62,7 +62,7 @@ class IOUController extends BaseController
             $no = $request->input('start');
             foreach ($list as $value) {
                 $action = '';
-                if(auth()->user()->canany(['Finance IOU Edit','Finane IOU Payment']) &&  $value->approval_status == 1){
+                if(auth()->user()->canany(['Finance IOU Edit','Finane IOU Payment']) &&  $value->approval_status == 1 && empty($value->cr_coa_id)){
                     $action .= ' <a class="dropdown-item btn btn-sm" href="'.url("accounting/iou/$value->id/edit").'"><i class="fa fa-edit text-primary mr-2"></i> Edit</a>';
                 }
                 if(auth()->user()->canany(['Finance IOU View'])){
@@ -251,7 +251,7 @@ class IOUController extends BaseController
                             CreateOrUpdateNotification('',$user->id,$message,'unread','send-to-finance','');
                         }
                     }
-                    
+
                 }
 
                 $data['status'] = 'success';

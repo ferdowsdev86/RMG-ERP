@@ -603,6 +603,7 @@ class BankAdviceController extends Controller
 
             $fileName = $value['file_no'];
             $unit_id = $this->financeService->file_info($value['file_id'])->hr_unit;
+        
 
             $bank_accounts =  $this->financeService->bank_accounts($value['bank_id']);
 
@@ -616,15 +617,19 @@ class BankAdviceController extends Controller
             $buyer = buyer_by_id();
             $rim_value = number_format($value['rim_value'] * $value['rate'],2,'.','');
             $fc_value = number_format($value['fc_amount'] * $value['rate'],2,'.','') ?? 0;//ERQ
-            $cd_value = number_format($value['cd_amount'] * $value['rate'],2,'.','') ?? 0;//CD
+            
             $fcy_value = number_format($value['fcy_amount'] * $value['rate'],2,'.','') ?? 0;//FCY
             $tax_value = number_format($value['tax_at_source'],2,'.','') ?? 0;//AIT ON Export
             $rmg_value = number_format($value['rmg_fund'],2,'.','') ?? 0;//Central Fund
             $dad_value =  number_format($value['dad_amount'] * $value['rate'],2,'.','') ?? 0;
+            $fcc_value =  number_format($value['fcc_charge'] * $value['rate'],2,'.','') ?? 0;
+      
+            $cd_value = number_format(($value['cd_amount'] * $value['rate']) - ($tax_value+$rmg_value),2,'.','') ?? 0;//CD
             $journalInfo['debit_account_id'] = coa_info('10208020102')->id??'';
             $journalInfo['credit_account_id'] = coa_info('1020301')->id??'';//Trade Receivable Export
             $journalInfo['ait_on_export'] = coa_info('102061401')->id??'';//AIT On Export
             $journalInfo['central_fund'] = coa_info('5020151')->id??'';//Central Fund
+            $journalInfo['fcc_charge'] = coa_info('5030201')->id??'';//FCC CHARGE
 
             $journalInfo['details_id'] = $dId;
             $journalInfo['name'] = 'Bank Advice';
@@ -711,6 +716,20 @@ class BankAdviceController extends Controller
                 $total_amount += $fcy_value;
                 $journalInfo['item_details'][] = ['key'=> 'FCY AMOUNT','value'=> $fcy_value];
             }
+            if($fcc_value > 0)
+            {
+                array_push($item_data, [
+                    'cost_centre_id' => $costCenterId,
+                    'chart_of_account_id' => 595,
+                    'debit' => $fcc_value,
+                    'credit' => 0,
+                    'narration' => 'Bank :: '.$bankName.' FCC CHARGE AMOUNT BDT'.$fcc_value,
+                    'type' => 'mbmcomm.cm_bank_advice_child',
+                    'source' => $journalInfo['details_id'],
+                ]);
+                $total_amount += $fcc_value;
+                $journalInfo['item_details'][] = ['key'=> 'FCC CHARGE AMOUNT','value'=> $fcc_value];
+            }
             if($dad_value > 0 && isset($bank_coa[3]))
             {
                 array_push($item_data, [
@@ -777,6 +796,7 @@ class BankAdviceController extends Controller
             ];
             $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $json_data);
             $export_master = ExportMaster::findOrFail($value['invoice_id']);
+       
             if($export_master->type == 2)
             {
                 $invoice_discount = EntryItem::where('source',$value['invoice_id'])->first();
@@ -787,6 +807,7 @@ class BankAdviceController extends Controller
                     $discount_coa_id = coa_info('302040501')->id??'';//Discount Loan
 
                     $bank_accounts =  $this->financeService->bank_coa($value['bank_id'],$unit_id);
+
                     $interest_coa_id = $bank_accounts ? $bank_accounts->discount_acc_id : null;//Interest Loan
 
                     $total_amount = 0;
@@ -830,6 +851,8 @@ class BankAdviceController extends Controller
                             'type' => 'mbmcomm.cm_bank_advice_child',
                             'source' => $journalInfo['details_id']
                         ]);
+
+                        // dd($item_data);
 
                         $json_data = (object)[
                             'source_point' => 'BANK DISCOUNT LOAN SETTLEMENT',

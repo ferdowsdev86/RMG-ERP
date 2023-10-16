@@ -74,7 +74,10 @@ class ExportInvoiceExport extends DefaultValueBinder implements FromView, WithHe
         {
             return view('commercial.export.export_data.mango-invoice-excel', compact('export'));
         }
-        else
+        elseif ($export->mr_buyer_b_id == 162)
+        {
+            return view('commercial.export.export_data.sixpm-invoice-excel', compact('export'));
+        } else
         {
             return view('commercial.export.export_data.invoice-excel', compact('export'));
         }
@@ -100,7 +103,7 @@ class ExportInvoiceExport extends DefaultValueBinder implements FromView, WithHe
                 $export = $this->data;
                 // $event->sheet->getDelegate()->getRowDimension('1')->setRowHeight(65);
 
-                if($export->mr_buyer_b_id != 132 && $export->mr_buyer_b_id != 158 && $export->mr_buyer_b_id != 68 && $export->mr_buyer_b_id != 134 && $export->mr_buyer_b_id != 44 && $export->mr_buyer_b_id != 56 && $export->mr_buyer_b_id != 102 && $export->mr_buyer_b_id != 138 && $export->mr_buyer_b_id != 123 && $export->mr_buyer_b_id != 142 && $export->mr_buyer_b_id != 110)
+                if($export->mr_buyer_b_id != 132 && $export->mr_buyer_b_id != 158 && $export->mr_buyer_b_id != 68 && $export->mr_buyer_b_id != 134 && $export->mr_buyer_b_id != 44 && $export->mr_buyer_b_id != 56 && $export->mr_buyer_b_id != 102 && $export->mr_buyer_b_id != 138 && $export->mr_buyer_b_id != 123 && $export->mr_buyer_b_id != 142 && $export->mr_buyer_b_id != 110 && $export->mr_buyer_b_id != 162)
                 {
                     $event->sheet->getDelegate()->getRowDimension('9')->setRowHeight(65);
                 }
@@ -169,7 +172,10 @@ class ExportInvoiceExport extends DefaultValueBinder implements FromView, WithHe
                 {
                 }
                 elseif($export->mr_buyer_b_id == 110)
-                   {
+                {
+                }
+                elseif($export->mr_buyer_b_id == 162)
+                {
                 }
                 elseif($export->mr_buyer_b_id == 123)
                 {
@@ -207,7 +213,6 @@ class ExportInvoiceExport extends DefaultValueBinder implements FromView, WithHe
                 $event->sheet->getDelegate()->getStyle('R1:R5000')->getAlignment()->setVertical(Alignment::VERTICAL_TOP);
                 $event->sheet->getDelegate()->getStyle('S1:S5000')->getAlignment()->setVertical(Alignment::VERTICAL_TOP);
                 $event->sheet->getDelegate()->getStyle('T1:T5000')->getAlignment()->setVertical(Alignment::VERTICAL_TOP);
-
             },
 
         ];

@@ -3,7 +3,13 @@
 namespace App\Models\PmsModels\Accounts;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\PmsModels\Accounts\LoanLog;
+use App\Models\PmsModels\Accounts\Currency;
+use App\Models\PmsModels\Accounts\LoanType;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\PmsModels\Accounts\BankAccount;
+use App\Models\PmsModels\Accounts\LoanSchedule;
+use App\Models\PmsModels\Accounts\LoanPaymentSchedule;
 
 class Loan extends Model
 {
@@ -31,10 +37,23 @@ class Loan extends Model
         'created_by',
         'updated_by',
         'deleted_at',
+        'draw_date',
+        'daily_interest_rate',
+        'maturity_date',
+        'satelment_date',
+        'method_actual',
+        'interest_amount',
+        'currency_id',
+        'purpose',
+        'year'
     ];
     protected $dates = [
         'created_at', 'updated_at'
     ];
+
+    const TYPE_SHORT_TERM = 1;
+    const TYPE_LONG_TERM = 2;
+    const TYPE_LEASE = 3;
 
     public function loanType()
     {
@@ -55,6 +74,22 @@ class Loan extends Model
     {
         return $this->hasMany(LoanLog::class);
     }
+
+    public function interests()
+    {
+        return  $this->hasMany(LoanInterest::class);
+    }
+
+    public function payment_schedule()
+    {
+        return  $this->hasMany(LoanPaymentSchedule::class);
+    }
+    public function currency()
+    {
+        return  $this->belongsTo(Currency::class);
+    }
+
+
 
     public static function boot(){
         parent::boot();

@@ -2305,7 +2305,7 @@ class OrderBookingController extends Controller
                         $size = $k;
                     }
 
-
+    
                     if ($style_reference) {
                         $measurement = $k || $k == '0' ? collect($size_measurements)->where('style_reference', $style_reference)->where('size', $size)->first() : '';
                         // dd($style_reference,collect($size_measurements)->where('style_reference', $style_reference),$size,$k);
@@ -3900,7 +3900,7 @@ class OrderBookingController extends Controller
             $data['summary'] = [
                 'item' => collect($bookItems)->first(),
                 'item_key' => array_key_first(collect($bookItems)->all()),
-                'item_description' => collect($bookItems)->first()->item_description
+                'item_description' => collect($bookItems)->first()->item_description??''
             ];
             return response()->json($data);
         } catch (\Exception $e) {

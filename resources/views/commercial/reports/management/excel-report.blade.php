@@ -424,8 +424,9 @@
                         <td style="text-align:right;border: 1px solid #000;"><b>{{ $unit->unit_total_btb_opened }}</b></td>
                         <td style="border: 1px solid #000;"></td>
                         <td style="border: 1px solid #000;"></td>
-                        <td style="text-align:right;border: 1px solid #000;"><b>{{ $unit->unit_total_bills_due }}</b></td>
                         <td style="text-align:right;border: 1px solid #000;"><b>{{ $unit->unit_total_bills_paid }}</b></td>
+                        <td style="text-align:right;border: 1px solid #000;"><b>{{ $unit->unit_total_bills_due }}</b></td>
+
                         <td style="text-align:right;border: 1px solid #000;"><b>{{ $unit->unit_total_accp_due }}</b></td>
                         <td style="text-align:right;border: 1px solid #000;"><b>{{ $unit->unit_total_btb_due }}</b></td>
                         <td style="text-align:right;border: 1px solid #000;background: #d6f5b0;"><b>{{ $unit->unit_total_lib }}</b></td>
@@ -457,8 +458,9 @@
                     <td style="border: 1px solid #000;text-align:right;"><b>{{ $bank->bank_total_btb_opened }}</b></td>
                     <td style="border: 1px solid #000;"></td>
                     <td style="border: 1px solid #000;"></td>
-                    <td style="border: 1px solid #000;text-align:right;"><b>{{ $bank->bank_total_bills_due }}</b></td>
                     <td style="border: 1px solid #000;text-align:right;"><b>{{ $bank->bank_total_bills_paid }}</b></td>
+                    <td style="border: 1px solid #000;text-align:right;"><b>{{ $bank->bank_total_bills_due }}</b></td>
+
                     <td style="border: 1px solid #000;text-align:right;"><b>{{ $bank->bank_total_accp_due }}</b></td>
                     <td style="border: 1px solid #000;text-align:right;"><b>{{ $bank->bank_total_btb_due }}</b></td>
                     <td style="text-align:right;border: 1px solid #000;background: #d6f5b0;"><b>{{ $bank->bank_total_lib }}</b></td>
@@ -493,8 +495,9 @@
                 <td style="text-align:right;border: 1px solid #000;"><b>{{ $data->grand_total_btb_opened }}</b></td>
                 <td style="text-align:right;border: 1px solid #000;"></td>
                 <td style="text-align:right;border: 1px solid #000;"></td>
-                <td style="text-align:right;border: 1px solid #000;"><b>{{ $data->grand_total_bills_due }}</b></td>
                 <td style="text-align:right;border: 1px solid #000;"><b>{{ $data->grand_total_bills_paid }}</b></td>
+                <td style="text-align:right;border: 1px solid #000;"><b>{{ $data->grand_total_bills_due }}</b></td>
+
                 <td style="text-align:right;border: 1px solid #000;"><b>{{ $data->grand_total_accp_due }}</b></td>
                 <td style="text-align:right;border: 1px solid #000;"><b>{{ $data->grand_total_btb_due }}</b></td>
                 <td style="text-align:right;border: 1px solid #000;"><b>{{ $data->grand_total_lib }}</b></td>
@@ -891,7 +894,7 @@
             <td colspan="10"><b>Run Time: </b> {{ $data['run_time'] }}</td>
         </tr>
         @endif
-       
+
 
         <tr>
             <td style="text-align:center;border: 1px solid #000;"><b>UNIT</b></td>
@@ -936,14 +939,15 @@
 <table class="table table-bordered">
     <tbody>
         <tr>
-            <td colspan="14" style="margin:4px 10px; font-weight: bold; text-align: center;font-size:15px;"><b>Receivable VS Shipped</b></td>
+            <td colspan="16" style="margin:4px 10px; font-weight: bold; text-align: center;font-size:15px;"><b>Receivable VS Shipped</b></td>
         </tr>
         <tr>
-            <td colspan="14"><b>Run Time: </b> {{ $data['run_time'] }}</td>
+            <td colspan="16"><b>Run Time: </b> {{ $data['run_time'] }}</td>
         </tr>
 
         <tr>
             <td style="text-align:center;border: 1px solid #000;"><b>UNIT</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>BANK</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>BUYER</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>ORDER NO</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>PO NO</b></td>
@@ -957,36 +961,53 @@
             <td style="text-align:center;border: 1px solid #000;"><b>SHIPPED QTY</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>SHIPPED VALUE</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>EXPECTED DATE</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>STAGE</b></td>
         </tr>
 
 
         @if (count($data['master_data']) > 0)
             @foreach ($data['master_data'] as $i => $po)
-            <tr>
-                <td style="border: 1px solid #000;text-align: center;">{{ $po->unit }}</td>
-                <td style="border: 1px solid #000;text-align: center;">{{ $po->buyer }}</td>
-                <td style="border: 1px solid #000;text-align: center;">{{ $po->order_code }}</td>
-                <td style="border: 1px solid #000;text-align: left;">{{ $po->po_no }}</td>
-                <td style="border: 1px solid #000;text-align: center;">{{ $po->cnt_name }}</td>
-                <td style="border: 1px solid #000;text-align: center;">{{ $po->po_qty }}</td>
-                <td style="border: 1px solid #000;text-align: right;">{{ $po->selling_fob }}</td>
-                <td style="border: 1px solid #000;text-align: right;">{{ $po->value }}</td>
-                <td style="border: 1px solid #000;text-align: center;">{{ $po->po_ex_fty }}</td>
-                <td style="border: 1px solid #000;text-align: center;">{{ $po->expected_dt }}</td>
-                <td style="border: 1px solid #000;text-align: center;">{{ $po->invno }}</td>
-                <td style="border: 1px solid #000;text-align: center;">{{ $po->inv_qty }}</td>
-                <td style="border: 1px solid #000;text-align: right;">{{ $po->export_value }}</td>
-                <td style="border: 1px solid #000;text-align: center;">{{ $po->export_expected_dt ? $po->export_expected_dt : 'X' }}</td>
+                @foreach ($po->invoice_list as $j => $inv)
+                    @if ($j == 0)
+                    <tr>
+                        <td rowspan="{{$po->rows}}" style="border: 1px solid #000;text-align: center;">{{ $po->unit }}</td>
+                        <td rowspan="{{$po->rows}}" style="border: 1px solid #000;text-align: center;">{{ $po->bank }}</td>
+                        <td rowspan="{{$po->rows}}" style="border: 1px solid #000;text-align: center;">{{ $po->buyer }}</td>
+                        <td rowspan="{{$po->rows}}" style="border: 1px solid #000;text-align: center;">{{ $po->order_code }}</td>
+                        <td rowspan="{{$po->rows}}" style="border: 1px solid #000;text-align: left;">{{ $po->po_no }}</td>
+                        <td rowspan="{{$po->rows}}" style="border: 1px solid #000;text-align: center;">{{ $po->cnt_name }}</td>
+                        <td rowspan="{{$po->rows}}" style="border: 1px solid #000;text-align: center;">{{ $po->po_qty }}</td>
+                        <td rowspan="{{$po->rows}}" style="border: 1px solid #000;text-align: right;">{{ $po->selling_fob }}</td>
+                        <td rowspan="{{$po->rows}}" style="border: 1px solid #000;text-align: right;">{{ $po->value }}</td>
+                        <td rowspan="{{$po->rows}}" style="border: 1px solid #000;text-align: center;">{{ $po->po_ex_fty }}</td>
+                        <td rowspan="{{$po->rows}}" style="border: 1px solid #000;text-align: center;">{{ $po->expected_dt }}</td>
+                        <td style="border: 1px solid #000;text-align: center;">{{ $inv->inv_no }}</td>
+                        <td style="border: 1px solid #000;text-align: center;">{{ $inv->inv_qty }}</td>
+                        <td style="border: 1px solid #000;text-align: right;">{{ $inv->inv_value }}</td>
+                        <td style="border: 1px solid #000;text-align: center;">{{ $inv->inv_exfty ? $inv->inv_exfty : 'X' }}</td>
+                        <td style="border: 1px solid #000;text-align: center;">{{ $inv->stage ? $inv->stage : 'X' }}</td>
+                    </tr>
+                    @else
+                    <tr>
+                        <td style="border: 1px solid #000;text-align: center;">{{ $inv->inv_no }}</td>
+                        <td style="border: 1px solid #000;text-align: center;">{{ $inv->inv_qty }}</td>
+                        <td style="border: 1px solid #000;text-align: right;">{{ $inv->inv_value }}</td>
+                        <td style="border: 1px solid #000;text-align: center;">{{ $inv->inv_exfty ? $inv->inv_exfty : 'X' }}</td>
+                        <td style="border: 1px solid #000;text-align: center;">{{ $inv->stage ? $inv->stage : 'X' }}</td>
+                    </tr>
+                    @endif
+                @endforeach
+
             @endforeach
             <tr class="bg-primary text-white">
-                <th colspan="5" style="border: 1px solid #000;text-align: right;"><b>Total</b></th>
+                <th colspan="6" style="border: 1px solid #000;text-align: right;"><b>Total</b></th>
                 <th style="border: 1px solid #000;text-align: center;"><b>{{$data['total_qty']}}</b></th>
                 <th style="border: 1px solid #000;text-align: right;"></th>
                 <th style="border: 1px solid #000;text-align: right;"><b>{{$data['total_value']}}</b></th>
                 <th colspan="3" style="border: 1px solid #000;text-align: right;"></th>
                 <th style="border: 1px solid #000;text-align: center;"><b>{{$data['shipped_qty']}}</b></th>
                 <th style="border: 1px solid #000;text-align: right;"><b>{{$data['shipped_value']}}</b></th>
-                <th style="border: 1px solid #000;text-align: right;"></th>
+                <th style="border: 1px solid #000;text-align: right;" colspan="2"></th>
             </tr>
 
         @endif

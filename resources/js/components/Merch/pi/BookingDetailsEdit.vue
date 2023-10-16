@@ -89,9 +89,8 @@
                         </div>
                         <div class="col-xs-12 col-sm-2">
                             <div  class="form-group has-float-label has-required">
-                                <v-select id="sales_contract" class="select-data" v-model="getdata.contract_id" :options="sales_contract"
-                                    label="lc_contract_no" :reduce="(contract) => contract.id" placeholder="Choose Sales Contract..."></v-select>
-
+                                <v-select v-if="getdata.item_name !== 'Fabric' || getdata.contract_id == ''" id="sales_contract" class="select-data" v-model="getdata.contract_id" :options="sales_contract" label="lc_contract_no" :reduce="(contract) => contract.id" placeholder="Choose Sales Contract..." ></v-select>
+                                <v-select v-else id="sales_contract" class="select-data" :value="getdata.contract_id" :options="sales_contract" label="lc_contract_no" :reduce="(contract) => contract.id" placeholder="Choose Sales Contract..." disabled></v-select>
                                 <label for="sales_contract"> Sales Contract </label>
                             </div>
                         </div>

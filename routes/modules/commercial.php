@@ -302,6 +302,8 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
     Route::post('elc-contract-po-list', 'ElcController@contract_po_list');
     Route::post('elc-amend-contract-list', 'ElcController@amend_contract_pi_list');
     Route::get('elc-amend-po-list', 'ElcController@elc_amend_po_list');
+    Route::get('elc-forwarding-report', 'ElcController@elc_forwarding_report');
+    Route::get('elc-amend-list/{id}', 'ElcController@amend_list');
 });
 
 //--EXPORT-Data Entry
@@ -624,6 +626,8 @@ Route::resource('commercial/setup/export_forwarder', 'Commercial\Setup\ExportFor
 Route::get('commercial/setup/export_forwarder_list', 'Commercial\Setup\ExportForwarderController@list');
 Route::resource('commercial/setup/daily_bank_lc_charge', 'Commercial\Setup\BankLcChargeController');
 Route::get('commercial/setup/daily_bank_lc_charge_list', 'Commercial\Setup\BankLcChargeController@dataTable');
+Route::resource('commercial/setup/provision-charges-coa', 'Commercial\Setup\ProvisionChargesCOAController');
+Route::get('commercial/setup/provision-charges-coa-list', 'Commercial\Setup\ProvisionChargesCOAController@dataTable');
 
 Route::get('commercial/setup/buyer-payment-terms', 'Commercial\Setup\BuyerPaymentTermsController@index');
 Route::get('commercial/setup/buyer-payment-terms-data', 'Commercial\Setup\BuyerPaymentTermsController@dataTable');

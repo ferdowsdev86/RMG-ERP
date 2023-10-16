@@ -52,6 +52,7 @@ Route::group(['prefix' => 'merch/style', 'namespace' => 'Merch\Style'], function
     Route::post('style_update', 'StyleController@styleUpdate');
 
     Route::get('style-wise-order-list/{stl_id}', 'StyleController@stlOrdList');
+    Route::get('order-ids-wise-order-list', 'StyleController@planOrdidSList');
     // Route::get('style_copy/{stl_id}', 'StyleController@styleCopyForm');
 
     Route::get('style_copy/{stl_id}', 'StyleController@styleNewCopyForm');
@@ -107,6 +108,9 @@ Route::group(['prefix' => 'merch/style', 'namespace' => 'Merch\Style'], function
     Route::post('/change-style-approve-status', 'StyleApprovalController@changeStyleApproveStatus');
     Route::post('/style-bulk-process-approval', 'StyleApprovalController@processBulkApproval');
     Route::get('/style-costing-details/{mca_id}', 'StyleApprovalController@style_costing_details');
+
+    // import file for costing and style
+    Route::post('style-import', 'StyleImportController@import');
 });
 
 /*

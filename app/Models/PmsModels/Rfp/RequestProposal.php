@@ -20,7 +20,7 @@ class RequestProposal extends Model
 
     protected $table='pms.request_proposals';
 
-    protected $fillable = ['reference_no', 'request_date', 'remarks', 'status','type','created_by','updated_by'];
+    protected $fillable = ['reference_no', 'request_date', 'remarks', 'status','type','created_by','updated_by','is_service'];
 
     public function requestProposalDetails(){
         return $this->hasMany(RequestProposalDetails::class,'request_proposal_id','id');

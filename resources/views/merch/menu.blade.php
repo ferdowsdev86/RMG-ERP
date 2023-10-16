@@ -331,11 +331,11 @@
 
         @endif
 
-        @if(auth()->user()->canany(['Manage Contract PI']) || $user->hasRole('Super Admin'))
+        {{-- @if(auth()->user()->canany(['Manage Contract PI']) || $user->hasRole('Super Admin'))
         <li class="{{ $segment2 == 'contract-pi'?'active':'' }}">
             <a href="{{url('merch/contract-pi')}}" class="iq-waves-effect"><i class="las la-share-square"></i><span>Contract PI</span></a>
         </li>
-        @endif
+        @endif --}}
 
         @if(auth()->user()->canany(['Manage Report','Load Vs Capacity','Capacity Utilization','Style Details','Production Status','Order Details','Order & Po Details']) || $user->hasRole('Super Admin'))
 

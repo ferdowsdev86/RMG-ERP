@@ -153,6 +153,11 @@
                                                                 <i class="ace-icon fa fa-file-text bigger-120"></i>
                                                                 <span class="text-black">{{ row[column.key].view.name }}</span>
                                                             </a>
+                                                            <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" data-toggle="tooltip" data-placement="top" title="View"
+                                                             @click="elcForwardingReport(row)">
+                                                                <i class="ace-icon fa fa-file-text bigger-120"></i>
+                                                                <span class="text-black">ELC Forwarding</span>
+                                                            </a>
 
                                                         </div>
                                                     </div>
@@ -585,7 +590,9 @@
                                             <th class="table-head-sticky bg-primary text-center">ELC PO Qty</th>
                                             <th class="table-head-sticky bg-primary text-center">ELC PO Price</th>
                                             <th class="table-head-sticky bg-primary text-center">ELC PO Value</th>
-                                            <th class="table-head-sticky bg-primary text-center"></th>
+                                            <th class="table-head-sticky bg-primary text-center">
+
+                                            </th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -916,22 +923,24 @@
             </div>
         </div>
         <!-- End :: ELC Amend -->
-
+        <ElcForwarding v-if="lcForwardingModal" :item="elcData" @hideModal="lcForwardingModal = false" />
     </div>
 
     <!-- /.page-content -->
 </template>
 
 <script>
+import ElcForwarding from "./ElcForwarding.vue";
 export default {
     name: "ELC",
     components: {
-
+        ElcForwarding
     },
     data() {
         return {
             loader: false,
             sc_loader: false,
+            lcForwardingModal:false,
             po_loader: false,
             btnloader: false,
             modalType: "Add",
@@ -940,7 +949,6 @@ export default {
             view_dialog: false,
             contract_modal: false,
             po_modal: false,
-
             searchValue: "",
             poSearchValue: "",
             files:[],
@@ -1070,6 +1078,7 @@ export default {
                     sc_id: "",
                 },
             },
+            elcData:{}
         };
     },
     props: ["attributes"],
@@ -1691,6 +1700,12 @@ export default {
             } catch (e) {
                 console.log(e);
             }
+        },
+
+        elcForwardingReport(item)
+        {
+            this.elcData = item;
+            this.lcForwardingModal = true;
         }
     },
 };

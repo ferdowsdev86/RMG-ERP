@@ -1,5 +1,5 @@
 @extends('commercial.layout')
-@section('title', 'Contract PI')
+@section('title', 'ELC List')
 
 @section('main-content')
 <div class="main-content">

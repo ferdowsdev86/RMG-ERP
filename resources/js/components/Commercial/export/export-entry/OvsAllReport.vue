@@ -294,15 +294,15 @@
                                                             <td><b>L/C NO.</b></td>
                                                             <td>:&nbsp;&nbsp;<b>{{item.elc_no}}</b></td>
                                                         </tr>
-                                                        <tr v-for="(po,i) in item.packing_heading" :key="i">
+                                                        <tr v-for="(po,i) in item.packing_heading" :key="i+'_1'">
                                                             <td v-if="i==0" :rowspan="item.packing_heading.length" style="vertical-align: top;"><b>STLYE NO.</b></td>
                                                             <td style="vertical-align: top;"><b>{{po}}</b></td>
                                                         </tr>
-                                                        <tr v-for="(gdesc,i) in item.garment_description" :key="i">
+                                                        <tr v-for="(gdesc,i) in item.garment_description" :key="i+'_2'">
                                                             <td v-if="i==0" :rowspan="item.garment_description.length" style="vertical-align: top;"><b>ITEM DESCRIPTION</b></td>
                                                             <td style="vertical-align: top;"><b>{{gdesc}}</b></td>
                                                         </tr>
-                                                        <tr v-for="(fdesc,i) in item.fabric_description" :key="i">
+                                                        <tr v-for="(fdesc,i) in item.fabric_description" :key="i+'_3'">
                                                             <td v-if="i==0" :rowspan="item.fabric_description.length" style="vertical-align: top;"><b>ITEM FABRICATION</b></td>
                                                             <td style="vertical-align: top;"><b>{{fdesc}}</b></td>
                                                         </tr>
@@ -483,162 +483,7 @@
                                             </div>
                                         </div>
 
-
-
                                         <div class="row fixed-a4-height" style="page-break-after: always;">
-                                            <div class="col">
-                                                <h3 class="text-center"><b>{{item.hr_unit_name }}</b></h3>
-                                                <p class="text-center"><b>{{item.hr_unit_address}}</b></p>
-                                                <br />
-                                                <br />
-
-                                                <table class="table table-borderless subject" style="width: 35%;">
-                                                    <tr>
-                                                        <td><b>INVOICE NO.</b></td>
-                                                        <td><b>:&nbsp;&nbsp;{{item.invoice_no}}</b></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><b>DATE</b></td>
-                                                        <td><b>:&nbsp;&nbsp;{{item.invoice_date}}</b></td>
-                                                    </tr>
-                                                </table>
-
-                                                <h4 class="text-center" style="text-decoration: underline;"><b>ANTI-MOLD BAGS STATEMENT</b></h4>
-                                                <p class="text-center"><b>TO WHOM MIGNT BE CONCERNED</b></p>
-
-                                                <br />
-                                                <p>
-                                                    <b>
-                                                        WE'D LIKE TO HEREBY DECLARE THAT WE ARE NOT ADDING ANY ANTI-MOLD BAGS (DIMETHYL-FUMARATE,SILICA GEL OR OTHER SIMILAR SUBSTANCES) TO THE GOODS WE ARE PRODUCING AND SHIPPING TO OVS
-                                                        SPA AND/OR UPIM
-                                                    </b>
-                                                </p>
-                                                <br />
-                                                <br />
-                                                <div class="row mt-5">
-                                                    <div class="col text-center">
-                                                        <img :src="image_src+'/assets/commercial/images/signature/ovs-s.jpeg'" width="250" height="80" alt="No Image" />
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="row" >
-                                            <div class="col">
-                                                <div
-
-                                                >
-                                                    <img
-                                                        class=""
-                                                        :src="image_src+item.hr_unit_logo"
-                                                        alt="Image Not Found"
-                                                        style="max-height: 90px"
-                                                    />
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="row fixed-a4-height">
-                                            <div class="col">
-                                            <h4 class="text-center" style="text-decoration: underline;"><b>Declaration about organic cotton content</b></h4>
-                                           <br>
-                                           <br>
-                                                <table class="table table-borderless subject">
-                                                    <tbody>
-                                                        <tr>
-                                                            <td colspan="2" style="font-size: 14px !important;">We, Cutting Edge Industries Ltd. 1612, Dakhin Salna, Salna Bazar, Gazipur Sadar, Gazipur‐ 1702, Bangladesh.</td>
-
-                                                        </tr>
-                                                        <tr>
-                                                            <td colspan="2" style="font-size: 14px !important;">
-                                                                Declare under our sole responsibility that the product:
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td colspan="2" style="font-size: 14px !important;">Product description:&nbsp;{{Object.values(item.garment_description).toString()}}</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td colspan="2" style="font-size: 14px !important;">Fabrication:&nbsp;{{Object.values(item.fabric_description).toString()}}</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td colspan="2" style="font-size: 14px !important;">L/C No:&nbsp;{{item.elc_no}}&nbsp;&nbsp;&nbsp;Date:&nbsp;{{item.elc_date}}</td>
-
-                                                        </tr>
-                                                        <tr>
-                                                            <td colspan="2" style="font-size: 14px !important;">Inv No:&nbsp;{{item.invoice_no}}&nbsp;&nbsp;&nbsp;Date:&nbsp;{{item.invoice_date}}</td>
-                                                        </tr>
-
-                                                        <tr>
-                                                            <td colspan="2" style="font-size: 14px !important;vertical-align: top;">STLYE NO.: {{ Object.values(item.packing_heading).toString()}}</td>
-                                                        </tr>
-
-                                                        <tr>
-                                                            <td colspan="2" style="font-size: 14px !important;">Quantity:&nbsp;{{ item.total_ctn_qty }} Ctns,&nbsp;&nbsp;{{item.total_invoice_qty}}&nbsp;PCS</td>
-                                                        </tr>
-                                                    </tbody>
-                                                </table>
-
-                                                <br />
-                                                <p style="font-size: 14px !important;">Which this declaration relates to, is made with a 100% of organic content.</p>
-                                                <br />
-                                                <p style="font-size: 14px !important;">This declaration is made on the basis of the transaction certificates collected from our yarn/fabric supplier.</p>
-                                                <br />
-                                                <p style="font-size: 14px !important;">Place and date of issue:&nbsp;{{ item.hr_unit_name }}</p>
-
-                                                <p style="font-size: 14px !important;">Date:&nbsp;{{currentDate()}}</p>
-
-                                                <!-- <img :src="image_src+'/assets/commercial/images/signature/ovs-s.jpeg'" width="280" height="90" alt="No Image" /> -->
-                                                <p style="padding-top: 5px !important;margin-top: 100px;font-size: 14px !important;">Signed by or for the manufacturer</p>
-
-                                            </div>
-
-                                        </div>
-
-                                        <div class="content-footer-part" style="page-break-after: always;">
-                                            <div
-                                                class="row bb-2"
-                                                style="font-style: italic"
-                                            >
-                                                <p>
-                                                    {{ item.hr_unit_name }}
-                                                </p>
-                                            </div>
-                                            <div
-                                                class="row footer-address-section"
-                                            >
-                                                <div class="col br-2">
-                                                    <p>
-                                                        Factory:{{
-                                                            item.hr_unit_address
-                                                        }}
-                                                    </p>
-                                                    <p>
-                                                        {{
-                                                            item.hr_unit_telephone
-                                                        }}
-                                                    </p>
-                                                    <p>
-                                                        Email:mbmcomm@mbmdhaka.com
-                                                    </p>
-                                                </div>
-                                                <div class="col">
-                                                    <p>
-                                                        Corporate Office: Plot:
-                                                        # 1358, Road # 50
-                                                        (old),9 (new)
-                                                    </p>
-                                                    <p>
-                                                        Avenue # 11, Mirpur
-                                                        DOHS,Dhaka, PABX:
-                                                        +8809611 411 411
-                                                    </p>
-                                                    <p>
-                                                        Email:info@mbmdhaka.com
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="row fixed-a4-height">
                                             <div class="col">
                                                 <h3 class="text-center" style="font-weight: bold !important;">{{item.hr_unit_name }}</h3>
                                                 <p class="text-center">{{item.hr_unit_address}}</p>
@@ -1023,6 +868,161 @@
                                                 </table>
                                             </div>
                                         </div>
+
+                                        <div class="row fixed-a4-height" style="page-break-after: always;">
+                                            <div class="col">
+                                                <h3 class="text-center"><b>{{item.hr_unit_name }}</b></h3>
+                                                <p class="text-center"><b>{{item.hr_unit_address}}</b></p>
+                                                <br />
+                                                <br />
+
+                                                <table class="table table-borderless subject" style="width: 35%;">
+                                                    <tr>
+                                                        <td><b>INVOICE NO.</b></td>
+                                                        <td><b>:&nbsp;&nbsp;{{item.invoice_no}}</b></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>DATE</b></td>
+                                                        <td><b>:&nbsp;&nbsp;{{item.invoice_date}}</b></td>
+                                                    </tr>
+                                                </table>
+
+                                                <h4 class="text-center" style="text-decoration: underline;"><b>ANTI-MOLD BAGS STATEMENT</b></h4>
+                                                <p class="text-center"><b>TO WHOM MIGNT BE CONCERNED</b></p>
+
+                                                <br />
+                                                <p>
+                                                    <b>
+                                                        WE'D LIKE TO HEREBY DECLARE THAT WE ARE NOT ADDING ANY ANTI-MOLD BAGS (DIMETHYL-FUMARATE,SILICA GEL OR OTHER SIMILAR SUBSTANCES) TO THE GOODS WE ARE PRODUCING AND SHIPPING TO OVS
+                                                        SPA AND/OR UPIM
+                                                    </b>
+                                                </p>
+                                                <br />
+                                                <br />
+                                                <div class="row mt-5">
+                                                    <div class="col text-center">
+                                                        <img :src="image_src+'/assets/commercial/images/signature/ovs-s.jpeg'" width="250" height="80" alt="No Image" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row" >
+                                            <div class="col">
+                                                <div
+
+                                                >
+                                                    <img
+                                                        class=""
+                                                        :src="image_src+item.hr_unit_logo"
+                                                        alt="Image Not Found"
+                                                        style="max-height: 90px"
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row fixed-a4-height">
+                                            <div class="col">
+                                            <h4 class="text-center" style="text-decoration: underline;"><b>Declaration about organic cotton content</b></h4>
+                                           <br>
+                                           <br>
+                                                <table class="table table-borderless subject">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td colspan="2" style="font-size: 14px !important;">We, Cutting Edge Industries Ltd. 1612, Dakhin Salna, Salna Bazar, Gazipur Sadar, Gazipur‐ 1702, Bangladesh.</td>
+
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="2" style="font-size: 14px !important;">
+                                                                Declare under our sole responsibility that the product:
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="2" style="font-size: 14px !important;">Product description:&nbsp;{{Object.values(item.garment_description).toString()}}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="2" style="font-size: 14px !important;">Fabrication:&nbsp;{{Object.values(item.fabric_description).toString()}}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="2" style="font-size: 14px !important;">L/C No:&nbsp;{{item.elc_no}}&nbsp;&nbsp;&nbsp;Date:&nbsp;{{item.elc_date}}</td>
+
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="2" style="font-size: 14px !important;">Inv No:&nbsp;{{item.invoice_no}}&nbsp;&nbsp;&nbsp;Date:&nbsp;{{item.invoice_date}}</td>
+                                                        </tr>
+
+                                                        <tr>
+                                                            <td colspan="2" style="font-size: 14px !important;vertical-align: top;">STLYE NO.: {{ Object.values(item.packing_heading).toString()}}</td>
+                                                        </tr>
+
+                                                        <tr>
+                                                            <td colspan="2" style="font-size: 14px !important;">Quantity:&nbsp;{{ item.total_ctn_qty }} Ctns,&nbsp;&nbsp;{{item.total_invoice_qty}}&nbsp;PCS</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+
+                                                <br />
+                                                <p style="font-size: 14px !important;">Which this declaration relates to, is made with a 100% of organic content.</p>
+                                                <br />
+                                                <p style="font-size: 14px !important;">This declaration is made on the basis of the transaction certificates collected from our yarn/fabric supplier.</p>
+                                                <br />
+                                                <p style="font-size: 14px !important;">Place and date of issue:&nbsp;{{ item.hr_unit_name }}</p>
+
+                                                <p style="font-size: 14px !important;">Date:&nbsp;{{currentDate()}}</p>
+
+                                                <!-- <img :src="image_src+'/assets/commercial/images/signature/ovs-s.jpeg'" width="280" height="90" alt="No Image" /> -->
+                                                <p style="padding-top: 5px !important;margin-top: 100px;font-size: 14px !important;">Signed by or for the manufacturer</p>
+
+                                            </div>
+
+                                        </div>
+
+                                        <div class="content-footer-part">
+                                            <div
+                                                class="row bb-2"
+                                                style="font-style: italic"
+                                            >
+                                                <p>
+                                                    {{ item.hr_unit_name }}
+                                                </p>
+                                            </div>
+                                            <div
+                                                class="row footer-address-section"
+                                            >
+                                                <div class="col br-2">
+                                                    <p>
+                                                        Factory:{{
+                                                            item.hr_unit_address
+                                                        }}
+                                                    </p>
+                                                    <p>
+                                                        {{
+                                                            item.hr_unit_telephone
+                                                        }}
+                                                    </p>
+                                                    <p>
+                                                        Email:mbmcomm@mbmdhaka.com
+                                                    </p>
+                                                </div>
+                                                <div class="col">
+                                                    <p>
+                                                        Corporate Office: Plot:
+                                                        # 1358, Road # 50
+                                                        (old),9 (new)
+                                                    </p>
+                                                    <p>
+                                                        Avenue # 11, Mirpur
+                                                        DOHS,Dhaka, PABX:
+                                                        +8809611 411 411
+                                                    </p>
+                                                    <p>
+                                                        Email:info@mbmdhaka.com
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+
                                         <div class="row fixed-a4-height hidden-print" style="margin-top: 380px;">
                                             <div class="col-12">
                                                 <table class="table table-striped table-bordered table-head download-table table-sm">
@@ -1134,7 +1134,7 @@
             currentDate() {
                 const current = new Date();
                 let month = current.getMonth() + 1;
-                month =  month.length === 2 ? month : ('0'+month);
+                month =  month.toString().length === 2 ? month : ('0'+month);
                 const date = `${current.getDate()}-${month}-${current.getFullYear()}`;
                 return date;
             },

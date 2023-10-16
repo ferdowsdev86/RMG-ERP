@@ -291,6 +291,7 @@ class BookingPiRepository
             //->leftJoin('cm_sales_contract as csc', 'csco.cm_sales_contract_id', '=', 'csc.id')
             // ->where('o.unit_id', $input['unit_id'])
             ->where('o.mr_buyer_b_id', $input['buyer_id'])
+            // ->whereDate('o.order_delivery_date', '>', date('Y-m-d', strtotime('-1 month')))
             ->where('c.booking_status', '<>', 1)
             ->where('c.booking_status', '<>', 4);
         // if($input['buyer_id'] != '68'){
@@ -356,17 +357,49 @@ class BookingPiRepository
             $q->lc_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
             return $q;
         });*/
-
-        $salesContract = DB::table('cm_sales_contract')
-            ->select('id', 'lc_contract_no')
-            ->pluck('lc_contract_no', 'id');
-
-
-        $items = collect($items)->map(function ($q, $key) use ($salesContract) {
+        $scIds = [];
+        if(count($items) > 0){
+            $scIds = array_unique(array_filter(array_column($items->toArray(), 'sales_contract_id')));
+        }
+        // dd($scIds);
+        $salesContract = [];
+        $getScAmend = [];
+        $scOrdList = [];
+        if(count($scIds) > 0){
+            $salesContract = DB::table('cm_sales_contract')
+                ->select('id', 'lc_contract_no')
+                ->whereIn('id', $scIds)
+                ->pluck('lc_contract_no', 'id');
+            $getScAmend = DB::table('cm_sales_contract_amend as a')
+                ->select(DB::raw('max(id) as id'), 'a.cm_sales_contract_id')
+                ->whereIn('a.cm_sales_contract_id', $scIds)
+                ->where('a.lock_status', 1)
+                ->groupBy('cm_sales_contract_id')
+                ->orderBy('a.id', 'desc')
+                ->pluck('id', 'cm_sales_contract_id');
+            if(count($getScAmend) > 0){
+                $scOrdList = DB::table('cm_sales_contract_order as a')
+                    ->select('a.cm_sales_contract_id', DB::raw("CONCAT_WS('-', mr_order_entry_order_id, cm_sales_contract_amend_id) as ord_contract"))
+                    ->whereIn('a.cm_sales_contract_amend_id', $getScAmend)
+                    ->pluck('cm_sales_contract_id', 'ord_contract');
+            }
+            
+        }
+        // dd($salesContract, $getScAmend, $scOrdList);
+        $items = collect($items)->map(function ($q, $key) use ($salesContract, $getScAmend, $scOrdList) {
+            $q->sc_amend_id = '';
             $q->lc_contract_no = $salesContract[$q->sales_contract_id]??'';
+            if($q->sales_contract_id != null && $q->sales_contract_id != ''){
+                $q->sc_amend_id = $getScAmend[$q->sales_contract_id]??'';
+                if($q->sc_amend_id != ''){
+                    $q->sales_contract_id = $scOrdList[$q->order_id.'-'.$q->sc_amend_id]??'';
+                }else{
+                    $q->sales_contract_id = '';
+                }
+            }
+            
             return $q;
         });
-
         return $items;
     }
 
@@ -426,5 +459,16 @@ class BookingPiRepository
             $query->select($selectedField);
         }
         return $query->get();
+    }
+
+    public function scIdByLockAmendId($scId)
+    {
+        return DB::table('cm_sales_contract_amend as a')
+                ->select(DB::raw('max(id) as id'), 'a.cm_sales_contract_id')
+                ->where('a.cm_sales_contract_id', $scId)
+                ->where('a.lock_status', 1)
+                ->groupBy('cm_sales_contract_id')
+                ->orderBy('a.id', 'desc')
+                ->first()->id;
     }
 }

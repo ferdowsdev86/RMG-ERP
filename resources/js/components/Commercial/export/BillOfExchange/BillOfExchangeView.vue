@@ -40,15 +40,24 @@
                                                     </div> <!-- Header -->
 
                                                     <div class="bill-content" style="font-size: 12px; line-height: 16px;">
-                                                        <p style="text-align: justify;">{{ item.ageing }} days end of the month after shipment date of this first bill of exchange (second being unpaid)<br />Pay to {{ item.lean_bank }}, {{ item.lean_bank_address }}. Or order the sum of</p>
+                                                        <p style="text-align: justify;">
+                                                            <span v-if="parseInt(item.buyer_id) === 162">
+                                                            Cash against documents (CAD) {{ item.ageing }} days of
+                                                            </span>
+                                                            <span v-else>
+                                                                {{ item.ageing }} days end of the month after shipment date of
+                                                            </span>
+
+
+                                                            this first bill of exchange (second being unpaid) Pay to {{ item.lean_bank }}, {{ item.lean_bank_address }}. Or order the sum of</p>
                                                         <p>U.S. {{ item.total_value_in_words }} </p>
-                                                        <p style="text-align: justify;">Value received and charge the same to account of {{ item.buyer_bank }}, {{ item.buyer_bank_address }} <br />Down under: {{ item.address }}</p>
+                                                        <p style="text-align: justify;">Value received and charge the same to account of {{ item.address }} <br />Drawn under: {{ item.buyer_bank }}, {{ item.buyer_bank_address }}</p>
                                                         <div style="margin-left: 100px;">
                                                             <table>
                                                                 <tbody>
                                                                     <template v-for="(lc, k) in item.lc_no">
                                                                     <tr :key="k">
-                                                                        <td style="padding: 5px 28px">L/C No. {{ item.lc_no[k] }}</td>
+                                                                        <td style="padding: 5px 28px">{{parseInt(item.lc_type) === 2 ? 'L/C' : 'Contract'}} No. {{ item.lc_no[k] }}</td>
                                                                         <td style="padding: 10px 8px">Dated {{ item.lc_date[k] }}</td>
                                                                     </tr>
                                                                     </template>
@@ -79,16 +88,22 @@
                                                     </div> <!-- Header -->
 
                                                     <div class="bill-content" style="font-size: 12px; line-height: 16px;">
-                                                        <p style="text-align: justify;">{{ item.ageing }} days end of the month after shipment date of this second bill of exchange (first being unpaid)<br />Pay to {{ item.lean_bank }}, {{ item.lean_bank_address }}. Or order the sum of
+                                                        <p style="text-align: justify;">
+                                                            <span v-if="parseInt(item.buyer_id) === 162">
+                                                            Cash against documents (CAD) {{ item.ageing }} days of
+                                                            </span>
+                                                            <span v-else>
+                                                                {{ item.ageing }} days end of the month after shipment date of
+                                                            </span> this second bill of exchange (first being unpaid) Pay to {{ item.lean_bank }}, {{ item.lean_bank_address }}. Or order the sum of
                                                         </p>
                                                         <p>U.S. {{ item.total_value_in_words }} </p>
-                                                        <p style="text-align: justify;">Value received and charge the same to account of {{ item.buyer_bank }}, {{ item.buyer_bank_address }} <br />Down under: {{ item.address }}</p>
+                                                        <p style="text-align: justify;">Value received and charge the same to account of {{ item.address }} <br />Drawn under: {{ item.buyer_bank }}, {{ item.buyer_bank_address }}</p>
                                                         <div style="margin-left: 100px;">
                                                             <table>
                                                                 <tbody>
                                                                     <template v-for="(lc, k) in item.lc_no">
                                                                     <tr :key="k">
-                                                                        <td style="padding: 5px 28px">L/C No. {{ item.lc_no[k] }}</td>
+                                                                        <td style="padding: 5px 28px">{{parseInt(item.lc_type) === 2 ? 'L/C' : 'Contract'}} No. {{ item.lc_no[k] }}</td>
                                                                         <td style="padding: 10px 8px">Dated {{ item.lc_date[k] }}</td>
                                                                     </tr>
                                                                     </template>

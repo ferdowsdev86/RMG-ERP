@@ -362,7 +362,8 @@ class ProformaInvoiceController extends Controller
                 }*/
                 $sentFlag = 0;
                 if (($sc_id != "" || $data->pi_type != 0) && $send_to_commercial_or_store) {
-                    if ($data->status != '1' && $data->status != '3' && $data->status != '6') {
+                    // if ($data->status != '1' && $data->status != '3' && $data->status != '6') {
+                    if ($data->status != '1' && $data->status != '6') {
                         if($data->block_status == 1){
                             if($data->approval != 1){
                                 $sentFlag = 1;

@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->buyerAttProcessWithSalary();
+        return $this->storeDirBulkMantanUpload();
         return "";
     }
 
@@ -5663,7 +5663,7 @@ class TestXYZController extends Controller
     public function storeDirBulkUpload($value='')
     {
         $data = [];
-        
+        // dd($data);
         $issueData = [];
         $insert = [];
         $update = [];
@@ -5673,7 +5673,7 @@ class TestXYZController extends Controller
             $art = !isset($value['art_name']) || $value['art_name'] == ''?'NA':$value['art_name'];
             $clr = $value['clr_name'] == ''?'NA':$value['clr_name'];
             $size = $value['size'] == ''?'NA':$value['size'];
-            $value['group'] = $value['category'].$value['hr_unit_id'].$value['mr_buyer_id'].$value['mr_style_no'].$value['item_name'].$value['uom'].$value['unit_price'].$art.$clr.$size;
+            $value['group'] = $value['category'].$value['hr_unit_id'].$value['mr_buyer_id'].$value['mr_style_no'].$value['mr_order_no'].$value['item_name'].$value['uom'].$value['unit_price'].$art.$clr.$size;
             if($checkStock != null){
                 // update
                 /*$value['stock_qty'] = $checkStock->stock_qty + $value['stock_qty'];

@@ -41,11 +41,23 @@
                     <td>{{ $orderFOB[$order->order_id] ?? 0 }}</td>
                 </tr>
                 @endforeach
+                @if(count($getOrder) > 1)
+                <tr>
+                    <td colspan="8">
+                        <h4 class="text-right">Total </h4>
+                    </td>
+                    <td>
+                        <h4>{{ $getOrder->sum('order_qty')??0 }}</h4>
+                    </td>
+                    <td colspan="2"></td>
+                </tr>
+                @endif
                 @if(count($getOrder) == 0)
                 <tr>
                     <td colspan="10" class="text-center">No Data Found!</td>
                 </tr>
                 @endif
+
             </tbody>
         </table>
     </div>

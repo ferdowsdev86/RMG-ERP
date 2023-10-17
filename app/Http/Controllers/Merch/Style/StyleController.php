@@ -5130,26 +5130,39 @@ class StyleController extends Controller
 
     public function planOrdidSList(Request $request)
     {
+        // dd($request->all());
+        $input = $request->all();
         $data["buyer"] = buyer_by_id();
         $data["unit"] = unit_by_id();
         $data["season"] = season_by_id();
         $data["brand"] = brand_by_id();
         $data["product_type"] = product_type_by_id();
         $data["unitList"] = $data["unit"];
-        $data["getOrder"] = OrderEntry::with("style")
+        $ordQuery = OrderEntry::with("style")
             ->whereHas("style")
-            ->whereIn(
-                "mr_buyer_b_id",
-                auth()
-                    ->user()
-                    ->buyer_permissions()
-            )
-            ->whereIn("order_id", $request->ord_ids)
-            ->get();
-        $data["orderFOB"] = DB::table("mr_order_bom_other_costing")->pluck(
-            "agent_fob",
-            "mr_order_entry_order_id"
-        );
+            ->whereIn("mr_buyer_b_id", auth()->user()->buyer_permissions())
+            ->where('mr_buyer_b_id', $request->b_id)
+            ->when(isset($input['buyer']) && count($input['buyer']) > 0, function ($q) use ($input) {
+                $q->whereIn('mr_buyer_b_id', $input['buyer']);
+            });
+        if(isset($input['prod_type']) && count($input['prod_type']) > 0){
+            $ordQuery->whereHas('style',function($q) use ($input){
+                $q->whereIn('prd_type_id', $input['prod_type']);
+            });
+        }
+        if(isset($input['unit']) && count($input['unit']) > 0){
+            $unitId = collect($data["unit"])->whereIn('hr_unit_short_name', $input['unit'])->pluck('hr_unit_id');
+            if(count($unitId) > 0){
+                $ordQuery->whereIn('unit_id', $unitId);
+            }
+        }
+        if(isset($request->category) && $request->category == 'multi_date'){
+            $ordQuery->whereBetween('order_delivery_date', [$request->s_date, $request->e_date]);
+        }else{
+            $ordQuery->whereIn("order_id", $request->ord_ids);
+        }
+        $data["getOrder"] = $ordQuery->get();
+        $data["orderFOB"] = DB::table("mr_order_bom_other_costing")->pluck("agent_fob", "mr_order_entry_order_id");
         // dd($data['getOrder']);
         return view("merch.order.order_list", $data);
     }

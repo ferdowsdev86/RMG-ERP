@@ -4,13 +4,26 @@ namespace App\Http\Controllers\Merch\Style;
 
 use App\Http\Controllers\Controller;
 use App\Imports\FileImportProcess;
+use App\Models\Merch\McatItem;
 use App\Packages\QueryExtra\QueryExtra;
-use Illuminate\Http\Request;
+use App\Repository\Merch\PoRepository;
+use App\Services\Merch\StyleService;
 use Carbon\Carbon;
-use Validator, Excel, DB;
+use Illuminate\Http\Request;
+use Validator, Excel, DB, Cache;
 
 class StyleImportController extends Controller
 {
+    protected $po;
+    protected $stlService;
+
+    public function __construct(PoRepository $po, StyleService $stlService)
+    {
+        ini_set('zlib.output_compression', 1);
+        $this->po = $po;
+        $this->stlService = $stlService;
+    }
+
     public function import(Request $request)
     {
         $result['type'] = 'error';
@@ -23,411 +36,118 @@ class StyleImportController extends Controller
             }
             return $result;
         }
+
+        // set libraries
+        $libraries['prodType'] = collect(product_type_by_id())->pluck('prd_type_id', 'prd_type_name');
+        $libraries['gmtType'] = collect(garment_type_by_id())->pluck('gmt_id', 'gmt_name');
+        $libraries['season'] = collect(season_by_id())->pluck('se_id', 'se_name');
+        $libraries['operation'] = DB::table('mr_operation')->select('opr_id', 'opr_name', 'opr_type')->get()->keyBy('opr_name');
+        $washType = collect(wash_type_by_id())->pluck('wash_name', 'id')->toArray();
+        $washType = array_map(function($val) { return strtolower(str_replace(["\n", ' ', '-', "'", '"'], '', $val)); }, $washType);
+        $libraries['wash'] = array_flip($washType);
+    
+        $bom_libraries['supplier'] = $this->gStarSupplier();
+        $bom_libraries['article'] = collect(article_by_id())->whereIn('mr_supplier_sup_id', array_values($bom_libraries['supplier']))->groupBy('mr_supplier_sup_id', true)->map(function($q){
+            return collect($q)->pluck('id', 'art_name');
+        });
+
+        $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
         // dd($request->all());
+        DB::beginTransaction();
         try {
-            $values = [];
+            $createFlag = 0;
+            $resultData = [];
             $importSheets = Excel::toArray(new FileImportProcess, request()->file('file'));
-            // dd($importSheets[0]);
+            // $importSheets = [$importSheets[1]];
+            // dd($importSheets);
             foreach ($importSheets as $pkey => $pages) {
                 $data = $this->partWiseRow($pages);
+                if($data == ''){
+                    continue;
+                }
                 // make style
-                $style_info = $this->makeStyleStructure($data['styleInfo']);
-
-                dd($style_info);
-
-
-
-
-
-                $rowKey = 0;
-                $itemFlag = 0;
-                $sheetFlag = 0;
-                $dates = [];
-                foreach ($pages as $key => $row) {
-                    if($itemFlag == 0){
-                        $row = array_map('trim', $row);
-                    }
-                    if (!empty(array_intersect(['Line', 'Buyer', 'MBM No.', 'Style', 'Item', 'PO'], $row))) {
-                        $rowKey = $key;
-                        foreach ($row as $k => $col) {
-                            if($col == ''){
-                                $pages[$key][$k] = 'Type';
-                            }
-                            if(is_numeric($col)){
-                                $UNIX_DATE = (($col - 25569) * 86400);
-                                $date = date("Y-m-d", $UNIX_DATE);
-                                $pages[$key][$k] = $date;
-                                $dates[$k] = $date;
-                            }else if(strtotime($col) !== false){
-                                $date = date("Y-m-d", $col);
-                                $dates[$k] = $date;
-                                $pages[$key][$k] = $date;
-                            }
-                        }
-                        $itemFlag = 1;
+                $other_data = $this->makeStyleOtherInfo($data['otherInfo'], $data['styleInfo'],$libraries['operation'], $pkey);
+                if($other_data['type'] == 'error'){
+                    DB::rollback();
+                    return $other_data;
+                }
+                $other_info = $other_data['value'];
+                $style_data = $this->makeStyleStructure($data['styleInfo'], $other_info, $libraries, $getColor, $pkey);
+                if($style_data['type'] == 'error'){
+                    DB::rollback();
+                    return $style_data;
+                }
+                $style_info = $style_data['value'];
+                
+                unset($data['styleInfo'], $data['otherInfo']);
+                $bom_data = $this->makeStyleBomInfo($data['bomInfo'], $bom_libraries, $pkey);
+                if($bom_data['type'] == 'error'){
+                    DB::rollback();
+                    return $bom_data;
+                }
+                unset($bom_data['type']);
+                $bom_info = $bom_data;
+                // cm cost
+                $cmtKey = array_search('DIRECT LABOR (CMT) COST', $data['summaryInfo']);
+                if ($cmtKey === false) {
+                    DB::rollback();
+                    return [
+                        'type' => 'error',
+                        'message' => 'Tab - '.$pkey. '-'."DIRECT LABOR (CMT) COST Headline not found!"
+                    ];
+                }
+                $cmCost = number_format((float)($data['summaryInfo'][$cmtKey+2]??$data['summaryInfo'][$cmtKey+1]), 2, '.', '');
+                // dd($style_info);
+                foreach ($style_info as $key => $stlInfo) {
+                    $stl_color = $stlInfo['color_id'][0];
+                    $otherPrice = collect($other_info)->sum('unit_price')??0;
+                    // dd(collect($bom_info['bom'])->sum('total'), $bom_info['totalUnitPrice'],$otherPrice,$bom_info['totalFreightCost'],$cmCost, $bom_info['totalUnitPrice'] + $otherPrice + $bom_info['totalFreightCost'] + $cmCost, collect($bom_info['bom'])->pluck('total','item_name'), $bom_info['bom']);
+                    // create style
+                    if($stlInfo['stl_no'] == ''){
                         continue;
                     }
-                    if($itemFlag == 1){
-                        $sheetHead = $pages[$rowKey];
-                        $headFlag = 0;
-                        $poKey = array_search('PO', $sheetHead);
-                        $poIdKey = array_search('PO code', $sheetHead);
-                        $lineKey = array_search('Line', $sheetHead);
-                        $byrKey = array_search('Buyer', $sheetHead);
-                        $ordKey = array_search('MBM No.', $sheetHead);
-                        $stlKey = array_search('Style', $sheetHead);
-                        $clrKey = array_search('Color', $sheetHead);
-                        $statusKey = array_search('Status', $sheetHead);
-                        $pQtyKey = array_search('Plan Qty', $sheetHead);
-                        $aQtyKey = array_search('Allocated Qty', $sheetHead);
-                        $dateKey = array_search('Input Date', $sheetHead);
-                        $sewStartKey = array_search('Sew Start', $sheetHead);
-                        $sewEndKey = array_search('Sew End', $sheetHead);
-                        $manKey = array_search('Manpower', $sheetHead);
-                        $planEffKey = array_search('Plan Eff %', $sheetHead);
-
-                        /*if ($poIdKey == false) {
-                            $msg = 'PO code';
-                            $headFlag = 1;
-                        }*/
-                        if ($poKey == false) {
-                            $msg = 'PO';
-                            $headFlag = 1;
-                        }
-                        if ($lineKey == false) {
-                            $msg = 'Line';
-                            $headFlag = 1;
-                        }
-                        if ($byrKey == false) {
-                            $msg = 'Buyer';
-                            $headFlag = 1;
-                        }
-                        if ($ordKey == false) {
-                            $msg = 'Order';
-                            $headFlag = 1;
-                        }
-                        if ($stlKey == false) {
-                            $msg = 'Style';
-                            $headFlag = 1;
-                        }
-                        if ($clrKey == false) {
-                            $msg = 'Color';
-                            $headFlag = 1;
-                        }
-                        if ($pQtyKey == false) {
-                            $msg = 'Plan Qty';
-                            $headFlag = 1;
-                        }
-                        if ($aQtyKey == false) {
-                            $msg = 'Allocated Qty';
-                            $headFlag = 1;
-                        }
-                        if ($dateKey == false) {
-                            $msg = 'Input Date';
-                            $headFlag = 1;
-                        }
-                        if ($statusKey == false) {
-                            $msg = 'Status Date';
-                            $headFlag = 1;
-                        }
-                        if ($sewStartKey == false) {
-                            $msg = 'Sew Start';
-                            $headFlag = 1;
-                        }
-                        if ($sewEndKey == false) {
-                            $msg = 'Sew End';
-                            $headFlag = 1;
-                        }
-                        if ($manKey == false) {
-                            $msg = 'Manpower';
-                            $headFlag = 1;
-                        }
-                        if ($planEffKey == false) {
-                            $msg = 'Plan Eff %';
-                            $headFlag = 1;
-                        }
-                        if ($headFlag == 1) {
-                            $sheetFlag = 1;
-                            $sheetErMes = $msg . ' Headline not found!';
-                        }
-                        if ($headFlag == 0) {
-                            if($row[$stlKey] != '' && $row[$ordKey] != '' && $row[$dateKey] != ''){
-                                $details = [];
-                                foreach ($dates as $pkey => $dData) {
-                                    $target = (int)$row[$pkey]??0;
-                                    if(is_numeric($target) && $target > 0){
-                                        $details[] = [
-                                            'plan_date' => $dData,
-                                            'plan_target' => $target,
-                                        ];
-                                    }
-                                }
-                                // input date
-                                $input_date = $row[$dateKey];
-                                if(is_numeric($input_date)){
-                                    $UNIX_DATE = (($input_date - 25569) * 86400);
-                                    $inputDate = date("Y-m-d", $UNIX_DATE);
-                                }else{
-                                    $inputDate = date("Y-m-d", strtotime($input_date));
-                                }
-                                // sewing start date
-                                $sew_in = $row[$sewStartKey]??'';
-                                if(is_numeric($sew_in)){
-                                    $UNIX_DATE = (($sew_in - 25569) * 86400);
-                                    $sewStDate = date("Y-m-d", $UNIX_DATE);
-                                }else{
-                                    $sewStDate = $sew_in != ''?date("Y-m-d", strtotime($sew_in)):'';
-                                }
-                                // sewing end date
-                                $sew_end = $row[$sewEndKey]??'';
-                                if(is_numeric($sew_end)){
-                                    $UNIX_DATE = (($sew_end - 25569) * 86400);
-                                    $sewEnDate = date("Y-m-d", $UNIX_DATE);
-                                }else{
-                                    $sewEnDate = $sew_end != ''?date("Y-m-d", strtotime($sew_end)):'';
-                                }
-                                // get Line Id 
-                                $lineName = trim(str_replace('Line ', '', $row[$lineKey]));
-                                $lineId = $getLine[$lineName]??'';
-                                if($lineId == ''){
-                                    $result['message'] = 'This Line('.$lineName.') Not Found In ERP';
-                                    return $result;
-                                }
-                                $values[] = [
-                                    'unit_id' => $request->unit,
-                                    'line' => $row[$lineKey]??'',
-                                    'line_id' => $lineId,
-                                    'order_no' => $row[$ordKey]??'',
-                                    'style_no' => $row[$stlKey]??'',
-                                    'po_no' => $row[$poKey]??'',
-                                    'po_id' => $row[$poIdKey]??'',
-                                    'color_name' => $row[$clrKey]??'',
-                                    'status' => $row[$statusKey]??'',
-                                    'allocated_qty' => $row[$aQtyKey]??'',
-                                    'input_date' => $inputDate,
-                                    'manpower' => $row[$manKey]??'',
-                                    'plan_eff' => $row[$planEffKey]??'',
-                                    'sew_start' => $sewStDate,
-                                    'sew_end' => $sewEnDate,
-                                    'details' => $details
-                                ];
-                            }
-                        }
+                    $stl = $this->stlService->styleAutoStore($stlInfo);
+                    if($stl['type'] == 'error'){
+                        DB::rollback();
+                        return [
+                            'type' => 'error',
+                            'message' => 'Tab - '.$pkey. '-'.$stl['message']
+                        ];
                     }
+                    $valuesData = [
+                        'stl_id' => $stl['stl_id'],
+                        'stl_color' => $stl_color,
+                        'other_cost' => $otherPrice,
+                        'freight_cost' => $bom_info['totalFreightCost'],
+                        'cm_cost' => $cmCost,
+                        'total_fob' => $bom_info['totalUnitPrice'] + $otherPrice + $bom_info['totalFreightCost'] + $cmCost,
+                        'bom' => $bom_info['bom'],
+                        'other_bom' => $other_info
+                    ];
+                    $resultData[] = $valuesData;
+                    $stlBom = $this->stlService->styleCostingAutoStore($valuesData);
+                    if($stlBom['type'] == 'error'){
+                        DB::rollback();
+                        return [
+                            'type' => 'error',
+                            'message' => 'Tab - '.$pkey. '-'.$stlBom['message']
+                        ];
+                    }
+                    $createFlag++;
                 }
             }
-            if ($sheetFlag == 1) {
-                $result['message'] = $sheetErMes;
+            if($createFlag == 0){
+                $result['message'] = 'No style found!';
                 return $result;
             }
 
-            // check size qty
-            if (count($values) == 0) {
-                $result['message'] = 'Data not found!';
-                return $result;
-            }
-            
-            // 
-            DB::beginTransaction();
-            $getDate = array_unique(array_column($values, 'input_date'));
-            $toDate = date('Y-m-d');
-            // $toDate = date('Y-m-d', strtotime("2023-09-17"));
-            $getPrePlan = DB::table('line_loading_plan')->select('id', 'unit_id', 'line_id', 'po_id', 'input_date')->where('unit_id', $request->unit)->get();
-            $getPrePlanIds = array_column($getPrePlan->toArray(), 'id');
-            // delete child info 
-            DB::table('line_loading_target')->whereIn('line_loading_id', $getPrePlanIds)->delete();
-            // DB::table('line_loading_target')->whereIn('line_loading_id', $getPrePlanIds)->where('plan_date', '>=', $toDate)->delete();
-            DB::table('line_loading_plan')->where('unit_id', $request->unit)->delete();
-            $details_plan = [];
-            // dd($values);
-            foreach ($values as $key => $value_plan) {
-                $details = $value_plan['details'];
-                unset($value_plan['details']);
-                /*$planData = collect($value_plan)->except(['unit_id', 'line_id', 'order_no', 'style_no', 'po_no', 'color_name'])->toArray();
-                $plan = LineLoadingPlan::firstOrNew(
-                    [
-                        'unit_id' => $value_plan['unit_id'],
-                        'line_id' => $value_plan['line_id'],
-                        'order_no' => $value_plan['order_no'],
-                        'style_no' => $value_plan['style_no'],
-                        'po_no' => $value_plan['po_no'],
-                        'color_name' => $value_plan['color_name'],
-                    ],
-                    $planData
-                );
-                $plan->save();*/
-                $plan = LineLoadingPlan::create($value_plan);
-                $id = $plan->id;
-                // $details_plan = [];
-                // dd($details);
-                foreach ($details as $key => $d) {
-                    $d['line_loading_id'] = $id;
-                    $details_plan[] = $d;
-                }
-                // DB::table('line_loading_target')->insert($details_plan);
-            }
-            // dd($details_plan);
-            if(count($details_plan) > 0){
-                // create, update, delete target
-                $getPlanIds = array_unique(array_column($details_plan, 'line_loading_id'));
-                
-                $getTargetData = DB::table('line_loading_target')
-                    ->select('id', 'line_loading_id', 'plan_date', 'plan_target')
-                    ->whereIn('line_loading_id', $getPlanIds)
-                    ->get()
-                    ->groupBy('line_loading_id', true);
-                $getPlanWiseTarget = collect($details_plan)->groupBy('line_loading_id', true)->toArray();
-                $insert = [];
-                $update = [];
-                foreach ($getPlanWiseTarget as $key => $value) {
-                    $planTargetDate = array_values(array_column($value, 'plan_date'));
-                    $getTargetInfo = $getTargetData[$key]??[];
-                    // dd($getTargetInfo);
-                    if(count($getTargetInfo) > 0){
-                        $targetDate = array_values(array_column($getTargetInfo->toArray(), 'plan_date'));
-                        // delete part
-                        // $deleteDiffDate = array_diff($targetDate, $planTargetDate);
-                        // dd($deleteDiffDate);
-                        /*if(count($deleteDiffDate) > 0){
-                            DB::table('line_loading_target')->where('line_loading_id', $key)->whereIn('plan_date', $deleteDiffDate)->delete();
-                        }*/
-                        
-                        $targetDateKey = collect($getTargetInfo)->keyBy('plan_date');
-                        foreach ($value as $key => $val) {
-                            $checkTarget = $targetDateKey[$val['plan_date']]??'';
-                            if($checkTarget == ''){
-                                $insert[] = $val;
-                            }elseif($checkTarget->plan_target != $val['plan_target']){
-                                $p = [
-                                    'plan_target' => $val['plan_target']
-                                ];
-                                $update[] =
-                                [
-                                    'data' => $p,
-                                    'keyval' => $checkTarget->id
-                                ];
-                            }
-                        }
-                        
-                    }else{
-                        $insert = array_merge($insert, $value);
-                    }
-                }
-                // dd($insert, $update);
-                if (count($insert) > 0) {
-                    $chunkInsert = collect($insert)->chunk(100);
-                    foreach ($chunkInsert as $key => $n) {
-                        DB::table('line_loading_target')->insertOrIgnore(collect($n)->toArray());
-                    }
-                }
-                if(count($update) > 0){
-                    $chunkUpdate = array_chunk($update, 100);
-                    foreach ($chunkUpdate as $key => $u) {
-                        if(count($u) > 0){
-                            (new QueryExtra)
-                            ->table('line_loading_target')
-                            ->whereKey('id')
-                            ->bulkup($u);
-                        }
-                    }
-                }
-            }
-
-            // update last pt sewing daily line target
-            $dates = [date('Y-m-d', strtotime('-1 days')), date('Y-m-d')];
-            // dd($dates);
-            $ptUpdate = [];
-            foreach ($dates as $key => $date) {
-                $getSewing = DB::table('pt_sewing_daily_line_targets')
-                    ->select('id', 'hr_line_id')
-                    ->where('hr_unit_id', $request->unit)
-                    ->where('production_date', $date)
-                    ->where('opr_id', 2)
-                    ->get();
-                    
-                if(count($getSewing) > 0){
-                    $getLineIds = array_column($getSewing->toArray(), 'hr_line_id');
-                    $getLinePlan = DB::table('line_loading_plan as p')
-                        ->select('p.allocated_qty', 'p.manpower', 'p.line', 'p.order_no', 'p.po_no',
-                            'p.line_id',
-                            // DB::raw("CASE
-                            //         WHEN line_id = 632 THEN 461
-                            //         WHEN line_id = 633 THEN 461
-                            //         WHEN line_id = 630 THEN 451
-                            //         WHEN line_id = 631 THEN 451
-                            //         ELSE line_id END AS line_id")
-                        )
-                        ->where('p.unit_id', $request->unit)
-                        ->whereIn('p.line_id', $getLineIds)
-                        ->orderBy('p.line', 'asc')
-                        ->get();
-                    $getLineTarget = DB::table('line_loading_plan as p')
-                        ->select(DB::raw("SUM(t.plan_target) as plan_target"),
-                            'p.line_id',
-                            // DB::raw("CASE
-                            //         WHEN line_id = 632 THEN 461
-                            //         WHEN line_id = 633 THEN 461
-                            //         WHEN line_id = 630 THEN 451
-                            //         WHEN line_id = 631 THEN 451
-                            //         ELSE line_id END AS line_id")
-                        )
-                        ->leftJoin('line_loading_target as t', 'p.id', 't.line_loading_id')
-                        ->where('p.unit_id', $request->unit)
-                        ->whereIn('p.line_id', $getLineIds)
-                        ->where('t.plan_date', $date)
-                        ->orderBy('p.line', 'asc')
-                        ->groupBy('p.line_id')
-                        ->get()
-                        ->keyBy('line_id');
-                    
-                    $lineWisePlan = collect($getLinePlan)->groupBy('line_id', true)->map(function($q, $lk)use($getLineTarget){
-                        $p = (object)[];
-                        $p->manpower = $q->where('manpower', '>', 0)->pluck('manpower')->first()??0;
-                        $p->plan_target = $getLineTarget[$lk]->plan_target??0;
-                        $p->allocated_qty = $q->sum('allocated_qty')??0;
-                        return $p;
-                    });
-                    foreach ($getSewing as $key => $ptSew) {
-                        if(isset($lineWisePlan[$ptSew->hr_line_id])){
-                            $allocated_qty = $lineWisePlan[$ptSew->hr_line_id]->allocated_qty??0;
-                            $plan_target = $lineWisePlan[$ptSew->hr_line_id]->plan_target??0;
-                            $manpower = $lineWisePlan[$ptSew->hr_line_id]->manpower??0;
-
-                            $p = [
-                                'number_worker' => $manpower,
-                                'plan_target' => $plan_target,
-                                'allocated_qty' => $allocated_qty
-                            ];
-                            $ptUpdate[] =
-                            [
-                                'data' => $p,
-                                'keyval' => $ptSew->id
-                            ];
-                        }
-                    }
-                }
-            }
-
-            if(count($ptUpdate) > 0){
-                $ptChunkUpdate = array_chunk($ptUpdate, 100);
-                foreach ($ptChunkUpdate as $key => $u) {
-                    if(count($u) > 0){
-                        (new QueryExtra)
-                        ->table('pt_sewing_daily_line_targets')
-                        ->whereKey('id')
-                        ->bulkup($u);
-                    }
-                }
-            }
-
-            DB::commit();
             $result['type'] = 'success';
-            $result['message'] = 'Successfully upload';
+            $result['message'] = 'Total '.$createFlag. ' style created';
+            DB::commit();
             return $result;
         } catch (\Exception $e) {
-            dd($e->getMessage());
             DB::rollback();
-            $result['message'] = $e->getMessage();
+            $result['message'] = 'Tab - '.$pkey. '-'.$e->getMessage();
             return $result;
         }
     }
@@ -438,122 +158,566 @@ class StyleImportController extends Controller
         $styleInfo = [];
         $fabricInfo = [];
         $trimInfo = [];
+        $bomInfo = [];
         $otherInfo = [];
         $summaryInfo = [];
         $firstKey = 'PRODUCT DEVELOPER';
+        $styleFlag = 0;
         foreach ($pages as $key => $row) {
-            // if(in_array())
+            if($styleFlag == 1){
+                break;
+            }
             $row = array_map(function($val) { return str_replace("\n", ' ', $val); }, $row);
             $row = array_map('trim', $row);
+
             $filterRow = array_values(array_filter($row));
             if(count($filterRow) > 0){
+
+                if (!empty(array_intersect(['TOTAL MATERIAL COST'], $row))) {
+                    $partFlag = 2;
+                    continue;
+                }
+                if (!empty(array_intersect(['TOTAL TRIM COST'], $row))) {
+                    continue;
+                }
+                if (!empty(array_intersect(['LABEL / PACKAGING'], $row))) {
+                    continue;
+                }
+                if (!empty(array_intersect(['TOTAL L&P COST'], $row))) {
+                    $partFlag = 3;
+                    continue;
+                }
+                if (!empty(array_intersect(['TOTAL OTHERS COST'], $row))) {
+                    $partFlag = 4;
+                    continue;
+                }
+                if (!empty(array_intersect(['TOTAL QUOTED FOB'], $row))) {
+                    $partFlag = 5;
+                }
+
+                // push data category wise
                 if($partFlag == 0){
+                    if(count($styleInfo) == 0){
+                        if (!empty(array_intersect(['SEASON / DEVELOPMENT STAGE', 'VENDOR'], $filterRow))) {
+                            if(count($filterRow) < 5){
+                                $styleFlag = 1;
+                                continue;
+                            }
+                        }
+                    }
+                    // if($styleInfo)
                     array_push($styleInfo, $filterRow);
                 }elseif($partFlag == 1){
                     array_push($fabricInfo, $row);
+                    $row['mr_material_category_mcat_id'] = 1;
+                    array_push($bomInfo, $row);
                 }elseif($partFlag == 2){
                     array_push($trimInfo, $row);
+                    if (!empty(array_intersect(['TRIM NAME'], $row))) {
+                        continue;
+                    }
+                    $row['mr_material_category_mcat_id'] = 2;
+                    array_push($bomInfo, $row);
                 }elseif($partFlag == 3){
                     array_push($otherInfo, $row);
                 }elseif($partFlag == 4){
-                    array_push($summaryInfo, $row);
+                    if (!empty(array_intersect(['DIRECT LABOR (CMT) COST'], $row))) {
+                        // array_push($summaryInfo, $filterRow);
+                        $summaryInfo = $filterRow;
+                    }
+                }
+                // 
+                if (!empty(array_intersect(['PRODUCT DEVELOPER'], $row))) {
+                    $partFlag = 1;
                 }
             }
             
-            if (!empty(array_intersect(['PRODUCT DEVELOPER'], $row))) {
-                $partFlag = 1;
-            }
-            if (!empty(array_intersect(['TOTAL MATERIAL COST'], $row))) {
-                $partFlag = 2;
-            }
-            if (!empty(array_intersect(['TOTAL L&P COST'], $row))) {
-                $partFlag = 3;
-            }
-            if (!empty(array_intersect(['TOTAL OTHERS COST'], $row))) {
-                $partFlag = 4;
-            }
-            if (!empty(array_intersect(['TOTAL QUOTED FOB'], $row))) {
-                $partFlag = 5;
-            }
+            
         }
+        if($styleFlag == 0){
+            return [
+                'styleInfo' =>$styleInfo,
+                'bomInfo' =>$bomInfo,
+                // 'fabricInfo' =>$fabricInfo,
+                // 'trimInfo' =>$trimInfo,
+                'otherInfo' =>$otherInfo,
+                'summaryInfo' =>$summaryInfo,
+            ];
+        }else{
+            return '';
+        }
+        
+    }
 
+    public function makeStyleStructure($styleInfo, $otherInfo, $libraries, $getColor, $tabIndex)
+    {
+        $style = [];
+        try {
+            $style['stl_order_type'] = 'Development';
+            $style['stl_type'] = 'Development';
+            $style['b_id'] = '49';
+            $style['mr_brand_br_id'] = '66';
+            $style['ie_unit'] = '2';
+            $style['stl_smv'] = '0';
+            $style['style_img'] = '/assets/files/style/placeholder.png';
+            $style['wash'] = [];
+            $style['opr_id'] = [1,2,3,4,5];
+            $style['opr_type'] = [1,1,1,1,1];
+            $style['operation_smv'] = [0];
+            $style['smv_opr_id'] = [2];
+            foreach ($styleInfo as $key => $stl) {
+                $seasonKey = array_search('SEASON / DEVELOPMENT STAGE', $stl);
+                if ($seasonKey !== false) {
+                    $seasonName = $stl[$seasonKey+1]??'';
+                    $seasonName = trim(str_replace('SMS', '', $seasonName));
+                    $style['se_id'] = $libraries['season'][$seasonName]??'';
+                }
+                $vendorKey = array_search('VENDOR', $stl);
+                if ($vendorKey !== false) {
+                    $style['stl_garment_description'] = $stl[$vendorKey+1]??'';
+                }
+                $dateKey = array_search('DATE', $stl);
+                if ($dateKey !== false) {
+                    $date = $stl[$dateKey+1]??'';
+                    if($date != ''){
+                        $style['stl_year'] = Carbon::createFromFormat('d/m/Y', $date)->format('Y');
+                    }
+                }
+                $stl2Key = array_search('STYLE NAME', $stl);
+                if ($stl2Key !== false) {
+                    $style['stl_description'] = $stl[$stl2Key+1]??'';
+                }
+                $cooKey = array_search('COO', $stl);
+                if ($cooKey !== false) {
+                    $prodType = $stl[$cooKey+1]??'';
+                    $style['prd_type_id'] = $libraries['prodType'][$prodType]??'';
+                    if($style['prd_type_id'] == ''){
+                        return [
+                            'type' => 'error',
+                            'message' => 'Tab - '.$tabIndex. '-'."Product type not found!"
+                        ];
+                    }
+                }
+                $conPersonKey = array_search('CONTACT PERSON', $stl);
+                if ($conPersonKey !== false) {
+                    $gmtType = $stl[$conPersonKey+1]??'';
+                    $style['gmt_id'] = $libraries['gmtType'][$gmtType]??'';
+                    if($style['gmt_id'] == ''){
+                        return [
+                            'type' => 'error',
+                            'message' => 'Tab - '.$tabIndex. '-'."Garment type not found!"
+                        ];
+                    }
+                }
+                $genderKey = array_search('GENDER', $stl);
+                if ($genderKey !== false) {
+                    $style['gender'] = $stl[$genderKey+1]??'';
+                }
+                $washKey = array_search('WASH', $stl);
+                
+                $stlKey = array_search('SFC', $stl);
+                if ($stlKey !== false) {
+                    $stl_data = $stl[$stlKey+1]??'';
+                    $style['stl_data'] = $stl_data != ''?explode(',', $stl_data):[];
+                }
+            }
+            // sp operation
+            foreach ($otherInfo as $key => $value) {
+                $washInfo = $libraries['operation'][$value['opr_name']];
+                if($value['opr_name'] == 'Wash'){
+                    $washType = $libraries['wash'][$value['type']]??'';
+                    if($washType != ''){
+                        $style['wash'] = [$washType];
+                    }
+                }else{
+                    array_push($style['smv_opr_id'], (int)$washInfo->opr_id);
+                    array_push($style['operation_smv'], 0);
+                }
+                
+                array_push($style['opr_id'], (int)$washInfo->opr_id);
+                array_push($style['opr_type'], (int)$washInfo->opr_type);
+            }
+            // operation smv & value
+
+            $style_info = [];
+            // dd($style, $styleInfo);
+            $sltNameMulti = $style['stl_data'];
+            // dd($sltNameMulti);
+            if(count($sltNameMulti) > 0){
+                unset($style['stl_data']);
+                $slt1st = explode("-", $sltNameMulti[0]);
+                if(count($slt1st) != 3){
+                    // this is not a style
+                }
+                $style['stlPreFix'] = $slt1st[0].'-'.$slt1st[1];
+                $styleColor = $slt1st[2];
+                $colorId = $getColor[$styleColor] ?? '';
+                if ($colorId == '') {
+                    $colorId = $this->po->insertColor($styleColor);
+                    $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
+                }
+                $style['color_id'] = [$colorId];
+                $style['stl_no'] = $sltNameMulti[0];
+                $style_info[] = $style;
+                if(count($sltNameMulti) > 0){
+                    for ($i=1; $i < count($sltNameMulti); $i++) { 
+                        // $sltNameMulti[$i] = $style['stlPreFix'].'-'.$sltNameMulti[$i];
+                        $style['stl_no'] = $style['stlPreFix'].'-'.$sltNameMulti[$i];
+                        $colorId = $getColor[$sltNameMulti[$i]] ?? '';
+                        if ($colorId == '') {
+                            $colorId = $this->po->insertColor($sltNameMulti[$i]);
+                            $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
+                        }
+                        $style['color_id'] = [$colorId];
+                        $style_info[] = $style;
+                    }
+                }
+            }
+            return [
+                'type' => 'success',
+                'value' => $style_info
+            ];
+        } catch (\Exception $e) {
+            return [
+                'type' => 'error',
+                'message' => 'Tab - '.$tabIndex. '-'.$e->getMessage()
+            ];
+        }
+    }
+
+    public function makeStyleBomInfo($data, $libraries, $tabIndex)
+    {
+        $libraries['item'] = $this->getItemLibraries();
+        try {
+            $itemFlag = 0;
+            $values = [];
+            $sl = 0;
+            $totalFreightCost = 0;
+            $totalUnitPrice = 0;
+            foreach ($data as $key => $row) {
+                if($itemFlag == 0){
+                    $row = array_map('trim', $row);
+                }
+                if (!empty(array_intersect(['MATERIAL NAME', 'MATERIAL PLM CODE', 'SUPPLIER', 'UoM'], $row))) {
+                    $rowKey = $key;
+                    $itemFlag = 1;
+                    continue;
+                }
+                if($itemFlag == 1){
+                    $sheetHead = $data[$rowKey];
+                    $headFlag = 0;
+                    $itemKey = array_search('MATERIAL NAME', $sheetHead);
+                    $codeKey = array_search('MATERIAL PLM CODE', $sheetHead);
+                    $suppKey = array_search('SUPPLIER', $sheetHead);
+                    $uomKey = array_search('UoM', $sheetHead);
+                    $widthKey = array_search('CUTTABLE WIDTH (inches/cm)', $sheetHead);
+                    $upfobKey = array_search('UNIT PRICE (FOB)', $sheetHead);
+                    $conKey = array_search('CONS.', $sheetHead);
+                    $extraKey = array_search('WASTAGE (%)', $sheetHead);
+                    $freightKey = array_search('FREIGHT/CUSTOM COST/ UoM', $sheetHead);
+                    $unitPriceKey = array_search('UNIT PRICE (CIF)', $sheetHead);
+
+                    if ($itemKey == false) {
+                        $msg = 'MATERIAL NAME';
+                        $headFlag = 1;
+                    }
+                    if ($codeKey == false) {
+                        $msg = 'MATERIAL PLM CODE';
+                        $headFlag = 1;
+                    }
+                    if ($suppKey == false) {
+                        $msg = 'SUPPLIER';
+                        $headFlag = 1;
+                    }
+                    if ($uomKey == false) {
+                        $msg = 'UoM';
+                        $headFlag = 1;
+                    }
+                    if ($widthKey == false) {
+                        $msg = 'CUTTABLE WIDTH (inches/cm)';
+                        $headFlag = 1;
+                    }
+                    if ($upfobKey == false) {
+                        $msg = 'UNIT PRICE (FOB)';
+                        $headFlag = 1;
+                    }
+                    if ($conKey == false) {
+                        $msg = 'CONS.';
+                        $headFlag = 1;
+                    }
+                    if ($extraKey == false) {
+                        $msg = 'WASTAGE (%)';
+                        $headFlag = 1;
+                    }
+                    if ($freightKey == false) {
+                        $msg = 'FREIGHT/CUSTOM COST/ UoM';
+                        $headFlag = 1;
+                    }
+                    if ($unitPriceKey == false) {
+                        $msg = 'UNIT PRICE (CIF)';
+                        $headFlag = 1;
+                    }
+                    if ($headFlag == 1) {
+                        $sheetFlag = 1;
+                        $sheetErMes = 'Tab - '.$tabIndex. '-'.$msg . ' Headline not found!';
+                    }
+                    if ($headFlag == 0) {
+                        if($row[$itemKey] != '' && $row[$unitPriceKey] > 0){
+                            $sl++;
+                            if(in_array($row[$itemKey], ['Thread', 'D-CORE', 'Zipper', 'Hidden Zipper', 'Drawcord'])){
+                                $itemName = $row[$itemKey];
+                            }else{
+                                $itemName = $row[$codeKey] != ''?$row[$codeKey].'-'.$row[$itemKey]:$row[$itemKey];
+                            }
+                            $itemNameKey = strtolower(str_replace(["\n", ' ', '-', "'", '"'], '', $itemName));
+                            $item_id = $libraries['item'][$itemNameKey]??'';
+                            if ($item_id == '') {
+                                $item_id = $this->insertItem($itemName, $row['mr_material_category_mcat_id']);
+                                $libraries['item'] = $this->getItemLibraries();
+                            }
+                            if($row['mr_material_category_mcat_id'] == 1){
+                                $dependsOn = 0;
+                            }elseif(in_array($row[$itemKey], ['Thread', 'D-CORE'])){
+                                $dependsOn = 1;
+                            }elseif(in_array($row[$itemKey], ['Zipper', 'Hidden Zipper', 'Drawcord'])){
+                                $dependsOn = 3;
+                            }else{
+                                $dependsOn = 0;
+                            }
+                            
+                            // price
+                            $consumption = isset($row[$conKey]) && $row[$conKey] > 0?$row[$conKey]:0;
+                            $extra_percent = isset($row[$extraKey]) && $row[$extraKey] > 0?$row[$extraKey]:0;
+                            $extraQty = ($consumption * $extra_percent) > 0?($consumption * $extra_percent):0;
+                            // $extraQty = ($consumption * $extra_percent) > 0?($consumption * $extra_percent)/100:0;
+                            $unit_consumption = $extraQty + $consumption;
+                            // $unit_consumption = number_format((float)$extraQty + $consumption, 4, '.', '');
+                            $precost_unit_price = isset($row[$upfobKey]) && $row[$upfobKey] > 0?$row[$upfobKey]:0;
+                            $total = number_format((float)($unit_consumption * $precost_unit_price), 2, '.', '');
+                            $freightCost = isset($row[$freightKey]) && $row[$freightKey] > 0?number_format((float)($row[$freightKey] * $unit_consumption), 3, '.', ''):0;
+                            $totalFreightCost += $freightCost;
+                            $totalUnitPrice += $total;
+                            // supplier & article
+                            $sup = $row[$suppKey]??null;
+                            $art = $row[$codeKey]??null;
+                            $sup_id = null;
+                            $art_id = null;
+                            if($sup != '' && $sup != null){
+                                $supName = strtolower(str_replace(["\n", ' ', '-', "'", '"', '.', '_'], '', $sup));
+                                $sup_id = $libraries['supplier'][$supName]??null;
+                            }
+                            
+                            if($art != null && $art != '' && $sup_id != null && isset($libraries['article'][$sup_id])){
+                                $art_id = $libraries['article'][$sup_id][$art]??null;
+                            }
+                            $values[] = [
+                                'item_name' => $itemName,
+                                'mr_cat_item_id' => $item_id,
+                                'mr_material_category_mcat_id' => $row['mr_material_category_mcat_id'],
+                                'clr_id' => null,
+                                'size' => $row[$widthKey]??null,
+                                'mr_supplier_sup_id' => $sup_id,
+                                'mr_article_id' => $art_id,
+                                'uom' => gStUom($row[$uomKey])??null,
+                                'consumption' => $consumption,
+                                'extra_percent' => number_format((float)$extra_percent*100, 3, '.', ''),
+                                'precost_unit_price' => $precost_unit_price,
+                                'freight' => $freightCost,
+                                'depends_on' => $dependsOn,
+                                'sl' => $sl,
+                                'extra_qty' => $extraQty,
+                                'unit_consumption' => $unit_consumption,
+                                'total' => $total,
+                            ];
+                        }
+                    }else{
+                        return [
+                            'type' => 'error',
+                            'message' => $sheetErMes
+                        ];
+                    }
+                }
+            }
+
+            return [
+                'type' => 'success',
+                'totalUnitPrice'=> $totalUnitPrice,
+                'totalFreightCost'=> $totalFreightCost,
+                'bom'=> $values,
+            ];
+
+        } catch (\Exception $e) {
+            return [
+                'type' => 'error',
+                'message' => 'Tab - '.$tabIndex. '-'.$e->getMessage()
+            ];
+        }
+    }
+
+    public function makeStyleOtherInfo($data, $styleInfo, $libraries_opr, $tabIndex)
+    {
+        // wash info
+        $washName = '';
+        $washFlag = '';
+        $oper = $this->gStarOperation();
+        try {
+            foreach ($styleInfo as $key => $stl) {
+                $washKey = array_search('WASH', $stl);
+                if ($washKey !== false) {
+                    $wash_name = $stl[$washKey+1]??'';
+                    $washFlag = strpos($wash_name, 'No wash') !== false?0:1;
+                    if($washFlag == 1){
+                        $washName = $wash_name;
+                    }
+                }
+            }
+            // other info
+            $itemFlag = 0;
+            $values = [];
+            $washRepName = strtolower(str_replace(["\n", ' ', '-', "'", '"'], '', $washName));
+            foreach ($data as $key => $row) {
+                if($itemFlag == 0){
+                    $row = array_map('trim', $row);
+                }
+                if (!empty(array_intersect(['OTHER (wash, artworks…)', 'PLM CODE', 'TOTAL'], $row))) {
+                    $rowKey = $key;
+                    $itemFlag = 1;
+                    continue;
+                }
+                if($itemFlag == 1){
+                    $sheetHead = $data[$rowKey];
+                    $headFlag = 0;
+                    $itemKey = array_search('OTHER (wash, artworks…)', $sheetHead);
+                    $codeKey = array_search('PLM CODE', $sheetHead);
+                    $totalKey = array_search('TOTAL', $sheetHead);
+                    
+                    if ($itemKey == false) {
+                        $msg = 'OTHER (wash, artworks…)';
+                        $headFlag = 1;
+                    }
+                    if ($codeKey == false) {
+                        $msg = 'PLM CODE';
+                        $headFlag = 1;
+                    }
+                    if ($totalKey == false) {
+                        $msg = 'TOTAL';
+                        $headFlag = 1;
+                    }
+                    
+                    if ($headFlag == 1) {
+                        $sheetFlag = 1;
+                        $sheetErMes = $msg . ' Headline not found!';
+                    }
+                    if ($headFlag == 0) {
+                        if($row[$itemKey] != '' && $row[$totalKey] > 0){
+                            $itemRepName = strtolower(str_replace(["\n", ' ', '-', "'", '"'], '', $row[$itemKey]));
+                            if($itemRepName == $washRepName){
+                                if($washFlag == 0){
+                                    continue;
+                                }
+                                $oprName = 'Wash';
+                                $type = strtolower(str_replace(["\n", ' ', '-', "'", '"'], '', $washName));
+                            }else{
+                                $oprName = $oper[$row[$codeKey]]??'';
+                                if($oprName == ''){
+                                    continue;
+                                }
+                                $type = '';
+                            }
+                            $washInfo = $libraries_opr[$oprName];
+                            $values[] = [
+                                'opr_name' => $oprName,
+                                'mr_operation_opr_id' => $washInfo->opr_id,
+                                'opr_type' => $washInfo->opr_type,
+                                'uom' => 'Piece',
+                                'unit_price' => $row[$totalKey],
+                                'type' => $type,
+                                
+                            ];
+                        }
+                    }else{
+                        return [
+                            'type' => 'error',
+                            'message' => 'Tab - '.$tabIndex. '-'.$sheetErMes
+                        ];
+                    }
+                }
+            }
+            if(count($values) > 0){
+                $values = collect($values)->groupBy('opr_name', true)->map(function($q){
+                    $p = (object)[];
+                    $p = $q->first();
+                    $p['unit_price'] = $q->sum('unit_price');
+                    return $p;
+                });
+            }else{
+                return [
+                    'type' => 'error',
+                    'message' => 'Tab - '.$tabIndex. '-'.'OTHER (wash, artworks…) no data found!'
+                ];
+            }
+            return [
+                'type' => 'success',
+                'value' => $values
+            ];
+        } catch (\Exception $e) {
+            return [
+                'type' => 'error',
+                'message' => 'Tab - '.$tabIndex. '-'.$e->getMessage()
+            ];
+        }
+    }
+
+    public function getItemLibraries()
+    {
+        // 
+        $itemNames = collect(item_by_id())->pluck('item_name', 'id')->toArray();
+        $itemNames = array_map(function($val) { return strtolower(str_replace(["\n", ' ', '-', "'", '"'], '', $val)); }, $itemNames);
+        return array_flip($itemNames);
+    }
+
+    public function gStarSupplier($value='')
+    {
         return [
-            'styleInfo' =>$styleInfo,
-            'fabricInfo' =>$fabricInfo,
-            'trimInfo' =>$trimInfo,
-            'otherInfo' =>$otherInfo,
-            'summaryInfo' =>$summaryInfo,
+            strtolower(str_replace(["\n", ' ', '-', "'", '"', '.', '_'], '', 'Mizuda Group'))=>736,
+            strtolower(str_replace(["\n", ' ', '-', "'", '"', '.', '_'], '', 'Mizuda'))=>736,
+            strtolower(str_replace(["\n", ' ', '-', "'", '"', '.', '_'], '', 'COPEN'))=>739,
+            strtolower(str_replace(["\n", ' ', '-', "'", '"', '.', '_'], '', 'FREUDENBERG'))=>827,
+            strtolower(str_replace(["\n", ' ', '-', "'", '"', '.', '_'], '', 'Rudholm & HK AB.'))=>697,
+            strtolower(str_replace(["\n", ' ', '-', "'", '"', '.', '_'], '', 'Wing Hing'))=>54,
+            strtolower(str_replace(["\n", ' ', '-', "'", '"', '.', '_'], '', 'YKK Bangladesh'))=>61,
+            strtolower(str_replace(["\n", ' ', '-', "'", '"', '.', '_'], '', 'YKK'))=>61,
+            strtolower(str_replace(["\n", ' ', '-', "'", '"', '.', '_'], '', 'EPYLLION'))=>708,
+            strtolower(str_replace(["\n", ' ', '-', "'", '"', '.', '_'], '', 'Coats'))=>787,
+            strtolower(str_replace(["\n", ' ', '-', "'", '"', '.', '_'], '', 'Clotex BD'))=>699,
+            strtolower(str_replace(["\n", ' ', '-', "'", '"', '.', '_'], '', 'Trimco'))=>554,
+            strtolower(str_replace(["\n", ' ', '-', "'", '"', '.', '_'], '', 'ISA TANTEC'))=>742,
+            strtolower(str_replace(["\n", ' ', '-', "'", '"', '.', '_'], '', 'SAB'))=>1010,
+            strtolower(str_replace(["\n", ' ', '-', "'", '"', '.', '_'], '', 'SAB_Zhejiang'))=>1010,
         ];
     }
 
-    public function makeStyleStructure($styleInfo)
+    public function gStarOperation($value='')
     {
-        $style = [];
+        return [
+            '1910508' =>'Printing',
+            '1920020' =>'Printing',
+            '1421000' =>'Embroidery',
+        ];
+    }
 
-        foreach ($styleInfo as $key => $stl) {
-            $seasonKey = array_search('SEASON / DEVELOPMENT STAGE', $stl);
-            if ($seasonKey !== false) {
-                $seasonName = $stl[$seasonKey+1]??'';
-                $style['season_name'] = trim(str_replace('SMS', '', $seasonName));
-            }
-            $vendorKey = array_search('VENDOR', $stl);
-            if ($vendorKey !== false) {
-                $style['stl_garment_description'] = $stl[$vendorKey+1]??'';
-            }
-            $dateKey = array_search('DATE', $stl);
-            if ($dateKey !== false) {
-                $date = $stl[$dateKey+1]??'';
-                if($date != ''){
-                    $style['stl_year'] = Carbon::createFromFormat('d/m/Y', $date)->format('Y');
-                }
-            }
-            $stl2Key = array_search('STYLE NAME', $stl);
-            if ($stl2Key !== false) {
-                $style['stl_description'] = $stl[$stl2Key+1]??'';
-            }
-            $cooKey = array_search('COO', $stl);
-            if ($cooKey !== false) {
-                $style['product_type'] = $stl[$cooKey+1]??'';
-            }
-            $conPersonKey = array_search('CONTACT PERSON', $stl);
-            if ($conPersonKey !== false) {
-                $style['garment_type'] = $stl[$conPersonKey+1]??'';
-            }
-            $genderKey = array_search('GENDER', $stl);
-            if ($genderKey !== false) {
-                $style['gender'] = $stl[$genderKey+1]??'';
-            }
-            $washKey = array_search('WASH', $stl);
-            if ($washKey !== false) {
-                $style['wash_name'] = $stl[$washKey+1]??'';
-                $style['wash_flag'] = strpos($style['wash_name'], 'No wash') !== false?0:1;
-            }
-            $stlKey = array_search('SFC', $stl);
-            if ($stlKey !== false) {
-                $stl_data = $stl[$stlKey+1]??'';
-                $style['stl_data'] = $stl_data != ''?explode(',', $stl_data):[];
-                
-                // dd($sltName);
-            }
+    public function insertItem($itemName, $cat)
+    {
+        $item = McatItem::firstOrNew([
+            'mcat_id' => $cat,
+            'item_name' => $this->quoteReplaceHtmlEntry($itemName),
+            'dependent_on' => 0,
+            'created_by' => 41
+        ]);
+        $item->save();
+        if (Cache::has('item_by_id')) {
+            Cache::forget('item_by_id');
         }
-        $style_info = [];
-        // dd($style, $styleInfo);
-        $sltNameMulti = $style['stl_data'];
-        if(count($sltNameMulti) > 0){
-            unset($style['stl_data']);
-            $slt1st = explode("-", $sltNameMulti[0]);
-            $style['stlPreFix'] = $slt1st[0].'-'.$slt1st[1];
-            
-            $style['stl_no'] = $sltNameMulti[0];
-            $style_info[] = $style;
-            if(count($sltNameMulti) > 0){
-                for ($i=1; $i < count($sltNameMulti); $i++) { 
-                    // $sltNameMulti[$i] = $style['stlPreFix'].'-'.$sltNameMulti[$i];
-                    $style['stl_no'] = $style['stlPreFix'].'-'.$sltNameMulti[$i];
-                    $style_info[] = $style;
-                }
-            }
-        }
-        return $style_info;
+        return $item->id;
     }
 }

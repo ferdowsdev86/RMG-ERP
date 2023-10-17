@@ -13,6 +13,7 @@ class McatItem extends Model
 	use LogsActivity;
 	// public $with = ['item_placement', 'mr_material_category'];
     protected $table= 'mr_cat_item';
+    protected $guarded = [];  
     public $timestamps= true;
 
 	protected static $logName = 'mr_cat_item';

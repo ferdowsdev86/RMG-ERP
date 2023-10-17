@@ -1956,7 +1956,7 @@
                 $(".app-loader").hide();
                 if(response.type === 'success'){
                     $.notify('Successfully file Upload', 'success');
-                    location.reload();
+                    window.location.href=url+'/merch/style/style_list';
                 }else{
                     $("#alert-message").html(response.message);
                     $("#alert-section").show();

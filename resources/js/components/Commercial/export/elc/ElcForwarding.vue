@@ -154,7 +154,7 @@
                                                         <tr>
                                                             <td width="80px;padding:0;vertical-align: top;"><b>Subject: </b></td>
                                                             <td style="vertical-align: top;">
-                                                                <b v-if="parseInt(report_data.amend_no) === 0">Submission of Original Export LC for replacement of Sales Contract</b>
+                                                                <b v-if="parseInt(report_data.amend_no) === 0">Submission of Original Export LC for replacement of Sales Contract No. {{ report_data.subject_sc_no }}</b>
                                                                 <b v-else>Submission of Original Export LC (AM-{{ report_data.amend_no.toString().length === 1 ? '0'+report_data.amend_no : report_data.amend_no }})</b>
                                                             </td>
                                                         </tr>

@@ -20,7 +20,18 @@
                                     <input type="radio" id="view_type_1" :checked="parseInt(view_type) === 1 ? true : false" v-model="view_type" value="1"> CM
                                     <input type="radio" id="view_type_2" :checked="parseInt(view_type) === 2 ? true : false" v-model="view_type" value="2"> FOB
                                 </div>
-
+                                <button v-if="parseInt(item.mr_buyer_b_id) === 51"
+                                    type="button"
+                                    class="btn btn-sm btn-info hidden-print"
+                                    @click="$emit('showAllReport',item.id)"
+                                    data-toggle="tooltip"
+                                    data-placement="top"
+                                    title=""
+                                    data-original-title="Print Report"
+                                    style="font-size: 14px"
+                                >
+                                    Show All Report
+                                </button>
                                  <button
                                     type="button"
                                     class="btn btn-sm btn-primary hidden-print"
@@ -859,6 +870,203 @@
                                     </tr>
                                 </tbody>
                             </table>
+                            <br><br>
+                            <div style="width:100%;page-break-before: always;" v-if="viewWeightReportModal">
+                                <table class="table table-bordered custom-table" width="100%">
+                                    <tbody>
+                                        <tr>
+                                            <td style="text-align:center;border:1px solid white;border-bottom:1px solid black;">
+                                                <b style="font-size:15px;">{{item.hr_unit_name}}</b><br>
+                                                <span class="address" style="text-transform:uppercase;font-weight:bold;margin:0;color:black;">{{ item.hr_unit_address }}</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding-top:10px;text-align:center;border-left:1px solid white;border-bottom:1px solid white;
+                                            border-right:1px solid white;border-top:1px solid black;"><b style="font-size:13px;">WEIGHT LIST</b></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <table class="table table-bordered custom-table c-table" width="100%">
+                                    <tbody>
+                                        <tr>
+                                            <td colspan="2" style="text-align:left;border-right:0px;padding: 0 5px;"><b>Invoice No.</b></td>
+                                            <td :colspan="weightReportData.total_column+2" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ item.invoice_no }}</b></td>
+                                            <td colspan="5" rowspan="11" width="50%" style="text-transform:uppercase;vertical-align:middle !important;padding: 5px;border-bottom: 0px;">
+                                                <div style="width:200px;margin:0 auto;border: 1px solid black;padding: 10px;">
+                                                    <p style="text-decoration:underline;text-decoration-thickness: 1.2px;"><b>SHIPPING MARKS</b></p>
+                                                    <p style="margin:0;"><b>{{item.b_name}} {{item.destination}}</b></p>
+                                                    <br>
+                                                    <p style="margin:0;"><b>CARTON NO</b></p>
+                                                    <p style="margin:0;"><b>GROSS WEIGHT</b></p>
+                                                    <p style="margin:0;"><b>NET WEIGHT</b></p>
+                                                    <p style="margin:0;"><b>SUPPLIER ITEM CODE</b></p>
+                                                    <p style="margin:0;"><b>OVIESSE ITEM CODE</b></p>
+                                                    <p style="margin:0;"><b>PS PER INNER BOX/BLISTER</b></p>
+                                                    <p style="margin:0;"><b>TOTAL PCS PER MASTER</b></p>
+                                                    <p style="margin:0;"><b>CARTON</b></p>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="2" style="text-align:left;border-right:0px;padding: 0 5px;"><b>Date</b></td>
+                                            <td :colspan="weightReportData.total_column+2" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ item.invoice_date }}</b></td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="2" style="text-align:left;border-bottom:0px;border-right:0px;padding: 0 5px;"><b>L/C Number</b></td>
+                                            <td :colspan="weightReportData.total_column+2" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.elc_no }}</b></td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="2" style="text-align:left;border-bottom:0px;border-right:0px;padding: 0 5px;"><b>Date</b></td>
+                                            <td :colspan="weightReportData.total_column+2" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.elc_date }}</b></td>
+                                        </tr>
+
+                                        <tr>
+                                            <td colspan="2" style="text-align:left;border-bottom:0px;border-right:0px;padding: 0 5px;"><b>Exp No.</b></td>
+                                            <td :colspan="weightReportData.total_column+2" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.exp_no }}</b></td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="2" style="text-align:left;border-bottom:0px;border-right:0px;padding: 0 5px;"><b>Date</b></td>
+                                            <td :colspan="weightReportData.total_column+2" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.exp_date }}</b></td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="2" style="text-align:left;border-bottom:0px;border-right:0px;padding: 0 5px;"><b>B/L No.</b></td>
+                                            <td :colspan="weightReportData.total_column+2" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.bl_no }}</b></td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="2" style="text-align:left;border-bottom:0px;border-right:0px;padding: 0 5px;"><b>Date</b></td>
+                                            <td :colspan="weightReportData.total_column+2" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.vessel_sail }}</b></td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="2" style="text-align:left;border-bottom:0px;border-right:0px;padding: 0 5px;"><b>Port Of Loading</b></td>
+                                            <td :colspan="weightReportData.total_column+2" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;text-transform:uppercase;"><b>: {{ item.port_of_loading }}, Bangladesh</b></td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="2" style="text-align:left;border-bottom:0px;border-right:0px;padding: 0 5px;"><b>Country Of Destination</b></td>
+                                            <td :colspan="weightReportData.total_column+2" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;text-transform:uppercase;"><b>: {{ item.destination }}</b></td>
+                                        </tr>
+                                        <tr>
+                                            <td :colspan="weightReportData.total_column+4" style="text-transform:uppercase;vertical-align:top !important;padding: 5px; border-bottom: 0px;" width="50%">
+                                                <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify:</b></p>
+                                                <p style="margin:0;"><b v-html="item.np_address"></b></p>
+                                            </td>
+                                        </tr>
+                                        <template v-for="(pdata,i) in weightReportData.packing_data">
+                                            <template v-if="i === 0">
+                                                <tr :key="i">
+                                                    <td rowspan="2" style="text-align:center;"><b>STYLE</b></td>
+                                                    <td rowspan="2" style="text-align:center;"><b>DIVISION</b></td>
+                                                    <td :colspan="weightReportData.total_column" style="text-align:center;"><b>SIZE</b></td>
+                                                    <td rowspan="2" style="text-align:center;"><b>GROUP</b></td>
+                                                    <td rowspan="2" style="text-align:center;"><b>SIZE</b></td>
+                                                    <td rowspan="2" style="text-align:center;"><b>TOTAL QTY</b></td>
+                                                    <td rowspan="2" style="text-align:center;"><b>CTN QTY</b></td>
+                                                    <td rowspan="2" style="text-align:center;"><b>NET WT.</b></td>
+                                                    <td rowspan="2" style="text-align:center;"><b>GROSS WT.</b></td>
+                                                    <td rowspan="2" style="text-align:center;"><b>MEAS</b></td>
+                                                </tr>
+                                                <tr :key="i+'_2'">
+                                                    <td v-for="(size,j) in pdata.sizes" :key="j"  style="text-align:center;"><b>{{size}}</b></td>
+                                                    <template v-if="(parseInt(weightReportData.total_column) - parseInt(pdata.total_column)) > 0">
+                                                        <td style="font-weight:bold;" v-for="(s,sk) in (parseInt(weightReportData.total_column) - parseInt(pdata.total_column))" :key="i+'_'+sk"></td>
+                                                    </template>
+                                                </tr>
+                                            </template>
+                                            <template v-else>
+                                                <tr :key="i+'_2'">
+                                                    <td></td>
+                                                    <td></td>
+                                                    <td v-for="(size,j) in pdata.sizes" :key="j" style="text-align:center;"><b>{{size}}</b></td>
+                                                    <template v-if="(parseInt(weightReportData.total_column) - parseInt(pdata.total_column)) > 0">
+                                                        <td style="font-weight:bold;" v-for="(s,sk) in (parseInt(weightReportData.total_column) - parseInt(pdata.total_column))" :key="i+'_'+sk"></td>
+                                                    </template>
+                                                    <td></td>
+                                                    <td></td>
+                                                    <td></td>
+                                                    <td></td>
+                                                    <td></td>
+                                                    <td></td>
+                                                    <td></td>
+                                                </tr>
+                                            </template>
+                                            <template v-for="(heading,h) in pdata.headlines">
+                                                <tr v-for="(size,m) in heading.gender_list" :key="i+'_'+h+'_'+m">
+                                                    <td v-if="h === 0 && m === 0" :rowspan="pdata.rowspan" style="text-align:center;font-weight:bold;">{{pdata.po_no}}</td>
+                                                    <td v-if="m === 0" :rowspan="heading.rowspan" style="text-align:center;font-weight:bold;">{{heading.title}}</td>
+                                                    <template v-if="m === 0">
+                                                        <td :rowspan="heading.rowspan" v-for="(s,sk) in heading.sizes" :key="i+'_'+sk" style="text-align:center;font-weight:bold;">{{s.qty}}</td>
+                                                    </template>
+
+                                                    <template v-if="(parseInt(weightReportData.total_column) - parseInt(pdata.total_column)) > 0 && m === 0">
+                                                        <td style="font-weight:bold;"  :rowspan="heading.rowspan" v-for="(s,sk) in (parseInt(weightReportData.total_column) - parseInt(pdata.total_column))" :key="i+'_'+sk"></td>
+                                                    </template>
+                                                    <td style="text-align:center;font-weight:bold;">{{size.gender}}</td>
+                                                    <td style="text-align:center;font-weight:bold;">{{size.size_range}}</td>
+                                                    <td style="text-align:center;font-weight:bold;">{{size.qty}} Pcs</td>
+                                                    <td style="text-align:center;font-weight:bold;">{{size.carton}} Ctn</td>
+                                                    <td style="text-align:center;font-weight:bold;">{{parseFloat(size.net_weight).toFixed(2)}} Kgs</td>
+                                                    <td style="text-align:center;font-weight:bold;">{{parseFloat(size.gross_weight).toFixed(2)}} Kgs</td>
+                                                    <td style="text-align:center;font-weight:bold;">{{parseFloat(size.cbm).toFixed(2)}} CBM</td>
+                                                </tr>
+                                            </template>
+
+
+                                            <tr :key="i+'_3'">
+                                                <td :colspan="weightReportData.total_column+4" style="text-align:center;"><b>Total</b></td>
+                                                <td style="text-align:center;"><b>{{pdata.qty}} Pcs</b></td>
+                                                <td style="text-align:center;"><b>{{pdata.carton}} Ctn</b></td>
+                                                <td style="text-align:center;"><b>{{parseFloat(pdata.net_weight).toFixed(2)}} Kgs</b></td>
+                                                <td style="text-align:center;"><b>{{parseFloat(pdata.gross_weight).toFixed(2)}} Kgs</b></td>
+                                                <td style="text-align:center;"><b>{{parseFloat(pdata.cbm).toFixed(2)}} CBM</b></td>
+                                            </tr>
+
+                                        </template>
+                                        <tr>
+                                            <td :colspan="weightReportData.total_column+4" style="text-align:center;"><b>Grand Total</b></td>
+                                            <td style="text-align:center;"><b>{{weightReportData.qty}} Pcs</b></td>
+                                            <td style="text-align:center;"><b>{{weightReportData.carton}} Ctn</b></td>
+                                            <td style="text-align:center;"><b>{{parseFloat(weightReportData.net_weight).toFixed(2)}} Kgs</b></td>
+                                            <td style="text-align:center;"><b>{{parseFloat(weightReportData.gross_weight).toFixed(2)}} Kgs</b></td>
+                                            <td style="text-align:center;"><b>{{parseFloat(weightReportData.cbm).toFixed(2)}} CBM</b></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <table class="table table-borderless custom-table" width="100%" style="margin-top:10px !important;">
+                                    <tbody>
+                                        <tr>
+                                            <td width="20%"><b>Total Qty</b></td>
+                                            <td width="2%"><b>:</b></td>
+                                            <td width="20%" style="text-align:right;"><b>{{weightReportData.qty}} Pcs</b></td>
+                                            <td width="78%"></td>
+                                        </tr>
+                                        <tr>
+                                            <td width="20%"><b>Total Ctn</b></td>
+                                            <td width="2%"><b>:</b></td>
+                                            <td width="20%" style="text-align:right;"><b>{{weightReportData.carton}} CTN</b></td>
+                                            <td width="78%"></td>
+                                        </tr>
+                                        <tr>
+                                            <td width="20%"><b>Total Net Wt.</b></td>
+                                            <td width="2%"><b>:</b></td>
+                                            <td width="20%" style="text-align:right;"><b>{{parseFloat(weightReportData.net_weight).toFixed(2)}} KGS</b></td>
+                                            <td width="78%"></td>
+                                        </tr>
+                                        <tr>
+                                            <td width="20%"><b>Total Gross Wt.</b></td>
+                                            <td width="2%"><b>:</b></td>
+                                            <td width="20%" style="text-align:right;"><b>{{parseFloat(weightReportData.gross_weight).toFixed(2)}} KGS</b></td>
+                                            <td width="78%"></td>
+                                        </tr>
+                                        <tr>
+                                            <td width="20%"><b>Total CBM</b></td>
+                                            <td width="2%"><b>:</b></td>
+                                            <td width="20%" style="text-align:right;"><b>{{parseFloat(weightReportData.cbm).toFixed(2)}} CBM</b></td>
+                                            <td width="78%"></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                          <!--  End :: OVS Buyer -->
 
@@ -2680,6 +2888,7 @@
                                     <tbody>
                                         <tr>
                                             <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>PO No.</b></td>
+                                            <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;" v-if="parseInt(item.mr_buyer_b_id) === 159 "><b>JOB No.</b></td>
                                             <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;" v-if="parseInt(item.mr_buyer_b_id) !== 47 "><b>{{ parseInt(item.mr_buyer_b_id) === 68 ? 'Material' : 'Style No.' }}</b></td>
                                             <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;" v-if="parseInt(item.mr_buyer_b_id) === 44 "><b>Lot No.</b></td>
                                             <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;" v-if="parseInt(item.mr_buyer_b_id) === 44 "><b>Delivery ID</b></td>
@@ -2695,6 +2904,7 @@
 
                                         <tr v-for="(po,i) in item.po_info" :key="i">
                                             <td style="text-align:center;" class="pt-6">{{ po.po_no }}{{ po.sl_no ? ('-'+po.sl_no) : '' }}</td>
+                                            <td style="text-align:center;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) === 159 ">{{ po.job_no }}</td>
                                             <td style="text-align:center;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) !== 47 ">{{ parseInt(item.mr_buyer_b_id) === 68 ? po.pc9 : po.stl_no }}</td>
                                             <td style="text-align:center;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) === 44 ">{{ po.lot_no }}</td>
                                             <td style="text-align:center;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) === 44 ">{{ po.delivery_id }}</td>
@@ -2710,7 +2920,7 @@
 
                                         <tr>
                                             <td style="text-align:right;" v-if="parseInt(item.mr_buyer_b_id) === 47" colspan="4"><b>TOTAL</b></td>
-                                            <td style="text-align:right;" v-else-if="parseInt(item.mr_buyer_b_id) === 44" colspan="6"><b>TOTAL</b></td>
+                                            <td style="text-align:right;" v-else-if="parseInt(item.mr_buyer_b_id) === 44 || parseInt(item.mr_buyer_b_id) === 159" colspan="6"><b>TOTAL</b></td>
                                             <td style="text-align:right;" v-else-if="parseInt(item.mr_buyer_b_id) === 56" colspan="4"><b>TOTAL</b></td>
                                             <td style="text-align:right;" v-else colspan="5"><b>TOTAL</b></td>
                                             <td style="text-align:center;"><b>{{ parseInt(item.total_ctn_qty) }}</b></td>
@@ -2753,7 +2963,7 @@
                                             </tr>
                                         </template>
                                         <tr>
-                                            <template v-if="parseInt(item.mr_buyer_b_id) === 44">
+                                            <template v-if="parseInt(item.mr_buyer_b_id) === 44 || parseInt(item.mr_buyer_b_id) === 159">
                                                 <td colspan="10" style="text-transform:uppercase;text-align:center;">
                                                     <b>INVOICE VALUE IN WORDS: U.S. DOLLARS {{ item.total_invoice_value_in_words }}</b>
                                                 </td>
@@ -2974,11 +3184,17 @@ export default {
         return {
             alphabets:['A','B','C','D','E','F','G','H','I'],
             hide_section:true,
-            view_type:1
+            view_type:1,
+            viewWeightReportModal:false,
+            weightReportData:{}
         }
     },
     created(){
-        // console.log(this.item);
+        if(parseInt(this.item.mr_buyer_b_id) === 51)
+        {
+            this.viewWeightListReport(this.item.id);
+        }
+
     },
     methods: {
         printReport(){
@@ -3008,7 +3224,20 @@ export default {
                     month = datePart[1],
                     day = datePart[0];
             return moment(year+'-'+month+'-'+day).format('DD-MMM-YYYY');
-        }
+        },
+        viewWeightListReport(id) {
+            this.weightReportData = {};
+            try {
+                axios
+                    .get("/commercial/export/export-entry/weight-list-report/" + id)
+                    .then((response) => {
+                        this.weightReportData = response.data;
+                        this.viewWeightReportModal = true;
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
 
     },
 

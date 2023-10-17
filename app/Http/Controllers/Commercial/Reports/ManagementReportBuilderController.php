@@ -190,6 +190,7 @@ class ManagementReportBuilderController extends Controller
         } catch (\Exception $e) {
             $result['type'] = 'error';
             $result['message'] = $e->getMessage();
+
         }
         return response()->json($result);
     }
@@ -3428,7 +3429,7 @@ class ManagementReportBuilderController extends Controller
         $buyer_ids = isset($input['buyers']) ? $input['buyers'] : [];
         $from_date = isset($input['from_date']) ? $input['from_date'] : date('Y-m-01');
         $to_date = isset($input['to_date']) ? $input['to_date'] : date('Y-m-t');
-
+        $date_type = isset($input['date_type']) ? $input['date_type'] : 1;
         $master_data = DB::table('mr_purchase_order as x')
         ->leftJoin('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
         // ->leftJoin('hr_unit as hu','o.unit_id','hu.hr_unit_id')
@@ -3514,7 +3515,13 @@ class ManagementReportBuilderController extends Controller
                 CASE WHEN COALESCE(lean_bnk.short_code,leanb.short_code)='DBL' THEN 'DBM'
                 WHEN COALESCE(lean_bnk.short_code,leanb.short_code)='HSBC' THEN 'HBC'
                 ELSE COALESCE(lean_bnk.short_code,leanb.short_code) END
-                 as bank
+                 as bank,(CASE
+                 WHEN e.invoice_date IS NOT NULL AND e.ex_factory_date IS NULL THEN 'DM'
+                 WHEN e.ex_factory_date IS NOT NULL AND e.vessel_sail IS NULL THEN 'XF'
+                 WHEN e.vessel_sail IS NOT NULL AND e.payment_inv_sd_date IS NULL THEN 'XBD'
+                 WHEN e.payment_inv_sd_date IS NOT NULL AND e.dad_status = 2 THEN 'SFP'
+                 WHEN e.payment_inv_sd_date IS NOT NULL AND e.dad_status = 1 THEN 'RIM'
+                 END) as stage
             ")
         ->whereRaw("(CASE WHEN mb.b_shortname = 'LEVIS' AND (
         des.cnt_name = 'Turkey'
@@ -3551,18 +3558,59 @@ class ManagementReportBuilderController extends Controller
             $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
         })
         ->get();
+        if($date_type == 1)
+        {
+            $master_data = collect($master_data)->groupBy('po_id')->map(function($q){
+                $po = (object)[];
+                $po = collect($q)->first();
 
-        $master_data = collect($master_data)->groupBy('po_id')->map(function($q){
-            $po = (object)[];
-            $po = collect($q)->first();
-            $po->export_value = collect($q)->sum('export_value') == 0 ? 0 : number_format(collect($q)->sum('export_value'),2,'.','');
-            $po->inv_qty   = collect($q)->sum('inv_qty');
-            $po->export_expected_dt   = collect($q)->count() > 0 ? collect($q)->sortByDesc('export_expected_dt')->first()->export_expected_dt : null;
-            $po->unit   = collect($q)->count() > 0 ? collect($q)->pluck('unit')->all()[0] : '';
-            $po->bank   = collect($q)->count() > 0 ? collect($q)->pluck('bank')->all()[0] : '';
-            $po->invno   = implode(',',collect($q)->pluck('invno')->all());
-            return $po;
-        });
+
+                $po->unit   = collect($q)->count() > 0 ? collect($q)->pluck('unit')->all()[0] : '';
+                $po->bank   = collect($q)->count() > 0 ? collect($q)->pluck('bank')->all()[0] : '';
+                // $po->invno   = implode(',',collect($q)->pluck('invno')->all());
+                $po->invoice_list = collect($q)->map(function($inv){
+                    return (object)[
+                        'inv_no' => $inv->invno,
+                        'inv_value' => number_format($inv->export_value,2,'.',''),
+                        'inv_qty' => $inv->inv_qty,
+                        'inv_exfty' => $inv->export_expected_dt,
+                        'stage' => $inv->stage,
+                    ];
+                })->values();
+                $po->export_value = collect($po->invoice_list)->sum('inv_value');
+                $po->inv_qty   = collect($po->invoice_list)->sum('inv_qty');
+                $po->export_expected_dt   = collect($po->invoice_list)->count() > 0 ? collect($po->invoice_list)->sortByDesc('inv_exfty')->first()->inv_exfty : null;
+                $po->rows = count($po->invoice_list);
+                return $po;
+            });
+
+        }else{
+            $master_data = collect($master_data)->whereBetween('export_expected_dt',[$from_date,$to_date])->groupBy('po_id')->map(function($q){
+                $po = (object)[];
+                $po = collect($q)->first();
+                // $po->export_value = collect($q)->sum('export_value') == 0 ? 0 : number_format(collect($q)->sum('export_value'),2,'.','');
+                // $po->inv_qty   = collect($q)->sum('inv_qty');
+                // $po->export_expected_dt   = collect($q)->count() > 0 ? collect($q)->sortByDesc('export_expected_dt')->first()->export_expected_dt : null;
+                $po->unit   = collect($q)->count() > 0 ? collect($q)->pluck('unit')->all()[0] : '';
+                $po->bank   = collect($q)->count() > 0 ? collect($q)->pluck('bank')->all()[0] : '';
+                // $po->invno   = implode(',',collect($q)->pluck('invno')->all());
+                $po->invoice_list = collect($q)->map(function($inv){
+                    return (object)[
+                        'inv_no' => $inv->invno,
+                        'inv_value' => number_format($inv->export_value,2,'.',''),
+                        'inv_qty' => $inv->inv_qty,
+                        'inv_exfty' => $inv->export_expected_dt,
+                        'stage' => $inv->stage,
+                    ];
+                })->values();
+                $po->export_value = collect($po->invoice_list)->sum('inv_value');
+                $po->inv_qty   = collect($po->invoice_list)->sum('inv_qty');
+                $po->export_expected_dt   = collect($po->invoice_list)->count() > 0 ? collect($po->invoice_list)->sortByDesc('inv_exfty')->first()->inv_exfty : null;
+                $po->rows = count($po->invoice_list);
+                return $po;
+            });
+        }
+
 
         $not_export = collect($master_data)->whereNull('export_expected_dt')->pluck('po_no')->unique()->filter()->values()->all();
 
@@ -3576,6 +3624,14 @@ class ManagementReportBuilderController extends Controller
         ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123_ERP_INT.byr','=','BYER_PAYMENT_PLAN.buyer_name')
         ->select('EXPORT123_ERP_INT.fno','EXPORT123_ERP_INT.unit','EXPORT123_ERP_INT.bnk','EXPORT123_ERP_INT.value','EXPORT123_ERP_INT.ram','EXPORT123_ERP_INT.bsd','EXPORT123_ERP_INT.rdt',
         'EXPORT123_ERP_INT.ex_fty','EXPORT123_ERP_INT.REMRKS','EXPORT123_ERP_INT.byr','EXPORT123_ERP_INT.invno',
+        DB::raw("null as stage"),'bsd','rdt',
+        DB::raw("CASE
+        WHEN EXPORT123_ERP_INT.invdt IS NOT NULL AND EXPORT123_ERP_INT.ex_fty IS NULL THEN 'DM'
+        WHEN EXPORT123_ERP_INT.ex_fty IS NOT NULL AND EXPORT123_ERP_INT.vsl_sail IS NULL THEN 'XF'
+        WHEN EXPORT123_ERP_INT.vsl_sail IS NOT NULL AND EXPORT123_ERP_INT.bsd IS NULL THEN 'XBD'
+        WHEN EXPORT123_ERP_INT.bsd IS NOT NULL AND EXPORT123_ERP_INT.rdt IS NULL THEN 'SFP'
+        WHEN EXPORT123_ERP_INT.bsd IS NOT NULL AND EXPORT123_ERP_INT.rdt IS NOT NULL THEN 'RIM'
+        END as stage"),
         DB::raw("to_char(EXPORT123_ERP_INT.invdt,'yyyy-mm-dd') AS invdt"),
         DB::raw("to_char(EXPORT123_ERP_INT.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
         DB::raw("to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_vsl_sail_date"),
@@ -3616,17 +3672,62 @@ class ManagementReportBuilderController extends Controller
             $q->whereIn('EXPORT01B.br4',$not_export)
             ->orWhereIn('EXPORT01B.febric_code',$not_export);
         })
+        ->when($date_type == 2,function($q) use ($from_date,$to_date){
+            $q->whereRaw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+            OR EXPORT123_ERP_INT.dest = 'INDIA'
+            OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+            OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+            OR EXPORT123_ERP_INT.dest = 'EGYPT'
+            OR EXPORT123_ERP_INT.dest = 'LEBANON'
+            OR EXPORT123_ERP_INT.dest = 'MONACO'
+            OR EXPORT123_ERP_INT.dest = 'CHINA'
+            OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+            OR EXPORT123_ERP_INT.dest = 'UAE'
+            OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+            OR EXPORT123_ERP_INT.dest = 'GUAM'
+            OR EXPORT123_ERP_INT.dest = 'LYBIA'
+            OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+            OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+            OR EXPORT123_ERP_INT.dest = 'QATAR'
+            OR EXPORT123_ERP_INT.dest = 'IRAQ'
+            ) THEN to_char(EXPORT123_ERP_INT.ex_fty + 90,'yyyy-mm-dd')
+            WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+            OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+            OR EXPORT123_ERP_INT.dest = 'INDIA'
+            OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+            OR EXPORT123_ERP_INT.dest = 'SERBIA'
+            OR EXPORT123_ERP_INT.dest = 'PERU'
+            OR EXPORT123_ERP_INT.dest = 'KOREA'
+            OR EXPORT123_ERP_INT.dest = 'CANADA'
+            ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.ex_fty + 63),'yyyy-mm-dd')
+            ELSE to_char(EXPORT123_ERP_INT.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END)  BETWEEN ? AND ?",[$from_date,$to_date]);
+        })
         ->get();
+
         $erp_master_data = collect($master_data)->whereNotNull('export_expected_dt')->values();
 
         $oracle_master_data =  collect($master_data)->whereNull('export_expected_dt')->map(function($po) use ($expected_po){
             $export = collect($expected_po)->where('br4',$po->po_no);
-            $po->export_value = $export->count() > 0 ? number_format($export->sum('po_value'),2,'.','') : 0;
-            $po->inv_qty   = $export->count() > 0 ? $export->sum('qty') : 0;
-            $po->export_expected_dt   = $export->count() > 0 ? $export->sortByDesc('expected_dt')->first()->expected_dt : null;
+            // $po->export_value = $export->count() > 0 ? number_format($export->sum('po_value'),2,'.','') : 0;
+            // $po->inv_qty   = $export->count() > 0 ? $export->sum('qty') : 0;
+            // $po->export_expected_dt   = $export->count() > 0 ? $export->sortByDesc('expected_dt')->first()->expected_dt : null;
             $po->unit   = $export->count() > 0 ? ($export->pluck('unit')->all()[0] == 'CEG' ? 'CEIL' : $export->pluck('unit')->all()[0]) : '';
             $po->bank   = $export->count() > 0 ? $export->pluck('bnk')->all()[0] : '';
-            $po->invno   = $export->count() > 0 ? rtrim(implode(',',$export->pluck('invno')->all()),',') : '';
+            // $po->invno   = $export->count() > 0 ? rtrim(implode(',',$export->pluck('invno')->all()),',') : '';
+            $po->invoice_list = $export->count() > 0 ? collect($export)->map(function($inv){
+
+                return (object)[
+                    'inv_no' => $inv->invno,
+                    'inv_value' => number_format($inv->po_value,2,'.',''),
+                    'inv_qty' => $inv->qty,
+                    'inv_exfty' => $inv->expected_dt,
+                    'stage' => $inv->stage,
+                ];
+            })->values() : [];
+            $po->export_value = collect($po->invoice_list)->sum('inv_value');
+            $po->inv_qty   = collect($po->invoice_list)->sum('inv_qty');
+            $po->export_expected_dt   = collect($po->invoice_list)->count() > 0 ? collect($po->invoice_list)->sortByDesc('inv_exfty')->first()->inv_exfty : null;
+            $po->rows = count($po->invoice_list);
             return $po;
         })->whereNotNull('export_expected_dt')->values();
 
@@ -3637,8 +3738,10 @@ class ManagementReportBuilderController extends Controller
         $data['shipped_qty']   = collect($ms_data)->sum('inv_qty');
         $data['shipped_value'] = number_format(collect($ms_data)->sum('export_value'),2,'.','');
         $data['run_time']   = date('l, F d Y').' '.date('h:i A');
+
         return $data;
     }
+
 
     protected function buyer_names($name,$type)
     {

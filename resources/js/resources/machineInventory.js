@@ -7,4 +7,5 @@ Vue.component('operation-library', require('../components/Machine-Inventory/Oper
 Vue.component('sk-style-list', require('../components/Machine-Inventory/Style/index.vue').default);
 Vue.component('day-efficiency-list', require('../components/Machine-Inventory/day-efficiency/index.vue').default);
 Vue.component('top-sheet-list', require('../components/Machine-Inventory/top-sheet/index.vue').default);
+Vue.component('line-wise-efficiency-list', require('../components/Machine-Inventory/line-wise-efficiency/index.vue').default);
 

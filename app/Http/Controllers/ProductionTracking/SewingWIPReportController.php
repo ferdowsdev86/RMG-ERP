@@ -157,12 +157,13 @@ class SewingWIPReportController extends Controller
 
         $todaysProduction = $todaysProduction->orderBy('line_serial')->get()->groupBy(['group_key']);
 
-        $lockPo = DB::table('daily_productions')
-                ->select('po_id', 'prod_date', DB::raw("CONCAT_WS('-',po_id, pt_daily_line_target_id) as key_prod"))
-                ->where('prod_date', '<=',  $productionDate)
-                ->where('out_status', 1)
+        $lockPo = DB::table('daily_productions as dp')
+                ->select('pt.hr_line_id','dp.po_id', 'dp.prod_date', DB::raw("CONCAT_WS('-',dp.po_id, dp.pt_daily_line_target_id) as key_prod"), DB::raw("CONCAT_WS('-',dp.po_id, pt.hr_line_id) as po_line_key"))
+                ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                ->where('dp.prod_date', '<',  $productionDate)
+                ->where('dp.out_status', 1)
                 ->get()
-                ->keyBy('key_prod');
+                ->keyBy('po_line_key');
 
         // All till yesterday
         $allTillYesterday = DB::table('daily_productions as dp')
@@ -184,6 +185,7 @@ class SewingWIPReportController extends Controller
         }
 
         $allTillYesterday = $allTillYesterday->orderBy('line_serial')->get();
+        
 
         $allTillYesterday =  collect($allTillYesterday)->filter(function ($value) use ($productionDate, $lockPo) {
             if (intval($value->prod_qty) == 0) {
@@ -192,14 +194,17 @@ class SewingWIPReportController extends Controller
 
             return true;
         });
+        
+        $allTillYesterday = collect($allTillYesterday)->filter(function ($value) use ($lockPo) {
+            $lockData = $lockPo[$value->po_id . '-' . $value->hr_line_id] ?? '';
 
-        $allTillYesterday =  collect($allTillYesterday)->filter(function ($value) use ($productionDate, $lockPo) {
-            $lockData = $lockPo[$value->po_id.'-'.$value->pt_id]??'';
-            if ($lockData == '') return true;
-            else if (Carbon::parse($lockData->prod_date)->gte(Carbon::parse($productionDate))) return true;
-            else return false;
+            if ($lockData == "") {
+                return true;
+            } 
+            
+            return false;
         });
-
+        
         unset($lockPo);
         
         $allTillYesterday = $allTillYesterday->groupBy(['hr_floor_id', 'hr_line_id','po_id','clr_id','status']);
@@ -211,7 +216,6 @@ class SewingWIPReportController extends Controller
                 $line->map(function($po, $poKey) use (&$data, $floorKey, $lineKey, $todaysProduction) {
                     $po->map(function($color, $colorKey) use (&$data, $floorKey, $lineKey, $poKey, $todaysProduction) {
                         $color->map(function($status, $statusKey) use (&$data, $floorKey, $lineKey, $poKey, $colorKey, $todaysProduction) {
-                            
                             $total = $status->map(function($dp) { 
                                 $dp->prod_qty = intval($dp->prod_qty);
 

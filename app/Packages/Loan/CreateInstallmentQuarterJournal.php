@@ -15,7 +15,7 @@ class CreateInstallmentQuarterJournal
     public function __invoke(array $data, \Closure $next)
     {
         $loan = $data['loan'];
-        $installments = $data['loan']->stlInterests;
+        $installments = $data['loan']->interests;
         dd($installments);
 
         foreach($installments as $installment) {

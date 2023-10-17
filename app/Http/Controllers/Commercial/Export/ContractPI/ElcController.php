@@ -115,7 +115,7 @@ class ElcController extends Controller
                     {
                         foreach ($request->amends as $value) {
                             $amend = ELCAmend::create(collect($value)->only(['amend_no','total_qty','total_value'])
-                            ->merge(['elc_id'=>$elc->id])->all());
+                            ->merge(['elc_id'=>$elc->id,'sales_contracts'=>implode(',',collect($value['items'])->pluck('sc_id')->unique()->filter()->all())])->all());
                             PurchaseOrder::whereIn('po_id',collect($value['items'])->pluck('po_id')->all())->update(['elc_id'=>$elc->id,'elc_status'=>1]);
                             $elc_amend_po = [];
                             foreach ($value['items'] as $po) {
@@ -169,7 +169,8 @@ class ElcController extends Controller
                     if(count($request->amends) > 0)
                     {
                         foreach ($request->amends as $value) {
-                            $amend_data = collect($value)->only(['amend_no','total_qty','total_value'])->merge(['elc_id'=>$elc->id])->all();
+
+                            $amend_data = collect($value)->only(['amend_no','total_qty','total_value'])->merge(['elc_id'=>$elc->id,'sales_contracts'=>implode(',',collect($value['items'])->pluck('sc_id')->unique()->filter()->all())])->all();
                             if(isset($value['id']) && !empty($value['id']))
                             {
                                 $amend = ELCAmend::with('amend_po')->find($value['id']);
@@ -437,8 +438,10 @@ class ElcController extends Controller
             $sc_no[]   = $value->lc_contract_no;
             $sc_list[] = $value->lc_contract_no.' DATED '.date('d-M-Y',strtotime($value->contract_issue_date));
         }
+
         $elc->sc_text = count($sc_list) > 2 ? rtrim(implode(", ",$sc_list),", ") : rtrim(implode(" AND ",$sc_list)," AND ");
         $elc->sc_no   = rtrim(implode("<br> ",$sc_no),"<br> ");
+        $elc->subject_sc_no   = rtrim(implode(", ",$sc_no),", ");
         $elc->code = $elc->file_no.'/'.$elc->b_shortname.'/'.date('Y');
         $elc->current_date = date('M d, Y');
 

@@ -816,7 +816,7 @@
                                     </tr>
                                 </tbody>
                             </table>
-                            <table class="table table-bordered custom-table" width="100%" style="margin-top:10px !important;">
+                            <table class="table table-bordered custom-table" width="100%" style="margin-top:10px !important;page-break-after: always;">
                                 <tbody>
                                     <tr>
                                         <td width="20%" style="border-right:1px solid white;border-bottom: 1px solid white;"><b>Total Qty</b></td>
@@ -871,7 +871,8 @@
                                 </tbody>
                             </table>
                             <br><br>
-                            <div style="width:100%;page-break-before: always;" v-if="viewWeightReportModal">
+
+                            <div style="width:100%;" v-if="viewWeightReportModal">
                                 <table class="table table-bordered custom-table" width="100%">
                                     <tbody>
                                         <tr>
@@ -887,7 +888,7 @@
                                     </tbody>
                                 </table>
 
-                                <table class="table table-bordered custom-table c-table" width="100%">
+                                <table class="table table-bordered custom-table c-table weight-list-table" width="100%">
                                     <tbody>
                                         <tr>
                                             <td colspan="2" style="text-align:left;border-right:0px;padding: 0 5px;"><b>Invoice No.</b></td>

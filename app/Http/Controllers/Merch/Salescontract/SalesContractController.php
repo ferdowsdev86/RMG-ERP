@@ -1695,10 +1695,11 @@ class SalesContractController extends Controller
     public function view($id)
     {
         $buyer = Buyer::pluck("b_name", "b_id");
-        $country = Country::pluck("cnt_name", "cnt_id");
+        $file = DB::table("cm_file")->get()->pluck("file_no", "id");
+        $bank = DB::table("bank")->get()->pluck("bank_name", "id");
         $unit = Unit::pluck("hr_unit_name", "hr_unit_id");
         $sales = SalesContract::where("id", $id)->first();
-        //  dd($sales);
+
 
         $amend = SalesContractAmend::where("cm_sales_contract_id", $id)
             ->get()
@@ -1712,37 +1713,21 @@ class SalesContractController extends Controller
         $last_amend_lock_status = collect($amend)->last()->lock_status;
 
         $sales_order = DB::table("cm_sales_contract_order AS co")
-            ->select([
-                "co.*",
-                "m.order_code",
-                "m.order_id",
-                "m.order_qty",
-                "m.order_delivery_date",
-                "b.agent_fob",
-            ])
-            ->leftJoin(
-                "mr_order_entry AS m",
-                "m.order_id",
-                "=",
-                "co.mr_order_entry_order_id"
-            )
-            ->leftJoin(
-                "mr_order_bom_other_costing AS b",
-                "b.mr_order_entry_order_id",
-                "=",
-                "m.order_id"
-            )
-
-            ->orderBy("co.cm_sales_contract_amend_id", "ASC")
-            ->get()
-            ->groupBy("cm_sales_contract_amend_id");
+        ->select([
+            "co.*"
+        ])
+        ->orderBy("co.cm_sales_contract_amend_id", "ASC")
+        ->where("cm_sales_contract_id", $id)
+        ->get()
+        ->groupBy("cm_sales_contract_amend_id");
+       
 
         $amendData = collect($amend)->map(function ($q, $k) use ($sales_order) {
             $q->details = $sales_order[$q->id] ?? [];
             return $q;
         });
 
-        // dd($amendData);
+        // dd($sales_order);
 
         return view(
             "merch.salescontract.salesContractView",
@@ -1755,7 +1740,7 @@ class SalesContractController extends Controller
                 "amendData",
                 "total_qty",
                 "total_value",
-                'last_amend_lock_status'
+                'last_amend_lock_status','file','bank'
             )
         );
     }

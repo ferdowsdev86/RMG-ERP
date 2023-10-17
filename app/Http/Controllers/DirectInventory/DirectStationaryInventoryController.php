@@ -578,13 +578,12 @@ class DirectStationaryInventoryController extends Controller
     }
     else
     {
-      //  dd('Hi.......!!!',);
+     
+        // $viewAllData = collect($receiveAllData)->map(function ($p) use ($receiveAllData,$allData,$start,$end,$receivesWithoutThisMonth) {
+        //     dd('Hi.......!!!');
+        // });
 
-        $viewAllData = collect($receiveAllData)->map(function ($p) use ($receiveAllData,$allData,$start,$end,$receivesWithoutThisMonth) {
-            dd('Hi.......!!!');
-        });
-
-      // dd('Hi.......!!!',);
+    
 
     }
 

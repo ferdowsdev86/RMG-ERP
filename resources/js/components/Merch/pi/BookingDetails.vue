@@ -786,14 +786,17 @@ export default {
                         garmentQty += parseFloat(orderDeta.orderBom.booking_gatments_qty);
                     }
                 });
-                if(details.sales_contract_id === '' || details.sales_contract_id === null){
-                    scFlag = 1;
-                    scData = scData + details.order_code+', ';
+                if(details.order_type != 5){
+                    if(details.sales_contract_id === '' || details.sales_contract_id === null){
+                        scFlag = 1;
+                        scData = scData + details.order_code+', ';
+                    }
+                    if(details.costing_status != '1'){
+                        cosFlag = 1;
+                        cosData = scData + details.order_code+', ';
+                    }
                 }
-                if(details.costing_status != '1'){
-                    cosFlag = 1;
-                    cosData = scData + details.order_code+', ';
-                }
+                
             });
             this.sc_data = scData;
             this.sc_flag = scFlag;

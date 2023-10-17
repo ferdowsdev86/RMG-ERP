@@ -1903,7 +1903,7 @@ class ReportBuilderController extends Controller
             ->orderBy('o.mr_buyer_b_id', 'asc')
             ->orderBy('s.prd_type_id', 'asc')
             ->get();
-
+        // dd($getData);
         $getData = collect($getData)->map(function($q)use($unit, $prodType, $buyer){
             $q->unit_name = $unit[$q->unit_id]['hr_unit_short_name'];
             $q->prod_name = $prodType[$q->prd_type_id]->prd_type_name??'';
@@ -1941,6 +1941,12 @@ class ReportBuilderController extends Controller
             $dates[] = date('Y-m-d', $currentDate);
         }
         $weeks = array_chunk($dates, 7);
+        $weeks_dates = collect($weeks)->map(function($w){
+            $wn = (object)[];
+            $wn->s_date = $w[0];
+            $wn->e_date = end($w);
+            return $wn;
+        });
         $getOrder = collect($getData)->groupBy('mr_buyer_b_id', true)
             ->map(function($b, $bk)use($weeks, $buyer){
                 $groupWise = (object)[];
@@ -1966,6 +1972,7 @@ class ReportBuilderController extends Controller
                 $totalCount = collect($groupWise->items)->count()??1;
                 $groupWise->count = $totalCount + 2;
                 $groupWise->b_name = $buyer[$bk]->b_shortname;
+                $groupWise->b_id = $bk;
                 $weekColumn = array_column($groupWise->items->toArray(), 'weeks');
                 $groupWise->weeks = collect($weeks)->map(function($ws, $wk)use($weekColumn){
                     return collect($weekColumn)->sum($wk);
@@ -1974,7 +1981,7 @@ class ReportBuilderController extends Controller
                 return $groupWise;
             });
         // dd($getOrder[68]);
-        return ['values'=>$getOrder, 'weeks'=>$weeks];
+        return ['values'=>$getOrder, 'weeks'=>$weeks, 'weeks_name'=>$weeks_dates];
     }
 
     public function poCuttingSheetReport($input)

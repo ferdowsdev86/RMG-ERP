@@ -101,8 +101,10 @@ class LineLoadingPlanController extends Controller
             }
             return $result;
         }
+        // dd($request->all());
         try {
             $getLine = collect(line_by_id())->where('hr_line_unit_id', $request->unit)->pluck('hr_line_id','hr_line_name');
+
             $values = [];
             $importSheets = Excel::toArray(new PoFileImport, request()->file('file'));
             foreach ($importSheets as $pkey => $pages) {
@@ -115,6 +117,7 @@ class LineLoadingPlanController extends Controller
                         $row = array_map('trim', $row);
                     }
                     if (!empty(array_intersect(['Line', 'Buyer', 'MBM No.', 'Style', 'Item', 'PO'], $row))) {
+                        // dd($row);
                         $rowKey = $key;
                         foreach ($row as $k => $col) {
                             if($col == ''){
@@ -134,6 +137,7 @@ class LineLoadingPlanController extends Controller
                         $itemFlag = 1;
                         continue;
                     }
+                    // dd($dates);
                     if($itemFlag == 1){
                         $sheetHead = $pages[$rowKey];
                         $headFlag = 0;
@@ -157,11 +161,11 @@ class LineLoadingPlanController extends Controller
                             $msg = 'PO code';
                             $headFlag = 1;
                         }*/
-                        if ($poKey == false) {
+                        if ($poKey === false) {
                             $msg = 'PO';
                             $headFlag = 1;
                         }
-                        if ($lineKey == false) {
+                        if ($lineKey === false) {
                             $msg = 'Line';
                             $headFlag = 1;
                         }
@@ -255,11 +259,18 @@ class LineLoadingPlanController extends Controller
                                 }
                                 // get Line Id 
                                 $lineName = trim(str_replace('Line ', '', $row[$lineKey]));
+                                if($request->unit == 1){
+                                    $lineName = explode('+', $lineName)[0];
+                                    if(is_numeric($lineName)){
+                                        $lineName = (int)$lineName;
+                                    }
+                                }
                                 $lineId = $getLine[$lineName]??'';
                                 if($lineId == ''){
                                     $result['message'] = 'This Line('.$lineName.') Not Found In ERP';
                                     return $result;
                                 }
+                                $poId = $poIdKey !== false?$row[$poIdKey]??'':'';
                                 $values[] = [
                                     'unit_id' => $request->unit,
                                     'line' => $row[$lineKey]??'',
@@ -267,7 +278,7 @@ class LineLoadingPlanController extends Controller
                                     'order_no' => $row[$ordKey]??'',
                                     'style_no' => $row[$stlKey]??'',
                                     'po_no' => $row[$poKey]??'',
-                                    'po_id' => $row[$poIdKey]??'',
+                                    'po_id' => $poId,
                                     'color_name' => $row[$clrKey]??'',
                                     'status' => $row[$statusKey]??'',
                                     'allocated_qty' => $row[$aQtyKey]??'',
@@ -293,7 +304,7 @@ class LineLoadingPlanController extends Controller
                 $result['message'] = 'Data not found!';
                 return $result;
             }
-            
+            // dd($values[0]);
             // 
             DB::beginTransaction();
             $getDate = array_unique(array_column($values, 'input_date'));

@@ -109,6 +109,10 @@
                                                                         <i class="text-warning fa fa-file bigger-120"></i>
                                                                         <span class="text-black">Amendment Cancel Letter</span>
                                                                     </a>
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" data-toggle="tooltip" data-placement="top" title="Amendment Cancel Latter" @click="uploadFiles(row)">
+                                                                        <i class="ace-icon fa fa-upload bigger-120"></i>
+                                                                        <span class="text-black">File Upload</span>
+                                                                    </a>
                                                                 </div>
                                                             </div>
                                                             <!-- </center> -->
@@ -928,6 +932,84 @@
                                     @hideModal="amendmentLetterModal = false" />
         <AmendmentCancelLetterModal v-if="amendmentCancelLetterModal" :item="amendmentCancelLetterData"
                                     @hideModal="amendmentCancelLetterModal = false" />
+    
+        <!-- file upload modal -->
+        <v-app>
+            <v-dialog v-model="file_dialog" persistent max-width="500px">
+                <v-card>
+                    <v-card-title class="modal-card-title">
+                        <h6>{{ file_dialog_title }} - Amend Files</h6>
+                        <v-spacer></v-spacer>
+                        <button type="button" class="close" @click="inputField.files = null; file_dialog = false;">
+                            <i class="fa fa-times"></i>
+                        </button>
+                    </v-card-title>
+
+                    <v-card-text class="card-padding">
+                        <v-container>
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="form-group has-required has-float-label">
+                                        <v-select class="select-data" id="amend_id" :filterable="true" v-model="inputField.selected_amend_id"
+                                            :options="all_amend" label="amend_no" :reduce="(amend) => amend.id" placeholder="Choose Amend...">
+                                            <template slot="no-options">
+                                                Type to search Amend No. ...
+                                            </template>
+                                        </v-select>
+
+                                        <label for="amend_id"> Amend No</label>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-group file-zone py-0">
+                                        <label>File Upload</label>
+                                        <input @change="onFileChange($event)" type="file" id="files" ref="files"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" style=" padding: 0px 15px;">
+                                <table class="table table-bordered table-hover table-sm text-center" style="margin-bottom: 0 !important">
+                                    <tbody>
+                                        <tr>
+                                            <th scope="col" style="background: #089bab;">Amend No</th>
+                                            <th scope="col" style="background: #089bab;">File</th>
+                                        </tr>
+                                        <tr v-if="all_files.length==0">
+                                            <td colspan="2">No File Found!</td>
+                                        </tr>
+                                        <template v-for="(items, index) in all_files">
+                                            <tr v-for="(filedata, filedataindex ) in items" :key="filedataindex">
+                                                <th scope="row">Amend No - {{ filedata.amend_no }}</th>
+                                                <td>
+                                                    <a :href="'/commercial/import/btb_list/downloadFile/' +
+                                                        filedata.id
+                                                        " target="blank" data-placement="bottom" data-toggle="tooltip"
+                                                        :title="filedata.filename">
+                                                        <i style="color: cadetblue" class="fa fa-file fa-2x"></i>
+                                                    </a>
+
+                                                    <a style="vertical-align: 5px !important; border: 1px solid red; border-radius: 25px !important; background: red !important; color: #fff !important;"
+                                                        type="button" class="fa fa-times" @click="deleteFile(filedata.id, index, filedataindex)">
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </v-container>
+                    </v-card-text>
+                    <v-card-actions>
+                        <v-spacer></v-spacer>
+
+                        <v-btn color="cyan darken-1" style="color: white" @click="saveFile">
+                            Save
+                        </v-btn>
+                    </v-card-actions>
+                </v-card>
+            </v-dialog>
+        </v-app>
+        <!-- file upload modal -->
     </div><!-- /.page-content -->
 </template>
 
@@ -1186,6 +1268,11 @@ export default {
                 },
                 filter: {},
             },
+            file_dialog: false,
+            file_dialog_title: null,
+            all_files: [],
+            all_amend: [],
+            inputField: { files: null, selected_amend_id: null },
         };
     },
     props: ['attributes'],
@@ -1861,7 +1948,80 @@ export default {
             });
 
             print.render(document.getElementById("printAreaConditions"));
-        }
+        },
+        uploadFiles(item) {
+            axios
+                .get("/commercial/import/btb_list/getFiles/" + item.id)
+                .then((response) => {
+                    if (response.data.type === "success") {
+                        this.all_files = response.data.value;
+                        this.all_amend = response.data.amend;
+                    }
+                });
+
+            $("#files").val(null);
+            this.inputField.selected_amend_id = null;
+            this.file_dialog_title = item.lc_number;
+            this.file_dialog = true;
+        },
+        onFileChange(event) {
+            this.inputField.files = event.target.files;
+        },
+        saveFile(e) {
+            if (this.inputField.selected_amend_id == null) {
+                $.notify("Select Amend No!", "error");
+            }else if (this.inputField.files == null) {
+                $.notify("insert file first!", "error");
+            } else {
+                let self = this;
+                e.preventDefault();
+                let formData = new FormData();
+
+                for (var i = 0; i < this.inputField.files.length; i++) {
+                    let file = this.inputField.files[i];
+
+                    formData.append("files[" + i + "]", file);
+                }
+                formData.append(
+                    "amend_id",
+                    this.inputField.selected_amend_id
+                );
+
+                axios
+                    .post("/commercial/import/btb_list/uploadFiles", formData, {
+                        headers: {
+                            "Content-Type": "multipart/form-data",
+                        },
+                    })
+                    .then(function (response) {
+                        $.notify(response.data.message, response.data.type);
+                        if (response.data.type === "success") {
+                            self.file_dialog = false;
+                            self.all_files = [];
+                            self.all_amend = [];
+                        }
+                    })
+                    .catch(function () {
+                        console.log("FAILURE!!");
+                    });
+            }
+        },
+        deleteFile(amend_id, row, col) {
+            let self = this;
+            if (confirm("Want to delete?")) {
+                axios
+                    .delete("/commercial/import/btb_list/deleteFile/" + amend_id)
+                    .then(function (response) {
+                        $.notify(response.data.message, response.data.type);
+                        if (response.data.type === "success") {
+                            self.all_files[row].splice(col, 1);
+                        }
+                    })
+                    .catch(function () {
+                        console.log("FAILURE!!");
+                    });
+            }
+        },
     }
 };
 </script>

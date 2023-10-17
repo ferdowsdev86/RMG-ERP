@@ -7,7 +7,7 @@ use App\Models\BillTracking\TrackingBooking;
 use Validator, DB;
 use Illuminate\Http\Request;
 
-class ChallanController extends Controller
+class ChallanControllerBackup extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -17,7 +17,7 @@ class ChallanController extends Controller
     public function index()
     {
         $pr_challan_master = DB::table('mbm_production.pr_challan_master')->orderBy('id', 'DESC')->get();
-        
+
         $pr_challan_child = DB::table('mbm_production.pr_challan_child')->groupBy('pr_challan_master_id')->select(['pr_challan_master_id', DB::raw("SUM(shift_qty) as total_shift_qty"), DB::raw("SUM(carton_qty) as total_carton_qty")])->get()->keyBy('pr_challan_master_id');
         $pr_challan_child_general = DB::table('mbm_production.pr_challan_child_general')->groupBy('pr_challan_master_id')->select(['pr_challan_master_id', DB::raw("SUM(shift_qty) as total_shift_qty"), DB::raw("SUM(carton_qty) as total_carton_qty")])->get()->keyBy('pr_challan_master_id');
         $unit = unit_by_id();

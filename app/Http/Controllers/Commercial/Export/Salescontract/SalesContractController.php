@@ -969,22 +969,30 @@ class SalesContractController extends Controller
         $data['total_qty'] = collect($data['amend'])->last()->contract_qty;
         $data['total_value'] = collect($data['amend'])->last()->contract_value;
 
-        $data['sales_order'] = DB::table('cm_sales_contract_order AS co')
-            ->select([
-                "co.*",
-                "m.order_code",
-                "m.order_id",
-                "m.order_qty",
-                "m.order_delivery_date",
-                "b.agent_fob",
-                "s.stl_no",
-            ])
-            ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
-            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
-            ->leftJoin('mr_style AS s', 's.stl_id', '=', 'm.mr_style_stl_id')
-            ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
-            ->get()
-            ->groupBy('cm_sales_contract_amend_id');
+        // $data['sales_order'] = DB::table('cm_sales_contract_order AS co')
+        //     ->select([
+        //         "co.*",
+        //         "m.order_code",
+        //         "m.order_id",
+        //         "m.order_qty",
+        //         "m.order_delivery_date",
+        //         "b.agent_fob",
+        //         "s.stl_no",
+        //     ])
+        //     ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
+        //     ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
+        //     ->leftJoin('mr_style AS s', 's.stl_id', '=', 'm.mr_style_stl_id')
+        //     ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
+        //     ->get()
+        //     ->groupBy('cm_sales_contract_amend_id');
+        $data['sales_order'] = DB::table("cm_sales_contract_order AS co")
+        ->select([
+            "co.*"
+        ])
+        ->orderBy("co.cm_sales_contract_amend_id", "ASC")
+        ->where("cm_sales_contract_id", $id)
+        ->get()
+        ->groupBy("cm_sales_contract_amend_id");
 
         $data['amendData'] = collect($data['amend'])->map(function ($q, $k) use ($data) {
             $q->details = $data['sales_order'][$q->id] ?? [];
@@ -1221,14 +1229,17 @@ class SalesContractController extends Controller
 
     public function lc_amendment_forwarding(Request $request)
     {
+
         $amend_list     = $request->amend_list;
         $sales_contract = DB::table('cm_sales_contract as sc')
         ->leftJoin('mr_buyer as b','sc.mr_buyer_b_id','b.b_id')
         ->leftJoin('bank_branch AS bb','sc.lc_bank_branch_id','bb.id')
         ->leftJoin('bank AS bn','sc.lc_open_bank_id','bn.id')
         ->leftJoin('cm_file AS f','sc.file_no_id','f.id')
-        ->leftJoin('hr_unit AS u','sc.hr_unit_id','u.hr_unit_id')
+        ->leftJoin('hr_unit AS u','f.hr_unit','u.hr_unit_id')
         ->select('sc.lc_contract_no',DB::raw('DATE_FORMAT(sc.contract_issue_date,"%d-%b-%Y") as contract_date'),
+        DB::raw('DATE_FORMAT(sc.lsd,"%d-%b-%Y") as lsd'),
+        DB::raw('DATE_FORMAT(sc.close_date,"%d-%b-%Y") as expiry_date'),
         'f.file_no','bn.bank_name',DB::raw("STRIP_TAGS(bb.address) as bank_address"),'b.b_name','b.b_shortname','u.hr_unit_name',
         'u.hr_unit_short_name','sc.mr_buyer_b_id','u.hr_unit_address','u.hr_unit_telephone','u.hr_unit_logo','sc.lc_contract_type')
         ->where('sc.id',$request->sc_id)
@@ -1252,7 +1263,8 @@ class SalesContractController extends Controller
             ->orderBy('amend_no','asc')
             ->first();
            $sales_contract->amend_value = number_format(abs($sales_contract_amend->contract_value - $sales_contract_prev_amend->contract_value),2,'.',',');
-           $sales_contract->inc_dec = ($sales_contract_amend->contract_value - $sales_contract_prev_amend->contract_value) > 0 ? 'Increase' : 'Descrease';
+           $diff_value = ($sales_contract_amend->contract_value - $sales_contract_prev_amend->contract_value);
+           $sales_contract->inc_dec =  $diff_value == 0 ? 'Description' : ($diff_value > 0 ? 'Increase Value' : 'Descrease Value');
         }else
         {
             $sales_contract->amend_value = number_format($sales_contract_amend->contract_value,2,'.',',');

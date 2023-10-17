@@ -65,13 +65,13 @@
                                 <div v-else class="container-fluid">
                                     <div class="row">
 
-                                        <div class="col-md-4">
+                                        <div class="col-md-3">
                                             <div class="form-group has-requierd has-float-label">
                                                 <input type="text" v-model="fields.lc_contract_no" id="sc_contract_no" class="form-control" readonly>
                                                 <label for="lc_bank_branch_id">Sales Contract No.</label>
                                             </div>
                                         </div>
-                                        <div class="col-md-4">
+                                        <div class="col-md-2">
                                             <div class="form-group has-requierd has-float-label">
                                                 <v-select
                                                     class="select-data"
@@ -84,7 +84,26 @@
                                                 <label for="lc_bank_branch_id">Amend No.</label>
                                             </div>
                                         </div>
-                                        <div class="col-md-4">
+                                        <div class="col-md-2">
+                                            <div class="form-group has-requierd has-float-label">
+                                                <v-select
+                                                    class="select-data"
+                                                    id="reason"
+                                                    v-model="fields.reason"
+                                                    :options="reasonList"
+                                                    label="value"
+                                                    :reduce="(amend) => amend.key" placeholder="Select Please ..."
+                                                ></v-select>
+                                                <label for="reason">Alternate Option</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3" v-if="fields.reason === 'remarks'">
+                                            <div class="form-group has-requierd has-float-label">
+                                                <input type="text" v-model="fields.remarks" id="remarks" class="form-control">
+                                                <label for="remarks">Description</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2">
                                             <div class="form-group has-requierd has-float-label">
                                                 <button
                                                     type="button"
@@ -188,7 +207,11 @@
                                                             <td style="text-align:center;" v-if="report_data.amend_no === '0'">Date</td>
                                                             <td style="text-align:center;" v-if="report_data.amend_no !== '0'">AM No</td>
                                                             <td style="text-align:center;">Buyer Name</td>
-                                                            <td style="text-align:center;" v-if="report_data.amend_no !== '0'">{{ report_data.inc_dec }} Value</td>
+                                                            <td style="text-align:center;" v-if="report_data.amend_no !== '0'">
+                                                            <template v-if="fields.reason === 'lsd'">Last Shipment Date</template>
+                                                            <template v-else-if="fields.reason === 'expiry_date'">Expiry Date</template>
+                                                            <template v-else>{{ report_data.inc_dec }}</template>
+                                                            </td>
                                                             <td style="text-align:center;">{{ report_data.lc_contract_type === 'ELC' ? 'LC Value' : 'Total Amount' }}</td>
                                                         </tr>
                                                         <tr>
@@ -196,7 +219,20 @@
                                                             <td style="text-align:center;" v-if="report_data.amend_no === '0'">{{ report_data.contract_date }}</td>
                                                             <td style="text-align:center;" v-if="report_data.amend_no !== '0'">{{ report_data.amend_no.toString().length === 1 ? '0'+report_data.amend_no : report_data.amend_no }}                     </td>
                                                             <td style="text-align:center;">{{ report_data.b_name }}</td>
-                                                            <td style="text-align:center;" v-if="report_data.amend_no !== '0'">USD {{report_data.amend_value}}</td>
+                                                            <td style="text-align:center;" v-if="report_data.amend_no !== '0'">
+                                                            <template v-if="fields.reason === 'lsd'">
+                                                                {{report_data.lsd}}
+                                                            </template>
+                                                            <template v-else-if="fields.reason === 'expiry_date'">
+                                                                {{report_data.expiry_date}}
+                                                            </template>
+                                                            <template v-else-if="fields.reason === 'remarks'">
+                                                                {{fields.remarks}}
+                                                            </template>
+                                                            <template v-else>
+                                                                USD {{report_data.amend_value}}
+                                                            </template>
+                                                            </td>
                                                             <td style="text-align:center;">USD {{report_data.contract_value}}</td>
                                                         </tr>
                                                     </tbody>
@@ -304,12 +340,15 @@ export default {
             fields:{
                 sc_id:'',
                 lc_contract_no:'',
-                amend_list:''
+                amend_list:'',
+                reason:'',
+                remarks:'',
             },
             report_data:{},
             showReport:false,
             loader:false,
             report_loader:false,
+            reasonList:[{key:'lsd',value:'Last Shipment Date'},{key:'expiry_date',value:'Expiry Date'},{key:'remarks',value:'Remarks'}]
         };
     },
     props: ["item"],

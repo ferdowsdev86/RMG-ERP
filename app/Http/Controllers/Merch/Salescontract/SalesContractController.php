@@ -1421,7 +1421,7 @@ class SalesContractController extends Controller
 
 
 
-        $cm_pi_all = DB::table("cm_pi_master")->where('btb_status',1)->get();
+        $cm_pi_all = DB::table("cm_pi_master")->where('btb_status',1)->get()->groupBy('contract_id', true);
         $getSales = SalesContractAmend::orderBy('id', 'desc')->get()->groupBy('cm_sales_contract_id', true);
 
         return DataTables::of($data)
@@ -1476,11 +1476,17 @@ class SalesContractController extends Controller
             })
             ->addColumn('btb_value', function ($data)use($getSales,$cm_pi_all) {  
 
-                $cm_pi = collect($cm_pi_all)->where('contract_id',$data->id)->all();
+               // $cm_pi = collect($cm_pi_all)->where('contract_id',$data->id)->all();
+
+               $cm_pi = $cm_pi_all[$data->id]??[];
+
                 if(!empty($cm_pi))
                 {
+                   
+
                 $ref_pi_id = collect($cm_pi)->whereNotNull('ref_pi_id')->pluck('ref_pi_id')->all();
                 $btb_pi = collect($cm_pi)->map(function($q){
+                   
                     $q->pi_value = $q->revision_status == 1 ?  $q->pi_revision_value :  $q->total_pi_value;//pi value only for showing
                     $q->total_pi_value = $q->ref_pi_id ? number_format($q->pi_value - $q->ref_pi_value,2,'.','') : $q->pi_value;
                     return $q;
@@ -1496,7 +1502,7 @@ class SalesContractController extends Controller
                         return number_format(collect($q)->sum('total_pi_value'),2,'.','');
                     });
                 }
-             
+          
                 return $contract_btb_value[$data->id];
                }
                else
@@ -1505,9 +1511,9 @@ class SalesContractController extends Controller
                }
           
             })
-            ->addColumn('percentage', function ($data)use($getSales,$cm_pi_all) {    
-                
-                $cm_pi = collect($cm_pi_all)->where('contract_id',$data->id)->all();
+            ->addColumn('percentage', function ($data)use($getSales,$cm_pi_all) {   
+                //$cm_pi = collect($cm_pi_all)->where('contract_id',$data->id)->all();
+                $cm_pi = $cm_pi_all[$data->id]??[];
                 if(!empty($cm_pi))
                 {
                 $ref_pi_id = collect($cm_pi)->whereNotNull('ref_pi_id')->pluck('ref_pi_id')->all();
@@ -1695,10 +1701,11 @@ class SalesContractController extends Controller
     public function view($id)
     {
         $buyer = Buyer::pluck("b_name", "b_id");
-        $country = Country::pluck("cnt_name", "cnt_id");
+        $file = DB::table("cm_file")->get()->pluck("file_no", "id");
+        $bank = DB::table("bank")->get()->pluck("bank_name", "id");
         $unit = Unit::pluck("hr_unit_name", "hr_unit_id");
         $sales = SalesContract::where("id", $id)->first();
-        //  dd($sales);
+
 
         $amend = SalesContractAmend::where("cm_sales_contract_id", $id)
             ->get()
@@ -1712,37 +1719,21 @@ class SalesContractController extends Controller
         $last_amend_lock_status = collect($amend)->last()->lock_status;
 
         $sales_order = DB::table("cm_sales_contract_order AS co")
-            ->select([
-                "co.*",
-                "m.order_code",
-                "m.order_id",
-                "m.order_qty",
-                "m.order_delivery_date",
-                "b.agent_fob",
-            ])
-            ->leftJoin(
-                "mr_order_entry AS m",
-                "m.order_id",
-                "=",
-                "co.mr_order_entry_order_id"
-            )
-            ->leftJoin(
-                "mr_order_bom_other_costing AS b",
-                "b.mr_order_entry_order_id",
-                "=",
-                "m.order_id"
-            )
-
-            ->orderBy("co.cm_sales_contract_amend_id", "ASC")
-            ->get()
-            ->groupBy("cm_sales_contract_amend_id");
+        ->select([
+            "co.*"
+        ])
+        ->orderBy("co.cm_sales_contract_amend_id", "ASC")
+        ->where("cm_sales_contract_id", $id)
+        ->get()
+        ->groupBy("cm_sales_contract_amend_id");
+       
 
         $amendData = collect($amend)->map(function ($q, $k) use ($sales_order) {
             $q->details = $sales_order[$q->id] ?? [];
             return $q;
         });
 
-        // dd($amendData);
+        // dd($sales_order);
 
         return view(
             "merch.salescontract.salesContractView",
@@ -1755,7 +1746,7 @@ class SalesContractController extends Controller
                 "amendData",
                 "total_qty",
                 "total_value",
-                'last_amend_lock_status'
+                'last_amend_lock_status','file','bank'
             )
         );
     }

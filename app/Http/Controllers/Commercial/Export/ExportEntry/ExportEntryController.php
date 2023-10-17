@@ -265,7 +265,7 @@ class ExportEntryController extends Controller
 
                         if ($purchase_order) {
 
-                            $export_qty = ($purchase_order->export_qty ?? 0) + ($po['invoice_qty'] ?? 0);
+                            $export_qty = $purchase_order->export_qty > 0 ? ($purchase_order->export_qty ?? 0) + ($po['invoice_qty'] ?? 0) : $po['invoice_qty'];
                             if ($export_qty >= ($purchase_order->po_qty + ($purchase_order->po_qty * (5/100)))) {
                                 $export_status = 1;
                             } elseif ($export_qty > 0 && $export_qty < ($purchase_order->po_qty + ($purchase_order->po_qty * (5/100)))) {
@@ -579,7 +579,7 @@ class ExportEntryController extends Controller
 
                                 $purchase_order = PurchaseOrder::findOrFail($po['po_id']);
                                 if ($purchase_order) {
-                                    $export_qty = ($purchase_order->export_qty ?? 0) - ($old_qty ?? 0);
+                                    $export_qty = $purchase_order->export_qty > 0 ? $purchase_order->export_qty - ($old_qty ?? 0) : 0;
                                     $export_qty += $po['invoice_qty'] ?? 0;
                                     if ($export_qty >= ($purchase_order->po_qty + ($purchase_order->po_qty * (5/100)))) {
                                         $export_status = 1;
@@ -594,6 +594,7 @@ class ExportEntryController extends Controller
                                         'export_qty' => $export_qty,
                                         'export_status' => $request->buyer_id == 51 ? 1 : $export_status,
                                     ]);
+
                                 }
                             } else {
                                 $po_collection = collect($po)->except([
@@ -628,7 +629,7 @@ class ExportEntryController extends Controller
                                 }
                                 $purchase_order = PurchaseOrder::findOrFail($po['po_id']);
                                 if ($purchase_order) {
-                                    $export_qty = ($purchase_order->export_qty ?? 0) - ($old_qty ?? 0);
+                                    $export_qty = $purchase_order->export_qty > 0 ? ($purchase_order->export_qty ?? 0) - ($old_qty ?? 0) : 0;
                                     $export_qty += $po['invoice_qty'] ?? 0;
                                     if ($export_qty >= ($purchase_order->po_qty + ($purchase_order->po_qty * (5/100)))) {
                                         $export_status = 1;
@@ -908,7 +909,7 @@ class ExportEntryController extends Controller
                 'a.size as carton_size',
                 'a.hs_code_id',
                 'a.fabric_description',
-                'a.garment_description',
+                'a.garment_description',DB::raw("REPLACE(d.remarks,'_','/') as job_no"),
                 DB::raw("(CASE WHEN d.po_type= 'regular' THEN m.clr_name ELSE d.remarks END) as pc9"),'m.clr_code',
                 'd.buyer_contract',
                 'a.sl_no',
@@ -1621,7 +1622,6 @@ class ExportEntryController extends Controller
             }
         }
 
-
         $decleration = DB::table('mbmcomm.cm_declaration')
             ->where(['buyer_id' => $export->mr_buyer_b_id, 'country_id' => $export->country_id])
             ->first();
@@ -1636,6 +1636,11 @@ class ExportEntryController extends Controller
                 $export->decleration = true;
                 $export->decleration_data = $decleration_data;
             }
+        }else{
+            $export->decleration_data = (Object)[
+                'rex_no' => '',
+                'rex_date' => '',
+            ];
         }
 
         $exp_po = DB::table('mbmcomm.export_child_po_info as a')
@@ -1877,7 +1882,7 @@ class ExportEntryController extends Controller
                     'd.carton_size',
                     'a.hs_code_id',
                     'a.fabric_description',
-                    'a.garment_description',
+                    'a.garment_description',DB::raw("REPLACE(d.remarks,'_','/') as job_no"),
                     DB::raw("(CASE WHEN d.po_type= 'regular' THEN m.clr_name ELSE d.remarks END) as pc9"),
                     'd.buyer_contract',
                     'a.sl_no',

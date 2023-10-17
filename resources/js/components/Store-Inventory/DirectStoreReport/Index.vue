@@ -35,9 +35,9 @@
                             <div class="form-group text-center pull-right">
                                 <button type="button" class="btn btn-success" @click="filter()"><i class="fa fa-cogs" aria-hidden="true"></i>Generate</button>
                                 &nbsp;&nbsp; &nbsp;&nbsp; 
-                                <a  :href="urldata" target="_blank" class="btn btn-primary hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                                <button   @click="downloadExcel" target="_blank" class="btn btn-primary hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                                     <i class="fa fa-file-excel-o" style="font-size: larger;"></i>
-                                </a>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -51,9 +51,9 @@
                             <h4 v-if="fields.store_month === null" class="text-center text-red">Please Select Month</h4>
                             <h4 v-if="fields.product_id === null" class="text-center text-red">Please Select Type</h4>
                         </div>
-                        <div v-else-if="po_loading">
+                        <!-- <div v-else-if="po_loading">
                             <h4 class="text-center text-red">No Data Found</h4>
-                        </div>
+                        </div> -->
                         <div v-else>
                             <div v-if="loading" class="animationLoading" id="report">
                                 <div id="container-loader">
@@ -68,10 +68,27 @@
                             </div>
                             <div v-else class="">
                             <div class="row" id="printArea">
-                                <!-- <div class="col-12"  > <a :href="urldata" target="_blank" class="btn btn-xs btn-success hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
-                                                <i class="fa fa-file-excel-o"></i>
-                                            </a></div> -->
-                                <!-- <div class="col-12" v-html="renderHtml"></div> -->
+                                <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick">
+                                        <thead>
+                                            <tr>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Rcvd Date</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Supplier Name</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Buyer Name</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Invoice No</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Style</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">PO</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Item Name</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Descriptions</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Color</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">UOM</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Opening Balance Qty</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Challan Qty/Rcvd Qty</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Issued Qty</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Balance Qty</th>
+                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Remarks</th>
+                                            </tr>
+                                        </thead>
+                                    </table>
                             </div>
                             </div>
                         </div>
@@ -113,19 +130,19 @@
                     $.notify("Please Select Product Type", "error");
                 } 
                 else {
-                    this.loading = true;
-                    this.po_loading = false;
-
+                     //this.loading = true;
+                     //this.po_loading = false;
+                     this.fields.action = '';
                     axios
                         .post(this.url + "/direct-inventory/direct_stock_excel_report", this.fields)
                         .then((response) => {
                             if (response.data.type === "success") {
-                                this.renderHtml = response.data.value;
-                                var query = $.param(this.fields);
-                                console.log(query,this.fields);
-                               this.urldata = this.url+"/direct-inventory/stock_report?product_id=" + this.fields.product_id + "&store_month=" + this.fields.store_month+"&stl_ids="+this.fields.stl_ids+"&po_ids="+this.fields.po_ids; 
+                                //this.renderHtml = response.data.value;
+                                 // var query = $.param(this.fields);
+                                //console.log(query,this.fields);
+                                // this.urldata = this.url+"/direct-inventory/stock_report?product_id=" + this.fields.product_id + "&store_month=" + this.fields.store_month+"&stl_ids="+this.fields.stl_ids+"&po_ids="+this.fields.po_ids; 
                             
-                                this.loading = false;
+                               // this.loading = false;
                             } else {
                                 $.notify(response.data.message, response.data.type);
                             }
@@ -136,6 +153,26 @@
                         });
                 }
             },
+            downloadExcel() {
+            let action = 'excel';
+            let store_month = this.fields.store_month;
+            let product_id = this.fields.product_id;
+             axios.post(this.url + "/direct-inventory/direct_stock_excel_report", {action: 'excel',store_month: store_month,product_id: product_id})
+                .then((response) => {
+
+                    console.log(response.data);
+
+                    if (action == 'excel' && response.data.download) {
+                        window.open(response.data.download, '_blank');
+                    }
+
+                })
+                .catch((error) => {
+                    $(".app-loader").hide();
+                    $.notify("Something wrong, please try again!", "error");
+                    console.log(error);
+                });
+            }
         },
     };
 </script>

@@ -51,6 +51,11 @@ Route::group(['prefix' => 'commercial'], function () {
     Route::get('import/btb_list', 'Commercial\Import\BTB\BTBController@index');
     Route::get('import/btb_list/amendment_letter/{btb_id}', 'Commercial\Import\BTB\BTBController@amendment_letter');
     Route::get('import/btb_list/amendment_cancel_letter/{btb_id}', 'Commercial\Import\BTB\BTBController@amendment_cancel_letter');
+    Route::get('import/btb_list/getFiles/{id}', 'Commercial\Import\BTB\BTBController@getFiles');
+    Route::post('import/btb_list/uploadFiles', 'Commercial\Import\BTB\BTBController@uploadFiles');
+    Route::get('import/btb_list/downloadFile/{id}', 'Commercial\Import\BTB\BTBController@downloadFiles');
+    Route::delete('import/btb_list/deleteFile/{id}', 'Commercial\Import\BTB\BTBController@deleteFile');
+
 
     Route::group(['prefix' => 'import/btb', 'namespace' => 'Commercial\Import\BTB'], function () {
         Route::get('lc_list', 'BTBController@lc_list');
@@ -485,6 +490,7 @@ Route::group(['prefix' => 'commercial/import/ud', 'namespace' => 'Commercial\Imp
 
     Route::post('get_pi_info', 'UDController@piInfo');
     Route::post('get_ud_summary', 'UDController@get_ud_summary');
+    Route::post('get_ud_amend_summary', 'UDController@get_ud_amend_summary');
     // Route::post('get_pi_info_amend', 'UDController@piInfoForAmend');
     Route::post('get_foc_info', 'UDController@focInfo');
     Route::post('get_child_foc_info', 'UDController@focChildInfo');

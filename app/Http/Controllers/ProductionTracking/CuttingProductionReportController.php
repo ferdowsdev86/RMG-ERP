@@ -125,9 +125,9 @@ class CuttingProductionReportController extends Controller
             ->when($request->production_date, function($q) use ($request){
                 $q->where('pt.production_date',$request->production_date);
             })
-            ->when($request->floor_id, function($q) use ($request){
-                $q->where('pt.hr_floor_id',$request->floor_id);
-            })
+            // ->when($request->floor_id, function($q) use ($request){
+            //     $q->where('pt.hr_floor_id',$request->floor_id);
+            // })
             ->when(count($request->po_ids) > 0, function($q) use ($request){
                 $q->whereIn('p.po_id',$request->po_ids);
             })

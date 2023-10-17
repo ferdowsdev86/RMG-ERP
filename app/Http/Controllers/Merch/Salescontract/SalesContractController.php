@@ -1421,7 +1421,7 @@ class SalesContractController extends Controller
 
 
 
-        $cm_pi_all = DB::table("cm_pi_master")->where('btb_status',1)->get();
+        $cm_pi_all = DB::table("cm_pi_master")->where('btb_status',1)->get()->groupBy('contract_id', true);
         $getSales = SalesContractAmend::orderBy('id', 'desc')->get()->groupBy('cm_sales_contract_id', true);
 
         return DataTables::of($data)
@@ -1476,11 +1476,17 @@ class SalesContractController extends Controller
             })
             ->addColumn('btb_value', function ($data)use($getSales,$cm_pi_all) {  
 
-                $cm_pi = collect($cm_pi_all)->where('contract_id',$data->id)->all();
+               // $cm_pi = collect($cm_pi_all)->where('contract_id',$data->id)->all();
+
+               $cm_pi = $cm_pi_all[$data->id]??[];
+
                 if(!empty($cm_pi))
                 {
+                   
+
                 $ref_pi_id = collect($cm_pi)->whereNotNull('ref_pi_id')->pluck('ref_pi_id')->all();
                 $btb_pi = collect($cm_pi)->map(function($q){
+                   
                     $q->pi_value = $q->revision_status == 1 ?  $q->pi_revision_value :  $q->total_pi_value;//pi value only for showing
                     $q->total_pi_value = $q->ref_pi_id ? number_format($q->pi_value - $q->ref_pi_value,2,'.','') : $q->pi_value;
                     return $q;
@@ -1496,7 +1502,7 @@ class SalesContractController extends Controller
                         return number_format(collect($q)->sum('total_pi_value'),2,'.','');
                     });
                 }
-             
+          
                 return $contract_btb_value[$data->id];
                }
                else
@@ -1505,9 +1511,9 @@ class SalesContractController extends Controller
                }
           
             })
-            ->addColumn('percentage', function ($data)use($getSales,$cm_pi_all) {    
-                
-                $cm_pi = collect($cm_pi_all)->where('contract_id',$data->id)->all();
+            ->addColumn('percentage', function ($data)use($getSales,$cm_pi_all) {   
+                //$cm_pi = collect($cm_pi_all)->where('contract_id',$data->id)->all();
+                $cm_pi = $cm_pi_all[$data->id]??[];
                 if(!empty($cm_pi))
                 {
                 $ref_pi_id = collect($cm_pi)->whereNotNull('ref_pi_id')->pluck('ref_pi_id')->all();

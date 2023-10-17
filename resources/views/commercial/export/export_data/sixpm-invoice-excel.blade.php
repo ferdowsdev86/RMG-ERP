@@ -487,40 +487,8 @@
                     >
                         CONSIGNEE BANK
                     </th>
-                    {{--
-                    <th
-                        colspan="2"
-                        style="
-                            text-align: left;
-                            font-weight: bold;
-                            border: 1px solid black;
-                            vertical-align: top;
-                            font-size: 9px;
-                            margin-top: 0px !important;
-                            margin-bottom: 0px !important;
-                            padding-top: 0px !important;
-                            padding-bottom: 0px !important;
-                        "
-                    >
-                        NOTIFY 1
-                    </th>
-                    <th
-                        colspan="2"
-                        style="
-                            text-align: left;
-                            font-weight: bold;
-                            border: 1px solid black;
-                            vertical-align: top;
-                            font-size: 9px;
-                            margin-top: 0px !important;
-                            margin-bottom: 0px !important;
-                            padding-top: 0px !important;
-                            padding-bottom: 0px !important;
-                        "
-                    >
-                        NOTIFY 2
-                    </th>
-                    --}} @if (count($export->notify_party_contacts) > 0) @foreach ($export->notify_party_contacts as $key => $party)
+                  
+                    @if (count($export->notify_party_contacts) > 0) @foreach ($export->notify_party_contacts as $key => $party)
                     <th
                         colspan="2"
                         style="
@@ -571,15 +539,10 @@
                             margin-bottom: 0px !important;
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
+                            height:90 px;
                         "
                     >
-                        {{-- {!! str_replace('&','&amp;' ,Str::upper($export->np_address)) !!}<br /> --}}
-6PM GMBH <br>
-MAINZER LANDSTR. 33<br>
-60329 FRANKFURT A. M.<br>
-GERMANY<br>
-VAT:DE332145080
-                   
+                        {!! str_replace('&','&amp;' ,Str::upper($export->np_address)) !!}<br />
                     </th>
                     <th
                         colspan="3"
@@ -776,7 +739,7 @@ VAT:DE332145080
                     </th>
                 </tr>
 
-                {{-- ///Start/// --}} @foreach ($export->po_info as $key => $value)
+                @foreach ($export->po_info as $key => $value)
                 <tr class="text-center">
                     <td
                         style="

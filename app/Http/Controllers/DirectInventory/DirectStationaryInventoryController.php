@@ -394,8 +394,8 @@ class DirectStationaryInventoryController extends Controller
             $data = [
                 'product_types' =>array (
                     array("product_id"=> 1, "product_type"=>"Material"),
-                    array("product_id"=> 2, "product_type"=>"Machinery"),
-                    array("product_id"=> 3, "product_type"=>"Stationary")
+                    // array("product_id"=> 2, "product_type"=>"Machinery"),
+                    // array("product_id"=> 3, "product_type"=>"Stationary")
                 ),
                 'current_date' => date('Y-m')
                  ];
@@ -418,11 +418,10 @@ class DirectStationaryInventoryController extends Controller
         $start = $date->startOfMonth()->format('Y-m-d H:i:s');
         $end = $date->endOfMonth()->format('Y-m-d H:i:s'); 
 
-        $receivesWithoutThisMonth = StoreDirectMatetialReceive::whereNotBetween('receive_date', [$start,$end])->get();
+        $receivesWithoutThisMonth = StoreDirectMatetialReceive::where('receive_date','<',$start)->get();
 
         $receives = StoreDirectMatetialReceive::query();
         $receives->select(
-    
             'st_dir_material_rcv.id',
             'st_dir_material_rcv.receive_date', 
             'st_dir_material_rcv.challan_no',
@@ -441,9 +440,6 @@ class DirectStationaryInventoryController extends Controller
             'st_dir_material_rcv.shade',
             'st_dir_material_rcv.uom',
             'st_dir_material_rcv.cm_file_id',
-
-
-
             'hr_unit.hr_unit_short_name',
             'mr_material_category.mcat_name as category',
             'st_dir_material_rcv.art_name',
@@ -452,11 +448,9 @@ class DirectStationaryInventoryController extends Controller
             'mr_supplier.sup_name',
             'st_dir_material_rcv.remarks',
             'st_dir_material_rcv.additionals',
-
             'st_dir_material_rcv.category as category_id',
             'st_dir_material_rcv.hr_unit_id',
-            'st_dir_material_rcv.mr_buyer_id',
-
+            'st_dir_material_rcv.mr_buyer_id'
         );
         $receives->leftJoin('hr_unit', 'hr_unit.hr_unit_id', 'st_dir_material_rcv.hr_unit_id');
         $receives->leftJoin('mr_material_category', 'mr_material_category.mcat_id', 'st_dir_material_rcv.category');
@@ -464,6 +458,7 @@ class DirectStationaryInventoryController extends Controller
         $receives->leftJoin('mr_supplier', 'mr_supplier.sup_id', 'st_dir_material_rcv.mr_supplier_id');
         $receives->whereIn('st_dir_material_rcv.hr_unit_id', explode(",", auth()->user()->unit_permissions))
                  ->whereBetween('st_dir_material_rcv.receive_date', [$start,$end]);
+
 
         $allData = StoreDirectMatetialStock::query();
         $allData->select(
@@ -481,7 +476,6 @@ class DirectStationaryInventoryController extends Controller
             'st_dir_material_stocks.unit_price',
             'st_dir_material_stocks.uom',
             'st_dir_material_stocks.mr_order_no',
-
             'st_dir_issue_details.issue_id',
             'st_dir_issue_details.stock_id',
             'st_dir_issue_details.stock_type',
@@ -500,14 +494,17 @@ class DirectStationaryInventoryController extends Controller
             'st_dir_issue.order_id',
             'st_dir_issue.floor_id',
             'st_dir_issue.line_id',
-            'st_dir_issue.employee_id',
+            'st_dir_issue.employee_id'
         );
+
         $allData->leftJoin('st_dir_issue_details', 'st_dir_material_stocks.id', 'st_dir_issue_details.stock_id');
         $allData->leftJoin('st_dir_issue','st_dir_issue_details.issue_id','st_dir_issue.id')->get();
     
         $receiveAllData = $receives->get();
 
-        $exportedFilePath = (new FastExcel($receives->get()))->export('direct-stationary-report.xlsx', function($receive) use ($receiveAllData,$allData,$start,$end,$receivesWithoutThisMonth) {
+
+   if ($request->has('action')) {
+        $exportedFilePath = (new FastExcel($receiveAllData))->export('direct-stationary-report.xlsx', function($receive) use ($receiveAllData,$allData,$start,$end,$receivesWithoutThisMonth) {
 
         $totalReceiveWithoutThisMonth = collect($receivesWithoutThisMonth)
                                         ->where('category',$receive->category_id)
@@ -551,8 +548,6 @@ class DirectStationaryInventoryController extends Controller
                         ->where('unit_price',$receive->unit_price)
                         ->where('uom',$receive->uom)
                         ->sum('quantity');  
-
-            
                         
          $openingBalanceQty = $totalReceiveWithoutThisMonth-$totalIssue;
 
@@ -579,8 +574,19 @@ class DirectStationaryInventoryController extends Controller
 
         $explodedPath = explode('/', $exportedFilePath);
         $fileName = $explodedPath[count($explodedPath) - 1];
-
         return response()->json(['download' => config('app.url').'/'.$fileName]);
+    }
+    else
+    {
+      //  dd('Hi.......!!!',);
+
+        $viewAllData = collect($receiveAllData)->map(function ($p) use ($receiveAllData,$allData,$start,$end,$receivesWithoutThisMonth) {
+            dd('Hi.......!!!');
+        });
+
+      // dd('Hi.......!!!',);
+
+    }
 
     }
 }

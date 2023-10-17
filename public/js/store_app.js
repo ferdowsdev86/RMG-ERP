@@ -11252,15 +11252,17 @@ __webpack_require__.r(__webpack_exports__);
       if (this.fields.product_id === null) {
         $.notify("Please Select Product Type", "error");
       } else {
-        this.loading = true;
-        this.po_loading = false;
+        //this.loading = true;
+        //this.po_loading = false;
+        this.fields.action = '';
         axios.post(this.url + "/direct-inventory/direct_stock_excel_report", this.fields).then(function (response) {
           if (response.data.type === "success") {
-            _this.renderHtml = response.data.value;
-            var query = $.param(_this.fields);
-            console.log(query, _this.fields);
-            _this.urldata = _this.url + "/direct-inventory/stock_report?product_id=" + _this.fields.product_id + "&store_month=" + _this.fields.store_month + "&stl_ids=" + _this.fields.stl_ids + "&po_ids=" + _this.fields.po_ids;
-            _this.loading = false;
+            //this.renderHtml = response.data.value;
+            // var query = $.param(this.fields);
+            //console.log(query,this.fields);
+            // this.urldata = this.url+"/direct-inventory/stock_report?product_id=" + this.fields.product_id + "&store_month=" + this.fields.store_month+"&stl_ids="+this.fields.stl_ids+"&po_ids="+this.fields.po_ids; 
+
+            // this.loading = false;
           } else {
             $.notify(response.data.message, response.data.type);
           }
@@ -11269,6 +11271,25 @@ __webpack_require__.r(__webpack_exports__);
           _this.errors = true;
         });
       }
+    },
+    downloadExcel: function downloadExcel() {
+      var action = 'excel';
+      var store_month = this.fields.store_month;
+      var product_id = this.fields.product_id;
+      axios.post(this.url + "/direct-inventory/direct_stock_excel_report", {
+        action: 'excel',
+        store_month: store_month,
+        product_id: product_id
+      }).then(function (response) {
+        console.log(response.data);
+        if (action == 'excel' && response.data.download) {
+          window.open(response.data.download, '_blank');
+        }
+      })["catch"](function (error) {
+        $(".app-loader").hide();
+        $.notify("Something wrong, please try again!", "error");
+        console.log(error);
+      });
     }
   }
 });
@@ -39990,16 +40011,18 @@ var render = function render() {
     attrs: {
       "aria-hidden": "true"
     }
-  }), _vm._v("Generate")]), _vm._v("\n                                  \n                            "), _c("a", {
+  }), _vm._v("Generate")]), _vm._v("\n                                  \n                            "), _c("button", {
     staticClass: "btn btn-primary hidden-print",
     attrs: {
-      href: _vm.urldata,
       target: "_blank",
       id: "excel",
       "data-toggle": "tooltip",
       "data-placement": "top",
       title: "",
       "data-original-title": "Excel Download"
+    },
+    on: {
+      click: _vm.downloadExcel
     }
   }, [_c("i", {
     staticClass: "fa fa-file-excel-o",
@@ -40016,9 +40039,7 @@ var render = function render() {
     staticClass: "text-center text-red"
   }, [_vm._v("Please Select Month")]) : _vm._e(), _vm._v(" "), _vm.fields.product_id === null ? _c("h4", {
     staticClass: "text-center text-red"
-  }, [_vm._v("Please Select Type")]) : _vm._e()]) : _vm.po_loading ? _c("div", [_c("h4", {
-    staticClass: "text-center text-red"
-  }, [_vm._v("No Data Found")])]) : _c("div", [_vm.loading ? _c("div", {
+  }, [_vm._v("Please Select Type")]) : _vm._e()]) : _c("div", [_vm.loading ? _c("div", {
     staticClass: "animationLoading",
     attrs: {
       id: "report"
@@ -40039,12 +40060,7 @@ var render = function render() {
     attrs: {
       id: "seven"
     }
-  })]) : _c("div", {}, [_c("div", {
-    staticClass: "row",
-    attrs: {
-      id: "printArea"
-    }
-  })])])])])])])]);
+  })]) : _c("div", {}, [_vm._m(2)])])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -40074,6 +40090,167 @@ var staticRenderFns = [function () {
       id: "three"
     }
   })]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "row",
+    attrs: {
+      id: "printArea"
+    }
+  }, [_c("table", {
+    staticClass: "table table-bordered table-hover table-fixed table-head item-table-head table-quick"
+  }, [_c("thead", [_c("tr", [_c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("Rcvd Date")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("Supplier Name")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("Buyer Name")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("Invoice No")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("Style")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("PO")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("Item Name")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("Descriptions")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("Color")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("Opening Balance Qty")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("Challan Qty/Rcvd Qty")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("Issued Qty")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("Balance Qty")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("Remarks")])])])])]);
 }];
 render._withStripped = true;
 

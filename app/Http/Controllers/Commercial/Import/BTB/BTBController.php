@@ -15,6 +15,7 @@ use App\Http\Requests\Commercial\BTBFormRequest;
 use App\Models\Commercial\Setup\InsuranceCompanyName;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Services\Finance\FinanceService;
+use Illuminate\Support\Facades\File;
 class BTBController extends Controller
 {
     protected $financeService;
@@ -1134,6 +1135,99 @@ class BTBController extends Controller
         }
     }
 
+    public function getFiles($id)
+    {
+        try {
+            $btb_child_amend = DB::table('mbmcomm.btb_child')->where('btb_master_id', $id)->orderBy('amend_no', 'ASC')->get();
+            $btb_child_file = $btb_child_amend->where('path', '!=', null);
 
+            collect($btb_child_file)->map(function ($q, $k) {
+                $filename = explode('-', $q->path);
+                $q->filename = $filename[array_key_last($filename)];
+                return $q;
+            });
+
+            $data['amend'] = $btb_child_amend;
+            $data['value'] = $btb_child_file->chunk(3);
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
+    }
+
+    public function uploadFiles(Request $request)
+    {
+        DB::beginTransaction();
+        try {
+            $amend_id = $request->amend_id;
+            foreach ($request->files as $files) {
+                $amend_file = [];
+                foreach ($files as $file) {
+                    $filename = time() . "-" . $file->getClientOriginalName();
+
+                    $directory = 'assets/files/commercial/import/btb_list/' . date("Y") . '/' . date("m") . '/' . date("d") . '/';
+                    if (!is_dir($directory)) {
+                        mkdir($directory, 0755, true);
+                    }
+                    $directory = '/' . $directory;
+                    $file->move(public_path($directory), $filename);
+
+                    $dir = $directory . $filename;
+
+                    DB::table('mbmcomm.btb_child')->where('id', $amend_id)->update(['path' => $dir]);
+                    $btb_child_pi = DB::table('mbmcomm.btb_child_pi')->where('btb_child_id', $amend_id)->get();
+                    DB::table('cm_pi_master')->whereIn('id', $btb_child_pi->pluck('cm_pi_master_id'))->update(['lc_amend_path' => $dir]);
+                }
+            }
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully File Uploaded';
+            return $data;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+    }
+    public function downloadFiles($id)
+    {
+
+        $fileName = DB::table('mbmcomm.btb_child')->where('id', $id)->first()->path ?? '';
+        if (File::exists(public_path($fileName))) {
+            return response()->download(public_path($fileName));
+        }
+        toastr()->error('File not Found');
+        return back();
+    }
+
+    public function deleteFile($id)
+    {
+        DB::beginTransaction();
+        try {
+            $foc_file = DB::table('mbmcomm.btb_child')->where('id', $id)->first();
+            if (File::exists(public_path($foc_file->path))) {
+                File::delete(public_path($foc_file->path));
+            }
+
+            DB::table('mbmcomm.btb_child')->where('id', $id)->update(['path' => null]);
+            $btb_child_pi = DB::table('mbmcomm.btb_child_pi')->where('btb_child_id', $id)->get();
+            DB::table('cm_pi_master')->whereIn('id', $btb_child_pi->pluck('cm_pi_master_id'))->update(['lc_amend_path' => null]);
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Sucessfully File delete';
+            return $data;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+    }
 
 }

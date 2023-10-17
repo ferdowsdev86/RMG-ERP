@@ -19,8 +19,8 @@
                                         <td class="border-right-none" style="vertical-align: baseline;">:&nbsp;{{ resultData.sales.lc_contract_no }} </td>
                                         <th class="border-right-none" style="vertical-align: baseline;">Contract Qty</th>
                                         <td class="border-left-none" style="vertical-align: baseline;">:&nbsp;{{ resultData.total_qty }}</td>
-                                        <th class="border-right-none" style="vertical-align: baseline;">Export Type</th>
-                                        <td style="vertical-align: baseline;">:&nbsp;{{ resultData.sales.lc_contract_type }} </td>
+                                        <th class="border-right-none" style="vertical-align: baseline;">Contract Value</th>
+                                        <td style="vertical-align: baseline;">:&nbsp;{{ getTwoDecimal(resultData.total_value) }} </td>
                                     </tr>
                                     <tr class="">
                                         <th class="border-right-none" style="vertical-align: baseline;">Unit</th>
@@ -28,14 +28,15 @@
                                                 resultData.unit[resultData.sales.hr_unit_id]
                                         }}
                                         </td>
-                                        <th class="border-right-none margin-right" style="vertical-align: baseline;">Contract Source</th>
-                                        <td class="border-right-none" style="vertical-align: baseline;">:&nbsp;{{ resultData.sales.contract_no_by }} </td>
-                                        <th class="border-right-none" style="vertical-align: baseline;">Contract Value</th>
-                                        <td class="border-left-none" style="vertical-align: baseline;">:&nbsp;{{ getTwoDecimal(resultData.total_value) }}
+                                        <th class="border-right-none margin-right" style="vertical-align: baseline;">Contract Issue Date</th>
+                                        <td class="border-right-none" style="vertical-align: baseline;">:&nbsp;{{ resultData.sales.contract_issue_date | moment("DD-MM-YYYY") }} </td>
+                                        <th class="border-right-none" style="vertical-align: baseline;">Last Shipment Date</th>
+                                        <td class="border-left-none" style="vertical-align: baseline;">:&nbsp;{{ resultData.sales.lsd | moment("DD-MM-YYYY") }}
                                         </td>
-                                        <th class="border-right-none" style="vertical-align: baseline;"> Contract Issue Date</th>
-                                        <td style="vertical-align: baseline;">:&nbsp;{{ resultData.sales.contract_issue_date }}</td>
+                                        <th class="border-right-none" style="vertical-align: baseline;"> Expiry Date</th>
+                                        <td style="vertical-align: baseline;">:&nbsp;{{ resultData.sales.close_date | moment("DD-MM-YYYY") }}</td>
                                     </tr>
+                                    
 
                                 </table>
                             </div>
@@ -57,7 +58,7 @@
                         <div class="col-sm-12">
                             <div class="panel-body">
                                 <table class="table table-bordered">
-                                    <tr class="border-bottom-none">
+                                    <tr >
                                         <th class="border-right-none" style="vertical-align: baseline;">File</th>
                                         <td class="border-left-none" style="vertical-align: baseline;">:&nbsp;{{
                                                 resultData.file[resultData.sales.file_no_id]
@@ -75,11 +76,11 @@
                                                 resultData.bank[resultData.sales.lc_open_bank_id]
                                         }} </td>
                                         <th class="border-right-none" style="vertical-align: baseline;">Lean Bank Branch</th>
-                                        <td class="border-left-none" style="vertical-align: baseline;">:&nbsp;{{
+                                        <td class="" style="vertical-align: baseline;">:&nbsp;{{
                                                 resultData.branch[resultData.sales.lc_bank_branch_id]
                                         }} </td>
                                     </tr>
-                                    <tr class="">
+                                    <!-- <tr class="">
                                         <th class="border-right-none margin-right" style="vertical-align: baseline;">Value</th>
                                         <td class="border-right-none" style="vertical-align: baseline;">:&nbsp;{{ resultData.sales.initial_value }} </td>
                                         <th class="border-right-none" style="vertical-align: baseline;">Currency</th>
@@ -90,7 +91,7 @@
                                         <td class="border-left-none" style="vertical-align: baseline;">:&nbsp;{{ resultData.sales.ud_no }}</td>
                                         <th class="border-right-none" style="vertical-align: baseline;">UD Date</th>
                                         <td class="border-left-none" style="vertical-align: baseline;">:&nbsp;{{ resultData.sales.ud_date }}</td>
-                                    </tr>
+                                    </tr> -->
 
                                 </table>
                             </div>
@@ -123,11 +124,11 @@
                         <table class="table table-bordered table-striped">
                             <thead>
                                 <tr>
-                                    <th width="30%">Order Number</th>
-                                    <th width="30%">Style</th>
-                                    <th width="30%">FOB</th>
-                                    <th width="30%">Qty</th>
-                                    <th width="30%">Value</th>
+                                    <th class="text-center" width="20%">Order Number</th>
+                                    <th class="text-center" width="20%">Style</th>
+                                    <th class="text-center" width="20%">FOB</th>
+                                    <th class="text-center" width="20%">Qty</th>
+                                    <th class="text-center" width="20%">Value</th>
                                 </tr>
                             </thead>
 
@@ -135,20 +136,20 @@
 
 
                                 <tr v-for="order in item.details" class="edit_rows">
-                                    <td width="20%">{{ order.order_code }}</td>
-                                    <td width="20%">{{ order.stl_no }}</td>
-                                    <td width="20%">{{ order.agent_fob }}</td>
-                                    <td width="20%">{{ order.order_qty }}</td>
-                                    <td width="20%">{{ (order.agent_fob * order.order_qty).toFixed(2) }}</td>
+                                    <td class="text-center" width="20%">{{ order.order_no }}</td>
+                                    <td class="text-center" width="20%">{{ order.stl_no }}</td>
+                                    <td class="text-center" width="20%">{{ order.contract_fob }}</td>
+                                    <td class="text-center" width="20%">{{ order.order_qty }}</td>
+                                    <td class="text-center" width="20%">{{ (order.contract_fob * order.order_qty).toFixed(2) }}</td>
                                 </tr>
 
                             </tbody>
 
                             <tfoot>
-                                <th width="20%" align="right" colspan="3"><b>Total :</b></th>
+                                <th width="20%"class="text-right" colspan="3"><b>Total :</b></th>
 
-                                <th>{{ item.contract_qty }}</th>
-                                <th width="20%">{{ getTwoDecimal(item.contract_value) }}</th>
+                                <th class="text-center">{{ item.contract_qty }}</th>
+                                <th class="text-center" width="20%">{{ getTwoDecimal(item.contract_value) }}</th>
 
                             </tfoot>
 

@@ -969,22 +969,30 @@ class SalesContractController extends Controller
         $data['total_qty'] = collect($data['amend'])->last()->contract_qty;
         $data['total_value'] = collect($data['amend'])->last()->contract_value;
 
-        $data['sales_order'] = DB::table('cm_sales_contract_order AS co')
-            ->select([
-                "co.*",
-                "m.order_code",
-                "m.order_id",
-                "m.order_qty",
-                "m.order_delivery_date",
-                "b.agent_fob",
-                "s.stl_no",
-            ])
-            ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
-            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
-            ->leftJoin('mr_style AS s', 's.stl_id', '=', 'm.mr_style_stl_id')
-            ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
-            ->get()
-            ->groupBy('cm_sales_contract_amend_id');
+        // $data['sales_order'] = DB::table('cm_sales_contract_order AS co')
+        //     ->select([
+        //         "co.*",
+        //         "m.order_code",
+        //         "m.order_id",
+        //         "m.order_qty",
+        //         "m.order_delivery_date",
+        //         "b.agent_fob",
+        //         "s.stl_no",
+        //     ])
+        //     ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
+        //     ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
+        //     ->leftJoin('mr_style AS s', 's.stl_id', '=', 'm.mr_style_stl_id')
+        //     ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
+        //     ->get()
+        //     ->groupBy('cm_sales_contract_amend_id');
+        $data['sales_order'] = DB::table("cm_sales_contract_order AS co")
+        ->select([
+            "co.*"
+        ])
+        ->orderBy("co.cm_sales_contract_amend_id", "ASC")
+        ->where("cm_sales_contract_id", $id)
+        ->get()
+        ->groupBy("cm_sales_contract_amend_id");
 
         $data['amendData'] = collect($data['amend'])->map(function ($q, $k) use ($data) {
             $q->details = $data['sales_order'][$q->id] ?? [];

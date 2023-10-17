@@ -485,6 +485,7 @@ Route::group(['prefix' => 'commercial/import/ud', 'namespace' => 'Commercial\Imp
 
     Route::post('get_pi_info', 'UDController@piInfo');
     Route::post('get_ud_summary', 'UDController@get_ud_summary');
+    Route::post('get_ud_amend_summary', 'UDController@get_ud_amend_summary');
     // Route::post('get_pi_info_amend', 'UDController@piInfoForAmend');
     Route::post('get_foc_info', 'UDController@focInfo');
     Route::post('get_child_foc_info', 'UDController@focChildInfo');

@@ -97,7 +97,7 @@ class LoanService
             $bank = BankAccount::with('chartOfAccount')->findOrFail($loan->bank_account_id);
 
             $bank_loan_account=  DB::table('bank_coa as b')
-            ->leftJoin('pms.chart_of_accounts as coa','b.loan_acc_id','coa.id')
+            ->leftJoin('pms.chart_of_accounts as coa','b.ltl_acc_id','coa.id')
             ->where('b.bank_id',$bank->bank_id)
             ->where('b.unit_id',$bank->unit_id)
             ->select('b.*','coa.name','coa.code')
@@ -145,7 +145,7 @@ class LoanService
             ]);
             array_push($item_data, [
                 'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                'chart_of_account_id' => $bank_loan_account->loan_acc_id,
+                'chart_of_account_id' => $bank_loan_account->ltl_acc_id,
                 'debit' => 0,
                 'credit' => $principal,
                 'narration' => "LEASE :: $loan->code @ ".$bank_loan_account->name." [".$bank_loan_account->code."]",

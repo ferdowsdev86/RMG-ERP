@@ -8,13 +8,13 @@
                 <li>
                     <i class="ace-icon fa fa-home home-icon"></i>
                     <a href="#"> Commercial </a>
-                </li> 
+                </li>
                 <li>
                     <a href="#"> UD </a>
                 </li>
                 <li class="active"> List </li>
-                
-            </ul><!-- /.breadcrumb --> 
+
+            </ul><!-- /.breadcrumb -->
         </div>
         @include('inc/message')
         <ud-list :data="{{ json_encode($data) }}" />
@@ -22,3 +22,6 @@
     </div>
 </div>
 @endsection
+
+
+

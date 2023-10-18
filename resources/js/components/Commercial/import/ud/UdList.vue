@@ -87,7 +87,7 @@
         </div>
         <!--Add Ud Modal Start -->
         <CreateUdModal v-if="CreateUdModal" :item="data.file_no" :cat_items="data.items" :uoms="data.uoms"
-            @hideCreateUdModal="CreateUdModal = false" @getBtbId="searchPI" />
+            @hideCreateUdModal="CreateUdModal = false" />
 
         <!--Add Ud Amend Modal Start -->
 

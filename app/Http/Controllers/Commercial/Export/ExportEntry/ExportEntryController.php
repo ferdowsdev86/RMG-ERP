@@ -806,6 +806,9 @@ class ExportEntryController extends Controller
                 $export->address = $buyer_address->address;
             }
         }
+        $bank_coa = DB::table('bank_coa')->where(['bank_id'=>$export->lc_open_bank_id,'unit_id'=>$export->hr_unit_id])->first();
+        $export->lc_bank_branch_swift_code = $bank_coa ? $bank_coa->swift_code : '';
+        $export->lc_bank_branch_acc_no = $bank_coa ? $bank_coa->acc_no : '';
 
         $notify_party_contact_id = $export->notify_party_contact_id ? explode(",", $export->notify_party_contact_id) : [];
 
@@ -1795,7 +1798,9 @@ class ExportEntryController extends Controller
                     $export->address = $buyer_address->address;
                 }
             }
-
+            $bank_coa = DB::table('bank_coa')->where(['bank_id'=>$export->lc_open_bank_id,'unit_id'=>$export->hr_unit_id])->first();
+            $export->lc_bank_branch_swift_code = $bank_coa ? $bank_coa->swift_code : '';
+            $export->lc_bank_branch_acc_no = $bank_coa ? $bank_coa->acc_no : '';
             $notify_party_contact_id = $export->notify_party_contact_id ? explode(",", $export->notify_party_contact_id) : [];
 
             $notify_party_contacts = DB::table('mr_notify_party_contacts as a')

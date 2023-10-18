@@ -2320,7 +2320,9 @@
                                                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">NEGOTIATING BANK:</b></p>
                                                     <p style="margin:0;">
                                                         <b>{{ item.negotiating_bank }}</b><br>
-                                                        <b v-html="item.lc_bank_branch_address"></b>
+                                                        <b v-html="item.lc_bank_branch_address"></b><br>
+                                                        <b>Account No: {{ item.lc_bank_branch_acc_no }}</b><br>
+                                                        <b>Swift No: {{ item.lc_bank_branch_swift_code }}</b>
                                                     </p>
                                                 </td>
                                             </tr>
@@ -2339,7 +2341,9 @@
                                                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">NEGOTIATING BANK:</b></p>
                                                     <p style="margin:0;">
                                                         <b>{{ item.negotiating_bank }}</b><br>
-                                                        <b v-html="item.lc_bank_branch_address"></b>
+                                                        <b v-html="item.lc_bank_branch_address"></b><br>
+                                                        <b>Account No: {{ item.lc_bank_branch_acc_no }}</b><br>
+                                                        <b>Swift No: {{ item.lc_bank_branch_swift_code }}</b>
                                                     </p>
                                                 </td>
                                             </tr>
@@ -2370,7 +2374,9 @@
                                                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">NEGOTIATING BANK:</b></p>
                                                     <p style="margin:0;">
                                                         <b>{{ item.negotiating_bank }}</b><br>
-                                                        <b v-html="item.lc_bank_branch_address"></b>
+                                                        <b v-html="item.lc_bank_branch_address"></b><br>
+                                                        <b>Account No: {{ item.lc_bank_branch_acc_no }}</b><br>
+                                                        <b>Swift No: {{ item.lc_bank_branch_swift_code }}</b>
                                                     </p>
                                                 </td>
                                             </tr>
@@ -2395,7 +2401,9 @@
                                                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">NEGOTIATING BANK:</b></p>
                                                     <p style="margin:0;">
                                                         <b>{{ item.negotiating_bank }}</b><br>
-                                                        <b v-html="item.lc_bank_branch_address"></b>
+                                                        <b v-html="item.lc_bank_branch_address"></b><br>
+                                                        <b>Account No: {{ item.lc_bank_branch_acc_no }}</b><br>
+                                                        <b>Swift No: {{ item.lc_bank_branch_swift_code }}</b>
                                                     </p>
                                                 </td>
 
@@ -2654,8 +2662,6 @@
 
                                         </template>
                                     </template>
-
-
                                 </tbody>
                             </table>
                             <table class="table table-bordered custom-table" width="100%" v-if="parseInt(item.mr_buyer_b_id) !== 56">

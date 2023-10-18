@@ -184,6 +184,69 @@ class UDController extends Controller
          ELSE 'Accessories' END AS category"))
         ->where('uap.ud_master_id',$id)
         ->get();
+
+        $ud_summary = [];
+        $ud_summary['Fabric'] = collect($ud_amend_pi)->where('category','Fabric')->sortBy('sales_contract_id')->sortBy('sc_amend_id')->sortBy('order_code')->sortBy('btb_master_id')->values();
+        $ud_summary['Accessories'] = collect($ud_amend_pi)->where('category','Accessories')->sortBy('sales_contract_id')->sortBy('sc_amend_id')->sortBy('order_code')->sortBy('btb_master_id')->values();
+
+        $data['Fabric']['items'] = collect($ud_summary['Fabric'])->groupBy('uom_name')->map(function($i,$ikey){
+            $uom = (object)[];
+            $uom->uom_name = $ikey;
+            $uom->item_uoms = collect($i)->groupBy('item_name')->map(function($u,$ukey){
+                    $item = (object)[];
+                    $item->item_name    = $ukey;
+
+                    $item->garments_qty = number_format(collect($u)->groupBy('order_code')->map(function($q){
+                        // dd(collect($q)->where('garments_qty','>',0)->sortByDesc('amend_no')[0]->garments_qty);
+                        $data = (Object)[];
+                        if(collect($q)->whereNotNull('sc_amend_id')->count() > 0)
+                        {
+                            $garments_qty = collect($q)->where('garments_qty','>',0)->sortByDesc('sc_amend_id')->values();
+                        }else{
+                            $garments_qty = collect($q)->where('garments_qty','>',0)->sortByDesc('amend_no')->values();
+                        }
+                        $data->garments_qty = isset($garments_qty[0]) ? $garments_qty[0]->garments_qty : 0;
+                        return $data;
+                    })->sum('garments_qty'),2,'.','');
+
+                    $item->imp_qty      = number_format(collect($u)->sum('imp_qty'),2,'.','');
+                    $item->consumption  = $item->garments_qty > 0 ?  number_format(($item->imp_qty/$item->garments_qty),2,'.','') : 0;
+                    $item->imp_value    = number_format(collect($u)->sum('imp_value'),2,'.','');
+                    $item->rowspan      = collect($u)->count();
+                    return $item;
+                })->values();
+            $uom->garments_qty    = number_format(collect($uom->item_uoms)->sum('garments_qty'),2,'.','');
+            $uom->imp_qty         = number_format(collect($i)->sum('imp_qty'),2,'.','');
+            $uom->consumption     = $uom->garments_qty > 0 ? number_format(($uom->imp_qty/$uom->garments_qty),2,'.','') : 0;
+            $uom->imp_value       = number_format(collect($i)->sum('imp_value'),2,'.','');
+            $uom->rowspan         = collect($uom->item_uoms)->count();
+            return $uom;
+        })->values();
+        $data['Fabric']['garments_qty'] = collect($data['Fabric']['items'])->sum('garments_qty');
+        $data['Fabric']['imp_qty'] = collect($data['Fabric']['items'])->sum('imp_qty');
+        $data['Fabric']['consumption'] = $data['Fabric']['garments_qty'] > 0 ? number_format($data['Fabric']['imp_qty']/$data['Fabric']['garments_qty'],2,'.','') : 0;
+        $data['Fabric']['imp_value'] = number_format(collect($data['Fabric']['items'])->sum('imp_value'),2,'.','');
+
+        $data['Accessories']['items'] = collect($ud_summary['Accessories'])->groupBy('item_name')->map(function($i,$ikey){
+            $item = (object)[];
+            $item->item_name =  $ikey;
+            $item->item_uoms =  collect($i)->groupBy('uom_name')->map(function($u,$ukey){
+                $uom = (object)[];
+                $uom->uom_name        = $ukey;
+                // $uom->garments_qty    = number_format(collect($u)->unique('order_code')->sum('garments_qty'),2,'.','');
+                $uom->imp_qty         = number_format(collect($u)->sum('imp_qty'),2,'.','');
+                // $uom->consumption     = $uom->garments_qty > 0 ? number_format(($uom->imp_qty/$uom->garments_qty),2,'.','') : 0;
+                $uom->imp_value       = number_format(collect($u)->sum('imp_value'),2,'.','');
+                $uom->rowspan         = collect($u)->count();
+                return $uom;
+                })->values();
+            $item->rowspan         = collect($item->item_uoms)->count();
+            return $item;
+        })->values();
+        $data['Accessories']['imp_qty'] = collect($ud_summary['Accessories'])->sum('imp_qty');
+        // $data['Accessories']['consumption'] = $data['Fabric']['garments_qty'] > 0 ? number_format($data['Fabric']['imp_qty']/$data['Fabric']['garments_qty'],2,'.','') : 0;
+        $data['Accessories']['imp_value'] = number_format(collect($ud_summary['Accessories'])->sum('imp_value'),2,'.','');
+        $ud_master->summary = $data;
         $ud_master->btb_lcs = collect($ud_amend_pi)->groupBy('btb_master_id')->map(function($q){
             return (object)[
                 'lc_number' => collect($q)->first()->lc_number,
@@ -227,7 +290,7 @@ class UDController extends Controller
                 'foc_id' => isset($ud_amend_foc[$q->id]) ? collect($ud_amend_foc[$q->id])->pluck('import_foc_id')->unique()->values()->all() : [],
             ];
         })->values();
-        // dd($ud_master->amends);
+
         return $ud_master;
 
     }

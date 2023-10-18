@@ -103,3 +103,6 @@ Route::prefix('production')->namespace('Production\Finance')->group(function (Ro
    $router->post('production-state-journal/gather-production-financial-data', 'ProductionStateJournalController@gatherProductionFinancialData');
    $router->post('production-state-journal/generate-journal', 'ProductionStateJournalController@generateJournal');
 });
+
+// 
+Route::get('production/entry-scan-process', 'ProductionTracking\DailyProductionController@scanProcess');

@@ -2959,7 +2959,7 @@
                                         <button
                                             type="button"
                                             class="btn btn-sm btn-primary hidden-print"
-                                            @click="printFunction()"
+                                            @click="printFunction('landscape')"
                                             data-toggle="tooltip"
                                             data-placement="top"
                                             title=""
@@ -3021,10 +3021,12 @@
                                         <th>Product Type</th>
                                         <th>Total Qty</th>
                                         <th v-for="(col, key) in resultData.weeks_name" :key="key" class="capitalize cursor-pointer text-center">
-                                            <!-- Week_{{ key+1 }} -->
-                                            {{ col.s_date }} -
+                                            <!-- Week {{ key+1 }}
+                                            <br> -->
+                                            <!-- {{ col.s_date }} -
                                             <br>
-                                            {{ col.e_date }}
+                                            {{ col.e_date }} -->
+                                            {{ col.name }}
                                         </th>
                                     </tr>
                                 </thead>
@@ -4861,11 +4863,15 @@ export default {
 
         // },
         //end sample
-        printFunction() {
+        printFunction(type=null) {
             let printWindow = window.open("", "PRINT", "height=600,width=800");
 
             var base_url = window.location.origin;
-            var css = "";
+            if(type !== null){
+                var css = "@page { size: landscape; }";
+            }else{
+                var css = "";
+            }
             var bootstrap = base_url + "/assets/css/bootstrap-5-2-0.css";
 
             var myStylesLocation =
@@ -5184,8 +5190,8 @@ export default {
             let e_date = '';
             if(cat == 'multi_date'){
                 if(type == 'total'){
-                    s_date = this.fields.from_date;
-                    e_date = this.fields.to_date;
+                    s_date = this.resultData.from_date;
+                    e_date = this.resultData.to_date;
                 }else{
                     s_date = ids.s_date;
                     e_date = ids.e_date;
@@ -5354,5 +5360,8 @@ export default {
 .width_date{
   width:100px;
   display:inline-block;
+}
+@page {
+    size: landscape;
 }
 </style>

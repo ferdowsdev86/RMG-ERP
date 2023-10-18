@@ -773,5 +773,10 @@ class DailyProductionController extends Controller
         }
         return $result;
     }
+
+    public function scanProcess()
+    {
+        return view('production.daily-production.scan-process');
+    }
    
 }

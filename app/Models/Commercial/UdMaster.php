@@ -12,9 +12,7 @@ class UdMaster extends Model
     use LogsActivity;
     protected $table= "mbmcomm.ud_master";
     protected $primaryKey = 'id';
-    protected $fillable = [
-        'file_id', 'ud_no', 'ud_date', 'remarks','summary','created_by','updated_by'
-    ];
+    protected $guarded = [];
     public $timestamps= true;
 
     protected static $logAttributes = ['file_id', 'ud_no', 'ud_date', 'remarks','summary'];

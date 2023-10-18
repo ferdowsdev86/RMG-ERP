@@ -102,23 +102,37 @@
                                                             <td><b>QTY</b></td>
                                                             <td><b>{{item.total_invoice_qty}}&nbsp;PCS</b></td>
                                                         </tr>
-                                                        <tr>
+                                                        <template v-if="item.decleration==true">
+                                                            <tr>
                                                             <td><b>REX REG. NO.:</b></td>
                                                             <td><b>{{item.decleration_data.rex_no}}</b></td>
-                                                        </tr>
+                                                           </tr>
+                                                        </template>
+                                                       
                                                     </tbody>
                                                 </table>
 
                                                 <br />
-                                                <p>
+                                                <template v-if="item.decleration==true">
+
+                                                    <p>
                                                     <b>
                                                         THIS IS TO CERTIFY THAT REX REG. NO. {{item.decleration_data.rex_no}} DATED {{item.decleration_data.rex_date}} FOR THE ITEM OF
-                                                        {{item.gdescription}}, CAT-{{item.cat_no.toString()}} HAS BEEN ISSUED BY THE COMPETENT AUTHORITY IN BANGLADESH AND IT COMPLYES WITH THE ORIGIN
+                                                        {{item.description}}, CAT-{{item.cat_no.toString()}} HAS BEEN ISSUED BY THE COMPETENT AUTHORITY IN BANGLADESH AND IT COMPLYES WITH THE ORIGIN
                                                         REQUIREMENTS SPECIFIED FOR THOSE GOODS IN THE GSP CERTIFICATE FOR GOODS EXPORTED TO ITALY
                                                     </b>
                                                 </p>
                                                 <br />
                                                 <p><b>WE DECLARE THE FULL VALIDITY OF THE ABOVE MENTIONED REX NUMBER AND THEREFORE THEY COULD BE USED FOR OBTAINING THE DUTY EXEMPTION DURING THE CLEARING OPERATIONS OF GOODS IN ITALY.</b></p>
+
+                                                </template>
+                                                <template v-else>
+                                                    <p style="text-transform: uppercase;">
+                                                    <b style="text-transform: uppercase;">
+                                                    WE DO DCLARE THAT ITEM CARDING MARKED IN INVOICE, WE HAVE PRODUCE IN BANGLADESH BRING THE YARN FROM {{item.supplier_info}}.
+                                                    </b>
+                                                    </p>
+                                                </template>
                                             </div>
                                         </div>
                                         <div class="row fixed-a4-height" style="page-break-after: always;">
@@ -220,12 +234,21 @@
                                                     </tbody>
                                                 </table>
                                                 <br />
+                                                <template v-if="item.decleration==true">
                                                 <p style="text-transform: uppercase;">
                                                     <b style="text-transform: uppercase;">
                                                         WE DO DCLARE THAT ITEM CARDING AS ABOVE REX REG. NO. {{item.decleration_data.rex_no}} DATED {{item.decleration_data.rex_date}} MARKED IN INVOICE, WE HAVE PRODUCE IN BANGLADESH BRING
                                                         THE YARN FROM {{item.supplier_info}}.
                                                     </b>
                                                 </p>
+                                             </template>
+                                             <template v-else>
+                                                <p style="text-transform: uppercase;">
+                                                    <b style="text-transform: uppercase;">
+                                                    WE DO DCLARE THAT ITEM CARDING MARKED IN INVOICE, WE HAVE PRODUCE IN BANGLADESH BRING THE YARN FROM {{item.supplier_info}}.
+                                                    </b>
+                                                </p>
+                                                </template>
                                             </div>
                                         </div>
 
@@ -265,12 +288,21 @@
                                                 </table>
 
                                                 <br />
+                                                <template v-if="item.decleration==true">
                                                 <p style="text-transform: uppercase;">
                                                     <b style="text-transform: uppercase;">
                                                         WE DECLARE THAT WE HAVE PRODUCED IN BANGLADESH THE ABOVE MENTIONED ITEM MARKED IN REX REG. NO.{{item.decleration_data.rex_no}} DATED {{item.decleration_data.rex_date}} USING THE FABRIC
                                                         PRODUCED IN BANGLADESH AT FACTORY {{item.supplier_info}} AFORESAID EXPORT L/C NO. {{item.elc_no}}. DATE: {{item.elc_date}}
                                                     </b>
                                                 </p>
+                                            </template>
+                                            <template v-else>
+                                                    <p style="text-transform: uppercase;">
+                                                    <b style="text-transform: uppercase;">
+                                                        WE DECLARE THAT WE HAVE PRODUCED IN BANGLADESH THE USING THE FABRIC PRODUCED IN BANGALDESH AT FACTORY {{item.supplier_info}} AFORESAID EXPORT L/C NO. {{item.elc_no}}. DATE: {{item.elc_date}}
+                                                    </b>
+                                                    </p>
+                                                </template>
                                             </div>
                                         </div>
 

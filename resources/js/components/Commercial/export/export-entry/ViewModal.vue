@@ -2662,8 +2662,6 @@
 
                                         </template>
                                     </template>
-
-
                                 </tbody>
                             </table>
                             <table class="table table-bordered custom-table" width="100%" v-if="parseInt(item.mr_buyer_b_id) !== 56">

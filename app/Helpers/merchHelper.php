@@ -615,6 +615,24 @@ if(!function_exists('ovs_country_heading')){
     }
 }
 
+if(!function_exists('gStUom')){
+    function gStUom($head)
+    {
+        $headLower = $head;
+        $set = [
+            'Y'=>'Yard',
+            'CM'=>'Centimeter',
+            'MM'=>'Millimeter',
+            'P'=>'Piece',
+            'L'=>'Line',
+            'Inch'=>'Inch',
+            'Mtr'=>'Meter',
+            'yd'=>'Yard'
+        ];
+        return $set[$headLower]??null;
+    }
+}
+
 if(!function_exists('merchLibraries')){
     function merchLibraries($params)
     {

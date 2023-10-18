@@ -43,7 +43,7 @@
    <div class="row">
       <div class="col-lg-4 row m-0 p-0">
          <div class="col-sm-12">
-            <div class="iq-card iq-card-block iq-card-stretch iq-card-height iq-user-profile-block mb-0 iq-user-height" style="height: auto;">
+            <div class="iq-card iq-card-block iq-card-stretch iq-card-height iq-user-profile-block" style="height: 70%;">
                <div class="iq-card-body">
                   <div class="user-details-block">
                      <div class="user-profile text-center">

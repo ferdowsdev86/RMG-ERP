@@ -116,9 +116,9 @@ class IOU extends BaseModel
             {
                 if(auth()->user()->hasRole('Department-Head') || auth()->user()->hasRole('Purchase-Department'))
                 {
-                    $q->where('created_by',auth()->user()->id)->orWhereIn('po.created_by',$includeUsers);
+                    $q->where('created_by',auth()->user()->id)->orWhereIn('created_by',$includeUsers);
                 }elseif (auth()->user()->hasRole('Employee')) {
-                    $q->where('po.created_by',auth()->user()->id);
+                    $q->where('created_by',auth()->user()->id);
                 }
             }
 

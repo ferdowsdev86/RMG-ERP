@@ -38516,6 +38516,47 @@ __webpack_require__.r(__webpack_exports__);
         styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/btb-cirtificate-report.css"]
       });
       print.render(document.getElementById("printArea"));
+    },
+    downloadBtbCertificateDoc: function downloadBtbCertificateDoc() {
+      var bootstrap = window.location.origin + "/assets/css/bootstrap-5-2-0.css";
+      var css = "";
+      $.ajax({
+        url: bootstrap,
+        type: "GET",
+        async: false
+      }).done(function (data) {
+        css += data;
+      });
+      var preHtml = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Export HTML To Doc</title></head><body>";
+      preHtml += '<style type="text/css">' + css + '</style>';
+      var postHtml = "</body></html>";
+      var html = preHtml + document.getElementById("printArea").innerHTML + postHtml;
+      var blob = new Blob(["\uFEFF", html], {
+        type: 'application/msword'
+      });
+
+      // Specify link url
+      var url = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(html);
+
+      // Specify file name
+      var filename = 'btb_certificate.doc';
+
+      // Create download link element
+      var downloadLink = document.createElement("a");
+      document.body.appendChild(downloadLink);
+      if (navigator.msSaveOrOpenBlob) {
+        navigator.msSaveOrOpenBlob(blob, filename);
+      } else {
+        // Create a link to the file
+        downloadLink.href = url;
+
+        // Setting the file name
+        downloadLink.download = filename;
+
+        //triggering the function
+        downloadLink.click();
+      }
+      document.body.removeChild(downloadLink);
     }
   },
   mounted: function mounted() {
@@ -160326,6 +160367,25 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-print"
+  })]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-sm btn-primary hidden-print",
+    staticStyle: {
+      "font-size": "14px"
+    },
+    attrs: {
+      type: "button",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Print Report"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.downloadBtbCertificateDoc();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-print"
   })])])])]), _vm._v(" "), _c("h4", {
     staticClass: "text-center"
   }, [_vm._v("BTB Certificate Report")]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
@@ -160333,9 +160393,184 @@ var render = function render() {
     attrs: {
       id: "printArea"
     }
+  }, [_vm.data.sales_contract[0].lc_open_bank_id == 37 ? _c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "row fixed-a4-height"
   }, [_c("div", {
     staticClass: "col"
-  }, [_vm._m(0), _vm._v(" "), _c("div", {
+  }, [_c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "font-weight": "600"
+    }
+  }, [_vm._v("REF NO:")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "font-weight": "600"
+    }
+  }, [_vm._v("DATE:")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "font-weight": "600 !important",
+      "text-align": "center"
+    }
+  }, [_vm._v("\n                                        TO WHOM IT MAY CONCERN\n                                    ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "font-weight": "600"
+    }
+  }, [_vm._v("\n                                        THIS IS TO CERTIFY THAT WE HAVE OPENED THE FOLLOWING BACK TO BACK L/C AT THE REQUEST OF " + _vm._s(_vm.data.unit.hr_unit_name) + ", " + _vm._s(_vm.data.unit.hr_unit_address) + " AGAINST LINE OF EXPORT L/C NO: \n                                        "), _vm._l(Object.values(_vm.data.sales_contract), function (gd, gd_key) {
+    return _c("span", {
+      key: gd_key,
+      staticStyle: {
+        "font-size": "12px",
+        "font-weight": "600"
+      }
+    }, [_vm._v("\n                                            #" + _vm._s(gd.lc_contract_no) + " dated\n                                            " + _vm._s(gd.contract_issue_date) + "\n                                            Value " + _vm._s(gd.currency_name) + _vm._s(gd.currency_symbol) + _vm._s(gd.initial_value) + "\n                                            "), gd_key != Object.keys(_vm.data.sales_contract).length - 2 && gd_key + 1 != Object.keys(_vm.data.sales_contract).length ? _c("span", {
+      staticStyle: {
+        "font-size": "12px",
+        "font-weight": "600"
+      }
+    }, [_vm._v(",\n                                            ")]) : _c("span", {
+      staticStyle: {
+        "font-size": "12px",
+        "font-weight": "600"
+      }
+    }, [Object.keys(_vm.data.sales_contract).length != 1 && gd_key + 1 != Object.keys(_vm.data.sales_contract).length ? _c("span", {
+      staticStyle: {
+        "font-size": "12px",
+        "font-weight": "600"
+      }
+    }, [_vm._v("\n                                                    &\n                                                ")]) : _vm._e()])]);
+  }), _vm._v(".\n                                    ")], 2), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
+    staticClass: "w-100"
+  }, [_c("table", {
+    staticClass: "table table-sm table-bordered",
+    staticStyle: {
+      display: "table"
+    }
+  }, [_vm._m(0), _vm._v(" "), _c("tbody", [_c("tr", [_vm.fields.btb.length == 0 ? _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    },
+    attrs: {
+      colspan: "5"
+    }
+  }, [_vm._v("\n                                                        No L/C Found\n                                                    ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.fields.btb, function (btb_item, index) {
+    return _c("tr", {
+      key: index
+    }, [_c("td", [_vm._v(_vm._s(btb_item.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.btb_item_name))]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(btb_item.lc_currency === "USD" ? "$" : "৳") + "\n                                                        " + _vm._s(btb_item.total_amend_amount) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.sup_name))])]);
+  })], 2)])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "font-weight": "600"
+    }
+  }, [_vm._v("\n                                        FOR " + _vm._s(_vm.data.unit.hr_unit_name) + "\n                                    ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(1)])])]) : _vm.data.sales_contract[0].lc_open_bank_id == 41 ? _c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "row fixed-a4-height"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "font-weight": "600"
+    }
+  }, [_vm._v("\n                                        THIS IS TO CERTIFY THAT WE HAVE OPENED THE FOLLOWING BACK TO BACK L/C AT THE REQUEST OF " + _vm._s(_vm.data.unit.hr_unit_name) + ", " + _vm._s(_vm.data.unit.hr_unit_address) + " AGAINST LINE OF EXPORT L/C NO: \n                                        "), _vm._l(Object.values(_vm.data.sales_contract), function (gd, gd_key) {
+    return _c("span", {
+      key: gd_key,
+      staticStyle: {
+        "font-size": "12px",
+        "font-weight": "600"
+      }
+    }, [_vm._v("\n                                            #" + _vm._s(gd.lc_contract_no) + " dated\n                                            " + _vm._s(gd.contract_issue_date) + "\n                                            Value " + _vm._s(gd.currency_name) + _vm._s(gd.currency_symbol) + _vm._s(gd.initial_value) + "\n                                            "), gd_key != Object.keys(_vm.data.sales_contract).length - 2 && gd_key + 1 != Object.keys(_vm.data.sales_contract).length ? _c("span", {
+      staticStyle: {
+        "font-size": "12px",
+        "font-weight": "600"
+      }
+    }, [_vm._v(",\n                                            ")]) : _c("span", {
+      staticStyle: {
+        "font-size": "12px",
+        "font-weight": "600"
+      }
+    }, [Object.keys(_vm.data.sales_contract).length != 1 && gd_key + 1 != Object.keys(_vm.data.sales_contract).length ? _c("span", {
+      staticStyle: {
+        "font-size": "12px",
+        "font-weight": "600"
+      }
+    }, [_vm._v("\n                                                    &\n                                                ")]) : _vm._e()])]);
+  }), _vm._v(".\n                                        DETAILS ARE AS FOLLOWS:-\n                                    ")], 2), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
+    staticClass: "w-100"
+  }, [_c("table", {
+    staticClass: "table table-sm table-bordered",
+    staticStyle: {
+      display: "table"
+    }
+  }, [_c("thead", [_c("tr", [_c("th", {
+    staticStyle: {
+      "border-color": "black"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("BB L/C")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "border-color": "black"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("DATE")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "border-color": "black"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("\n                                                        VALUE IN \n                                                        "), _vm.fields.btb.length > 0 ? _c("span", [_vm._v("\n                                                            " + _vm._s(_vm.fields.btb[0].lc_currency) + "\n                                                            " + _vm._s(_vm.fields.btb[0].lc_currency === "USD" ? "$" : "৳") + "\n                                                        ")]) : _vm._e()]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "border-color": "black"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("\n                                                        DESCRIPTION OF GOODS\n                                                    ")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "border-color": "black"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("\n                                                        NAME OF SUPPLIER\n                                                    ")])])]), _vm._v(" "), _c("tbody", [_c("tr", [_vm.fields.btb.length == 0 ? _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    },
+    attrs: {
+      colspan: "5"
+    }
+  }, [_vm._v("\n                                                        No L/C Found\n                                                    ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.fields.btb, function (btb_item, index) {
+    return _c("tr", {
+      key: index
+    }, [_c("td", [_vm._v(_vm._s(btb_item.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_date))]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(btb_item.lc_currency === "USD" ? "$" : "৳") + "\n                                                        " + _vm._s(btb_item.total_amend_amount) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(btb_item.btb_item_name) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(btb_item.sup_name) + "\n                                                    ")])]);
+  })], 2)])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "font-weight": "600"
+    }
+  }, [_vm._v("\n                                        (This certificate has been issued at the request of the customer for his/her/their sole use. The responsibility of the bank and its officials are limited to the contents of this certificate only. Any liability, cost and consequences, misuse therefore by anyone will be borne by the customer only, Bank will not be held liable in any way.)\n                                    ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(4)])])]) : _c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticStyle: {
+      "text-align": "right !important"
+    }
+  }, [_c("img", {
+    staticStyle: {
+      "max-height": "100px",
+      "margin-right": "20px"
+    },
+    attrs: {
+      src: _vm.image_src,
+      alt: "Image Not Found"
+    }
+  })])])]), _vm._v(" "), _c("div", {
     staticClass: "row fixed-a4-height"
   }, [_c("div", {
     staticClass: "col"
@@ -160343,23 +160578,27 @@ var render = function render() {
     staticStyle: {
       "font-weight": "600"
     }
-  }, [_vm._v("\n                                        " + _vm._s(_vm.fields.selected_file.file_no) + "/" + _vm._s(_vm.data.sales_contract[0].short_code) + "/" + _vm._s(_vm.data.sales_contract[0].b_shortname) + "/" + _vm._s(_vm.date.getFullYear().toString().substr(-2)) + "\n                                    ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                        " + _vm._s(_vm.month[_vm.date.getMonth()]) + "\n                                        " + _vm._s(_vm.date.getDate()) + " ,\n                                        " + _vm._s(_vm.date.getFullYear()) + "\n                                    ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("The Manager,")]), _vm._v(" "), _c("p", [_vm._v("\n                                        " + _vm._s(_vm.data.sales_contract[0].bank_name) + "\n                                    ")]), _vm._v(" "), _c("p", [_vm._v("\n                                        " + _vm._s(_vm.data.sales_contract[0].bank_address) + "\n                                    ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+  }, [_vm._v("\n                                        " + _vm._s(_vm.data.file.file_no) + "\n                                        /" + _vm._s(_vm.data.sales_contract[0].b_shortname) + "\n                                        /" + _vm._s(_vm.data.sales_contract[0].short_code) + "/" + _vm._s(_vm.date.getFullYear()) + "\n                                    ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                        " + _vm._s(_vm.month[_vm.date.getMonth()]) + "\n                                        " + _vm._s(_vm.date.getDate()) + " ,\n                                        " + _vm._s(_vm.date.getFullYear()) + "\n                                    ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("The Manager,")]), _vm._v(" "), _c("p", [_vm._v("\n                                        " + _vm._s(_vm.data.sales_contract[0].bank_name) + "\n                                    ")]), _vm._v(" "), _c("p", {
+    domProps: {
+      innerHTML: _vm._s(_vm.data.sales_contract[0].bank_address)
+    }
+  }), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticStyle: {
       "font-weight": "600 !important"
     }
-  }, [_vm._v("\n                                        Subject: BACK TO BACK CERTIFICATE.\n                                    ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Dear Sir,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                        We need a certificate on your letter\n                                        head for obtaining UD Amendment from\n                                        BGMEA. This certificate is against\n                                        contract number\n                                        "), _vm._l(Object.values(_vm.data.sales_contract), function (gd, gd_key) {
+  }, [_vm._v("\n                                        Subject: BACK TO BACK CERTIFICATE.\n                                    ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Dear Sir,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                        We need a certificate on your letter\n                                        head for obtaining UD Amendment from\n                                        BGMEA. This certificate is against Export LC/Sales \n                                        contract number\n                                        "), _vm._l(Object.values(_vm.data.sales_contract), function (gd, gd_key) {
     return _c("span", {
       key: gd_key,
       staticStyle: {
-        "font-size": "10px"
+        "font-size": "12px"
       }
     }, [_vm._v("\n                                            #" + _vm._s(gd.lc_contract_no) + " dated\n                                            " + _vm._s(gd.contract_issue_date) + "\n                                            Value " + _vm._s(gd.currency_name) + _vm._s(gd.currency_symbol) + _vm._s(gd.initial_value) + "\n                                            "), gd_key != Object.keys(_vm.data.sales_contract).length - 2 && gd_key + 1 != Object.keys(_vm.data.sales_contract).length ? _c("span", {
       staticStyle: {
-        "font-size": "10px"
+        "font-size": "12px"
       }
     }, [_vm._v(",\n                                            ")]) : _c("span", [Object.keys(_vm.data.sales_contract).length != 1 && gd_key + 1 != Object.keys(_vm.data.sales_contract).length ? _c("span", {
       staticStyle: {
-        "font-size": "10px"
+        "font-size": "12px"
       }
     }, [_vm._v("\n                                                    &\n                                                ")]) : _vm._e()])]);
   })], 2), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
@@ -160369,7 +160608,7 @@ var render = function render() {
     staticStyle: {
       display: "table"
     }
-  }, [_vm._m(1), _vm._v(" "), _c("tbody", [_c("tr", [_vm.fields.btb.length == 0 ? _c("td", {
+  }, [_vm._m(5), _vm._v(" "), _c("tbody", [_c("tr", [_vm.fields.btb.length == 0 ? _c("td", {
     staticStyle: {
       "text-align": "center"
     },
@@ -160393,12 +160632,12 @@ var render = function render() {
     staticClass: "row footer-address-section"
   }, [_c("div", {
     staticClass: "col br-2"
-  }, [_c("p", [_vm._v("\n                                            Factory:" + _vm._s(_vm.data.unit.hr_unit_address) + "\n                                        ")]), _vm._v(" "), _c("p", [_vm._v("\n                                            " + _vm._s(_vm.data.unit.hr_unit_telephone) + "\n                                        ")]), _vm._v(" "), _c("p", [_vm._v("Email:mbmcomm@mbmdhaka.com")])]), _vm._v(" "), _vm._m(2)])])])])])])])])]);
-};
-var staticRenderFns = [function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("div", {
+  }, [_c("p", [_vm._v("\n                                            Factory:" + _vm._s(_vm.data.unit.hr_unit_address) + "\n                                        ")]), _vm._v(" "), _c("p", [_vm._v("\n                                            " + _vm._s(_vm.data.unit.hr_unit_telephone) + "\n                                        ")]), _vm._v(" "), _c("p", [_vm._v("Email:mbmcomm@mbmdhaka.com")])]), _vm._v(" "), _vm._m(6)])])]), _vm._v(" "), _vm.data.sales_contract[0].lc_open_bank_id == "12" ? _c("div", {
+    staticClass: "col",
+    staticStyle: {
+      "page-break-before": "always"
+    }
+  }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col"
@@ -160406,7 +160645,202 @@ var staticRenderFns = [function () {
     staticStyle: {
       "text-align": "right !important"
     }
-  })])]);
+  }, [_c("img", {
+    staticStyle: {
+      "max-height": "100px",
+      "margin-right": "20px"
+    },
+    attrs: {
+      src: _vm.image_src,
+      alt: "Image Not Found"
+    }
+  })])])]), _vm._v(" "), _c("div", {
+    staticClass: "row fixed-a4-height"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("p", {
+    staticStyle: {
+      "font-weight": "600"
+    }
+  }, [_vm._v("\n                                        " + _vm._s(_vm.data.file.file_no) + "\n                                        /" + _vm._s(_vm.data.sales_contract[0].b_shortname) + "\n                                        /" + _vm._s(_vm.data.sales_contract[0].short_code) + "/" + _vm._s(_vm.date.getFullYear()) + "\n                                    ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                        " + _vm._s(_vm.month[_vm.date.getMonth()]) + "\n                                        " + _vm._s(_vm.date.getDate()) + " ,\n                                        " + _vm._s(_vm.date.getFullYear()) + "\n                                    ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("The Manager,")]), _vm._v(" "), _c("p", [_vm._v("\n                                        " + _vm._s(_vm.data.sales_contract[0].bank_name) + "\n                                    ")]), _vm._v(" "), _c("p", {
+    domProps: {
+      innerHTML: _vm._s(_vm.data.sales_contract[0].bank_address)
+    }
+  }), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "font-weight": "600 !important"
+    }
+  }, [_vm._v("\n                                        Subject: Certification of Photocopy documents (Sales Contract).\n                                    ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Dear Sir,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                        Kindly certify the enclosed photocopy documents for BGMEA UD making purpose.\n                                        \n                                    ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Yours faithfully,")]), _vm._v(" "), _c("p", [_vm._v("\n                                        For\n                                        " + _vm._s(_vm.data.unit.hr_unit_name) + "\n                                    ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticClass: "bt-1"
+  }, [_vm._v("\n                                        (Authorized Signature)\n                                    ")])])]), _vm._v(" "), _c("div", {
+    staticClass: "content-footer-part"
+  }, [_c("div", {
+    staticClass: "row bb-2",
+    staticStyle: {
+      "font-style": "italic"
+    }
+  }, [_c("p", [_vm._v("\n                                        " + _vm._s(_vm.data.unit.hr_unit_name) + "\n                                    ")])]), _vm._v(" "), _c("div", {
+    staticClass: "row footer-address-section"
+  }, [_c("div", {
+    staticClass: "col br-2"
+  }, [_c("p", [_vm._v("\n                                            Factory:" + _vm._s(_vm.data.unit.hr_unit_address) + "\n                                        ")]), _vm._v(" "), _c("p", [_vm._v("\n                                            " + _vm._s(_vm.data.unit.hr_unit_telephone) + "\n                                        ")]), _vm._v(" "), _c("p", [_vm._v("Email:mbmcomm@mbmdhaka.com")])]), _vm._v(" "), _vm._m(7)])])]) : _vm.data.sales_contract[0].lc_open_bank_id == "13" ? _c("div", {
+    staticClass: "col",
+    staticStyle: {
+      "page-break-before": "always"
+    }
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticStyle: {
+      "text-align": "right !important"
+    }
+  }, [_c("img", {
+    staticStyle: {
+      "max-height": "100px",
+      "margin-right": "20px"
+    },
+    attrs: {
+      src: _vm.image_src,
+      alt: "Image Not Found"
+    }
+  })])])]), _vm._v(" "), _c("div", {
+    staticClass: "row fixed-a4-height"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("p", {
+    staticStyle: {
+      "font-weight": "600"
+    }
+  }, [_vm._v("\n                                        " + _vm._s(_vm.data.file.file_no) + "\n                                        /" + _vm._s(_vm.data.sales_contract[0].b_shortname) + "\n                                        /" + _vm._s(_vm.data.sales_contract[0].short_code) + "/" + _vm._s(_vm.date.getFullYear()) + "\n                                    ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                        " + _vm._s(_vm.month[_vm.date.getMonth()]) + "\n                                        " + _vm._s(_vm.date.getDate()) + " ,\n                                        " + _vm._s(_vm.date.getFullYear()) + "\n                                    ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("The Manager,")]), _vm._v(" "), _c("p", [_vm._v("\n                                        " + _vm._s(_vm.data.sales_contract[0].bank_name) + "\n                                    ")]), _vm._v(" "), _c("p", {
+    domProps: {
+      innerHTML: _vm._s(_vm.data.sales_contract[0].bank_address)
+    }
+  }), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "font-weight": "600 !important"
+    }
+  }, [_vm._v("\n                                        Subject: Certification of Photocopy documents (LC & PI).\n                                    ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Dear Sir,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                        Kindly certify the enclosed photocopy documents for BGMEA UD making purpose.\n                                        \n                                    ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Yours faithfully,")]), _vm._v(" "), _c("p", [_vm._v("\n                                        For\n                                        " + _vm._s(_vm.data.unit.hr_unit_name) + "\n                                    ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticClass: "bt-1"
+  }, [_vm._v("\n                                        (Authorized Signature)\n                                    ")])])]), _vm._v(" "), _c("div", {
+    staticClass: "content-footer-part"
+  }, [_c("div", {
+    staticClass: "row bb-2",
+    staticStyle: {
+      "font-style": "italic"
+    }
+  }, [_c("p", [_vm._v("\n                                        " + _vm._s(_vm.data.unit.hr_unit_name) + "\n                                    ")])]), _vm._v(" "), _c("div", {
+    staticClass: "row footer-address-section"
+  }, [_c("div", {
+    staticClass: "col br-2"
+  }, [_c("p", [_vm._v("\n                                            Factory:" + _vm._s(_vm.data.unit.hr_unit_address) + "\n                                        ")]), _vm._v(" "), _c("p", [_vm._v("\n                                            " + _vm._s(_vm.data.unit.hr_unit_telephone) + "\n                                        ")]), _vm._v(" "), _c("p", [_vm._v("Email:mbmcomm@mbmdhaka.com")])]), _vm._v(" "), _vm._m(8)])])]) : _vm._e()])])])])])]);
+};
+var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("thead", [_c("tr", [_c("th", {
+    staticStyle: {
+      "border-color": "black"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("LC NO")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "border-color": "black"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("LC DATE")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "border-color": "black"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("ITEMS")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "border-color": "black"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("VALUE")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "border-color": "black"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("SUPPLIER NAME")])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "d-flex justify-content-between"
+  }, [_c("div", {
+    staticClass: "p-2",
+    staticStyle: {
+      "font-weight": "600",
+      "border-top": "2px dotted"
+    }
+  }, [_vm._v("Authorized Signature")]), _vm._v(" "), _c("div", {
+    staticClass: "p-2",
+    staticStyle: {
+      "font-weight": "600",
+      "border-top": "2px dotted"
+    }
+  }, [_vm._v("Authorized Signature")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "d-flex justify-content-between"
+  }, [_c("div", {
+    staticClass: "p-2",
+    staticStyle: {
+      "font-weight": "600"
+    }
+  }, [_vm._v("REF NO:")]), _vm._v(" "), _c("div", {
+    staticClass: "py-2",
+    staticStyle: {
+      "padding-right": "100px",
+      "font-weight": "600"
+    }
+  }, [_vm._v("DATE:")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("p", {
+    staticStyle: {
+      "font-weight": "600 !important",
+      "text-align": "center"
+    }
+  }, [_c("span", {
+    staticStyle: {
+      "border-bottom": "2px solid black"
+    }
+  }, [_vm._v("BACK TO BACK CERTIFICATE")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "d-flex justify-content-between"
+  }, [_c("div", {
+    staticClass: "p-2",
+    staticStyle: {
+      "font-weight": "600",
+      "border-top": "2px dotted"
+    }
+  }, [_vm._v("Authorized Signature")]), _vm._v(" "), _c("div", {
+    staticClass: "p-2",
+    staticStyle: {
+      "font-weight": "600",
+      "border-top": "2px dotted"
+    }
+  }, [_vm._v("Authorized Signature")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -160446,6 +160880,18 @@ var staticRenderFns = [function () {
       scope: "col"
     }
   }, [_vm._v("\n                                                        Beneficiary\n                                                    ")])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "col"
+  }, [_c("p", [_vm._v("\n                                            Corporate Office: Plot: # 1358,\n                                            Road # 50 (old),9 (new)\n                                        ")]), _vm._v(" "), _c("p", [_vm._v("\n                                            Avenue # 11, Mirpur DOHS,Dhaka,\n                                            PABX: +8809611 411 411\n                                        ")]), _vm._v(" "), _c("p", [_vm._v("Email:info@mbmdhaka.com")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "col"
+  }, [_c("p", [_vm._v("\n                                            Corporate Office: Plot: # 1358,\n                                            Road # 50 (old),9 (new)\n                                        ")]), _vm._v(" "), _c("p", [_vm._v("\n                                            Avenue # 11, Mirpur DOHS,Dhaka,\n                                            PABX: +8809611 411 411\n                                        ")]), _vm._v(" "), _c("p", [_vm._v("Email:info@mbmdhaka.com")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -166596,10 +167042,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-sm-8 report-top-section",
-    staticStyle: {
-      "z-index": "999"
-    }
+    staticClass: "col-sm-8 report-top-section"
   }, [_vm.fields.report_type !== "certificate_of_origin" && _vm.fields.report_type !== "dad_transaction" && _vm.fields.report_type !== "fcy_transaction" && _vm.fields.report_type !== "chiles_certificate_of_origin" && _vm.fields.report_type !== "lc" && _vm.fields.report_type !== "lcaf" && _vm.fields.report_type !== "GSP" && _vm.fields.report_type !== "B255E" && _vm.fields.report_type !== "manufacturers_decleration" && _vm.fields.report_type !== "ldc" && _vm.fields.report_type !== "budgeting_and_forcasting" && _vm.fields.report_type !== "canada_customs_invoice" && _vm.fields.report_type !== "export_monitoring" && _vm.fields.report_type !== "sales_contract_monitoring" && _vm.fields.report_type !== "export_prc" ? _c("div", {
     staticClass: "row"
   }, [_c("div", {

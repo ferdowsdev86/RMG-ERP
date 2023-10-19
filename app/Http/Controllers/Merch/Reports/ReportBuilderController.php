@@ -1945,6 +1945,21 @@ class ReportBuilderController extends Controller
             $wn = (object)[];
             $wn->s_date = $w[0];
             $wn->e_date = end($w);
+            $year = date('Y', strtotime($wn->s_date));
+            
+            $ms_date = date('M,d', strtotime($wn->s_date));
+            $me_date = date('M,d', strtotime($wn->e_date));
+            $s_month = date('m', strtotime($wn->s_date));
+            $e_month = date('m', strtotime($wn->e_date));
+            if($s_month == $e_month){
+                $ms = date('M', strtotime($wn->s_date));
+                $s_d = date('d', strtotime($wn->s_date));
+                $e_d = date('d', strtotime($wn->e_date));
+                $wn->name = $ms.', '.$s_d.' - '.$e_d;
+            }else{
+                $wn->name = $ms_date.' - '.$me_date;
+            }
+            // $wn->name = $year.', '.
             return $wn;
         });
         $getOrder = collect($getData)->groupBy('mr_buyer_b_id', true)
@@ -1981,7 +1996,7 @@ class ReportBuilderController extends Controller
                 return $groupWise;
             });
         // dd($getOrder[68]);
-        return ['values'=>$getOrder, 'weeks'=>$weeks, 'weeks_name'=>$weeks_dates];
+        return ['values'=>$getOrder, 'weeks'=>$weeks, 'weeks_name'=>$weeks_dates, 'from_date'=> $from_date, 'to_date'=> $to_date];
     }
 
     public function poCuttingSheetReport($input)

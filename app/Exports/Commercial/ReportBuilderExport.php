@@ -58,6 +58,8 @@ class ReportBuilderExport implements FromView, WithHeadingRow, ShouldAutoSize, W
                 return view('commercial.reports.file_wise_export_monitoring', $fields);
             }else if($fields['input']['report_type'] == 'cash_incentive_monitoring'){
                 return view('commercial.reports.cash_incentive_monitoring', $fields);
+            }else if($fields['input']['report_type'] == 'erp_oracle_export_monitoring'){
+                return view('commercial.reports.erp_oracle_export_monitoring', $fields);
             }else{
                 return view('commercial.reports.builder-excel',$fields);
             }
@@ -93,6 +95,11 @@ class ReportBuilderExport implements FromView, WithHeadingRow, ShouldAutoSize, W
                         'D' => NumberFormat::FORMAT_NUMBER,
                         'R' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
                         'S' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                    ];
+        }elseif($this->data['input']['report_type'] == 'erp_oracle_export_monitoring'){
+            return [
+                        'N' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'P' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE
                     ];
         }else{
             return [

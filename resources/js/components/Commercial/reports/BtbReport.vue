@@ -29,10 +29,10 @@
                                         data-toggle="tooltip"
                                         data-placement="top"
                                         title=""
-                                        data-original-title="Print Report"
+                                        data-original-title="Word File Download"
                                         style="font-size: 14px"
                                     >
-                                        <i class="las la-print"></i>
+                                        <i class="fa fa-file-word-o"></i>
                                     </button>
                                 </div>
                             </div>
@@ -962,7 +962,9 @@ export default {
         },
         downloadBtbCertificateDoc() {
             var bootstrap = window.location.origin + "/assets/css/bootstrap-5-2-0.css";
+            var btb_certificate_css = window.location.origin + "/assets/css/print/commercial/btb-cirtificate-report.css";
             var css = "";
+            var btb_css = "";
 
             $.ajax({
                 url: bootstrap,
@@ -971,8 +973,16 @@ export default {
             }).done(function (data) {
                 css += data;
             })
+            $.ajax({
+                url: btb_certificate_css,
+                type: "GET",
+                async: false
+            }).done(function (data) {
+                btb_css += data;
+            })
             var preHtml = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Export HTML To Doc</title></head><body>";
             preHtml += '<style type="text/css">' + css + '</style>'
+            preHtml += '<style type="text/css">' + btb_css + '</style>'
             var postHtml = "</body></html>";
             var html = preHtml + document.getElementById("printArea").innerHTML + postHtml;
 

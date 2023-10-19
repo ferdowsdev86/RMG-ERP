@@ -53,9 +53,21 @@ class UDController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
+
+            $pi_items = collect([]);
+            $pi_items = collect($pi_items)->merge($request->pi_items['Fabric']);
+            $pi_items = collect($pi_items)->merge($request->pi_items['Accessories']);
+
+
+
+            $foc_items = collect([]);
+            $foc_items = collect($foc_items)->merge($request->foc_items['Fabric']);
+            $foc_items = collect($foc_items)->merge($request->foc_items['Accessories']);
+
             $ud_no_exist_check = DB::table('mbmcomm.ud_master')->where('ud_no',$request->ud_no)->when(!empty($request->id),function($q) use ($request){
                 $q->where('id','<>',$request->id);
             })->exists();
+
             if($ud_no_exist_check)
             {
                 $data['message'] = "This UD Number already exist!";
@@ -68,13 +80,13 @@ class UDController extends Controller
                 //UD Amend 0
                 $ud_amend = UdAmend::create(['ud_master_id'=>$ud_master->id,'amend_no'=>0,'summary' => json_encode($request->summary)]);
                 //Sales Contract UD ID Update
-                DB::table('cm_sales_contract')->whereIn('id',collect($request->sales_contracts)->pluck('sc_id')->unique()->all())->update(['ud_id'=>$ud_master->id]);
+                // DB::table('cm_sales_contract')->whereIn('id',collect($request->sales_contracts)->pluck('sc_id')->unique()->all())->update(['ud_id'=>$ud_master->id]);
                 //UD Amend PI
-                if(count($request->pi_items) > 0)
+                if(count($pi_items) > 0)
                 {
                     $ud_amend_pi = [];
-                    foreach ($request->pi_items as $value) {
-                        $ud_amend_pi[] = collect($value)->only(['sales_contract_id','btb_master_id','cm_pi_master_id','cm_pi_details_id','order_id',
+                    foreach ($pi_items as $value) {
+                        $ud_amend_pi[] = collect($value)->only(['sales_contract_id','btb_master_id','cm_pi_master_id','cm_pi_details_id','order_id','stl_id','sc_amend_id',
                         'mr_cat_item_mcat_id','mr_cat_item_id','imp_uom_id','garments_qty','amend_no',
                         'consumption','imp_qty','imp_value','pi_type'])->merge(['ud_master_id'=>$ud_master->id,'ud_amend_id'=>$ud_amend->id,'created_at'=>date('Y-m-d H:i:s')])->all();
                     }
@@ -89,10 +101,10 @@ class UDController extends Controller
                     }
                 }
                 //UD Amend Foc
-                if(count($request->foc_items) > 0)
+                if(count($foc_items) > 0)
                 {
                     $ud_amend_foc = [];
-                    foreach ($request->foc_items as $value) {
+                    foreach ($foc_items as $value) {
                         $ud_amend_foc[] = collect($value)->only(['sales_contract_id','import_foc_id','mr_foc_id',
                         'import_foc_item_id','order_id','mr_cat_item_id','mr_cat_item_mcat_id',
                         'imp_uom_id','garments_qty','consumption', 'imp_qty', 'imp_value'])
@@ -115,6 +127,7 @@ class UDController extends Controller
                     }
 
                 }
+
                 $this->logFileWrite("Ud Saved", $ud_master->id);
                 $data['type'] = 'success';
                 $data['message'] = 'Data Has Been Saved Successfully';
@@ -154,7 +167,8 @@ class UDController extends Controller
 
         $ud_amend_pi = DB::table('mbmcomm.ud_amend_pi as uap')
         ->leftJoin('mr_order_entry as o', 'uap.order_id', 'o.order_id')
-        // ->leftJoin('mbmcomm.btb_master as btb','uap.btb_master_id','btb.id')
+        ->leftJoin('mr_style as ostl', 'o.mr_style_stl_id', 'ostl.stl_id')
+        ->leftJoin('mr_style as stl', 'uap.stl_id', 'stl.stl_id')
         ->leftJoin('cm_pi_master as pi','uap.cm_pi_master_id','pi.id')
         ->leftJoin('mbmcomm.btb_child_pi as cpi', 'pi.id', 'cpi.cm_pi_master_id')
         ->leftJoin('mbmcomm.btb_child as bc', 'cpi.btb_child_id', 'bc.id')
@@ -162,11 +176,77 @@ class UDController extends Controller
         ->leftJoin('mr_supplier AS sup', 'pi.mr_supplier_sup_id', 'sup.sup_id')
         ->leftJoin('mr_cat_item AS i', 'uap.mr_cat_item_id', 'i.id')
         ->leftJoin('uom AS um', 'uap.imp_uom_id', 'um.id')
+        ->leftJoin('cm_sales_contract AS sc', 'uap.sales_contract_id', 'sc.id')
+        ->leftJoin('cm_sales_contract_amend AS sca', 'uap.sc_amend_id', 'sca.id')
         ->select('uap.*','btb.lc_number','sup.sup_name','btb.total_amend_amount','o.order_code',
+        'sc.lc_contract_no','sca.amend_no as sc_amend_no',DB::raw("COALESCE(stl.stl_no,ostl.stl_no) stl_no"),
         'um.measurement_short_name as uom_name','pi.pi_no','i.item_name',DB::raw("CASE WHEN uap.mr_cat_item_mcat_id = '1' THEN 'Fabric'
          ELSE 'Accessories' END AS category"))
         ->where('uap.ud_master_id',$id)
         ->get();
+
+        $ud_summary = [];
+        $ud_summary['Fabric'] = collect($ud_amend_pi)->where('category','Fabric')->sortBy('sales_contract_id')->sortBy('sc_amend_id')->sortBy('order_code')->sortBy('btb_master_id')->values();
+        $ud_summary['Accessories'] = collect($ud_amend_pi)->where('category','Accessories')->sortBy('sales_contract_id')->sortBy('sc_amend_id')->sortBy('order_code')->sortBy('btb_master_id')->values();
+
+        $data['Fabric']['items'] = collect($ud_summary['Fabric'])->groupBy('uom_name')->map(function($i,$ikey){
+            $uom = (object)[];
+            $uom->uom_name = $ikey;
+            $uom->item_uoms = collect($i)->groupBy('item_name')->map(function($u,$ukey){
+                    $item = (object)[];
+                    $item->item_name    = $ukey;
+
+                    $item->garments_qty = number_format(collect($u)->groupBy('order_code')->map(function($q){
+                        // dd(collect($q)->where('garments_qty','>',0)->sortByDesc('amend_no')[0]->garments_qty);
+                        $data = (Object)[];
+                        if(collect($q)->whereNotNull('sc_amend_id')->count() > 0)
+                        {
+                            $garments_qty = collect($q)->where('garments_qty','>',0)->sortByDesc('sc_amend_id')->values();
+                        }else{
+                            $garments_qty = collect($q)->where('garments_qty','>',0)->sortByDesc('amend_no')->values();
+                        }
+                        $data->garments_qty = isset($garments_qty[0]) ? $garments_qty[0]->garments_qty : 0;
+                        return $data;
+                    })->sum('garments_qty'),2,'.','');
+
+                    $item->imp_qty      = number_format(collect($u)->sum('imp_qty'),2,'.','');
+                    $item->consumption  = $item->garments_qty > 0 ?  number_format(($item->imp_qty/$item->garments_qty),2,'.','') : 0;
+                    $item->imp_value    = number_format(collect($u)->sum('imp_value'),2,'.','');
+                    $item->rowspan      = collect($u)->count();
+                    return $item;
+                })->values();
+            $uom->garments_qty    = number_format(collect($uom->item_uoms)->sum('garments_qty'),2,'.','');
+            $uom->imp_qty         = number_format(collect($i)->sum('imp_qty'),2,'.','');
+            $uom->consumption     = $uom->garments_qty > 0 ? number_format(($uom->imp_qty/$uom->garments_qty),2,'.','') : 0;
+            $uom->imp_value       = number_format(collect($i)->sum('imp_value'),2,'.','');
+            $uom->rowspan         = collect($uom->item_uoms)->count();
+            return $uom;
+        })->values();
+        $data['Fabric']['garments_qty'] = collect($data['Fabric']['items'])->sum('garments_qty');
+        $data['Fabric']['imp_qty'] = collect($data['Fabric']['items'])->sum('imp_qty');
+        $data['Fabric']['consumption'] = $data['Fabric']['garments_qty'] > 0 ? number_format($data['Fabric']['imp_qty']/$data['Fabric']['garments_qty'],2,'.','') : 0;
+        $data['Fabric']['imp_value'] = number_format(collect($data['Fabric']['items'])->sum('imp_value'),2,'.','');
+
+        $data['Accessories']['items'] = collect($ud_summary['Accessories'])->groupBy('item_name')->map(function($i,$ikey){
+            $item = (object)[];
+            $item->item_name =  $ikey;
+            $item->item_uoms =  collect($i)->groupBy('uom_name')->map(function($u,$ukey){
+                $uom = (object)[];
+                $uom->uom_name        = $ukey;
+                // $uom->garments_qty    = number_format(collect($u)->unique('order_code')->sum('garments_qty'),2,'.','');
+                $uom->imp_qty         = number_format(collect($u)->sum('imp_qty'),2,'.','');
+                // $uom->consumption     = $uom->garments_qty > 0 ? number_format(($uom->imp_qty/$uom->garments_qty),2,'.','') : 0;
+                $uom->imp_value       = number_format(collect($u)->sum('imp_value'),2,'.','');
+                $uom->rowspan         = collect($u)->count();
+                return $uom;
+                })->values();
+            $item->rowspan         = collect($item->item_uoms)->count();
+            return $item;
+        })->values();
+        $data['Accessories']['imp_qty'] = collect($ud_summary['Accessories'])->sum('imp_qty');
+        // $data['Accessories']['consumption'] = $data['Fabric']['garments_qty'] > 0 ? number_format($data['Fabric']['imp_qty']/$data['Fabric']['garments_qty'],2,'.','') : 0;
+        $data['Accessories']['imp_value'] = number_format(collect($ud_summary['Accessories'])->sum('imp_value'),2,'.','');
+        $ud_master->summary = $data;
         $ud_master->btb_lcs = collect($ud_amend_pi)->groupBy('btb_master_id')->map(function($q){
             return (object)[
                 'lc_number' => collect($q)->first()->lc_number,
@@ -174,7 +254,15 @@ class UDController extends Controller
             ];
         });
         $ud_master->btb_lc_value = collect($ud_master->btb_lcs)->sum('lc_value');
-        $ud_amend_pi = collect($ud_amend_pi)->groupBy('ud_amend_id');
+        $ud_amend_btb = collect($ud_amend_pi)->groupBy('ud_amend_id')->map(function($q){{
+            return collect($q)->pluck('btb_master_id')->unique()->values()->all();
+        }});
+        $ud_amend_pi = collect($ud_amend_pi)->groupBy('ud_amend_id')->map(function($q){
+            return (Object)[
+                'Fabric'=> collect($q)->where('category','Fabric')->sortBy('sales_contract_id')->sortBy('sc_amend_id')->sortBy('order_code')->sortBy('btb_master_id')->values(),
+                'Accessories'=> collect($q)->where('category','Accessories')->sortBy('sales_contract_id')->sortBy('sc_amend_id')->sortBy('order_code')->sortBy('btb_master_id')->values(),
+            ];
+        });
 
         $ud_amend_foc = collect(DB::table('mbmcomm.ud_amend_foc as a')
         ->leftJoin('mbmcomm.import_foc as b', 'a.import_foc_id', 'b.id')
@@ -189,13 +277,15 @@ class UDController extends Controller
         ->where('a.ud_master_id',$id)
         ->get())->groupBy('ud_amend_id');
 
-        $ud_master->amends = collect(DB::table('mbmcomm.ud_amend')->where('ud_master_id',$id)->orderBy('amend_no','asc')->get())->map(function($q) use ($ud_amend_pi,$ud_amend_foc){
+        $ud_master->amends = collect(DB::table('mbmcomm.ud_amend')->where('ud_master_id',$id)->orderBy('amend_no','asc')->get())->map(function($q) use ($ud_amend_pi,$ud_amend_foc,$ud_amend_btb){
             return (object)[
                 'id' => $q->id,
                 'amend_no' => $q->amend_no,
+                'amend_type' => $q->amend_type,
+                'remarks' => $q->remarks,
                 'summary' => json_decode($q->summary),
-                'pi_items' => isset($ud_amend_pi[$q->id]) ? $ud_amend_pi[$q->id] : [],
-                'lc_id' => isset($ud_amend_pi[$q->id]) ? collect($ud_amend_pi[$q->id])->pluck('btb_master_id')->unique()->values()->all() : [],
+                'pi_items' => isset($ud_amend_pi[$q->id]) ? $ud_amend_pi[$q->id] : (Object)['Fabric'=>[],'Accessories'=>[]],
+                'lc_id' => isset($ud_amend_btb[$q->id]) ? $ud_amend_btb[$q->id] : [],
                 'foc_items' => isset($ud_amend_foc[$q->id]) ? $ud_amend_foc[$q->id] : [],
                 'foc_id' => isset($ud_amend_foc[$q->id]) ? collect($ud_amend_foc[$q->id])->pluck('import_foc_id')->unique()->values()->all() : [],
             ];
@@ -224,7 +314,7 @@ class UDController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            // dd($request->all());
+
             $ud_no_exist_check = DB::table('mbmcomm.ud_master')->where('ud_no',$request->ud_no)->when(!empty($request->id),function($q) use ($request){
                 $q->where('id','<>',$request->id);
             })->exists();
@@ -239,7 +329,7 @@ class UDController extends Controller
                 $ud_master->update(collect($request->all())->only(['ud_no','ud_date','remarks'])
                 ->merge(['updated_by'=>auth()->user()->id,'summary'=>json_encode($request->summary)])->all());
 
-                DB::table('cm_sales_contract')->whereIn('id',collect($request->sales_contracts)->pluck('sc_id')->unique()->all())->update(['ud_id'=>$ud_master->id]);
+                // DB::table('cm_sales_contract')->whereIn('id',collect($request->sales_contracts)->pluck('sc_id')->unique()->all())->update(['ud_id'=>$ud_master->id]);
 
                 //Start :: Remove and Update Status Old Data
                 $remove_amend_ids = collect($request->amends)->count() > 0 ? array_diff(collect($ud_master->amends)->pluck('id')->all(),collect($request->amends)->pluck('id')->all()) : [];
@@ -282,15 +372,19 @@ class UDController extends Controller
                 // dd($request->amends);
                 if ($request->has('amends')) {
                     foreach ($request->amends as $amend) {
-                        $ud_amend = UdAmend::updateOrCreate(['id'=>$amend['id']],['ud_master_id'=>$ud_master->id,'amend_no'=>$amend['amend_no'],'summary' => json_encode($amend['summary'])]);
 
-                        if(count($amend['pi_items']) > 0)
+                        $ud_amend = UdAmend::updateOrCreate(['id'=>$amend['id']],['ud_master_id'=>$ud_master->id,'amend_no'=>$amend['amend_no'],'summary' => json_encode($amend['summary']),
+                        'amend_type'=>(int)$amend['amend_type'],'remarks'=>$amend['remarks']]);
+                        $pi_items = collect([]);
+                        $pi_items = collect($pi_items)->merge($amend['pi_items']['Fabric']);
+                        $pi_items = collect($pi_items)->merge($amend['pi_items']['Accessories']);
+                        if(count($pi_items) > 0)
                         {
-                            foreach ($amend['pi_items'] as $value) {
+                            foreach ($pi_items as $value) {
 
                                 if(isset($value['id'])){
                                     UdAmendPI::findOrFail($value['id'])->update(
-                                        collect($value)->only(['sales_contract_id','btb_master_id',
+                                        collect($value)->only(['sales_contract_id','btb_master_id','stl_id','sc_amend_id',
                                         'cm_pi_master_id','cm_pi_details_id','order_id','amend_no',
                                         'mr_cat_item_mcat_id','mr_cat_item_id','imp_uom_id','garments_qty',
                                         'consumption','imp_qty','imp_value','pi_type'])
@@ -299,7 +393,7 @@ class UDController extends Controller
                                     );
                                 }else{
                                     UdAmendPI::create(
-                                        collect($value)->only(['sales_contract_id','btb_master_id',
+                                        collect($value)->only(['sales_contract_id','btb_master_id','stl_id','sc_amend_id',
                                         'cm_pi_master_id','cm_pi_details_id','order_id','amend_no',
                                         'mr_cat_item_mcat_id','mr_cat_item_id','imp_uom_id','garments_qty',
                                         'consumption','imp_qty','imp_value','pi_type'])
@@ -365,7 +459,6 @@ class UDController extends Controller
 
         $data['type'] = 'error';
         try {
-
             $data['btbMaster'] = BTBMaster::where('file_id', $file_id)->select('id','lc_number')
                 ->get()->toArray();
             $data['invoiceNo'] = DB::table('mbmcomm.import_foc as ifc')
@@ -384,6 +477,8 @@ class UDController extends Controller
                         'buyer' => $q->mr_buyer->b_shortname,
                         'sc_id' => $q->id,
                         'sc_no' => $q->lc_contract_no,
+                        'close_date' => $q->close_date ? date('d-M-Y',strtotime($q->close_date)) : '',
+                        'lsd' => $q->lsd ? date('d-M-Y',strtotime($q->lsd)) : '',
                         'sc_value' => number_format($q->last_locked_amend->contract_value,2,'.',''),
                     ];
                 });
@@ -404,10 +499,12 @@ class UDController extends Controller
         $data['type'] = 'error';
         try {
             $file_id = $request->file_id;
+            $sales_contract = SalesContract::with('mr_unit','mr_buyer','last_locked_amend')->where('file_no_id', $file_id)->get();
             $btb_master_ids = $request->lc;
 
             $pi_data = DB::table('cm_pi_details as mpi')
             ->leftJoin('mr_order_entry as o', 'mpi.order_id', 'o.order_id')
+            ->leftJoin('mr_style as stl', 'o.mr_style_stl_id', 'stl.stl_id')
             ->leftJoin('cm_pi_master as pi', 'mpi.pi_id', 'pi.id')
             ->leftJoin('mbmcomm.btb_child_pi as cpi', 'pi.id', 'cpi.cm_pi_master_id')
             ->leftJoin('mbmcomm.btb_child as bc', 'cpi.btb_child_id', 'bc.id')
@@ -415,6 +512,9 @@ class UDController extends Controller
             ->leftJoin('uom AS um', 'mpi.uom', 'um.id')
             ->leftJoin('mr_cat_item AS i', 'mpi.mr_cat_item_id', 'i.id')
             ->leftJoin('mr_supplier AS sup', 'pi.mr_supplier_sup_id', 'sup.sup_id')
+            ->leftJoin('cm_sales_contract AS scp', 'pi.contract_id', 'scp.id')
+            ->leftJoin('cm_sales_contract AS sc', 'mpi.contract_id', 'sc.id')
+            ->leftJoin('cm_sales_contract_amend AS sca', 'mpi.sc_amend_id', 'sca.id')
             ->where('mpi.ud_status','0')
             ->where('cpi.status','<>',1)
             ->whereIn('cpi.btb_master_id',$btb_master_ids)
@@ -422,20 +522,32 @@ class UDController extends Controller
             'mpi.id as cm_pi_details_id','bc.amend_no',
             'mpi.mr_cat_item_id','mpi.pi_qty as imp_qty',
             'mpi.uom as imp_uom_id','sup.sup_name','mpi.mr_supplier_sup_id',
-            'mpi.order_id','o.order_code','mpi.mr_cat_item_mcat_id',
-            'mpi.garments_qty',
-            DB::raw("REPLACE(FORMAT(mpi.pi_qty/mpi.garments_qty,2),',','') AS consumption"),
+            'mpi.order_id','o.order_code','stl.stl_id','stl.stl_no',
+            DB::raw("COALESCE(mpi.contract_id,pi.contract_id) sales_contract_id"),
+            DB::raw("COALESCE(sc.lc_contract_no,scp.lc_contract_no) lc_contract_no"),
+           'mpi.sc_amend_id','sca.amend_no as sc_amend_no',
+            DB::raw("CASE WHEN i.item_name = 'Pocketing' OR i.item_name = 'POCKETING' OR i.item_name = 'Pocketing 2' OR i.item_name = 'Pocketing 3' THEN 1
+            ELSE mpi.mr_cat_item_mcat_id END as mr_cat_item_mcat_id"),
+            DB::raw("CASE WHEN mpi.mr_cat_item_mcat_id = '1' AND mpi.mr_cat_item_id = '23' THEN mpi.garments_qty
+            WHEN mpi.mr_cat_item_mcat_id = '2' THEN mpi.garments_qty
+            WHEN mpi.mr_cat_item_mcat_id = '3' THEN mpi.garments_qty
+            ELSE 0 END as garments_qty
+            "),
+            DB::raw("REPLACE(FORMAT((CASE WHEN mpi.mr_cat_item_mcat_id = '1' AND mpi.mr_cat_item_id = '23' THEN mpi.pi_qty/mpi.garments_qty ELSE 0 END),2),',','') AS consumption"),
             DB::raw("REPLACE(FORMAT(mpi.pi_value, 2), ',', '') AS imp_value"),
             'um.measurement_short_name as uom_name','pi.pi_no','i.item_name',
-            DB::raw("CASE WHEN mpi.mr_cat_item_mcat_id = '1' THEN 'Fabric'
-             ELSE 'Accessories' END AS category"),'pi.contract_id as sales_contract_id')
+            DB::raw("CASE WHEN mpi.mr_cat_item_mcat_id = '1' OR i.item_name = 'Pocketing' OR i.item_name = 'POCKETING' OR i.item_name = 'Pocketing 2' OR i.item_name = 'Pocketing 3' THEN 'Fabric'
+            WHEN i.item_name = 'Interlining' THEN 'Accessories'
+            ELSE 'Accessories' END AS category"),DB::raw("null as checked"))
+            // ->orderBy('mpi.contract_id','asc')
+            // ->orderBy('mpi.sc_amend_id','asc')
             ->orderBy('cpi.btb_master_id','asc')
-            ->orderBy('o.order_code','asc')
             ->orderBy('bc.amend_no','asc')
+            ->orderBy('mpi.mr_cat_item_mcat_id','asc')
             ->get();
 
 
-
+            // dd($pi_data);
             if($request->has('amend_id'))
             {
                 if(!empty($request->amend_id))
@@ -443,6 +555,8 @@ class UDController extends Controller
                     $ud_amend_pi = DB::table('mbmcomm.ud_amend_pi as uap')
                     // ->leftJoin('mbmcomm.btb_master as btb','uap.btb_master_id','btb.id')
                     ->leftJoin('mr_order_entry as o', 'uap.order_id', 'o.order_id')
+                    ->leftJoin('mr_style as ostl', 'o.mr_style_stl_id', 'ostl.stl_id')
+                    ->leftJoin('mr_style as stl', 'uap.stl_id', 'stl.stl_id')
                     ->leftJoin('cm_pi_master as pi','uap.cm_pi_master_id','pi.id')
                     ->leftJoin('mbmcomm.btb_child_pi as cpi', 'pi.id', 'cpi.cm_pi_master_id')
                     ->leftJoin('mbmcomm.btb_child as bc', 'cpi.btb_child_id', 'bc.id')
@@ -450,22 +564,29 @@ class UDController extends Controller
                     ->leftJoin('mr_supplier AS sup', 'pi.mr_supplier_sup_id', 'sup.sup_id')
                     ->leftJoin('mr_cat_item AS i', 'uap.mr_cat_item_id', 'i.id')
                     ->leftJoin('uom AS um', 'uap.imp_uom_id', 'um.id')
+                    ->leftJoin('cm_sales_contract AS sc', 'uap.sales_contract_id', 'sc.id')
+                    ->leftJoin('cm_sales_contract_amend AS sca', 'uap.sc_amend_id', 'sca.id')
                     ->select('uap.*','btb.lc_number','sup.sup_name',
                     'um.measurement_short_name as uom_name','pi.pi_no','i.item_name','bc.amend_no','o.order_code',
+                    'sc.lc_contract_no','sca.amend_no as sc_amend_no',DB::raw("COALESCE(stl.stl_no,ostl.stl_no) stl_no"),
                     DB::raw("CASE WHEN uap.mr_cat_item_mcat_id = '1' THEN 'Fabric'
-                    ELSE 'Accessories' END AS category"),DB::raw('true as checked'))
+                    ELSE 'Accessories' END AS category"),DB::raw('null as checked'))
                     ->where('uap.ud_amend_id',$request->amend_id)
                     ->get();
                     $pi_data = $pi_data->merge($ud_amend_pi)->sortBy('btb_master_id');
                 }
             }
-
+            $pi_data = collect($pi_data)->sortBy('sales_contract_id')->sortBy('sc_amend_id')->sortBy('order_code')->sortBy('btb_master_id')->map(function($q){
+                $q->checked = false;
+                $q->disabled = false;
+                return $q;
+            })->groupBy('category');
             if(collect($pi_data)->count() > 0)
             {
                 $data['type'] = 'success';
             }
             $data['pi_data'] = $pi_data;
-
+// dd($data['pi_data']);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
         }
@@ -547,6 +668,59 @@ class UDController extends Controller
 
         });
         // dd($data);
+        return response()->json($data);
+    }
+    public function get_ud_amend_summary(Request $request)
+    {
+        $ud_data  = collect([]);
+        $ud_data  = $ud_data->merge($request->pi_data);
+        $data = [];
+        $data['Fabric']['items'] = collect($ud_data['Fabric'])->groupBy('uom_name')->map(function($i,$ikey){
+            $uom = (object)[];
+            $uom->uom_name = $ikey;
+            $uom->item_uoms = collect($i)->groupBy('item_name')->map(function($u,$ukey){
+                    $item = (object)[];
+                    $item->item_name    = $ukey;
+                    $item->garments_qty = number_format(collect($u)->sum('garments_qty'),2,'.','');
+                    $item->imp_qty      = number_format(collect($u)->sum('imp_qty'),2,'.','');
+                    $item->consumption  = $item->garments_qty > 0 ?  number_format(($item->imp_qty/$item->garments_qty),2,'.','') : 0;
+                    $item->imp_value    = number_format(collect($u)->sum('imp_value'),2,'.','');
+                    $item->rowspan      = collect($u)->count();
+                    return $item;
+                })->values();
+            $uom->garments_qty    = number_format(collect($i)->sum('garments_qty'),2,'.','');
+            $uom->imp_qty         = number_format(collect($i)->sum('imp_qty'),2,'.','');
+            $uom->consumption     = $uom->garments_qty > 0 ? number_format(($uom->imp_qty/$uom->garments_qty),2,'.','') : 0;
+            $uom->imp_value       = number_format(collect($i)->sum('imp_value'),2,'.','');
+            $uom->rowspan         = collect($uom->item_uoms)->count();
+            return $uom;
+        })->values();
+        $data['Fabric']['garments_qty'] = collect($data['Fabric']['items'])->sum('garments_qty');
+        $data['Fabric']['imp_qty'] = collect($data['Fabric']['items'])->sum('imp_qty');
+        $data['Fabric']['consumption'] = $data['Fabric']['garments_qty'] > 0 ? number_format($data['Fabric']['imp_qty']/$data['Fabric']['garments_qty'],2,'.','') : 0;
+        $data['Fabric']['imp_value'] = number_format(collect($data['Fabric']['items'])->sum('imp_value'),2,'.','');
+
+        $data['Accessories']['items'] = collect($ud_data['Accessories'])->groupBy('item_name')->map(function($i,$ikey){
+            $item = (object)[];
+            $item->item_name =  $ikey;
+            $item->item_uoms =  collect($i)->groupBy('uom_name')->map(function($u,$ukey){
+                $uom = (object)[];
+                $uom->uom_name        = $ukey;
+                // $uom->garments_qty    = number_format(collect($u)->unique('order_code')->sum('garments_qty'),2,'.','');
+                $uom->imp_qty         = number_format(collect($u)->sum('imp_qty'),2,'.','');
+                // $uom->consumption     = $uom->garments_qty > 0 ? number_format(($uom->imp_qty/$uom->garments_qty),2,'.','') : 0;
+                $uom->imp_value       = number_format(collect($u)->sum('imp_value'),2,'.','');
+                $uom->rowspan         = collect($u)->count();
+                return $uom;
+                })->values();
+            $item->rowspan         = collect($item->item_uoms)->count();
+            return $item;
+        })->values();
+        // $data['Fabric']['garments_qty'] = collect($data['Fabric']['items'])->sum('garments_qty');
+        $data['Accessories']['imp_qty'] = collect($ud_data['Accessories'])->sum('imp_qty');
+        // $data['Accessories']['consumption'] = $data['Fabric']['garments_qty'] > 0 ? number_format($data['Fabric']['imp_qty']/$data['Fabric']['garments_qty'],2,'.','') : 0;
+        $data['Accessories']['imp_value'] = number_format(collect($ud_data['Accessories'])->sum('imp_value'),2,'.','');
+
         return response()->json($data);
     }
 

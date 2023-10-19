@@ -33,6 +33,8 @@
                                             <th class="bg-primary font-weight-bold text-center">Buyer</th>
                                             <th class="bg-primary font-weight-bold text-center">Sales Contract NO.</th>
                                             <th class="bg-primary font-weight-bold text-center">Value</th>
+                                            <th class="bg-primary font-weight-bold text-center">Shipment Date</th>
+                                            <th class="bg-primary font-weight-bold text-center">Expiry Date</th>
                                         </thead>
                                         <tbody>
                                             <template  v-if="Object.values(fields.sales_contracts).length > 0">
@@ -41,16 +43,19 @@
                                                     <td class="text-center">{{ sc.buyer }}</td>
                                                     <td class="text-center">{{ sc.sc_no }}</td>
                                                     <td class="text-right">$ {{ sc.sc_value }}</td>
+                                                    <td class="text-center">{{ sc.lsd }}</td>
+                                                    <td class="text-center">{{ sc.close_date }}</td>
                                                 </tr>
                                             </template>
                                             <template  v-else>
-                                                <tr><td colspan="4" class="text-center text-danger">No Data Found</td></tr>
+                                                <tr><td colspan="6" class="text-center text-danger">No Data Found</td></tr>
                                             </template>
                                         </tbody>
                                         <tfoot>
                                             <tr>
                                                 <th class="font-weight-bold text-right" colspan="3">Total</th>
                                                 <th class="font-weight-bold text-right">$ {{ fields.total_contract_value }}</th>
+                                                <th colspan="2"></th>
                                             </tr>
                                         </tfoot>
                                     </table>
@@ -88,6 +93,119 @@
                                 </div>
                             </div>
                         </div>
+
+                         <!-- Start :: UD Total Summary -->
+                         <div class="panel-body p-0">
+                            <div class="col px-0">
+                                <div class="panel-heading">
+                                    <h6>Summary</h6>
+                                </div>
+                            </div>
+                            <div class="row">
+
+                                <div class="col form-horizontal">
+                                    <ul class="nav nav-pills mb-2 mt-2 d-flex" id="pills-tab" role="tablist">
+                                        <li class="nav-item">
+                                            <a data-toggle="tab" class="amend-active-tav nav-link active" role="tab" aria-controls="home" aria-selected="true" href="#tab_fabric">Fabric Summary</a>
+                                        </li>
+                                        <li class="nav-item">
+                                            <a data-toggle="tab" class="amend-active-tav nav-link" role="tab" aria-controls="home" aria-selected="true" href="#tab_accessories">Accessories Summary</a>
+                                        </li>
+                                    </ul>
+                                    <hr />
+                                    <div class="tabbable">
+                                        <div class="tab-content no-border">
+                                            <div id="tab_fabric" class="tab-pane in active">
+                                                <div class="col-md-12">
+                                                    <table class="table table-bordered c-table table-sm" cellpadding="0" cellspacing="0" border="0">
+                                                        <thead>
+
+                                                            <th class="text-center bg-primary">UOM</th>
+                                                            <th class="text-center bg-primary">Item</th>
+                                                            <th class="text-center bg-primary">Garment Qty</th>
+                                                            <th class="text-center bg-primary">Consumption</th>
+                                                            <th class="text-center bg-primary">Fabric Qty</th>
+                                                            <th class="text-center bg-primary">Total Value</th>
+                                                        </thead>
+                                                        <tbody>
+
+                                                            <template v-if="fields.summary?.Fabric">
+
+                                                                    <template v-for="(item,i) in Object.values(fields.summary['Fabric']['items'])">
+                                                                        <tr v-for="(uom,j) in item.item_uoms" :key="i+'_'+j">
+                                                                            <td v-if="j===0" :rowspan="item.rowspan">{{ item.uom_name }}</td>
+                                                                            <td class="text-center">{{ uom.item_name }}</td>
+                                                                            <td v-if="j===0" :rowspan="item.rowspan" class="text-center font-weight-bold">{{ item.garments_qty }}</td>
+                                                                            <td v-if="j===0" :rowspan="item.rowspan" class="text-center font-weight-bold">{{ item.consumption }}</td>
+                                                                            <td v-if="j===0" :rowspan="item.rowspan" class="text-center font-weight-bold">{{ item.imp_qty }}</td>
+                                                                            <td v-if="j===0" :rowspan="item.rowspan" class="text-right font-weight-bold">{{ item.imp_value }}</td>
+                                                                        </tr>
+                                                                    </template>
+                                                                    <tr>
+                                                                        <td colspan="2" class="font-weight-bold">Total</td>
+                                                                        <td class="text-center font-weight-bold">{{ fields.summary['Fabric']['garments_qty'] }}</td>
+                                                                        <td class="text-center font-weight-bold">{{ fields.summary['Fabric']['consumption'] }}</td>
+                                                                        <td class="text-center font-weight-bold">{{ fields.summary['Fabric']['imp_qty'] }}</td>
+                                                                        <td class="text-right font-weight-bold">{{ fields.summary['Fabric']['imp_value'] }}</td>
+                                                                    </tr>
+
+                                                            </template>
+
+                                                        </tbody>
+                                                    </table>
+
+                                                </div>
+
+                                            </div>
+                                            <div id="tab_accessories" class="tab-pane">
+                                                <div class="col-md-12">
+                                                    <table class="table table-bordered c-table table-sm" cellpadding="0" cellspacing="0" border="0">
+                                                        <thead>
+                                                            <th class="text-center bg-primary">Item</th>
+                                                            <th class="text-center bg-primary">UOM</th>
+                                                            <!-- <th class="text-center bg-primary">Garment Qty</th> -->
+                                                            <th class="text-center bg-primary">Total Qty</th>
+                                                            <th class="text-center bg-primary">Total Value</th>
+                                                        </thead>
+                                                        <tbody>
+                                                            <template v-if="fields.summary['Accessories']">
+
+                                                                    <template v-for="(item,i) in Object.values(fields.summary['Accessories']['items'])">
+                                                                        <tr v-for="(uom,j) in item.item_uoms" :key="i+'_'+j">
+                                                                            <td v-if="j === 0" :rowspan="item.rowspan">{{ item.item_name }}</td>
+                                                                            <td class="text-center">{{ uom.uom_name }}</td>
+                                                                            <!-- <td class="text-center">{{ uom.garments_qty }}</td> -->
+                                                                            <td class="text-center">{{ uom.imp_qty }}</td>
+                                                                            <td class="text-right">{{ uom.imp_value }}</td>
+                                                                        </tr>
+                                                                        <!-- <tr :key="i+'_'+'2'">
+                                                                            <td colspan="2" class="font-weight-bold">Total</td>
+                                                                            <td class="font-weight-bold text-center">{{ item.garments_qty }}</td>
+                                                                            <td class="font-weight-bold text-center">{{ item.imp_qty }}</td>
+                                                                            <td class="font-weight-bold text-right">{{ item.imp_value }}</td>
+                                                                        </tr>
+                                                                        <tr :key="i+'_'+'3'"><td colspan="5" style="height:20px;"></td></tr> -->
+                                                                    </template>
+                                                                    <tr>
+                                                                        <td colspan="2" class="font-weight-bold">Total</td>
+                                                                        <!-- <td class="text-center font-weight-bold">{{ fields.summary['Fabric']['garments_qty'] }}</td>
+                                                                        <td class="text-center font-weight-bold">{{ fields.summary['Fabric']['consumption'] }}</td> -->
+                                                                        <td class="text-center font-weight-bold">{{ fields.summary['Accessories']['imp_qty'] }}</td>
+                                                                        <td class="text-right font-weight-bold">{{ fields.summary['Accessories']['imp_value'] }}</td>
+                                                                    </tr>
+
+                                                            </template>
+
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- End :: UD Total SUmmary -->
 
                         <!-- Start :: UD Amend -->
                         <div class="row">
@@ -128,35 +246,64 @@
                                                                 <hr />
                                                                 <div class="tabbable">
                                                                     <div class="tab-content no-border">
+                                                                        <!-- Start Tab :: Fabric -->
                                                                         <div :id="`tab_fabric_${amend.amend_no}`" class="tab-pane in active">
                                                                             <div class="col-md-12">
                                                                                 <table class="table table-bordered c-table table-sm" cellpadding="0" cellspacing="0" border="0">
                                                                                     <thead>
 
-                                                                                        <th class="text-center">UOM</th>
-                                                                                        <th class="text-center">Item</th>
-                                                                                        <th class="text-center">Garment Qty</th>
-                                                                                        <th class="text-center">Consumption</th>
-                                                                                        <th class="text-center">Fabric Qty</th>
-                                                                                        <th class="text-center">Total Value</th>
+                                                                                        <th class="text-center bg-primary">UOM</th>
+                                                                                        <th class="text-center bg-primary">Item</th>
+                                                                                        <th class="text-center bg-primary">Garment Qty</th>
+                                                                                        <th class="text-center bg-primary">Consumption</th>
+                                                                                        <th class="text-center bg-primary">Fabric Qty</th>
+                                                                                        <th class="text-center bg-primary">Total Value</th>
                                                                                     </thead>
                                                                                     <tbody>
-                                                                                        <template v-if="amend.summary['Fabric']">
-                                                                                            <template v-for="(item,i) in amend.summary['Fabric'].cat_items">
-                                                                                                <tr v-for="(uom,j) in item.item_uoms" :key="i+'_'+j">
-                                                                                                    <td v-if="j===0" :rowspan="item.rowspan">{{ item.uom_name }}</td>
-                                                                                                    <td class="text-center">{{ uom.item_name }}</td>
-                                                                                                    <td class="text-center">{{ uom.garments_qty }}</td>
-                                                                                                    <td class="text-center">{{ uom.consumption }}</td>
-                                                                                                    <td class="text-center">{{ uom.imp_qty }}</td>
-                                                                                                    <td class="text-right">{{ parseFloat(uom.imp_value).toFixed(2) }}</td>
-                                                                                                </tr>
-                                                                                                <tr :key="i+'_'+item.item_name">
+
+                                                                                        <template v-if="amend.summary?.Fabric">
+                                                                                            <template v-if="amend.summary.Fabric?.items === undefined">
+
+                                                                                                <template v-for="(item,i) in amend.summary['Fabric'].cat_items">
+                                                                                                    <tr v-for="(uom,j) in item.item_uoms" :key="i+'_'+j">
+                                                                                                        <td v-if="j===0" :rowspan="item.rowspan">{{ item.uom_name }}</td>
+                                                                                                        <td class="text-center">{{ uom.item_name }}</td>
+                                                                                                        <!-- <td class="text-center">{{ uom.garments_qty }}</td>
+                                                                                                        <td class="text-center">{{ uom.consumption }}</td>
+                                                                                                        <td class="text-center">{{ uom.imp_qty }}</td>
+                                                                                                        <td class="text-right">{{ uom.imp_value }}</td>-->
+                                                                                                        <td v-if="j===0" :rowspan="item.rowspan" class="text-center">{{ item.garments_qty }}</td>
+                                                                                                        <td v-if="j===0" :rowspan="item.rowspan" class="text-center">{{ item.consumption }}</td>
+                                                                                                        <td v-if="j===0" :rowspan="item.rowspan" class="text-center">{{ item.imp_qty }}</td>
+                                                                                                        <td v-if="j===0" :rowspan="item.rowspan" class="text-right">{{ item.imp_value }}</td>
+                                                                                                    </tr>
+                                                                                                    <!-- <tr :key="i+'_'+item.item_name">
+                                                                                                        <td colspan="2" class="font-weight-bold">Total</td>
+                                                                                                        <td class="text-center font-weight-bold">{{ item.garments_qty }}</td>
+                                                                                                        <td class="text-center font-weight-bold">{{ item.consumption }}</td>
+                                                                                                        <td class="text-center font-weight-bold">{{ item.imp_qty }}</td>
+                                                                                                        <td class="text-right font-weight-bold">{{ item.imp_value }}</td>
+                                                                                                    </tr> -->
+                                                                                                </template>
+                                                                                            </template>
+                                                                                            <template v-else>
+
+                                                                                                <template v-for="(item,i) in Object.values(amend.summary['Fabric']['items'])">
+                                                                                                    <tr v-for="(uom,j) in item.item_uoms" :key="i+'_'+j">
+                                                                                                        <td v-if="j===0" :rowspan="item.rowspan">{{ item.uom_name }}</td>
+                                                                                                        <td class="text-center">{{ uom.item_name }}</td>
+                                                                                                        <td v-if="j===0" :rowspan="item.rowspan" class="text-center font-weight-bold">{{ item.garments_qty }}</td>
+                                                                                                        <td v-if="j===0" :rowspan="item.rowspan" class="text-center font-weight-bold">{{ item.consumption }}</td>
+                                                                                                        <td v-if="j===0" :rowspan="item.rowspan" class="text-center font-weight-bold">{{ item.imp_qty }}</td>
+                                                                                                        <td v-if="j===0" :rowspan="item.rowspan" class="text-right font-weight-bold">{{ item.imp_value }}</td>
+                                                                                                    </tr>
+                                                                                                </template>
+                                                                                                <tr>
                                                                                                     <td colspan="2" class="font-weight-bold">Total</td>
-                                                                                                    <td class="text-center font-weight-bold">{{ item.garments_qty }}</td>
-                                                                                                    <td class="text-center font-weight-bold">{{ item.consumption }}</td>
-                                                                                                    <td class="text-center font-weight-bold">{{ item.imp_qty }}</td>
-                                                                                                    <td class="text-right font-weight-bold">{{ parseFloat(item.imp_value).toFixed(2) }}</td>
+                                                                                                    <td class="text-center font-weight-bold">{{ amend.summary['Fabric']['garments_qty'] }}</td>
+                                                                                                    <td class="text-center font-weight-bold">{{ amend.summary['Fabric']['consumption'] }}</td>
+                                                                                                    <td class="text-center font-weight-bold">{{ amend.summary['Fabric']['imp_qty'] }}</td>
+                                                                                                    <td class="text-right font-weight-bold">{{ amend.summary['Fabric']['imp_value'] }}</td>
                                                                                                 </tr>
                                                                                             </template>
 
@@ -166,40 +313,285 @@
                                                                                 </table>
                                                                             </div>
 
+                                                                            <div class="panel" v-if="parseInt(amend.amend_type) === 1">
+                                                                                <div class="panel-heading">
+                                                                                    <h6>PI Info</h6>
+                                                                                </div>
+                                                                                <div class="panel-body">
+                                                                                    <div class="row">
+                                                                                        <div class="col-md-12 table-responsive">
+                                                                                            <table class="table table-bordered c-table table-sm" cellpadding="0"
+                                                                                                    cellspacing="0" border="0">
+                                                                                                    <thead>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">SC/LC No.</th>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Amend No.</th>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">BTB ILC No.</th>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Amend No.</th>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Supplier</th>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">PI No</th>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Style No</th>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Order No</th>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Item</th>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">UOM</th>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Garment Qty</th>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Consumption</th>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">PI Qty</th>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Value</th>
+                                                                                                    </thead>
+                                                                                                    <tbody>
+                                                                                                        <template v-if="Object.values(amend.pi_items.Fabric).length > 0">
+                                                                                                            <tr v-for="(item, l) in amend.pi_items.Fabric" :key="l">
+                                                                                                                <td>{{ item.lc_contract_no }}</td>
+                                                                                                                <td>{{ item.sc_amend_no }}</td>
+                                                                                                                <td>{{ item.lc_number }}</td>
+                                                                                                                <td class="text-center">{{ item.amend_no }}</td>
+                                                                                                                <td>{{ item.sup_name }}</td>
+                                                                                                                <td>{{ item.pi_no }}</td>
+                                                                                                                <td>{{ item.stl_no }}</td>
+                                                                                                                <td>{{ item.order_code }}</td>
+                                                                                                                <!-- <td class="text-center">{{ item.category }}</td> -->
+                                                                                                                <td>{{ item.item_name }}</td>
+                                                                                                                <td class="text-center">{{ item.uom_name }}</td>
+                                                                                                                <td class="text-center">{{item.garments_qty}}</td>
+                                                                                                                <td class="text-center">{{item.consumption}}</td>
+                                                                                                                <td class="text-center">{{item.imp_qty}}</td>
+                                                                                                                <td class="text-right">{{item.imp_value}}</td>
+
+                                                                                                            </tr>
+                                                                                                        </template>
+                                                                                                        <template v-else>
+                                                                                                            <tr><td colspan="12" class="text-center text-danger">No Data Found</td></tr>
+                                                                                                        </template>
+                                                                                                    </tbody>
+                                                                                            </table>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="panel" v-if="parseInt(amend.amend_type) === 1">
+                                                                                <div class="panel-heading">
+                                                                                    <h6>FOC Info</h6>
+                                                                                </div>
+                                                                                <div class="panel-body">
+                                                                                    <div class="row">
+                                                                                        <div class="col table-responsive">
+                                                                                        <table class="table table-bordered c-table table-sm" width="100%" cellpadding="0"
+                                                                                            cellspacing="0" border="0">
+                                                                                            <thead>
+                                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">FOC No</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Invoice No</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Supplier</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Order No.</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Category</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Item</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">UOM</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Garment Qty</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Consumption</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Import Qty</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Import Value</th>
+                                                                                            </thead>
+                                                                                            <tbody>
+                                                                                            <template v-if="Object.values(amend.foc_items).length > 0">
+                                                                                                <tr v-for="(item, l) in amend.foc_items" :key="l">
+                                                                                                    <td>{{ item.foc_no }}</td>
+                                                                                                    <td>{{ item.invoice_no }}</td>
+                                                                                                    <td>{{ item.sup_name }}</td>
+                                                                                                    <td>{{ item.order_code }}</td>
+                                                                                                    <td class="text-center">{{ item.category }}</td>
+                                                                                                    <td>{{ item.item_name }}</td>
+                                                                                                    <td class="text-center">{{ item.uom_name }}</td>
+                                                                                                    <td class="text-center">{{item.garments_qty}}</td>
+                                                                                                    <td class="text-center">{{item.consumption}}</td>
+                                                                                                    <td class="text-center">{{item.imp_qty}}</td>
+                                                                                                    <td class="text-right">{{item.imp_value}}</td>
+
+                                                                                                </tr>
+                                                                                            </template>
+                                                                                            <template v-else>
+                                                                                                <tr><td colspan="10" class="text-center text-danger">No Data Found</td></tr>
+                                                                                            </template>
+                                                                                            </tbody>
+                                                                                        </table>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+
                                                                         </div>
+                                                                        <!-- End Tab :: Fabric -->
+
+                                                                        <!-- Start Tab :: Accessories -->
                                                                         <div :id="`tab_accessories_${amend.amend_no}`" class="tab-pane">
                                                                             <div class="col-md-12">
                                                                                 <table class="table table-bordered c-table table-sm" cellpadding="0" cellspacing="0" border="0">
                                                                                     <thead>
-                                                                                        <th class="text-center">Item</th>
-                                                                                        <th class="text-center">UOM</th>
-                                                                                        <th class="text-center">Garment Qty</th>
-                                                                                        <th class="text-center">Total Qty</th>
-                                                                                        <th class="text-center">Total Value</th>
+                                                                                        <th class="text-center bg-primary">Item</th>
+                                                                                        <th class="text-center bg-primary">UOM</th>
+                                                                                        <!-- <th class="text-center bg-primary">Garment Qty</th> -->
+                                                                                        <th class="text-center bg-primary">Total Qty</th>
+                                                                                        <th class="text-center bg-primary">Total Value</th>
                                                                                     </thead>
                                                                                     <tbody>
                                                                                         <template v-if="amend.summary['Accessories']">
-                                                                                            <template v-for="(item,i) in amend.summary['Accessories'].cat_items">
-                                                                                                <tr v-for="(uom,j) in item.item_uoms" :key="i+'_'+j">
-                                                                                                    <td v-if="j === 0" :rowspan="item.rowspan">{{ item.item_name }}</td>
-                                                                                                    <td class="text-center">{{ uom.uom_name }}</td>
-                                                                                                    <td class="text-center">{{ uom.garments_qty }}</td>
-                                                                                                    <td class="text-center">{{ uom.imp_qty }}</td>
-                                                                                                    <td class="text-right">{{ parseFloat(uom.imp_value).toFixed(2) }}</td>
-                                                                                                </tr>
-                                                                                                <!-- <tr :key="i+'_'+'2'">
+                                                                                            <template v-if="amend.summary.Accessories?.items === undefined">
+                                                                                                <template v-for="(item,i) in amend.summary['Accessories'].cat_items">
+                                                                                                    <tr v-for="(uom,j) in item.item_uoms" :key="i+'_'+j">
+                                                                                                        <td v-if="j === 0" :rowspan="item.rowspan">{{ item.item_name }}</td>
+                                                                                                        <td class="text-center">{{ uom.uom_name }}</td>
+                                                                                                        <!-- <td class="text-center">{{ uom.garments_qty }}</td> -->
+                                                                                                        <td class="text-center">{{ uom.imp_qty }}</td>
+                                                                                                        <td class="text-right">{{ uom.imp_value }}</td>
+                                                                                                    </tr>
+                                                                                                    <!-- <tr :key="i+'_'+'2'">
+                                                                                                        <td colspan="2" class="font-weight-bold">Total</td>
+                                                                                                        <td class="font-weight-bold text-center">{{ item.garments_qty }}</td>
+                                                                                                        <td class="font-weight-bold text-center">{{ item.imp_qty }}</td>
+                                                                                                        <td class="font-weight-bold text-right">{{ item.imp_value }}</td>
+                                                                                                    </tr>
+                                                                                                    <tr :key="i+'_'+'3'"><td colspan="5" style="height:20px;"></td></tr> -->
+                                                                                                </template>
+                                                                                            </template>
+                                                                                            <template v-else>
+                                                                                                <template v-for="(item,i) in Object.values(amend.summary['Accessories']['items'])">
+                                                                                                    <tr v-for="(uom,j) in item.item_uoms" :key="i+'_'+j">
+                                                                                                        <td v-if="j === 0" :rowspan="item.rowspan">{{ item.item_name }}</td>
+                                                                                                        <td class="text-center">{{ uom.uom_name }}</td>
+                                                                                                        <!-- <td class="text-center">{{ uom.garments_qty }}</td> -->
+                                                                                                        <td class="text-center">{{ uom.imp_qty }}</td>
+                                                                                                        <td class="text-right">{{ uom.imp_value }}</td>
+                                                                                                    </tr>
+                                                                                                    <!-- <tr :key="i+'_'+'2'">
+                                                                                                        <td colspan="2" class="font-weight-bold">Total</td>
+                                                                                                        <td class="font-weight-bold text-center">{{ item.garments_qty }}</td>
+                                                                                                        <td class="font-weight-bold text-center">{{ item.imp_qty }}</td>
+                                                                                                        <td class="font-weight-bold text-right">{{ item.imp_value }}</td>
+                                                                                                    </tr>
+                                                                                                    <tr :key="i+'_'+'3'"><td colspan="5" style="height:20px;"></td></tr> -->
+                                                                                                </template>
+                                                                                                <tr>
                                                                                                     <td colspan="2" class="font-weight-bold">Total</td>
-                                                                                                    <td class="font-weight-bold text-center">{{ item.garments_qty }}</td>
-                                                                                                    <td class="font-weight-bold text-center">{{ item.imp_qty }}</td>
-                                                                                                    <td class="font-weight-bold text-right">{{ item.imp_value }}</td>
+                                                                                                    <!-- <td class="text-center font-weight-bold">{{ amend.summary['Fabric']['garments_qty'] }}</td>
+                                                                                                    <td class="text-center font-weight-bold">{{ amend.summary['Fabric']['consumption'] }}</td> -->
+                                                                                                    <td class="text-center font-weight-bold">{{ amend.summary['Accessories']['imp_qty'] }}</td>
+                                                                                                    <td class="text-right font-weight-bold">{{ amend.summary['Accessories']['imp_value'] }}</td>
                                                                                                 </tr>
-                                                                                                <tr :key="i+'_'+'3'"><td colspan="5" style="height:20px;"></td></tr> -->
                                                                                             </template>
 
                                                                                         </template>
 
                                                                                     </tbody>
                                                                                 </table>
+                                                                            </div>
+
+                                                                            <div class="panel"  v-if="parseInt(amend.amend_type) === 1">
+                                                                                <div class="panel-heading">
+                                                                                    <h6>PI Info</h6>
+                                                                                </div>
+                                                                                <div class="panel-body">
+                                                                                    <div class="row">
+                                                                                        <div class="col-md-12 table-responsive">
+                                                                                            <table class="table table-bordered c-table table-sm" cellpadding="0"
+                                                                                                    cellspacing="0" border="0">
+                                                                                                <thead>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">SC/LC No.</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Amend No.</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">BTB ILC No.</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Amend No.</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Supplier</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">PI No</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Style No</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Order No</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Item</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">UOM</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Garment Qty</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Consumption</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">PI Qty</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Value</th>
+                                                                                                </thead>
+                                                                                                <tbody>
+                                                                                                    <template v-if="Object.values(amend.pi_items.Accessories).length > 0">
+                                                                                                        <tr v-for="(item, l) in amend.pi_items.Accessories" :key="l">
+                                                                                                            <td>{{ item.lc_contract_no }}</td>
+                                                                                                            <td>{{ item.sc_amend_no }}</td>
+                                                                                                            <td>{{ item.lc_number }}</td>
+                                                                                                            <td class="text-center">{{ item.amend_no }}</td>
+                                                                                                            <td>{{ item.sup_name }}</td>
+                                                                                                            <td>{{ item.pi_no }}</td>
+                                                                                                            <td>{{ item.stl_no }}</td>
+                                                                                                            <td>{{ item.order_code }}</td>
+                                                                                                            <!-- <td class="text-center">{{ item.category }}</td> -->
+                                                                                                            <td>{{ item.item_name }}</td>
+                                                                                                            <td class="text-center">{{ item.uom_name }}</td>
+                                                                                                            <td class="text-center">{{item.garments_qty}}</td>
+                                                                                                            <td class="text-center">{{item.consumption}}</td>
+                                                                                                            <td class="text-center">{{item.imp_qty}}</td>
+                                                                                                            <td class="text-right">{{item.imp_value}}</td>
+                                                                                                            </td>
+                                                                                                        </tr>
+                                                                                                    </template>
+                                                                                                    <template v-else>
+                                                                                                        <tr><td colspan="12" class="text-center text-danger">No Data Found</td></tr>
+                                                                                                    </template>
+                                                                                                </tbody>
+                                                                                            </table>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="panel"  v-if="parseInt(amend.amend_type) === 1">
+                                                                                <div class="panel-heading">
+                                                                                    <h6>FOC Info</h6>
+                                                                                </div>
+                                                                                <div class="panel-body">
+                                                                                    <div class="row">
+                                                                                        <div class="col table-responsive">
+                                                                                        <table class="table table-bordered c-table table-sm" width="100%" cellpadding="0"
+                                                                                            cellspacing="0" border="0">
+                                                                                            <thead>
+                                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">FOC No</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Invoice No</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Supplier</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Order No.</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Category</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Item</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">UOM</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Garment Qty</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Consumption</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Import Qty</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Import Value</th>
+                                                                                            </thead>
+                                                                                            <tbody>
+                                                                                            <template v-if="Object.values(amend.foc_items).length > 0">
+                                                                                                <tr v-for="(item, l) in amend.foc_items" :key="l">
+                                                                                                    <td>{{ item.foc_no }}</td>
+                                                                                                    <td>{{ item.invoice_no }}</td>
+                                                                                                    <td>{{ item.sup_name }}</td>
+                                                                                                    <td>{{ item.order_code }}</td>
+                                                                                                    <td class="text-center">{{ item.category }}</td>
+                                                                                                    <td>{{ item.item_name }}</td>
+                                                                                                    <td class="text-center">{{ item.uom_name }}</td>
+                                                                                                    <td class="text-center">{{item.garments_qty}}</td>
+                                                                                                    <td class="text-center">{{item.consumption}}</td>
+                                                                                                    <td class="text-center">{{item.imp_qty}}</td>
+                                                                                                    <td class="text-right">{{item.imp_value}}</td>
+                                                                                                </tr>
+                                                                                            </template>
+                                                                                            <template v-else>
+                                                                                                <tr><td colspan="10" class="text-center text-danger">No Data Found</td></tr>
+                                                                                            </template>
+                                                                                            </tbody>
+                                                                                        </table>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                        <!-- End Tab :: Accessories -->
+
+                                                                        <div class="panel"  v-if="parseInt(amend.amend_type) === 2">
+                                                                            <div class="col-md-12">
+                                                                                <p><b>Remarks:</b><br>{{ amend.remarks }}</p>
+
                                                                             </div>
                                                                         </div>
                                                                     </div>
@@ -207,97 +599,7 @@
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <div class="panel">
-                                                        <div class="panel-heading">
-                                                            <h6>PI Info</h6>
-                                                        </div>
-                                                        <div class="panel-body">
-                                                            <div class="row">
-                                                                <div class="col-md-12 table-responsive">
-                                                                    <table class="table table-bordered table-striped c-table table-sm" cellpadding="0"
-                                                                            cellspacing="0" border="0">
-                                                                            <thead>
-                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">ILC No.</th>
-                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Amend No.</th>
-                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Supplier</th>
-                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">PI No</th>
-                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Order No</th>
-                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Category</th>
-                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Item</th>
-                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">UOM</th>
-                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Garment Qty</th>
-                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Consumption</th>
-                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">PI Qty</th>
-                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Value</th>
-                                                                            </thead>
-                                                                            <tbody>
-                                                                                <template v-if="Object.values(amend.pi_items).length > 0">
-                                                                                    <tr v-for="(item, k) in amend.pi_items" :key="k">
-                                                                                        <td>{{ item.lc_number }}</td>
-                                                                                        <td class="text-center">{{ item.amend_no }}</td>
-                                                                                        <td>{{ item.sup_name }}</td>
-                                                                                        <td>{{ item.pi_no }}</td>
-                                                                                        <td>{{ item.order_code }}</td>
-                                                                                        <td class="text-center">{{ item.category }}</td>
-                                                                                        <td>{{ item.item_name }}</td>
-                                                                                        <td class="text-center">{{ item.uom_name }}</td>
-                                                                                        <td class="text-center">{{item.garments_qty}}</td>
-                                                                                        <td class="text-center">{{item.consumption}}</td>
-                                                                                        <td class="text-center">{{item.imp_qty}}</td>
-                                                                                        <td class="text-right">{{parseFloat(item.imp_value).toFixed(2)}}</td>
-                                                                                    </tr>
-                                                                                </template>
-                                                                                <template v-else>
-                                                                                    <tr><td colspan="10" class="text-center text-danger">No Data Found</td></tr>
-                                                                                </template>
-                                                                            </tbody>
-                                                                    </table>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="panel">
-                                                        <div class="panel-heading">
-                                                            <h6>FOC Info</h6>
-                                                        </div>
-                                                        <div class="panel-body">
-                                                            <div class="row">
-                                                                <div class="col table-responsive">
-                                                                <table class="table custom-font-table detailTable table-bordered c-table table-sm" width="100%" cellpadding="0"
-                                                                    cellspacing="0" border="0">
-                                                                    <thead>
-                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Invoice No</th>
-                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Category</th>
-                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Item</th>
-                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">UOM</th>
-                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Garment Qty</th>
-                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Consumption</th>
-                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Import Qty</th>
-                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Import Value</th>
-                                                                    </thead>
-                                                                    <tbody>
-                                                                    <template v-if="Object.values(amend.foc_items).length > 0">
-                                                                        <tr v-for="(item, k) in amend.foc_items" :key="k">
-                                                                            <td>{{ item.invoice_no }}</td>
-                                                                            <td class="text-center">{{ item.category }}</td>
-                                                                            <td>{{ item.item_name }}</td>
-                                                                            <td class="text-center">{{ item.uom_name }}</td>
-                                                                            <td class="text-center">{{item.garments_qty}}</td>
-                                                                            <td class="text-center">{{item.consumption}}</td>
-                                                                            <td class="text-center">{{item.imp_qty}}</td>
-                                                                            <td class="text-right">{{parseFloat(item.imp_value).toFixed(2)}}</td>
 
-                                                                        </tr>
-                                                                    </template>
-                                                                    <template v-else>
-                                                                        <tr><td colspan="8" class="text-center text-danger">No Data Found</td></tr>
-                                                                    </template>
-                                                                    </tbody>
-                                                                </table>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
@@ -381,7 +683,7 @@
         this.fields.ud_no     = this.item.ud_no;
         this.fields.ud_date   = this.item.ud_date;
         this.fields.remarks   = this.item.remarks;
-        this.fields.summary   = JSON.parse(this.item.summary);
+        this.fields.summary   = this.item.summary;
         this.fields.amends    = this.item.amends;
         this.slectFileNo();
 

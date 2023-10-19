@@ -1229,6 +1229,7 @@ class SalesContractController extends Controller
 
     public function lc_amendment_forwarding(Request $request)
     {
+
         $amend_list     = $request->amend_list;
         $sales_contract = DB::table('cm_sales_contract as sc')
         ->leftJoin('mr_buyer as b','sc.mr_buyer_b_id','b.b_id')

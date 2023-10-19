@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->buyerAttProcessWithSalary();
+        return $this->buyerAttProcessWithSalary();
         return "";
     }
 
@@ -3362,9 +3362,9 @@ class TestXYZController extends Controller
     public function buyerAttProcessWithSalary($value='')
     {
         // 
-        $buyerId = 3; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
+        $buyerId = 5; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
 
-        $start_date = '2023-09-27';
+        $start_date = '2023-09-01';
         $end_date = '2023-09-30';
         /*$end_date = date('Y-m-t', strtotime($start_date));
         $start_date = '2023-09-26';
@@ -3440,7 +3440,7 @@ class TestXYZController extends Controller
                     $out_time = null;
                 }
                 if($value['hr_shift_code'] == ''){
-                    $value['hr_shift_code'] = $shift_code??'C1';  // 2=C1, 3=THREEDA, 8=D
+                    $value['hr_shift_code'] = $shift_code??'D';  // 2=C1, 3=THREEDA, 8=D
                 }
                 $shift_code = $value['hr_shift_code'];
                 $insert[] = [
@@ -5663,7 +5663,7 @@ class TestXYZController extends Controller
     public function storeDirBulkUpload($value='')
     {
         $data = [];
-        
+        // dd($data);
         $issueData = [];
         $insert = [];
         $update = [];
@@ -5673,7 +5673,7 @@ class TestXYZController extends Controller
             $art = !isset($value['art_name']) || $value['art_name'] == ''?'NA':$value['art_name'];
             $clr = $value['clr_name'] == ''?'NA':$value['clr_name'];
             $size = $value['size'] == ''?'NA':$value['size'];
-            $value['group'] = $value['category'].$value['hr_unit_id'].$value['mr_buyer_id'].$value['mr_style_no'].$value['item_name'].$value['uom'].$value['unit_price'].$art.$clr.$size;
+            $value['group'] = $value['category'].$value['hr_unit_id'].$value['mr_buyer_id'].$value['mr_style_no'].$value['mr_order_no'].$value['item_name'].$value['uom'].$value['unit_price'].$art.$clr.$size;
             if($checkStock != null){
                 // update
                 /*$value['stock_qty'] = $checkStock->stock_qty + $value['stock_qty'];

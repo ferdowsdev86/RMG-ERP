@@ -2959,7 +2959,7 @@
                                         <button
                                             type="button"
                                             class="btn btn-sm btn-primary hidden-print"
-                                            @click="printFunction()"
+                                            @click="printFunction('landscape')"
                                             data-toggle="tooltip"
                                             data-placement="top"
                                             title=""
@@ -3015,13 +3015,18 @@
 
                             <table class="table table-bordered table-hover table-head example-test" border="1" cellpadding="5" id="example">
                                 <thead>
-                                    <tr>
+                                    <tr class="active bg-active">
                                         <th>Buyer</th>
                                         <th>Style</th>
                                         <th>Product Type</th>
                                         <th>Total Qty</th>
-                                        <th v-for="(col, key) in resultData.weeks" :key="key" class="capitalize cursor-pointer text-center">
-                                            Week_{{ key+1 }}
+                                        <th v-for="(col, key) in resultData.weeks_name" :key="key" class="capitalize cursor-pointer text-center">
+                                            <!-- Week {{ key+1 }}
+                                            <br> -->
+                                            <!-- {{ col.s_date }} -
+                                            <br>
+                                            {{ col.e_date }} -->
+                                            {{ col.name }}
                                         </th>
                                     </tr>
                                 </thead>
@@ -3033,19 +3038,26 @@
                                         <tr v-for="(d, k) in b_data.items">
                                             <td>{{ d.stl_no }}</td>
                                             <td>{{ d.prod_name }}</td>
-                                            <td ><a @click="orderDetailsInfo(d.total_ord_ids, 'sin_prod','total')">{{ d.total_qty }}</a></td>
+                                            <td ><a @click="orderDetailsInfo(d.total_ord_ids, b_data.b_id, 'sin_date','total')" class="text-blue5">{{ d.total_qty }}</a></td>
                                             <template v-for="(w_qty, k) in d.weeks">
                                                 <td>
-                                                    <a v-if="w_qty > 0" @click="orderDetailsInfo(d.weeks_ord_ids[k], 'sin_prod','total')">{{ w_qty }}</a>
+                                                    <a v-if="w_qty > 0" @click="orderDetailsInfo(d.weeks_ord_ids[k], b_data.b_id, 'sin_date','single')" class="text-blue5">{{ w_qty }}</a>
                                                     <p v-else>{{ w_qty }}</p>
                                                 </td>
                                             </template>
                                         </tr>
                                         <tr>
                                             <td colspan="2"><b>Total</b></td>
-                                            <td><b>{{ b_data.b_qty }}</b></td>
+                                            <td>
+                                                <!-- <b>{{ b_data.b_qty }}</b> -->
+                                                <b class="text-blue5"><a @click="orderDetailsInfo(resultData.weeks, b_data.b_id, 'multi_date','total')" class="text-blue5">{{ b_data.b_qty }}</a></b>
+
+                                            </td>
                                             <template v-for="(w_sum,wk) in resultData.weeks">
-                                                <td><b>{{ b_data.weeks[wk] }}</b></td>
+                                                <td>
+                                                    <b v-if="b_data.weeks[wk] > 0" class="text-blue5"><a @click="orderDetailsInfo(resultData.weeks_name[wk], b_data.b_id, 'multi_date','single')" class="text-blue5">{{ b_data.weeks[wk] }}</a></b>
+                                                    <b v-else>{{ b_data.weeks[wk] }}</b>
+                                                </td>
                                             </template>
                                         </tr>
                                     </template>
@@ -4851,11 +4863,15 @@ export default {
 
         // },
         //end sample
-        printFunction() {
+        printFunction(type=null) {
             let printWindow = window.open("", "PRINT", "height=600,width=800");
 
             var base_url = window.location.origin;
-            var css = "";
+            if(type !== null){
+                var css = "@page { size: landscape; }";
+            }else{
+                var css = "";
+            }
             var bootstrap = base_url + "/assets/css/bootstrap-5-2-0.css";
 
             var myStylesLocation =
@@ -5168,12 +5184,33 @@ export default {
         {
 
         },
-        orderDetailsInfo(ids, cat, type){
+        orderDetailsInfo(ids, b_id, cat, type){
+            console.log(ids,b_id, cat, type)
+            let s_date = '';
+            let e_date = '';
+            if(cat == 'multi_date'){
+                if(type == 'total'){
+                    s_date = this.resultData.from_date;
+                    e_date = this.resultData.to_date;
+                }else{
+                    s_date = ids.s_date;
+                    e_date = ids.e_date;
+                }
+                ord_ids: [];
+            }
             $('#right_modal_item').modal('show');
             $("#right_modal_item #content-result").html(loaderContent);
 
             axios.get('/merch/style/order-ids-wise-order-list', {
-                    params: {ord_ids: ids}
+                    params: {
+                        ord_ids: ids,
+                        unit: this.fields.unit,
+                        product_type: this.fields.product_type,
+                        s_date: s_date,
+                        e_date: e_date,
+                        b_id: b_id,
+                        category: cat
+                    }
                 })
             .then((response) => {
                 console.log(response);
@@ -5323,5 +5360,8 @@ export default {
 .width_date{
   width:100px;
   display:inline-block;
+}
+@page {
+    size: landscape;
 }
 </style>

@@ -806,6 +806,9 @@ class ExportEntryController extends Controller
                 $export->address = $buyer_address->address;
             }
         }
+        $bank_coa = DB::table('bank_coa')->where(['bank_id'=>$export->lc_open_bank_id,'unit_id'=>$export->hr_unit_id])->first();
+        $export->lc_bank_branch_swift_code = $bank_coa ? $bank_coa->swift_code : '';
+        $export->lc_bank_branch_acc_no = $bank_coa ? $bank_coa->acc_no : '';
 
         $notify_party_contact_id = $export->notify_party_contact_id ? explode(",", $export->notify_party_contact_id) : [];
 
@@ -1622,22 +1625,26 @@ class ExportEntryController extends Controller
             }
         }
 
+        $decleration = DB::table('mbmcomm.cm_declaration')
+            ->where(['buyer_id' => $export->mr_buyer_b_id, 'country_id' => $export->country_id])
+            ->first();
+        $export->decleration = false;
+        if ($decleration) {
 
-        // $decleration = DB::table('mbmcomm.cm_declaration')
-        //     ->where(['buyer_id' => $export->mr_buyer_b_id, 'country_id' => $export->country_id])
-        //     ->first();
-        // $export->decleration = false;
-        // if ($decleration) {
-            $export->decleration = true;
             $decleration_data = DB::table('mbmcomm.cm_unit_setup')
                 ->select('rex_no', DB::raw('DATE_FORMAT(rex_date,"%d-%m-%Y") as rex_date'))
                 ->where(['unit_id' => $export->hr_unit_id])
                 ->first();
             if ($decleration_data) {
-
+                $export->decleration = true;
                 $export->decleration_data = $decleration_data;
             }
-        // }
+        }else{
+            $export->decleration_data = (Object)[
+                'rex_no' => '',
+                'rex_date' => '',
+            ];
+        }
 
         $exp_po = DB::table('mbmcomm.export_child_po_info as a')
             ->leftJoin('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
@@ -1791,7 +1798,9 @@ class ExportEntryController extends Controller
                     $export->address = $buyer_address->address;
                 }
             }
-
+            $bank_coa = DB::table('bank_coa')->where(['bank_id'=>$export->lc_open_bank_id,'unit_id'=>$export->hr_unit_id])->first();
+            $export->lc_bank_branch_swift_code = $bank_coa ? $bank_coa->swift_code : '';
+            $export->lc_bank_branch_acc_no = $bank_coa ? $bank_coa->acc_no : '';
             $notify_party_contact_id = $export->notify_party_contact_id ? explode(",", $export->notify_party_contact_id) : [];
 
             $notify_party_contacts = DB::table('mr_notify_party_contacts as a')

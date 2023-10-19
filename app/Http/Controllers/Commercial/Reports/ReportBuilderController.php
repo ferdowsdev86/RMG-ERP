@@ -370,6 +370,19 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
+            } elseif ($input['report_type'] == 'erp_oracle_export_monitoring') {
+                $data =  $this->erp_oracle_export_monitoring_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
             } elseif ($input['report_type'] == 'file_wise_export_monitoring') {
                 $data = $this->file_wise_export_report($input);
                 $urldata = http_build_query($input) . "\n";
@@ -2355,6 +2368,189 @@ class ReportBuilderController extends Controller
         return $data;
     }
 
+    public function erp_oracle_export_monitoring_report($input)
+    {
+
+        // dd($input);
+        $buyer_ids = isset($input['erp_buyers']) ? $input['erp_buyers'] : [];
+        $bank_ids = isset($input['bank']) ? $input['bank'] : [];
+
+        if(count($buyer_ids) > 0)
+        {
+            $buyer_names = DB::table('mr_buyer')->whereIn('b_id',$buyer_ids)->select(DB::raw("(CASE WHEN b_shortname = 'LEVIS' THEN 'LVI'
+            WHEN b_shortname = 'H&M' THEN 'HNM'
+            WHEN b_shortname = 'G-STAR' THEN 'GST'
+            WHEN b_shortname = 'TOPTEN' THEN 'TEN'
+            WHEN b_shortname = 'SANMAR' THEN 'SMR'
+            WHEN b_shortname = 'JAAGO' THEN 'JGO'
+            WHEN b_shortname = 'Next' THEN 'NXT'
+            WHEN b_shortname = 'L&F' THEN 'LNF'
+            WHEN b_shortname = 'K&F' THEN 'KNF'
+            ELSE b_shortname END) as b_shortname"))->pluck('b_shortname')->toArray();
+        }else{
+            $buyer_names = [];
+        }
+        if(count($buyer_ids) > 0)
+        {
+            $banks = DB::table('bank')->whereIn('id',$bank_ids)->select(DB::raw("(CASE WHEN short_code='DBL' THEN 'DBM'
+            WHEN short_code='HSBC' THEN 'HBC' ELSE short_code END) as bnk"))->pluck('short_code')->toArray();
+        }else{
+            $banks = [];
+        }
+        $exports = DB::table('mbmcomm.export_master as e')
+            ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
+            ->leftJoin('mr_buyer as byr', 'e.buyer_id', '=', 'byr.b_id')
+            ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+            ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+            ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
+            ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+            ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
+            ->leftJoin('hr_unit as unit','f.hr_unit','=','unit.hr_unit_id')
+            ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'e.ship_mode_id', '=', 'ssm.id')
+            ->leftJoin('mbmcomm.setup_shipping_company_name as sc', 'e.shipping_company_id', '=', 'sc.id')
+            ->leftJoin('mbmcomm.setup_export_hub_name as h', 'e.hub_id', '=', 'h.id')
+            ->leftJoin('mbmcomm.cm_bank_advice_child as ba', 'e.id', '=', 'ba.export_master_id')
+            ->select('e.id',
+            'f.file_no','e.invoice_no','e.exp_no',DB::raw("COALESCE(b.short_code,leanb.short_code) as bank"),
+            'unit.hr_unit_short_name as unit', 'byr.b_shortname as buyer','e.elc_no',
+            'e.item','e.garment_description','e.fabric_description',
+            // DB::raw("(SELECT SUM(carton_qty) FROM mbmcomm.export_child_po_info AS exp_child WHERE exp_child.export_master_id = e.id) as pkg"),
+            // 'ssm.shipping_mode_name as shipping_mode',
+            DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),
+            'c.cnt_name as destination',
+            'e.total_invoice_qty as qty',
+            DB::raw("DATE_FORMAT(e.invoice_date,'%d-%b-%Y') as invoice_date"),
+            DB::raw("DATE_FORMAT(e.exp_date,'%d-%b-%Y') as exp_date"),
+            // DB::raw("DATE_FORMAT(e.elc_date,'%d-%b-%Y') as elc_date"),
+            DB::raw("DATE_FORMAT(e.ex_factory_date,'%d-%b-%Y') as ex_factory_date"),
+            DB::raw("DATE_FORMAT(e.vessel_sail,'%d-%b-%Y') as vessel_sail"),
+            DB::raw("(REPLACE(FORMAT(IFNULL(ba.rim_value,0),2),',','')) as ram"),
+            DB::raw("DATE_FORMAT(ba.rdt,'%d-%b-%y') as rdt")
+            )
+            ->whereIn('e.lc_type',[1,2])//1=Sales Contract,2=ELC
+            ->when(isset($input['export_invoices']) && !empty($input['export_invoices']),function($q) use ($input){
+                $q->whereIn('e.invoice_no',preg_split("/,|:| |;/", $input['export_invoices']));
+            })
+            ->when(isset($input['file_no']) && count($input['file_no']) > 0,function($q) use ($input){
+                $q->whereIn('f.file_no',$input['file_no']);
+            })
+            ->when(isset($input['erp_buyers']) && count($input['erp_buyers']) > 0,function($q) use ($input){
+                $q->whereIn('e.buyer_id',$input['erp_buyers']);
+            })
+            ->when(isset($input['bank']) && !empty($input['bank']),function($q) use ($input){
+                $q->whereRaw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) IN (?)",$input['bank']);
+            });
+            if(isset($input['export_search_dates']) && count($input['export_search_dates']) > 0)
+            {
+                foreach ($input['export_search_dates'] as $value) {
+                    // dd($value);
+                    if(isset($input['export']) && $input['export'] == 'excel')
+                    {
+                        $value = json_decode(collect($value));
+                    }else{
+                        $value = json_decode($value);
+                    }
+
+                    $exports = $exports->when(!empty($value->from_value) && !empty($value->to_value),function($q) use ($value){
+                        $column = ($value->search_key != 'rdt' ? "e." : "ba.").$value->search_key;
+                        $q->whereBetween($column,[$value->from_value,$value->to_value])->orderBy($column,'asc');
+                    });
+                }
+            }
+        $exports = $exports->orderBy('e.id','asc')->get();
+        $exp_po = DB::table('mbmcomm.export_child_po_info as epo')
+        ->join('mr_purchase_order as po','epo.mr_purchase_order_id','po.po_id')
+        ->select('po.po_no','epo.inv_qty', 'epo.value','epo.export_master_id')
+        ->whereIn('epo.export_master_id',collect($exports)->pluck('id')->all())
+        ->get()->groupBy('export_master_id');
+
+        $exports = collect($exports)->map(function($p) use ($exp_po){
+            $p->po_list = isset($exp_po[$p->id]) ?  $exp_po[$p->id] : [];
+            $p->rowspan = count($p->po_list);
+            return $p;
+        });
+
+        $oracleDB = oracle_db();
+        $oracle_invoices = $oracleDB->table('EXPORT123_ERP_INT as e')
+            ->select('e.fno as file_no',
+            DB::raw("CASE WHEN e.unit = 'CEG' THEN 'CEIL' ELSE e.unit END as unit"),
+            'e.bnk as bank','e.qty_pcs as qty','e.value','e.ram','e.invdt as invoice_date','e.invno as invoice_no','e.expno as exp_no','e.elcno as elc_no','e.dest as destination',
+            DB::raw("to_char(e.invdt,'DD-MON-YYYY') AS invoice_date"),
+            DB::raw("to_char(e.expdt,'DD-MON-YYYY') AS exp_date"),
+            DB::raw("to_char(e.ex_fty,'DD-MON-YYYY') AS ex_factory_date"),
+            DB::raw("to_char(e.vsl_sail,'DD-MON-YYYY') AS vessel_sail"),
+            DB::raw("to_char(e.rdt,'DD-MON-YYYY') AS rdt"),
+            DB::raw("(CASE WHEN e.byr = 'LVI' THEN 'LEVIS'
+            WHEN e.byr = 'HNM' THEN 'H&M'
+            WHEN e.byr = 'GST' THEN 'G-STAR'
+            WHEN e.byr = 'TEN' THEN 'TOPTEN'
+            WHEN e.byr = 'SMR' THEN 'SANMAR'
+            WHEN e.byr = 'JGO' THEN 'JAAGO'
+            WHEN e.byr = 'NXT' THEN 'Next'
+            WHEN e.byr = 'LNF' THEN 'L&F'
+            WHEN e.byr = 'L&F' THEN 'K&F'
+            ELSE e.byr END) as buyer")
+            )
+            ->where('e.byr','<>','DBN')
+            ->when(isset($input['file_no']) && count($input['file_no']) > 0,function($q) use ($input){
+                $q->whereIn('e.fno',$input['file_no']);
+            })
+            ->when(count($buyer_names),function($q) use ($buyer_names){
+                $q->where('e.byr',$buyer_names);
+            })
+            ->when(count($banks),function($q) use ($banks){
+                $q->where('e.bnk',$banks);
+            });
+            if(isset($input['export_search_dates']) && count($input['export_search_dates']) > 0)
+            {
+                foreach ($input['export_search_dates'] as $value) {
+
+                    if(isset($input['export']) && $input['export'] == 'excel')
+                    {
+                        $value = json_decode(collect($value));
+                    }else{
+                        $value = json_decode($value);
+                    }
+                    $date = ['ex_factory_date' => 'ex_fty','vessel_sail'=>'vsl_sail','rdt'=>'rdt'];
+                    if(isset($date[$value->search_key]))
+                    {
+                        $oracle_invoices = $oracle_invoices->when(!empty($value->from_value) && !empty($value->to_value),function($q) use ($value,$date){
+                            $column = "e.".$date[$value->search_key];
+                            $q->whereBetween($column,[$value->from_value,$value->to_value]);
+                        });
+                    }
+                }
+            }
+        $oracle_invoices = $oracle_invoices->get();
+
+        if(count(collect($oracle_invoices)->pluck('invoice_no')->all()) > 0)
+        {
+            $oracle_po = collect($oracleDB->table('EXPORT123_ERP_INT as inv')
+            ->leftJoin('EXPORT01B', function($q) {
+                $q->on('EXPORT01B.fno', 'inv.fno')
+                ->on('EXPORT01B.invno','inv.invno' )
+                ->on('EXPORT01B.invdt', 'inv.invdt');
+            })
+            ->select('inv.invno','EXPORT01B.exqty AS inv_qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),DB::raw("COALESCE(EXPORT01B.br4,EXPORT01B.febric_code) as po_no")
+            )
+            ->whereIn("EXPORT01B.invno",collect($oracle_invoices)->pluck('invoice_no')->all())
+            ->get())->groupBy('invno');
+
+            $oracle_invoices = collect($oracle_invoices)->map(function($q) use ($oracle_po){
+                $q->po_list = isset($oracle_po[$q->invoice_no]) ? $oracle_po[$q->invoice_no] : [];
+                $q->rowspan = count($q->po_list);
+                return $q;
+            });
+        }
+
+        $exports              = collect($exports)->merge($oracle_invoices)->sortBy('invoice_date')->values();
+        $data['master']       = $exports;
+        $data['total_qty']    = number_format(collect($exports)->sum('qty'),0,'.',',');
+        $data['total_value']  = number_format(collect($exports)->sum('value'),2,'.',',');
+        $data['run_time']     = date('l, F d Y').' '.date('h:i A');
+        return $data;
+    }
+
     public function export_history_report($input)
     {
 
@@ -2722,7 +2918,7 @@ class ReportBuilderController extends Controller
         ->select('epo.mr_purchase_order_id as po_id','epo.inv_qty','epo.unit_price','epo.value','em.invoice_no','em.ex_factory_date')
         ->where('em.elc_id',$request->elc_id)
         ->get();
-        
+
         $elc_po = collect(DB::table('mbmcomm.elc_amend_po as epo')
         ->leftJoin('mbmcomm.elc_amends as ea', 'epo.amend_id', '=', 'ea.id')
         ->leftJoin('mr_purchase_order as po', 'epo.po_id', '=', 'po.po_id')

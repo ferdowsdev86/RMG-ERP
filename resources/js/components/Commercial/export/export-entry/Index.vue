@@ -648,7 +648,7 @@
                                                                 <input type="text" id="fabric_description"
                                                                     class="form-control" v-model="
                                                                         fields.fabric_description
-                                                                    " @input="setGoodsDescription()" autocomplete="off"  />
+                                                                    " @input="setGoodsDescription('fc')" autocomplete="off"  />
                                                                 <label for="fabric_description">Fabric
                                                                     Composition</label>
                                                                 <small v-if="
@@ -664,7 +664,7 @@
                                                                 <input type="text" id="garment_description"
                                                                     class="form-control" v-model="
                                                                         fields.garment_description
-                                                                    " @input="setGoodsDescription()" autocomplete="off"  />
+                                                                    " @input="setGoodsDescription('dg')" autocomplete="off"  />
                                                                 <label for="garment_description">
                                                                     Description Of Goods</label>
                                                                 <small v-if="
@@ -4233,12 +4233,18 @@ export default {
                 })[0].ports;
             }
         },
-        setGoodsDescription()
+        setGoodsDescription(type)
         {
-            Object.values(this.fields.po_list).forEach((item) => {
-                item.fabric_description = this.fields.fabric_description;
-                item.garment_description = this.fields.garment_description;
-            });
+            if(type === 'fc')
+            {
+                Object.values(this.fields.po_list).forEach((item) => {
+                    item.fabric_description = this.fields.fabric_description;
+                });
+            }else if(type === 'dg'){
+                Object.values(this.fields.po_list).forEach((item) => {
+                    item.garment_description = this.fields.garment_description;
+                });
+            }
         },
         poSizeGroup(i,po_list)
         {

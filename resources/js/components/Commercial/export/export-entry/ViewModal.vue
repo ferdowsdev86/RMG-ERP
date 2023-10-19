@@ -816,7 +816,7 @@
                                     </tr>
                                 </tbody>
                             </table>
-                            <table class="table table-bordered custom-table" width="100%" style="margin-top:10px !important;">
+                            <table class="table table-bordered custom-table" width="100%" style="margin-top:10px !important;page-break-after: always;">
                                 <tbody>
                                     <tr>
                                         <td width="20%" style="border-right:1px solid white;border-bottom: 1px solid white;"><b>Total Qty</b></td>
@@ -871,7 +871,8 @@
                                 </tbody>
                             </table>
                             <br><br>
-                            <div style="width:100%;page-break-before: always;" v-if="viewWeightReportModal">
+
+                            <div style="width:100%;" v-if="viewWeightReportModal">
                                 <table class="table table-bordered custom-table" width="100%">
                                     <tbody>
                                         <tr>
@@ -887,7 +888,7 @@
                                     </tbody>
                                 </table>
 
-                                <table class="table table-bordered custom-table c-table" width="100%">
+                                <table class="table table-bordered custom-table c-table weight-list-table" width="100%">
                                     <tbody>
                                         <tr>
                                             <td colspan="2" style="text-align:left;border-right:0px;padding: 0 5px;"><b>Invoice No.</b></td>
@@ -951,6 +952,7 @@
                                                 <p style="margin:0;"><b v-html="item.np_address"></b></p>
                                             </td>
                                         </tr>
+
                                         <template v-for="(pdata,i) in weightReportData.packing_data">
                                             <template v-if="i === 0">
                                                 <tr :key="i">
@@ -2319,7 +2321,9 @@
                                                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">NEGOTIATING BANK:</b></p>
                                                     <p style="margin:0;">
                                                         <b>{{ item.negotiating_bank }}</b><br>
-                                                        <b v-html="item.lc_bank_branch_address"></b>
+                                                        <b v-html="item.lc_bank_branch_address"></b><br>
+                                                        <b>Account No: {{ item.lc_bank_branch_acc_no }}</b><br>
+                                                        <b>Swift No: {{ item.lc_bank_branch_swift_code }}</b>
                                                     </p>
                                                 </td>
                                             </tr>
@@ -2338,7 +2342,9 @@
                                                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">NEGOTIATING BANK:</b></p>
                                                     <p style="margin:0;">
                                                         <b>{{ item.negotiating_bank }}</b><br>
-                                                        <b v-html="item.lc_bank_branch_address"></b>
+                                                        <b v-html="item.lc_bank_branch_address"></b><br>
+                                                        <b>Account No: {{ item.lc_bank_branch_acc_no }}</b><br>
+                                                        <b>Swift No: {{ item.lc_bank_branch_swift_code }}</b>
                                                     </p>
                                                 </td>
                                             </tr>
@@ -2369,7 +2375,9 @@
                                                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">NEGOTIATING BANK:</b></p>
                                                     <p style="margin:0;">
                                                         <b>{{ item.negotiating_bank }}</b><br>
-                                                        <b v-html="item.lc_bank_branch_address"></b>
+                                                        <b v-html="item.lc_bank_branch_address"></b><br>
+                                                        <b>Account No: {{ item.lc_bank_branch_acc_no }}</b><br>
+                                                        <b>Swift No: {{ item.lc_bank_branch_swift_code }}</b>
                                                     </p>
                                                 </td>
                                             </tr>
@@ -2394,7 +2402,9 @@
                                                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">NEGOTIATING BANK:</b></p>
                                                     <p style="margin:0;">
                                                         <b>{{ item.negotiating_bank }}</b><br>
-                                                        <b v-html="item.lc_bank_branch_address"></b>
+                                                        <b v-html="item.lc_bank_branch_address"></b><br>
+                                                        <b>Account No: {{ item.lc_bank_branch_acc_no }}</b><br>
+                                                        <b>Swift No: {{ item.lc_bank_branch_swift_code }}</b>
                                                     </p>
                                                 </td>
 
@@ -2653,8 +2663,6 @@
 
                                         </template>
                                     </template>
-
-
                                 </tbody>
                             </table>
                             <table class="table table-bordered custom-table" width="100%" v-if="parseInt(item.mr_buyer_b_id) !== 56">

@@ -586,90 +586,14 @@ class UDController extends Controller
                 $data['type'] = 'success';
             }
             $data['pi_data'] = $pi_data;
-// dd($data['pi_data']);
+            // dd($data['pi_data']);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
         }
         return response($data);
     }
 
-    public function get_ud_summary(Request $request)
-    {
-        $ud_data  = collect([]);
-        $ud_data  = $ud_data->merge($request->pi_data);
-        if(collect($request->foc_data)->count() > 0)
-        {
-            $foc = collect($request->foc_data)->map(function($q){
-                $q['imp_value'] = 0;
-                return $q;
-            });
-            $ud_data = $ud_data->merge($foc);
-        }
 
-        $data = collect($ud_data)->groupBy('category')->map(function($q,$key){
-            $cat = new stdClass;
-            $cat->category = $key;
-            if($key === 'Fabric')
-            {
-                $cat->cat_items = collect($q)->groupBy('uom_name')->map(function($i,$ikey){
-                    $uom = (object)[];
-                    $uom->uom_name = $ikey;
-                    $uom->item_uoms = collect($i)->groupBy('item_name')->map(function($u,$ukey){
-                            $item = (object)[];
-                            $item->item_name =  $ukey;
-                            $item->garments_qty =  number_format(collect($u)->unique('order_code')->sum('garments_qty'),2,'.','');
-                            $item->consumption = $item->garments_qty > 0 ?  number_format((collect($u)->sum('imp_qty')/$item->garments_qty),2,'.','') : 0;
-                            $item->imp_qty =  number_format(collect($u)->sum('imp_qty'),2,'.','');
-                            $item->imp_value =  number_format(collect($u)->sum('imp_value'),2,'.','');
-                            $item->rowspan =  collect($u)->count();
-                            return $item;
-                        })->values();
-                    $uom->garments_qty = number_format(collect($i)->unique('order_code')->sum('garments_qty'),2,'.','');
-                    $uom->consumption = $uom->garments_qty > 0 ? number_format((collect($i)->sum('imp_qty')/$uom->garments_qty),2,'.','') : 0;
-                    $uom->imp_qty = number_format(collect($i)->sum('imp_qty'),2,'.','');
-                    $uom->imp_value = number_format(collect($i)->sum('imp_value'),2,'.','');
-                    $uom->rowspan = collect($uom->item_uoms)->count();
-                    return $uom;
-                })->values();
-                $cat->garments_qty = number_format(collect($q)->unique('order_code')->sum('garments_qty'),2,'.','');
-                $cat->consumption  = $cat->garments_qty > 0 ? number_format((collect($cat->cat_items)->sum('imp_qty')/$cat->garments_qty),2,'.','') : 0;
-                $cat->imp_qty      = number_format(collect($cat->cat_items)->sum('imp_qty'),2,'.','');
-                $cat->imp_value    = number_format(collect($cat->cat_items)->sum('imp_value'),2,'.','');
-                $cat->rowspan      = collect($cat->cat_items)->sum('rowspan');
-            }else{
-                $cat->cat_items = collect($q)->groupBy('item_name')->map(function($i,$ikey){
-                    $item = (object)[];
-                    $item->item_name =  $ikey;
-                    $item->item_uoms =  collect($i)->groupBy('uom_name')->map(function($u,$ukey){
-                        $uom = (object)[];
-                        $uom->uom_name =  $ukey;
-                        $uom->garments_qty =  number_format(collect($u)->unique('order_code')->sum('garments_qty'),2,'.','');
-                        $uom->consumption = $uom->garments_qty > 0 ? number_format((collect($u)->sum('imp_qty')/$uom->garments_qty),2,'.','') : 0;
-                        $uom->imp_qty =  number_format(collect($u)->sum('imp_qty'),2,'.','');
-                        $uom->imp_value =  number_format(collect($u)->sum('imp_value'),2,'.','');
-                        $uom->rowspan =  collect($u)->count();
-                        return $uom;
-                        })->values();
-                        $item->garments_qty =  number_format(collect($item->item_uoms)->sum('garments_qty'),2,'.','');
-                        $item->consumption = $item->garments_qty > 0 ? number_format((collect($i)->sum('imp_qty')/$item->garments_qty),2,'.','') : 0;
-                        $item->imp_qty =  number_format(collect($i)->sum('imp_qty'),2,'.','');
-                        $item->imp_value =  number_format(collect($i)->sum('imp_value'),2,'.','');
-                        $item->rowspan =  collect($i)->groupBy('uom_name')->count();
-                    return $item;
-                })->values();
-                $cat->garments_qty = number_format(collect($cat->cat_items)->sum('garments_qty'),2,'.','');
-                $cat->consumption = $cat->garments_qty > 0 ? number_format((collect($cat->cat_items)->sum('imp_qty')/$cat->garments_qty),2,'.','') : 0;
-                $cat->imp_qty = number_format(collect($cat->cat_items)->sum('imp_qty'),2,'.','');
-                $cat->imp_value = number_format(collect($cat->cat_items)->sum('imp_value'),2,'.','');
-                $cat->rowspan = collect($cat->cat_items)->sum('rowspan');
-            }
-
-            return $cat;
-
-        });
-        // dd($data);
-        return response()->json($data);
-    }
     public function get_ud_amend_summary(Request $request)
     {
         $ud_data  = collect([]);
@@ -764,6 +688,13 @@ class UDController extends Controller
                     'b.item_id as mr_cat_item_mcat_id',
                     DB::raw("REPLACE(FORMAT(a.qty/a.qty,2),',','') AS consumption"),
                     DB::raw("REPLACE(FORMAT(a.value, 2), ',', '') AS imp_value"),
+                    DB::raw("CASE WHEN e.item_name = 'Pocketing' OR i.item_name = 'POCKETING' OR e.item_name = 'Pocketing 2' OR e.item_name = 'Pocketing 3' THEN 1
+            ELSE mpi.mr_cat_item_mcat_id END as mr_cat_item_mcat_id"),
+            DB::raw("CASE WHEN mpi.mr_cat_item_mcat_id = '1' AND mpi.mr_cat_item_id = '23' THEN mpi.garments_qty
+            WHEN mpi.mr_cat_item_mcat_id = '2' THEN mpi.garments_qty
+            WHEN mpi.mr_cat_item_mcat_id = '3' THEN mpi.garments_qty
+            ELSE 0 END as garments_qty
+            "),
                     'b.sales_contract_id',
                     'e.item_name',
                     DB::raw("(SELECT measurement_short_name FROM uom WHERE id = a.uom_id) AS uom_name"),'a.uom_id as imp_uom_id',

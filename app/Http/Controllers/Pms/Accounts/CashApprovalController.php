@@ -240,7 +240,62 @@ class CashApprovalController extends Controller
             ]);
         }
     }
+    public function edit($id)
+    {
+        $data['title'] = 'PO Edit';
+        $data['purchaseOrder'] = PurchaseOrder::with([
+            'relPurchaseOrderItems.relProduct.productUnit'
+        ])->find($id);
 
+        return view('pms.backend.pages.cash-approval.edit',$data);
+    }
+
+
+    public function update(Request $request)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $purchaseOrder = PurchaseOrder::find($request->update_id);
+            $purchaseOrder->update([
+                'total_price' => $request->sum_of_subtoal,
+                'discount_percentage' => $request->discount_percent,
+                'discount' => $request->discount,
+                'vat_percentage',
+                'vat' =>  $request->vat,
+                'gross_price' => $request->gross_price
+            ]);
+            if($purchaseOrder)
+            {
+                foreach ($request->po_items as $key => $value) {
+                    $po_item = PurchaseOrderItem::find($value['id']);
+                    if($po_item)
+                    {
+                        $po_item->update([
+                            'unit_price' => $value['unit_price'],
+                            'qty' => $value['qty'],
+                            'sub_total_price' => $value['sub_total_price'],
+                            'discount_percentage' => $value['item_discount_percent'],
+                            'discount' => $value['item_discount_amount'],
+                            'vat_percentage' => $value['product_vat'],
+                            'vat' => $value['sub_total_vat_price'],
+                            'total_price' => $value['sub_total_price'] + ($value['sub_total_vat_price'] ?? 0)
+                        ]);
+                    }
+                }
+                $data['status'] = 'success';
+                $data['message'] = 'Data Has Been Saved';
+            }else{
+                $data['message'] = 'Failed To Save Data';
+            }
+
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
     /**
      * Display the specified resource.
      *
@@ -258,7 +313,7 @@ class CashApprovalController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    
+
 
     /**
      * Remove the specified resource from storage.

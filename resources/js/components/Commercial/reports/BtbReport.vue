@@ -22,19 +22,343 @@
                                     >
                                         <i class="las la-print"></i>
                                     </button>
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-primary hidden-print"
+                                        @click="downloadBtbCertificateDoc()"
+                                        data-toggle="tooltip"
+                                        data-placement="top"
+                                        title=""
+                                        data-original-title="Word File Download"
+                                        style="font-size: 14px"
+                                    >
+                                        <i class="fa fa-file-word-o"></i>
+                                    </button>
                                 </div>
                             </div>
                         </div>
                         <h4 class="text-center">BTB Certificate Report</h4>
                         <hr />
                         <div class="report-gsp-fixed" id="printArea">
-                            <div class="col">
+                            <div class="col" v-if="data.sales_contract[0].lc_open_bank_id==37">
+                                <div class="row fixed-a4-height">
+                                    <div class="col">
+                                        <br>
+                                        <br>
+                                        <p style="font-weight: 600;">REF NO:</p>
+                                        <br>
+                                        <p style="font-weight: 600;">DATE:</p>
+                                        <br>
+                                        <br>
+                                        <br>
+                                        <br>
+                                        <br/>
+                                        <br/>
+                                        <p style="font-weight: 600 !important; text-align: center;">
+                                            TO WHOM IT MAY CONCERN
+                                        </p>
+                                        <br>
+                                        <br>
+                                        <br>
+                                        <br>
+                                        <p style="font-weight: 600;">
+                                            THIS IS TO CERTIFY THAT WE HAVE OPENED THE FOLLOWING BACK TO BACK L/C AT THE REQUEST OF {{ data.unit.hr_unit_name }}, {{ data.unit.hr_unit_address }} AGAINST LINE OF EXPORT L/C NO: 
+                                            <span v-for="(gd, gd_key) in Object.values(
+                                                    data.sales_contract
+                                                )"
+                                                :key="gd_key"
+                                                style="font-size: 12px; font-weight: 600;"
+                                            >
+                                                #{{ gd.lc_contract_no }} dated
+                                                {{ gd.contract_issue_date }}
+                                                Value {{ gd.currency_name
+                                                }}{{ gd.currency_symbol
+                                                }}{{ gd.initial_value }}
+                                                <span style="font-size: 12px; font-weight: 600;"
+                                                    v-if="
+                                                        gd_key !=
+                                                            Object.keys(
+                                                                data.sales_contract
+                                                            ).length -
+                                                                2 &&
+                                                        gd_key + 1 !=
+                                                            Object.keys(
+                                                                data.sales_contract
+                                                            ).length
+                                                    "
+                                                    >,
+                                                </span>
+                                                <span v-else style="font-size: 12px; font-weight: 600;">
+                                                    <span style="font-size: 12px; font-weight: 600;"
+                                                        v-if="
+                                                            Object.keys(
+                                                                data.sales_contract
+                                                            ).length != 1 &&
+                                                            gd_key + 1 !=
+                                                                Object.keys(
+                                                                    data.sales_contract
+                                                                ).length
+                                                        "
+                                                    >
+                                                        &
+                                                    </span>
+                                                </span>
+                                            </span>.
+                                        </p>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <div class="w-100">
+                                            <table
+                                                class="table table-sm table-bordered "
+                                                style="display: table"
+                                            >
+                                                <thead>
+                                                    <tr >
+                                                        <th scope="col" style="border-color: black;">LC NO</th>
+                                                        <th scope="col" style="border-color: black;">LC DATE</th>
+                                                        <th scope="col" style="border-color: black;">ITEMS</th>
+                                                        <th scope="col" style="border-color: black;">VALUE</th>                                                        
+                                                        <th scope="col" style="border-color: black;">SUPPLIER NAME</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td
+                                                            colspan="5"
+                                                            style="
+                                                                text-align: center;
+                                                            "
+                                                            v-if="
+                                                                fields.btb
+                                                                    .length == 0
+                                                            "
+                                                        >
+                                                            No L/C Found
+                                                        </td>
+                                                    </tr>
+                                                    <tr
+                                                        v-for="(
+                                                            btb_item, index
+                                                        ) in fields.btb"
+                                                        :key="index"
+                                                    >
+                                                        <td>{{ btb_item.lc_number }}</td>
+                                                        <td>{{ btb_item.lc_date }}</td>
+                                                        <td>{{ btb_item.btb_item_name }}</td>
+                                                        <td>
+                                                            {{ btb_item.lc_currency === "USD" ? "$" : "৳" }}
+                                                            {{ btb_item.total_amend_amount }}
+                                                        </td>                                                        
+                                                        <td>{{ btb_item.sup_name }}</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <p style="font-weight: 600">
+                                            FOR {{ data.unit.hr_unit_name }}
+                                        </p>
+
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+
+
+                                        <div class="d-flex justify-content-between">
+                                            <div class="p-2" style="font-weight: 600; border-top: 2px dotted;">Authorized Signature</div>
+                                            <div class="p-2" style="font-weight: 600; border-top: 2px dotted;">Authorized Signature</div>
+                                        </div>
+
+
+                                        
+                                    </div>
+                                </div>
+                                
+                            </div>
+                            <div class="col" v-else-if="data.sales_contract[0].lc_open_bank_id==41">
+                                <div class="row fixed-a4-height">
+                                    <div class="col">
+                                        <br>
+                                        <br>
+                                        <div class="d-flex justify-content-between">
+                                            <div class="p-2" style="font-weight: 600;">REF NO:</div>
+                                            <div class="py-2" style="padding-right: 100px; font-weight: 600;">DATE:</div>
+                                        </div>
+                                        <br>
+                                        <br>
+                                        <br>
+                                        <br>
+                                        <br/>
+                                        <br/>
+                                        <p style="font-weight: 600 !important; text-align: center;">
+                                            <span style=" border-bottom: 2px solid black;">BACK TO BACK CERTIFICATE</span> 
+                                        </p>
+                                        <br>
+                                        <br>
+                                        <br>
+                                        <br>
+                                        <p style="font-weight: 600;">
+                                            THIS IS TO CERTIFY THAT WE HAVE OPENED THE FOLLOWING BACK TO BACK L/C AT THE REQUEST OF {{ data.unit.hr_unit_name }}, {{ data.unit.hr_unit_address }} AGAINST LINE OF EXPORT L/C NO: 
+                                            <span v-for="(gd, gd_key) in Object.values(
+                                                    data.sales_contract
+                                                )"
+                                                :key="gd_key"
+                                                style="font-size: 12px; font-weight: 600;"
+                                            >
+                                                #{{ gd.lc_contract_no }} dated
+                                                {{ gd.contract_issue_date }}
+                                                Value {{ gd.currency_name
+                                                }}{{ gd.currency_symbol
+                                                }}{{ gd.initial_value }}
+                                                <span style="font-size: 12px; font-weight: 600;"
+                                                    v-if="
+                                                        gd_key !=
+                                                            Object.keys(
+                                                                data.sales_contract
+                                                            ).length -
+                                                                2 &&
+                                                        gd_key + 1 !=
+                                                            Object.keys(
+                                                                data.sales_contract
+                                                            ).length
+                                                    "
+                                                    >,
+                                                </span>
+                                                <span v-else style="font-size: 12px; font-weight: 600;">
+                                                    <span style="font-size: 12px; font-weight: 600;"
+                                                        v-if="
+                                                            Object.keys(
+                                                                data.sales_contract
+                                                            ).length != 1 &&
+                                                            gd_key + 1 !=
+                                                                Object.keys(
+                                                                    data.sales_contract
+                                                                ).length
+                                                        "
+                                                    >
+                                                        &
+                                                    </span>
+                                                </span>
+                                            </span>.
+                                            DETAILS ARE AS FOLLOWS:-
+                                        </p>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <div class="w-100">
+                                            <table
+                                                class="table table-sm table-bordered "
+                                                style="display: table"
+                                            >
+                                                <thead>
+                                                    <tr >
+                                                        <th scope="col" style="border-color: black;">BB L/C</th>
+                                                        <th scope="col" style="border-color: black;">DATE</th>
+
+                                                        <th scope="col" style="border-color: black;">
+                                                            VALUE IN 
+                                                            <span v-if="fields.btb.length>0">
+                                                                {{ fields.btb[0].lc_currency }}
+                                                                {{ fields.btb[0].lc_currency === "USD" ? "$" : "৳" }}
+                                                            </span>
+                                                        </th>
+                                                        <th scope="col" style="border-color: black;">
+                                                            DESCRIPTION OF GOODS
+                                                        </th>
+                                                        <th scope="col" style="border-color: black;">
+                                                            NAME OF SUPPLIER
+                                                        </th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td
+                                                            colspan="5"
+                                                            style="
+                                                                text-align: center;
+                                                            "
+                                                            v-if="
+                                                                fields.btb
+                                                                    .length == 0
+                                                            "
+                                                        >
+                                                            No L/C Found
+                                                        </td>
+                                                    </tr>
+                                                    <tr
+                                                        v-for="(
+                                                            btb_item, index
+                                                        ) in fields.btb"
+                                                        :key="index"
+                                                    >
+                                                        <td>{{ btb_item.lc_number }}</td>
+                                                        <td>{{ btb_item.lc_date }}</td>
+                                                        <td>
+                                                            {{ btb_item.lc_currency === "USD" ? "$" : "৳" }}
+                                                            {{ btb_item.total_amend_amount }}
+                                                        </td>
+                                                        <td>
+                                                            {{
+                                                                btb_item.btb_item_name
+                                                            }}
+                                                        </td>
+                                                        
+                                                        <td>
+                                                            {{
+                                                                btb_item.sup_name
+                                                            }}
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <p style="font-weight: 600">
+                                            (This certificate has been issued at the request of the customer for his/her/their sole use. The responsibility of the bank and its officials are limited to the contents of this certificate only. Any liability, cost and consequences, misuse therefore by anyone will be borne by the customer only, Bank will not be held liable in any way.)
+                                        </p>
+
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+
+
+                                        <div class="d-flex justify-content-between">
+                                            <div class="p-2" style="font-weight: 600; border-top: 2px dotted;">Authorized Signature</div>
+                                            <div class="p-2" style="font-weight: 600; border-top: 2px dotted;">Authorized Signature</div>
+                                        </div>
+
+
+                                        
+                                    </div>
+                                </div>
+                                
+                            </div>
+                            <div class="col" v-else>
                                 <div class="row">
                                     <div class="col">
                                         <div
                                             style="text-align: right !important"
                                         >
-                                           
+                                            <img class="" :src="image_src" alt="Image Not Found" style="max-height: 100px;margin-right: 20px;"/>
                                         </div>
                                     </div>
                                 </div>
@@ -42,18 +366,19 @@
                                     <div class="col">
                                         <p style="font-weight: 600">
                                             {{
-                                                fields.selected_file.file_no
-                                            }}/{{
+                                                data.file.file_no
+                                            }}
+                                            /{{
+                                                data.sales_contract[0]
+                                                    .b_shortname
+                                            }}
+                                            /{{
                                                 data.sales_contract[0]
                                                     .short_code
                                             }}/{{
-                                                data.sales_contract[0]
-                                                    .b_shortname
-                                            }}/{{
                                                 date
                                                     .getFullYear()
-                                                    .toString()
-                                                    .substr(-2)
+                                                    
                                             }}
                                         </p>
                                         <br />
@@ -70,12 +395,7 @@
                                             }}
                                         </p>
 
-                                        <p>
-                                            {{
-                                                data.sales_contract[0]
-                                                    .bank_address
-                                            }}
-                                        </p>
+                                        <p v-html="data.sales_contract[0].bank_address"></p>
                                         <br />
                                         <br />
                                         <p style="font-weight: 600 !important">
@@ -89,7 +409,7 @@
                                         <p>
                                             We need a certificate on your letter
                                             head for obtaining UD Amendment from
-                                            BGMEA. This certificate is against
+                                            BGMEA. This certificate is against Export LC/Sales 
                                             contract number
                                             <span
                                                 v-for="(
@@ -98,7 +418,7 @@
                                                     data.sales_contract
                                                 )"
                                                 :key="gd_key"
-                                                style="font-size: 10px"
+                                                style="font-size: 12px"
                                             >
                                                 #{{ gd.lc_contract_no }} dated
                                                 {{ gd.contract_issue_date }}
@@ -106,7 +426,7 @@
                                                 }}{{ gd.currency_symbol
                                                 }}{{ gd.initial_value }}
                                                 <span
-                                                    style="font-size: 10px"
+                                                    style="font-size: 12px"
                                                     v-if="
                                                         gd_key !=
                                                             Object.keys(
@@ -122,7 +442,7 @@
                                                 </span>
                                                 <span v-else>
                                                     <span
-                                                        style="font-size: 10px"
+                                                        style="font-size: 12px"
                                                         v-if="
                                                             Object.keys(
                                                                 data.sales_contract
@@ -291,6 +611,252 @@
                                     </div>
                                 </div>
                             </div>
+                            <div class="col" v-if="data.sales_contract[0].lc_open_bank_id=='12'" style="page-break-before: always;">
+                                <div class="row">
+                                    <div class="col">
+                                        <div
+                                            style="text-align: right !important"
+                                        >
+                                            <img class="" :src="image_src" alt="Image Not Found" style="max-height: 100px;margin-right: 20px;"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row fixed-a4-height">
+                                    <div class="col">
+                                        <p style="font-weight: 600">
+                                            {{
+                                                data.file.file_no
+                                            }}
+                                            /{{
+                                                data.sales_contract[0]
+                                                    .b_shortname
+                                            }}
+                                            /{{
+                                                data.sales_contract[0]
+                                                    .short_code
+                                            }}/{{
+                                                date
+                                                    .getFullYear()
+                                                    
+                                            }}
+                                        </p>
+                                        <br />
+                                        <p>
+                                            {{ month[date.getMonth()] }}
+                                            {{ date.getDate() }} ,
+                                            {{ date.getFullYear() }}
+                                        </p>
+                                        <br />
+                                        <p>The Manager,</p>
+                                        <p>
+                                            {{
+                                                data.sales_contract[0].bank_name
+                                            }}
+                                        </p>
+
+                                        <p v-html="data.sales_contract[0].bank_address"></p>
+                                        <br />
+                                        <br />
+                                        <p style="font-weight: 600 !important">
+                                            Subject: Certification of Photocopy documents (Sales Contract).
+                                        </p>
+                                        <br />
+                                        <br />
+                                        <p>Dear Sir,</p>
+                                        <br />
+                                        <br/>
+                                        
+                                        <br/>
+                                        <br />
+                                        <p>
+                                            Kindly certify the enclosed photocopy documents for BGMEA UD making purpose.
+                                            
+                                        </p>
+                                        <br/>
+                                        
+                                        <br/>
+
+                                      
+
+                                        <br />
+                                        <br />
+                                        <p>Thanking you,</p>
+                                        <br />
+                                        <p>Yours faithfully,</p>
+                                        <p>
+                                            For
+                                            {{ data.unit.hr_unit_name }}
+                                        </p>
+                                        <br />
+                                        <br />
+                                        <br />
+                                        <br />
+
+                                        <p class="bt-1">
+                                            (Authorized Signature)
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="content-footer-part">
+                                    <div
+                                        class="row bb-2"
+                                        style="font-style: italic"
+                                    >
+                                        <p>
+                                            {{ data.unit.hr_unit_name }}
+                                        </p>
+                                    </div>
+                                    <div class="row footer-address-section">
+                                        <div class="col br-2">
+                                            <p>
+                                                Factory:{{
+                                                    data.unit.hr_unit_address
+                                                }}
+                                            </p>
+                                            <p>
+                                                {{
+                                                    data.unit.hr_unit_telephone
+                                                }}
+                                            </p>
+                                            <p>Email:mbmcomm@mbmdhaka.com</p>
+                                        </div>
+                                        <div class="col">
+                                            <p>
+                                                Corporate Office: Plot: # 1358,
+                                                Road # 50 (old),9 (new)
+                                            </p>
+                                            <p>
+                                                Avenue # 11, Mirpur DOHS,Dhaka,
+                                                PABX: +8809611 411 411
+                                            </p>
+                                            <p>Email:info@mbmdhaka.com</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col" v-else-if="data.sales_contract[0].lc_open_bank_id=='13'" style="page-break-before: always;">
+                                <div class="row">
+                                    <div class="col">
+                                        <div
+                                            style="text-align: right !important"
+                                        >
+                                            <img class="" :src="image_src" alt="Image Not Found" style="max-height: 100px;margin-right: 20px;"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row fixed-a4-height">
+                                    <div class="col">
+                                        <p style="font-weight: 600">
+                                            {{
+                                                data.file.file_no
+                                            }}
+                                            /{{
+                                                data.sales_contract[0]
+                                                    .b_shortname
+                                            }}
+                                            /{{
+                                                data.sales_contract[0]
+                                                    .short_code
+                                            }}/{{
+                                                date
+                                                    .getFullYear()
+                                                    
+                                            }}
+                                        </p>
+                                        <br />
+                                        <p>
+                                            {{ month[date.getMonth()] }}
+                                            {{ date.getDate() }} ,
+                                            {{ date.getFullYear() }}
+                                        </p>
+                                        <br />
+                                        <p>The Manager,</p>
+                                        <p>
+                                            {{
+                                                data.sales_contract[0].bank_name
+                                            }}
+                                        </p>
+
+                                        <p v-html="data.sales_contract[0].bank_address"></p>
+                                        <br />
+                                        <br />
+                                        <p style="font-weight: 600 !important">
+                                            Subject: Certification of Photocopy documents (LC & PI).
+                                        </p>
+                                        <br />
+                                        <br />
+                                        <p>Dear Sir,</p>
+                                        <br />
+                                        <br/>
+                                        
+                                        <br/>
+                                        <br />
+                                        <p>
+                                            Kindly certify the enclosed photocopy documents for BGMEA UD making purpose.
+                                            
+                                        </p>
+                                        <br/>
+                                        
+                                        <br/>
+
+                                      
+
+                                        <br />
+                                        <br />
+                                        <p>Thanking you,</p>
+                                        <br />
+                                        <p>Yours faithfully,</p>
+                                        <p>
+                                            For
+                                            {{ data.unit.hr_unit_name }}
+                                        </p>
+                                        <br />
+                                        <br />
+                                        <br />
+                                        <br />
+
+                                        <p class="bt-1">
+                                            (Authorized Signature)
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="content-footer-part">
+                                    <div
+                                        class="row bb-2"
+                                        style="font-style: italic"
+                                    >
+                                        <p>
+                                            {{ data.unit.hr_unit_name }}
+                                        </p>
+                                    </div>
+                                    <div class="row footer-address-section">
+                                        <div class="col br-2">
+                                            <p>
+                                                Factory:{{
+                                                    data.unit.hr_unit_address
+                                                }}
+                                            </p>
+                                            <p>
+                                                {{
+                                                    data.unit.hr_unit_telephone
+                                                }}
+                                            </p>
+                                            <p>Email:mbmcomm@mbmdhaka.com</p>
+                                        </div>
+                                        <div class="col">
+                                            <p>
+                                                Corporate Office: Plot: # 1358,
+                                                Road # 50 (old),9 (new)
+                                            </p>
+                                            <p>
+                                                Avenue # 11, Mirpur DOHS,Dhaka,
+                                                PABX: +8809611 411 411
+                                            </p>
+                                            <p>Email:info@mbmdhaka.com</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -393,6 +959,62 @@ export default {
             });
 
             print.render(document.getElementById("printArea"));
+        },
+        downloadBtbCertificateDoc() {
+            var bootstrap = window.location.origin + "/assets/css/bootstrap-5-2-0.css";
+            var btb_certificate_css = window.location.origin + "/assets/css/print/commercial/btb-cirtificate-report.css";
+            var css = "";
+            var btb_css = "";
+
+            $.ajax({
+                url: bootstrap,
+                type: "GET",
+                async: false
+            }).done(function (data) {
+                css += data;
+            })
+            $.ajax({
+                url: btb_certificate_css,
+                type: "GET",
+                async: false
+            }).done(function (data) {
+                btb_css += data;
+            })
+            var preHtml = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Export HTML To Doc</title></head><body>";
+            preHtml += '<style type="text/css">' + css + '</style>'
+            preHtml += '<style type="text/css">' + btb_css + '</style>'
+            var postHtml = "</body></html>";
+            var html = preHtml + document.getElementById("printArea").innerHTML + postHtml;
+
+            var blob = new Blob(['\ufeff', html], {
+                type: 'application/msword'
+            });
+
+            // Specify link url
+            var url = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(html);
+
+            // Specify file name
+            var filename = 'btb_certificate.doc';
+
+            // Create download link element
+            var downloadLink = document.createElement("a");
+
+            document.body.appendChild(downloadLink);
+
+            if (navigator.msSaveOrOpenBlob) {
+                navigator.msSaveOrOpenBlob(blob, filename);
+            } else {
+                // Create a link to the file
+                downloadLink.href = url;
+
+                // Setting the file name
+                downloadLink.download = filename;
+
+                //triggering the function
+                downloadLink.click();
+            }
+
+            document.body.removeChild(downloadLink);
         },
     },
 

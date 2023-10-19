@@ -1512,10 +1512,9 @@ class ExportEntryController extends Controller
             $pack_sizes = collect($packing_list)->groupBy('po_no');
             $packing_data = collect($packing_list)->sortBy('headline_sorting')->groupBy('po_no')->map(function ($p,$po_no) use ($pack_sizes) {
                 $packing_list = (object) [];
-
                 $psize = isset($pack_sizes[$po_no]) ? $pack_sizes[$po_no] : [];
-
-                $sizes = count($psize) > 0 ? collect($psize)->sortBy('size')->pluck('size')->unique()->all() : [];
+                $sizes = count($psize) > 0 ? collect($psize)->sortBy('size')->pluck('size')->unique()->values()->all() : [];
+                sort($sizes,SORT_NUMERIC);
                 $packing_list->sizes = $sizes;
                 $packing_list->sizes_count = count($sizes);
                 $heading = collect($p)->groupBy('headline')->map(function ($h,$hl) use ($psize, $sizes) {

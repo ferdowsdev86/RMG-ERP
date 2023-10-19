@@ -4,7 +4,7 @@
             <div class="panel-body pb-0">
                 <div class="row">
                     <!-- Left Side Start:: Search Input Fileds -->
-                    <div class="col-sm-8 report-top-section" style="z-index:999;">
+                    <div class="col-sm-8 report-top-section" >
                         <!-- Start :: File No. Select Box -->
                         <div
                             class="row"

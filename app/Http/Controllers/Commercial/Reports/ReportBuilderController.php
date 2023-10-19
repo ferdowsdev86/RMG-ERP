@@ -7718,15 +7718,16 @@ class ReportBuilderController extends Controller
 
     public function getBtbCertificateReport($input)
     {
-        $data['sales_contract']=DB::table('cm_sales_contract as a')
+        $data['sales_contract'] = DB::table('cm_sales_contract as a')
         ->leftJoin('currencies as b', 'a.currency_id', 'b.id')
-        ->leftJoin('bank_branch as c', 'a.lc_bank_branch_id', '=', 'c.id')
-        ->leftJoin('bank as d', 'a.lc_open_bank_id', '=', 'd.id')
-        ->leftJoin('mr_buyer as e', 'a.mr_buyer_b_id', '=', 'e.b_id')
-        ->where('a.file_no_id',$input['file_no'])
-        ->select('a.*', 'b.currency_name','b.currency_symbol','c.address as bank_address','d.bank_name', 'd.short_code','e.b_shortname')
-        ->get();
-        $data['unit']=unit_by_id()[$data['sales_contract']->first()->hr_unit_id??null]??null;
+            ->leftJoin('bank_branch as c', 'a.lc_bank_branch_id', '=', 'c.id')
+            ->leftJoin('bank as d', 'a.lc_open_bank_id', '=', 'd.id')
+            ->leftJoin('mr_buyer as e', 'a.mr_buyer_b_id', '=', 'e.b_id')
+            ->where('a.file_no_id', $input['file_no'])
+            ->select('a.*', 'b.currency_name', 'b.currency_symbol', 'c.address as bank_address', 'd.bank_name', 'd.short_code', 'e.b_shortname')
+            ->get();
+        $data['file'] = DB::table('cm_file')->where('id', $input['file_no'])->first();
+        $data['unit'] = unit_by_id()[$data['sales_contract']->first()->hr_unit_id ?? null] ?? null;
 
         return $data;
     }
@@ -7786,7 +7787,13 @@ class ReportBuilderController extends Controller
     {
         $btb = DB::table('mbmcomm.btb_master as a')
         ->leftJoin('mr_supplier as b','a.mr_supplier_id','=','b.sup_id')
-        ->select('a.*','b.sup_name')
+        ->select('a.*','b.sup_name', DB::raw("CASE WHEN a.mr_cat_id = '2,3' THEN 'ACCESSORIES'
+        WHEN a.mr_cat_id = '1' THEN 'FABRIC'
+        WHEN a.mr_cat_id = '2' THEN 'ACCESSORIES'
+        WHEN a.mr_cat_id = '3' THEN 'ACCESSORIES'
+        WHEN a.mr_cat_id = '4' THEN 'MACHINE'
+        WHEN a.mr_cat_id = '5' THEN 'CHEMICAL'
+        ELSE 'FABRIC & ACCESSORIES' END AS btb_item_name"))
         ->where('a.file_id', $file_id)
         ->get();
         $btb_child = DB::table('mbmcomm.btb_child')->whereIn('btb_master_id', $btb->pluck('id'))->get();

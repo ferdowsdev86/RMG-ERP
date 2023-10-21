@@ -132,17 +132,18 @@
                                                 Date
                                             </th>
                                             <th scope="col">Currency</th>
-                                            <th scope="col">Previou Value</th>
+                                            <th scope="col">Previous Value</th>
                                             <th scope="col">Present Value</th>
+                                            <th scope="col">Bank</th>
                                             <th scope="col">Beneficiary</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr>
                                             <td
-                                                colspan="7"
+                                                colspan="8"
                                                 style="text-align: center"
-                                                v-if="fields.btb.length == 0"
+                                                v-if="btb_certificate_btb.length == 0"
                                             >
                                                 No L/C Found
                                             </td>
@@ -150,7 +151,7 @@
                                         <tr
                                             v-for="(
                                                 btb_item, index
-                                            ) in fields.btb"
+                                            ) in btb_certificate_btb"
                                             :key="index"
                                         >
                                             <td>{{ btb_item.lc_number }}</td>
@@ -161,6 +162,7 @@
                                             </td>
                                             <td>{{ btb_item.previous_value }}</td>
                                             <td>{{ btb_item.total_amend_amount }}</td>
+                                            <td>{{ btb_item.bank_short_code }}</td>
                                             <td>{{ btb_item.sup_name }}</td>
                                         </tr>
                                     </tbody>
@@ -968,15 +970,16 @@
                                                 Date
                                             </th>
                                             <th scope="col">Currency</th>
-                                            <th scope="col">Previou Value</th>
+                                            <th scope="col">Previous Value</th>
                                             <th scope="col">Present Value</th>
+                                            <th scope="col">Bank</th>
                                             <th scope="col">Beneficiary</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr>
                                             <td
-                                                colspan="8"
+                                                colspan="9"
                                                 style="text-align: center"
                                                 v-if="btb.length == 0"
                                             >
@@ -1004,6 +1007,7 @@
                                             </td>
                                             <td>{{ btb_item.previous_value }}</td>
                                             <td>{{ btb_item.total_amend_amount }}</td>
+                                            <td>{{ btb_item.bank_short_code }}</td>
                                             <td>{{ btb_item.sup_name }}</td>
                                         </tr>
                                     </tbody>
@@ -1067,6 +1071,7 @@ export default {
     name: "CommercialReport",
     data() {
         return {
+            btb_certificate_btb: [],
             base_url: window.location.origin,
             errors: [],
             reportShow: true,
@@ -1472,13 +1477,16 @@ export default {
                 }
             }
             if (
-                this.fields.report_type === "btb_certificate"||
+                this.fields.report_type === "btb_certificate" ||
                 this.fields.report_type === "Shipping_Guarantee_Submission"
             ) {
-                if (this.fields.btb.length==0) {
+                this.fields.btb = this.btb_certificate_btb;
+                if (this.fields.btb.length == 0) {
                     flag = false;
                     $.notify("L/C Is Required!", "error");
                 } else {
+                    this.fields.btb_id = this.fields.btb.map(o => o['id']);
+                    this.fields.btb = [];
                     flag = true;
                 }
             }
@@ -2350,16 +2358,17 @@ export default {
                     loading(false);
                 });
         },
-        selected_lc(){
-            this.fields.btb=[];
+        selected_lc() {
+            this.fields.btb = [];
             Object.values(this.btb).forEach((item) => {
-                if(item.check==true){
+                if (item.check == true) {
                     this.fields.btb.push(item);
                 }
             });
+            this.btb_certificate_btb = this.fields.btb;
             this.files.find((value, index) => {
-                if(value.id==this.fields.file_no){
-                    this.fields.selected_file=value
+                if (value.id == this.fields.file_no) {
+                    this.fields.selected_file = value
                 }
             });
             this.dialog = false;

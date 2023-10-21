@@ -7874,6 +7874,39 @@ class ReportBuilderController extends Controller
         $data['file'] = DB::table('cm_file')->where('id', $input['file_no'])->first();
         $data['unit'] = unit_by_id()[$data['sales_contract']->first()->hr_unit_id ?? null] ?? null;
 
+
+
+
+
+        $btb = DB::table('mbmcomm.btb_master as a')
+        ->leftJoin('mr_supplier as b', 'a.mr_supplier_id', '=', 'b.sup_id')
+        ->select('a.*', 'b.sup_name', DB::raw("CASE WHEN a.mr_cat_id = '2,3' THEN 'ACCESSORIES'
+        WHEN a.mr_cat_id = '1' THEN 'FABRIC'
+        WHEN a.mr_cat_id = '2' THEN 'ACCESSORIES'
+        WHEN a.mr_cat_id = '3' THEN 'ACCESSORIES'
+        WHEN a.mr_cat_id = '4' THEN 'MACHINE'
+        WHEN a.mr_cat_id = '5' THEN 'CHEMICAL'
+        ELSE 'FABRIC & ACCESSORIES' END AS btb_item_name"))
+        ->whereIn('a.id', $input['btb_id'])
+        ->get();
+        $btb_child = DB::table('mbmcomm.btb_child')->whereIn('btb_master_id', $btb->pluck('id'))->get();
+        collect($btb)->map(function ($q) use ($btb_child) {
+            $ammend = $btb_child->where('btb_master_id', $q->id);
+            $ammend_last = $ammend->last();
+            $q->previous_value = 'NA';
+            if ($ammend_last && $ammend->count() != 1) {
+                if ($ammend_last->amend_reason == 'Decrease') {
+                    $q->previous_value = (((float)$q->total_amend_amount) ?? 0) + (((float)$ammend_last->amount) ?? 0);
+                    $q->previous_value = number_format($q->previous_value, 2, '.', '');
+                } else {
+                    $q->previous_value = (((float)$q->total_amend_amount) ?? 0) - (((float)$ammend_last->amount) ?? 0);
+                    $q->previous_value = number_format($q->previous_value, 2, '.', '');
+                }
+            }
+            return $q;
+        });
+        $data['btb'] = $btb;
+
         return $data;
     }
 
@@ -7928,11 +7961,11 @@ class ReportBuilderController extends Controller
         return response()->json($files);
     }
 
-    public function btb_list($file_id,Request $request)
+    public function btb_list($file_id, Request $request)
     {
         $btb = DB::table('mbmcomm.btb_master as a')
-        ->leftJoin('mr_supplier as b','a.mr_supplier_id','=','b.sup_id')
-        ->select('a.*','b.sup_name', DB::raw("CASE WHEN a.mr_cat_id = '2,3' THEN 'ACCESSORIES'
+        ->leftJoin('mr_supplier as b', 'a.mr_supplier_id', '=', 'b.sup_id')
+        ->select('a.*', 'b.sup_name', DB::raw("CASE WHEN a.mr_cat_id = '2,3' THEN 'ACCESSORIES'
         WHEN a.mr_cat_id = '1' THEN 'FABRIC'
         WHEN a.mr_cat_id = '2' THEN 'ACCESSORIES'
         WHEN a.mr_cat_id = '3' THEN 'ACCESSORIES'
@@ -7940,19 +7973,23 @@ class ReportBuilderController extends Controller
         WHEN a.mr_cat_id = '5' THEN 'CHEMICAL'
         ELSE 'FABRIC & ACCESSORIES' END AS btb_item_name"))
         ->where('a.file_id', $file_id)
-        ->get();
+            ->get();
+        $bank = DB::table('cm_sales_contract as s')->select('b.short_code as bank_short_code')->leftJoin('bank as b', 's.lc_open_bank_id', 'b.id')->where('s.file_no_id', $file_id)->first();
         $btb_child = DB::table('mbmcomm.btb_child')->whereIn('btb_master_id', $btb->pluck('id'))->get();
-        collect($btb)->map(function($q) use($btb_child){
+        collect($btb)->map(function ($q) use ($btb_child, $bank) {
             $ammend = $btb_child->where('btb_master_id', $q->id);
             $ammend_last = $ammend->last();
             $q->previous_value = 'NA';
-            if($ammend_last && $ammend->count()!=1){
-                if($ammend_last->amend_reason=='Decrease'){
-                    $q->previous_value =(((float)$q->total_amend_amount)??0)+(((float)$ammend_last->amount)??0);
-                }else{
-                    $q->previous_value =(((float)$q->total_amend_amount)??0)-(((float)$ammend_last->amount)??0);
+            if ($ammend_last && $ammend->count() != 1) {
+                if ($ammend_last->amend_reason == 'Decrease') {
+                    $q->previous_value = (((float)$q->total_amend_amount) ?? 0) + (((float)$ammend_last->amount) ?? 0);
+                    $q->previous_value = number_format($q->previous_value, 2, '.', '');
+                } else {
+                    $q->previous_value = (((float)$q->total_amend_amount) ?? 0) - (((float)$ammend_last->amount) ?? 0);
+                    $q->previous_value = number_format($q->previous_value, 2, '.', '');
                 }
             }
+            $q->bank_short_code = $bank->bank_short_code ?? null;
             return $q;
         });
 

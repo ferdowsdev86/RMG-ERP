@@ -131,7 +131,7 @@
                                                                 text-align: center;
                                                             "
                                                             v-if="
-                                                                fields.btb
+                                                                data.btb
                                                                     .length == 0
                                                             "
                                                         >
@@ -141,7 +141,7 @@
                                                     <tr
                                                         v-for="(
                                                             btb_item, index
-                                                        ) in fields.btb"
+                                                        ) in data.btb"
                                                         :key="index"
                                                     >
                                                         <td>{{ btb_item.lc_number }}</td>
@@ -268,9 +268,9 @@
 
                                                         <th scope="col" style="border-color: black;">
                                                             VALUE IN 
-                                                            <span v-if="fields.btb.length>0">
-                                                                {{ fields.btb[0].lc_currency }}
-                                                                {{ fields.btb[0].lc_currency === "USD" ? "$" : "৳" }}
+                                                            <span v-if="data.btb.length>0">
+                                                                {{ data.btb[0].lc_currency }}
+                                                                {{ data.btb[0].lc_currency === "USD" ? "$" : "৳" }}
                                                             </span>
                                                         </th>
                                                         <th scope="col" style="border-color: black;">
@@ -289,7 +289,7 @@
                                                                 text-align: center;
                                                             "
                                                             v-if="
-                                                                fields.btb
+                                                                data.btb
                                                                     .length == 0
                                                             "
                                                         >
@@ -299,7 +299,7 @@
                                                     <tr
                                                         v-for="(
                                                             btb_item, index
-                                                        ) in fields.btb"
+                                                        ) in data.btb"
                                                         :key="index"
                                                     >
                                                         <td>{{ btb_item.lc_number }}</td>
@@ -472,7 +472,7 @@
                                                         </th>
 
                                                         <th scope="col" style="border-color: black;">
-                                                            Previou Value
+                                                            Previous Value
                                                         </th>
                                                         <th scope="col" style="border-color: black;">
                                                             Present Value
@@ -490,7 +490,7 @@
                                                                 text-align: center;
                                                             "
                                                             v-if="
-                                                                fields.btb
+                                                                data.btb
                                                                     .length == 0
                                                             "
                                                         >
@@ -500,7 +500,7 @@
                                                     <tr
                                                         v-for="(
                                                             btb_item, index
-                                                        ) in fields.btb"
+                                                        ) in data.btb"
                                                         :key="index"
                                                     >
                                                         <td>

@@ -48,6 +48,7 @@ class FocTrackingController extends Controller
             $q->supplier_name = $supplier[$q->supplier_id]->sup_name ?? null;
             $q->status = $import_foc->contains('mr_foc_id', $q->id);
             $q->delivery_date = $import_foc[$q->id]->delivery_date ?? null;
+            $q->approximate_delivery_date = $import_foc[$q->id]->approximate_delivery_date ?? null;
             $q->challan_no = $import_foc[$q->id]->challan_no ?? null;
             $q->delivery_unit = isset($import_foc[$q->id]->unit_id) ? $unit[$import_foc[$q->id]->unit_id]->hr_unit_short_name : null;
             return $q;

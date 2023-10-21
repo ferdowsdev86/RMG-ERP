@@ -691,6 +691,14 @@
                                                 errors.delivery_date[0]
                                             }}</small>
                                         </div>
+                                        <div class="form-group has-float-label">
+                                            <input type="date" class="form-control" id="approximate_delivery_date"
+                                                v-model="fields.approximate_delivery_date">
+                                            <label for="approximate_delivery_date">Approximate Delivery Date</label>
+                                            <small v-if="errors.approximate_delivery_date" class="text-danger">{{
+                                                errors.approximate_delivery_date[0]
+                                            }}</small>
+                                        </div>
 
                                         <div class="form-group has-float-label">
                                             <v-select id="unit_id" class="select-data" v-model="fields.unit_id"
@@ -1655,6 +1663,14 @@ export default {
                     divider: true,
                 },
                 {
+                    text: "AP. Delivery DT",
+                    value: "approximate_delivery_date",
+                    align: "center",
+                    // width: "60px",
+                    filterable: true,
+                    divider: true,
+                },
+                {
                     text: "Actions",
                     value: "actions",
                     // width: "100px",
@@ -1846,6 +1862,7 @@ export default {
                 examine_date: '',
                 assesment_date: '',
                 delivery_date: '',
+                approximate_delivery_date: '',
                 fac_arrive_date: '',
                 cbm: '',
                 shipment_date: '',
@@ -1964,6 +1981,7 @@ export default {
                 examine_date: item.examine_date,
                 assesment_date: item.assesment_date,
                 delivery_date: item.delivery_date,
+                approximate_delivery_date: item.approximate_delivery_date,
                 fac_arrive_date: item.fac_arrive_date,
                 cbm: item.cbm,
                 shipment_date: item.shipment_date,
@@ -2064,6 +2082,7 @@ export default {
                         this.filteredData[k].examine_date = res.data.value.examine_date;
                         this.filteredData[k].assesment_date = res.data.value.assesment_date;
                         this.filteredData[k].delivery_date = res.data.value.delivery_date;
+                        this.filteredData[k].approximate_delivery_date = res.data.value.approximate_delivery_date;
                         this.filteredData[k].fac_arrive_date = res.data.value.fac_arrive_date;
                         this.filteredData[k].cbm = res.data.value.cbm;
                         this.filteredData[k].shipment_date = res.data.value.shipment_date;

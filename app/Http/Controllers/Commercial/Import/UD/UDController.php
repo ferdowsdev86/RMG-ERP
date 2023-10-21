@@ -92,7 +92,7 @@ class UDController extends Controller
                     }
                     if(count($ud_amend_pi) > 0)
                     {
-                        $cm_pi_details_ids = collect($request->pi_items)->pluck('cm_pi_details_id')->unique()->all();
+                        $cm_pi_details_ids = collect($pi_items)->pluck('cm_pi_details_id')->unique()->all();
                         UdAmendPI::insert($ud_amend_pi);
                         if(count($cm_pi_details_ids) > 0)
                         {
@@ -106,20 +106,15 @@ class UDController extends Controller
                     $ud_amend_foc = [];
                     foreach ($foc_items as $value) {
                         $ud_amend_foc[] = collect($value)->only(['sales_contract_id','import_foc_id','mr_foc_id',
-                        'import_foc_item_id','order_id','mr_cat_item_id','mr_cat_item_mcat_id',
+                        'import_foc_item_id','order_id','mr_cat_item_id','mr_cat_item_mcat_id','stl_id',
                         'imp_uom_id','garments_qty','consumption', 'imp_qty', 'imp_value'])
                         ->merge(['ud_master_id'=>$ud_master->id,'ud_amend_id'=>$ud_amend->id,'created_at'=>date('Y-m-d H:i:s')])->all();
                     }
 
                     if(count($ud_amend_pi) > 0)
                     {
-                        // $import_foc_ids = collect($request->foc_items)->pluck('import_foc_id')->unique()->all();
                         $import_foc_item_id = collect($request->foc_items)->pluck('import_foc_item_id')->unique()->all();
                         UdAmendFoc::insert($ud_amend_foc);
-                        // if(count($import_foc_ids) > 0)
-                        // {
-                        //     DB::table('mbmcomm.import_foc')->whereIn('id',$import_foc_ids)->update(['ud_status'=>'1']);
-                        // }
                         if(count($import_foc_item_id) > 0)
                         {
                             DB::table('mbmcomm.import_foc_item')->whereIn('id',$import_foc_item_id)->update(['ud_status'=>'1']);
@@ -247,6 +242,7 @@ class UDController extends Controller
         // $data['Accessories']['consumption'] = $data['Fabric']['garments_qty'] > 0 ? number_format($data['Fabric']['imp_qty']/$data['Fabric']['garments_qty'],2,'.','') : 0;
         $data['Accessories']['imp_value'] = number_format(collect($ud_summary['Accessories'])->sum('imp_value'),2,'.','');
         $ud_master->summary = $data;
+
         $ud_master->btb_lcs = collect($ud_amend_pi)->groupBy('btb_master_id')->map(function($q){
             return (object)[
                 'lc_number' => collect($q)->first()->lc_number,
@@ -257,6 +253,7 @@ class UDController extends Controller
         $ud_amend_btb = collect($ud_amend_pi)->groupBy('ud_amend_id')->map(function($q){{
             return collect($q)->pluck('btb_master_id')->unique()->values()->all();
         }});
+
         $ud_amend_pi = collect($ud_amend_pi)->groupBy('ud_amend_id')->map(function($q){
             return (Object)[
                 'Fabric'=> collect($q)->where('category','Fabric')->sortBy('sales_contract_id')->sortBy('sc_amend_id')->sortBy('order_code')->sortBy('btb_master_id')->values(),
@@ -264,7 +261,7 @@ class UDController extends Controller
             ];
         });
 
-        $ud_amend_foc = collect(DB::table('mbmcomm.ud_amend_foc as a')
+        $ud_amend_foc = DB::table('mbmcomm.ud_amend_foc as a')
         ->leftJoin('mbmcomm.import_foc as b', 'a.import_foc_id', 'b.id')
         ->leftJoin('mr_foc as mfc','b.mr_foc_id','mfc.id')
         ->leftJoin('mr_cat_item as e', 'a.mr_cat_item_id', 'e.id')
@@ -275,9 +272,18 @@ class UDController extends Controller
         DB::raw("CASE WHEN a.mr_cat_item_mcat_id = '1' THEN 'Fabric' ELSE 'Accessories' END AS category"),
         'sup.sup_name','o.order_code','mfc.foc_no')
         ->where('a.ud_master_id',$id)
-        ->get())->groupBy('ud_amend_id');
+        ->get();
+        $ud_amend_foc_id = collect($ud_amend_foc)->groupBy('ud_amend_id')->map(function($q){{
+            return collect($q)->pluck('import_foc_id')->unique()->values()->all();
+        }});
+        $ud_amend_foc = collect($ud_amend_foc)->groupBy('ud_amend_id')->map(function($q){
+            return (Object)[
+                'Fabric'=> collect($q)->where('category','Fabric')->values(),
+                'Accessories'=> collect($q)->where('category','Accessories')->values(),
+            ];
+        });
 
-        $ud_master->amends = collect(DB::table('mbmcomm.ud_amend')->where('ud_master_id',$id)->orderBy('amend_no','asc')->get())->map(function($q) use ($ud_amend_pi,$ud_amend_foc,$ud_amend_btb){
+        $ud_master->amends = collect(DB::table('mbmcomm.ud_amend')->where('ud_master_id',$id)->orderBy('amend_no','asc')->get())->map(function($q) use ($ud_amend_pi,$ud_amend_foc,$ud_amend_btb,$ud_amend_foc_id){
             return (object)[
                 'id' => $q->id,
                 'amend_no' => $q->amend_no,
@@ -286,8 +292,8 @@ class UDController extends Controller
                 'summary' => json_decode($q->summary),
                 'pi_items' => isset($ud_amend_pi[$q->id]) ? $ud_amend_pi[$q->id] : (Object)['Fabric'=>[],'Accessories'=>[]],
                 'lc_id' => isset($ud_amend_btb[$q->id]) ? $ud_amend_btb[$q->id] : [],
-                'foc_items' => isset($ud_amend_foc[$q->id]) ? $ud_amend_foc[$q->id] : [],
-                'foc_id' => isset($ud_amend_foc[$q->id]) ? collect($ud_amend_foc[$q->id])->pluck('import_foc_id')->unique()->values()->all() : [],
+                'foc_items' => isset($ud_amend_foc[$q->id]) ? $ud_amend_foc[$q->id] : (Object)['Fabric'=>[],'Accessories'=>[]],
+                'foc_id' => isset($ud_amend_foc_id[$q->id]) ? $ud_amend_foc_id[$q->id] : [],
             ];
         })->values();
 
@@ -329,43 +335,34 @@ class UDController extends Controller
                 $ud_master->update(collect($request->all())->only(['ud_no','ud_date','remarks'])
                 ->merge(['updated_by'=>auth()->user()->id,'summary'=>json_encode($request->summary)])->all());
 
+                // dd(collect($ud_master->amend_pi)->pluck('cm_pi_details_id')->all());
                 // DB::table('cm_sales_contract')->whereIn('id',collect($request->sales_contracts)->pluck('sc_id')->unique()->all())->update(['ud_id'=>$ud_master->id]);
 
                 //Start :: Remove and Update Status Old Data
                 $remove_amend_ids = collect($request->amends)->count() > 0 ? array_diff(collect($ud_master->amends)->pluck('id')->all(),collect($request->amends)->pluck('id')->all()) : [];
-                $remove_amend_pi_ids = collect($request->pi_items)->count() > 0 ? array_diff(collect($ud_master->amend_pi)->pluck('id')->all(),collect($request->pi_items)->pluck('id')->all()) : [];
-                $remove_amend_foc_ids = collect($request->foc_items)->count() > 0 ? array_diff(collect($ud_master->amend_foc)->pluck('id')->all(),collect($request->foc_items)->pluck('id')->all()) : [];
-
-                $amend_pi_ids = collect($ud_master->amend_pi)->whereIn('id',$remove_amend_pi_ids);
-                $pre_import_pi_ids = collect($amend_pi_ids)->pluck('cm_pi_details_id')->unique()->all();
-
-                $amend_foc_ids = collect($ud_master->amend_foc)->whereIn('id',$remove_amend_foc_ids);
-                $pre_import_foc_item_ids = collect($amend_foc_ids)->pluck('import_foc_item_id')->unique()->all();
-
-                if(count($pre_import_pi_ids) > 0)
+                if(count($ud_master->amend_pi) > 0)
                 {
-                    DB::table('cm_pi_details')->whereIn('id',$pre_import_pi_ids)->update(['ud_status'=>'0']);
+                    DB::table('cm_pi_details')->whereIn('id',collect($ud_master->amend_pi)->pluck('cm_pi_details_id')->all())->update(['ud_status'=>'0']);
                 }
-                // if(count($pre_import_manual_pi_ids) > 0)
-                // {
-                //     DB::table('mbmcomm.import_child_manual_pi')->whereIn('id',$pre_import_manual_pi_ids)->update(['ud_status'=>'0']);
-                // }
-                if(count($pre_import_foc_item_ids) > 0)
+                if(count($ud_master->amend_foc) > 0)
                 {
-                    DB::table('mbmcomm.import_foc_item')->whereIn('id',$pre_import_foc_item_ids)->update(['ud_status'=>'0']);
-                }
-                if(count($remove_amend_foc_ids) > 0)
-                {
-                    UdAmendFoc::whereIn('id',$remove_amend_foc_ids)->delete();
-                }
-                if(count($remove_amend_pi_ids) > 0)
-                {
-                    UdAmendPI::whereIn('id',$remove_amend_pi_ids)->delete();
+                    DB::table('mbmcomm.import_foc_item')->whereIn('id',collect($ud_master->amend_foc)->pluck('import_foc_item_id')->all())->update(['ud_status'=>'0']);
                 }
                 if(count($remove_amend_ids) > 0)
                 {
+                    UdAmendFoc::whereIn('ud_amend_id',$remove_amend_ids)->delete();
+                    UdAmendPI::whereIn('ud_amend_id',$remove_amend_ids)->delete();
                     UdAmend::whereIn('id',$remove_amend_ids)->delete();
                 }
+                // dd($remove_amend_ids);
+                // $remove_amend_pi_ids = collect($request->pi_items)->count() > 0 ? array_diff(collect($ud_master->amend_pi)->pluck('id')->all(),collect($request->pi_items)->pluck('id')->all()) : [];
+                // $remove_amend_foc_ids = collect($request->foc_items)->count() > 0 ? array_diff(collect($ud_master->amend_foc)->pluck('id')->all(),collect($request->foc_items)->pluck('id')->all()) : [];
+                // dd();
+                // $amend_pi_ids = collect($ud_master->amend_pi)->whereIn('id',$remove_amend_pi_ids);
+                // $pre_import_pi_ids = collect($amend_pi_ids)->pluck('cm_pi_details_id')->unique()->all();
+
+                // $amend_foc_ids = collect($ud_master->amend_foc)->whereIn('id',$remove_amend_foc_ids);
+                // $pre_import_foc_item_ids = collect($amend_foc_ids)->pluck('import_foc_item_id')->unique()->all();
                 //End :: Remove and Update Status Old Data
 
                 //Start :: Insert Or Update New Data
@@ -378,6 +375,17 @@ class UDController extends Controller
                         $pi_items = collect([]);
                         $pi_items = collect($pi_items)->merge($amend['pi_items']['Fabric']);
                         $pi_items = collect($pi_items)->merge($amend['pi_items']['Accessories']);
+
+                        $foc_items = collect([]);
+                        $foc_items = collect($foc_items)->merge($amend['foc_items']['Fabric']);
+                        $foc_items = collect($foc_items)->merge($amend['foc_items']['Accessories']);
+
+                        $amend_pi = collect($ud_master->amend_pi)->where('ud_amend_id',$amend['id'])->pluck('cm_pi_details_id')->values()->all();
+                        $amend_foc = collect($ud_master->amend_foc)->where('ud_amend_id',$amend['id'])->pluck('import_foc_item_id')->values()->all();
+
+                        $remove_amend_pi = count($pi_items) > 0 ? array_diff($amend_pi,collect($pi_items)->pluck('cm_pi_details_id')->values()->all()) : [];
+                        $remove_amend_foc = count($pi_items) > 0 ? array_diff($amend_foc,collect($foc_items)->pluck('import_foc_item_id')->values()->all()) : [];
+
                         if(count($pi_items) > 0)
                         {
                             foreach ($pi_items as $value) {
@@ -403,7 +411,7 @@ class UDController extends Controller
                                 }
                             }
 
-                            $import_pi_ids = collect($amend['pi_items'])->pluck('cm_pi_details_id')->unique()->all();
+                            $import_pi_ids = collect($pi_items)->pluck('cm_pi_details_id')->unique()->all();
                             if(count($import_pi_ids) > 0)
                             {
                                 DB::table('cm_pi_details')->whereIn('id',$import_pi_ids)->update(['ud_status'=>'1']);
@@ -411,30 +419,41 @@ class UDController extends Controller
 
                         }
 
-                        if(count($amend['foc_items']) > 0)
+                        if(count($foc_items) > 0)
                         {
-                            foreach ($amend['foc_items'] as $value) {
+                            foreach ($foc_items as $value) {
                                 if(isset($value['id'])){
                                     UdAmendFoc::findOrFail($value['id'])->update(
                                         collect($value)->only(['sales_contract_id','import_foc_id','mr_foc_id',
-                                        'import_foc_item_id','order_id','mr_cat_item_id','mr_cat_item_mcat_id',
+                                        'import_foc_item_id','order_id','mr_cat_item_id','mr_cat_item_mcat_id','stl_id',
                                         'imp_uom_id','garments_qty','consumption', 'imp_qty', 'imp_value'])
                                         ->merge(['ud_master_id'=>$ud_master->id,'ud_amend_id'=>$ud_amend->id,'updated_at'=>date('Y-m-d H:i:s')])->all()
                                     );
                                 }else{
                                     UdAmendFoc::create(
                                         collect($value)->only(['sales_contract_id','import_foc_id','mr_foc_id',
-                                        'import_foc_item_id','order_id','mr_cat_item_id','mr_cat_item_mcat_id',
+                                        'import_foc_item_id','order_id','mr_cat_item_id','mr_cat_item_mcat_id','stl_id',
                                         'imp_uom_id','garments_qty','consumption', 'imp_qty', 'imp_value'])
                                         ->merge(['ud_master_id'=>$ud_master->id,'ud_amend_id'=>$ud_amend->id,'created_at'=>date('Y-m-d H:i:s')])->all()
                                     );
                                 }
                             }
-                            $import_foc_item_id = collect($amend['foc_items'])->pluck('import_foc_item_id')->unique()->all();
+                            $import_foc_item_id = collect($foc_items)->pluck('import_foc_item_id')->unique()->all();
                             if(count($import_foc_item_id) > 0)
                             {
                                 DB::table('mbmcomm.import_foc_item')->whereIn('id',$import_foc_item_id)->update(['ud_status'=>'1']);
                             }
+                        }
+
+                        if(count($remove_amend_pi) > 0)
+                        {
+                            DB::table('cm_pi_details')->whereIn('id',$remove_amend_pi)->update(['ud_status'=>'0']);
+                            UdAmendPI::whereIn('cm_pi_details_id',$remove_amend_pi)->delete();
+                        }
+                        if(count($remove_amend_foc) > 0)
+                        {
+                            DB::table('mbmcomm.import_foc_item')->whereIn('id',$remove_amend_foc)->update(['ud_status'=>'0']);
+                            UdAmendFoc::whereIn('import_foc_item_id',$remove_amend_foc)->delete();
                         }
                     }
                 }
@@ -568,7 +587,9 @@ class UDController extends Controller
                     ->leftJoin('cm_sales_contract_amend AS sca', 'uap.sc_amend_id', 'sca.id')
                     ->select('uap.*','btb.lc_number','sup.sup_name',
                     'um.measurement_short_name as uom_name','pi.pi_no','i.item_name','bc.amend_no','o.order_code',
-                    'sc.lc_contract_no','sca.amend_no as sc_amend_no',DB::raw("COALESCE(stl.stl_no,ostl.stl_no) stl_no"),
+                    'sc.lc_contract_no','sca.amend_no as sc_amend_no',
+                    DB::raw("COALESCE(uap.stl_id,ostl.stl_id) as stl_id"),
+                    DB::raw("COALESCE(stl.stl_no,ostl.stl_no) as stl_no"),
                     DB::raw("CASE WHEN uap.mr_cat_item_mcat_id = '1' THEN 'Fabric'
                     ELSE 'Accessories' END AS category"),DB::raw('null as checked'))
                     ->where('uap.ud_amend_id',$request->amend_id)
@@ -598,6 +619,23 @@ class UDController extends Controller
     {
         $ud_data  = collect([]);
         $ud_data  = $ud_data->merge($request->pi_data);
+
+
+        if(isset($request->foc_data['Fabric']) && count($request->foc_data['Fabric']) > 0)
+        {
+             $ud_data['Fabric']  = collect($ud_data['Fabric'])->merge(collect($request->foc_data['Fabric'])->map(function($q){
+                $q['imp_value'] = 0;
+                return $q;
+            }));
+        }
+        if(isset($request->foc_data['Accessories']) && count($request->foc_data['Accessories']) > 0)
+        {
+            $ud_data['Accessories']  = collect($ud_data['Accessories'])->merge(collect($request->foc_data['Accessories'])->map(function($q){
+                $q['imp_value'] = 0;
+                return $q;
+            }));
+        }
+        // dd($ud_data['Fabric']);
         $data = [];
         $data['Fabric']['items'] = collect($ud_data['Fabric'])->groupBy('uom_name')->map(function($i,$ikey){
             $uom = (object)[];
@@ -671,6 +709,7 @@ class UDController extends Controller
             $foc_child_info = DB::table('mbmcomm.import_foc_item as a')
                 ->leftJoin('mr_foc_item as mfi', 'a.mr_foc_item_id', 'mfi.id')
                 ->leftJoin('mr_order_entry as o', 'mfi.order_id', 'o.order_id')
+                ->leftJoin('mr_style as stl', 'o.mr_style_stl_id', 'stl.stl_id')
                 ->leftJoin('mbmcomm.import_foc as b', 'a.import_foc_id', 'b.id')
                 ->leftJoin('mr_foc as mfc','b.mr_foc_id','mfc.id')
                 ->leftJoin('cm_sales_contract as d', 'b.sales_contract_id', 'd.id')
@@ -679,28 +718,28 @@ class UDController extends Controller
                 ->select(
                     'a.id as import_foc_item_id',
                     'mfi.order_id','o.order_code',
-                    'a.garments_qty',
+                    // 'a.garments_qty',
                     'b.invoice_no',
                     'mfc.foc_no',
-                    'a.qty as imp_qty',
+                    'a.qty as imp_qty','stl.stl_id','stl.stl_no',
                     'a.item_id as mr_cat_item_id',
                     'a.import_foc_id','b.mr_foc_id',
-                    'b.item_id as mr_cat_item_mcat_id',
-                    DB::raw("REPLACE(FORMAT(a.qty/a.qty,2),',','') AS consumption"),
+                    // 'b.item_id as mr_cat_item_mcat_id',
+                    // DB::raw("REPLACE(FORMAT(a.qty/a.qty,2),',','') AS consumption"),
                     DB::raw("REPLACE(FORMAT(a.value, 2), ',', '') AS imp_value"),
-                    DB::raw("CASE WHEN e.item_name = 'Pocketing' OR i.item_name = 'POCKETING' OR e.item_name = 'Pocketing 2' OR e.item_name = 'Pocketing 3' THEN 1
-            ELSE mpi.mr_cat_item_mcat_id END as mr_cat_item_mcat_id"),
-            DB::raw("CASE WHEN mpi.mr_cat_item_mcat_id = '1' AND mpi.mr_cat_item_id = '23' THEN mpi.garments_qty
-            WHEN mpi.mr_cat_item_mcat_id = '2' THEN mpi.garments_qty
-            WHEN mpi.mr_cat_item_mcat_id = '3' THEN mpi.garments_qty
+                    DB::raw("CASE WHEN e.item_name = 'Pocketing' OR e.item_name = 'POCKETING' OR e.item_name = 'Pocketing 2' OR e.item_name = 'Pocketing 3' THEN 1
+            ELSE b.item_id END as mr_cat_item_mcat_id"),
+            DB::raw("CASE WHEN b.item_id = '1' AND a.item_id = '23' THEN a.garments_qty
+            WHEN b.item_id = '2' THEN a.garments_qty
+            WHEN b.item_id = '3' THEN a.garments_qty
             ELSE 0 END as garments_qty
             "),
-                    'b.sales_contract_id',
+                    'b.sales_contract_id','d.lc_contract_no',
                     'e.item_name',
                     DB::raw("(SELECT measurement_short_name FROM uom WHERE id = a.uom_id) AS uom_name"),'a.uom_id as imp_uom_id',
                     DB::raw("CASE WHEN b.item_id = '1' THEN 'Fabric'
                     ELSE 'Accessories' END AS category"),'sup.sup_name',
-                    //  DB::raw('false as checked')
+                    DB::raw('null as checked')
                 )
                 ->where('a.ud_status','0')
                 ->whereIn('a.import_foc_id', $foc_id)
@@ -715,20 +754,36 @@ class UDController extends Controller
                     ->leftJoin('mr_cat_item as e', 'a.mr_cat_item_id', 'e.id')
                     ->leftJoin('uom as um', 'a.imp_uom_id', 'um.id')
                     ->leftJoin('mr_supplier as sup', 'b.supplier_sup_id', 'sup.sup_id')
+                    ->leftJoin('cm_sales_contract as d', 'a.sales_contract_id', 'd.id')
                     ->leftJoin('mr_order_entry as o', 'a.order_id', 'o.order_id')
+                    ->leftJoin('mr_style as ostl', 'o.mr_style_stl_id', 'ostl.stl_id')
+                    ->leftJoin('mr_style as stl', 'a.stl_id', 'stl.stl_id')
                     ->select('a.*','b.invoice_no','e.item_name','um.measurement_short_name as uom_name',
                     DB::raw("CASE WHEN a.mr_cat_item_mcat_id = '1' THEN 'Fabric' ELSE 'Accessories' END AS category"),
-                    'sup.sup_name','o.order_code','mfc.foc_no',
-                    DB::raw('true as checked'))
+                    'sup.sup_name','o.order_code','mfc.foc_no','d.lc_contract_no',
+                    DB::raw("COALESCE(a.stl_id,ostl.stl_id) as stl_id"),
+                    DB::raw("COALESCE(stl.stl_no,ostl.stl_no) as stl_no"),
+                    DB::raw('null as checked'))
                     ->where('a.ud_amend_id',$request->amend_id)
                     ->get();
                     $foc_child_info = collect($foc_child_info)->merge($ud_amend_foc);
                 }
 
             }
-            $data['foc_child_info'] =  collect($foc_child_info)->whereNotNull('import_foc_item_id')->filter()->values();
+            $foc_child_info =  collect($foc_child_info)->whereNotNull('import_foc_item_id')->filter()->values()->map(function($q){
+                $q->checked = false;
+                $q->disabled = false;
+                $q->garments_qty = $q->garments_qty ?? 0;
+                $q->consumption = $q->garments_qty > 0 ? number_format($q->imp_qty/$q->garments_qty,2,'.','') : 0;
+                return $q;
+            })->groupBy('category');
 
-            $data['type'] = 'success';
+            if(collect($foc_child_info)->count() > 0)
+            {
+                $data['type'] = 'success';
+            }
+
+            $data['foc_child_info'] = $foc_child_info;
             return $data;
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();

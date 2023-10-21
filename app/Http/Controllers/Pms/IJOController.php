@@ -87,6 +87,7 @@ class IJOController extends BaseController
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
+
             $purchaseOrder = PurchaseOrder::find($request->update_id);
             $purchaseOrder->update([
                 'total_price' => $request->sum_of_subtoal,
@@ -94,7 +95,8 @@ class IJOController extends BaseController
                 'discount' => $request->discount,
                 'vat_percentage',
                 'vat' =>  $request->vat,
-                'gross_price' => $request->gross_price
+                'gross_price' => $request->gross_price,
+                'updated_by' => auth()->user()->id
             ]);
             if($purchaseOrder)
             {

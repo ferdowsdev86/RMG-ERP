@@ -1212,7 +1212,7 @@ class SalesContractController extends Controller
         $sales_contract->value = $sales_contract_amend->last()->contract_value??0;
         $sales_contract->buyer_address = $buyer_address;
 
-        dd($sales_contract);
+        // dd($sales_contract);
         // dd($id,$sales_contract,$sales_contract_amend);
         return response()->json($sales_contract);
     }
@@ -1250,8 +1250,12 @@ class SalesContractController extends Controller
         ->where([['cm_sales_contract_id',$request->sc_id],['amend_no',$request->amend_list]])
         ->orderBy('amend_no','asc')
         ->first();
-
-        $sales_contract->contract_value = number_format($sales_contract_amend->contract_value,2,'.',',');
+        if($sales_contract->mr_buyer_b_id == 44)
+        {
+            $sales_contract->contract_value = number_format(($sales_contract_amend->contract_value - ($sales_contract_amend->contract_value * 0.06)),2,'.',',');
+        }else{
+            $sales_contract->contract_value = number_format($sales_contract_amend->contract_value,2,'.',',');
+        }
         $sales_contract->amend_no      = $sales_contract_amend->amend_no;
 
         if($request->amend_list != '0')
@@ -1262,13 +1266,31 @@ class SalesContractController extends Controller
             ->where([['cm_sales_contract_id',$request->sc_id],['amend_no',$previousAmendNo]])
             ->orderBy('amend_no','asc')
             ->first();
-           $sales_contract->amend_value = number_format(abs($sales_contract_amend->contract_value - $sales_contract_prev_amend->contract_value),2,'.',',');
-           $diff_value = ($sales_contract_amend->contract_value - $sales_contract_prev_amend->contract_value);
-           $sales_contract->inc_dec =  $diff_value == 0 ? 'Description' : ($diff_value > 0 ? 'Increase Value' : 'Descrease Value');
+            if($sales_contract->mr_buyer_b_id == 44)
+            {
+                $contract_current_value = $sales_contract_amend->contract_value - ($sales_contract_amend->contract_value * 0.06);
+                $contract_prev_value    = $sales_contract_prev_amend->contract_value - ($sales_contract_prev_amend->contract_value * 0.06);
+                $sales_contract->amend_value = number_format(abs($contract_current_value - $contract_prev_value),2,'.',',');
+                $diff_value = ($contract_current_value - $contract_prev_value);
+                $sales_contract->inc_dec =  $diff_value == 0 ? 'Description' : ($diff_value > 0 ? 'Increase Value' : 'Descrease Value');
+            }else{
+                $sales_contract->amend_value = number_format(abs($sales_contract_amend->contract_value - $sales_contract_prev_amend->contract_value),2,'.',',');
+                $diff_value = ($sales_contract_amend->contract_value - $sales_contract_prev_amend->contract_value);
+                $sales_contract->inc_dec =  $diff_value == 0 ? 'Description' : ($diff_value > 0 ? 'Increase Value' : 'Descrease Value');
+            }
+
         }else
         {
-            $sales_contract->amend_value = number_format($sales_contract_amend->contract_value,2,'.',',');
-            $sales_contract->inc_dec = '';
+            if($sales_contract->mr_buyer_b_id == 44)
+            {
+                $contract_value = $sales_contract_amend->contract_value - ($sales_contract_amend->contract_value * 0.06);
+                $sales_contract->amend_value = number_format($contract_value,2,'.',',');
+                $sales_contract->inc_dec = '';
+            }else{
+                $sales_contract->amend_value = number_format($sales_contract_amend->contract_value,2,'.',',');
+                $sales_contract->inc_dec = '';
+            }
+
         }
         $sales_contract->code = $sales_contract->file_no.'/'. $sales_contract->b_shortname.'/'.date('Y');
         $sales_contract->current_date = date('M d, Y');

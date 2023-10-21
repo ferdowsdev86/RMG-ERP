@@ -25,6 +25,7 @@ class ReportBuilderExport implements FromView, WithHeadingRow, ShouldAutoSize, W
     {
         $this->data = $data;
         $this->page_type = $page_type;
+
     }
 
     public function view(): View
@@ -59,6 +60,7 @@ class ReportBuilderExport implements FromView, WithHeadingRow, ShouldAutoSize, W
             }else if($fields['input']['report_type'] == 'cash_incentive_monitoring'){
                 return view('commercial.reports.cash_incentive_monitoring', $fields);
             }else if($fields['input']['report_type'] == 'erp_oracle_export_monitoring'){
+                $fields['data']['master'] = collect($fields['data']['master'])->chunk(200);
                 return view('commercial.reports.erp_oracle_export_monitoring', $fields);
             }else{
                 return view('commercial.reports.builder-excel',$fields);

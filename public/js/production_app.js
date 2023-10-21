@@ -8071,9 +8071,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _components_HourlyOutputTable_vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./components/HourlyOutputTable.vue */ "./resources/js/components/ProductionTracking/components/HourlyOutputTable.vue");
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
 function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
 function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
 function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _regeneratorRuntime() { "use strict"; /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */ _regeneratorRuntime = function _regeneratorRuntime() { return exports; }; var exports = {}, Op = Object.prototype, hasOwn = Op.hasOwnProperty, defineProperty = Object.defineProperty || function (obj, key, desc) { obj[key] = desc.value; }, $Symbol = "function" == typeof Symbol ? Symbol : {}, iteratorSymbol = $Symbol.iterator || "@@iterator", asyncIteratorSymbol = $Symbol.asyncIterator || "@@asyncIterator", toStringTagSymbol = $Symbol.toStringTag || "@@toStringTag"; function define(obj, key, value) { return Object.defineProperty(obj, key, { value: value, enumerable: !0, configurable: !0, writable: !0 }), obj[key]; } try { define({}, ""); } catch (err) { define = function define(obj, key, value) { return obj[key] = value; }; } function wrap(innerFn, outerFn, self, tryLocsList) { var protoGenerator = outerFn && outerFn.prototype instanceof Generator ? outerFn : Generator, generator = Object.create(protoGenerator.prototype), context = new Context(tryLocsList || []); return defineProperty(generator, "_invoke", { value: makeInvokeMethod(innerFn, self, context) }), generator; } function tryCatch(fn, obj, arg) { try { return { type: "normal", arg: fn.call(obj, arg) }; } catch (err) { return { type: "throw", arg: err }; } } exports.wrap = wrap; var ContinueSentinel = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var IteratorPrototype = {}; define(IteratorPrototype, iteratorSymbol, function () { return this; }); var getProto = Object.getPrototypeOf, NativeIteratorPrototype = getProto && getProto(getProto(values([]))); NativeIteratorPrototype && NativeIteratorPrototype !== Op && hasOwn.call(NativeIteratorPrototype, iteratorSymbol) && (IteratorPrototype = NativeIteratorPrototype); var Gp = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(IteratorPrototype); function defineIteratorMethods(prototype) { ["next", "throw", "return"].forEach(function (method) { define(prototype, method, function (arg) { return this._invoke(method, arg); }); }); } function AsyncIterator(generator, PromiseImpl) { function invoke(method, arg, resolve, reject) { var record = tryCatch(generator[method], generator, arg); if ("throw" !== record.type) { var result = record.arg, value = result.value; return value && "object" == _typeof(value) && hasOwn.call(value, "__await") ? PromiseImpl.resolve(value.__await).then(function (value) { invoke("next", value, resolve, reject); }, function (err) { invoke("throw", err, resolve, reject); }) : PromiseImpl.resolve(value).then(function (unwrapped) { result.value = unwrapped, resolve(result); }, function (error) { return invoke("throw", error, resolve, reject); }); } reject(record.arg); } var previousPromise; defineProperty(this, "_invoke", { value: function value(method, arg) { function callInvokeWithMethodAndArg() { return new PromiseImpl(function (resolve, reject) { invoke(method, arg, resolve, reject); }); } return previousPromise = previousPromise ? previousPromise.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(innerFn, self, context) { var state = "suspendedStart"; return function (method, arg) { if ("executing" === state) throw new Error("Generator is already running"); if ("completed" === state) { if ("throw" === method) throw arg; return doneResult(); } for (context.method = method, context.arg = arg;;) { var delegate = context.delegate; if (delegate) { var delegateResult = maybeInvokeDelegate(delegate, context); if (delegateResult) { if (delegateResult === ContinueSentinel) continue; return delegateResult; } } if ("next" === context.method) context.sent = context._sent = context.arg;else if ("throw" === context.method) { if ("suspendedStart" === state) throw state = "completed", context.arg; context.dispatchException(context.arg); } else "return" === context.method && context.abrupt("return", context.arg); state = "executing"; var record = tryCatch(innerFn, self, context); if ("normal" === record.type) { if (state = context.done ? "completed" : "suspendedYield", record.arg === ContinueSentinel) continue; return { value: record.arg, done: context.done }; } "throw" === record.type && (state = "completed", context.method = "throw", context.arg = record.arg); } }; } function maybeInvokeDelegate(delegate, context) { var method = delegate.iterator[context.method]; if (undefined === method) { if (context.delegate = null, "throw" === context.method) { if (delegate.iterator["return"] && (context.method = "return", context.arg = undefined, maybeInvokeDelegate(delegate, context), "throw" === context.method)) return ContinueSentinel; context.method = "throw", context.arg = new TypeError("The iterator does not provide a 'throw' method"); } return ContinueSentinel; } var record = tryCatch(method, delegate.iterator, context.arg); if ("throw" === record.type) return context.method = "throw", context.arg = record.arg, context.delegate = null, ContinueSentinel; var info = record.arg; return info ? info.done ? (context[delegate.resultName] = info.value, context.next = delegate.nextLoc, "return" !== context.method && (context.method = "next", context.arg = undefined), context.delegate = null, ContinueSentinel) : info : (context.method = "throw", context.arg = new TypeError("iterator result is not an object"), context.delegate = null, ContinueSentinel); } function pushTryEntry(locs) { var entry = { tryLoc: locs[0] }; 1 in locs && (entry.catchLoc = locs[1]), 2 in locs && (entry.finallyLoc = locs[2], entry.afterLoc = locs[3]), this.tryEntries.push(entry); } function resetTryEntry(entry) { var record = entry.completion || {}; record.type = "normal", delete record.arg, entry.completion = record; } function Context(tryLocsList) { this.tryEntries = [{ tryLoc: "root" }], tryLocsList.forEach(pushTryEntry, this), this.reset(!0); } function values(iterable) { if (iterable) { var iteratorMethod = iterable[iteratorSymbol]; if (iteratorMethod) return iteratorMethod.call(iterable); if ("function" == typeof iterable.next) return iterable; if (!isNaN(iterable.length)) { var i = -1, next = function next() { for (; ++i < iterable.length;) { if (hasOwn.call(iterable, i)) return next.value = iterable[i], next.done = !1, next; } return next.value = undefined, next.done = !0, next; }; return next.next = next; } } return { next: doneResult }; } function doneResult() { return { value: undefined, done: !0 }; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, defineProperty(Gp, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), defineProperty(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, toStringTagSymbol, "GeneratorFunction"), exports.isGeneratorFunction = function (genFun) { var ctor = "function" == typeof genFun && genFun.constructor; return !!ctor && (ctor === GeneratorFunction || "GeneratorFunction" === (ctor.displayName || ctor.name)); }, exports.mark = function (genFun) { return Object.setPrototypeOf ? Object.setPrototypeOf(genFun, GeneratorFunctionPrototype) : (genFun.__proto__ = GeneratorFunctionPrototype, define(genFun, toStringTagSymbol, "GeneratorFunction")), genFun.prototype = Object.create(Gp), genFun; }, exports.awrap = function (arg) { return { __await: arg }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, asyncIteratorSymbol, function () { return this; }), exports.AsyncIterator = AsyncIterator, exports.async = function (innerFn, outerFn, self, tryLocsList, PromiseImpl) { void 0 === PromiseImpl && (PromiseImpl = Promise); var iter = new AsyncIterator(wrap(innerFn, outerFn, self, tryLocsList), PromiseImpl); return exports.isGeneratorFunction(outerFn) ? iter : iter.next().then(function (result) { return result.done ? result.value : iter.next(); }); }, defineIteratorMethods(Gp), define(Gp, toStringTagSymbol, "Generator"), define(Gp, iteratorSymbol, function () { return this; }), define(Gp, "toString", function () { return "[object Generator]"; }), exports.keys = function (val) { var object = Object(val), keys = []; for (var key in object) { keys.push(key); } return keys.reverse(), function next() { for (; keys.length;) { var key = keys.pop(); if (key in object) return next.value = key, next.done = !1, next; } return next.done = !0, next; }; }, exports.values = values, Context.prototype = { constructor: Context, reset: function reset(skipTempReset) { if (this.prev = 0, this.next = 0, this.sent = this._sent = undefined, this.done = !1, this.delegate = null, this.method = "next", this.arg = undefined, this.tryEntries.forEach(resetTryEntry), !skipTempReset) for (var name in this) { "t" === name.charAt(0) && hasOwn.call(this, name) && !isNaN(+name.slice(1)) && (this[name] = undefined); } }, stop: function stop() { this.done = !0; var rootRecord = this.tryEntries[0].completion; if ("throw" === rootRecord.type) throw rootRecord.arg; return this.rval; }, dispatchException: function dispatchException(exception) { if (this.done) throw exception; var context = this; function handle(loc, caught) { return record.type = "throw", record.arg = exception, context.next = loc, caught && (context.method = "next", context.arg = undefined), !!caught; } for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i], record = entry.completion; if ("root" === entry.tryLoc) return handle("end"); if (entry.tryLoc <= this.prev) { var hasCatch = hasOwn.call(entry, "catchLoc"), hasFinally = hasOwn.call(entry, "finallyLoc"); if (hasCatch && hasFinally) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } else if (hasCatch) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); } else { if (!hasFinally) throw new Error("try statement without catch or finally"); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } } } }, abrupt: function abrupt(type, arg) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc <= this.prev && hasOwn.call(entry, "finallyLoc") && this.prev < entry.finallyLoc) { var finallyEntry = entry; break; } } finallyEntry && ("break" === type || "continue" === type) && finallyEntry.tryLoc <= arg && arg <= finallyEntry.finallyLoc && (finallyEntry = null); var record = finallyEntry ? finallyEntry.completion : {}; return record.type = type, record.arg = arg, finallyEntry ? (this.method = "next", this.next = finallyEntry.finallyLoc, ContinueSentinel) : this.complete(record); }, complete: function complete(record, afterLoc) { if ("throw" === record.type) throw record.arg; return "break" === record.type || "continue" === record.type ? this.next = record.arg : "return" === record.type ? (this.rval = this.arg = record.arg, this.method = "return", this.next = "end") : "normal" === record.type && afterLoc && (this.next = afterLoc), ContinueSentinel; }, finish: function finish(finallyLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.finallyLoc === finallyLoc) return this.complete(entry.completion, entry.afterLoc), resetTryEntry(entry), ContinueSentinel; } }, "catch": function _catch(tryLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc === tryLoc) { var record = entry.completion; if ("throw" === record.type) { var thrown = record.arg; resetTryEntry(entry); } return thrown; } } throw new Error("illegal catch attempt"); }, delegateYield: function delegateYield(iterable, resultName, nextLoc) { return this.delegate = { iterator: values(iterable), resultName: resultName, nextLoc: nextLoc }, "next" === this.method && (this.arg = undefined), ContinueSentinel; } }, exports; }
+function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try { var info = gen[key](arg); var value = info.value; } catch (error) { reject(error); return; } if (info.done) { resolve(value); } else { Promise.resolve(value).then(_next, _throw); } }
+function _asyncToGenerator(fn) { return function () { var self = this, args = arguments; return new Promise(function (resolve, reject) { var gen = fn.apply(self, args); function _next(value) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value); } function _throw(err) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err); } _next(undefined); }); }; }
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "DailyProductionManage",
@@ -8124,7 +8128,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       hourlyOutputLoading: false,
       autoSaveFlag: false,
       // on hourly modal close 
-
+      po_info: [],
       targetFloorKey: null,
       targetLineKey: null,
       firstOperandQty: null,
@@ -8314,6 +8318,39 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         }
       });
     },
+    printPo: function printPo(poData) {
+      var _this6 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
+        var po, sl, data, i;
+        return _regeneratorRuntime().wrap(function _callee$(_context) {
+          while (1) {
+            switch (_context.prev = _context.next) {
+              case 0:
+                po = JSON.parse(JSON.stringify(poData));
+                sl = 0;
+                _this6.po_info = [];
+                data = '';
+                for (i = parseInt(po.in_qty) - 1; i >= 0; i--) {
+                  sl = sl + 1;
+                  po.sl = sl;
+                  data = 'ID%3A' + po.po_id + '%0APO%3A%20' + po.po_no + '%0AOrder%3A' + po.order_code + '%0Astyle%3A' + po.stl_no + '%0Astlid%3A' + po.stl_id + '%0Aqty%3A' + po.clr_qty + '%0Asl%3A' + po.sl;
+                  po.url = "https://chart.googleapis.com/chart?cht=qr&chl=" + data + "&chs=100x100&choe=UTF-8&chld=L|2";
+                  _this6.po_info.push(po);
+                }
+                // console.log(this.po_info)
+                if (_this6.po_info.length > 0) {
+                  $("#poPrintModal").modal('show');
+                } else {
+                  $.notify('In Quantity less than 1!', 'error');
+                }
+              case 6:
+              case "end":
+                return _context.stop();
+            }
+          }
+        }, _callee);
+      }))();
+    },
     itemOnChange: function itemOnChange(item, event) {
       // console.log(item)
     },
@@ -8416,7 +8453,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       return po_qty;
     },
     saveProd: function saveProd() {
-      var _this6 = this;
+      var _this7 = this;
       $('.app-loader').show();
       axios.post(this.url + '/production-tracking/daily-production', {
         data: this.result_data,
@@ -8425,7 +8462,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         $('.app-loader').hide();
         $.notify(response.data.message, response.data.type);
         if (response.data.type === 'success') {
-          _this6.dailyProductionLoad();
+          _this7.dailyProductionLoad();
         }
       })["catch"](function (error) {
         $('.app-loader').hide();
@@ -8438,7 +8475,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       });
     },
     checkLineLoading: function checkLineLoading(prd_data, po_id, production_id, fkey, lkey, pokey) {
-      var _this7 = this;
+      var _this8 = this;
       this.show_line_target = {
         'fkey': fkey,
         'lkey': lkey,
@@ -8456,8 +8493,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         }
       }).then(function (response) {
         if (response.data.type === 'success') {
-          _this7.line_loading = response.data.value;
-          _this7.lineLoadingLoader = false;
+          _this8.line_loading = response.data.value;
+          _this8.lineLoadingLoader = false;
         } else {
           $.notify(response.data.message, response.data.type);
         }
@@ -8555,7 +8592,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }, 0);
     },
     showHourlyOutput: function showHourlyOutput(data, floor, line, isLast, outputUpdateKeyMap, prevQty) {
-      var _this8 = this;
+      var _this9 = this;
       // console.log(data);
       // console.log(outputUpdateKeyMap)
       this.targetFloorKey = outputUpdateKeyMap.floor_key;
@@ -8599,7 +8636,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
               dailyProduction = _objectSpread(_objectSpread({}, value[index]), {}, {
                 prod_qty: resDataVal[keys].out_qty,
                 pt_daily_line_target_id: resDataVal[keys].id,
-                status: _this8.fields.status,
+                status: _this9.fields.status,
                 prod_date: resDataVal[keys].production_date,
                 prod_unit_id: resDataVal[keys].hr_unit_id
               });
@@ -8620,55 +8657,55 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         });
       }
       axios.post(this.url + '/production-tracking/hourly-production-outputs', dataToBeSent).then(function (response) {
-        _this8.displayHourlyOutputTable = true;
+        _this9.displayHourlyOutputTable = true;
         if (response.data.type == 'success') {
-          _this8.hourlyModalData.daily_production_id = response.data.data.daily_production_id;
-          _this8.hourlyOutputData = response.data.value.hourly_outputs;
+          _this9.hourlyModalData.daily_production_id = response.data.data.daily_production_id;
+          _this9.hourlyOutputData = response.data.value.hourly_outputs;
           var hour = parseFloat(response.data.value.target.hour);
           var targetQty = parseFloat(response.data.value.target.target_qty);
           var targetPerHour = targetQty / hour;
-          _this8.hourlyTarget = Math.ceil(targetPerHour);
-          _this8.hourOutputTotal = response.data.data.daily_production.prod_qty;
+          _this9.hourlyTarget = Math.ceil(targetPerHour);
+          _this9.hourOutputTotal = response.data.data.daily_production.prod_qty;
 
           // console.log('dfasdf');
           // find selected unit index
-          var unitIndex = _this8.attributes.units.findIndex(function (unit) {
-            return unit.hr_unit_id == _this8.fields.unit_id;
+          var unitIndex = _this9.attributes.units.findIndex(function (unit) {
+            return unit.hr_unit_id == _this9.fields.unit_id;
           });
           // console.log("unit index: " + unitIndex);
 
-          var operationIndex = _this8.attributes.operation_types.findIndex(function (operation) {
-            return operation.opr_id == _this8.fields.opr_id;
+          var operationIndex = _this9.attributes.operation_types.findIndex(function (operation) {
+            return operation.opr_id == _this9.fields.opr_id;
           });
 
           // console.log("operation index: " + operationIndex);
           if (unitIndex != -1) {
-            _this8.hourlyOutputHeadingData.unit = _this8.attributes.units[unitIndex].hr_unit_name;
+            _this9.hourlyOutputHeadingData.unit = _this9.attributes.units[unitIndex].hr_unit_name;
           }
           if (operationIndex != -1) {
-            _this8.hourlyOutputHeadingData.operation = _this8.attributes.operation_types[operationIndex].opr_name;
+            _this9.hourlyOutputHeadingData.operation = _this9.attributes.operation_types[operationIndex].opr_name;
           }
-          _this8.hourlyOutputHeadingData.current_date = _this8.attributes.current_date;
-          _this8.hourlyOutputHeadingData.production_date = _this8.fields.production_date;
-          _this8.hourlyOutputHeadingData.floor = _this8.attributes.floors[parseInt(response.data.value.target.hr_floor_id)];
-          _this8.hourlyOutputHeadingData.line = line.name;
-          _this8.hourlyOutputHeadingData.per_hour_target = _this8.hourlyTarget;
-          _this8.hourlyOutputHeadingData.stl_no = data.stl_no;
-          _this8.hourlyOutputHeadingData.order_code = data.order_code;
-          _this8.hourlyOutputHeadingData.po_no = data.po_no;
-          _this8.hourlyOutputHeadingData.clr_name = data.clr_name;
-          _this8.hourlyOutputHeadingData.clr_qty = data.clr_qty;
-          _this8.hourlyOutputHeadingData.in_qty = data.in_qty;
+          _this9.hourlyOutputHeadingData.current_date = _this9.attributes.current_date;
+          _this9.hourlyOutputHeadingData.production_date = _this9.fields.production_date;
+          _this9.hourlyOutputHeadingData.floor = _this9.attributes.floors[parseInt(response.data.value.target.hr_floor_id)];
+          _this9.hourlyOutputHeadingData.line = line.name;
+          _this9.hourlyOutputHeadingData.per_hour_target = _this9.hourlyTarget;
+          _this9.hourlyOutputHeadingData.stl_no = data.stl_no;
+          _this9.hourlyOutputHeadingData.order_code = data.order_code;
+          _this9.hourlyOutputHeadingData.po_no = data.po_no;
+          _this9.hourlyOutputHeadingData.clr_name = data.clr_name;
+          _this9.hourlyOutputHeadingData.clr_qty = data.clr_qty;
+          _this9.hourlyOutputHeadingData.in_qty = data.in_qty;
           // console.log(this.hourlyOutputHeadingData);
           // this.po_loading = false;
-          _this8.outputUpdateKeyMap = outputUpdateKeyMap;
-          _this8.hourlyOutputLoading = false;
+          _this9.outputUpdateKeyMap = outputUpdateKeyMap;
+          _this9.hourlyOutputLoading = false;
           $("#hourlyOutputModal").modal('show');
         } else {
           $.notify(response.data.message, response.data.type);
         }
       })["catch"](function (error) {
-        _this8.hourlyOutputLoading = false;
+        _this9.hourlyOutputLoading = false;
         $("#hourlyOutputModal").modal('hide');
         // console.log(error);
         if (error && error.response && error.response.status == 500) {
@@ -8683,7 +8720,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       });
     },
     closeHourlyOutputModal: function closeHourlyOutputModal() {
-      var _this9 = this;
+      var _this10 = this;
       this.displayHourlyOutputTable = false;
       var daily_production_id = this.hourlyModalData.daily_production_id;
       this.hourlyOutputData = [];
@@ -8698,11 +8735,11 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         // console.log("line:" + this.targetLineKey);  
         // console.log("--------------");
 
-        var firstOperandQty = _this9.firstOperandQty;
-        var floor = parseInt(_this9.targetFloorKey);
-        var line = parseInt(_this9.targetLineKey);
-        var floorTotalRef = _this9.$refs["floorTotal_".concat(floor)];
-        var lineTotalRef = _this9.$refs["lineTotal_".concat(line)];
+        var firstOperandQty = _this10.firstOperandQty;
+        var floor = parseInt(_this10.targetFloorKey);
+        var line = parseInt(_this10.targetLineKey);
+        var floorTotalRef = _this10.$refs["floorTotal_".concat(floor)];
+        var lineTotalRef = _this10.$refs["lineTotal_".concat(line)];
         if (floorTotalRef != undefined && floorTotalRef.length > 0) {
           var floorTotalValue = parseInt(floorTotalRef[0].getAttribute('data-ref-value'));
           var floorTotalNewValue = floorTotalValue - firstOperandQty + parseInt(response.data.prod_qty);
@@ -8723,11 +8760,11 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         // console.log(floorTotalNewValue);
         // console.log(lineTotalNewValue);
 
-        _this9.result_data[_this9.outputUpdateKeyMap.floor_key][_this9.outputUpdateKeyMap.line_key].value[_this9.outputUpdateKeyMap.daily_production_key].out_qty = response.data.prod_qty;
-        if (_this9.autoSaveFlag === true) {
-          _this9.result_data[_this9.outputUpdateKeyMap.floor_key][_this9.outputUpdateKeyMap.line_key].value[_this9.outputUpdateKeyMap.daily_production_key].id = daily_production_id;
+        _this10.result_data[_this10.outputUpdateKeyMap.floor_key][_this10.outputUpdateKeyMap.line_key].value[_this10.outputUpdateKeyMap.daily_production_key].out_qty = response.data.prod_qty;
+        if (_this10.autoSaveFlag === true) {
+          _this10.result_data[_this10.outputUpdateKeyMap.floor_key][_this10.outputUpdateKeyMap.line_key].value[_this10.outputUpdateKeyMap.daily_production_key].id = daily_production_id;
         }
-        _this9.outputUpdateKeyMap = {};
+        _this10.outputUpdateKeyMap = {};
       })["catch"](function (error) {
         if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
           $.notify("Your session has expired. Redirect to login in 3 second.", "error");
@@ -8782,6 +8819,15 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
 function _regeneratorRuntime() { "use strict"; /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */ _regeneratorRuntime = function _regeneratorRuntime() { return exports; }; var exports = {}, Op = Object.prototype, hasOwn = Op.hasOwnProperty, defineProperty = Object.defineProperty || function (obj, key, desc) { obj[key] = desc.value; }, $Symbol = "function" == typeof Symbol ? Symbol : {}, iteratorSymbol = $Symbol.iterator || "@@iterator", asyncIteratorSymbol = $Symbol.asyncIterator || "@@asyncIterator", toStringTagSymbol = $Symbol.toStringTag || "@@toStringTag"; function define(obj, key, value) { return Object.defineProperty(obj, key, { value: value, enumerable: !0, configurable: !0, writable: !0 }), obj[key]; } try { define({}, ""); } catch (err) { define = function define(obj, key, value) { return obj[key] = value; }; } function wrap(innerFn, outerFn, self, tryLocsList) { var protoGenerator = outerFn && outerFn.prototype instanceof Generator ? outerFn : Generator, generator = Object.create(protoGenerator.prototype), context = new Context(tryLocsList || []); return defineProperty(generator, "_invoke", { value: makeInvokeMethod(innerFn, self, context) }), generator; } function tryCatch(fn, obj, arg) { try { return { type: "normal", arg: fn.call(obj, arg) }; } catch (err) { return { type: "throw", arg: err }; } } exports.wrap = wrap; var ContinueSentinel = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var IteratorPrototype = {}; define(IteratorPrototype, iteratorSymbol, function () { return this; }); var getProto = Object.getPrototypeOf, NativeIteratorPrototype = getProto && getProto(getProto(values([]))); NativeIteratorPrototype && NativeIteratorPrototype !== Op && hasOwn.call(NativeIteratorPrototype, iteratorSymbol) && (IteratorPrototype = NativeIteratorPrototype); var Gp = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(IteratorPrototype); function defineIteratorMethods(prototype) { ["next", "throw", "return"].forEach(function (method) { define(prototype, method, function (arg) { return this._invoke(method, arg); }); }); } function AsyncIterator(generator, PromiseImpl) { function invoke(method, arg, resolve, reject) { var record = tryCatch(generator[method], generator, arg); if ("throw" !== record.type) { var result = record.arg, value = result.value; return value && "object" == _typeof(value) && hasOwn.call(value, "__await") ? PromiseImpl.resolve(value.__await).then(function (value) { invoke("next", value, resolve, reject); }, function (err) { invoke("throw", err, resolve, reject); }) : PromiseImpl.resolve(value).then(function (unwrapped) { result.value = unwrapped, resolve(result); }, function (error) { return invoke("throw", error, resolve, reject); }); } reject(record.arg); } var previousPromise; defineProperty(this, "_invoke", { value: function value(method, arg) { function callInvokeWithMethodAndArg() { return new PromiseImpl(function (resolve, reject) { invoke(method, arg, resolve, reject); }); } return previousPromise = previousPromise ? previousPromise.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(innerFn, self, context) { var state = "suspendedStart"; return function (method, arg) { if ("executing" === state) throw new Error("Generator is already running"); if ("completed" === state) { if ("throw" === method) throw arg; return doneResult(); } for (context.method = method, context.arg = arg;;) { var delegate = context.delegate; if (delegate) { var delegateResult = maybeInvokeDelegate(delegate, context); if (delegateResult) { if (delegateResult === ContinueSentinel) continue; return delegateResult; } } if ("next" === context.method) context.sent = context._sent = context.arg;else if ("throw" === context.method) { if ("suspendedStart" === state) throw state = "completed", context.arg; context.dispatchException(context.arg); } else "return" === context.method && context.abrupt("return", context.arg); state = "executing"; var record = tryCatch(innerFn, self, context); if ("normal" === record.type) { if (state = context.done ? "completed" : "suspendedYield", record.arg === ContinueSentinel) continue; return { value: record.arg, done: context.done }; } "throw" === record.type && (state = "completed", context.method = "throw", context.arg = record.arg); } }; } function maybeInvokeDelegate(delegate, context) { var method = delegate.iterator[context.method]; if (undefined === method) { if (context.delegate = null, "throw" === context.method) { if (delegate.iterator["return"] && (context.method = "return", context.arg = undefined, maybeInvokeDelegate(delegate, context), "throw" === context.method)) return ContinueSentinel; context.method = "throw", context.arg = new TypeError("The iterator does not provide a 'throw' method"); } return ContinueSentinel; } var record = tryCatch(method, delegate.iterator, context.arg); if ("throw" === record.type) return context.method = "throw", context.arg = record.arg, context.delegate = null, ContinueSentinel; var info = record.arg; return info ? info.done ? (context[delegate.resultName] = info.value, context.next = delegate.nextLoc, "return" !== context.method && (context.method = "next", context.arg = undefined), context.delegate = null, ContinueSentinel) : info : (context.method = "throw", context.arg = new TypeError("iterator result is not an object"), context.delegate = null, ContinueSentinel); } function pushTryEntry(locs) { var entry = { tryLoc: locs[0] }; 1 in locs && (entry.catchLoc = locs[1]), 2 in locs && (entry.finallyLoc = locs[2], entry.afterLoc = locs[3]), this.tryEntries.push(entry); } function resetTryEntry(entry) { var record = entry.completion || {}; record.type = "normal", delete record.arg, entry.completion = record; } function Context(tryLocsList) { this.tryEntries = [{ tryLoc: "root" }], tryLocsList.forEach(pushTryEntry, this), this.reset(!0); } function values(iterable) { if (iterable) { var iteratorMethod = iterable[iteratorSymbol]; if (iteratorMethod) return iteratorMethod.call(iterable); if ("function" == typeof iterable.next) return iterable; if (!isNaN(iterable.length)) { var i = -1, next = function next() { for (; ++i < iterable.length;) { if (hasOwn.call(iterable, i)) return next.value = iterable[i], next.done = !1, next; } return next.value = undefined, next.done = !0, next; }; return next.next = next; } } return { next: doneResult }; } function doneResult() { return { value: undefined, done: !0 }; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, defineProperty(Gp, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), defineProperty(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, toStringTagSymbol, "GeneratorFunction"), exports.isGeneratorFunction = function (genFun) { var ctor = "function" == typeof genFun && genFun.constructor; return !!ctor && (ctor === GeneratorFunction || "GeneratorFunction" === (ctor.displayName || ctor.name)); }, exports.mark = function (genFun) { return Object.setPrototypeOf ? Object.setPrototypeOf(genFun, GeneratorFunctionPrototype) : (genFun.__proto__ = GeneratorFunctionPrototype, define(genFun, toStringTagSymbol, "GeneratorFunction")), genFun.prototype = Object.create(Gp), genFun; }, exports.awrap = function (arg) { return { __await: arg }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, asyncIteratorSymbol, function () { return this; }), exports.AsyncIterator = AsyncIterator, exports.async = function (innerFn, outerFn, self, tryLocsList, PromiseImpl) { void 0 === PromiseImpl && (PromiseImpl = Promise); var iter = new AsyncIterator(wrap(innerFn, outerFn, self, tryLocsList), PromiseImpl); return exports.isGeneratorFunction(outerFn) ? iter : iter.next().then(function (result) { return result.done ? result.value : iter.next(); }); }, defineIteratorMethods(Gp), define(Gp, toStringTagSymbol, "Generator"), define(Gp, iteratorSymbol, function () { return this; }), define(Gp, "toString", function () { return "[object Generator]"; }), exports.keys = function (val) { var object = Object(val), keys = []; for (var key in object) { keys.push(key); } return keys.reverse(), function next() { for (; keys.length;) { var key = keys.pop(); if (key in object) return next.value = key, next.done = !1, next; } return next.done = !0, next; }; }, exports.values = values, Context.prototype = { constructor: Context, reset: function reset(skipTempReset) { if (this.prev = 0, this.next = 0, this.sent = this._sent = undefined, this.done = !1, this.delegate = null, this.method = "next", this.arg = undefined, this.tryEntries.forEach(resetTryEntry), !skipTempReset) for (var name in this) { "t" === name.charAt(0) && hasOwn.call(this, name) && !isNaN(+name.slice(1)) && (this[name] = undefined); } }, stop: function stop() { this.done = !0; var rootRecord = this.tryEntries[0].completion; if ("throw" === rootRecord.type) throw rootRecord.arg; return this.rval; }, dispatchException: function dispatchException(exception) { if (this.done) throw exception; var context = this; function handle(loc, caught) { return record.type = "throw", record.arg = exception, context.next = loc, caught && (context.method = "next", context.arg = undefined), !!caught; } for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i], record = entry.completion; if ("root" === entry.tryLoc) return handle("end"); if (entry.tryLoc <= this.prev) { var hasCatch = hasOwn.call(entry, "catchLoc"), hasFinally = hasOwn.call(entry, "finallyLoc"); if (hasCatch && hasFinally) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } else if (hasCatch) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); } else { if (!hasFinally) throw new Error("try statement without catch or finally"); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } } } }, abrupt: function abrupt(type, arg) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc <= this.prev && hasOwn.call(entry, "finallyLoc") && this.prev < entry.finallyLoc) { var finallyEntry = entry; break; } } finallyEntry && ("break" === type || "continue" === type) && finallyEntry.tryLoc <= arg && arg <= finallyEntry.finallyLoc && (finallyEntry = null); var record = finallyEntry ? finallyEntry.completion : {}; return record.type = type, record.arg = arg, finallyEntry ? (this.method = "next", this.next = finallyEntry.finallyLoc, ContinueSentinel) : this.complete(record); }, complete: function complete(record, afterLoc) { if ("throw" === record.type) throw record.arg; return "break" === record.type || "continue" === record.type ? this.next = record.arg : "return" === record.type ? (this.rval = this.arg = record.arg, this.method = "return", this.next = "end") : "normal" === record.type && afterLoc && (this.next = afterLoc), ContinueSentinel; }, finish: function finish(finallyLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.finallyLoc === finallyLoc) return this.complete(entry.completion, entry.afterLoc), resetTryEntry(entry), ContinueSentinel; } }, "catch": function _catch(tryLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc === tryLoc) { var record = entry.completion; if ("throw" === record.type) { var thrown = record.arg; resetTryEntry(entry); } return thrown; } } throw new Error("illegal catch attempt"); }, delegateYield: function delegateYield(iterable, resultName, nextLoc) { return this.delegate = { iterator: values(iterable), resultName: resultName, nextLoc: nextLoc }, "next" === this.method && (this.arg = undefined), ContinueSentinel; } }, exports; }
 function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try { var info = gen[key](arg); var value = info.value; } catch (error) { reject(error); return; } if (info.done) { resolve(value); } else { Promise.resolve(value).then(_next, _throw); } }
 function _asyncToGenerator(fn) { return function () { var self = this, args = arguments; return new Promise(function (resolve, reject) { var gen = fn.apply(self, args); function _next(value) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value); } function _throw(err) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err); } _next(undefined); }); }; }
+// 
+var start = 0;
+// voice system
+try {
+  var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var recognition = new SpeechRecognition();
+} catch (e) {
+  console.log(e);
+}
 
 
 /* harmony default export */ __webpack_exports__["default"] = ({
@@ -8803,15 +8849,52 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       showScanConfirmation: false,
       noRearCamera: false,
       noFrontCamera: false,
-      employee: {},
+      po_info: {},
       info: [],
       viewModal: false,
-      QRValue: null
+      QRValue: null,
+      defectFlag: false,
+      causes_defect: ['Hem Pleat', 'Cuff Pleat', 'Wrong Grain Line', 'Process Missing', 'Lob Uneven', 'Nose up down', 'Slanted Bartack', 'Hi-low', 'Raw Edge', 'Skip Stitch', 'Collar Downstitch'],
+      select_issue: [],
+      noteContent: '',
+      isRecording: false,
+      check_rec: ''
     };
   },
   mounted: function mounted() {
-    // console.log('hi');
-    // console.log(this.approvedlist);
+    var _this = this;
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.onstart = function () {
+      // console.log('SR Started')
+      _this.isRecording = true;
+    };
+    recognition.onend = function () {
+      // console.log('SR Stopped')
+      _this.isRecording = false;
+    };
+    recognition.onresult = function (event) {
+      /*for (let i = 0; i < evt.results.length; i++) {
+          const result = evt.results[i]
+            if (result.isFinal) CheckForCommand(result)
+      }
+        const t = Array.from(evt.results)
+          .map(result => result[0])
+          .map(result => result.transcript)
+          .join('')
+      
+      transcript.value = t*/
+      var current = event.resultIndex;
+      var transcript = event.results[current][0].transcript;
+      var mobileRepeatBug = current == 1 && transcript == event.results[0][0].transcript;
+      if (!mobileRepeatBug) {
+        // this.noteContent = transcript;
+        if (transcript == 'okay' || transcript == 'ok' || transcript == 'oky') {
+          _this.increment();
+        }
+        // console.log(transcript)
+      }
+    };
   },
   created: function created() {},
   watch: {},
@@ -8825,93 +8908,192 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     }
   },
   methods: {
-    onInit: function onInit(promise) {
-      var _this = this;
+    defectBtn: function defectBtn() {
+      this.defectFlag = true;
+    },
+    prevBtn: function prevBtn() {
+      this.defectFlag = false;
+    },
+    onChangeList: function onChangeList(data) {
+      console.log(data);
+      // this.select_issue.push(data)
+    },
+    increment: function increment() {
+      var _this2 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
-        var _yield$promise, capabilities;
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) {
             switch (_context.prev = _context.next) {
               case 0:
-                _this.loading = true;
-                _context.prev = 1;
-                _context.next = 4;
-                return promise;
-              case 4:
-                _yield$promise = _context.sent;
-                capabilities = _yield$promise.capabilities;
-                _this.torchNotSupported = !capabilities.torch;
-                // successfully initialized
-                _context.next = 12;
-                break;
-              case 9:
-                _context.prev = 9;
-                _context.t0 = _context["catch"](1);
-                if (_context.t0.name === 'NotAllowedError') {
-                  _this.error = "user denied camera access permisson";
-                } else if (_context.t0.name === 'NotFoundError') {
-                  _this.error = "no suitable camera device installed";
-                } else if (_context.t0.name === 'NotSupportedError') {
-                  _this.error = "page is not served over HTTPS (or localhost)";
-                } else if (_context.t0.name === 'NotReadableError') {
-                  _this.error = "maybe camera is already in use";
-                } else if (_context.t0.name === 'OverconstrainedError') {
-                  _this.error = " did you requested the front camera although there is none?";
-                } else if (_context.t0.name === 'StreamApiNotSupportedError') {
-                  _this.error = "browser seems to be lacking features";
+                if (!(_this2.check_rec === _this2.po_info.po_id)) {
+                  _context.next = 4;
+                  break;
                 }
-              case 12:
-                _context.prev = 12;
-                _this.loading = false;
-                _this.showScanConfirmation = _this.camera === "off";
-                return _context.finish(12);
-              case 16:
+                return _context.abrupt("return");
+              case 4:
+                _this2.check_rec = _this2.po_info.po_id;
+                $(".app-loader").show();
+                axios.post("".concat(_this2.url, "/production-tracking/hourly-production-outputs/increment"), {
+                  daily_production_id: _this2.po_info.daily_production_id,
+                  production_date: _this2.po_info.production_date,
+                  line_id: _this2.po_info.line_id
+                }).then(function (response) {
+                  $(".app-loader").hide();
+                  console.log(response.data);
+                  if (response.data.type && response.data.type == 'success') {
+                    _this2.po_info.prod_count = response.data.prod_count;
+                    _this2.resetAll();
+                    $.notify("Increment operation successful!", "success");
+                    $('#file-details').modal('hide');
+                  }
+                })["catch"](function (err) {
+                  if (err.response && err.response.status == 400) {
+                    $.notify(err.response.data.message, "error");
+
+                    // console.log("Increment operation failed!")
+                  }
+
+                  _this2.isRequestOpen = true;
+                });
+              case 7:
               case "end":
                 return _context.stop();
             }
           }
-        }, _callee, null, [[1, 9, 12, 16]]);
+        }, _callee);
       }))();
     },
-    onDecode: function onDecode(decodedString) {
-      var _this2 = this;
+    saveDefect: function saveDefect() {
+      var _this3 = this;
+      var flag = 0;
+      if (this.select_issue.length === 0) {
+        $.notify('No Defect Point foun!', 'error');
+        flag = 1;
+      }
+      if (flag === 1) {
+        return;
+      }
+      $(".app-loader").show();
+      axios.post("".concat(this.url, "/production-tracking/hourly-production-outputs/defect"), {
+        daily_production_id: this.po_info.daily_production_id,
+        production_date: this.po_info.production_date,
+        po_id: this.po_info.po_id,
+        defect_point: this.select_issue
+      }).then(function (response) {
+        $(".app-loader").hide();
+        // console.log(response.data)
+        if (response.data.type && response.data.type == 'success') {
+          _this3.po_info.defect_count = response.data.defect_count;
+          _this3.select_issue = [];
+          _this3.check_rec = '';
+          _this3.resetAll();
+          $.notify("Defect operation successful!", "success");
+          $('#file-details').modal('hide');
+        }
+      })["catch"](function (err) {
+        if (err.response && err.response.status == 400) {
+          $.notify(err.response.data.message, "error");
+
+          // console.log("Increment operation failed!")
+        }
+
+        _this3.isRequestOpen = true;
+      });
+    },
+    onInit: function onInit(promise) {
+      var _this4 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
+        var _yield$promise, capabilities;
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
           while (1) {
             switch (_context2.prev = _context2.next) {
               case 0:
-                _this2.decodedString = decodedString;
-                _this2.pause();
-                // await this.timeout(500);
-                // this.unpause();
-                _this2.info = _this2.decodedString;
-                _this2.showScanConfirmation = true;
-                // console.log(this.decodedString);
-                // this.resetAll();
-                _context2.next = 6;
-                return _this2.getPoData(_this2.decodedString);
-              case 6:
+                _this4.loading = true;
+                _context2.prev = 1;
+                _context2.next = 4;
+                return promise;
+              case 4:
+                _yield$promise = _context2.sent;
+                capabilities = _yield$promise.capabilities;
+                _this4.torchNotSupported = !capabilities.torch;
+                // successfully initialized
+                _context2.next = 12;
+                break;
+              case 9:
+                _context2.prev = 9;
+                _context2.t0 = _context2["catch"](1);
+                if (_context2.t0.name === 'NotAllowedError') {
+                  _this4.error = "user denied camera access permisson";
+                } else if (_context2.t0.name === 'NotFoundError') {
+                  _this4.error = "no suitable camera device installed";
+                } else if (_context2.t0.name === 'NotSupportedError') {
+                  _this4.error = "page is not served over HTTPS (or localhost)";
+                } else if (_context2.t0.name === 'NotReadableError') {
+                  _this4.error = "maybe camera is already in use";
+                } else if (_context2.t0.name === 'OverconstrainedError') {
+                  _this4.error = " did you requested the front camera although there is none?";
+                } else if (_context2.t0.name === 'StreamApiNotSupportedError') {
+                  _this4.error = "browser seems to be lacking features";
+                }
+              case 12:
+                _context2.prev = 12;
+                _this4.loading = false;
+                _this4.showScanConfirmation = _this4.camera === "off";
+                return _context2.finish(12);
+              case 16:
               case "end":
                 return _context2.stop();
             }
           }
-        }, _callee2);
+        }, _callee2, null, [[1, 9, 12, 16]]);
       }))();
     },
-    getPoData: function getPoData(employeeID) {
-      var _this3 = this;
-      this.employee = {};
-      axios.get(this.url + '/employee-qrcode-scan-data/').then(function (response) {
+    onDecode: function onDecode(decodedString) {
+      var _this5 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
+        return _regeneratorRuntime().wrap(function _callee3$(_context3) {
+          while (1) {
+            switch (_context3.prev = _context3.next) {
+              case 0:
+                _this5.decodedString = decodedString;
+                _this5.pause();
+                // await this.timeout(500);
+                // this.unpause();
+                _this5.showScanConfirmation = true;
+                // console.log(this.decodedString);
+                // this.resetAll();
+                _context3.next = 5;
+                return _this5.getPoData(_this5.decodedString);
+              case 5:
+              case "end":
+                return _context3.stop();
+            }
+          }
+        }, _callee3);
+      }))();
+    },
+    getPoData: function getPoData(data) {
+      var _this6 = this;
+      // console.log(data);
+      axios.get(this.url + '/production/po-qrcode-scan-data/', {
+        params: data
+      }).then(function (response) {
         if (response.data.type == 'success') {
-          _this3.employee = response.data.master;
-          _this3.viewModal = true;
+          _this6.po_info = response.data.value;
+          if (_this6.check_rec === _this6.po_info.po_id) {
+            $.notify('Duplicate Entry!', 'error');
+            _this6.resetAll();
+          } else {
+            $('#file-details').modal('show');
+            recognition.start();
+          }
         } else {
           $.notify(response.data.message, response.data.type);
-          _this3.resetAll();
+          _this6.resetAll();
         }
       })["catch"](function (error) {
         console.log(error);
-        _this3.errors = true;
+        _this6.errors = true;
       });
     },
     paintBoundingBox: function paintBoundingBox(detectedCodes, ctx) {
@@ -8936,23 +9118,23 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     reload: function reload() {
-      var _this4 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
-        return _regeneratorRuntime().wrap(function _callee3$(_context3) {
+      var _this7 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
+        return _regeneratorRuntime().wrap(function _callee4$(_context4) {
           while (1) {
-            switch (_context3.prev = _context3.next) {
+            switch (_context4.prev = _context4.next) {
               case 0:
-                _this4.destroyed = true;
-                _context3.next = 3;
-                return _this4.$nextTick();
+                _this7.destroyed = true;
+                _context4.next = 3;
+                return _this7.$nextTick();
               case 3:
-                _this4.destroyed = false;
+                _this7.destroyed = false;
               case 4:
               case "end":
-                return _context3.stop();
+                return _context4.stop();
             }
           }
-        }, _callee3);
+        }, _callee4);
       }))();
     },
     unpause: function unpause() {
@@ -8980,23 +9162,12 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     resetAll: function resetAll() {
+      this.defectFlag = false;
+      recognition.stop();
       this.decodedString = '';
       this.unpause();
       this.reload();
       this.viewModal = false;
-    },
-    downloadImage: function downloadImage() {
-      var canvas = document.getElementsByTagName("canvas");
-      // Convert the canvas to data
-      var image = canvas.toDataURL("image/jpeg", 1.0);
-      // Create a link
-      var aDownloadLink = document.createElement('a');
-      // Add the name of the file to the link
-      aDownloadLink.download = 'canvas_image.png';
-      // Attach the data to the link
-      aDownloadLink.href = image;
-      // Get the code to click the download link
-      aDownloadLink.click();
     },
     showNavBar: function showNavBar() {
       $('body').toggleClass('sidebar-main');
@@ -30262,7 +30433,20 @@ var render = function render() {
           attrs: {
             "aria-hidden": "true"
           }
-        })])]) : _vm._e()]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_qty))]), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id == 2 ? _c("td", [_vm._v("\n                                                        " + _vm._s(prd_data.target_qty) + "\n                                                    ")]) : _vm._e(), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id == 2 ? _c("td", [_vm._v("\n                                                        -\n                                                    ")]) : _vm._e(), _vm._v(" "), !_vm.show_in ? _c("td", [pro.po_status === "2" ? _c("div", {
+        })])]) : _vm._e()]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.order_code))]), _vm._v(" "), _c("td", [_vm.fields.status == "In" && _vm.fields.opr_id == 2 ? _c("a", {
+          staticClass: "add-new-line text-primary",
+          attrs: {
+            "data-toggle": "tooltip",
+            "data-placement": "top",
+            title: "",
+            "data-original-title": "On click print QR code"
+          },
+          on: {
+            click: function click($event) {
+              return _vm.printPo(pro);
+            }
+          }
+        }, [_vm._v(" " + _vm._s(pro.po_no))]) : _c("p", [_vm._v(_vm._s(pro.po_no))])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_qty))]), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id == 2 ? _c("td", [_vm._v("\n                                                        " + _vm._s(prd_data.target_qty) + "\n                                                    ")]) : _vm._e(), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id == 2 ? _c("td", [_vm._v("\n                                                        -\n                                                    ")]) : _vm._e(), _vm._v(" "), !_vm.show_in ? _c("td", [pro.po_status === "2" ? _c("div", {
           staticClass: "input-group mb-3"
         }, [_c("input", {
           directives: [{
@@ -31118,6 +31302,96 @@ var render = function render() {
   }, [_c("i", {
     staticClass: "fa fa-check"
   }), _vm._v(" OK   ")])])])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal fade apps-modal",
+    attrs: {
+      id: "poPrintModal",
+      tabindex: "-1",
+      role: "dialog",
+      "aria-labelledby": "appsModalLabel",
+      "aria-hidden": "true",
+      "data-backdrop": "static",
+      "data-keyboard": "false"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-dialog-centered",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content",
+    staticStyle: {
+      height: "100%",
+      width: "90%",
+      left: "0",
+      background: "#fff",
+      "box-shadow": "rgb(71 70 70) 0px 0px 5px 2px",
+      "border-radius": "10px",
+      "min-height": "400px"
+    }
+  }, [_vm._m(9), _vm._v(" "), _c("div", {
+    staticClass: "content-area p-4"
+  }, [_vm._m(10), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+    staticClass: "item_section quick-bom-table row justify-content-center",
+    attrs: {
+      id: "print-po-scan"
+    }
+  }, _vm._l(_vm.po_info, function (p) {
+    return _c("div", {
+      staticClass: "col-2 p-0 pl-5 border-1",
+      staticStyle: {
+        "padding-top": "20px",
+        "page-break-after": "always"
+      }
+    }, [_c("div", {
+      staticClass: "text-center",
+      staticStyle: {
+        width: "96px"
+      }
+    }, [_c("p", {
+      staticStyle: {
+        "font-size": "11px",
+        "padding-bottom": "0",
+        "padding-top": "0",
+        "margin-bottom": "0",
+        "margin-top": "0",
+        "font-weight": "bold",
+        "margin-left": "10px",
+        "text-align": "center"
+      }
+    }, [_vm._v(_vm._s(p.po_no))]), _vm._v(" "), _c("p", {
+      staticStyle: {
+        "font-size": "10px",
+        "padding-bottom": "0",
+        "padding-top": "0",
+        "margin-bottom": "0",
+        "margin-top": "0",
+        "font-weight": "bold",
+        "margin-left": "10px",
+        "text-align": "center"
+      }
+    }, [_vm._v(_vm._s(p.clr_name))]), _vm._v(" "), _c("p", {
+      staticStyle: {
+        "font-size": "10px",
+        "padding-bottom": "0",
+        "padding-top": "0",
+        "margin-bottom": "0",
+        "margin-top": "0",
+        "font-weight": "bold",
+        "margin-left": "10px",
+        "text-align": "center"
+      }
+    }, [_vm._v("Qty: " + _vm._s(p.clr_qty))]), _vm._v(" "), _c("img", {
+      staticStyle: {
+        height: "100px",
+        "text-align": "center"
+      },
+      attrs: {
+        src: p.url,
+        rel: "nofollow",
+        alt: "qr code"
+      }
+    })])]);
+  }), 0)])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal fade",
     attrs: {
       id: "sizeQtyDialog",
@@ -31135,7 +31409,7 @@ var render = function render() {
     }
   }, [_c("div", {
     staticClass: "modal-content"
-  }, [_vm._m(9), _vm._v(" "), _c("div", {
+  }, [_vm._m(11), _vm._v(" "), _c("div", {
     staticClass: "modal-body"
   }, [_c("div", {
     staticClass: "row"
@@ -31148,7 +31422,7 @@ var render = function render() {
     }
   }, [_c("table", {
     staticClass: "table table-bordered table-hover table-fixed"
-  }, [_vm._m(10), _vm._v(" "), _c("tbody", _vm._l(_vm.po_size, function (size, i) {
+  }, [_vm._m(12), _vm._v(" "), _c("tbody", _vm._l(_vm.po_size, function (size, i) {
     return _c("tr", {
       key: "size_".concat(i)
     }, [_c("th", {
@@ -31232,7 +31506,7 @@ var render = function render() {
     attrs: {
       "for": "totalQty"
     }
-  }, [_vm._v("Total Qty")])])]), _vm._v(" "), _vm._m(11)])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Total Qty")])])]), _vm._v(" "), _vm._m(13)])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal fade apps-modal apps-data-modal",
     attrs: {
       id: "addNewItemModal",
@@ -31259,11 +31533,11 @@ var render = function render() {
       border: "1px solid #ccc",
       "box-shadow": "1px 1px 0px 0px #ccc"
     }
-  }, [_vm._m(12), _vm._v(" "), _c("div", {
+  }, [_vm._m(14), _vm._v(" "), _c("div", {
     staticClass: "content-area p-4"
   }, [_c("h4", {
     staticClass: "font-weight-bold text-center"
-  }, [_vm._v(" Show Line Loading Plan")]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm.lineLoadingLoader ? _c("div", [_vm._m(13), _vm._v(" "), _c("div", {
+  }, [_vm._v(" Show Line Loading Plan")]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm.lineLoadingLoader ? _c("div", [_vm._m(15), _vm._v(" "), _c("div", {
     attrs: {
       id: "four"
     }
@@ -31291,7 +31565,7 @@ var render = function render() {
     }
   }, [_c("table", {
     staticClass: "table table-bordered table-hover table-fixed table-head item-table-head table-quick"
-  }, [_vm._m(14), _vm._v(" "), _c("tbody", _vm._l(_vm.line_loading, function (plan) {
+  }, [_vm._m(16), _vm._v(" "), _c("tbody", _vm._l(_vm.line_loading, function (plan) {
     return _c("tr", [_c("td", [_vm._v(" " + _vm._s(plan.line) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(plan.order_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(plan.po_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(plan.plan_date) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(plan.plan_target) + " ")]), _vm._v(" "), _c("td", [_c("div", {
       staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
     }, [_c("input", {
@@ -31511,6 +31785,32 @@ var staticRenderFns = [function () {
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
+  return _c("button", {
+    staticClass: "close",
+    attrs: {
+      type: "button",
+      "data-dismiss": "modal",
+      "aria-label": "Close"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-times"
+  })]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("h4", {
+    staticClass: "font-weight-bold text-text"
+  }, [_vm._v(" Purchase Order "), _c("button", {
+    staticClass: "btn btn-md btn-success",
+    attrs: {
+      onclick: "printMe('print-po-scan')"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-print"
+  }), _vm._v(" QR Code")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
   return _c("div", {
     staticClass: "modal-header"
   }, [_c("h5", {
@@ -31620,20 +31920,132 @@ var render = function render() {
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
-    staticClass: "container",
+    staticClass: "container-fluid",
     staticStyle: {
       "z-index": "99"
     }
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-sm-6"
+    staticClass: "col-sm-5 col-xs-12"
   }, [_c("div", {
     staticClass: "panel iq-card-block iq-card-stretch iq-card-height"
   }, [_vm._m(0), _vm._v(" "), _c("div", {
     staticClass: "panel-body"
-  }, [_vm._v("\n                    " + _vm._s(_vm.info) + "\n                ")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-6"
+  }, [_vm.po_info !== null && _vm.po_info !== "" ? _c("table", {
+    staticClass: "table table-bordered",
+    staticStyle: {
+      width: "100%"
+    }
+  }, [_c("tbody", [_c("tr", {
+    staticStyle: {
+      "background-color": "inherit"
+    }
+  }, [_c("th", {
+    staticStyle: {
+      width: "20%",
+      "font-size": "18px"
+    },
+    attrs: {
+      scope: "row"
+    }
+  }, [_vm._v("Style ")]), _vm._v(" "), _c("td", [_c("span", {
+    staticStyle: {
+      "font-size": "24px",
+      display: "-webkit-box",
+      "-webkit-line-clamp": "1",
+      "-webkit-box-orient": "vertical",
+      overflow: "hidden"
+    }
+  }, [_vm._v(_vm._s(_vm.po_info.stl_no) + " ")])])]), _vm._v(" "), _c("tr", {
+    staticStyle: {
+      "background-color": "inherit"
+    }
+  }, [_c("th", {
+    staticStyle: {
+      width: "20%",
+      "font-size": "18px"
+    },
+    attrs: {
+      scope: "row"
+    }
+  }, [_vm._v("Order ")]), _vm._v(" "), _c("td", [_c("span", {
+    staticStyle: {
+      "font-size": "24px",
+      display: "-webkit-box",
+      "-webkit-line-clamp": "1",
+      "-webkit-box-orient": "vertical",
+      overflow: "hidden"
+    }
+  }, [_vm._v(_vm._s(_vm.po_info.order_code) + " ")])])]), _vm._v(" "), _c("tr", {
+    staticStyle: {
+      "background-color": "inherit"
+    }
+  }, [_c("th", {
+    staticStyle: {
+      "font-size": "18px"
+    },
+    attrs: {
+      scope: "row"
+    }
+  }, [_vm._v("\n                                    PO\n                                ")]), _vm._v(" "), _c("td", [_c("span", {
+    staticClass: "text-success",
+    staticStyle: {
+      "font-size": "26px"
+    }
+  }, [_vm._v(_vm._s(_vm.po_info.po_no))])])]), _vm._v(" "), _c("tr", {
+    staticStyle: {
+      "background-color": "inherit"
+    }
+  }, [_c("th", {
+    staticStyle: {
+      "font-size": "18px"
+    },
+    attrs: {
+      scope: "row"
+    }
+  }, [_vm._v("Color")]), _vm._v(" "), _c("td", [_c("span", {
+    staticStyle: {
+      "font-size": "22px",
+      display: "-webkit-box",
+      "-webkit-line-clamp": "1",
+      "-webkit-box-orient": "vertical",
+      overflow: "hidden"
+    }
+  }, [_vm._v(_vm._s(_vm.po_info.color_name) + " ")])])]), _vm._v(" "), _c("tr", {
+    staticStyle: {
+      "background-color": "inherit"
+    }
+  }, [_c("th", {
+    staticStyle: {
+      "font-size": "18px"
+    },
+    attrs: {
+      scope: "row"
+    }
+  }, [_vm._v("Production")]), _vm._v(" "), _c("td", [_c("span", {
+    staticClass: "text-danger",
+    staticStyle: {
+      "font-size": "40px"
+    }
+  }, [_vm._v(_vm._s(_vm.po_info.prod_count) + " / " + _vm._s(_vm.po_info.po_qty))])])]), _vm._v(" "), _c("tr", {
+    staticStyle: {
+      "background-color": "inherit"
+    }
+  }, [_c("th", {
+    staticStyle: {
+      "font-size": "18px"
+    },
+    attrs: {
+      scope: "row"
+    }
+  }, [_vm._v("Defect")]), _vm._v(" "), _c("td", [_c("span", {
+    staticClass: "text-danger",
+    staticStyle: {
+      "font-size": "40px"
+    }
+  }, [_vm._v(_vm._s(_vm.po_info.defect_count))])])])])]) : _vm._e()])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-7 col-xs-12"
   }, [_c("div", {
     staticClass: "panel panel-info p-0 m-0",
     staticStyle: {
@@ -31695,7 +32107,198 @@ var render = function render() {
       src: "".concat(_vm.url, "/assets/images/icons/refresh.png"),
       alt: "switch camera"
     }
-  })])])]) : _vm._e()], 1)])])]);
+  })]), _vm._v(" "), _c("a", {
+    staticClass: "showmenu",
+    on: {
+      click: _vm.showNavBar
+    }
+  }, [_c("img", {
+    attrs: {
+      src: "".concat(_vm.url, "/assets/images/icons/hamburger.png"),
+      alt: "hamburger menu"
+    }
+  })])])]) : _vm._e()], 1)])]), _vm._v(" "), _c("div", {
+    staticClass: "modal fade apps-modal",
+    attrs: {
+      id: "file-details",
+      tabindex: "-1",
+      role: "dialog",
+      "aria-labelledby": "appsModalLabel",
+      "aria-hidden": "true",
+      "data-backdrop": "false"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-dialog-centered",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content",
+    staticStyle: {
+      "min-height": "100px",
+      width: "85%",
+      left: "15%",
+      top: "-20px",
+      background: "#fff",
+      "box-shadow": "rgb(71 70 70) 0px 0px 5px 2px",
+      "border-radius": "10px"
+    }
+  }, [_c("div", {
+    staticClass: "panel"
+  }, [_vm._m(1), _vm._v(" "), _c("div", {
+    staticClass: "panel-body"
+  }, [_c("form", [_vm._m(2), _vm._v(" "), _c("div", {
+    staticClass: "row justify-content-center"
+  }, [_c("div", {
+    staticClass: "col pb-0 pt-1"
+  }, [_c("div", {
+    staticClass: "po_section invoiceBody"
+  }, [_c("div", {
+    staticClass: "invoice-details mt25 row"
+  }, [_c("div", {
+    staticClass: "well col-6 pb-0"
+  }, [_c("ul", {
+    staticClass: "list-unstyled mb0"
+  }, [_c("li", [_c("h4", [_c("strong", {
+    staticClass: "fz-20"
+  }, [_vm._v("Style :")]), _vm._v(" " + _vm._s(_vm.po_info.stl_no))])]), _vm._v(" "), _c("li", [_c("h4", [_c("strong", {
+    staticClass: "fz-20"
+  }, [_vm._v("PO :")]), _vm._v(" " + _vm._s(_vm.po_info.po_no))])]), _vm._v(" "), _c("li", [_c("h4", [_c("strong", {
+    staticClass: "fz-20"
+  }, [_vm._v("Color :")]), _vm._v(" " + _vm._s(_vm.po_info.color_name))])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6 pb-0"
+  }, [_c("ul", {
+    staticClass: "list-unstyled mb0 pull-right issue-right"
+  }, [_c("li", [_c("h4", [_c("strong", {
+    staticClass: "fz-20"
+  }, [_vm._v("Order :")]), _vm._v(" " + _vm._s(_vm.po_info.order_code))])]), _vm._v(" "), _c("li", [_c("h4", [_c("strong", {
+    staticClass: "fz-20"
+  }, [_vm._v("Ex-factory :")]), _vm._v(" " + _vm._s(_vm.po_info.po_ex_fty))])]), _vm._v(" "), _c("li", [_c("h4", [_c("strong", {
+    staticClass: "fz-20"
+  }, [_vm._v("Qty :")]), _vm._v(" " + _vm._s(_vm.po_info.prod_count) + " / " + _vm._s(_vm.po_info.po_qty))])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "other_section_content"
+  }, [!_vm.defectFlag ? _c("div", {
+    staticClass: "action_section mt-3"
+  }, [_c("a", {
+    staticClass: "btn btn-md btn-outline-danger pull-left ml-2",
+    staticStyle: {
+      width: "20%"
+    },
+    on: {
+      click: _vm.defectBtn
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-exclamation-circle"
+  }), _vm._v(" Defect   ")]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-md btn-outline-success pull-right mr-2",
+    staticStyle: {
+      width: "20%"
+    },
+    on: {
+      click: _vm.increment
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-check-circle"
+  }), _vm._v(" Pass    ")])]) : _vm._e(), _vm._v(" "), _vm.defectFlag ? _c("div", {
+    staticClass: "defect_section"
+  }, [_c("div", {
+    staticClass: "mb-2",
+    staticStyle: {
+      overflow: "auto"
+    }
+  }, [_c("a", {
+    staticClass: "btn btn-sm btn-primary pull-left",
+    on: {
+      click: _vm.prevBtn
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-angle-double-left"
+  }), _vm._v(" Prev ")])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+    staticClass: "defect_list",
+    staticStyle: {
+      overflow: "auto",
+      height: "calc(100vh - 350px)"
+    }
+  }, [_c("div", {
+    staticClass: "row",
+    staticStyle: {
+      width: "99%"
+    }
+  }, _vm._l(_vm.causes_defect, function (lis, k) {
+    return _c("div", {
+      staticClass: "col-sm-6 pt-2 pb-0"
+    }, [_c("div", {
+      staticClass: "form-check list-group-item align-items-center pt-1 pb-1",
+      staticStyle: {
+        "padding-left": "30px"
+      }
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.select_issue,
+        expression: "select_issue"
+      }],
+      staticClass: "form-check-input",
+      staticStyle: {
+        width: "27px",
+        height: "27px"
+      },
+      attrs: {
+        type: "checkbox",
+        id: "gridCheck" + k
+      },
+      domProps: {
+        value: lis,
+        checked: Array.isArray(_vm.select_issue) ? _vm._i(_vm.select_issue, lis) > -1 : _vm.select_issue
+      },
+      on: {
+        change: function change($event) {
+          var $$a = _vm.select_issue,
+            $$el = $event.target,
+            $$c = $$el.checked ? true : false;
+          if (Array.isArray($$a)) {
+            var $$v = lis,
+              $$i = _vm._i($$a, $$v);
+            if ($$el.checked) {
+              $$i < 0 && (_vm.select_issue = $$a.concat([$$v]));
+            } else {
+              $$i > -1 && (_vm.select_issue = $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+            }
+          } else {
+            _vm.select_issue = $$c;
+          }
+        }
+      }
+    }), _vm._v(" "), _c("label", {
+      staticClass: "form-check-label",
+      staticStyle: {
+        "padding-left": "5px",
+        "font-size": "25px"
+      },
+      attrs: {
+        "for": "gridCheck" + k
+      }
+    }, [_c("i", {
+      staticClass: "las la-grip-lines-vertical",
+      staticStyle: {
+        "font-size": "30px"
+      }
+    }), _vm._v(_vm._s(lis) + "\n                                                            ")])])]);
+  }), 0)]), _vm._v(" "), _c("div", {
+    staticClass: "defect_action text-center pt-3"
+  }, [_c("button", {
+    staticClass: "btn btn-success",
+    attrs: {
+      id: "upload",
+      type: "button"
+    },
+    on: {
+      click: _vm.saveDefect
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-save"
+  }), _vm._v(" Submit\n                                                ")])])]) : _vm._e()])])])])])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -31704,7 +32307,46 @@ var staticRenderFns = [function () {
     staticClass: "panel-heading d-flex justify-content-between"
   }, [_c("h4", {
     staticClass: "card-title text-primary"
-  }, [_vm._v("Info")])]);
+  }, [_vm._v("Last Product PO Info")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "panel-heading"
+  }, [_c("h4", {
+    staticClass: "font-weight-bold text-left mt-2"
+  }, [_vm._v("PO Info")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "alert alert-danger alert-dismissible",
+    staticStyle: {
+      display: "none"
+    },
+    attrs: {
+      role: "alert",
+      id: "alert-section"
+    }
+  }, [_c("button", {
+    staticClass: "close text-black",
+    staticStyle: {
+      top: "0"
+    },
+    attrs: {
+      type: "button",
+      "data-dismiss": "alert",
+      "aria-label": "Close"
+    }
+  }, [_c("span", {
+    attrs: {
+      "aria-hidden": "true"
+    }
+  }, [_vm._v("×")])]), _vm._v(" "), _c("p", {
+    attrs: {
+      id: "alert-message"
+    }
+  })]);
 }];
 render._withStripped = true;
 
@@ -42700,7 +43342,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.modal-open .apps-modal .modal-dialog[data-v-2402aa7a] {\t\r\n    max-width: 89%;\t\r\n    left: 140px;\n}\n.add-new-line[data-v-2402aa7a] {\r\n    padding-top: 4px !important;\n}\n.prod-relative[data-v-2402aa7a] {\r\n    position: relative;\n}\n.prod-relative button[data-v-2402aa7a] {\r\n    position: absolute;\r\n    left: -8px;\r\n    top: 7px;\r\n    color: #089bab;\r\n    cursor: pointer;\n}\n.table-quick thead tr th[data-v-2402aa7a] {\r\n    position: sticky;\r\n    top: 0;\r\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\r\n    color: #000;\n}\n.auto_fixed_sec[data-v-2402aa7a] {\r\n    position: sticky;\r\n    top: 45px;\r\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\r\n    color: #000;\r\n    background: #f9f9f9;\r\n    z-index: 2;\r\n    border-bottom: 1px solid #ccc;\n}\n.cost_making[data-v-2402aa7a] {\r\n    height: calc(100vh - 305px);\r\n    overflow: auto;\n}\nth[data-v-2402aa7a] {\r\n    white-space: nowrap !important;\n}\ntd[data-v-2402aa7a] {\r\n    white-space: nowrap !important;\n}\n.flex-space-between[data-v-2402aa7a] {\r\n    display: flex;\r\n    justify-content: space-between;\n}\n.flex-space-between > span[data-v-2402aa7a] {\r\n    line-height: 31px;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-open .apps-modal .modal-dialog[data-v-2402aa7a] {\t\r\n    max-width: 89%;\t\r\n    left: 140px;\n}\n.add-new-line[data-v-2402aa7a] {\r\n    padding-top: 4px !important;\n}\n.prod-relative[data-v-2402aa7a] {\r\n    position: relative;\n}\n.prod-relative button[data-v-2402aa7a] {\r\n    position: absolute;\r\n    left: -8px;\r\n    top: 7px;\r\n    color: #089bab;\r\n    cursor: pointer;\n}\n.table-quick thead tr th[data-v-2402aa7a] {\r\n    position: sticky;\r\n    top: 0;\r\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\r\n    color: #000;\n}\n.auto_fixed_sec[data-v-2402aa7a] {\r\n    position: sticky;\r\n    top: 45px;\r\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\r\n    color: #000;\r\n    background: #f9f9f9;\r\n    z-index: 2;\r\n    border-bottom: 1px solid #ccc;\n}\n.cost_making[data-v-2402aa7a] {\r\n    height: calc(100vh - 305px);\r\n    overflow: auto;\n}\nth[data-v-2402aa7a] {\r\n    white-space: nowrap !important;\n}\ntd[data-v-2402aa7a] {\r\n    white-space: nowrap !important;\n}\n.flex-space-between[data-v-2402aa7a] {\r\n    display: flex;\r\n    justify-content: space-between;\n}\n.flex-space-between > span[data-v-2402aa7a] {\r\n    line-height: 31px;\n}\n@media print {\n.pagebreak[data-v-2402aa7a] {\r\n        page-break-before: always !important;\n}\n}\r\n", ""]);
 
 // exports
 
@@ -42719,7 +43361,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.icon-group[data-v-665fbd4a]{\r\n    position: absolute;\r\n    bottom: 25px;\r\n    margin:0 auto;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    left: 40%;\r\n    width: 20%;\n}\n.icon-group a[data-v-665fbd4a] {\r\n    background: rgba(255,255,255,0.8);\r\n    border-radius: 5px;\r\n    border: none;\r\n    padding: 2px;\n}\n.icon-group img[data-v-665fbd4a] {\r\n    width:40px;height:40px;\n}\n.loading-indicator[data-v-665fbd4a] {\r\n  font-weight: bold;\r\n  font-size: 2rem;\r\n  text-align: center;\n}\n.scan-confirmation[data-v-665fbd4a] {\r\n    position: absolute;\r\n    top:0;left:0;\r\n    width: 100%;\r\n    height: 100%;\r\n    background-color: rgba(255, 255, 255, .8);\r\n    display: flex;\r\n    flex-flow: row nowrap;\r\n    justify-content: center;\r\n    align-items: center;\n}\n.scan-confirmation img[data-v-665fbd4a]{\r\n    align-items: center;\n}\n.floating-title[data-v-665fbd4a] {\r\n    position: absolute;\r\n    top: -13px;\r\n    left: 15px;\r\n    background: white;\r\n    padding: 0px 5px 5px 5px;\r\n    font-weight: 500;\n}\n.bordered[data-v-665fbd4a] {\r\n    border: 1px #ccc solid;\n}\n.sticky-head[data-v-665fbd4a]{\r\n    position: sticky;\r\n    top: 0;\r\n    background: #0796a5;\r\n    color: white;\r\n    z-index: 1055;\n}\n.modal-header[data-v-665fbd4a] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.modal-header[data-v-665fbd4a] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-665fbd4a] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-665fbd4a] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 99999;\n}\r\n", ""]);
+exports.push([module.i, "\n.fz-20[data-v-665fbd4a]{\r\n    font-size:20px;\n}\n.modal-open .apps-modal .modal-dialog[data-v-665fbd4a] {\r\n    left: unset;\n}\n.invoiceBody[data-v-665fbd4a] {\r\n    background: #eee;\r\n    padding: 10px;\n}\n.icon-group[data-v-665fbd4a]{\r\n    position: absolute;\r\n    bottom: 25px;\r\n    margin:0 auto;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    left: 40%;\r\n    width: 20%;\n}\n.icon-group a[data-v-665fbd4a] {\r\n    background: rgba(255,255,255,0.8);\r\n    border-radius: 5px;\r\n    border: none;\r\n    padding: 2px;\n}\n.icon-group img[data-v-665fbd4a] {\r\n    width:40px;height:40px;\n}\n.loading-indicator[data-v-665fbd4a] {\r\n  font-weight: bold;\r\n  font-size: 2rem;\r\n  text-align: center;\n}\n.scan-confirmation[data-v-665fbd4a] {\r\n    position: absolute;\r\n    top:0;left:0;\r\n    width: 100%;\r\n    height: 100%;\r\n    background-color: rgba(255, 255, 255, .8);\r\n    display: flex;\r\n    flex-flow: row nowrap;\r\n    justify-content: center;\r\n    align-items: center;\n}\n.scan-confirmation img[data-v-665fbd4a]{\r\n    align-items: center;\n}\n.floating-title[data-v-665fbd4a] {\r\n    position: absolute;\r\n    top: -13px;\r\n    left: 15px;\r\n    background: white;\r\n    padding: 0px 5px 5px 5px;\r\n    font-weight: 500;\n}\n.bordered[data-v-665fbd4a] {\r\n    border: 1px #ccc solid;\n}\n.sticky-head[data-v-665fbd4a]{\r\n    position: sticky;\r\n    top: 0;\r\n    background: #0796a5;\r\n    color: white;\r\n    z-index: 1055;\n}\n.modal-header[data-v-665fbd4a] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.modal-header[data-v-665fbd4a] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-665fbd4a] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-665fbd4a] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 99999;\n}\r\n", ""]);
 
 // exports
 
@@ -176954,7 +177596,7 @@ Vue.component('daily-production-scan', __webpack_require__(/*! ../components/Pro
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

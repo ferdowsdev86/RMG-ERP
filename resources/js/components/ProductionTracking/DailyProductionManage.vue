@@ -199,7 +199,11 @@
                                                             </a>
                                                         </td>
                                                         <td>{{ pro.order_code }}</td>
-                                                        <td>{{ pro.po_no }}</td>
+                                                        <td>
+                                                            <a v-if="fields.status == 'In' && fields.opr_id == 2" class="add-new-line text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="On click print QR code" @click="printPo(pro)"> {{ pro.po_no }}</a>
+                                                            <p v-else>{{ pro.po_no }}</p>
+                                                            
+                                                        </td>
                                                         <td>{{ pro.clr_name }}</td>
                                                         <td>{{ pro.clr_qty }}</td>
                                                        
@@ -771,6 +775,30 @@
                 </div>
             </div>
         </div>
+        <!-- print po modal -->
+        <div class="modal fade apps-modal" id="poPrintModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel"
+            aria-hidden="true" data-backdrop="static" data-keyboard="false">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="height:100%; width: 90%; left: 0; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 400px;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i
+                            class="fa fa-times"></i></button>
+                    <div class="content-area p-4">
+                        <h4 class="font-weight-bold text-text"> Purchase Order <button class="btn btn-md btn-success" onclick="printMe('print-po-scan')"><i class="fa fa-print"></i> QR Code</button></h4>
+                        <hr>
+                        <div class="item_section quick-bom-table row justify-content-center" id="print-po-scan">
+                            <div v-for="p in po_info" class="col-2 p-0 pl-5 border-1" style="padding-top:20px;page-break-after: always;">
+                                <div class="text-center" style="width:96px">
+                                    <p style="font-size:11px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:10px;text-align:center">{{ p.po_no }}</p>
+                                    <p style="font-size:10px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:10px;text-align:center">{{ p.clr_name }}</p>
+                                    <p style="font-size:10px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:10px;text-align:center">Qty: {{ p.clr_qty }}</p>
+                                    <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 100px;text-align:center">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <!--Start ::  size Qty Edit Modal -->
         <div class="modal fade" id="sizeQtyDialog" tabindex="-1" role="dialog" aria-labelledby="sizeQtyDialog"
@@ -959,7 +987,7 @@ export default {
             isLast: false,
             hourlyOutputLoading: false,
             autoSaveFlag: false, // on hourly modal close 
-
+            po_info:[],
             targetFloorKey: null,
             targetLineKey: null,
             firstOperandQty: null,
@@ -1165,6 +1193,25 @@ export default {
                         }, 3000);
                     }
                 });
+        },
+        async printPo(poData){
+            let po = JSON.parse(JSON.stringify(poData));
+            let sl = 0;
+            this.po_info = [];
+            let data = '';
+            for (var i = parseInt(po.in_qty) - 1; i >= 0; i--) {
+                sl = sl + 1;
+                po.sl = sl;
+                data = 'ID%3A'+po.po_id+'%0APO%3A%20'+po.po_no+'%0AOrder%3A'+po.order_code+'%0Astyle%3A'+po.stl_no+'%0Astlid%3A'+po.stl_id+'%0Aqty%3A'+po.clr_qty+'%0Asl%3A'+po.sl;
+                po.url = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=100x100&choe=UTF-8&chld=L|2";
+                this.po_info.push(po)
+            }
+            // console.log(this.po_info)
+            if(this.po_info.length > 0){
+               $("#poPrintModal").modal('show'); 
+            }else{
+                $.notify('In Quantity less than 1!', 'error');
+            }
         },
         itemOnChange(item, event) {
             // console.log(item)
@@ -1690,6 +1737,12 @@ td {
 
 .flex-space-between > span {
     line-height: 31px;
+}
+
+@media print {
+    .pagebreak {
+        page-break-before: always !important;
+    }
 }
 </style>
 

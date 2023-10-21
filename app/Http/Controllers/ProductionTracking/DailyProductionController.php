@@ -778,5 +778,101 @@ class DailyProductionController extends Controller
     {
         return view('production.daily-production.scan-process');
     }
+
+    public function poData(Request $request)
+    {
+        $input = $request->all();
+        $data['type'] = 'error';
+        try {
+            if(isset($input[0])){
+                $input = $input[0];
+            }
+            $explodeData = explode("\n", $input);
+            
+            $info = [];
+            foreach ($explodeData as $key => $value) {
+                if(strpos($value, 'ID:') !== false){
+                    $info['po_id'] = $this->dataExplodeInfo($value, 'ID:');
+                }
+                if(strpos($value, 'PO:') !== false){
+                    $info['po_no'] = $this->dataExplodeInfo($value, 'PO:');
+                }
+                if(strpos($value, 'Order:') !== false){
+                    $info['order_code'] = $this->dataExplodeInfo($value, 'Order:');
+                }
+                if(strpos($value, 'style:') !== false){
+                    $info['stl_no'] = $this->dataExplodeInfo($value, 'style:');
+                }
+                if(strpos($value, 'sltid:') !== false){
+                    $info['stl_id'] = $this->dataExplodeInfo($value, 'sltid:');
+                }
+            }
+            if(!isset($info['po_id']) || $info['po_id'] == ''){
+                $data['message'] = 'Invalid Information';
+                return $data;
+            }
+            $purchase = DB::table('mr_purchase_order as p')->select('p.po_qty', 'p.clr_id', 'p.po_ex_fty', 'p.mr_order_entry_order_id as order_id')->where('p.po_id', $info['po_id'])->first();
+            // dd($purchase);
+            if($purchase == null){
+                $data['message'] = 'PO information not found!';
+                return $data;
+            }
+            $purchase->color_name = collect(material_color_by_id())[$purchase->clr_id]->clr_name??'';
+            $resultData = array_merge($info, (array)$purchase);
+            // get line Id
+            $lineId = DB::table('line_loading_plan')->where(['po_no'=>$resultData['po_no'], 'order_no'=>$resultData['order_code'], 'color_name'=>$resultData['color_name']])->pluck('line_id')->first()??'';
+            if($lineId == null){
+                $data['message'] = 'This PO line loading information not found!';
+                return $data;
+            }
+            // pt sewing line
+            $prod_date = date('Y-m-d');
+            $ptSewing = DB::table('pt_sewing_daily_line_targets')->select('id', 'hr_unit_id')->where(['production_date'=> $prod_date, 'hr_line_id'=>$lineId, 'opr_id'=>2])->first()??null;
+            if($ptSewing == null){
+                $data['message'] = 'Daily Line target information not found!';
+                return $data;
+            }
+            $resultData['pt_daily_line_target_id'] = $ptSewing->id;
+            $resultData['hr_unit_id'] = $ptSewing->hr_unit_id;
+            $resultData['line_id'] = $lineId;
+            $resultData['production_date'] = $prod_date;
+            // check and create daily production
+            $dailyProd = DailyProduction::firstOrCreate(
+                [
+                    'pt_daily_line_target_id' => $ptSewing->id,
+                    'hr_unit_id' => $ptSewing->hr_unit_id,
+                    'stl_id' => $resultData['stl_id']??'',
+                    'order_id' => $resultData['order_id'],
+                    'mr_operation_type_id' => 2,
+                    'po_id' => $resultData['po_id'],
+                    'status' => 'Out',
+                    'prod_date' => $prod_date,
+                ],
+                [
+                    'clr_id' => $resultData['clr_id'],
+                    'clr_qty' => $resultData['po_qty'],
+                    'prod_unit_id' => $resultData['hr_unit_id'],
+                ]
+            );
+            $resultData['daily_production_id'] = $dailyProd->id;
+            $resultData['prod_count'] = $dailyProd->prod_qty;
+            $resultData['defect_count'] = $dailyProd->defect_qty;
+            // dd($resultData);
+            $data['value'] = $resultData;
+            $data['type'] = 'success';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return $data;
+    }
+
+    public function dataExplodeInfo($value, $key)
+    {
+        $dExplode = explode($key, $value);
+        if(isset($dExplode[1])){
+            return trim($dExplode[1]);
+        }
+        return '';
+    }
    
 }

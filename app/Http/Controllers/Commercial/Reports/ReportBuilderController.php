@@ -1,11 +1,11 @@
 <?php
 namespace App\Http\Controllers\Commercial\Reports;
-use App\Exports\Commercial\ConsignmentMonitoringFocReport;
 use Carbon\Carbon;
 use App\Models\Merch\Brand;
 use App\Models\Merch\Buyer;
 use App\Models\Merch\Style;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Models\Merch\OrderEntry;
 use Illuminate\Support\Facades\DB;
@@ -16,14 +16,16 @@ use App\Models\Commercial\Bank\CmFile;
 use App\Models\Commercial\ImportMaster;
 use App\Models\Commercial\SalesContract;
 use Illuminate\Database\Eloquent\Builder;
+use App\Exports\Commercial\ErpOracleExport;
 use App\Models\Commercial\BudgetForcasting;
 use App\Exports\Commercial\ReportBuilderExport;
 use App\Exports\Commercial\BFOrderDetailsExport;
 use App\Exports\Commercial\CanadaCustomsInvoice;
 use App\Models\Commercial\BudgetForcastingDetail;
 use App\Models\Commercial\Setup\SetupShippingMode;
-use Excel, DateTime, DatePeriod, DateInterval, stdClass, PDF;
 use Maatwebsite\Excel\Facades\Excel as FacadesExcel;
+use App\Exports\Commercial\ConsignmentMonitoringFocReport;
+use Excel, DateTime, DatePeriod, DateInterval, stdClass, PDF;
 
 // use Box\Spout\Writer\Style\Style as DesignStyle;
 
@@ -379,8 +381,143 @@ class ReportBuilderController extends Controller
                 $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
                 if (isset($input['export']) && $input['export'] == 'excel') {
                     $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
-                    $filename .= '.xlsx';
-                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                    // $filename .= '.xlsx';
+
+                    $master = collect($result['data']['master'])->map(function($q){
+                        $q->po_list = collect($q->po_list)->map(function($p){
+                            return (array) $p;
+                        })->values()->all();
+                        return (array) $q;
+                    })->values()->all();
+                    // dd($master);
+                    $result['data']['master'] = collect($master)->chunk(100);
+
+
+                    header("Content-Type: application/xls");
+                    header("Content-Disposition: attachment; filename=$filename.xls");
+                    header("Pragma: no-cache");
+                    header("Expires: 0");
+                    $i = 1;
+                    $output = '<table style="width:100%;border:1px solid #ccc;margin-bottom:0;font-size:14px;text-align:left" border="1">
+                        <tbody>
+                        <tr>
+                            <td colspan="18" style="text-align: center;font-size:16px;"><b>ERP &amp; ORACLE EXPORT MONITORING</b></td>
+                        </tr>
+                        <tr>
+                            <td colspan="6" style="text-align: left;"><b>Run Time: </b>'.$result['data']['run_time'].'</td>
+                            <td colspan="6" style="text-align: center;"><b>Total Qty: </b>'. $result['data']['total_qty'].' Pcs</td>
+                            <td colspan="6" style="text-align: right;"><b>Total Value: </b>'. $result['data']['total_value'] .'</td>
+                        </tr>
+                        <tr>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>SL</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>BUYER</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>BANK</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>FILE</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>INVOICE NO</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>INVOICE DATE</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>EXP NO.</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>EXP DATE</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>ELC NO.</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>COUNTRY</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>EX-FTY DATE</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>VSL SAIL DATE</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>INVOICE QTY</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>INVOICE VALUE (USD)</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>RDT</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>RAM (USD)</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>PO NO</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>PO SHIPPED QTY</b></td>
+                        </tr>';
+                    foreach ($result['data']['master'] as $chunk_invoice){
+                        foreach ($chunk_invoice as $invoice){
+                            if($invoice['rowspan'] == 1)
+                            {
+                                $output .= "<tr>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". ($i++) ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['buyer'] ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['bank'] ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['file_no'] ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['invoice_no'] ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['invoice_date']) ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['exp_no'] ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['exp_date']) ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['elc_no'] ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['destination'] ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['ex_factory_date']) ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['vessel_sail']) ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['qty'] ."</td>
+                                <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". $invoice['value'] ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['rdt']) ."</td>
+                                <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". ($invoice['ram'] ?? 0) ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>".$invoice['po_list'][0]['po_no'] ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>".$invoice['po_list'][0]['inv_qty'] ."</td>
+                            </tr>";
+                            }else if($invoice['rowspan'] > 1)
+                            {
+                                foreach ($invoice['po_list'] as $key => $po){
+
+                                    if ($key == 0)
+                                    {
+                                        $output .= "<tr>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;text-align:center;white-space: nowrap;border:1px solid black;'>". ($i++)."--".$invoice['rowspan']."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['buyer'] ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['bank'] ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['file_no'] ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:center;border:1px solid black;'>". $invoice['invoice_no'] ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:center;border:1px solid black;'>". Str::upper($invoice['invoice_date']) ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:center;border:1px solid black;'>". $invoice['exp_no'] ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:center;border:1px solid black;'>". Str::upper($invoice['exp_date']) ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:center;border:1px solid black;'>". $invoice['elc_no'] ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:center;border:1px solid black;'>". $invoice['destination'] ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:center;border:1px solid black;'>". Str::upper($invoice['ex_factory_date']) ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:center;border:1px solid black;'>". Str::upper($invoice['vessel_sail']) ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:center;border:1px solid black;'>". $invoice['qty'] ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:right;border:1px solid black;'>". $invoice['value'] ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:center;border:1px solid black;'>". Str::upper($invoice['rdt']) ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:right;border:1px solid black;'>". ($invoice['ram'] ?? 0) ."</td>
+                                        <td style='text-align:center;white-space: nowrap;text-align:center;border:1px solid black;'>".$po['po_no'] ."</td>
+                                        <td style='text-align:center;white-space: nowrap;text-align:center;border:1px solid black;'>".$po['inv_qty'] ."</td>
+                                        </tr>";
+                                    }else{
+                                        $output .= "<tr>
+                                        <td style='text-align:center;white-space: nowrap;text-align:center;border:1px solid black;'>".$po['po_no']."</td>
+                                        <td style='text-align:center;white-space: nowrap;text-align:center;border:1px solid black;'>".$po['inv_qty']."</td>
+                                        </tr>";
+                                    }
+
+                                }
+                            }else if($invoice['rowspan'] == 0){
+                                $output .= "<tr>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". ($i++) ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['buyer'] ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['bank'] ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['file_no'] ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['invoice_no'] ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['invoice_date']) ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['exp_no'] ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['exp_date']) ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['elc_no'] ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['destination'] ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['ex_factory_date']) ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['vessel_sail']) ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['qty'] ."</td>
+                                    <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". $invoice['value'] ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['rdt']) ."</td>
+                                    <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". ($invoice['ram'] ?? 0) ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'></td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'></td>
+                                </tr>";
+                            }
+                        }
+                    }
+                    $output .= '</tbody>
+                    </table>';
+                    return $output;
+                    // exit;
+                    // dd($result['data']['master'][0]);
+                    // return (new FastExcel(new ErpOracleExport($master)))->download($filename);
+                    // return (new FastExcel(new ErpOracleExport))->data($data)->download($filename);
+                    // return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
             } elseif ($input['report_type'] == 'file_wise_export_monitoring') {
@@ -2412,8 +2549,12 @@ class ReportBuilderController extends Controller
             ->leftJoin('mbmcomm.cm_bank_advice_child as ba', 'e.id', '=', 'ba.export_master_id')
             ->select('e.id',
             'f.file_no','e.invoice_no','e.exp_no',DB::raw("COALESCE(b.short_code,leanb.short_code) as bank"),
-            'unit.hr_unit_short_name as unit', 'byr.b_shortname as buyer','e.elc_no',
-            'e.item','e.garment_description','e.fabric_description',
+            'unit.hr_unit_short_name as unit',
+            'byr.b_shortname as buyer',
+            'e.elc_no as elc_no',
+            //  DB::raw("REPLACE(byr.b_shortname,'&','&amp;') as buyer"),
+            //  DB::raw("REPLACE(e.elc_no,'&','&amp;') as elc_no"),
+            // 'e.item','e.garment_description','e.fabric_description',
             // DB::raw("(SELECT SUM(carton_qty) FROM mbmcomm.export_child_po_info AS exp_child WHERE exp_child.export_master_id = e.id) as pkg"),
             // 'ssm.shipping_mode_name as shipping_mode',
             DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),
@@ -2467,6 +2608,8 @@ class ReportBuilderController extends Controller
         $exports = collect($exports)->map(function($p) use ($exp_po){
             $p->po_list = isset($exp_po[$p->id]) ?  $exp_po[$p->id] : [];
             $p->rowspan = count($p->po_list);
+            $p->buyer = str_replace('&','&amp;',$p->buyer);
+            $p->elc_no = str_replace('&','&amp;',$p->elc_no);
             return $p;
         });
 
@@ -2539,6 +2682,8 @@ class ReportBuilderController extends Controller
             $oracle_invoices = collect($oracle_invoices)->map(function($q) use ($oracle_po){
                 $q->po_list = isset($oracle_po[$q->invoice_no]) ? $oracle_po[$q->invoice_no] : [];
                 $q->rowspan = count($q->po_list);
+                $q->buyer = str_replace('&','&amp;',$q->buyer);
+                $q->elc_no = str_replace('&','&amp;',$q->elc_no);
                 return $q;
             });
         }

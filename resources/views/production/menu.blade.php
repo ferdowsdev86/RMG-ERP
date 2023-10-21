@@ -223,8 +223,8 @@ $segment5 = request()->segment(5);
             </a>
         </li>
         @if (auth()->user()->canany(['Daily Production Create']))
-        <li class="{{ $segment2 == 'entry-scan-process' ? 'active' : '' }}">
-            <a href="{{ url('production/entry-scan-process') }}" class="iq-waves-effect">
+        <li class="{{ $segment2 == 'production-scan-process' ? 'active' : '' }}">
+            <a href="{{ url('production/production-scan-process') }}" class="iq-waves-effect">
                 <i class="las la-qrcode"></i><span>Production QR code </span>
             </a>
         </li>

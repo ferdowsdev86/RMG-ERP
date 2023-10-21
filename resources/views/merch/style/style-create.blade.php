@@ -806,7 +806,7 @@
                                         <strong>Select a file</strong>
                                     </div>
                                 </div>
-                                <div class="form-group has-required file-zone">
+                                <div class="form-group file-zone">
                                     <label  for="file"> Tech-pack File </label>
                                     <input type="file" name="tech_pack" class="file-type-validation" autocomplete="off" />
                                     <div class="invalid-feedback" role="alert">
@@ -814,7 +814,7 @@
                                     </div>
                                 </div>
                                 <div class="form-group">
-                                    <button type="submit" class="btn btn-primary" id="upload" type="button">
+                                    <button type="submit" class="btn btn-primary" id="upload">
                                         <i class="fa fa-check bigger-110"></i> Upload
                                     </button>
                                 </div> 

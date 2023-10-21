@@ -1256,7 +1256,7 @@
                                                                 </template>
                                                                     <tr>
                                                                         <td>
-                                                                            <button v-show="poList.length > 0 && !ex_fty" type="button"
+                                                                            <button v-show="poList.length > 0" type="button"
                                                                                 class="btn btn-sm btn-success"
                                                                                 title="Show PO List" @click="
                                                                                     showSelectLCPOList
@@ -3305,6 +3305,7 @@ export default {
 
         },
         editItem(data, k) {
+
             this.btnloader = false;
             this.invoiceModal=false;
             this.ex_fty = '';
@@ -3767,8 +3768,8 @@ export default {
                 });
                 if (this.fields.po_list.length > 0) {
                     this.fields.item = this.fields.po_list[0].item;
-                    this.fields.fabric_description = this.fields.po_list[0].fabric_description;
-                    this.fields.garment_description = this.fields.po_list[0].garment_description;
+                    this.fields.fabric_description = this.fields.fabric_description ? this.fields.fabric_description : this.fields.po_list[0].fabric_description;
+                    this.fields.garment_description = this.fields.garment_description ? this.fields.garment_description : this.fields.po_list[0].garment_description;
                 }
 
                 this.calculateTotalValue();

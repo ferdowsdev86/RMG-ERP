@@ -1196,15 +1196,19 @@ class RequisitionController extends Controller
 
                 if($newStatus==1)
                 {
+
                     if ($requisition->type != 1) {
+
                         RequisitionTracking::storeRequisitionTracking($requisition->id,'approved');
                         $message= '<span class="notification-links" data-src="'.route('pms.store-manage.store.inventory.compare',$requisition->id).'" data-title="Requisition Details">Reference No:'.$requisition->reference_no.'.Watting for Procurement/Delivery.</span>';
                         CreateOrUpdateNotification('',getManagerInfo('Store-Manager',$requisition->hr_unit_id),$message,'unread','send-to-store','');
-                        return response()->json([
-                            'success' => true,
-                            'message' => 'Succesfully Updated To Acknowledgement',
-                            'new_text' => $newText
-                        ]);
+
+                        // return response()->json([
+                        //     'success' => true,
+                        //     'message' => 'Succesfully Updated To Acknowledgement',
+                        //     'new_text' => $newText
+                        // ]);
+
                     }else
                     {
                         RequisitionTracking::storeRequisitionTracking($requisition->id,'processing');
@@ -1424,6 +1428,7 @@ class RequisitionController extends Controller
                     'message' => 'Something Went Wrong!'
                 ];
             }
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

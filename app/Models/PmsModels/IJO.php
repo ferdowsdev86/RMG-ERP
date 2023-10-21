@@ -56,12 +56,6 @@ class IJO extends BaseModel
         ->leftJoin('pms.suppliers as s','q.supplier_id','s.id')
         ->leftJoin('pms.iou as iou','po.iou_id','iou.id')
         ->where('q.type','direct-purchase')
-        // ->when(auth()->user()->hasRole('Department-Head') || auth()->user()->hasRole('Purchase-Department'),function($q) use ($includeUsers){
-
-        // })
-        // ->when(auth()->user()->hasRole('Employee'),function($q){
-        //     $q->where('po.created_by',auth()->user()->id);
-        // })
         ->where(function($q)  use ($includeUsers){
             if(!auth()->user()->hasRole('Super Admin'))
             {

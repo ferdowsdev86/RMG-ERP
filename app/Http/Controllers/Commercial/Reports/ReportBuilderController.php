@@ -1,11 +1,11 @@
 <?php
 namespace App\Http\Controllers\Commercial\Reports;
-use App\Exports\Commercial\ConsignmentMonitoringFocReport;
 use Carbon\Carbon;
 use App\Models\Merch\Brand;
 use App\Models\Merch\Buyer;
 use App\Models\Merch\Style;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Models\Merch\OrderEntry;
 use Illuminate\Support\Facades\DB;
@@ -16,14 +16,16 @@ use App\Models\Commercial\Bank\CmFile;
 use App\Models\Commercial\ImportMaster;
 use App\Models\Commercial\SalesContract;
 use Illuminate\Database\Eloquent\Builder;
+use App\Exports\Commercial\ErpOracleExport;
 use App\Models\Commercial\BudgetForcasting;
 use App\Exports\Commercial\ReportBuilderExport;
 use App\Exports\Commercial\BFOrderDetailsExport;
 use App\Exports\Commercial\CanadaCustomsInvoice;
 use App\Models\Commercial\BudgetForcastingDetail;
 use App\Models\Commercial\Setup\SetupShippingMode;
-use Excel, DateTime, DatePeriod, DateInterval, stdClass, PDF;
 use Maatwebsite\Excel\Facades\Excel as FacadesExcel;
+use App\Exports\Commercial\ConsignmentMonitoringFocReport;
+use Excel, DateTime, DatePeriod, DateInterval, stdClass, PDF;
 
 // use Box\Spout\Writer\Style\Style as DesignStyle;
 
@@ -368,6 +370,154 @@ class ReportBuilderController extends Controller
                     $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
                     $filename .= '.xlsx';
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
+            } elseif ($input['report_type'] == 'erp_oracle_export_monitoring') {
+                $data =  $this->erp_oracle_export_monitoring_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    // $filename .= '.xlsx';
+
+                    $master = collect($result['data']['master'])->map(function($q){
+                        $q->po_list = collect($q->po_list)->map(function($p){
+                            return (array) $p;
+                        })->values()->all();
+                        return (array) $q;
+                    })->values()->all();
+                    // dd($master);
+                    $result['data']['master'] = collect($master)->chunk(100);
+
+
+                    header("Content-Type: application/xls");
+                    header("Content-Disposition: attachment; filename=$filename.xls");
+                    header("Pragma: no-cache");
+                    header("Expires: 0");
+                    $i = 1;
+                    $output = '<table style="width:100%;border:1px solid #ccc;margin-bottom:0;font-size:14px;text-align:left" border="1">
+                        <tbody>
+                        <tr>
+                            <td colspan="18" style="text-align: center;font-size:16px;"><b>ERP &amp; ORACLE EXPORT MONITORING</b></td>
+                        </tr>
+                        <tr>
+                            <td colspan="6" style="text-align: left;"><b>Run Time: </b>'.$result['data']['run_time'].'</td>
+                            <td colspan="6" style="text-align: center;"><b>Total Qty: </b>'. $result['data']['total_qty'].' Pcs</td>
+                            <td colspan="6" style="text-align: right;"><b>Total Value: </b>'. $result['data']['total_value'] .'</td>
+                        </tr>
+                        <tr>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>SL</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>BUYER</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>BANK</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>FILE</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>INVOICE NO</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>INVOICE DATE</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>EXP NO.</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>EXP DATE</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>ELC NO.</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>COUNTRY</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>EX-FTY DATE</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>VSL SAIL DATE</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>INVOICE QTY</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>INVOICE VALUE (USD)</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>RDT</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>RAM (USD)</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>PO NO</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>PO SHIPPED QTY</b></td>
+                        </tr>';
+                    foreach ($result['data']['master'] as $chunk_invoice){
+                        foreach ($chunk_invoice as $invoice){
+                            if($invoice['rowspan'] == 1)
+                            {
+                                $output .= "<tr>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". ($i++) ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['buyer'] ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['bank'] ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['file_no'] ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['invoice_no'] ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['invoice_date']) ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['exp_no'] ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['exp_date']) ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['elc_no'] ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['destination'] ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['ex_factory_date']) ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['vessel_sail']) ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['qty'] ."</td>
+                                <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". $invoice['value'] ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['rdt']) ."</td>
+                                <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". ($invoice['ram'] ?? 0) ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>".$invoice['po_list'][0]['po_no'] ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>".$invoice['po_list'][0]['inv_qty'] ."</td>
+                            </tr>";
+                            }else if($invoice['rowspan'] > 1)
+                            {
+                                foreach ($invoice['po_list'] as $key => $po){
+
+                                    if ($key == 0)
+                                    {
+                                        $output .= "<tr>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;text-align:center;white-space: nowrap;border:1px solid black;'>". ($i++)."--".$invoice['rowspan']."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['buyer'] ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['bank'] ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['file_no'] ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:center;border:1px solid black;'>". $invoice['invoice_no'] ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:center;border:1px solid black;'>". Str::upper($invoice['invoice_date']) ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:center;border:1px solid black;'>". $invoice['exp_no'] ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:center;border:1px solid black;'>". Str::upper($invoice['exp_date']) ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:center;border:1px solid black;'>". $invoice['elc_no'] ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:center;border:1px solid black;'>". $invoice['destination'] ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:center;border:1px solid black;'>". Str::upper($invoice['ex_factory_date']) ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:center;border:1px solid black;'>". Str::upper($invoice['vessel_sail']) ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:center;border:1px solid black;'>". $invoice['qty'] ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:right;border:1px solid black;'>". $invoice['value'] ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:center;border:1px solid black;'>". Str::upper($invoice['rdt']) ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:right;border:1px solid black;'>". ($invoice['ram'] ?? 0) ."</td>
+                                        <td style='text-align:center;white-space: nowrap;text-align:center;border:1px solid black;'>".$po['po_no'] ."</td>
+                                        <td style='text-align:center;white-space: nowrap;text-align:center;border:1px solid black;'>".$po['inv_qty'] ."</td>
+                                        </tr>";
+                                    }else{
+                                        $output .= "<tr>
+                                        <td style='text-align:center;white-space: nowrap;text-align:center;border:1px solid black;'>".$po['po_no']."</td>
+                                        <td style='text-align:center;white-space: nowrap;text-align:center;border:1px solid black;'>".$po['inv_qty']."</td>
+                                        </tr>";
+                                    }
+
+                                }
+                            }else if($invoice['rowspan'] == 0){
+                                $output .= "<tr>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". ($i++) ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['buyer'] ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['bank'] ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['file_no'] ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['invoice_no'] ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['invoice_date']) ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['exp_no'] ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['exp_date']) ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['elc_no'] ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['destination'] ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['ex_factory_date']) ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['vessel_sail']) ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['qty'] ."</td>
+                                    <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". $invoice['value'] ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['rdt']) ."</td>
+                                    <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". ($invoice['ram'] ?? 0) ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'></td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'></td>
+                                </tr>";
+                            }
+                        }
+                    }
+                    $output .= '</tbody>
+                    </table>';
+                    return $output;
+                    // exit;
+                    // dd($result['data']['master'][0]);
+                    // return (new FastExcel(new ErpOracleExport($master)))->download($filename);
+                    // return (new FastExcel(new ErpOracleExport))->data($data)->download($filename);
+                    // return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
             } elseif ($input['report_type'] == 'file_wise_export_monitoring') {
@@ -2355,6 +2505,197 @@ class ReportBuilderController extends Controller
         return $data;
     }
 
+    public function erp_oracle_export_monitoring_report($input)
+    {
+
+        // dd($input);
+        $buyer_ids = isset($input['erp_buyers']) ? $input['erp_buyers'] : [];
+        $bank_ids = isset($input['bank']) ? $input['bank'] : [];
+
+        if(count($buyer_ids) > 0)
+        {
+            $buyer_names = DB::table('mr_buyer')->whereIn('b_id',$buyer_ids)->select(DB::raw("(CASE WHEN b_shortname = 'LEVIS' THEN 'LVI'
+            WHEN b_shortname = 'H&M' THEN 'HNM'
+            WHEN b_shortname = 'G-STAR' THEN 'GST'
+            WHEN b_shortname = 'TOPTEN' THEN 'TEN'
+            WHEN b_shortname = 'SANMAR' THEN 'SMR'
+            WHEN b_shortname = 'JAAGO' THEN 'JGO'
+            WHEN b_shortname = 'Next' THEN 'NXT'
+            WHEN b_shortname = 'L&F' THEN 'LNF'
+            WHEN b_shortname = 'K&F' THEN 'KNF'
+            ELSE b_shortname END) as b_shortname"))->pluck('b_shortname')->toArray();
+        }else{
+            $buyer_names = [];
+        }
+        if(count($buyer_ids) > 0)
+        {
+            $banks = DB::table('bank')->whereIn('id',$bank_ids)->select(DB::raw("(CASE WHEN short_code='DBL' THEN 'DBM'
+            WHEN short_code='HSBC' THEN 'HBC' ELSE short_code END) as bnk"))->pluck('short_code')->toArray();
+        }else{
+            $banks = [];
+        }
+        $exports = DB::table('mbmcomm.export_master as e')
+            ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
+            ->leftJoin('mr_buyer as byr', 'e.buyer_id', '=', 'byr.b_id')
+            ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+            ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+            ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
+            ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+            ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
+            ->leftJoin('hr_unit as unit','f.hr_unit','=','unit.hr_unit_id')
+            ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'e.ship_mode_id', '=', 'ssm.id')
+            ->leftJoin('mbmcomm.setup_shipping_company_name as sc', 'e.shipping_company_id', '=', 'sc.id')
+            ->leftJoin('mbmcomm.setup_export_hub_name as h', 'e.hub_id', '=', 'h.id')
+            ->leftJoin('mbmcomm.cm_bank_advice_child as ba', 'e.id', '=', 'ba.export_master_id')
+            ->select('e.id',
+            'f.file_no','e.invoice_no','e.exp_no',DB::raw("COALESCE(b.short_code,leanb.short_code) as bank"),
+            'unit.hr_unit_short_name as unit',
+            'byr.b_shortname as buyer',
+            'e.elc_no as elc_no',
+            //  DB::raw("REPLACE(byr.b_shortname,'&','&amp;') as buyer"),
+            //  DB::raw("REPLACE(e.elc_no,'&','&amp;') as elc_no"),
+            // 'e.item','e.garment_description','e.fabric_description',
+            // DB::raw("(SELECT SUM(carton_qty) FROM mbmcomm.export_child_po_info AS exp_child WHERE exp_child.export_master_id = e.id) as pkg"),
+            // 'ssm.shipping_mode_name as shipping_mode',
+            DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),
+            'c.cnt_name as destination',
+            'e.total_invoice_qty as qty',
+            DB::raw("DATE_FORMAT(e.invoice_date,'%d-%b-%Y') as invoice_date"),
+            DB::raw("DATE_FORMAT(e.exp_date,'%d-%b-%Y') as exp_date"),
+            // DB::raw("DATE_FORMAT(e.elc_date,'%d-%b-%Y') as elc_date"),
+            DB::raw("DATE_FORMAT(e.ex_factory_date,'%d-%b-%Y') as ex_factory_date"),
+            DB::raw("DATE_FORMAT(e.vessel_sail,'%d-%b-%Y') as vessel_sail"),
+            DB::raw("(REPLACE(FORMAT(IFNULL(ba.rim_value,0),2),',','')) as ram"),
+            DB::raw("DATE_FORMAT(ba.rdt,'%d-%b-%y') as rdt")
+            )
+            ->whereIn('e.lc_type',[1,2])//1=Sales Contract,2=ELC
+            ->when(isset($input['export_invoices']) && !empty($input['export_invoices']),function($q) use ($input){
+                $q->whereIn('e.invoice_no',preg_split("/,|:| |;/", $input['export_invoices']));
+            })
+            ->when(isset($input['file_no']) && count($input['file_no']) > 0,function($q) use ($input){
+                $q->whereIn('f.file_no',$input['file_no']);
+            })
+            ->when(isset($input['erp_buyers']) && count($input['erp_buyers']) > 0,function($q) use ($input){
+                $q->whereIn('e.buyer_id',$input['erp_buyers']);
+            })
+            ->when(isset($input['bank']) && !empty($input['bank']),function($q) use ($input){
+                $q->whereRaw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) IN (?)",$input['bank']);
+            });
+            if(isset($input['export_search_dates']) && count($input['export_search_dates']) > 0)
+            {
+                foreach ($input['export_search_dates'] as $value) {
+                    // dd($value);
+                    if(isset($input['export']) && $input['export'] == 'excel')
+                    {
+                        $value = json_decode(collect($value));
+                    }else{
+                        $value = json_decode($value);
+                    }
+
+                    $exports = $exports->when(!empty($value->from_value) && !empty($value->to_value),function($q) use ($value){
+                        $column = ($value->search_key != 'rdt' ? "e." : "ba.").$value->search_key;
+                        $q->whereBetween($column,[$value->from_value,$value->to_value])->orderBy($column,'asc');
+                    });
+                }
+            }
+        $exports = $exports->orderBy('e.id','asc')->get();
+        $exp_po = DB::table('mbmcomm.export_child_po_info as epo')
+        ->join('mr_purchase_order as po','epo.mr_purchase_order_id','po.po_id')
+        ->select('po.po_no','epo.inv_qty', 'epo.value','epo.export_master_id')
+        ->whereIn('epo.export_master_id',collect($exports)->pluck('id')->all())
+        ->get()->groupBy('export_master_id');
+
+        $exports = collect($exports)->map(function($p) use ($exp_po){
+            $p->po_list = isset($exp_po[$p->id]) ?  $exp_po[$p->id] : [];
+            $p->rowspan = count($p->po_list);
+            $p->buyer = str_replace('&','&amp;',$p->buyer);
+            $p->elc_no = str_replace('&','&amp;',$p->elc_no);
+            return $p;
+        });
+
+        $oracleDB = oracle_db();
+        $oracle_invoices = $oracleDB->table('EXPORT123_ERP_INT as e')
+            ->select('e.fno as file_no',
+            DB::raw("CASE WHEN e.unit = 'CEG' THEN 'CEIL' ELSE e.unit END as unit"),
+            'e.bnk as bank','e.qty_pcs as qty','e.value','e.ram','e.invdt as invoice_date','e.invno as invoice_no','e.expno as exp_no','e.elcno as elc_no','e.dest as destination',
+            DB::raw("to_char(e.invdt,'DD-MON-YYYY') AS invoice_date"),
+            DB::raw("to_char(e.expdt,'DD-MON-YYYY') AS exp_date"),
+            DB::raw("to_char(e.ex_fty,'DD-MON-YYYY') AS ex_factory_date"),
+            DB::raw("to_char(e.vsl_sail,'DD-MON-YYYY') AS vessel_sail"),
+            DB::raw("to_char(e.rdt,'DD-MON-YYYY') AS rdt"),
+            DB::raw("(CASE WHEN e.byr = 'LVI' THEN 'LEVIS'
+            WHEN e.byr = 'HNM' THEN 'H&M'
+            WHEN e.byr = 'GST' THEN 'G-STAR'
+            WHEN e.byr = 'TEN' THEN 'TOPTEN'
+            WHEN e.byr = 'SMR' THEN 'SANMAR'
+            WHEN e.byr = 'JGO' THEN 'JAAGO'
+            WHEN e.byr = 'NXT' THEN 'Next'
+            WHEN e.byr = 'LNF' THEN 'L&F'
+            WHEN e.byr = 'L&F' THEN 'K&F'
+            ELSE e.byr END) as buyer")
+            )
+            ->where('e.byr','<>','DBN')
+            ->when(isset($input['file_no']) && count($input['file_no']) > 0,function($q) use ($input){
+                $q->whereIn('e.fno',$input['file_no']);
+            })
+            ->when(count($buyer_names),function($q) use ($buyer_names){
+                $q->where('e.byr',$buyer_names);
+            })
+            ->when(count($banks),function($q) use ($banks){
+                $q->where('e.bnk',$banks);
+            });
+            if(isset($input['export_search_dates']) && count($input['export_search_dates']) > 0)
+            {
+                foreach ($input['export_search_dates'] as $value) {
+
+                    if(isset($input['export']) && $input['export'] == 'excel')
+                    {
+                        $value = json_decode(collect($value));
+                    }else{
+                        $value = json_decode($value);
+                    }
+                    $date = ['ex_factory_date' => 'ex_fty','vessel_sail'=>'vsl_sail','rdt'=>'rdt'];
+                    if(isset($date[$value->search_key]))
+                    {
+                        $oracle_invoices = $oracle_invoices->when(!empty($value->from_value) && !empty($value->to_value),function($q) use ($value,$date){
+                            $column = "e.".$date[$value->search_key];
+                            $q->whereBetween($column,[$value->from_value,$value->to_value]);
+                        });
+                    }
+                }
+            }
+        $oracle_invoices = $oracle_invoices->get();
+
+        if(count(collect($oracle_invoices)->pluck('invoice_no')->all()) > 0)
+        {
+            $oracle_po = collect($oracleDB->table('EXPORT123_ERP_INT as inv')
+            ->leftJoin('EXPORT01B', function($q) {
+                $q->on('EXPORT01B.fno', 'inv.fno')
+                ->on('EXPORT01B.invno','inv.invno' )
+                ->on('EXPORT01B.invdt', 'inv.invdt');
+            })
+            ->select('inv.invno','EXPORT01B.exqty AS inv_qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),DB::raw("COALESCE(EXPORT01B.br4,EXPORT01B.febric_code) as po_no")
+            )
+            ->whereIn("EXPORT01B.invno",collect($oracle_invoices)->pluck('invoice_no')->all())
+            ->get())->groupBy('invno');
+
+            $oracle_invoices = collect($oracle_invoices)->map(function($q) use ($oracle_po){
+                $q->po_list = isset($oracle_po[$q->invoice_no]) ? $oracle_po[$q->invoice_no] : [];
+                $q->rowspan = count($q->po_list);
+                $q->buyer = str_replace('&','&amp;',$q->buyer);
+                $q->elc_no = str_replace('&','&amp;',$q->elc_no);
+                return $q;
+            });
+        }
+
+        $exports              = collect($exports)->merge($oracle_invoices)->sortBy('invoice_date')->values();
+        $data['master']       = $exports;
+        $data['total_qty']    = number_format(collect($exports)->sum('qty'),0,'.',',');
+        $data['total_value']  = number_format(collect($exports)->sum('value'),2,'.',',');
+        $data['run_time']     = date('l, F d Y').' '.date('h:i A');
+        return $data;
+    }
+
     public function export_history_report($input)
     {
 
@@ -2722,7 +3063,7 @@ class ReportBuilderController extends Controller
         ->select('epo.mr_purchase_order_id as po_id','epo.inv_qty','epo.unit_price','epo.value','em.invoice_no','em.ex_factory_date')
         ->where('em.elc_id',$request->elc_id)
         ->get();
-        
+
         $elc_po = collect(DB::table('mbmcomm.elc_amend_po as epo')
         ->leftJoin('mbmcomm.elc_amends as ea', 'epo.amend_id', '=', 'ea.id')
         ->leftJoin('mr_purchase_order as po', 'epo.po_id', '=', 'po.po_id')
@@ -7522,15 +7863,49 @@ class ReportBuilderController extends Controller
 
     public function getBtbCertificateReport($input)
     {
-        $data['sales_contract']=DB::table('cm_sales_contract as a')
+        $data['sales_contract'] = DB::table('cm_sales_contract as a')
         ->leftJoin('currencies as b', 'a.currency_id', 'b.id')
-        ->leftJoin('bank_branch as c', 'a.lc_bank_branch_id', '=', 'c.id')
-        ->leftJoin('bank as d', 'a.lc_open_bank_id', '=', 'd.id')
-        ->leftJoin('mr_buyer as e', 'a.mr_buyer_b_id', '=', 'e.b_id')
-        ->where('a.file_no_id',$input['file_no'])
-        ->select('a.*', 'b.currency_name','b.currency_symbol','c.address as bank_address','d.bank_name', 'd.short_code','e.b_shortname')
+            ->leftJoin('bank_branch as c', 'a.lc_bank_branch_id', '=', 'c.id')
+            ->leftJoin('bank as d', 'a.lc_open_bank_id', '=', 'd.id')
+            ->leftJoin('mr_buyer as e', 'a.mr_buyer_b_id', '=', 'e.b_id')
+            ->where('a.file_no_id', $input['file_no'])
+            ->select('a.*', 'b.currency_name', 'b.currency_symbol', 'c.address as bank_address', 'd.bank_name', 'd.short_code', 'e.b_shortname')
+            ->get();
+        $data['file'] = DB::table('cm_file')->where('id', $input['file_no'])->first();
+        $data['unit'] = unit_by_id()[$data['sales_contract']->first()->hr_unit_id ?? null] ?? null;
+
+
+
+
+
+        $btb = DB::table('mbmcomm.btb_master as a')
+        ->leftJoin('mr_supplier as b', 'a.mr_supplier_id', '=', 'b.sup_id')
+        ->select('a.*', 'b.sup_name', DB::raw("CASE WHEN a.mr_cat_id = '2,3' THEN 'ACCESSORIES'
+        WHEN a.mr_cat_id = '1' THEN 'FABRIC'
+        WHEN a.mr_cat_id = '2' THEN 'ACCESSORIES'
+        WHEN a.mr_cat_id = '3' THEN 'ACCESSORIES'
+        WHEN a.mr_cat_id = '4' THEN 'MACHINE'
+        WHEN a.mr_cat_id = '5' THEN 'CHEMICAL'
+        ELSE 'FABRIC & ACCESSORIES' END AS btb_item_name"))
+        ->whereIn('a.id', $input['btb_id'])
         ->get();
-        $data['unit']=unit_by_id()[$data['sales_contract']->first()->hr_unit_id??null]??null;
+        $btb_child = DB::table('mbmcomm.btb_child')->whereIn('btb_master_id', $btb->pluck('id'))->get();
+        collect($btb)->map(function ($q) use ($btb_child) {
+            $ammend = $btb_child->where('btb_master_id', $q->id);
+            $ammend_last = $ammend->last();
+            $q->previous_value = 'NA';
+            if ($ammend_last && $ammend->count() != 1) {
+                if ($ammend_last->amend_reason == 'Decrease') {
+                    $q->previous_value = (((float)$q->total_amend_amount) ?? 0) + (((float)$ammend_last->amount) ?? 0);
+                    $q->previous_value = number_format($q->previous_value, 2, '.', '');
+                } else {
+                    $q->previous_value = (((float)$q->total_amend_amount) ?? 0) - (((float)$ammend_last->amount) ?? 0);
+                    $q->previous_value = number_format($q->previous_value, 2, '.', '');
+                }
+            }
+            return $q;
+        });
+        $data['btb'] = $btb;
 
         return $data;
     }
@@ -7586,25 +7961,35 @@ class ReportBuilderController extends Controller
         return response()->json($files);
     }
 
-    public function btb_list($file_id,Request $request)
+    public function btb_list($file_id, Request $request)
     {
         $btb = DB::table('mbmcomm.btb_master as a')
-        ->leftJoin('mr_supplier as b','a.mr_supplier_id','=','b.sup_id')
-        ->select('a.*','b.sup_name')
+        ->leftJoin('mr_supplier as b', 'a.mr_supplier_id', '=', 'b.sup_id')
+        ->select('a.*', 'b.sup_name', DB::raw("CASE WHEN a.mr_cat_id = '2,3' THEN 'ACCESSORIES'
+        WHEN a.mr_cat_id = '1' THEN 'FABRIC'
+        WHEN a.mr_cat_id = '2' THEN 'ACCESSORIES'
+        WHEN a.mr_cat_id = '3' THEN 'ACCESSORIES'
+        WHEN a.mr_cat_id = '4' THEN 'MACHINE'
+        WHEN a.mr_cat_id = '5' THEN 'CHEMICAL'
+        ELSE 'FABRIC & ACCESSORIES' END AS btb_item_name"))
         ->where('a.file_id', $file_id)
-        ->get();
+            ->get();
+        $bank = DB::table('cm_sales_contract as s')->select('b.short_code as bank_short_code')->leftJoin('bank as b', 's.lc_open_bank_id', 'b.id')->where('s.file_no_id', $file_id)->first();
         $btb_child = DB::table('mbmcomm.btb_child')->whereIn('btb_master_id', $btb->pluck('id'))->get();
-        collect($btb)->map(function($q) use($btb_child){
+        collect($btb)->map(function ($q) use ($btb_child, $bank) {
             $ammend = $btb_child->where('btb_master_id', $q->id);
             $ammend_last = $ammend->last();
             $q->previous_value = 'NA';
-            if($ammend_last && $ammend->count()!=1){
-                if($ammend_last->amend_reason=='Decrease'){
-                    $q->previous_value =(((float)$q->total_amend_amount)??0)+(((float)$ammend_last->amount)??0);
-                }else{
-                    $q->previous_value =(((float)$q->total_amend_amount)??0)-(((float)$ammend_last->amount)??0);
+            if ($ammend_last && $ammend->count() != 1) {
+                if ($ammend_last->amend_reason == 'Decrease') {
+                    $q->previous_value = (((float)$q->total_amend_amount) ?? 0) + (((float)$ammend_last->amount) ?? 0);
+                    $q->previous_value = number_format($q->previous_value, 2, '.', '');
+                } else {
+                    $q->previous_value = (((float)$q->total_amend_amount) ?? 0) - (((float)$ammend_last->amount) ?? 0);
+                    $q->previous_value = number_format($q->previous_value, 2, '.', '');
                 }
             }
+            $q->bank_short_code = $bank->bank_short_code ?? null;
             return $q;
         });
 

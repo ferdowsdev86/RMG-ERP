@@ -431,7 +431,11 @@ class ElcController extends Controller
 
         $amend = ELCAmend::findOrFail($amend_id);
         $sales_contracts = SalesContract::with('last_locked_amend')->whereIn('id',explode(',',$amend->sales_contracts))->get();
-
+        if($sales_contracts->isEmpty() && $amend->amend_no != 0)
+        {
+            $prev_amend = ELCAmend::where(['elc_id'=>$elc_id,'amend_no'=>($amend->amend_no-1)])->first();
+            $sales_contracts = SalesContract::with('last_locked_amend')->whereIn('id',explode(',',$prev_amend->sales_contracts))->get();
+        }
         $sc_list = [];
         $sc_no   = [];
         foreach ($sales_contracts as $value) {

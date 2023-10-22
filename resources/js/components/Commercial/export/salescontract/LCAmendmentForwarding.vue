@@ -210,6 +210,7 @@
                                                             <td style="text-align:center;" v-if="report_data.amend_no !== '0'">
                                                             <template v-if="fields.reason === 'lsd'">Last Shipment Date</template>
                                                             <template v-else-if="fields.reason === 'expiry_date'">Expiry Date</template>
+                                                            <template v-else-if="fields.reason === 'remarks'">Description</template>
                                                             <template v-else>{{ report_data.inc_dec }}</template>
                                                             </td>
                                                             <td style="text-align:center;">{{ report_data.lc_contract_type === 'ELC' ? 'LC Value' : 'Total Amount' }}</td>

@@ -794,7 +794,7 @@
                     item:"",
                     mr_supplier_id:"",
                     mr_supplier:"",
-                    lc_currency:'USD',
+                    lc_currency:'1',
                     lc_period:"",
                     from_date_id:"",
                     bl_date:"",

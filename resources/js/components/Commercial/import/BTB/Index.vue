@@ -932,7 +932,7 @@
                                     @hideModal="amendmentLetterModal = false" />
         <AmendmentCancelLetterModal v-if="amendmentCancelLetterModal" :item="amendmentCancelLetterData"
                                     @hideModal="amendmentCancelLetterModal = false" />
-    
+
         <!-- file upload modal -->
         <v-app>
             <v-dialog v-model="file_dialog" persistent max-width="500px">
@@ -1078,7 +1078,7 @@ export default {
                 item:"",
                 mr_supplier_id:"",
                 mr_supplier:"",
-                lc_currency:'USD',
+                lc_currency:'1',
                 lc_period:"",
                 from_date_id:"",
                 interest_type:2,
@@ -1465,7 +1465,7 @@ export default {
                 item:"",
                 mr_supplier_id:"",
                 mr_supplier:"",
-                lc_currency:'USD',
+                lc_currency:'1',
                 lc_period:"",
                 from_date_id:"",
                 interest_type:2,
@@ -1632,7 +1632,7 @@ export default {
             this.fields.item="";
             this.fields.mr_supplier_id="";
             this.fields.mr_supplier="";
-            this.fields.lc_currency='USD',
+            this.fields.lc_currency='1',
             this.fields.lc_period="";
             this.fields.from_date_id="";
             this.fields.bl_date="";

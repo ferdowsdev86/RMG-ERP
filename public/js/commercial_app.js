@@ -36463,54 +36463,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       return resultArray;
     },
     focList: function focList() {
-      var _this2 = this;
-      var resultArray = {
-        Fabric: [],
-        Accessories: []
-      };
-      resultArray['Fabric'] = Array.from(this.focData['Fabric']).filter(function (item) {
-        var anyConditionNonEmpty = Object.values(_this2.foc_fabric_search_conditions).some(function (value) {
-          return value.trim() !== '';
-        });
-        if (!anyConditionNonEmpty) {
-          // If all conditions are empty, return true for all items
-          return true;
-        }
-        return Object.entries(_this2.foc_fabric_search_conditions).every(function (_ref5) {
-          var _ref6 = _slicedToArray(_ref5, 2),
-            key = _ref6[0],
-            conditionValue = _ref6[1];
-          var itemValue = (item[key] || '').toString().toLowerCase(); // Ensure item[key] is a string
-
-          // Check if condition is non-empty before filtering
-          if (conditionValue.trim() === '') {
-            return true;
-          }
-          return itemValue.includes(conditionValue.toLowerCase().trim());
-        });
-      });
-      resultArray['Accessories'] = Array.from(this.focData['Accessories']).filter(function (item) {
-        var anyConditionNonEmpty = Object.values(_this2.foc_accessories_search_conditions).some(function (value) {
-          return value.trim() !== '';
-        });
-        if (!anyConditionNonEmpty) {
-          // If all conditions are empty, return true for all items
-          return true;
-        }
-        return Object.entries(_this2.foc_accessories_search_conditions).every(function (_ref7) {
-          var _ref8 = _slicedToArray(_ref7, 2),
-            key = _ref8[0],
-            conditionValue = _ref8[1];
-          var itemValue = (item[key] || '').toString().toLowerCase(); // Ensure item[key] is a string
-
-          // Check if condition is non-empty before filtering
-          if (conditionValue.trim() === '') {
-            return true;
-          }
-          return itemValue.includes(conditionValue.toLowerCase().trim());
-        });
-      });
-      return resultArray;
+      return this.focData;
     }
   },
   methods: {
@@ -36533,7 +36486,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       this.summary();
     },
     selectItem: function selectItem() {
-      var _this3 = this;
+      var _this2 = this;
       var total_checked = 0,
         total_fabric = 0,
         total_accessories = 0;
@@ -36561,12 +36514,12 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
         // this.fields.pi_items = pi_data;
         if (total_fabric > 0) {
           Object.values(pi_data['Fabric']).forEach(function (item) {
-            _this3.fields.pi_items['Fabric'].push(item);
+            _this2.fields.pi_items['Fabric'].push(item);
           });
         }
         if (total_accessories > 0) {
           Object.values(pi_data['Accessories']).forEach(function (item) {
-            _this3.fields.pi_items['Accessories'].push(item);
+            _this2.fields.pi_items['Accessories'].push(item);
           });
         }
         this.summary();
@@ -36625,7 +36578,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       this.foc_total_imp_value[type] = parseFloat(imp_value).toFixed(2);
     },
     selectFocItem: function selectFocItem() {
-      var _this4 = this;
+      var _this3 = this;
       var total_checked = 0,
         total_fabric = 0,
         total_accessories = 0;
@@ -36652,12 +36605,12 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
         this.fields.summary = [];
         if (total_fabric > 0) {
           Object.values(foc_data['Fabric']).forEach(function (item) {
-            _this4.fields.foc_items['Fabric'].push(item);
+            _this3.fields.foc_items['Fabric'].push(item);
           });
         }
         if (total_accessories > 0) {
           Object.values(foc_data['Accessories']).forEach(function (item) {
-            _this4.fields.foc_items['Accessories'].push(item);
+            _this3.fields.foc_items['Accessories'].push(item);
           });
         }
         this.summary();
@@ -36666,24 +36619,24 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       }
     },
     summary: function summary() {
-      var _this5 = this;
+      var _this4 = this;
       axios.post("/commercial/import/ud/get_ud_amend_summary", {
         pi_data: this.fields.pi_items,
         foc_data: this.fields.foc_items
       }).then(function (response) {
-        _this5.fields.summary = response.data;
-        _this5.pi_search_loading = false;
-        _this5.foc_search_loading = false;
-        _this5.pi_select_dialog = false;
-        _this5.pi_dialog = false;
-        _this5.foc_dialog = false;
-        _this5.foc_select_dialog = false;
+        _this4.fields.summary = response.data;
+        _this4.pi_search_loading = false;
+        _this4.foc_search_loading = false;
+        _this4.pi_select_dialog = false;
+        _this4.pi_dialog = false;
+        _this4.foc_dialog = false;
+        _this4.foc_select_dialog = false;
       })["catch"](function (err) {
         console.log(err);
       });
     },
     sendFocId: function sendFocId() {
-      var _this6 = this;
+      var _this5 = this;
       if (this.fields.foc_id) {
         this.foc_fabric_search_conditions = {
           foc_no: '',
@@ -36728,26 +36681,26 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
           foc_id: this.fields.foc_id
         }).then(function (response) {
           var _response$data$foc_ch, _response$data$foc_ch2;
-          _this6.foc_search_loading = false;
-          _this6.foc_data = response.data.foc_child_info;
+          _this5.foc_search_loading = false;
+          _this5.foc_data = response.data.foc_child_info;
           if (((_response$data$foc_ch = response.data.foc_child_info) === null || _response$data$foc_ch === void 0 ? void 0 : _response$data$foc_ch.Fabric) !== undefined) {
-            _this6.focData.Fabric = Object.values(response.data.foc_child_info.Fabric);
+            _this5.focData.Fabric = Object.values(response.data.foc_child_info.Fabric);
           }
           if (((_response$data$foc_ch2 = response.data.foc_child_info) === null || _response$data$foc_ch2 === void 0 ? void 0 : _response$data$foc_ch2.Accessories) !== undefined) {
-            _this6.focData.Accessories = Object.values(response.data.foc_child_info.Accessories);
+            _this5.focData.Accessories = Object.values(response.data.foc_child_info.Accessories);
           }
-          _this6.checkPrevFocAll();
-          _this6.pi_select_dialog = false;
-          _this6.pi_dialog = false;
-          _this6.foc_dialog = false;
-          _this6.foc_select_dialog = true;
+          _this5.checkPrevFocAll();
+          _this5.pi_select_dialog = false;
+          _this5.pi_dialog = false;
+          _this5.foc_dialog = false;
+          _this5.foc_select_dialog = true;
         })["catch"](function (err) {
           console.log(err);
         });
       }
     },
     searchPiItem: function searchPiItem() {
-      var _this7 = this;
+      var _this6 = this;
       if (this.fields.lc.length > 0) {
         this.fabric_search_conditions = {
           pi_no: '',
@@ -36797,17 +36750,17 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
           lc: this.fields.lc
         }).then(function (response) {
           var _response$data$pi_dat, _response$data$pi_dat2;
-          _this7.pi_search_loading = false;
+          _this6.pi_search_loading = false;
           if (((_response$data$pi_dat = response.data.pi_data) === null || _response$data$pi_dat === void 0 ? void 0 : _response$data$pi_dat.Fabric) !== undefined) {
-            _this7.piData.Fabric = Object.values(response.data.pi_data.Fabric);
+            _this6.piData.Fabric = Object.values(response.data.pi_data.Fabric);
           }
           if (((_response$data$pi_dat2 = response.data.pi_data) === null || _response$data$pi_dat2 === void 0 ? void 0 : _response$data$pi_dat2.Accessories) !== undefined) {
-            _this7.piData.Accessories = Object.values(response.data.pi_data.Accessories);
+            _this6.piData.Accessories = Object.values(response.data.pi_data.Accessories);
           }
-          _this7.checkPrevPIAll();
-          _this7.pi_dialog = false;
-          _this7.foc_dialog = false;
-          _this7.pi_select_dialog = true;
+          _this6.checkPrevPIAll();
+          _this6.pi_dialog = false;
+          _this6.foc_dialog = false;
+          _this6.pi_select_dialog = true;
           // this.total_gmt_qty={Fabric:0,Accessories:0};
           // this.total_consumption={Fabric:0,Accessories:0};
           // this.total_imp_qty={Fabric:0,Accessories:0};
@@ -36818,7 +36771,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       }
     },
     checkPrevPIAll: function checkPrevPIAll() {
-      var _this8 = this;
+      var _this7 = this;
       this.pi_all_check = {
         Fabric: false,
         Accessories: false
@@ -36827,7 +36780,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       if (this.piData['Fabric'].length > 0) {
         if (Object.values(this.fields.pi_items['Fabric']).length > 0) {
           Object.values(this.fields.pi_items['Fabric']).forEach(function (amend_item) {
-            Object.values(_this8.piData['Fabric']).forEach(function (item) {
+            Object.values(_this7.piData['Fabric']).forEach(function (item) {
               if (parseInt(amend_item.amend_no) === parseInt(item.amend_no) && parseInt(amend_item.btb_master_id) === parseInt(item.btb_master_id) && parseInt(amend_item.cm_pi_master_id) === parseInt(item.cm_pi_master_id) && parseInt(amend_item.cm_pi_details_id) === parseInt(item.cm_pi_details_id)) {
                 item.disabled = true;
               }
@@ -36857,7 +36810,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       if (this.piData['Accessories'].length > 0) {
         if (Object.values(this.fields.pi_items['Accessories']).length > 0) {
           Object.values(this.fields.pi_items['Accessories']).forEach(function (amend_item) {
-            Object.values(_this8.piData['Accessories']).forEach(function (item) {
+            Object.values(_this7.piData['Accessories']).forEach(function (item) {
               if (parseInt(amend_item.amend_no) === parseInt(item.amend_no) && parseInt(amend_item.btb_master_id) === parseInt(item.btb_master_id) && parseInt(amend_item.cm_pi_master_id) === parseInt(item.cm_pi_master_id) && parseInt(amend_item.cm_pi_details_id) === parseInt(item.cm_pi_details_id)) {
                 item.disabled = true;
               }
@@ -36884,7 +36837,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       this.calculateTotalQty('Accessories');
     },
     checkPrevFocAll: function checkPrevFocAll() {
-      var _this9 = this;
+      var _this8 = this;
       this.foc_all_check = {
         Fabric: false,
         Accessories: false
@@ -36893,7 +36846,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       if (this.focData['Fabric'].length > 0) {
         if (Object.values(this.fields.foc_items['Fabric']).length > 0) {
           Object.values(this.fields.foc_items['Fabric']).forEach(function (amend_item) {
-            Object.values(_this9.focData['Fabric']).forEach(function (item) {
+            Object.values(_this8.focData['Fabric']).forEach(function (item) {
               if (parseInt(amend_item.amend_no) === parseInt(item.amend_no) && parseInt(amend_item.btb_master_id) === parseInt(item.btb_master_id) && parseInt(amend_item.cm_pi_master_id) === parseInt(item.cm_pi_master_id) && parseInt(amend_item.cm_pi_details_id) === parseInt(item.cm_pi_details_id)) {
                 item.disabled = true;
               }
@@ -36922,7 +36875,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       if (this.focData['Accessories'].length > 0) {
         if (Object.values(this.fields.foc_items['Accessories']).length > 0) {
           Object.values(this.fields.foc_items['Accessories']).forEach(function (amend_item) {
-            Object.values(_this9.focData['Accessories']).forEach(function (item) {
+            Object.values(_this8.focData['Accessories']).forEach(function (item) {
               if (parseInt(amend_item.amend_no) === parseInt(item.amend_no) && parseInt(amend_item.btb_master_id) === parseInt(item.btb_master_id) && parseInt(amend_item.cm_pi_master_id) === parseInt(item.cm_pi_master_id) && parseInt(amend_item.cm_pi_details_id) === parseInt(item.cm_pi_details_id)) {
                 item.disabled = true;
               }
@@ -36949,7 +36902,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       this.calculateTotalFocQty('Accessories');
     },
     slectFileNo: function slectFileNo() {
-      var _this10 = this;
+      var _this9 = this;
       this.fields.lc = [];
       this.fields.foc_id = [];
       this.fields.pi_items = {
@@ -36986,13 +36939,13 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       this.foc_total = 0;
       if (this.fields.file_id) {
         axios.get("/commercial/import/ud/filter/".concat(this.fields.file_id)).then(function (response) {
-          _this10.btbMaster = response.data.btbMaster;
-          _this10.invoiceNo = response.data.invoiceNo;
-          _this10.fields.sales_contracts = response.data.sales_contracts;
-          _this10.fields.total_contract_value = response.data.total_sc_value;
+          _this9.btbMaster = response.data.btbMaster;
+          _this9.invoiceNo = response.data.invoiceNo;
+          _this9.fields.sales_contracts = response.data.sales_contracts;
+          _this9.fields.total_contract_value = response.data.total_sc_value;
         })["catch"](function (error) {
           console.log(error);
-          _this10.errors = true;
+          _this9.errors = true;
         });
       }
     },
@@ -37031,7 +36984,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       this.fields.garment_qty = totalGermentQty;
     },
     saveUd: function saveUd() {
-      var _this11 = this;
+      var _this10 = this;
       if (!this.fields.ud_no) {
         $.notify('Please Enter UD No.!', 'error');
       } else if (!this.fields.ud_date) {
@@ -37041,9 +36994,9 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
           this.save_btn_loading = true;
           axios.post("/commercial/import/ud", this.fields).then(function (response) {
             $.notify(response.data.message, response.data.type);
-            _this11.save_btn_loading = false;
+            _this10.save_btn_loading = false;
             if (response.data.type === "success") {
-              _this11.$emit('hideCreateUdModal');
+              _this10.$emit('hideCreateUdModal');
               window.location.href = "/commercial/import/ud";
             }
           });
@@ -151080,73 +151033,7 @@ var render = function render() {
     })])])]);
   }) : [_vm._m(6)]], 2)])])])])]), _vm._v(" "), _c("div", {
     staticClass: "panel"
-  }, [_c("div", {
-    staticClass: "panel-heading"
-  }, [_c("div", {
-    staticClass: "row"
-  }, [_vm._m(7), _vm._v(" "), _c("div", {
-    staticClass: "col-md-6 text-right"
-  }, [Object.values(_vm.foc_data).length > 0 ? _c("button", {
-    staticClass: "btn btn-sm btn-success",
-    attrs: {
-      type: "button"
-    },
-    on: {
-      click: function click($event) {
-        _vm.foc_select_dialog = true;
-      }
-    }
-  }, [_c("i", {
-    staticClass: "fa fa-th-list"
-  })]) : _vm._e()])])]), _vm._v(" "), _c("div", {
-    staticClass: "panel-body"
-  }, [_c("div", {
-    staticClass: "row"
-  }, [_c("div", {
-    staticClass: "col table-responsive"
-  }, [_c("table", {
-    staticClass: "table custom-font-table detailTable table-bordered c-table table-sm",
-    attrs: {
-      width: "100%",
-      cellpadding: "0",
-      cellspacing: "0",
-      border: "0"
-    }
-  }, [_vm._m(8), _vm._v(" "), _c("tbody", [Object.values(_vm.fields.foc_items.Fabric).length > 0 ? _vm._l(_vm.fields.foc_items.Fabric, function (item, k) {
-    return _c("tr", {
-      key: k
-    }, [_c("td", [_vm._v(_vm._s(item.lc_contract_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.foc_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.invoice_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sup_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.order_code))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.category))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.item_name))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.uom_name))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.garments_qty))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.consumption))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.imp_qty))]), _vm._v(" "), _c("td", {
-      staticClass: "text-right"
-    }, [_vm._v(_vm._s(item.imp_value))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_c("button", {
-      staticClass: "btn btn-xs btn-danger",
-      attrs: {
-        type: "button",
-        "data-toggle": "tooltip",
-        "data-placement": "top",
-        title: "Remove",
-        "data-original-title": "Remove"
-      },
-      on: {
-        click: function click($event) {
-          return _vm.removeAmendFoc(k, "Fabric");
-        }
-      }
-    }, [_c("i", {
-      staticClass: "ace-icon fa fa-trash"
-    })])])]);
-  }) : [_vm._m(9)]], 2)])])])])])]), _vm._v(" "), _c("div", {
+  })]), _vm._v(" "), _c("div", {
     staticClass: "tab-pane",
     attrs: {
       id: "tab_accessories"
@@ -151160,7 +151047,7 @@ var render = function render() {
       cellspacing: "0",
       border: "0"
     }
-  }, [_vm._m(10), _vm._v(" "), _c("tbody", [_vm.fields.summary["Accessories"] ? [_vm._l(Object.values(_vm.fields.summary["Accessories"]["items"]), function (item, i) {
+  }, [_vm._m(7), _vm._v(" "), _c("tbody", [_vm.fields.summary["Accessories"] ? [_vm._l(Object.values(_vm.fields.summary["Accessories"]["items"]), function (item, i) {
     return _vm._l(item.item_uoms, function (uom, j) {
       return _c("tr", {
         key: i + "_" + j
@@ -151187,7 +151074,7 @@ var render = function render() {
     staticClass: "text-right font-weight-bold"
   }, [_vm._v("$" + _vm._s(_vm.fields.summary["Accessories"]["imp_value"]))])])] : _vm._e()], 2)])]), _vm._v(" "), _c("div", {
     staticClass: "panel"
-  }, [_vm._m(11), _vm._v(" "), _c("div", {
+  }, [_vm._m(8), _vm._v(" "), _c("div", {
     staticClass: "panel-body"
   }, [_c("div", {
     staticClass: "row"
@@ -151200,7 +151087,7 @@ var render = function render() {
       cellspacing: "0",
       border: "0"
     }
-  }, [_vm._m(12), _vm._v(" "), _c("tbody", [Object.values(_vm.fields.pi_items.Accessories).length > 0 ? _vm._l(_vm.fields.pi_items.Accessories, function (item, k) {
+  }, [_vm._m(9), _vm._v(" "), _c("tbody", [Object.values(_vm.fields.pi_items.Accessories).length > 0 ? _vm._l(_vm.fields.pi_items.Accessories, function (item, k) {
     return _c("tr", {
       key: k
     }, [_c("td", [_vm._v(_vm._s(item.lc_contract_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sc_amend_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.lc_number))]), _vm._v(" "), _c("td", {
@@ -151234,27 +151121,9 @@ var render = function render() {
     }, [_c("i", {
       staticClass: "ace-icon fa fa-trash"
     })])])]);
-  }) : [_vm._m(13)]], 2)])])])])]), _vm._v(" "), _c("div", {
+  }) : [_vm._m(10)]], 2)])])])])]), _vm._v(" "), _c("div", {
     staticClass: "panel"
-  }, [_c("div", {
-    staticClass: "panel-heading"
-  }, [_c("div", {
-    staticClass: "row"
-  }, [_vm._m(14), _vm._v(" "), _c("div", {
-    staticClass: "col-md-6 text-right"
-  }, [Object.values(_vm.foc_data).length > 0 ? _c("button", {
-    staticClass: "btn btn-sm btn-success",
-    attrs: {
-      type: "button"
-    },
-    on: {
-      click: function click($event) {
-        _vm.foc_select_dialog = true;
-      }
-    }
-  }, [_c("i", {
-    staticClass: "fa fa-th-list"
-  })]) : _vm._e()])])]), _vm._v(" "), _c("div", {
+  }, [_vm._m(11), _vm._v(" "), _c("div", {
     staticClass: "panel-body"
   }, [_c("div", {
     staticClass: "row"
@@ -151268,7 +151137,7 @@ var render = function render() {
       cellspacing: "0",
       border: "0"
     }
-  }, [_vm._m(15), _vm._v(" "), _c("tbody", [Object.values(_vm.fields.foc_items.Accessories).length > 0 ? _vm._l(_vm.fields.foc_items.Accessories, function (item, k) {
+  }, [_vm._m(12), _vm._v(" "), _c("tbody", [Object.values(_vm.fields.foc_items.Accessories).length > 0 ? _vm._l(_vm.fields.foc_items.Accessories, function (item, k) {
     return _c("tr", {
       key: k
     }, [_c("td", [_vm._v(_vm._s(item.lc_contract_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.foc_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.invoice_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sup_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.order_code))]), _vm._v(" "), _c("td", {
@@ -151302,7 +151171,7 @@ var render = function render() {
     }, [_c("i", {
       staticClass: "ace-icon fa fa-trash"
     })])])]);
-  }) : [_vm._m(16)]], 2)])])])])])])])])])])])])]), _vm._v(" "), _c("div", {
+  }) : [_vm._m(13)]], 2)])])])])])])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("a", {
     staticClass: "prev_btn btn btn-danger btn-sm",
@@ -151356,7 +151225,7 @@ var render = function render() {
     staticStyle: {
       height: "auto !important"
     }
-  }, [_vm._m(17), _vm._v(" "), _c("form", {
+  }, [_vm._m(14), _vm._v(" "), _c("form", {
     attrs: {
       id: "sampleModal"
     }
@@ -151458,7 +151327,7 @@ var render = function render() {
     staticStyle: {
       height: "auto !important"
     }
-  }, [_vm._m(18), _vm._v(" "), _c("form", {
+  }, [_vm._m(15), _vm._v(" "), _c("form", {
     attrs: {
       id: "sampleModal"
     }
@@ -151608,7 +151477,7 @@ var render = function render() {
       cellspacing: "0",
       border: "0"
     }
-  }, [_vm._m(19), _vm._v(" "), _c("tbody", [_c("tr", [_c("td", {
+  }, [_vm._m(16), _vm._v(" "), _c("tbody", [_c("tr", [_c("td", {
     staticClass: "text-center",
     staticStyle: {
       "vertical-align": "middle"
@@ -151657,7 +151526,7 @@ var render = function render() {
     attrs: {
       "for": "item-check-fabric"
     }
-  })])]), _vm._v(" "), _vm._m(20)]), _vm._v(" "), _c("tr", [_c("td"), _vm._v(" "), _c("td", [_c("input", {
+  })])]), _vm._v(" "), _vm._m(17)]), _vm._v(" "), _c("tr", [_c("td"), _vm._v(" "), _c("td", [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
@@ -152144,7 +152013,7 @@ var render = function render() {
         }]
       }
     })])]);
-  }), _vm._v(" "), _c("tr", [_c("td"), _vm._v(" "), _vm._m(21), _vm._v(" "), _c("td", {
+  }), _vm._v(" "), _c("tr", [_c("td"), _vm._v(" "), _vm._m(18), _vm._v(" "), _c("td", {
     staticClass: "text-center"
   }, [_c("b", [_vm._v(_vm._s(_vm.total_gmt_qty.Fabric))])]), _vm._v(" "), _c("td", {
     staticClass: "text-center"
@@ -152152,7 +152021,7 @@ var render = function render() {
     staticClass: "text-center"
   }, [_c("b", [_vm._v(_vm._s(_vm.total_imp_qty.Fabric))])]), _vm._v(" "), _c("td", {
     staticClass: "text-center"
-  }, [_c("b", [_vm._v(_vm._s(_vm.total_imp_value.Fabric))])])])] : [_vm._m(22)], _vm._v(" "), _c("tr", [_c("td", {
+  }, [_c("b", [_vm._v(_vm._s(_vm.total_imp_value.Fabric))])])])] : [_vm._m(19)], _vm._v(" "), _c("tr", [_c("td", {
     staticClass: "text-center",
     staticStyle: {
       "vertical-align": "middle"
@@ -152201,7 +152070,7 @@ var render = function render() {
     attrs: {
       "for": "item-check-accessories"
     }
-  })])]), _vm._v(" "), _vm._m(23)]), _vm._v(" "), _c("tr", [_c("td"), _vm._v(" "), _c("td", [_c("input", {
+  })])]), _vm._v(" "), _vm._m(20)]), _vm._v(" "), _c("tr", [_c("td"), _vm._v(" "), _c("td", [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
@@ -152674,7 +152543,7 @@ var render = function render() {
         }]
       }
     })])]);
-  }), _vm._v(" "), _c("tr", [_c("td"), _vm._v(" "), _vm._m(24), _vm._v(" "), _c("td", {
+  }), _vm._v(" "), _c("tr", [_c("td"), _vm._v(" "), _vm._m(21), _vm._v(" "), _c("td", {
     staticClass: "text-center"
   }, [_c("b", [_vm._v(_vm._s(_vm.total_gmt_qty.Accessories))])]), _vm._v(" "), _c("td", {
     staticClass: "text-center"
@@ -152682,7 +152551,7 @@ var render = function render() {
     staticClass: "text-center"
   }, [_c("b", [_vm._v(_vm._s(_vm.total_imp_qty.Accessories))])]), _vm._v(" "), _c("td", {
     staticClass: "text-center"
-  }, [_c("b", [_vm._v(_vm._s(_vm.total_imp_value.Accessories))])])])] : [_vm._m(25)]], 2)])])]), _vm._v(" "), _c("div", {
+  }, [_c("b", [_vm._v(_vm._s(_vm.total_imp_value.Accessories))])])])] : [_vm._m(22)]], 2)])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("div", {
     staticClass: "col-md-12"
@@ -152794,7 +152663,7 @@ var render = function render() {
       cellspacing: "0",
       border: "0"
     }
-  }, [_vm._m(26), _vm._v(" "), _c("tbody", [_c("tr", [_c("td", {
+  }, [_vm._m(23), _vm._v(" "), _c("tbody", [_c("tr", [_c("td", {
     staticClass: "text-center",
     staticStyle: {
       "vertical-align": "middle"
@@ -152843,7 +152712,7 @@ var render = function render() {
     attrs: {
       "for": "item-check-fabric"
     }
-  })])]), _vm._v(" "), _vm._m(27)]), _vm._v(" "), _c("tr", [_c("td"), _vm._v(" "), _c("td", [_c("input", {
+  })])]), _vm._v(" "), _vm._m(24)]), _vm._v(" "), _c("tr", [_c("td"), _vm._v(" "), _c("td", [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
@@ -153274,7 +153143,7 @@ var render = function render() {
         }]
       }
     })])]);
-  }), _vm._v(" "), _c("tr", [_c("td"), _vm._v(" "), _vm._m(28), _vm._v(" "), _c("td", {
+  }), _vm._v(" "), _c("tr", [_c("td"), _vm._v(" "), _vm._m(25), _vm._v(" "), _c("td", {
     staticClass: "text-center"
   }, [_c("b", [_vm._v(_vm._s(_vm.total_foc_gmt_qty.Fabric))])]), _vm._v(" "), _c("td", {
     staticClass: "text-center"
@@ -153331,7 +153200,7 @@ var render = function render() {
     attrs: {
       "for": "item-check-accessories"
     }
-  })])]), _vm._v(" "), _vm._m(29)]), _vm._v(" "), _c("tr", [_c("td"), _vm._v(" "), _c("td", [_c("input", {
+  })])]), _vm._v(" "), _vm._m(26)]), _vm._v(" "), _c("tr", [_c("td"), _vm._v(" "), _c("td", [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
@@ -153762,7 +153631,7 @@ var render = function render() {
         }]
       }
     })])]);
-  }), _vm._v(" "), _c("tr", [_c("td"), _vm._v(" "), _vm._m(30), _vm._v(" "), _c("td", {
+  }), _vm._v(" "), _c("tr", [_c("td"), _vm._v(" "), _vm._m(27), _vm._v(" "), _c("td", {
     staticClass: "text-center"
   }, [_c("b", [_vm._v(_vm._s(_vm.total_foc_gmt_qty.Accessories))])]), _vm._v(" "), _c("td", {
     staticClass: "text-center"
@@ -153980,97 +153849,6 @@ var staticRenderFns = [function () {
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("div", {
-    staticClass: "col-md-6"
-  }, [_c("h6", [_vm._v("FOC Info")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("thead", [_c("th", {
-    staticClass: "sticky-head2 text-center bg-primary",
-    staticStyle: {
-      "vertical-align": "middle"
-    }
-  }, [_vm._v("SC No")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head2 text-center bg-primary",
-    staticStyle: {
-      "vertical-align": "middle"
-    }
-  }, [_vm._v("FOC No")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head2 text-center bg-primary",
-    staticStyle: {
-      "vertical-align": "middle"
-    }
-  }, [_vm._v("Invoice No")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head2 text-center bg-primary",
-    staticStyle: {
-      "vertical-align": "middle"
-    }
-  }, [_vm._v("Supplier")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head2 text-center bg-primary",
-    staticStyle: {
-      "vertical-align": "middle"
-    }
-  }, [_vm._v("Style No.")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head2 text-center bg-primary",
-    staticStyle: {
-      "vertical-align": "middle"
-    }
-  }, [_vm._v("Order No.")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head2 text-center bg-primary",
-    staticStyle: {
-      "vertical-align": "middle"
-    }
-  }, [_vm._v("Category")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head2 text-center bg-primary",
-    staticStyle: {
-      "vertical-align": "middle"
-    }
-  }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head2 text-center bg-primary",
-    staticStyle: {
-      "vertical-align": "middle"
-    }
-  }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head2 text-center bg-primary",
-    staticStyle: {
-      "vertical-align": "middle"
-    }
-  }, [_vm._v("Garment Qty")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head2 text-center bg-primary",
-    staticStyle: {
-      "vertical-align": "middle"
-    }
-  }, [_vm._v("Consumption")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head2 text-center bg-primary",
-    staticStyle: {
-      "vertical-align": "middle"
-    }
-  }, [_vm._v("Import Qty")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head2 text-center bg-primary",
-    staticStyle: {
-      "vertical-align": "middle"
-    }
-  }, [_vm._v("Import Value")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center bg-primary",
-    staticStyle: {
-      "vertical-align": "middle"
-    }
-  }, [_c("i", {
-    staticClass: "ace-icon fa fa-trash"
-  })])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("tr", [_c("td", {
-    staticClass: "text-center text-danger",
-    attrs: {
-      colspan: "12"
-    }
-  }, [_vm._v("No Data Found")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
   return _c("thead", [_c("th", {
     staticClass: "bg-primary text-center"
   }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
@@ -154186,8 +153964,14 @@ var staticRenderFns = [function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
+    staticClass: "panel-heading"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
     staticClass: "col-md-6"
-  }, [_c("h6", [_vm._v("FOC Info")])]);
+  }, [_c("h6", [_vm._v("FOC Info")])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6 text-right"
+  })])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;

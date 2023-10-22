@@ -431,6 +431,7 @@ class ElcController extends Controller
 
         $amend = ELCAmend::findOrFail($amend_id);
         $sales_contracts = SalesContract::with('last_locked_amend')->whereIn('id',explode(',',$amend->sales_contracts))->get();
+        $elc->prev_amend_value = 0;
         if($sales_contracts->isEmpty() && $amend->amend_no != 0)
         {
             $prev_amend = ELCAmend::where(['elc_id'=>$elc_id,'amend_no'=>($amend->amend_no-1)])->first();
@@ -452,13 +453,16 @@ class ElcController extends Controller
 
         $elc->amend_no = $amend->amend_no;
         $elc->amend_value = number_format($amend->total_value,2,'.',',');
+        if(!empty($prev_amend))
+        {
+            $elc->prev_amend_value = isset($prev_amend->total_value) ? number_format($prev_amend->total_value,2,'.',',') : '0.00';
+        }
         if($amend->amend_no === '0')
         {
             $elc->elc_value = number_format($amend->total_value,2,'.',',');
         }else{
             $elc->elc_value = number_format(ELCAmend::where('elc_id',$elc_id)->whereBetween('amend_no',['0',$amend->amend_no])->sum('total_value'),2,'.',',');
         }
-
 
         return response()->json($elc);
 

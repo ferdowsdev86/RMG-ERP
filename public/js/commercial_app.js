@@ -79932,7 +79932,7 @@ var render = function render() {
     attrs: {
       "for": "remarks"
     }
-  }, [_vm._v("Description")])])]) : _vm._e(), _vm._v(" "), _c("div", {
+  }, [_vm._v("Amend Reason")])])]) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "col-md-2"
   }, [_c("div", {
     staticClass: "form-group has-requierd has-float-label"
@@ -80020,7 +80020,7 @@ var render = function render() {
     staticStyle: {
       "text-align": "justify"
     }
-  }, [_vm._v("\n                                                    We are submitting herewith the following amendment of Export LC No. " + _vm._s(_vm.report_data.elc_no) + " DATED " + _vm._s(_vm.report_data.elc_date) + " which is\n                                                    the replacement of Sales Contract No. " + _vm._s(_vm.report_data.sc_text) + ", valued for US$ " + _vm._s(_vm.report_data.amend_value) + " of Buyer " + _vm._s(_vm.report_data.b_name) + ".\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("Details as below:")]), _vm._v(" "), _c("table", {
+  }, [_vm._v("\n                                                    We are submitting herewith the following amendment of Export LC No. " + _vm._s(_vm.report_data.elc_no) + " DATED " + _vm._s(_vm.report_data.elc_date) + " which is\n                                                    the replacement of Sales Contract No. " + _vm._s(_vm.report_data.sc_text) + ", valued for US$ " + _vm._s(parseFloat(_vm.report_data.prev_amend_value) > 0 ? _vm.report_data.prev_amend_value : _vm.report_data.amend_value) + " of Buyer " + _vm._s(_vm.report_data.b_name) + ".\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("Details as below:")]), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered table-sm",
     staticStyle: {
       width: "100%"
@@ -80039,7 +80039,7 @@ var render = function render() {
       "text-align": "center",
       "white-space": "nowrap"
     }
-  }, [_vm.reason === "expiry_date" ? [_vm._v("Expiry Date")] : _vm.reason === "remarks" ? [_vm._v("Description")] : [_vm._v("Increase Value")]], 2), _vm._v(" "), _c("td", {
+  }, [_vm.reason === "expiry_date" ? [_vm._v("Expiry Date")] : _vm.reason === "remarks" ? [_vm._v("Amend Reason")] : [_vm._v("Increase Value")]], 2), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "center"
     }

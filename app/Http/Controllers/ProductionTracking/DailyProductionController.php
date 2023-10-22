@@ -442,13 +442,13 @@ class DailyProductionController extends Controller
             if((int)$oprId == 1) {
                 $query = DB::table('mr_purchase_order as p')
                             //->select('p.po_id', 'p.po_no', 'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'p.po_ex_fty', 'o.order_id', 'o.order_code','o.mr_style_stl_id as stl_id', 'o.unit_id as hr_unit_id', 'p.remarks', 'p.created_at')
-                            ->select('p.po_id', 'p.mr_order_entry_order_id as order_id', 'p.po_no', 'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'p.po_ex_fty', 'em.ex_factory_date', 'p.remarks', 'p.created_at')
-                            ->leftJoin('mbmcomm.export_child_po_info as expo', 'expo.mr_purchase_order_id', 'p.po_id')
-                            ->leftJoin('mbmcomm.export_master as em', 'em.id', 'expo.export_master_id')
+                            ->select('p.po_id', 'p.mr_order_entry_order_id as order_id', 'p.po_no', 'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'p.po_ex_fty', 'p.remarks', 'p.created_at')
+                            // ->leftJoin('mbmcomm.export_child_po_info as expo', 'expo.mr_purchase_order_id', 'p.po_id')
+                            // ->leftJoin('mbmcomm.export_master as em', 'em.id', 'expo.export_master_id')
                             // ->leftJoin('mr_order_entry as o', 'o.order_id', 'p.mr_order_entry_order_id')
                             // ->where('p.export_status', '!=', 1)
-                            ->where('em.ex_factory_date', '>', $request->input['production_date'])
-                            ->orWhereNull('em.ex_factory_date')
+                            // ->where('em.ex_factory_date', '>', $request->input['production_date'])
+                            // ->orWhereNull('em.ex_factory_date')
                             ->whereBetween('p.po_ex_fty', [$start_date, $end_date]);
                 if($poIds != '') {
                     $query->whereNotIn('p.po_id', $poIds);
@@ -462,7 +462,7 @@ class DailyProductionController extends Controller
                     ->whereIn('mr_operation_type_id', [$oprId])
                     ->get();
                 // $getDailyProductionAllData = collect($getDailyProductionAllData)->whereIn('mr_operation_type_id', [$oprId]);
-            }else{
+            } else {
                 $getDailyProductionAllData = DB::table('daily_productions')
                                                 ->select('id', 'hr_unit_id', 'stl_id', 'order_id', 'mr_operation_type_id', 'po_id', 'clr_id', 'prod_qty', 'status', DB::raw("CONCAT_WS('-', hr_unit_id, po_id, clr_id, mr_operation_type_id) as group_key"))
                                                 ->where('prod_unit_id', $unitId)
@@ -492,27 +492,34 @@ class DailyProductionController extends Controller
                 $getOrdIds = array_unique(array_column($getDailyProdRec->toArray(), 'order_id'));
                 
                 $query = DB::table('mr_purchase_order as p')
-                            ->select('p.po_id', 'p.mr_order_entry_order_id as order_id', 'p.po_no', 'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'p.po_ex_fty', 'em.ex_factory_date', 'p.remarks', 'p.created_at')
-                            ->leftJoin('mbmcomm.export_child_po_info as expo', 'expo.mr_purchase_order_id', 'p.po_id')
-                            ->leftJoin('mbmcomm.export_master as em', 'em.id', 'expo.export_master_id')
+                            ->select('p.po_id', 'p.mr_order_entry_order_id as order_id', 'p.po_no', 'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'p.po_ex_fty', 'p.remarks', 'p.created_at')
+                            // ->leftJoin('mbmcomm.export_child_po_info as expo', 'expo.mr_purchase_order_id', 'p.po_id')
+                            // ->leftJoin('mbmcomm.export_master as em', 'em.id', 'expo.export_master_id')
                             // ->where('export_status', '!=', 1)
-                            ->where('em.ex_factory_date', '>', $request->input['production_date'])
-                            ->orWhereNull('em.ex_factory_date')
+                            // ->where('em.ex_factory_date', '>', $request->input['production_date'])
+                            // ->orWhereNull('em.ex_factory_date')
                             ->whereIn('p.po_id', $getPurchaseIds);
                 
                 if($poIds != '') {
                     $query->whereNotIn('p.po_id', $poIds);
                 }
                 $getPo = $query->get();
+
+                // get export information
+                $poHasExport = DB::table('mbmcomm.export_master as em')
+                                    ->select('ecpi.mr_purchase_order_id as po_id', 'em.ex_factory_date')
+                                    ->join('mbmcomm.export_child_po_info as ecpi', 'ecpi.export_master_id', 'em.id')
+                                    ->whereIn('ecpi.mr_purchase_order_id', $getPurchaseIds)
+                                    ->get()->keyBy('po_id');
             }
             
             $groupProdSum = [];
             
-            if($oprId == 1){
+            if ($oprId == 1) {
                 $groupProdSum['Out'] = collect($getDailyProductionAllData)->where('mr_operation_type_id',1)->where('status','Out')->groupBy('group_key', true)->map(function($q){
                     return $q->sum('prod_qty')??0;
                 });
-            }else{
+            } else {
                 $groupProdSum['In'] = collect($getDailyProductionAllData)->where('status','In')->groupBy('group_key', true)->map(function($q){
                         return $q->sum('prod_qty')??0;
                     });
@@ -550,7 +557,9 @@ class DailyProductionController extends Controller
                 ->get()
                 ->keyBy('stl_id');
 
-            $getPo = collect($getPo)->map(function($q) use ($color, $country, $oprId, $status, $poSizeQty, $getStyle, $getOrder, $turnOfSize,$groupProdSum, $lineLoadingPlan) {
+            $getPo = collect($getPo)->filter(function($item) use ($poHasExport, $request) {
+                return !isset($poHasExport[$item->po_id]) || (isset($poHasExport[$item->po_id]) && Carbon::parse($poHasExport[$item->po_id]->ex_factory_date)->gt(Carbon::parse($request->input['production_date'])));
+            })->map(function($q) use ($color, $country, $oprId, $status, $poSizeQty, $getStyle, $getOrder, $turnOfSize,$groupProdSum, $lineLoadingPlan) {
                 $order = $getOrder[$q->order_id]??'';
                 $q->order_code = $order->order_code;
                 $q->hr_unit_id = $order->hr_unit_id;

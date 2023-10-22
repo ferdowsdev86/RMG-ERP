@@ -25,10 +25,10 @@ class ExportFabricInspectionSecond extends DefaultValueBinder implements FromVie
     }
     public function bindValue(Cell $cell, $value)
     {
-        if (is_numeric($value)) {
-            $cell->setValueExplicit($value, DataType::TYPE_STRING);
-            return true;
-        }
+        // if (is_numeric($value)) {
+        //     $cell->setValueExplicit($value, DataType::TYPE_STRING);
+        //     return true;
+        // }
 
         // else return default behavior
         return parent::bindValue($cell, $value);

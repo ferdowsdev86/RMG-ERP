@@ -18,6 +18,8 @@ import Popper from 'vue-popperjs';
 import 'vue-popperjs/dist/vue-popper.css';
 Vue.component('popper', Popper);
 
+import SimplePrint from "simple-print";
+
 import Vuetify from 'vuetify'
 Vue.use(Vuetify)
 

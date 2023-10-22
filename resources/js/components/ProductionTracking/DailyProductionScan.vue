@@ -250,13 +250,13 @@
 // 
 var start = 0;
 // voice system
-try {
+/*try {
     var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     var recognition = new SpeechRecognition();
 }
 catch(e) {
     console.log(e);
-}
+}*/
 
 import QrcodeVue from 'qrcode.vue';
 import { QrcodeStream } from 'vue-qrcode-reader'
@@ -290,7 +290,7 @@ export default {
     },
 
     mounted() {        
-        recognition.continuous = true
+        /*recognition.continuous = true
         recognition.interimResults = true
         recognition.onstart = () => {
             // console.log('SR Started')
@@ -303,18 +303,7 @@ export default {
         }
 
         recognition.onresult = (event) => {
-            /*for (let i = 0; i < evt.results.length; i++) {
-                const result = evt.results[i]
-
-                if (result.isFinal) CheckForCommand(result)
-            }
-
-            const t = Array.from(evt.results)
-                .map(result => result[0])
-                .map(result => result.transcript)
-                .join('')
             
-            transcript.value = t*/
             var current = event.resultIndex;
             var transcript = event.results[current][0].transcript;
             var mobileRepeatBug = (current == 1 && transcript == event.results[0][0].transcript);
@@ -326,7 +315,7 @@ export default {
                 }
                 // console.log(transcript)
             }
-        }
+        }*/
 
     },
     created() {
@@ -392,7 +381,7 @@ export default {
         saveDefect(){
             let flag = 0;
             if(this.select_issue.length === 0){
-                $.notify('No Defect Point foun!', 'error');
+                $.notify('No Defect Point found!', 'error');
                 flag = 1;
             }
             if(flag === 1){
@@ -475,7 +464,7 @@ export default {
                         this.resetAll();
                     }else{
                         $('#file-details').modal('show');
-                        recognition.start();
+                        // recognition.start();
                     }
                     
                 }else{
@@ -524,17 +513,18 @@ export default {
                 this.camera = 'rear'
                 break
                 case 'front':
-                this.camera = 'rear'
+                this.camera = 'auto'
                 break
                 case 'rear':
                 this.camera = 'front'
                 break
             }
+            console.log(this.camera)
         },
         resetAll()
         {
             this.defectFlag = false;
-            recognition.stop();
+            // recognition.stop();
             this.decodedString = '';
             this.unpause();
             this.reload();

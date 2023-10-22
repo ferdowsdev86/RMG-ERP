@@ -4594,56 +4594,69 @@ class ReportBuilderController extends Controller
 
 
 
-        $booking_details = DB::table('mr_booking')
+        $booking_details = collect(DB::table('mr_booking')
         ->select('mr_order_bom_costing_booking_id as bom_costing_id', 'mr_booking_id', 'booking_qty','booking_value')
         ->where('order_id', $order_id)
         ->get()
-        ->groupBy('bom_costing_id');
+        ->groupBy('bom_costing_id'))->map(function($q){
+            return (Object)[
+                'booking_qty' => collect($q)->sum('booking_qty'),
+                'booking_value' => number_format(collect($q)->sum('booking_value'),2,'.','')
+            ];
+        });
 
         $pi_details = DB::table('cm_pi_details as cd')
         ->leftJoin('cm_pi_master as cm', 'cd.pi_id', 'cm.id')
         ->select('cd.pi_id','cm.pi_no', 'cd.mr_order_bom_costing_booking_id as bom_costing_id',
         'cd.pi_qty', 'cd.pi_value', 'cm.btb_status', 'cd.id as pi_details_id', 'cm.mr_supplier_sup_id as sup_id','cm.ref_pi_id',
         DB::raw("(SELECT SUM(icp.qty) FROM mbmcomm.import_child_pi as icp WHERE icp.cm_pi_details_id = cd.id) as import_qty"),
-        DB::raw("(SELECT SUM(icp.imp_value) FROM mbmcomm.import_child_pi as icp WHERE icp.cm_pi_details_id = cd.id) as imp_value"))
+        DB::raw("(SELECT REPLACE(FORMAT(IFNULL(SUM(icp.imp_value),0),2),',','') FROM mbmcomm.import_child_pi as icp WHERE icp.cm_pi_details_id = cd.id) as imp_value"))
         ->where('cd.order_id', $order_id)
         ->get();
 
         $ref_pi_ids = collect($pi_details)->pluck('ref_pi_id')->all();
         $pi_details = collect($pi_details)->whereNotIn('pi_id',$ref_pi_ids);
         $piIds      = collect($pi_details)->pluck('pi_id');
-        // $pi_details = $pi_details->groupBy('bom_costing_id');
+        //
 
-        $gate_in_details = DB::table('mbm_store_inventory.gate_in_details')
-        ->leftJoin('')
-        ->where('order_id', $order_id)
-        ->get();
-        dd($gate_in_details);
-        // $consignment = DB::table('mbmcomm.import_child as ic')->select('ic.cm_pi_master_id', 'bm.lc_number','bm.total_amend_amount')
-        //     ->leftJoin('mbmcomm.import_master as im', 'ic.import_id', 'im.id')
-        //     ->leftJoin('mbmcomm.btb_master as bm', 'im.btb_master_id', 'bm.id')
-        //     ->whereIn('ic.cm_pi_master_id', $piIds)->get()->keyBy('cm_pi_master_id')->unique();
-        // $consingItemWise = DB::table('mbmcomm.import_child_item_details as icid')
-        //     ->select('icid.cm_pi_master_id','icid.cm_pi_details_id',
-        //     DB::raw('SUM(icid.qty) AS qty'), DB::raw('SUM(icid.imp_value) AS value'))
-        //     ->whereIn('icid.cm_pi_master_id', $piIds)
-        //     ->groupBy('cm_pi_details_id')
-        //     ->get()
-        //     ->keyBy('cm_pi_details_id');
-        // dd($consingItemWise);
-        $st_inventory = DB::table('mbm_store_inventory.st_inventory')
-        ->select('gate_in_details_id', 'qty')
-        ->whereIn('order_id', $order_id)->get();
-        $gate_in_details = DB::table('mbm_store_inventory.gate_in_details as a')
-            ->leftJoin('cm_pi_details as b', 'a.cm_pi_details_id', 'b.id')
-            ->select('a.id as gate_in_details_id', 'b.mr_order_bom_costing_booking_id as bom_cost_bk_id')
-            ->whereIn('a.id', $st_inventory->pluck('gate_in_details_id')->unique())
-            ->get()->keyBy('gate_in_details_id');
-        collect($st_inventory)->map(function ($q) use ($gate_in_details) {
-            $q->bom_cost_bk_id = $gate_in_details[$q->gate_in_details_id]->bom_cost_bk_id ?? null;
+        $gate_in_details = collect(DB::table('mbm_store_inventory.gate_in_details as gi')
+        ->leftJoin('mbmcomm.import_child_item_details as icd','gi.import_child_details_id','icd.id')
+        ->select('gi.cm_pi_details_id','gi.receive_qty','gi.import_child_details_id',
+        DB::raw("REPLACE(FORMAT(IFNULL((icd.imp_value/icd.qty) * gi.receive_qty,0),2),',','') as imp_value"),
+        DB::raw("(SELECT REPLACE(FORMAT(IFNULL(cpd.pi_unit_price,0),4),',','') FROM cm_pi_details as cpd WHERE cpd.id = gi.cm_pi_details_id) as pi_unit_price"))
+        ->where('gi.order_id', $order_id)
+        ->get())->map(function($q){
+            if(empty($q->import_child_details_id))
+            {
+                $q->imp_value = number_format($q->receive_qty * $q->pi_unit_price,2,'.','');
+            }
             return $q;
         });
-        $supplier = supplier_by_id();
-        $st_inventory = $st_inventory->groupBy('bom_cost_bk_id');
+        $pi_details = collect($pi_details)->map(function($q) use ($gate_in_details){
+            $q->received_qty = collect($gate_in_details)->where('cm_pi_details_id',$q->pi_details_id)->sum('receive_qty');
+            $q->received_value = collect($gate_in_details)->where('cm_pi_details_id',$q->pi_details_id)->sum('imp_value');
+            $q->btb_qty = $q->btb_status == 1 ? $q->pi_qty : 0;
+            $q->btb_value = $q->btb_status == 1 ? $q->pi_value : 0;
+            return $q;
+        });
+
+        $pi_details = $pi_details->groupBy('bom_costing_id')->map(function($q){
+            return (Object)[
+                "pi_qty"=> collect($q)->sum('pi_qty'),
+                "pi_value"=> number_format(collect($q)->sum('pi_value'),2,'.',''),
+                "btb_qty" => collect($q)->sum('btb_qty'),
+                "btb_value" => number_format(collect($q)->sum('btb_value'),2,'.',''),
+                "import_qty"=> collect($q)->sum('import_qty'),
+                "imp_value"=> number_format(collect($q)->sum('imp_value'),2,'.',''),
+                "received_qty"=> collect($q)->sum('received_qty'),
+                "received_value"=> number_format(collect($q)->sum('received_value'),2,'.',''),
+            ];
+        });
+
+        $data['bom_costing'] = $bom_costing;
+        $data['booking_details'] = $booking_details;
+        $data['pi_details'] = $pi_details;
+        return response()->json($data);
+
     }
 }

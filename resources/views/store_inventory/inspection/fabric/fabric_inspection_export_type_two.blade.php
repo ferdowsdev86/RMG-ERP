@@ -4,7 +4,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
 
 <table>
     <thead>
-        
+
         <tr>
             <td colspan="9" style="font-size: larger; font-size: 20px;">
                 <b>{{ $export['gate']->unit_name }}</b>
@@ -84,7 +84,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             @endif
         </tr>
         @endforeach
-        
+
 
         <tr>
             <td style="font-size: large;">
@@ -233,7 +233,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
         </tr>
         @elseif (collect($export['shrinkageGroupData'])->count()==3)
         @php
-        $shrinkageGroupDataArray=collect($export['shrinkageGroupData'])->toArray();
+        $shrinkageGroupDataArray=collect($export['shrinkageGroupData'])->values()->toArray();
         @endphp
         <tr>
             <td style="font-size: large;">
@@ -382,7 +382,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
         </tr>
         @elseif (collect($export['shrinkageGroupData'])->count()==2)
         @php
-        $shrinkageGroupDataArray=collect($export['shrinkageGroupData'])->toArray();
+        $shrinkageGroupDataArray=collect($export['shrinkageGroupData'])->values()->toArray();
         @endphp
         <tr>
             <td style="font-size: large;">
@@ -529,7 +529,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
         </tr>
         @elseif (collect($export['shrinkageGroupData'])->count()==1)
         @php
-        $shrinkageGroupDataArray=collect($export['shrinkageGroupData'])->toArray();
+        $shrinkageGroupDataArray=collect($export['shrinkageGroupData'])->values()->toArray();
         @endphp
         <tr>
             <td style="font-size: large;">
@@ -814,7 +814,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
         </tr>
         @endif
 
-        
+
         <tr>
             <td style="font-size: large;">
                 <b>
@@ -977,7 +977,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </th>
         </tr>
         @endif
-        
+
     </thead>
     <tbody>
         @foreach ($export['inspection_data'] as $index => $row)

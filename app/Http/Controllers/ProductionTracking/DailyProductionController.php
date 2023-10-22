@@ -851,6 +851,7 @@ class DailyProductionController extends Controller
             // get line Id
             // dd($resultData);
             $lineId = DB::table('line_loading_plan')->where(['po_no'=>$resultData['po_no'], 'order_no'=>$resultData['order_code'], 'color_name'=>$resultData['color_name']])->pluck('line_id')->first()??'';
+            // dd($lineId, $resultData);
             if($lineId == null){
                 $data['message'] = 'This PO line loading information not found!';
                 return $data;

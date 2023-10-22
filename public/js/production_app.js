@@ -8318,32 +8318,34 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         }
       });
     },
-    printPo: function printPo(poData) {
+    printPo: function printPo(po) {
       var _this6 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
-        var po, sl, data, i;
+        var noRange, data;
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) {
             switch (_context.prev = _context.next) {
               case 0:
-                po = JSON.parse(JSON.stringify(poData));
-                sl = 0;
+                // let po = JSON.parse(JSON.stringify(poData));
                 _this6.po_info = [];
+                noRange = _.range(parseInt(po.in_qty)); // console.log(noRange);
                 data = '';
-                for (i = parseInt(po.in_qty) - 1; i >= 0; i--) {
-                  sl = sl + 1;
-                  po.sl = sl;
-                  data = 'ID%3A' + po.po_id + '%0APO%3A%20' + po.po_no + '%0AOrder%3A' + po.order_code + '%0Astyle%3A' + po.stl_no + '%0Astlid%3A' + po.stl_id + '%0Aqty%3A' + po.clr_qty + '%0Asl%3A' + po.sl;
-                  po.url = "https://chart.googleapis.com/chart?cht=qr&chl=" + data + "&chs=100x100&choe=UTF-8&chld=L|2";
-                  _this6.po_info.push(po);
-                }
+                noRange.forEach(function (i) {
+                  var d = [];
+                  d['po_no'] = po.po_no;
+                  d['clr_name'] = po.clr_name;
+                  d['clr_qty'] = po.clr_qty;
+                  data = 'ID%3A' + po.po_id + '%0APO%3A%20' + po.po_no + '%0AOrder%3A' + po.order_code + '%0Astyle%3A' + po.stl_no + '%0Astlid%3A' + po.stl_id + '%0Asl%3A' + i;
+                  d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl=" + data + "&chs=100x100&choe=UTF-8&chld=L|2";
+                  _this6.po_info.push(d);
+                });
                 // console.log(this.po_info)
-                if (_this6.po_info.length > 0) {
+                if (parseInt(po.in_qty) > 0) {
                   $("#poPrintModal").modal('show');
                 } else {
                   $.notify('In Quantity less than 1!', 'error');
                 }
-              case 6:
+              case 5:
               case "end":
                 return _context.stop();
             }
@@ -8841,7 +8843,7 @@ catch(e) {
   data: function data() {
     return {
       url: window.location.origin,
-      camera: 'auto',
+      camera: 'front',
       loading: false,
       destroyed: false,
       error: '',
@@ -8918,13 +8920,13 @@ catch(e) {
           while (1) {
             switch (_context.prev = _context.next) {
               case 0:
-                if (!(_this.check_rec === _this.po_info.po_id)) {
+                if (!(_this.check_rec == _this.po_info.po_id + '-' + _this.po_info.sl)) {
                   _context.next = 4;
                   break;
                 }
                 return _context.abrupt("return");
               case 4:
-                _this.check_rec = _this.po_info.po_id;
+                _this.check_rec = _this.po_info.po_id + '-' + _this.po_info.sl;
                 $(".app-loader").show();
                 axios.post("".concat(_this.url, "/production-tracking/hourly-production-outputs/increment"), {
                   daily_production_id: _this.po_info.daily_production_id,
@@ -9073,7 +9075,7 @@ catch(e) {
       }).then(function (response) {
         if (response.data.type == 'success') {
           _this5.po_info = response.data.value;
-          if (_this5.check_rec === _this5.po_info.po_id) {
+          if (_this5.check_rec === _this5.po_info.po_id + '-' + _this5.po_info.sl) {
             $.notify('Duplicate Entry!', 'error');
             _this5.resetAll();
           } else {
@@ -9144,10 +9146,10 @@ catch(e) {
     switchCamera: function switchCamera() {
       switch (this.camera) {
         case 'auto':
-          this.camera = 'rear';
+          this.camera = 'front';
           break;
         case 'front':
-          this.camera = 'auto';
+          this.camera = 'rear';
           break;
         case 'rear':
           this.camera = 'front';
@@ -31339,7 +31341,7 @@ var render = function render() {
     }, [_c("div", {
       staticClass: "text-center",
       staticStyle: {
-        width: "96px"
+        width: "130px"
       }
     }, [_c("p", {
       staticStyle: {
@@ -31376,7 +31378,7 @@ var render = function render() {
       }
     }, [_vm._v("Qty: " + _vm._s(p.clr_qty))]), _vm._v(" "), _c("img", {
       staticStyle: {
-        height: "100px",
+        height: "130px",
         "text-align": "center"
       },
       attrs: {

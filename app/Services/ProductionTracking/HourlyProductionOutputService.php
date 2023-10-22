@@ -279,9 +279,14 @@ class HourlyProductionOutputService extends BaseService
                 'hr_line_id' => $dailyProduction->dailyLineTarget->hr_line_id,
                 'action' => 'increment'
             ]);
-            $totalQty = ((int)$request['total_qty'] + 1)??1;
+            if(isset($request['total_qty'])){
+                $totalQty = ((int)$request['total_qty'] + 1)??1;
+            }else{
+                $totalQty = 1;
+            }
             $message = "Successfully Production ".$totalQty;
             $data['production_count'] = $totalQty;
+            $data['prod_count'] = $dailyProduction->prod_qty;
             // $data['player'] = audio_player($message);
             DB::commit();
 
@@ -371,6 +376,32 @@ class HourlyProductionOutputService extends BaseService
             $data['type'] = 'error';
             $data['message'] = "Something went wrong, Please try later.";
             
+            return $data;
+        }
+    }
+
+    public function defect($request)
+    {
+        DB::beginTransaction();
+        try {
+            $request['defect_point'] = json_encode($request['defect_point']);
+            DB::table('pt_prod_defect')->insert($request);
+            $defectCount = DB::table('pt_prod_defect')->where('daily_production_id', $request['daily_production_id'])->count();
+            $dailyProduction = DailyProduction::where('id', $request['daily_production_id'])->update(['defect_qty' => $defectCount]);
+
+            $message = "Successfully defect ".$defectCount;
+            $data['defect_count'] = $defectCount;
+            // $data['player'] = audio_player($message);
+            DB::commit();
+
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully save';
+
+            return $data;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
             return $data;
         }
     }

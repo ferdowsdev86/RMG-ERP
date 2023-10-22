@@ -31973,6 +31973,13 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "AP. Delivery DT",
+        value: "approximate_delivery_date",
+        align: "center",
+        // width: "60px",
+        filterable: true,
+        divider: true
+      }, {
         text: "Actions",
         value: "actions",
         // width: "100px",
@@ -32157,6 +32164,7 @@ __webpack_require__.r(__webpack_exports__);
         examine_date: '',
         assesment_date: '',
         delivery_date: '',
+        approximate_delivery_date: '',
         fac_arrive_date: '',
         cbm: '',
         shipment_date: '',
@@ -32268,6 +32276,7 @@ __webpack_require__.r(__webpack_exports__);
         examine_date: item.examine_date,
         assesment_date: item.assesment_date,
         delivery_date: item.delivery_date,
+        approximate_delivery_date: item.approximate_delivery_date,
         fac_arrive_date: item.fac_arrive_date,
         cbm: item.cbm,
         shipment_date: item.shipment_date,
@@ -32359,6 +32368,7 @@ __webpack_require__.r(__webpack_exports__);
           _this9.filteredData[k].examine_date = res.data.value.examine_date;
           _this9.filteredData[k].assesment_date = res.data.value.assesment_date;
           _this9.filteredData[k].delivery_date = res.data.value.delivery_date;
+          _this9.filteredData[k].approximate_delivery_date = res.data.value.approximate_delivery_date;
           _this9.filteredData[k].fac_arrive_date = res.data.value.fac_arrive_date;
           _this9.filteredData[k].cbm = res.data.value.cbm;
           _this9.filteredData[k].shipment_date = res.data.value.shipment_date;
@@ -32746,6 +32756,7 @@ __webpack_require__.r(__webpack_exports__);
         berth_date: '',
         examine_date: '',
         delivery_date: '',
+        approximate_delivery_date: '',
         noting_date: '',
         assesment_date: '',
         fac_arrive_date: '',
@@ -40238,6 +40249,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
   name: "CommercialReport",
   data: function data() {
     return {
+      btb_certificate_btb: [],
       base_url: window.location.origin,
       errors: [],
       reportShow: true,
@@ -40926,10 +40938,15 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         }
       }
       if (this.fields.report_type === "btb_certificate" || this.fields.report_type === "Shipping_Guarantee_Submission") {
+        this.fields.btb = this.btb_certificate_btb;
         if (this.fields.btb.length == 0) {
           flag = false;
           $.notify("L/C Is Required!", "error");
         } else {
+          this.fields.btb_id = this.fields.btb.map(function (o) {
+            return o['id'];
+          });
+          this.fields.btb = [];
           flag = true;
         }
       }
@@ -42552,6 +42569,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           _this7.fields.btb.push(item);
         }
       });
+      this.btb_certificate_btb = this.fields.btb;
       this.files.find(function (value, index) {
         if (value.id == _this7.fields.file_no) {
           _this7.fields.selected_file = value;
@@ -139045,6 +139063,35 @@ var render = function render() {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.delivery_date[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.approximate_delivery_date,
+      expression: "fields.approximate_delivery_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "approximate_delivery_date"
+    },
+    domProps: {
+      value: _vm.fields.approximate_delivery_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "approximate_delivery_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "approximate_delivery_date"
+    }
+  }, [_vm._v("Approximate Delivery Date")]), _vm._v(" "), _vm.errors.approximate_delivery_date ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.approximate_delivery_date[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     staticClass: "select-data",
     attrs: {
@@ -141438,7 +141485,36 @@ var render = function render() {
     }
   }, [_vm._v("Delivery Date")]), _vm._v(" "), _vm.errors.delivery_date ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.delivery_date[0]))]) : _vm._e()])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.delivery_date[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.approximate_delivery_date,
+      expression: "fields.approximate_delivery_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "approximate_delivery_date"
+    },
+    domProps: {
+      value: _vm.fields.approximate_delivery_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "approximate_delivery_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "approximate_delivery_date"
+    }
+  }, [_vm._v("Approximate Delivery Date")]), _vm._v(" "), _vm.errors.approximate_delivery_date ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.approximate_delivery_date[0]))]) : _vm._e()])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-md-6"
@@ -161502,14 +161578,14 @@ var render = function render() {
     staticStyle: {
       display: "table"
     }
-  }, [_vm._m(0), _vm._v(" "), _c("tbody", [_c("tr", [_vm.fields.btb.length == 0 ? _c("td", {
+  }, [_vm._m(0), _vm._v(" "), _c("tbody", [_c("tr", [_vm.data.btb.length == 0 ? _c("td", {
     staticStyle: {
       "text-align": "center"
     },
     attrs: {
       colspan: "5"
     }
-  }, [_vm._v("\n                                                        No L/C Found\n                                                    ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.fields.btb, function (btb_item, index) {
+  }, [_vm._v("\n                                                        No L/C Found\n                                                    ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.data.btb, function (btb_item, index) {
     return _c("tr", {
       key: index
     }, [_c("td", [_vm._v(_vm._s(btb_item.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.btb_item_name))]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(btb_item.lc_currency === "USD" ? "$" : "৳") + "\n                                                        " + _vm._s(btb_item.total_amend_amount) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.sup_name))])]);
@@ -161578,7 +161654,7 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                        VALUE IN \n                                                        "), _vm.fields.btb.length > 0 ? _c("span", [_vm._v("\n                                                            " + _vm._s(_vm.fields.btb[0].lc_currency) + "\n                                                            " + _vm._s(_vm.fields.btb[0].lc_currency === "USD" ? "$" : "৳") + "\n                                                        ")]) : _vm._e()]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                        VALUE IN \n                                                        "), _vm.data.btb.length > 0 ? _c("span", [_vm._v("\n                                                            " + _vm._s(_vm.data.btb[0].lc_currency) + "\n                                                            " + _vm._s(_vm.data.btb[0].lc_currency === "USD" ? "$" : "৳") + "\n                                                        ")]) : _vm._e()]), _vm._v(" "), _c("th", {
     staticStyle: {
       "border-color": "black"
     },
@@ -161592,14 +161668,14 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                        NAME OF SUPPLIER\n                                                    ")])])]), _vm._v(" "), _c("tbody", [_c("tr", [_vm.fields.btb.length == 0 ? _c("td", {
+  }, [_vm._v("\n                                                        NAME OF SUPPLIER\n                                                    ")])])]), _vm._v(" "), _c("tbody", [_c("tr", [_vm.data.btb.length == 0 ? _c("td", {
     staticStyle: {
       "text-align": "center"
     },
     attrs: {
       colspan: "5"
     }
-  }, [_vm._v("\n                                                        No L/C Found\n                                                    ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.fields.btb, function (btb_item, index) {
+  }, [_vm._v("\n                                                        No L/C Found\n                                                    ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.data.btb, function (btb_item, index) {
     return _c("tr", {
       key: index
     }, [_c("td", [_vm._v(_vm._s(btb_item.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_date))]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(btb_item.lc_currency === "USD" ? "$" : "৳") + "\n                                                        " + _vm._s(btb_item.total_amend_amount) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(btb_item.btb_item_name) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(btb_item.sup_name) + "\n                                                    ")])]);
@@ -161664,14 +161740,14 @@ var render = function render() {
     staticStyle: {
       display: "table"
     }
-  }, [_vm._m(5), _vm._v(" "), _c("tbody", [_c("tr", [_vm.fields.btb.length == 0 ? _c("td", {
+  }, [_vm._m(5), _vm._v(" "), _c("tbody", [_c("tr", [_vm.data.btb.length == 0 ? _c("td", {
     staticStyle: {
       "text-align": "center"
     },
     attrs: {
       colspan: "5"
     }
-  }, [_vm._v("\n                                                        No L/C Found\n                                                    ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.fields.btb, function (btb_item, index) {
+  }, [_vm._v("\n                                                        No L/C Found\n                                                    ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.data.btb, function (btb_item, index) {
     return _c("tr", {
       key: index
     }, [_c("td", [_vm._v("\n                                                        " + _vm._s(index + 1) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(btb_item.lc_number)), _c("br"), _vm._v(_vm._s(btb_item.lc_date) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(btb_item.lc_currency) + "\n                                                        " + _vm._s(btb_item.lc_currency === "USD" ? "$" : "৳") + "\n                                                        " + _vm._s(btb_item.previous_value) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(btb_item.lc_currency) + "\n                                                        " + _vm._s(btb_item.lc_currency === "USD" ? "$" : "৳") + "\n                                                        " + _vm._s(btb_item.total_amend_amount) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(btb_item.sup_name) + "\n                                                    ")])]);
@@ -161921,7 +161997,7 @@ var staticRenderFns = [function () {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                        Previou Value\n                                                    ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                        Previous Value\n                                                    ")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "border-color": "black"
     },
@@ -168210,17 +168286,17 @@ var render = function render() {
     staticStyle: {
       display: "table"
     }
-  }, [_vm._m(0), _vm._v(" "), _c("tbody", [_c("tr", [_vm.fields.btb.length == 0 ? _c("td", {
+  }, [_vm._m(0), _vm._v(" "), _c("tbody", [_c("tr", [_vm.btb_certificate_btb.length == 0 ? _c("td", {
     staticStyle: {
       "text-align": "center"
     },
     attrs: {
-      colspan: "7"
+      colspan: "8"
     }
-  }, [_vm._v("\n                                            No L/C Found\n                                        ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.fields.btb, function (btb_item, index) {
+  }, [_vm._v("\n                                            No L/C Found\n                                        ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.btb_certificate_btb, function (btb_item, index) {
     return _c("tr", {
       key: index
-    }, [_c("td", [_vm._v(_vm._s(btb_item.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_status))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_date))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(btb_item.lc_currency) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.previous_value))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.total_amend_amount))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.sup_name))])]);
+    }, [_c("td", [_vm._v(_vm._s(btb_item.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_status))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_date))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(btb_item.lc_currency) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.previous_value))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.total_amend_amount))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.bank_short_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.sup_name))])]);
   })], 2)])])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type !== "certificate_of_origin" && _vm.fields.report_type !== "chiles_certificate_of_origin" && _vm.fields.report_type !== "lc" && _vm.fields.report_type !== "lcaf" && _vm.fields.report_type !== "GSP" && _vm.fields.report_type !== "B255E" && _vm.fields.report_type !== "manufacturers_decleration" && _vm.fields.report_type !== "ldc" && _vm.fields.report_type !== "btb_certificate" && _vm.fields.report_type !== "Shipping_Guarantee_Submission" && _vm.fields.report_type !== "budgeting_and_forcasting" && _vm.fields.report_type !== "import_vat_return" && _vm.fields.report_type !== "canada_customs_invoice" && _vm.fields.report_type !== "file_wise_export_monitoring" && _vm.fields.report_type !== "proceeds_realization_certificate" && _vm.fields.report_type !== "export_monitoring" && _vm.fields.report_type !== "file_wise_sales_contract_monitoring" && _vm.fields.report_type !== "file_wise_import_monitoring" && _vm.fields.report_type !== "cash_incentive_monitoring" && _vm.fields.report_type !== "sales_contract_monitoring" ? _c("div", {
     staticClass: "row"
   }, [_c("div", {
@@ -169563,11 +169639,15 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Previou Value")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Previous Value")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
   }, [_vm._v("Present Value")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Bank")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
@@ -169576,7 +169656,7 @@ var render = function render() {
       "text-align": "center"
     },
     attrs: {
-      colspan: "8"
+      colspan: "9"
     }
   }, [_vm._v("\n                                            No L/C Found\n                                        ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.filteredLcData, function (btb_item, index) {
     return _c("tr", {
@@ -169619,7 +169699,7 @@ var render = function render() {
           }
         }
       }
-    })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_status))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_date))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(btb_item.lc_currency) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.previous_value))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.total_amend_amount))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.sup_name))])]);
+    })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_status))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_date))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(btb_item.lc_currency) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.previous_value))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.total_amend_amount))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.bank_short_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.sup_name))])]);
   })], 2)])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
     attrs: {
       color: "blue darken-1",
@@ -169686,11 +169766,15 @@ var staticRenderFns = [function () {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Previou Value")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Previous Value")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
   }, [_vm._v("Present Value")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Bank")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }

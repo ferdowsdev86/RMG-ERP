@@ -3962,6 +3962,14 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "AP. Delivery DT",
+        value: "approximate_delivery_date",
+        align: "center",
+        width: "100px",
+        cellClass: 'text-success',
+        filterable: true,
+        divider: true
+      }, {
         text: "Actions",
         value: "actions",
         // width: "100px",

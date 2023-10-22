@@ -266,7 +266,7 @@ export default {
     data() {
         return {
             url: window.location.origin,
-            camera: 'auto',
+            camera: 'front',
             loading: false,
             destroyed: false,
             error: '',
@@ -346,11 +346,11 @@ export default {
             // this.select_issue.push(data)
         },
         async increment() {
-            if(this.check_rec === this.po_info.po_id){
+            if(this.check_rec == this.po_info.po_id+'-'+this.po_info.sl){
                 // console.log('duplicate');
                 return ;
             }else{
-                this.check_rec = this.po_info.po_id;
+                this.check_rec = this.po_info.po_id+'-'+this.po_info.sl;
                 $(".app-loader").show();
                 axios.post(`${this.url}/production-tracking/hourly-production-outputs/increment`, { daily_production_id: this.po_info.daily_production_id, production_date: this.po_info.production_date, line_id: this.po_info.line_id })
                     .then(response => {
@@ -459,7 +459,7 @@ export default {
                 if(response.data.type == 'success')
                 {
                     this.po_info = response.data.value;
-                    if(this.check_rec === this.po_info.po_id){
+                    if(this.check_rec === this.po_info.po_id+'-'+this.po_info.sl){
                         $.notify('Duplicate Entry!','error');
                         this.resetAll();
                     }else{
@@ -510,10 +510,10 @@ export default {
         switchCamera () {
             switch (this.camera) {
                 case 'auto':
-                this.camera = 'rear'
+                this.camera = 'front'
                 break
                 case 'front':
-                this.camera = 'auto'
+                this.camera = 'rear'
                 break
                 case 'rear':
                 this.camera = 'front'

@@ -2171,10 +2171,10 @@ module.exports = {
 /*!*****************************************!*\
   !*** ./node_modules/axios/package.json ***!
   \*****************************************/
-/*! exports provided: name, version, description, main, scripts, repository, keywords, author, license, bugs, homepage, devDependencies, browser, jsdelivr, unpkg, typings, dependencies, bundlesize, default */
+/*! exports provided: _args, _development, _from, _id, _inBundle, _integrity, _location, _phantomChildren, _requested, _requiredBy, _resolved, _spec, _where, author, browser, bugs, bundlesize, dependencies, description, devDependencies, homepage, jsdelivr, keywords, license, main, name, repository, scripts, typings, unpkg, version, default */
 /***/ (function(module) {
 
-module.exports = JSON.parse("{\"name\":\"axios\",\"version\":\"0.21.4\",\"description\":\"Promise based HTTP client for the browser and node.js\",\"main\":\"index.js\",\"scripts\":{\"test\":\"grunt test\",\"start\":\"node ./sandbox/server.js\",\"build\":\"NODE_ENV=production grunt build\",\"preversion\":\"npm test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\",\"postversion\":\"git push && git push --tags\",\"examples\":\"node ./examples/server.js\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"fix\":\"eslint --fix lib/**/*.js\"},\"repository\":{\"type\":\"git\",\"url\":\"https://github.com/axios/axios.git\"},\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"author\":\"Matt Zabriskie\",\"license\":\"MIT\",\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"homepage\":\"https://axios-http.com\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"jsdelivr\":\"dist/axios.min.js\",\"unpkg\":\"dist/axios.min.js\",\"typings\":\"./index.d.ts\",\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}]}");
+module.exports = JSON.parse("{\"_args\":[[\"axios@0.21.4\",\"D:\\\\fuad.fahim\\\\erpdev\"]],\"_development\":true,\"_from\":\"axios@0.21.4\",\"_id\":\"axios@0.21.4\",\"_inBundle\":false,\"_integrity\":\"sha512-ut5vewkiu8jjGBdqpM44XxjuCjq9LAKeHVmoVfHVzy8eHgxxq8SbAVQNovDA8mVi05kP0Ea/n/UzcSHcTJQfNg==\",\"_location\":\"/axios\",\"_phantomChildren\":{},\"_requested\":{\"type\":\"version\",\"registry\":true,\"raw\":\"axios@0.21.4\",\"name\":\"axios\",\"escapedName\":\"axios\",\"rawSpec\":\"0.21.4\",\"saveSpec\":null,\"fetchSpec\":\"0.21.4\"},\"_requiredBy\":[\"#DEV:/\"],\"_resolved\":\"https://registry.npmjs.org/axios/-/axios-0.21.4.tgz\",\"_spec\":\"0.21.4\",\"_where\":\"D:\\\\fuad.fahim\\\\erpdev\",\"author\":{\"name\":\"Matt Zabriskie\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}],\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"description\":\"Promise based HTTP client for the browser and node.js\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"homepage\":\"https://axios-http.com\",\"jsdelivr\":\"dist/axios.min.js\",\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"license\":\"MIT\",\"main\":\"index.js\",\"name\":\"axios\",\"repository\":{\"type\":\"git\",\"url\":\"git+https://github.com/axios/axios.git\"},\"scripts\":{\"build\":\"NODE_ENV=production grunt build\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"examples\":\"node ./examples/server.js\",\"fix\":\"eslint --fix lib/**/*.js\",\"postversion\":\"git push && git push --tags\",\"preversion\":\"npm test\",\"start\":\"node ./sandbox/server.js\",\"test\":\"grunt test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\"},\"typings\":\"./index.d.ts\",\"unpkg\":\"dist/axios.min.js\",\"version\":\"0.21.4\"}");
 
 /***/ }),
 
@@ -8318,32 +8318,34 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         }
       });
     },
-    printPo: function printPo(poData) {
+    printPo: function printPo(po) {
       var _this6 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
-        var po, sl, data, i;
+        var noRange, data;
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) {
             switch (_context.prev = _context.next) {
               case 0:
-                po = JSON.parse(JSON.stringify(poData));
-                sl = 0;
+                // let po = JSON.parse(JSON.stringify(poData));
                 _this6.po_info = [];
+                noRange = _.range(parseInt(po.in_qty)); // console.log(noRange);
                 data = '';
-                for (i = parseInt(po.in_qty) - 1; i >= 0; i--) {
-                  sl = sl + 1;
-                  po.sl = sl;
-                  data = 'ID%3A' + po.po_id + '%0APO%3A%20' + po.po_no + '%0AOrder%3A' + po.order_code + '%0Astyle%3A' + po.stl_no + '%0Astlid%3A' + po.stl_id + '%0Aqty%3A' + po.clr_qty + '%0Asl%3A' + po.sl;
-                  po.url = "https://chart.googleapis.com/chart?cht=qr&chl=" + data + "&chs=100x100&choe=UTF-8&chld=L|2";
-                  _this6.po_info.push(po);
-                }
+                noRange.forEach(function (i) {
+                  var d = [];
+                  d['po_no'] = po.po_no;
+                  d['clr_name'] = po.clr_name;
+                  d['clr_qty'] = po.clr_qty;
+                  data = 'ID%3A' + po.po_id + '%0APO%3A%20' + po.po_no + '%0AOrder%3A' + po.order_code + '%0Astyle%3A' + po.stl_no + '%0Astlid%3A' + po.stl_id + '%0Asl%3A' + i;
+                  d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl=" + data + "&chs=100x100&choe=UTF-8&chld=L|2";
+                  _this6.po_info.push(d);
+                });
                 // console.log(this.po_info)
-                if (_this6.po_info.length > 0) {
+                if (parseInt(po.in_qty) > 0) {
                   $("#poPrintModal").modal('show');
                 } else {
                   $.notify('In Quantity less than 1!', 'error');
                 }
-              case 6:
+              case 5:
               case "end":
                 return _context.stop();
             }
@@ -8841,7 +8843,7 @@ catch(e) {
   data: function data() {
     return {
       url: window.location.origin,
-      camera: 'auto',
+      camera: 'front',
       loading: false,
       destroyed: false,
       error: '',
@@ -8918,13 +8920,13 @@ catch(e) {
           while (1) {
             switch (_context.prev = _context.next) {
               case 0:
-                if (!(_this.check_rec === _this.po_info.po_id)) {
+                if (!(_this.check_rec == _this.po_info.po_id + '-' + _this.po_info.sl)) {
                   _context.next = 4;
                   break;
                 }
                 return _context.abrupt("return");
               case 4:
-                _this.check_rec = _this.po_info.po_id;
+                _this.check_rec = _this.po_info.po_id + '-' + _this.po_info.sl;
                 $(".app-loader").show();
                 axios.post("".concat(_this.url, "/production-tracking/hourly-production-outputs/increment"), {
                   daily_production_id: _this.po_info.daily_production_id,
@@ -9073,7 +9075,7 @@ catch(e) {
       }).then(function (response) {
         if (response.data.type == 'success') {
           _this5.po_info = response.data.value;
-          if (_this5.check_rec === _this5.po_info.po_id) {
+          if (_this5.check_rec === _this5.po_info.po_id + '-' + _this5.po_info.sl) {
             $.notify('Duplicate Entry!', 'error');
             _this5.resetAll();
           } else {
@@ -9144,10 +9146,10 @@ catch(e) {
     switchCamera: function switchCamera() {
       switch (this.camera) {
         case 'auto':
-          this.camera = 'rear';
+          this.camera = 'front';
           break;
         case 'front':
-          this.camera = 'auto';
+          this.camera = 'rear';
           break;
         case 'rear':
           this.camera = 'front';
@@ -31339,7 +31341,7 @@ var render = function render() {
     }, [_c("div", {
       staticClass: "text-center",
       staticStyle: {
-        width: "96px"
+        width: "130px"
       }
     }, [_c("p", {
       staticStyle: {
@@ -31376,7 +31378,7 @@ var render = function render() {
       }
     }, [_vm._v("Qty: " + _vm._s(p.clr_qty))]), _vm._v(" "), _c("img", {
       staticStyle: {
-        height: "100px",
+        height: "130px",
         "text-align": "center"
       },
       attrs: {
@@ -177590,7 +177592,7 @@ Vue.component('daily-production-scan', __webpack_require__(/*! ../components/Pro
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

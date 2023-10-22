@@ -265,6 +265,12 @@ class ReportBuilderController extends Controller
                 $result['input'] = $input;
                 $result['data'] = $data;
                 return response()->json($result);
+
+            } elseif ($input['report_type'] == 'order_to_ship') {
+                $data = $this->order_to_ship_report($input);
+                $result['input'] = $input;
+                $result['data'] = $data;
+                return response()->json($result);
             }
             if ($input['report_type'] == 'production_status') {
                 if (isset($input['buyer'])) {
@@ -1946,7 +1952,7 @@ class ReportBuilderController extends Controller
             $wn->s_date = $w[0];
             $wn->e_date = end($w);
             $year = date('Y', strtotime($wn->s_date));
-            
+
             $ms_date = date('M,d', strtotime($wn->s_date));
             $me_date = date('M,d', strtotime($wn->e_date));
             $s_month = date('m', strtotime($wn->s_date));
@@ -2486,7 +2492,7 @@ class ReportBuilderController extends Controller
             $checkMonth = [$months[0], $months[1]];
 
         }
-        
+
         $sorted = $mornthbyr->sortKeysDesc();
         foreach ($sorted as $ukey => $mrnData) {
             $untrackData[$ukey]['others'] = [];
@@ -2517,16 +2523,16 @@ class ReportBuilderController extends Controller
                         }
                         $untrackData[$ukey]['order_qty'] = collect($untrackData[$ukey]['others'])->sum('o_qty')??0;
                     }
-                    
+
                     if(in_array($ukey, ['MBM', 'CEIL', 'AQL'])){
                         $main_unit[$ukey][$bkey] = $byrData;
                     }else{
                         $other_unit[$ukey][$bkey] = $byrData;
                     }
-                    
+
                 }
             }
-            
+
         }
         // dd($untrackData);
         /*$data['report_main_unit'] = collect($mornthbyr)->map(function($q, $k){
@@ -4496,7 +4502,148 @@ class ReportBuilderController extends Controller
         dd( $mr_booking);
         dd($mr_booking, $bm_cost_bk_id);
 
-        
+
         return $data;
+    }
+
+    public function order_to_ship_report($input)
+    {
+        // dd($input);
+        $orders = DB::table('mr_order_entry as o')
+        ->leftJoin('hr_unit as u','o.unit_id','u.hr_unit_id')
+        ->leftJoin('mr_buyer as b','o.mr_buyer_b_id','b.b_id')
+        ->leftJoin('mr_style as s','o.mr_style_stl_id','s.stl_id')
+        ->leftJoin('mr_product_type as p','s.prd_type_id','p.prd_type_id')
+        ->selectRaw("o.order_id,o.order_code,u.hr_unit_short_name as unit,b.b_name,
+        s.stl_no,p.prd_type_name as product_type,DATE_FORMAT(o.pcd,'%d-%b-%Y') as pcd,
+        DATE_FORMAT(o.order_delivery_date,'%d-%b-%Y') as order_delivery_date,o.order_qty")
+        ->when(isset($input['unit']) && count($input['unit']),function($q) use ($input){
+            $q->whereRaw('u.hr_unit_short_name IN (?)', $input['unit']);
+        })
+        ->when(isset($input['buyer']) && count($input['buyer']),function($q) use ($input){
+            $q->whereIn('o.mr_buyer_b_id', $input['buyer']);
+        })
+        ->when(isset($input['style']) && count($input['style']),function($q) use ($input){
+            $q->whereIn('o.mr_style_stl_id', $input['style']);
+        })
+        ->when(isset($input['prod_type']) && count($input['prod_type']),function($q) use ($input){
+            $q->whereIn('s.prd_type_id', $input['prod_type']);
+        })
+        ->when(isset($input['orders']) && count($input['orders']),function($q) use ($input){
+            $q->whereIn('o.order_id', $input['orders']);
+        })
+        ->when(isset($input['date_type']) && $input['date_type'] == "year" && isset($input['year']),function($q) use ($input){
+            $q->where('o.order_year', $input['year']);
+        })
+        ->when(isset($input['date_type']) && $input['date_type'] == "month" && isset($input['year_month']),function($q) use ($input){
+            $year_month = explode('-', $input['year_month']);
+            $year = $year_month[0];
+            $month = $year_month[1];
+            $q->where('o.order_month', $month)->where('o.order_year', $year);
+        })
+        ->when(isset($input['date_type']) && $input['date_type'] == "range" && isset($input['from_date']) && isset($input['to_date']),function($q) use ($input){
+            $from_date = date('Y-m-d', strtotime($input['from_date']));
+            $to_date = date('Y-m-d', strtotime($input['to_date']));
+            $q->whereBetween('o.order_delivery_date', [$from_date, $to_date]);
+        })
+        ->where('o.order_qty','>',0)
+        ->orderBy('o.pcd','asc')
+        ->orderBy('o.order_delivery_date','asc')
+        ->get();
+
+        $order_ids = collect($orders)->pluck('order_id')->all();
+        $chunkSize = 500;
+        $order_pos = collect([]);
+        foreach (array_chunk($order_ids, $chunkSize) as $chunk) {
+            $pos = DB::table('mr_purchase_order as po')
+            ->leftJoin('mbmcomm.export_child_po_info as epo','po.po_id','epo.mr_purchase_order_id')
+            ->selectRaw("SUM(epo.inv_qty) as sales_qty,REPLACE(FORMAT(SUM(epo.value),2),',','') as sales_value,
+            po.mr_order_entry_order_id as order_id,
+            (SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = po.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '1') as po_cutting,
+            (SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = po.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '2') as po_sewing,
+            (SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = po.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '9') as po_wash,
+            (SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = po.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '3') as po_finishing,
+            (SELECT SUM(dp.packing_qty) FROM mbm_production.pr_po_packing as dp WHERE dp.po_id = po.po_id AND dp.lock_status = '1') as po_packing,
+            (SELECT SUM(dp.shift_qty) FROM mbm_production.pr_challan_child as dp WHERE dp.po_id = po.po_id) as po_ship_qty
+            ")
+            ->whereIn('po.mr_order_entry_order_id', $chunk)
+            ->where('epo.export_master_id','<>',0)
+            ->groupBy('po.mr_order_entry_order_id')
+            ->get();
+            $order_pos = collect($order_pos)->merge($pos);
+            // Process $users for each chunk
+        }
+        $order_pos = collect($order_pos)->values()->keyBy('order_id');
+        $data['orders'] = $orders;
+        $data['order_po'] = $order_pos;
+        return $data;
+    }
+
+    public function orderBomDetailReport(int $order_id)
+    {
+
+        $supplier = supplier_by_id();
+        $bom_costing = DB::table('mr_order_bom_costing_booking as ob')
+        ->leftJoin('mr_cat_item as i','ob.mr_cat_item_id','i.id')
+        ->select('ob.id','ob.mr_cat_item_id','i.item_name','ob.uom','ob.garments_qty', 'ob.precost_req_qty',
+        DB::raw('CASE WHEN ob.mr_material_category_mcat_id = "1" THEN "Fabric" ELSE "Trims" END as category'),
+        DB::raw('FORMAT(((ob.consumption / 100) * IFNULL(ob.extra_percent,0)) + ob.consumption, 4) as consumption'))
+        ->where('ob.order_id', $order_id)
+        ->orderBy('ob.mr_material_category_mcat_id', 'asc')
+        ->get();
+
+
+
+        $booking_details = DB::table('mr_booking')
+        ->select('mr_order_bom_costing_booking_id as bom_costing_id', 'mr_booking_id', 'booking_qty','booking_value')
+        ->where('order_id', $order_id)
+        ->get()
+        ->groupBy('bom_costing_id');
+
+        $pi_details = DB::table('cm_pi_details as cd')
+        ->leftJoin('cm_pi_master as cm', 'cd.pi_id', 'cm.id')
+        ->select('cd.pi_id','cm.pi_no', 'cd.mr_order_bom_costing_booking_id as bom_costing_id',
+        'cd.pi_qty', 'cd.pi_value', 'cm.btb_status', 'cd.id as pi_details_id', 'cm.mr_supplier_sup_id as sup_id','cm.ref_pi_id',
+        DB::raw("(SELECT SUM(icp.qty) FROM mbmcomm.import_child_pi as icp WHERE icp.cm_pi_details_id = cd.id) as import_qty"),
+        DB::raw("(SELECT SUM(icp.imp_value) FROM mbmcomm.import_child_pi as icp WHERE icp.cm_pi_details_id = cd.id) as imp_value"))
+        ->where('cd.order_id', $order_id)
+        ->get();
+
+        $ref_pi_ids = collect($pi_details)->pluck('ref_pi_id')->all();
+        $pi_details = collect($pi_details)->whereNotIn('pi_id',$ref_pi_ids);
+        $piIds      = collect($pi_details)->pluck('pi_id');
+        // $pi_details = $pi_details->groupBy('bom_costing_id');
+
+        $gate_in_details = DB::table('mbm_store_inventory.gate_in_details')
+        ->leftJoin('')
+        ->where('order_id', $order_id)
+        ->get();
+        dd($gate_in_details);
+        // $consignment = DB::table('mbmcomm.import_child as ic')->select('ic.cm_pi_master_id', 'bm.lc_number','bm.total_amend_amount')
+        //     ->leftJoin('mbmcomm.import_master as im', 'ic.import_id', 'im.id')
+        //     ->leftJoin('mbmcomm.btb_master as bm', 'im.btb_master_id', 'bm.id')
+        //     ->whereIn('ic.cm_pi_master_id', $piIds)->get()->keyBy('cm_pi_master_id')->unique();
+        // $consingItemWise = DB::table('mbmcomm.import_child_item_details as icid')
+        //     ->select('icid.cm_pi_master_id','icid.cm_pi_details_id',
+        //     DB::raw('SUM(icid.qty) AS qty'), DB::raw('SUM(icid.imp_value) AS value'))
+        //     ->whereIn('icid.cm_pi_master_id', $piIds)
+        //     ->groupBy('cm_pi_details_id')
+        //     ->get()
+        //     ->keyBy('cm_pi_details_id');
+        // dd($consingItemWise);
+        $st_inventory = DB::table('mbm_store_inventory.st_inventory')
+        ->select('gate_in_details_id', 'qty')
+        ->whereIn('order_id', $order_id)->get();
+        $gate_in_details = DB::table('mbm_store_inventory.gate_in_details as a')
+            ->leftJoin('cm_pi_details as b', 'a.cm_pi_details_id', 'b.id')
+            ->select('a.id as gate_in_details_id', 'b.mr_order_bom_costing_booking_id as bom_cost_bk_id')
+            ->whereIn('a.id', $st_inventory->pluck('gate_in_details_id')->unique())
+            ->get()->keyBy('gate_in_details_id');
+        collect($st_inventory)->map(function ($q) use ($gate_in_details) {
+            $q->bom_cost_bk_id = $gate_in_details[$q->gate_in_details_id]->bom_cost_bk_id ?? null;
+            return $q;
+        });
+        $supplier = supplier_by_id();
+        $st_inventory = $st_inventory->groupBy('bom_cost_bk_id');
     }
 }

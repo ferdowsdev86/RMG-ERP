@@ -261,18 +261,27 @@ class UDController extends Controller
             ];
         });
 
-        $ud_amend_foc = DB::table('mbmcomm.ud_amend_foc as a')
+        $ud_amend_foc = collect(DB::table('mbmcomm.ud_amend_foc as a')
         ->leftJoin('mbmcomm.import_foc as b', 'a.import_foc_id', 'b.id')
         ->leftJoin('mr_foc as mfc','b.mr_foc_id','mfc.id')
         ->leftJoin('mr_cat_item as e', 'a.mr_cat_item_id', 'e.id')
         ->leftJoin('uom as um', 'a.imp_uom_id', 'um.id')
         ->leftJoin('mr_supplier as sup', 'b.supplier_sup_id', 'sup.sup_id')
+        ->leftJoin('cm_sales_contract as d', 'a.sales_contract_id', 'd.id')
         ->leftJoin('mr_order_entry as o', 'a.order_id', 'o.order_id')
+        ->leftJoin('mr_style as ostl', 'o.mr_style_stl_id', 'ostl.stl_id')
+        ->leftJoin('mr_style as stl', 'a.stl_id', 'stl.stl_id')
         ->select('a.*','b.invoice_no','e.item_name','um.measurement_short_name as uom_name',
         DB::raw("CASE WHEN a.mr_cat_item_mcat_id = '1' THEN 'Fabric' ELSE 'Accessories' END AS category"),
-        'sup.sup_name','o.order_code','mfc.foc_no')
+        'sup.sup_name','o.order_code','mfc.foc_no','d.lc_contract_no',
+        DB::raw("COALESCE(a.stl_id,ostl.stl_id) as stl_id"),
+        DB::raw("COALESCE(stl.stl_no,ostl.stl_no) as stl_no"))
         ->where('a.ud_master_id',$id)
-        ->get();
+        ->get())->map(function($q){
+            $q->checked = false;
+            $q->disabled = false;
+            return $q;
+        });
         $ud_amend_foc_id = collect($ud_amend_foc)->groupBy('ud_amend_id')->map(function($q){{
             return collect($q)->pluck('import_foc_id')->unique()->values()->all();
         }});

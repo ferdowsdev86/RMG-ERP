@@ -540,7 +540,7 @@ class DailyProductionController extends Controller
 
             $getOrder = DB::table('mr_order_entry as o')
                 ->select('o.order_id', 'o.order_code','o.mr_style_stl_id as stl_id', 'o.unit_id as hr_unit_id')
-                ->whereIn('order_id', $getOrdIds)
+                // ->whereIn('order_id', $getOrdIds)
                 ->get()
                 ->keyBy('order_id');
 
@@ -829,8 +829,11 @@ class DailyProductionController extends Controller
                 if(strpos($value, 'style:') !== false){
                     $info['stl_no'] = $this->dataExplodeInfo($value, 'style:');
                 }
-                if(strpos($value, 'sltid:') !== false){
-                    $info['stl_id'] = $this->dataExplodeInfo($value, 'sltid:');
+                if(strpos($value, 'stlid:') !== false){
+                    $info['stl_id'] = $this->dataExplodeInfo($value, 'stlid:');
+                }
+                if(strpos($value, 'sl:') !== false){
+                    $info['sl'] = $this->dataExplodeInfo($value, 'sl:');
                 }
             }
             if(!isset($info['po_id']) || $info['po_id'] == ''){
@@ -846,6 +849,7 @@ class DailyProductionController extends Controller
             $purchase->color_name = collect(material_color_by_id())[$purchase->clr_id]->clr_name??'';
             $resultData = array_merge($info, (array)$purchase);
             // get line Id
+            // dd($resultData);
             $lineId = DB::table('line_loading_plan')->where(['po_no'=>$resultData['po_no'], 'order_no'=>$resultData['order_code'], 'color_name'=>$resultData['color_name']])->pluck('line_id')->first()??'';
             if($lineId == null){
                 $data['message'] = 'This PO line loading information not found!';
@@ -862,6 +866,7 @@ class DailyProductionController extends Controller
             $resultData['hr_unit_id'] = $ptSewing->hr_unit_id;
             $resultData['line_id'] = $lineId;
             $resultData['production_date'] = $prod_date;
+            // dd($resultData);
             // check and create daily production
             $dailyProd = DailyProduction::firstOrCreate(
                 [

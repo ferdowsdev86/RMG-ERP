@@ -638,9 +638,13 @@
                                             <input class="form-control" type="text"  v-model="fabric_search_conditions.item_name" />
                                         </td>
                                         <td></td>
+                                        <td>
+                                            <input class="form-control" type="text"  v-model="fabric_search_conditions.garments_qty" />
+                                        </td>
                                         <td></td>
-                                        <td></td>
-                                        <td></td>
+                                        <td>
+                                            <input class="form-control" type="text"  v-model="fabric_search_conditions.imp_qty" />
+                                        </td>
                                         <td></td>
                                     </tr>
                                     <template v-if="Object.values(piList.Fabric).length > 0">
@@ -741,9 +745,13 @@
                                             <input class="form-control" type="text"  v-model="accessories_search_conditions.item_name" />
                                         </td>
                                         <td></td>
+                                        <td>
+                                            <input class="form-control" type="text"  v-model="accessories_search_conditions.garments_qty" />
+                                        </td>
                                         <td></td>
-                                        <td></td>
-                                        <td></td>
+                                        <td>
+                                        <input class="form-control" type="text"  v-model="accessories_search_conditions.imp_qty" />
+                                        </td>
                                         <td></td>
                                     </tr>
                                     <template v-if="Object.values(piList.Accessories).length > 0">
@@ -903,13 +911,17 @@
                                     <input class="form-control" type="text"  v-model="foc_fabric_search_conditions.item_name" />
                                 </td>
                                 <td></td>
+                                <td>
+                                    <input class="form-control" type="text"  v-model="foc_fabric_search_conditions.garments_qty" />
+                                </td>
                                 <td></td>
-                                <td></td>
-                                <td></td>
+                                <td>
+                                    <input class="form-control" type="text"  v-model="foc_fabric_search_conditions.imp_qty" />
+                                </td>
                                 <td></td>
                             </tr>
                             <template v-if="Object.values(focList.Fabric).length > 0">
-                                <tr v-for="(item, k) in focList.Fabric" v-bind:key="k">
+                                <tr v-for="(item, k) in focList.Fabric" :key="k+'_F'"   :style="item.disabled ? 'background:#ffaba9;' : ''">
                                     <td class="text-center">
                                         <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
                                         <input :disabled="item.disabled" type="checkbox" class="custom-control-input" :id="'fabric-item-check-' + item.id + k"
@@ -992,13 +1004,17 @@
                                     <input class="form-control" type="text"  v-model="foc_accessories_search_conditions.item_name" />
                                 </td>
                                 <td></td>
+                                <td>
+                                    <input class="form-control" type="text"  v-model="foc_accessories_search_conditions.garments_qty" />
+                                </td>
                                 <td></td>
-                                <td></td>
-                                <td></td>
+                                <td>
+                                    <input class="form-control" type="text"  v-model="foc_accessories_search_conditions.imp_qty" />
+                                </td>
                                 <td></td>
                             </tr>
                             <template v-if="Object.values(focList.Accessories).length > 0">
-                                <tr v-for="(item, k) in focList.Accessories" v-bind:key="k">
+                                <tr v-for="(item, k) in focList.Accessories" :key="k+'_A'"  :style="item.disabled ? 'background:#ffaba9;' : ''">
                                     <td class="text-center">
                                         <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
                                         <input :disabled="item.disabled" type="checkbox" class="custom-control-input" :id="'accessories-item-check-' + item.id + k"
@@ -1131,7 +1147,9 @@ export default {
             stl_no:'',
             order_code:'',
             item_name:'',
-            category:''
+            category:'',
+            garments_qty:'',
+            imp_qty:'',
         },
         accessories_search_conditions:{
             pi_no:'',
@@ -1143,7 +1161,9 @@ export default {
             stl_no:'',
             order_code:'',
             item_name:'',
-            category:''
+            category:'',
+            garments_qty:'',
+            imp_qty:'',
         },
       foc_fabric_search_conditions: {
             foc_no:'',
@@ -1153,7 +1173,9 @@ export default {
             sup_name:'',
             stl_no:'',
             order_code:'',
-            category:''
+            category:'',
+            garments_qty:'',
+            imp_qty:'',
         },
         foc_accessories_search_conditions:{
             foc_no:'',
@@ -1163,7 +1185,9 @@ export default {
             sup_name:'',
             stl_no:'',
             order_code:'',
-            category:''
+            category:'',
+            garments_qty:'',
+            imp_qty:'',
         },
     };
   },
@@ -1177,24 +1201,86 @@ export default {
   created() { },
   computed: {
     piList() {
-        let pi_data = JSON.stringify(this.piData);
-        let resultArray = JSON.parse(pi_data);
-        resultArray['Fabric'] = resultArray['Fabric'].filter((item) => {
-            return Object.keys(this.fabric_search_conditions).every(key => this.fabric_search_conditions[key] === '' || item[key]?.toLowerCase().includes(this.fabric_search_conditions[key].toLowerCase().trim()));
+        let resultArray = {Fabric:[],Accessories:[]};
+        resultArray['Fabric'] = Array.from(this.piData['Fabric']).filter((item) => {
+            const anyConditionNonEmpty = Object.values(this.foc_fabric_search_conditions).some(value => value.trim() !== '');
+
+            if (!anyConditionNonEmpty) {
+                // If all conditions are empty, return true for all items
+                return true;
+            }
+
+            return Object.entries(this.foc_fabric_search_conditions).every(([key, conditionValue]) => {
+                const itemValue = (item[key] || '').toString().toLowerCase(); // Ensure item[key] is a string
+
+                // Check if condition is non-empty before filtering
+                if (conditionValue.trim() === '') {
+                return true;
+                }
+
+                return itemValue.includes(conditionValue.toLowerCase().trim());
+            });
         });
-        resultArray['Accessories'] = resultArray['Accessories'].filter((item) => {
-            return Object.keys(this.accessories_search_conditions).every(key => this.accessories_search_conditions[key] === '' || item[key].includes(this.accessories_search_conditions[key].trim()));
+        resultArray['Accessories'] = Array.from(this.piData['Accessories']).filter((item) => {
+            const anyConditionNonEmpty = Object.values(this.foc_accessories_search_conditions).some(value => value.trim() !== '');
+
+            if (!anyConditionNonEmpty) {
+                // If all conditions are empty, return true for all items
+                return true;
+            }
+
+            return Object.entries(this.foc_accessories_search_conditions).every(([key, conditionValue]) => {
+                const itemValue = (item[key] || '').toString().toLowerCase(); // Ensure item[key] is a string
+
+                // Check if condition is non-empty before filtering
+                if (conditionValue.trim() === '') {
+                return true;
+                }
+
+                return itemValue.includes(conditionValue.toLowerCase().trim());
+            });
         });
         return resultArray;
     },
     focList() {
-        let foc_data = JSON.stringify(this.focData);
-        let resultArray = JSON.parse(foc_data);
-        resultArray['Fabric'] = resultArray['Fabric'].filter((item) => {
-            return Object.keys(this.foc_fabric_search_conditions).every(key => this.foc_fabric_search_conditions[key] === '' || item[key]?.toLowerCase().includes(this.fabric_search_conditions[key].toLowerCase().trim()));
+        let resultArray = {Fabric:[],Accessories:[]};
+        resultArray['Fabric'] = Array.from(this.focData['Fabric']).filter((item) => {
+            const anyConditionNonEmpty = Object.values(this.foc_fabric_search_conditions).some(value => value.trim() !== '');
+
+            if (!anyConditionNonEmpty) {
+                // If all conditions are empty, return true for all items
+                return true;
+            }
+
+            return Object.entries(this.foc_fabric_search_conditions).every(([key, conditionValue]) => {
+                const itemValue = (item[key] || '').toString().toLowerCase(); // Ensure item[key] is a string
+
+                // Check if condition is non-empty before filtering
+                if (conditionValue.trim() === '') {
+                return true;
+                }
+
+                return itemValue.includes(conditionValue.toLowerCase().trim());
+            });
         });
-        resultArray['Accessories'] = resultArray['Accessories'].filter((item) => {
-            return Object.keys(this.foc_accessories_search_conditions).every(key => this.foc_accessories_search_conditions[key] === '' || item[key].includes(this.accessories_search_conditions[key].trim()));
+        resultArray['Accessories'] = Array.from(this.focData['Accessories']).filter((item) => {
+            const anyConditionNonEmpty = Object.values(this.foc_accessories_search_conditions).some(value => value.trim() !== '');
+
+            if (!anyConditionNonEmpty) {
+                // If all conditions are empty, return true for all items
+                return true;
+            }
+
+            return Object.entries(this.foc_accessories_search_conditions).every(([key, conditionValue]) => {
+                const itemValue = (item[key] || '').toString().toLowerCase(); // Ensure item[key] is a string
+
+                // Check if condition is non-empty before filtering
+                if (conditionValue.trim() === '') {
+                return true;
+                }
+
+                return itemValue.includes(conditionValue.toLowerCase().trim());
+            });
         });
         return resultArray;
     },
@@ -1385,7 +1471,9 @@ export default {
             sup_name:'',
             stl_no:'',
             order_code:'',
-            category:''
+            category:'',
+            garments_qty:'',
+            imp_qty:'',
         };
         this.foc_accessories_search_conditions={
             foc_no:'',
@@ -1395,7 +1483,9 @@ export default {
             sup_name:'',
             stl_no:'',
             order_code:'',
-            category:''
+            category:'',
+            garments_qty:'',
+            imp_qty:'',
         };
         this.foc_search_loading = true;
         this.saveButton = false;
@@ -1432,28 +1522,32 @@ export default {
     searchPiItem() {
       if (this.fields.lc.length > 0) {
         this.fabric_search_conditions={
-                pi_no:'',
-                lc_contract_no:'',
-                lc_amend_no:'',
-                lc_number:'',
-                sup_name:'',
-                amend_no:'',
-                stl_no:'',
-                order_code:'',
-                item_name:'',
-                category:''
+            pi_no:'',
+            lc_contract_no:'',
+            lc_amend_no:'',
+            lc_number:'',
+            sup_name:'',
+            amend_no:'',
+            stl_no:'',
+            order_code:'',
+            item_name:'',
+            category:'',
+            garments_qty:'',
+            imp_qty:'',
         };
         this.accessories_search_conditions={
-                pi_no:'',
-                lc_contract_no:'',
-                lc_amend_no:'',
-                lc_number:'',
-                sup_name:'',
-                amend_no:'',
-                stl_no:'',
-                order_code:'',
-                item_name:'',
-                category:''
+            pi_no:'',
+            lc_contract_no:'',
+            lc_amend_no:'',
+            lc_number:'',
+            sup_name:'',
+            amend_no:'',
+            stl_no:'',
+            order_code:'',
+            item_name:'',
+            category:'',
+            garments_qty:'',
+            imp_qty:'',
         };
         this.saveButton = false;
         this.piData = {Fabric:[],Accessories:[]};

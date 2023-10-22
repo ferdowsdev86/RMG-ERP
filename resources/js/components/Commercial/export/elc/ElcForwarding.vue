@@ -100,7 +100,7 @@
                                         <div class="col-md-3" v-if="reason === 'remarks'">
                                             <div class="form-group has-requierd has-float-label">
                                                 <input type="text" v-model="remarks" id="remarks" class="form-control">
-                                                <label for="remarks">Description</label>
+                                                <label for="remarks">Amend Reason</label>
                                             </div>
                                         </div>
                                         <div class="col-md-2">
@@ -210,7 +210,7 @@
                                                 <template v-else>
                                                     <p style="text-align:justify;">
                                                         We are submitting herewith the following amendment of Export LC No. {{ report_data.elc_no }} DATED {{ report_data.elc_date }} which is
-                                                        the replacement of Sales Contract No. {{ report_data.sc_text }}, valued for US$ {{ report_data.amend_value }} of Buyer {{ report_data.b_name }}.
+                                                        the replacement of Sales Contract No. {{ report_data.sc_text }}, valued for US$ {{ parseFloat(report_data.prev_amend_value) > 0 ? report_data.prev_amend_value : report_data.amend_value }} of Buyer {{ report_data.b_name }}.
                                                     </p>
                                                     <p>Details as below:</p>
                                                     <table class="table table-bordered table-sm" style="width:100%;">
@@ -220,7 +220,7 @@
                                                                     <td style="text-align:center;">AM</td>
                                                                     <td style="text-align:center;white-space: nowrap;">
                                                                         <template v-if="reason === 'expiry_date'">Expiry Date</template>
-                                                                        <template v-else-if="reason === 'remarks'">Description</template>
+                                                                        <template v-else-if="reason === 'remarks'">Amend Reason</template>
                                                                         <template v-else>Increase Value</template>
                                                                     </td>
                                                                     <td style="text-align:center;">Total LC Amount</td>

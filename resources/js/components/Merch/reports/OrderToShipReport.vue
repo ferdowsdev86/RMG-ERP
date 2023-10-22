@@ -158,7 +158,7 @@
                                             <th style="text-align:center;" class="bg-primary text-white child-sticky-head">SL</th>
                                             <th style="text-align:center;" class="bg-primary text-white child-sticky-head">ITEM</th>
                                             <th style="text-align:center;" class="bg-primary text-white child-sticky-head">UOM</th>
-                                            <th style="text-align:center;" class="bg-primary text-white child-sticky-head">TOTAL CONSUMPTION</th>
+                                            <th style="text-align:center;" class="bg-primary text-white child-sticky-head">UNIT CONSUMPTION</th>
                                             <th style="text-align:center;" class="bg-primary text-white child-sticky-head">REQUIRED QTY</th>
                                             <th style="text-align:center;" class="bg-primary text-white child-sticky-head">BOOKING QTY</th>
                                             <th style="text-align:center;" class="bg-primary text-white child-sticky-head">BOOKING VALUE</th>

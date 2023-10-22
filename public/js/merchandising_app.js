@@ -79156,7 +79156,7 @@ var staticRenderFns = [function () {
     staticStyle: {
       "text-align": "center"
     }
-  }, [_vm._v("TOTAL CONSUMPTION")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("UNIT CONSUMPTION")]), _vm._v(" "), _c("th", {
     staticClass: "bg-primary text-white child-sticky-head",
     staticStyle: {
       "text-align": "center"

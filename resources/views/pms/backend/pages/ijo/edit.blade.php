@@ -139,7 +139,7 @@
                                                     <strong>Total: </strong>
                                                 </td>
                                                 <td class="text-right">
-                                                    <input type="text" name="sum_of_subtoal" readonly class="form-control mask-money" id="sumOfSubtoal" placeholder="0.00" value="{{$sumOfSubtoal}}" >
+                                                    <input type="text" name="sum_of_subtotal" readonly class="form-control mask-money" id="sumOfSubtoal" placeholder="0.00" value="{{$sumOfSubtoal}}" >
                                                 </td>
                                                 <td class="text-right"></td>
                                                 <td>

@@ -630,7 +630,7 @@
                                     <div v-if="fields.report_type === 'shipment_schedule' || fields.report_type === 'cutting_to_ship'">
                                         <div class="form-inline mb-3">
 
-                                            
+
                                             <div class="custom-control custom-radio custom-control-inline" >
                                                 <input type="radio" id="range_po_type" class=" custom-control-input" v-model="fields.range_type" value="po"/>
                                                 <label class="custom-control-label cursor-pointer" for="range_po_type"> PO </label>
@@ -970,6 +970,7 @@ export default {
                 { key: "BOM Monitoring", value: "bom_monitoring" },
                 { key: "BOM Monitoring Detail Report", value: "bom_monitoring_detail_report" },
                 { key: "Cutting To Ship", value: "cutting_to_ship" },
+                { key: "Order To Ship", value: "order_to_ship" },
             ],
         };
     },
@@ -1213,7 +1214,7 @@ export default {
                 }else if (Date.parse(this.fields.to_date) < Date.parse(this.fields.from_date)) {
                     msg = "To date must be greater than or equal from date";
                     report_submit = false;
-                } 
+                }
                 if(this.fields.order !== '' && this.fields.order !== null){
                     report_submit = true;
                 }
@@ -1323,7 +1324,6 @@ export default {
                 }else{
                     $.notify(msg, "error");
                 }
-
             } else {
                 this.reportShow = true;
                 this.$router.push({
@@ -1665,6 +1665,14 @@ export default {
                 this.fields.date_type = 'range';
                 this.fields.range_type = 'po';
                 this.availableColumn = [];
+            }else if (this.fields.report_type === "order_to_ship") {
+                this.monthSection = true;
+                this.buyerSection = true;
+                this.styleSection = true;
+                this.multipleOrderSection = true;
+                this.prodTypeSection = true;
+                this.columnSection = false;
+
             }
             if (this.fields.report_type !== "shipment_schedule") {
                 this.availableColumn = this.fields.columns;

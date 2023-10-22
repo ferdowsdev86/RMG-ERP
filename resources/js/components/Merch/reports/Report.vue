@@ -508,7 +508,7 @@
                                         <td class="empty-cell"></td>
                                         <td class="cursor-pointer">
                                             {{ resultData.untrackData[u]['order_qty'] }}
-                                        </td>    
+                                        </td>
                                     </tr>
                                     <tr class="table-success text-center">
                                         <td class="text-left uppercase">
@@ -2896,6 +2896,7 @@
             </div>
         </div>
         <!-- End :: BOM Monitoring Report -->
+
         <!-- Start :: BOM Monitoring Details Report (Fuad)-->
         <div v-else-if="fields.report_type === 'bom_monitoring_detail_report'">
             <div class="row" v-if="loader">
@@ -2920,6 +2921,7 @@
             </div>
             <div v-else class="row">
                 <div class="col-sm-12">
+
                     <BomMonitoringDetailReport :resultData="resultData"/>
                 </div>
             </div>
@@ -3239,6 +3241,36 @@
             </div>
         </div>
         <!-- End :: Shipment Plan Report -->
+
+         <!-- Start :: Order TO Ship Report (Arman)-->
+         <div v-else-if="fields.report_type === 'order_to_ship'">
+            <div class="row" v-if="loader">
+                <div class="col">
+                    <div class="panel">
+                        <div class="panel-body pt-5">
+                            <div class="pageload report-section-fixed">
+                                <div class="animationLoading">
+                                    <div id="container-loader">
+                                        <div id="one"></div>
+                                        <div id="two"></div>
+                                        <div id="three"></div>
+                                    </div>
+                                    <div id="four"></div>
+                                    <div id="five"></div>
+                                    <div id="six"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div v-else class="row">
+                <div class="col-sm-12">
+                    <OrderToShipReport :resultData="resultData"/>
+                </div>
+            </div>
+        </div>
+        <!-- End :: Order TO Ship Report -->
 
 
         <!-- Start :: Dynamic Report Builder (Arman)-->
@@ -3971,6 +4003,7 @@ import OrderDetailsModal from "./OrderDetailsModal.vue";
 import ReservationModal from "./ReservationModal.vue";
 import OrderMonitoringReport from "./OrderMonitoringReport.vue";
 import BomMonitoringDetailReport from "./BomMonitoringDetailReport.vue";
+import OrderToShipReport from "./OrderToShipReport.vue";
 // import ContextMenu from '../../ContextMenu/ContextMenu.vue';
 // import ContextMenuItem from '../../ContextMenu/ContextMenuItem';
 export default {
@@ -3982,6 +4015,7 @@ export default {
         ReservationModal,
         OrderMonitoringReport,
         BomMonitoringDetailReport,
+        OrderToShipReport,
         // ContextMenu,
         // ContextMenuItem,
     },
@@ -4024,7 +4058,8 @@ export default {
                 "bom_monitoring",
                 "bom_monitoring_detail_report",
                 "shipment_plan",
-                "cutting_to_ship"
+                "cutting_to_ship",
+                "order_to_ship"
             ],
             order_details_search_params: {},
             reservation_search_params: {},
@@ -4679,7 +4714,7 @@ export default {
             $.each(data, function(b, item){
                 item.value = 'y';
             });
-            
+
             this.resultData.untrackData[u]['others'] = [];
         },
         //end Capacity Utilization

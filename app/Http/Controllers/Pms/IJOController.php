@@ -81,7 +81,6 @@ class IJOController extends BaseController
         return view('pms.backend.pages.ijo.edit',$data);
     }
 
-
     public function update(Request $request)
     {
         $data['status'] = 'error';

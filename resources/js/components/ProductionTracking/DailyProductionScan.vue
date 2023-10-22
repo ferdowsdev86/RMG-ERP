@@ -250,13 +250,13 @@
 // 
 var start = 0;
 // voice system
-try {
+/*try {
     var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     var recognition = new SpeechRecognition();
 }
 catch(e) {
     console.log(e);
-}
+}*/
 
 import QrcodeVue from 'qrcode.vue';
 import { QrcodeStream } from 'vue-qrcode-reader'
@@ -266,7 +266,7 @@ export default {
     data() {
         return {
             url: window.location.origin,
-            camera: 'auto',
+            camera: 'front',
             loading: false,
             destroyed: false,
             error: '',
@@ -290,7 +290,7 @@ export default {
     },
 
     mounted() {        
-        recognition.continuous = true
+        /*recognition.continuous = true
         recognition.interimResults = true
         recognition.onstart = () => {
             // console.log('SR Started')
@@ -303,18 +303,7 @@ export default {
         }
 
         recognition.onresult = (event) => {
-            /*for (let i = 0; i < evt.results.length; i++) {
-                const result = evt.results[i]
-
-                if (result.isFinal) CheckForCommand(result)
-            }
-
-            const t = Array.from(evt.results)
-                .map(result => result[0])
-                .map(result => result.transcript)
-                .join('')
             
-            transcript.value = t*/
             var current = event.resultIndex;
             var transcript = event.results[current][0].transcript;
             var mobileRepeatBug = (current == 1 && transcript == event.results[0][0].transcript);
@@ -326,7 +315,7 @@ export default {
                 }
                 // console.log(transcript)
             }
-        }
+        }*/
 
     },
     created() {
@@ -357,11 +346,11 @@ export default {
             // this.select_issue.push(data)
         },
         async increment() {
-            if(this.check_rec === this.po_info.po_id){
+            if(this.check_rec == this.po_info.po_id+'-'+this.po_info.sl){
                 // console.log('duplicate');
                 return ;
             }else{
-                this.check_rec = this.po_info.po_id;
+                this.check_rec = this.po_info.po_id+'-'+this.po_info.sl;
                 $(".app-loader").show();
                 axios.post(`${this.url}/production-tracking/hourly-production-outputs/increment`, { daily_production_id: this.po_info.daily_production_id, production_date: this.po_info.production_date, line_id: this.po_info.line_id })
                     .then(response => {
@@ -392,7 +381,7 @@ export default {
         saveDefect(){
             let flag = 0;
             if(this.select_issue.length === 0){
-                $.notify('No Defect Point foun!', 'error');
+                $.notify('No Defect Point found!', 'error');
                 flag = 1;
             }
             if(flag === 1){
@@ -470,12 +459,12 @@ export default {
                 if(response.data.type == 'success')
                 {
                     this.po_info = response.data.value;
-                    if(this.check_rec === this.po_info.po_id){
+                    if(this.check_rec === this.po_info.po_id+'-'+this.po_info.sl){
                         $.notify('Duplicate Entry!','error');
                         this.resetAll();
                     }else{
                         $('#file-details').modal('show');
-                        recognition.start();
+                        // recognition.start();
                     }
                     
                 }else{
@@ -521,7 +510,7 @@ export default {
         switchCamera () {
             switch (this.camera) {
                 case 'auto':
-                this.camera = 'rear'
+                this.camera = 'front'
                 break
                 case 'front':
                 this.camera = 'rear'
@@ -530,11 +519,12 @@ export default {
                 this.camera = 'front'
                 break
             }
+            console.log(this.camera)
         },
         resetAll()
         {
             this.defectFlag = false;
-            recognition.stop();
+            // recognition.stop();
             this.decodedString = '';
             this.unpause();
             this.reload();

@@ -2921,6 +2921,7 @@
             </div>
             <div v-else class="row">
                 <div class="col-sm-12">
+
                     <BomMonitoringDetailReport :resultData="resultData"/>
                 </div>
             </div>

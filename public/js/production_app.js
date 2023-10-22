@@ -8822,12 +8822,14 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
 // 
 var start = 0;
 // voice system
-try {
-  var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  var recognition = new SpeechRecognition();
-} catch (e) {
-  console.log(e);
+/*try {
+    var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var recognition = new SpeechRecognition();
 }
+catch(e) {
+    console.log(e);
+}*/
+
 
 
 /* harmony default export */ __webpack_exports__["default"] = ({
@@ -8862,39 +8864,30 @@ try {
     };
   },
   mounted: function mounted() {
-    var _this = this;
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    recognition.onstart = function () {
-      // console.log('SR Started')
-      _this.isRecording = true;
-    };
-    recognition.onend = function () {
-      // console.log('SR Stopped')
-      _this.isRecording = false;
-    };
-    recognition.onresult = function (event) {
-      /*for (let i = 0; i < evt.results.length; i++) {
-          const result = evt.results[i]
-            if (result.isFinal) CheckForCommand(result)
-      }
-        const t = Array.from(evt.results)
-          .map(result => result[0])
-          .map(result => result.transcript)
-          .join('')
-      
-      transcript.value = t*/
-      var current = event.resultIndex;
-      var transcript = event.results[current][0].transcript;
-      var mobileRepeatBug = current == 1 && transcript == event.results[0][0].transcript;
-      if (!mobileRepeatBug) {
-        // this.noteContent = transcript;
-        if (transcript == 'okay' || transcript == 'ok' || transcript == 'oky') {
-          _this.increment();
+    /*recognition.continuous = true
+    recognition.interimResults = true
+    recognition.onstart = () => {
+        // console.log('SR Started')
+        this.isRecording = true
+    }
+      recognition.onend = () => {
+        // console.log('SR Stopped')
+        this.isRecording = false
+    }
+      recognition.onresult = (event) => {
+        
+        var current = event.resultIndex;
+        var transcript = event.results[current][0].transcript;
+        var mobileRepeatBug = (current == 1 && transcript == event.results[0][0].transcript);
+        if(!mobileRepeatBug) {
+            // this.noteContent = transcript;
+            if(transcript == 'okay' || transcript == 'ok' || transcript == 'oky'){
+                this.increment();
+                
+            }
+            // console.log(transcript)
         }
-        // console.log(transcript)
-      }
-    };
+    }*/
   },
   created: function created() {},
   watch: {},
@@ -8919,30 +8912,30 @@ try {
       // this.select_issue.push(data)
     },
     increment: function increment() {
-      var _this2 = this;
+      var _this = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) {
             switch (_context.prev = _context.next) {
               case 0:
-                if (!(_this2.check_rec === _this2.po_info.po_id)) {
+                if (!(_this.check_rec === _this.po_info.po_id)) {
                   _context.next = 4;
                   break;
                 }
                 return _context.abrupt("return");
               case 4:
-                _this2.check_rec = _this2.po_info.po_id;
+                _this.check_rec = _this.po_info.po_id;
                 $(".app-loader").show();
-                axios.post("".concat(_this2.url, "/production-tracking/hourly-production-outputs/increment"), {
-                  daily_production_id: _this2.po_info.daily_production_id,
-                  production_date: _this2.po_info.production_date,
-                  line_id: _this2.po_info.line_id
+                axios.post("".concat(_this.url, "/production-tracking/hourly-production-outputs/increment"), {
+                  daily_production_id: _this.po_info.daily_production_id,
+                  production_date: _this.po_info.production_date,
+                  line_id: _this.po_info.line_id
                 }).then(function (response) {
                   $(".app-loader").hide();
                   console.log(response.data);
                   if (response.data.type && response.data.type == 'success') {
-                    _this2.po_info.prod_count = response.data.prod_count;
-                    _this2.resetAll();
+                    _this.po_info.prod_count = response.data.prod_count;
+                    _this.resetAll();
                     $.notify("Increment operation successful!", "success");
                     $('#file-details').modal('hide');
                   }
@@ -8953,7 +8946,7 @@ try {
                     // console.log("Increment operation failed!")
                   }
 
-                  _this2.isRequestOpen = true;
+                  _this.isRequestOpen = true;
                 });
               case 7:
               case "end":
@@ -8964,10 +8957,10 @@ try {
       }))();
     },
     saveDefect: function saveDefect() {
-      var _this3 = this;
+      var _this2 = this;
       var flag = 0;
       if (this.select_issue.length === 0) {
-        $.notify('No Defect Point foun!', 'error');
+        $.notify('No Defect Point found!', 'error');
         flag = 1;
       }
       if (flag === 1) {
@@ -8983,10 +8976,10 @@ try {
         $(".app-loader").hide();
         // console.log(response.data)
         if (response.data.type && response.data.type == 'success') {
-          _this3.po_info.defect_count = response.data.defect_count;
-          _this3.select_issue = [];
-          _this3.check_rec = '';
-          _this3.resetAll();
+          _this2.po_info.defect_count = response.data.defect_count;
+          _this2.select_issue = [];
+          _this2.check_rec = '';
+          _this2.resetAll();
           $.notify("Defect operation successful!", "success");
           $('#file-details').modal('hide');
         }
@@ -8997,25 +8990,25 @@ try {
           // console.log("Increment operation failed!")
         }
 
-        _this3.isRequestOpen = true;
+        _this2.isRequestOpen = true;
       });
     },
     onInit: function onInit(promise) {
-      var _this4 = this;
+      var _this3 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
         var _yield$promise, capabilities;
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
           while (1) {
             switch (_context2.prev = _context2.next) {
               case 0:
-                _this4.loading = true;
+                _this3.loading = true;
                 _context2.prev = 1;
                 _context2.next = 4;
                 return promise;
               case 4:
                 _yield$promise = _context2.sent;
                 capabilities = _yield$promise.capabilities;
-                _this4.torchNotSupported = !capabilities.torch;
+                _this3.torchNotSupported = !capabilities.torch;
                 // successfully initialized
                 _context2.next = 12;
                 break;
@@ -9023,22 +9016,22 @@ try {
                 _context2.prev = 9;
                 _context2.t0 = _context2["catch"](1);
                 if (_context2.t0.name === 'NotAllowedError') {
-                  _this4.error = "user denied camera access permisson";
+                  _this3.error = "user denied camera access permisson";
                 } else if (_context2.t0.name === 'NotFoundError') {
-                  _this4.error = "no suitable camera device installed";
+                  _this3.error = "no suitable camera device installed";
                 } else if (_context2.t0.name === 'NotSupportedError') {
-                  _this4.error = "page is not served over HTTPS (or localhost)";
+                  _this3.error = "page is not served over HTTPS (or localhost)";
                 } else if (_context2.t0.name === 'NotReadableError') {
-                  _this4.error = "maybe camera is already in use";
+                  _this3.error = "maybe camera is already in use";
                 } else if (_context2.t0.name === 'OverconstrainedError') {
-                  _this4.error = " did you requested the front camera although there is none?";
+                  _this3.error = " did you requested the front camera although there is none?";
                 } else if (_context2.t0.name === 'StreamApiNotSupportedError') {
-                  _this4.error = "browser seems to be lacking features";
+                  _this3.error = "browser seems to be lacking features";
                 }
               case 12:
                 _context2.prev = 12;
-                _this4.loading = false;
-                _this4.showScanConfirmation = _this4.camera === "off";
+                _this3.loading = false;
+                _this3.showScanConfirmation = _this3.camera === "off";
                 return _context2.finish(12);
               case 16:
               case "end":
@@ -9049,21 +9042,21 @@ try {
       }))();
     },
     onDecode: function onDecode(decodedString) {
-      var _this5 = this;
+      var _this4 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
         return _regeneratorRuntime().wrap(function _callee3$(_context3) {
           while (1) {
             switch (_context3.prev = _context3.next) {
               case 0:
-                _this5.decodedString = decodedString;
-                _this5.pause();
+                _this4.decodedString = decodedString;
+                _this4.pause();
                 // await this.timeout(500);
                 // this.unpause();
-                _this5.showScanConfirmation = true;
+                _this4.showScanConfirmation = true;
                 // console.log(this.decodedString);
                 // this.resetAll();
                 _context3.next = 5;
-                return _this5.getPoData(_this5.decodedString);
+                return _this4.getPoData(_this4.decodedString);
               case 5:
               case "end":
                 return _context3.stop();
@@ -9073,27 +9066,27 @@ try {
       }))();
     },
     getPoData: function getPoData(data) {
-      var _this6 = this;
+      var _this5 = this;
       // console.log(data);
       axios.get(this.url + '/production/po-qrcode-scan-data/', {
         params: data
       }).then(function (response) {
         if (response.data.type == 'success') {
-          _this6.po_info = response.data.value;
-          if (_this6.check_rec === _this6.po_info.po_id) {
+          _this5.po_info = response.data.value;
+          if (_this5.check_rec === _this5.po_info.po_id) {
             $.notify('Duplicate Entry!', 'error');
-            _this6.resetAll();
+            _this5.resetAll();
           } else {
             $('#file-details').modal('show');
-            recognition.start();
+            // recognition.start();
           }
         } else {
           $.notify(response.data.message, response.data.type);
-          _this6.resetAll();
+          _this5.resetAll();
         }
       })["catch"](function (error) {
         console.log(error);
-        _this6.errors = true;
+        _this5.errors = true;
       });
     },
     paintBoundingBox: function paintBoundingBox(detectedCodes, ctx) {
@@ -9118,17 +9111,17 @@ try {
       }
     },
     reload: function reload() {
-      var _this7 = this;
+      var _this6 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
         return _regeneratorRuntime().wrap(function _callee4$(_context4) {
           while (1) {
             switch (_context4.prev = _context4.next) {
               case 0:
-                _this7.destroyed = true;
+                _this6.destroyed = true;
                 _context4.next = 3;
-                return _this7.$nextTick();
+                return _this6.$nextTick();
               case 3:
-                _this7.destroyed = false;
+                _this6.destroyed = false;
               case 4:
               case "end":
                 return _context4.stop();
@@ -9154,16 +9147,17 @@ try {
           this.camera = 'rear';
           break;
         case 'front':
-          this.camera = 'rear';
+          this.camera = 'auto';
           break;
         case 'rear':
           this.camera = 'front';
           break;
       }
+      console.log(this.camera);
     },
     resetAll: function resetAll() {
       this.defectFlag = false;
-      recognition.stop();
+      // recognition.stop();
       this.decodedString = '';
       this.unpause();
       this.reload();
@@ -177596,7 +177590,7 @@ Vue.component('daily-production-scan', __webpack_require__(/*! ../components/Pro
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

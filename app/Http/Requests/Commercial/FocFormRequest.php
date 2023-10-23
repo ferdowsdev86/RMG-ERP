@@ -43,6 +43,7 @@ class FocFormRequest extends CustomFormRequest
             'examine_date' => 'nullable|date|date_format:Y-m-d',
             'assesment_date' => 'nullable|date|date_format:Y-m-d',
             'delivery_date' => 'nullable|date|date_format:Y-m-d',
+            'approximate_delivery_date' => 'nullable|date|date_format:Y-m-d',
             'fac_arrive_date' => 'nullable|date|date_format:Y-m-d',
             'cbm' => 'nullable',
             'country' => 'nullable',

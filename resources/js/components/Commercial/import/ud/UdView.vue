@@ -94,6 +94,119 @@
                             </div>
                         </div>
 
+                         <!-- Start :: UD Total Summary -->
+                         <div class="panel-body p-0">
+                            <div class="col px-0">
+                                <div class="panel-heading">
+                                    <h6>Summary</h6>
+                                </div>
+                            </div>
+                            <div class="row">
+
+                                <div class="col form-horizontal">
+                                    <ul class="nav nav-pills mb-2 mt-2 d-flex" id="pills-tab" role="tablist">
+                                        <li class="nav-item">
+                                            <a data-toggle="tab" class="amend-active-tav nav-link active" role="tab" aria-controls="home" aria-selected="true" href="#tab_fabric">Fabric Summary</a>
+                                        </li>
+                                        <li class="nav-item">
+                                            <a data-toggle="tab" class="amend-active-tav nav-link" role="tab" aria-controls="home" aria-selected="true" href="#tab_accessories">Accessories Summary</a>
+                                        </li>
+                                    </ul>
+                                    <hr />
+                                    <div class="tabbable">
+                                        <div class="tab-content no-border">
+                                            <div id="tab_fabric" class="tab-pane in active">
+                                                <div class="col-md-12">
+                                                    <table class="table table-bordered c-table table-sm" cellpadding="0" cellspacing="0" border="0">
+                                                        <thead>
+
+                                                            <th class="text-center bg-primary">UOM</th>
+                                                            <th class="text-center bg-primary">Item</th>
+                                                            <th class="text-center bg-primary">Garment Qty</th>
+                                                            <th class="text-center bg-primary">Consumption</th>
+                                                            <th class="text-center bg-primary">Fabric Qty</th>
+                                                            <th class="text-center bg-primary">Total Value</th>
+                                                        </thead>
+                                                        <tbody>
+
+                                                            <template v-if="fields.summary?.Fabric">
+
+                                                                    <template v-for="(item,i) in Object.values(fields.summary['Fabric']['items'])">
+                                                                        <tr v-for="(uom,j) in item.item_uoms" :key="i+'_'+j">
+                                                                            <td v-if="j===0" :rowspan="item.rowspan">{{ item.uom_name }}</td>
+                                                                            <td class="text-center">{{ uom.item_name }}</td>
+                                                                            <td v-if="j===0" :rowspan="item.rowspan" class="text-center font-weight-bold">{{ item.garments_qty }}</td>
+                                                                            <td v-if="j===0" :rowspan="item.rowspan" class="text-center font-weight-bold">{{ item.consumption }}</td>
+                                                                            <td v-if="j===0" :rowspan="item.rowspan" class="text-center font-weight-bold">{{ item.imp_qty }}</td>
+                                                                            <td v-if="j===0" :rowspan="item.rowspan" class="text-right font-weight-bold">{{ item.imp_value }}</td>
+                                                                        </tr>
+                                                                    </template>
+                                                                    <tr>
+                                                                        <td colspan="2" class="font-weight-bold">Total</td>
+                                                                        <td class="text-center font-weight-bold">{{ fields.summary['Fabric']['garments_qty'] }}</td>
+                                                                        <td class="text-center font-weight-bold">{{ fields.summary['Fabric']['consumption'] }}</td>
+                                                                        <td class="text-center font-weight-bold">{{ fields.summary['Fabric']['imp_qty'] }}</td>
+                                                                        <td class="text-right font-weight-bold">{{ fields.summary['Fabric']['imp_value'] }}</td>
+                                                                    </tr>
+
+                                                            </template>
+
+                                                        </tbody>
+                                                    </table>
+
+                                                </div>
+
+                                            </div>
+                                            <div id="tab_accessories" class="tab-pane">
+                                                <div class="col-md-12">
+                                                    <table class="table table-bordered c-table table-sm" cellpadding="0" cellspacing="0" border="0">
+                                                        <thead>
+                                                            <th class="text-center bg-primary">Item</th>
+                                                            <th class="text-center bg-primary">UOM</th>
+                                                            <!-- <th class="text-center bg-primary">Garment Qty</th> -->
+                                                            <th class="text-center bg-primary">Total Qty</th>
+                                                            <th class="text-center bg-primary">Total Value</th>
+                                                        </thead>
+                                                        <tbody>
+                                                            <template v-if="fields.summary['Accessories']">
+
+                                                                    <template v-for="(item,i) in Object.values(fields.summary['Accessories']['items'])">
+                                                                        <tr v-for="(uom,j) in item.item_uoms" :key="i+'_'+j">
+                                                                            <td v-if="j === 0" :rowspan="item.rowspan">{{ item.item_name }}</td>
+                                                                            <td class="text-center">{{ uom.uom_name }}</td>
+                                                                            <!-- <td class="text-center">{{ uom.garments_qty }}</td> -->
+                                                                            <td class="text-center">{{ uom.imp_qty }}</td>
+                                                                            <td class="text-right">{{ uom.imp_value }}</td>
+                                                                        </tr>
+                                                                        <!-- <tr :key="i+'_'+'2'">
+                                                                            <td colspan="2" class="font-weight-bold">Total</td>
+                                                                            <td class="font-weight-bold text-center">{{ item.garments_qty }}</td>
+                                                                            <td class="font-weight-bold text-center">{{ item.imp_qty }}</td>
+                                                                            <td class="font-weight-bold text-right">{{ item.imp_value }}</td>
+                                                                        </tr>
+                                                                        <tr :key="i+'_'+'3'"><td colspan="5" style="height:20px;"></td></tr> -->
+                                                                    </template>
+                                                                    <tr>
+                                                                        <td colspan="2" class="font-weight-bold">Total</td>
+                                                                        <!-- <td class="text-center font-weight-bold">{{ fields.summary['Fabric']['garments_qty'] }}</td>
+                                                                        <td class="text-center font-weight-bold">{{ fields.summary['Fabric']['consumption'] }}</td> -->
+                                                                        <td class="text-center font-weight-bold">{{ fields.summary['Accessories']['imp_qty'] }}</td>
+                                                                        <td class="text-right font-weight-bold">{{ fields.summary['Accessories']['imp_value'] }}</td>
+                                                                    </tr>
+
+                                                            </template>
+
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- End :: UD Total SUmmary -->
+
                         <!-- Start :: UD Amend -->
                         <div class="row">
                             <div class="col form-horizontal">
@@ -570,7 +683,7 @@
         this.fields.ud_no     = this.item.ud_no;
         this.fields.ud_date   = this.item.ud_date;
         this.fields.remarks   = this.item.remarks;
-        // this.fields.summary   = JSON.parse(this.item.summary);
+        this.fields.summary   = this.item.summary;
         this.fields.amends    = this.item.amends;
         this.slectFileNo();
 

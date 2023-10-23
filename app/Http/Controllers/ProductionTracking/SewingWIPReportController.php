@@ -296,26 +296,32 @@ class SewingWIPReportController extends Controller
   
         $d = [];
         $o = collect($o)->groupBy(['floor_id', 'line_id']);
-        $grand_in = 0;
-        $grand_out = 0;
-        $grand_in_total = 0;
-        $grand_out_total = 0;
-        $grand_wip = 0;
-        $o->map(function($f, $fk) use (&$d, &$grand_in, &$grand_out, &$grand_in_total, &$grand_out_total, &$grand_wip) {
+        
+        $o->map(function($f, $fk) use (&$d) {
             $floor_in_total = 0;
             $floor_out_total = 0;
             $floor_total_in_total = 0;
             $floor_total_out_total = 0;
             $floor_wip_total = 0;
-            $f->map(function($l, $lk) use (&$d, &$grand_in, &$grand_out, &$grand_in_total, &$grand_out_total, &$grand_wip, &$floor_in_total, &$floor_out_total, &$floor_total_in_total, &$floor_total_out_total, &$floor_wip_total) {
+            $f->map(function($l, $lk) use (&$d, &$floor_in_total, &$floor_out_total, &$floor_total_in_total, &$floor_total_out_total, &$floor_wip_total) {
                 $l->map(function ($dp) use (&$d) {
                     array_push($d, $dp);
                 });
-                $grand_in += $floor_in_total += $in = $l->sum('in');
-                $grand_out += $floor_out_total += $out = $l->sum('out');
-                $grand_in_total += $floor_total_in_total += $total_in = $l->sum('total_in');
-                $grand_out_total += $floor_total_out_total += $total_out = $l->sum('total_out');
-                $grand_wip += $floor_wip_total += $wip = $l->sum('wip');
+                $in = $l->sum('in');
+                $floor_in_total += $in;
+
+                $out = $l->sum('out');
+                $floor_out_total += $out;
+                
+                $total_in = $l->sum('total_in');
+                $floor_total_in_total += $total_in;
+
+                $total_out = $l->sum('total_out');
+                $floor_total_out_total += $total_out;
+
+                $wip = $l->sum('wip');
+                $floor_wip_total += $wip;
+
                 array_push($d, [
                     'type' => 'line_total',
                     'in' => $in,
@@ -336,6 +342,16 @@ class SewingWIPReportController extends Controller
         });
 
         unset($o);
+
+        $onlyFloorTotal = collect($d)->filter(function($a) {
+            return $a['type'] == 'floor_total';
+        });
+        $grand_in = $onlyFloorTotal->sum('in');
+        $grand_out = $onlyFloorTotal->sum('out');
+        $grand_in_total = $onlyFloorTotal->sum('total_in');
+        $grand_out_total = $onlyFloorTotal->sum('total_out');
+        $grand_wip = $onlyFloorTotal->sum('wip');
+        // dd($d);
 
         array_push($d, [
             'type' => 'grand_total',

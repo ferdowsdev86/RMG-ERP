@@ -4,7 +4,7 @@
             <div class="panel-body pb-0">
                 <div class="row">
                     <!-- Left Side Start:: Search Input Fileds -->
-                    <div class="col-sm-8 report-top-section" style="z-index:999;">
+                    <div class="col-sm-8 report-top-section" >
                         <!-- Start :: File No. Select Box -->
                         <div
                             class="row"
@@ -132,17 +132,18 @@
                                                 Date
                                             </th>
                                             <th scope="col">Currency</th>
-                                            <th scope="col">Previou Value</th>
+                                            <th scope="col">Previous Value</th>
                                             <th scope="col">Present Value</th>
+                                            <th scope="col">Bank</th>
                                             <th scope="col">Beneficiary</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr>
                                             <td
-                                                colspan="7"
+                                                colspan="8"
                                                 style="text-align: center"
-                                                v-if="fields.btb.length == 0"
+                                                v-if="btb_certificate_btb.length == 0"
                                             >
                                                 No L/C Found
                                             </td>
@@ -150,7 +151,7 @@
                                         <tr
                                             v-for="(
                                                 btb_item, index
-                                            ) in fields.btb"
+                                            ) in btb_certificate_btb"
                                             :key="index"
                                         >
                                             <td>{{ btb_item.lc_number }}</td>
@@ -161,6 +162,7 @@
                                             </td>
                                             <td>{{ btb_item.previous_value }}</td>
                                             <td>{{ btb_item.total_amend_amount }}</td>
+                                            <td>{{ btb_item.bank_short_code }}</td>
                                             <td>{{ btb_item.sup_name }}</td>
                                         </tr>
                                     </tbody>
@@ -227,7 +229,7 @@
                                     ></v-select>
 
                                     <v-select
-                                        v-else-if="['import_monitoring','export_history','export_prc','export_sms_and_photo_sample_history','export_elc_monitoring'].includes(fields.report_type)"
+                                        v-else-if="['import_monitoring','export_history','erp_oracle_export_monitoring','export_prc','export_sms_and_photo_sample_history','export_elc_monitoring'].includes(fields.report_type)"
                                         v-model="fields.bank" multiple
                                         :options="attributes.erp_banks"
                                         label="bank_name"
@@ -250,7 +252,7 @@
                         <!-- End :: File No. Select Box -->
 
                         <!-- Start :: Invoice No. Select Box -->
-                        <div class="row" v-if="['export_history','export_sms_and_photo_sample_history'].includes(fields.report_type)">
+                        <div class="row" v-if="['export_history','erp_oracle_export_monitoring','export_sms_and_photo_sample_history'].includes(fields.report_type)">
                             <div class="col-sm-3">
                                 <button
                                     class="btn btn-sm w-100p btn-outline-primary"
@@ -399,6 +401,7 @@
                                 v-if="fields.report_type === 'import_monitoring' || fields.report_type === 'po_wise_ex_fty'
                                  || fields.report_type === 'po_wise_ex_bd'
                                   || fields.report_type === 'export_history'
+                                  || fields.report_type === 'erp_oracle_export_monitoring'
                                   || fields.report_type === 'export_sms_and_photo_sample_history'
                                   || fields.report_type === 'sales_contract_monitoring'
                                   || fields.report_type === 'export_prc'
@@ -594,7 +597,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="form-inline" v-if="fields.report_type === 'export_prc'">      
+                            <div class="form-inline" v-if="fields.report_type === 'export_prc'">
                                 <div class="custom-control custom-radio custom-control-inline" >
                                     <input type="radio" id="amount_rim_type" class=" custom-control-input" v-model="fields.amount_type" value="1"/>
                                     <label class="custom-control-label cursor-pointer" for="amount_rim_type"> Invoice Value </label>
@@ -604,7 +607,7 @@
                                     <label class="custom-control-label cursor-pointer" for="amount_invoice_type"> RIM Value </label>
                                 </div>
                             </div>
-                            <div class="form-inline mt-2 mb-2" v-if="fields.report_type === 'export_prc'">      
+                            <div class="form-inline mt-2 mb-2" v-if="fields.report_type === 'export_prc'">
                                 <div class="custom-control custom-radio custom-control-inline" >
                                     <input type="radio" id="invoice_date_type" class=" custom-control-input" v-model="fields.prc_date_type" value="1"/>
                                     <label class="custom-control-label cursor-pointer" for="invoice_date_type"> Invoice Date </label>
@@ -639,6 +642,7 @@
                                 fields.report_type !== 'consignment_import_monitoring' && fields.report_type !== 'import_monitoring' && fields.report_type !== 'proceeds_realization_certificate'
                                 && fields.report_type !== 'export_monitoring' && fields.report_type !== 'file_wise_export_monitoring'
                                  && fields.report_type !== 'export_history'
+                                 && fields.report_type !== 'erp_oracle_export_monitoring'
                                  && fields.report_type !== 'export_sms_and_photo_sample_history'
                                  && fields.report_type !== 'file_wise_sales_contract_monitoring'
                                  && fields.report_type !== 'file_wise_import_monitoring'
@@ -818,7 +822,7 @@
 
                                 </div>
                             </div> -->
-                            <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'file_wise_export_monitoring' || fields.report_type === 'export_history' || fields.report_type === 'export_sms_and_photo_sample_history'">
+                            <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'file_wise_export_monitoring' || fields.report_type === 'export_history' || fields.report_type === 'erp_oracle_export_monitoring' || fields.report_type === 'export_sms_and_photo_sample_history'">
                                 <v-select v-model="export_dates_checked" multiple @input="setExportSearchDates"
                                     :options="export_search_dates" label="key"
                                     :reduce="
@@ -828,7 +832,7 @@
                                 ></v-select>
                                 <label for="dates">Dates</label>
                             </div>
-                            <div class="row mt-2" id="range-form" v-if="fields.report_type === 'file_wise_export_monitoring' || fields.report_type === 'export_history' || fields.report_type === 'export_sms_and_photo_sample_history'">
+                            <div class="row mt-2" id="range-form" v-if="fields.report_type === 'file_wise_export_monitoring' || fields.report_type === 'export_history' || fields.report_type === 'erp_oracle_export_monitoring' || fields.report_type === 'export_sms_and_photo_sample_history'">
                                 <template v-for="(dates,i) in fields.export_search_dates">
                                     <div class="col-md-12" :key="i">
                                         <div class="row">
@@ -966,15 +970,16 @@
                                                 Date
                                             </th>
                                             <th scope="col">Currency</th>
-                                            <th scope="col">Previou Value</th>
+                                            <th scope="col">Previous Value</th>
                                             <th scope="col">Present Value</th>
+                                            <th scope="col">Bank</th>
                                             <th scope="col">Beneficiary</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr>
                                             <td
-                                                colspan="8"
+                                                colspan="9"
                                                 style="text-align: center"
                                                 v-if="btb.length == 0"
                                             >
@@ -1002,6 +1007,7 @@
                                             </td>
                                             <td>{{ btb_item.previous_value }}</td>
                                             <td>{{ btb_item.total_amend_amount }}</td>
+                                            <td>{{ btb_item.bank_short_code }}</td>
                                             <td>{{ btb_item.sup_name }}</td>
                                         </tr>
                                     </tbody>
@@ -1065,6 +1071,7 @@ export default {
     name: "CommercialReport",
     data() {
         return {
+            btb_certificate_btb: [],
             base_url: window.location.origin,
             errors: [],
             reportShow: true,
@@ -1249,6 +1256,7 @@ export default {
                 { key: "Export PRC", value: "export_prc" },
                 { key: "Export Monitoring", value: "export_monitoring" },
                 { key: "Export ELC Monitoring", value: "export_elc_monitoring" },
+                { key: "ERP & Oracle Export Monitoring", value: "erp_oracle_export_monitoring" },
                 { key: "Export History", value: "export_history" },
                 { key: "Export SMS And Photo Sample History", value: "export_sms_and_photo_sample_history" },
                 { key: "File Wise Export Monitoring", value: "file_wise_export_monitoring" },
@@ -1469,13 +1477,16 @@ export default {
                 }
             }
             if (
-                this.fields.report_type === "btb_certificate"||
+                this.fields.report_type === "btb_certificate" ||
                 this.fields.report_type === "Shipping_Guarantee_Submission"
             ) {
-                if (this.fields.btb.length==0) {
+                this.fields.btb = this.btb_certificate_btb;
+                if (this.fields.btb.length == 0) {
                     flag = false;
                     $.notify("L/C Is Required!", "error");
                 } else {
+                    this.fields.btb_id = this.fields.btb.map(o => o['id']);
+                    this.fields.btb = [];
                     flag = true;
                 }
             }
@@ -2024,7 +2035,7 @@ export default {
                 this.fields.from_date = this.attributes.export_prc_from_date;
                 this.fields.to_date = this.attributes.export_prc_to_date;
             }
-            if(this.fields.report_type === 'export_elc_monitoring')
+            if(this.fields.report_type === 'export_elc_monitoring' || this.fields.report_type === 'erp_oracle_export_monitoring')
             {
                 this.columnSection = false;
             }
@@ -2347,16 +2358,17 @@ export default {
                     loading(false);
                 });
         },
-        selected_lc(){
-            this.fields.btb=[];
+        selected_lc() {
+            this.fields.btb = [];
             Object.values(this.btb).forEach((item) => {
-                if(item.check==true){
+                if (item.check == true) {
                     this.fields.btb.push(item);
                 }
             });
+            this.btb_certificate_btb = this.fields.btb;
             this.files.find((value, index) => {
-                if(value.id==this.fields.file_no){
-                    this.fields.selected_file=value
+                if (value.id == this.fields.file_no) {
+                    this.fields.selected_file = value
                 }
             });
             this.dialog = false;

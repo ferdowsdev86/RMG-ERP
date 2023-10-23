@@ -18,3 +18,5 @@ Vue.component('wash-send-receive-report', require('../components/ProductionTrack
 
 Vue.component('finishing-production-report', require('../components/ProductionTracking/FinishingProductionReport.vue').default);
 
+Vue.component('daily-production-scan', require('../components/ProductionTracking/DailyProductionScan.vue').default);
+

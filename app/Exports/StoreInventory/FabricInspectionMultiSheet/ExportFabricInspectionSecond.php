@@ -25,10 +25,10 @@ class ExportFabricInspectionSecond extends DefaultValueBinder implements FromVie
     }
     public function bindValue(Cell $cell, $value)
     {
-        if (is_numeric($value)) {
-            $cell->setValueExplicit($value, DataType::TYPE_STRING);
-            return true;
-        }
+        // if (is_numeric($value)) {
+        //     $cell->setValueExplicit($value, DataType::TYPE_STRING);
+        //     return true;
+        // }
 
         // else return default behavior
         return parent::bindValue($cell, $value);
@@ -54,6 +54,20 @@ class ExportFabricInspectionSecond extends DefaultValueBinder implements FromVie
         return [
 
             AfterSheet::class    => function (AfterSheet $event) {
+                $event->sheet->getStyle('A9')->getAlignment()->setWrapText(true);
+                $event->sheet->getStyle('B9')->getAlignment()->setWrapText(true);
+                $event->sheet->getStyle('C9')->getAlignment()->setWrapText(true);
+                $event->sheet->getStyle('D9')->getAlignment()->setWrapText(true);
+                $event->sheet->getStyle('E9')->getAlignment()->setWrapText(true);
+                $event->sheet->getStyle('F9')->getAlignment()->setWrapText(true);
+                $event->sheet->getStyle('G9')->getAlignment()->setWrapText(true);
+                $event->sheet->getStyle('H9')->getAlignment()->setWrapText(true);
+                $event->sheet->getStyle('I9')->getAlignment()->setWrapText(true);
+                $event->sheet->getStyle('J9')->getAlignment()->setWrapText(true);
+                $event->sheet->getStyle('K9')->getAlignment()->setWrapText(true);
+                $event->sheet->getStyle('L9')->getAlignment()->setWrapText(true);
+                $event->sheet->getStyle('M9')->getAlignment()->setWrapText(true);
+                $event->sheet->getStyle('N9')->getAlignment()->setWrapText(true);
             },
 
         ];

@@ -48,6 +48,7 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->post('hourly-production-outputs', 'HourlyProductionController@showByDailyProductionId');
     $router->post('hourly-production-outputs/new', 'HourlyProductionController@store');
     $router->put('hourly-production-outputs/{id}', 'HourlyProductionController@update');
+    $router->post('hourly-production-outputs/defect', 'HourlyProductionController@defect');
 
     // hourly production report
     $router->get('hourly-production-status', 'HourlyProductionStatusController@index');
@@ -103,3 +104,7 @@ Route::prefix('production')->namespace('Production\Finance')->group(function (Ro
    $router->post('production-state-journal/gather-production-financial-data', 'ProductionStateJournalController@gatherProductionFinancialData');
    $router->post('production-state-journal/generate-journal', 'ProductionStateJournalController@generateJournal');
 });
+
+// 
+Route::get('production/production-scan-process', 'ProductionTracking\DailyProductionController@scanProcess');
+Route::get('production/po-qrcode-scan-data', 'ProductionTracking\DailyProductionController@poData');

@@ -81,21 +81,22 @@ class IJOController extends BaseController
         return view('pms.backend.pages.ijo.edit',$data);
     }
 
-
     public function update(Request $request)
     {
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
+
             $purchaseOrder = PurchaseOrder::find($request->update_id);
             $purchaseOrder->update([
-                'total_price' => $request->sum_of_subtoal,
+                'total_price' => $request->sum_of_subtotal,
                 'discount_percentage' => $request->discount_percent,
                 'discount' => $request->discount,
-                'vat_percentage',
                 'vat' =>  $request->vat,
-                'gross_price' => $request->gross_price
+                'gross_price' => $request->gross_price,
+                'updated_by' => auth()->user()->id
             ]);
+
             if($purchaseOrder)
             {
                 foreach ($request->po_items as $key => $value) {

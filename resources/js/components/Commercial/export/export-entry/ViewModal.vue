@@ -952,6 +952,7 @@
                                                 <p style="margin:0;"><b v-html="item.np_address"></b></p>
                                             </td>
                                         </tr>
+
                                         <template v-for="(pdata,i) in weightReportData.packing_data">
                                             <template v-if="i === 0">
                                                 <tr :key="i">
@@ -2662,8 +2663,6 @@
 
                                         </template>
                                     </template>
-
-
                                 </tbody>
                             </table>
                             <table class="table table-bordered custom-table" width="100%" v-if="parseInt(item.mr_buyer_b_id) !== 56">

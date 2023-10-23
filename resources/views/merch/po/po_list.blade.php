@@ -50,7 +50,7 @@
         @if(count($getPo) > 0)
         <div id="print-po-scan" class="hide">
             @foreach($getPo as $po)
-            <div class="row justify-content-center" style="padding-top:30px;">
+            <div class="row justify-content-center" style="padding-bottom:65px;">
                 <div class="col-4 p-3">
                     <p style="font-size:15px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:10px;">{{ $po->po_no }}</p>
                     @php

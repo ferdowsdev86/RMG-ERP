@@ -2386,6 +2386,150 @@
             </div>
             <!-- End :: File Wise Export Monitoring Report -->
 
+            <!-- Start :: ERP & Oracle Export Monitoring Report -->
+            <div v-else-if="fields.report_type === 'erp_oracle_export_monitoring'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row pt-5">
+                    <div class="col-sm-12" id="printExportMonitoringArea">
+                        <div class="panel">
+                            <div class="panel-body" id="report-section">
+                                <div class="headline">
+                                    <div class="row">
+                                        <div class="col-sm-3" style="width: 25%; float: left">
+                                            <button
+                                                        type="button"
+                                                        class="btn btn-sm btn-warning hidden-print"
+                                                        @click="printDynamicReport()"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Print Report"
+                                                        style="font-size: 14px"
+                                                    >
+                                                        <i class="las la-print"></i>
+                                                    </button>
+
+                                                    <a :href="urldata" target="_blank"
+                                                        type="button"
+                                                        class="btn btn-sm btn-success hidden-print"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Excel Download"
+                                                        style="font-size: 14px"
+                                                    >
+                                                        <i class="fa fa-file-excel-o"></i>
+                                                    </a>
+                                        </div>
+                                        <div class="col-sm-6 report-title w-100 text-center" style="width: 50%; float: left;">
+                                            <h4 style="
+                                                    margin: 4px 10px;
+                                                    font-weight: bold;
+                                                    text-align: center;
+                                                    text-transform: uppercase;
+                                                ">
+                                                {{ reportName }} Report
+                                            </h4>
+
+
+
+                                        </div>
+                                        <div class="col-sm-3" style="width: 25%; float: left"></div>
+
+                                        <div class="w-100 col-md-12" style="margin-bottom: 10px;">
+                                            <div style="width:35%;float:left;text-transform: uppercase;"><b>Run TIme: </b>{{ resultData.run_time }}</div>
+                                            <div style="width:30%;float:left;text-transform: uppercase;text-align: center;"><b>Total Qty : </b>{{ resultData.total_qty }} Pcs</div>
+                                            <div style="width:35%;float:left;text-align: right;text-transform: uppercase;"><b>Total Value:</b> ${{ resultData.total_value }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="report-section-fixed" v-on:scroll="onScroll">
+                                    <table class="table table-bordered" style="width:100%;margin:0 !important;">
+                                        <thead>
+                                            <tr>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>SL</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>BUYER</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>BANK</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>FILE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>INVOICE NO</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>INVOICE DATE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>EXP NO.</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>EXP DATE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>ELC NO.</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>COUNTRY</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>EX-FTY DATE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>VSL SAIL DATE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>INVOICE QTY</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>INVOICE VALUE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>RDT</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>RAM</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>PO NO</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>PO SHIPPED QTY</b></td>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+
+
+                                            <template v-if="Object.values(resultData.master).length > 0">
+                                                <template v-for="(invoice,i) in resultData.master">
+                                                    <tr v-for="(po,j) in Object.values(invoice.po_list)" :key="i+'_'+j">
+                                                        <td :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;">{{ i+1 }}</td>
+                                                        <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;" v-html="invoice.buyer"></td>
+                                                        <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;">{{ invoice.bank }}</td>
+                                                        <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;">{{ invoice.file_no }}</td>
+                                                        <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;">{{ invoice.invoice_no }}</td>
+                                                        <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;text-transform:uppercase;">{{ invoice.invoice_date }}</td>
+                                                        <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;">{{ invoice.exp_no }}</td>
+                                                        <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;text-transform:uppercase;">{{ invoice.exp_date }}</td>
+                                                        <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;" v-html="invoice.elc_no"></td>
+                                                        <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;">{{ invoice.destination }}</td>
+                                                        <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;text-transform:uppercase;">{{ invoice.ex_factory_date }}</td>
+                                                        <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;text-transform:uppercase;">{{ invoice.vessel_sail }}</td>
+                                                        <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;">{{ invoice.qty }}</td>
+                                                        <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:right;">{{ invoice.value }}</td>
+                                                        <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;text-transform:uppercase;">{{ invoice.rdt }}</td>
+                                                        <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:right;">{{ invoice.ram ? invoice.ram : '0.00' }}</td>
+                                                        <td style="white-space: nowrap;text-align:center;">{{ po.po_no }}</td>
+                                                        <td style="white-space: nowrap;text-align:center;">{{ po.inv_qty }}</td>
+                                                    </tr>
+                                                </template>
+                                            </template>
+                                            <template v-else>
+                                                <td colspan="18" style="border:1px solid black;">
+                                                    <p class="text-center">
+                                                        No Data Found!
+                                                    </p>
+                                                </td>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End :: ERP & Oracle Export Monitoring Report -->
+
             <!-- Start :: Cash Incentive Monitoring Report -->
             <div v-else-if="fields.report_type === 'cash_incentive_monitoring'">
                 <div class="row" v-if="loader">
@@ -4387,7 +4531,8 @@ export default {
                 "file_wise_sales_contract_monitoring",
                 "sales_contract_monitoring",
                 'export_prc',
-                'export_elc_monitoring'
+                'export_elc_monitoring',
+                'erp_oracle_export_monitoring'
             ],
             previous_balance: 0,
             current_balance: 0,

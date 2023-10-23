@@ -433,6 +433,14 @@
                                             errors.delivery_date[0]
                                         }}</small>
                                     </div>
+                                    <div class="form-group has-float-label">
+                                        <input type="date" class="form-control" id="approximate_delivery_date"
+                                            v-model="fields.approximate_delivery_date">
+                                        <label for="approximate_delivery_date">Approximate Delivery Date</label>
+                                        <small v-if="errors.approximate_delivery_date" class="text-danger">{{
+                                            errors.approximate_delivery_date[0]
+                                        }}</small>
+                                    </div>
                                 </div>
                             </div>
                             <div class="row">
@@ -1156,6 +1164,7 @@ export default {
                 berth_date: '',
                 examine_date: '',
                 delivery_date: '',
+                approximate_delivery_date: '',
                 noting_date: '',
                 assesment_date: '',
                 fac_arrive_date: '',

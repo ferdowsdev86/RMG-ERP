@@ -282,4 +282,23 @@ class HourlyProductionController extends Controller
             ], 500);
         }
     }
+
+    public function defect(Request $request)
+    {
+        $statusCode = 200;
+        try {
+            $response = $this->hourlyProductionService->defect($request->all());
+            if (isset($response['type']) && $response['type'] == 'error') {
+                $statusCode = 400;
+            }
+            
+            return response()->json($response, $statusCode);
+        } catch (\Exception $exception) {
+
+            return response([
+                "type" => "error",
+                "message" => "Something went wrong while running update operation. Please try later. Thank you."
+            ], 500);
+        }
+    }
 }

@@ -61,7 +61,6 @@ class FinishingProductionStatusController extends Controller
 
         $data['type'] = 'error';
         try {
-
             $unit = $request->unit_id;
             $productionDate = $request->production_date;
             $floor = $request->floor_id;
@@ -113,20 +112,41 @@ class FinishingProductionStatusController extends Controller
             $dailyProductionReportData = $dailyProductionReport->get()->map(function ($dailyProduction) use ($dailyProductionAllData,$productionDate) {
 
                 $dailyProductionQtyFinishing = collect($dailyProductionAllData)
-                ->where('hr_unit_id',$dailyProduction->hr_unit_id)
-                ->where('stl_id',$dailyProduction->stl_id)
-                ->where('order_id',$dailyProduction->order_id)
-                ->where('po_id',$dailyProduction->po_id)
-                ->where('clr_id',$dailyProduction->clr_id);
+                                            ->where('hr_unit_id',$dailyProduction->hr_unit_id)
+                                            ->where('stl_id',$dailyProduction->stl_id)
+                                            ->where('order_id',$dailyProduction->order_id)
+                                            ->where('po_id',$dailyProduction->po_id)
+                                            ->where('clr_id',$dailyProduction->clr_id);
 
-               $dailyProduction->cutQty = $dailyProductionQtyFinishing->where('mr_operation_type_id',1)->where('status','Out')->where('prod_date', '<=', $productionDate)->sum('prod_qty') ?? 0;
+               $dailyProduction->cutQty = $dailyProductionQtyFinishing
+                                            ->where('mr_operation_type_id',1)
+                                            ->where('status','Out')
+                                            ->where('prod_date', '<=', $productionDate)
+                                            ->sum('prod_qty') ?? 0;
                
-               $dailyProduction->totalSewingQty = $dailyProductionQtyFinishing->where('mr_operation_type_id',2)->where('status','In')->where('prod_date', '<=', $productionDate)->sum('prod_qty') ?? 0;
+               $dailyProduction->totalSewingQty = $dailyProductionQtyFinishing
+                                            ->where('mr_operation_type_id',2)
+                                            ->where('status','In')
+                                            ->where('prod_date', '<=', $productionDate)
+                                            ->sum('prod_qty') ?? 0;
         
-               $dailyProduction->daySewingQty = $dailyProductionQtyFinishing->where('prod_date',$productionDate)->where('mr_operation_type_id',2)->where('status','In')->first()->prod_qty ?? 0;
-               $dailyProduction->totalFinishingQty = $dailyProductionQtyFinishing->where('mr_operation_type_id',3)->where('status','Out')->where('prod_date', '<=', $productionDate)->sum('prod_qty') ?? 0;
+               $dailyProduction->daySewingQty = $dailyProductionQtyFinishing
+                                            ->where('prod_date',$productionDate)
+                                            ->where('mr_operation_type_id',2)
+                                            ->where('status','In')
+                                            ->sum('prod_qty') ?? 0;
 
-               $dailyProduction->dayFinishingQty = $dailyProductionQtyFinishing->where('prod_date',$productionDate)->where('mr_operation_type_id',3)->where('status','Out')->first()->prod_qty ?? 0;
+               $dailyProduction->totalFinishingQty = $dailyProductionQtyFinishing
+                                            ->where('mr_operation_type_id',3)
+                                            ->where('status','Out')
+                                            ->where('prod_date', '<=', $productionDate)
+                                            ->sum('prod_qty') ?? 0;
+
+               $dailyProduction->dayFinishingQty = $dailyProductionQtyFinishing
+                                            ->where('prod_date',$productionDate)
+                                            ->where('mr_operation_type_id',3)
+                                            ->where('status','Out')
+                                            ->sum('prod_qty') ?? 0;
             
                $dailyProduction->wp = intval($dailyProduction->totalSewingQty)-intval($dailyProduction->totalFinishingQty);
               
@@ -264,10 +284,10 @@ class FinishingProductionStatusController extends Controller
                $dailyProduction->cutQty = $dailyProductionQtyFinishing->where('mr_operation_type_id',1)->where('status','Out')->where('prod_date', '<=', $productionDate)->sum('prod_qty') ?? 0;
                $dailyProduction->totalSewingQty = $dailyProductionQtyFinishing->where('mr_operation_type_id',2)->where('status','In')->where('prod_date', '<=', $productionDate)->sum('prod_qty') ?? 0;
         
-               $dailyProduction->daySewingQty = $dailyProductionQtyFinishing->where('prod_date',$productionDate)->where('mr_operation_type_id',2)->where('status','In')->first()->prod_qty ?? 0;
+               $dailyProduction->daySewingQty = $dailyProductionQtyFinishing->where('prod_date',$productionDate)->where('mr_operation_type_id',2)->where('status','In')->sum('prod_qty') ?? 0;
                $dailyProduction->totalFinishingQty = $dailyProductionQtyFinishing->where('mr_operation_type_id',3)->where('status','Out')->where('prod_date', '<=', $productionDate)->sum('prod_qty') ?? 0;
 
-               $dailyProduction->dayFinishingQty = $dailyProductionQtyFinishing->where('prod_date',$productionDate)->where('mr_operation_type_id',3)->where('status','Out')->first()->prod_qty ?? 0;
+               $dailyProduction->dayFinishingQty = $dailyProductionQtyFinishing->where('prod_date',$productionDate)->where('mr_operation_type_id',3)->where('status','Out')->sum('prod_qty') ?? 0;
             
                $dailyProduction->wp = intval($dailyProduction->totalSewingQty)-intval($dailyProduction->totalFinishingQty);
               

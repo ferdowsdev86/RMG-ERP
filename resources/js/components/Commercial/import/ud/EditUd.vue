@@ -627,82 +627,82 @@
                     </div>
                     <div class="modal-body py-2" style="padding-top: 20px">
                         <div class="row mt-2">
-                            <div class="col-md-12 table-responsive" style="margin-bottom:100px;">
+                            <div class="col-md-12 table-responsive" style="margin-bottom:100px;height:80vh;">
                                 <table class="table table-bordered c-table table-sm pi_child" cellpadding="0" cellspacing="0" border="0">
                                     <thead>
                                         <tr>
-                                            <td style="vertical-align: middle" class="sticky-head3 bg-primary text-white" width="1%"></td>
-                                            <td style="vertical-align: middle" class="sticky-head3 bg-primary text-white">SC No.</td>
-                                            <td style="vertical-align: middle" class="sticky-head3 bg-primary text-white">SC Amend No.</td>
-                                            <td style="vertical-align: middle" class="sticky-head3 bg-primary text-white">BTB ILC No.</td>
-                                            <td style="vertical-align: middle" class="sticky-head3 bg-primary text-white">Amend No.</td>
-                                            <td style="vertical-align: middle" class="sticky-head3 bg-primary text-white">Supplier</td>
-                                            <td style="vertical-align: middle" class="sticky-head3 bg-primary text-white">PI No</td>
-                                            <td style="vertical-align: middle" class="sticky-head3 bg-primary text-white">Style No</td>
-                                            <td style="vertical-align: middle" class="sticky-head3 bg-primary text-white">Order No</td>
-                                            <td style="vertical-align: middle" class="sticky-head3 bg-primary text-white">Category</td>
-                                            <td style="vertical-align: middle" class="sticky-head3 bg-primary text-white">Item</td>
-                                            <td style="vertical-align: middle" class="sticky-head3 bg-primary text-white">UOM</td>
-                                            <td style="vertical-align: middle" class="sticky-head3 bg-primary text-white">Garment Qty</td>
-                                            <td style="vertical-align: middle" class="sticky-head3 bg-primary text-white">Consumption</td>
-                                            <td style="vertical-align: middle" class="sticky-head3 bg-primary text-white">PI Qty</td>
-                                            <td style="vertical-align: middle" class="sticky-head3 bg-primary text-white">Value</td>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white" width="1%"></th>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">SC No.</th>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">SC Amend No.</th>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">BTB ILC No.</th>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">Amend No.</th>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">Supplier</th>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">PI No</th>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">Style No</th>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">Order No</th>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">Category</th>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">Item</th>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">UOM</th>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">Garment Qty</th>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">Consumption</th>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">PI Qty</th>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">Value</th>
                                         </tr>
                                     </thead>
                                     <tbody>
 
                                         <!-- Start :: Fabric PI List-->
                                         <tr>
-                                            <td style="vertical-align: middle" class="text-center">
+                                            <td style="vertical-align: middle;z-index: 99999999 !important;" class="text-center sticky-head4">
                                                 <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
                                                     <input :disabled="piData.Fabric.length != 0 ? false : true" type="checkbox" class="custom-control-input" :id="'item-check-fabric'"
                                                         v-model="pi_all_check.Fabric" @click="checkPIAll('Fabric')" />
                                                     <label class="custom-control-label" :for="'item-check-fabric'"></label>
                                                 </div>
                                             </td>
-                                            <td colspan="15" style="vertical-align: middle"><b>Fabric</b></td>
+                                            <td colspan="15" style="vertical-align: middle;" class="sticky-head4"><b>Fabric</b></td>
                                         </tr>
                                         <tr>
-                                            <td></td>
-                                            <td>
+                                            <td class="sticky-head5" style="z-index: 99999 !important;"></td>
+                                            <td class="sticky-head5">
                                                 <input class="form-control" type="text"  v-model="fabric_search_conditions.lc_contract_no" />
                                             </td>
-                                            <td>
+                                            <td class="sticky-head5">
                                                 <input class="form-control" type="text"  v-model="fabric_search_conditions.lc_amend_no" />
                                             </td>
-                                            <td>
+                                            <td class="sticky-head5">
                                                 <input class="form-control" type="text"  v-model="fabric_search_conditions.lc_number" />
                                             </td>
-                                            <td>
+                                            <td class="sticky-head5">
                                                 <input class="form-control" type="text"  v-model="fabric_search_conditions.amend_no" />
                                             </td>
-                                            <td>
+                                            <td class="sticky-head5">
                                                 <input class="form-control" type="text"  v-model="fabric_search_conditions.sup_name" />
                                             </td>
-                                            <td>
+                                            <td class="sticky-head5">
                                                 <input class="form-control" type="text"  v-model="fabric_search_conditions.pi_no" />
                                             </td>
-                                            <td>
+                                            <td class="sticky-head5">
                                                 <input class="form-control" type="text"  v-model="fabric_search_conditions.stl_no" />
                                             </td>
-                                            <td>
+                                            <td class="sticky-head5">
                                                 <input class="form-control" type="text"  v-model="fabric_search_conditions.order_code" />
                                             </td>
-                                            <td>
+                                            <td class="sticky-head5">
                                                 <input class="form-control" type="text"  v-model="fabric_search_conditions.category" />
                                             </td>
-                                            <td>
+                                            <td class="sticky-head5">
                                                 <input class="form-control" type="text"  v-model="fabric_search_conditions.item_name" />
                                             </td>
-                                            <td></td>
-                                            <td>
+                                            <td class="sticky-head5"></td>
+                                            <td class="sticky-head5">
                                                 <input class="form-control" type="text"  v-model="fabric_search_conditions.garments_qty" />
                                             </td>
-                                            <td></td>
-                                            <td>
+                                            <td class="sticky-head5"></td>
+                                            <td class="sticky-head5">
                                                 <input class="form-control" type="text"  v-model="fabric_search_conditions.imp_qty" />
                                             </td>
-                                            <td></td>
+                                            <td class="sticky-head5"></td>
                                         </tr>
                                         <template v-if="Object.values(piList.Fabric).length > 0">
                                             <tr v-for="(item, k) in piList.Fabric" :key="k+'_F'" :style="item.disabled ? 'background:#ffaba9;' : ''">
@@ -760,57 +760,57 @@
 
                                         <!-- Start :: Accessories PI List-->
                                         <tr>
-                                            <td style="vertical-align: middle" class="text-center">
+                                            <td style="vertical-align: middle;z-index: 99999999 !important;" class="text-center sticky-head4">
                                                 <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
                                                     <input :disabled="piData.Accessories.length != 0 ? false : true" type="checkbox" class="custom-control-input" :id="'item-check-accessories'"
                                                         v-model="pi_all_check.Accessories" @click="checkPIAll('Accessories')" />
                                                     <label class="custom-control-label" :for="'item-check-accessories'"></label>
                                                 </div>
                                             </td>
-                                            <td colspan="15" style="vertical-align: middle"><b>Accessories</b></td>
+                                            <td colspan="15" style="vertical-align: middle" class="sticky-head4"><b>Accessories</b></td>
                                         </tr>
                                         <tr>
-                                            <td></td>
-                                            <td>
+                                            <td class="sticky-head5" style="z-index: 99999 !important;"></td>
+                                            <td class="sticky-head5">
                                                 <input class="form-control" type="text"  v-model="accessories_search_conditions.lc_contract_no" />
                                             </td>
-                                            <td>
+                                            <td class="sticky-head5">
                                                 <input class="form-control" type="text"  v-model="accessories_search_conditions.lc_amend_no" />
                                             </td>
-                                            <td>
+                                            <td class="sticky-head5">
                                                 <input class="form-control" type="text"  v-model="accessories_search_conditions.lc_number" />
                                             </td>
-                                            <td>
+                                            <td class="sticky-head5">
                                                 <input class="form-control" type="text"  v-model="accessories_search_conditions.amend_no" />
                                             </td>
-                                            <td>
+                                            <td class="sticky-head5">
                                                 <input class="form-control" type="text"  v-model="accessories_search_conditions.sup_name" />
                                             </td>
-                                            <td>
+                                            <td class="sticky-head5">
                                                 <input class="form-control" type="text"  v-model="accessories_search_conditions.pi_no" />
                                             </td>
-                                            <td>
+                                            <td class="sticky-head5">
                                                 <input class="form-control" type="text"  v-model="accessories_search_conditions.stl_no" />
                                             </td>
-                                            <td>
+                                            <td class="sticky-head5">
                                                 <input class="form-control" type="text"  v-model="accessories_search_conditions.order_code" />
                                             </td>
-                                            <td>
+                                            <td class="sticky-head5">
                                                 <input class="form-control" type="text"  v-model="accessories_search_conditions.category" />
                                             </td>
-                                            <td>
+                                            <td class="sticky-head5">
                                                 <input class="form-control" type="text"  v-model="accessories_search_conditions.item_name" />
                                             </td>
-                                            <td></td>
-                                            <td></td>
-                                            <td>
+                                            <td class="sticky-head5"></td>
+                                            <td class="sticky-head5"></td>
+                                            <td class="sticky-head5">
                                                 <input class="form-control" type="text"  v-model="accessories_search_conditions.garments_qty" />
                                             </td>
-                                            <td></td>
-                                           <td>
+                                            <td class="sticky-head5"></td>
+                                           <td class="sticky-head5">
                                             <input class="form-control" type="text"  v-model="accessories_search_conditions.imp_qty" />
                                            </td>
-                                            <td></td>
+                                            <td class="sticky-head5"></td>
                                         </tr>
                                         <template v-if="Object.values(piList.Accessories).length > 0">
                                             <tr v-for="(item, k) in piList.Accessories" :key="k+'_A'" :style="item.disabled ? 'background:#ffaba9;' : ''">
@@ -910,73 +910,73 @@
                 <div class="modal-body py-2" style="padding-top: 20px">
                     <div class="row mt-2">
 
-                        <div class="col-md-12 table-responsive" style="margin-bottom:100px;">
+                        <div class="col-md-12 table-responsive" style="margin-bottom:100px;height:80vh;">
                             <table class="table table-bordered table-striped c-table table-sm foc_child" width="100%" cellpadding="0"
                             cellspacing="0" border="0">
                                 <thead>
                                     <tr>
                                         <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white" width="1%"></th>
-                                        <th style="vertical-align: middle" class="sticky-head4 text-center bg-primary text-white">SC No</th>
-                                        <th style="vertical-align: middle" class="sticky-head4 text-center bg-primary text-white">FOC No</th>
-                                        <th style="vertical-align: middle" class="sticky-head4 text-center bg-primary text-white">Invoice No</th>
-                                        <th style="vertical-align: middle" class="sticky-head4 text-center bg-primary text-white">Supplier</th>
-                                        <th style="vertical-align: middle" class="sticky-head4 text-center bg-primary text-white">Style No.</th>
-                                        <th style="vertical-align: middle" class="sticky-head4 text-center bg-primary text-white">Order No.</th>
-                                        <th style="vertical-align: middle" class="sticky-head4 text-center bg-primary text-white">Category</th>
-                                        <th style="vertical-align: middle" class="sticky-head4 text-center bg-primary text-white">Item</th>
-                                        <th style="vertical-align: middle" class="sticky-head4 text-center bg-primary text-white">UOM</th>
-                                        <th style="vertical-align: middle" class="sticky-head4 text-center bg-primary text-white">Garment Qty</th>
-                                        <th style="vertical-align: middle" class="sticky-head4 text-center bg-primary text-white">Consumption</th>
-                                        <th style="vertical-align: middle" class="sticky-head4 text-center bg-primary text-white">Import Qty</th>
-                                        <th style="vertical-align: middle" class="sticky-head4 text-center bg-primary text-white">Import Value</th>
+                                        <th style="vertical-align: middle" class="sticky-head3 text-center bg-primary text-white">SC No</th>
+                                        <th style="vertical-align: middle" class="sticky-head3 text-center bg-primary text-white">FOC No</th>
+                                        <th style="vertical-align: middle" class="sticky-head3 text-center bg-primary text-white">Invoice No</th>
+                                        <th style="vertical-align: middle" class="sticky-head3 text-center bg-primary text-white">Supplier</th>
+                                        <th style="vertical-align: middle" class="sticky-head3 text-center bg-primary text-white">Style No.</th>
+                                        <th style="vertical-align: middle" class="sticky-head3 text-center bg-primary text-white">Order No.</th>
+                                        <th style="vertical-align: middle" class="sticky-head3 text-center bg-primary text-white">Category</th>
+                                        <th style="vertical-align: middle" class="sticky-head3 text-center bg-primary text-white">Item</th>
+                                        <th style="vertical-align: middle" class="sticky-head3 text-center bg-primary text-white">UOM</th>
+                                        <th style="vertical-align: middle" class="sticky-head3 text-center bg-primary text-white">Garment Qty</th>
+                                        <th style="vertical-align: middle" class="sticky-head3 text-center bg-primary text-white">Consumption</th>
+                                        <th style="vertical-align: middle" class="sticky-head3 text-center bg-primary text-white">Import Qty</th>
+                                        <th style="vertical-align: middle" class="sticky-head3 text-center bg-primary text-white">Import Value</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr>
-                                        <td style="vertical-align: middle" class="text-center">
+                                        <td style="vertical-align: middle;z-index: 99999999 !important;" class="text-center sticky-head4">
                                             <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
                                                 <input :disabled="focData.Fabric.length != 0 ? false : true" type="checkbox" class="custom-control-input" :id="'item-check-fabric-foc'"
                                                     v-model="foc_all_check.Fabric" @click="checkFocAll('Fabric')" />
                                                 <label class="custom-control-label" :for="'item-check-fabric-foc'"></label>
                                             </div>
                                         </td>
-                                        <td colspan="13" style="vertical-align: middle"><b>Fabric</b></td>
+                                        <td colspan="13" style="vertical-align: middle" class="sticky-head4"><b>Fabric</b></td>
                                     </tr>
                                     <tr>
-                                        <td></td>
-                                        <td>
+                                        <td class="sticky-head5" style="z-index: 99999 !important;"></td>
+                                        <td class="sticky-head5">
                                             <input class="form-control" type="text"  v-model="foc_fabric_search_conditions.lc_contract_no" />
                                         </td>
-                                        <td>
+                                        <td class="sticky-head5">
                                             <input class="form-control" type="text"  v-model="foc_fabric_search_conditions.foc_no" />
                                         </td>
-                                        <td>
+                                        <td class="sticky-head5">
                                             <input class="form-control" type="text"  v-model="foc_fabric_search_conditions.invoice_no" />
                                         </td>
-                                        <td>
+                                        <td class="sticky-head5">
                                             <input class="form-control" type="text"  v-model="foc_fabric_search_conditions.sup_name" />
                                         </td>
-                                        <td>
+                                        <td class="sticky-head5">
                                             <input class="form-control" type="text"  v-model="foc_fabric_search_conditions.stl_no" />
                                         </td>
-                                        <td>
+                                        <td class="sticky-head5">
                                             <input class="form-control" type="text"  v-model="foc_fabric_search_conditions.order_code" />
                                         </td>
-                                        <td>
+                                        <td class="sticky-head5">
                                             <input class="form-control" type="text"  v-model="foc_fabric_search_conditions.category" />
                                         </td>
-                                        <td>
+                                        <td class="sticky-head5">
                                             <input class="form-control" type="text"  v-model="foc_fabric_search_conditions.item_name" />
                                         </td>
-                                        <td></td>
-                                        <td>
+                                        <td class="sticky-head5"></td>
+                                        <td class="sticky-head5">
                                             <input class="form-control" type="text"  v-model="foc_fabric_search_conditions.garments_qty" />
                                         </td>
-                                        <td></td>
-                                        <td>
+                                        <td class="sticky-head5"></td>
+                                        <td class="sticky-head5">
                                             <input class="form-control" type="text"  v-model="foc_fabric_search_conditions.imp_qty" />
                                         </td>
-                                        <td></td>
+                                        <td class="sticky-head5"></td>
                                     </tr>
                                     <template v-if="Object.values(focList.Fabric).length > 0">
                                         <tr v-for="(item, k) in focList.Fabric" :key="k+'_F'"  :style="item.disabled ? 'background:#ffaba9;' : ''">
@@ -1026,50 +1026,50 @@
                                         </tr>
                                     </template>
                                     <tr>
-                                        <td style="vertical-align: middle" class="text-center">
+                                        <td style="vertical-align: middle;z-index: 99999999 !important;" class="text-center sticky-head4">
                                             <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
                                                 <input :disabled="focData.Accessories.length != 0 ? false : true" type="checkbox" class="custom-control-input" :id="'item-check-accessories'"
                                                     v-model="foc_all_check.Accessories" @click="checkFocAll('Accessories')" />
                                                 <label class="custom-control-label" :for="'item-check-accessories'"></label>
                                             </div>
                                         </td>
-                                        <td colspan="13" style="vertical-align: middle"><b>Accessories</b></td>
+                                        <td colspan="13" style="vertical-align: middle" class="sticky-head4"><b>Accessories</b></td>
                                     </tr>
                                     <tr>
-                                        <td></td>
-                                        <td>
+                                        <td class="sticky-head5" style="z-index: 99999 !important;"></td>
+                                        <td class="sticky-head5">
                                             <input class="form-control" type="text"  v-model="foc_accessories_search_conditions.lc_contract_no" />
                                         </td>
-                                        <td>
+                                        <td class="sticky-head5">
                                             <input class="form-control" type="text"  v-model="foc_accessories_search_conditions.foc_no" />
                                         </td>
-                                        <td>
+                                        <td class="sticky-head5">
                                             <input class="form-control" type="text"  v-model="foc_accessories_search_conditions.invoice_no" />
                                         </td>
-                                        <td>
+                                        <td class="sticky-head5">
                                             <input class="form-control" type="text"  v-model="foc_accessories_search_conditions.sup_name" />
                                         </td>
-                                        <td>
+                                        <td class="sticky-head5">
                                             <input class="form-control" type="text"  v-model="foc_accessories_search_conditions.stl_no" />
                                         </td>
-                                        <td>
+                                        <td class="sticky-head5">
                                             <input class="form-control" type="text"  v-model="foc_accessories_search_conditions.order_code" />
                                         </td>
-                                        <td>
+                                        <td class="sticky-head5">
                                             <input class="form-control" type="text"  v-model="foc_accessories_search_conditions.category" />
                                         </td>
-                                        <td>
+                                        <td class="sticky-head5">
                                             <input class="form-control" type="text"  v-model="foc_accessories_search_conditions.item_name" />
                                         </td>
-                                        <td></td>
-                                        <td>
+                                        <td class="sticky-head5"></td>
+                                        <td class="sticky-head5">
                                             <input class="form-control" type="text"  v-model="foc_accessories_search_conditions.garments_qty" />
                                         </td>
-                                        <td></td>
-                                        <td>
+                                        <td class="sticky-head5"></td>
+                                        <td class="sticky-head5">
                                             <input class="form-control" type="text"  v-model="foc_accessories_search_conditions.imp_qty" />
                                         </td>
-                                        <td></td>
+                                        <td class="sticky-head5"></td>
                                     </tr>
                                     <template v-if="Object.values(focList.Accessories).length > 0">
                                         <tr v-for="(item, k) in focList.Accessories" :key="k+'_A'"  :style="item.disabled ? 'background:#ffaba9;' : ''">
@@ -1290,14 +1290,14 @@ computed: {
     piList() {
         let resultArray = {Fabric:[],Accessories:[]};
         resultArray['Fabric'] = Array.from(this.piData['Fabric']).filter((item) => {
-            const anyConditionNonEmpty = Object.values(this.foc_fabric_search_conditions).some(value => value.trim() !== '');
+            const anyConditionNonEmpty = Object.values(this.fabric_search_conditions).some(value => value.trim() !== '');
 
             if (!anyConditionNonEmpty) {
                 // If all conditions are empty, return true for all items
                 return true;
             }
 
-            return Object.entries(this.foc_fabric_search_conditions).every(([key, conditionValue]) => {
+            return Object.entries(this.fabric_search_conditions).every(([key, conditionValue]) => {
                 const itemValue = (item[key] || '').toString().toLowerCase(); // Ensure item[key] is a string
 
                 // Check if condition is non-empty before filtering
@@ -1309,14 +1309,14 @@ computed: {
             });
         });
         resultArray['Accessories'] = Array.from(this.piData['Accessories']).filter((item) => {
-            const anyConditionNonEmpty = Object.values(this.foc_accessories_search_conditions).some(value => value.trim() !== '');
+            const anyConditionNonEmpty = Object.values(this.accessories_search_conditions).some(value => value.trim() !== '');
 
             if (!anyConditionNonEmpty) {
                 // If all conditions are empty, return true for all items
                 return true;
             }
 
-            return Object.entries(this.foc_accessories_search_conditions).every(([key, conditionValue]) => {
+            return Object.entries(this.accessories_search_conditions).every(([key, conditionValue]) => {
                 const itemValue = (item[key] || '').toString().toLowerCase(); // Ensure item[key] is a string
 
                 // Check if condition is non-empty before filtering
@@ -2123,6 +2123,13 @@ methods: {
     color: white;
     z-index: 99 !important;
 }
+.sticky-head3{
+    position: sticky;
+    top: 0;
+    background: #0796a5 !important;
+    color: white;
+    z-index: 99 !important;
+}
 .custom-control-label {
     min-width: 10px !important;
 }
@@ -2132,12 +2139,39 @@ methods: {
   z-index: 999;
   background: white;
 }
-.pi_child tr>th:first-child,tr>td:first-child,
-.foc_child tr>th:first-child,tr>td:first-child
+.pi_child tr>th:first-child,
+.foc_child tr>th:first-child
  {
   position: sticky;
   left: -15px;
   z-index: 999;
+  background: white;
+}
+.sticky-head3{
+    position: sticky;
+    top: -15px;
+    background: #0796a5 !important;
+    color: white;
+    z-index: 999999 !important;
+}
+.sticky-head4{
+    position:sticky;
+    top:17px;
+    background: #fff;
+    z-index: 99999 !important;
+}
+.sticky-head5{
+    position:sticky;
+    top:45px;
+    background: #fff;
+    z-index: 999 !important;
+}
+.pi_child tr>th:first-child,.pi_child tr>td:first-child,
+.foc_child tr>th:first-child,.foc_child tr>td:first-child
+ {
+  position: sticky;
+  left: -15px;
+  z-index: 9999;
   background: white;
 }
 </style>

@@ -881,7 +881,6 @@ class FabricInspectionController extends Controller
                 return $q;
             });
 
-
             $no_of_wash = $data['inspection_data'][0]->wash_data->count();
             $shrinkage_sheet = null;
             $buyer_id = null;

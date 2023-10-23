@@ -293,17 +293,17 @@ export default {
     top:50 !important;
     z-index:999;
 } */
-/* .report-section-fixed {
+.report-section-fixed {
     height: calc(100vh - 185px);
     padding-bottom: 10px;
     overflow: auto;
     top: 0;
-} */
-
-/* #report-section table thead tr th {
-    position: static !important;
-
-} */
+}
+#report-section-fixed thead th {
+    position: sticky !important;
+    top: 0 !important;
+    /* border-bottom: 1px solid #ccc; */
+}
 .modal-header {
     position: sticky;
     top: 0;

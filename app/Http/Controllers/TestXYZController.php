@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->buyerAttProcessWithSalary();
+        // return $this->storeDirBulkUpload();
         return "";
     }
 
@@ -5672,8 +5672,10 @@ class TestXYZController extends Controller
 
             $art = !isset($value['art_name']) || $value['art_name'] == ''?'NA':$value['art_name'];
             $clr = $value['clr_name'] == ''?'NA':$value['clr_name'];
-            $size = $value['size'] == ''?'NA':$value['size'];
-            $value['group'] = $value['category'].$value['hr_unit_id'].$value['mr_buyer_id'].$value['mr_style_no'].$value['mr_order_no'].$value['item_name'].$value['uom'].$value['unit_price'].$art.$clr.$size;
+            $size = !isset($value['size']) || $value['size'] == ''?'NA':$value['size'];
+            $value['mr_order_no'] = !isset($value['mr_order_no'])?null:$value['mr_order_no'];
+            $ordNo = !isset($value['mr_order_no'])?'-':$value['mr_order_no'];
+            $value['group'] = $value['category'].$value['hr_unit_id'].$value['mr_buyer_id'].$value['mr_style_no'].$ordNo.$value['item_name'].$value['uom'].$value['unit_price'].$art.$clr.$size;
             if($checkStock != null){
                 // update
                 /*$value['stock_qty'] = $checkStock->stock_qty + $value['stock_qty'];
@@ -5684,7 +5686,7 @@ class TestXYZController extends Controller
                 $insert[] = $value;
             }
         }
-        // dd($insert);
+        // dd($insert, $update);
         $data = collect($insert)->groupBy('group', true)->map(function($q){
             $x = array_values($q->toArray());
             $p = (object)[];

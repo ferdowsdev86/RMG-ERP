@@ -7871,24 +7871,29 @@ class ReportBuilderController extends Controller
             ->where('a.file_no_id', $input['file_no'])
             ->select('a.*', 'b.currency_name', 'b.currency_symbol', 'c.address as bank_address', 'd.bank_name', 'd.short_code', 'e.b_shortname')
             ->get();
+        $sales_contract_amend = DB::table('cm_sales_contract_amend')->whereIn('cm_sales_contract_id', $data['sales_contract']->pluck('id'))->where('lock_status', 1)->get();
+        $sales_contract_amend = $sales_contract_amend->groupBy('cm_sales_contract_id');
+
+        $data['sales_contract'] = collect($data['sales_contract'])->map(function ($q) use ($sales_contract_amend) {
+            $q->contract_value = isset($sales_contract_amend[$q->id]) ? $sales_contract_amend[$q->id]->last()->contract_value : null;
+            return $q;
+        });
+
         $data['file'] = DB::table('cm_file')->where('id', $input['file_no'])->first();
         $data['unit'] = unit_by_id()[$data['sales_contract']->first()->hr_unit_id ?? null] ?? null;
 
-
-
-
-
         $btb = DB::table('mbmcomm.btb_master as a')
         ->leftJoin('mr_supplier as b', 'a.mr_supplier_id', '=', 'b.sup_id')
-        ->select('a.*', 'b.sup_name', DB::raw("CASE WHEN a.mr_cat_id = '2,3' THEN 'ACCESSORIES'
+        ->leftJoin('currencies as c', 'a.lc_currency', '=', 'c.id')
+            ->select('a.*', 'b.sup_name', DB::raw("CASE WHEN a.mr_cat_id = '2,3' THEN 'ACCESSORIES'
         WHEN a.mr_cat_id = '1' THEN 'FABRIC'
         WHEN a.mr_cat_id = '2' THEN 'ACCESSORIES'
         WHEN a.mr_cat_id = '3' THEN 'ACCESSORIES'
         WHEN a.mr_cat_id = '4' THEN 'MACHINE'
         WHEN a.mr_cat_id = '5' THEN 'CHEMICAL'
-        ELSE 'FABRIC & ACCESSORIES' END AS btb_item_name"))
-        ->whereIn('a.id', $input['btb_id'])
-        ->get();
+        ELSE 'FABRIC & ACCESSORIES' END AS btb_item_name"), 'c.currency_name as lc_currency', 'c.currency_symbol')
+            ->whereIn('a.id', $input['btb_id'])
+            ->get();
         $btb_child = DB::table('mbmcomm.btb_child')->whereIn('btb_master_id', $btb->pluck('id'))->get();
         collect($btb)->map(function ($q) use ($btb_child) {
             $ammend = $btb_child->where('btb_master_id', $q->id);
@@ -7965,15 +7970,16 @@ class ReportBuilderController extends Controller
     {
         $btb = DB::table('mbmcomm.btb_master as a')
         ->leftJoin('mr_supplier as b', 'a.mr_supplier_id', '=', 'b.sup_id')
+        ->leftJoin('currencies as c', 'a.lc_currency', '=', 'c.id')
         ->select('a.*', 'b.sup_name', DB::raw("CASE WHEN a.mr_cat_id = '2,3' THEN 'ACCESSORIES'
         WHEN a.mr_cat_id = '1' THEN 'FABRIC'
         WHEN a.mr_cat_id = '2' THEN 'ACCESSORIES'
         WHEN a.mr_cat_id = '3' THEN 'ACCESSORIES'
         WHEN a.mr_cat_id = '4' THEN 'MACHINE'
         WHEN a.mr_cat_id = '5' THEN 'CHEMICAL'
-        ELSE 'FABRIC & ACCESSORIES' END AS btb_item_name"))
+        ELSE 'FABRIC & ACCESSORIES' END AS btb_item_name"), 'c.currency_name as lc_currency', 'c.currency_symbol')
         ->where('a.file_id', $file_id)
-            ->get();
+        ->get();
         $bank = DB::table('cm_sales_contract as s')->select('b.short_code as bank_short_code')->leftJoin('bank as b', 's.lc_open_bank_id', 'b.id')->where('s.file_no_id', $file_id)->first();
         $btb_child = DB::table('mbmcomm.btb_child')->whereIn('btb_master_id', $btb->pluck('id'))->get();
         collect($btb)->map(function ($q) use ($btb_child, $bank) {

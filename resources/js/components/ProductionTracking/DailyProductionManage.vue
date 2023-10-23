@@ -787,11 +787,11 @@
                         <hr>
                         <div class="item_section quick-bom-table row justify-content-center" id="print-po-scan">
                             <div v-for="p in po_info" class="col-2 p-0 pl-5 border-1" style="padding-top:20px;page-break-after: always;">
-                                <div class="text-center" style="width:96px">
+                                <div class="text-center" style="width:130px">
                                     <p style="font-size:11px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:10px;text-align:center">{{ p.po_no }}</p>
                                     <p style="font-size:10px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:10px;text-align:center">{{ p.clr_name }}</p>
                                     <p style="font-size:10px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:10px;text-align:center">Qty: {{ p.clr_qty }}</p>
-                                    <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 100px;text-align:center">
+                                    <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 130px;text-align:center">
                                 </div>
                             </div>
                         </div>
@@ -1194,20 +1194,23 @@ export default {
                     }
                 });
         },
-        async printPo(poData){
-            let po = JSON.parse(JSON.stringify(poData));
-            let sl = 0;
+        async printPo(po){
+            // let po = JSON.parse(JSON.stringify(poData));
             this.po_info = [];
-            let data = '';
-            for (var i = parseInt(po.in_qty) - 1; i >= 0; i--) {
-                sl = sl + 1;
-                po.sl = sl;
-                data = 'ID%3A'+po.po_id+'%0APO%3A%20'+po.po_no+'%0AOrder%3A'+po.order_code+'%0Astyle%3A'+po.stl_no+'%0Astlid%3A'+po.stl_id+'%0Aqty%3A'+po.clr_qty+'%0Asl%3A'+po.sl;
-                po.url = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=100x100&choe=UTF-8&chld=L|2";
-                this.po_info.push(po)
-            }
+            let noRange = _.range(parseInt(po.in_qty));
+            // console.log(noRange);
+            var data = '';
+            noRange.forEach(i=>{
+                let d = [];
+                d['po_no'] = po.po_no;
+                d['clr_name'] = po.clr_name;
+                d['clr_qty'] = po.clr_qty;
+                data = 'ID%3A'+po.po_id+'%0APO%3A%20'+po.po_no+'%0AOrder%3A'+po.order_code+'%0Astyle%3A'+po.stl_no+'%0Astlid%3A'+po.stl_id+'%0Asl%3A'+i;
+                d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=100x100&choe=UTF-8&chld=L|2";
+                this.po_info.push(d)
+            });
             // console.log(this.po_info)
-            if(this.po_info.length > 0){
+            if(parseInt(po.in_qty) > 0){
                $("#poPrintModal").modal('show'); 
             }else{
                 $.notify('In Quantity less than 1!', 'error');

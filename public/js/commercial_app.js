@@ -161555,7 +161555,7 @@ var render = function render() {
         "font-size": "12px",
         "font-weight": "600"
       }
-    }, [_vm._v("\n                                            #" + _vm._s(gd.lc_contract_no) + " dated\n                                            " + _vm._s(gd.contract_issue_date) + "\n                                            Value " + _vm._s(gd.currency_name) + _vm._s(gd.currency_symbol) + _vm._s(gd.initial_value) + "\n                                            "), gd_key != Object.keys(_vm.data.sales_contract).length - 2 && gd_key + 1 != Object.keys(_vm.data.sales_contract).length ? _c("span", {
+    }, [_vm._v("\n                                            #" + _vm._s(gd.lc_contract_no) + " dated\n                                            " + _vm._s(gd.contract_issue_date) + "\n                                            Value " + _vm._s(gd.currency_name) + _vm._s(gd.currency_symbol) + _vm._s(gd.contract_value) + "\n                                            "), gd_key != Object.keys(_vm.data.sales_contract).length - 2 && gd_key + 1 != Object.keys(_vm.data.sales_contract).length ? _c("span", {
       staticStyle: {
         "font-size": "12px",
         "font-weight": "600"
@@ -161588,7 +161588,7 @@ var render = function render() {
   }, [_vm._v("\n                                                        No L/C Found\n                                                    ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.data.btb, function (btb_item, index) {
     return _c("tr", {
       key: index
-    }, [_c("td", [_vm._v(_vm._s(btb_item.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.btb_item_name))]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(btb_item.lc_currency === "USD" ? "$" : "৳") + "\n                                                        " + _vm._s(btb_item.total_amend_amount) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.sup_name))])]);
+    }, [_c("td", [_vm._v(_vm._s(btb_item.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.btb_item_name))]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(btb_item.currency_symbol) + "\n                                                        " + _vm._s(btb_item.total_amend_amount) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.sup_name))])]);
   })], 2)])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticStyle: {
       "font-weight": "600"
@@ -161610,7 +161610,7 @@ var render = function render() {
         "font-size": "12px",
         "font-weight": "600"
       }
-    }, [_vm._v("\n                                            #" + _vm._s(gd.lc_contract_no) + " dated\n                                            " + _vm._s(gd.contract_issue_date) + "\n                                            Value " + _vm._s(gd.currency_name) + _vm._s(gd.currency_symbol) + _vm._s(gd.initial_value) + "\n                                            "), gd_key != Object.keys(_vm.data.sales_contract).length - 2 && gd_key + 1 != Object.keys(_vm.data.sales_contract).length ? _c("span", {
+    }, [_vm._v("\n                                            #" + _vm._s(gd.lc_contract_no) + " dated\n                                            " + _vm._s(gd.contract_issue_date) + "\n                                            Value " + _vm._s(gd.currency_name) + _vm._s(gd.currency_symbol) + _vm._s(gd.contract_value) + "\n                                            "), gd_key != Object.keys(_vm.data.sales_contract).length - 2 && gd_key + 1 != Object.keys(_vm.data.sales_contract).length ? _c("span", {
       staticStyle: {
         "font-size": "12px",
         "font-weight": "600"
@@ -161654,7 +161654,7 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                        VALUE IN \n                                                        "), _vm.data.btb.length > 0 ? _c("span", [_vm._v("\n                                                            " + _vm._s(_vm.data.btb[0].lc_currency) + "\n                                                            " + _vm._s(_vm.data.btb[0].lc_currency === "USD" ? "$" : "৳") + "\n                                                        ")]) : _vm._e()]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                        VALUE IN \n                                                        "), _vm.data.btb.length > 0 ? _c("span", [_vm._v("\n                                                            " + _vm._s(_vm.data.btb[0].lc_currency) + "\n                                                            " + _vm._s(_vm.data.btb[0].currency_symbol) + "\n                                                        ")]) : _vm._e()]), _vm._v(" "), _c("th", {
     staticStyle: {
       "border-color": "black"
     },
@@ -161678,7 +161678,7 @@ var render = function render() {
   }, [_vm._v("\n                                                        No L/C Found\n                                                    ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.data.btb, function (btb_item, index) {
     return _c("tr", {
       key: index
-    }, [_c("td", [_vm._v(_vm._s(btb_item.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_date))]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(btb_item.lc_currency === "USD" ? "$" : "৳") + "\n                                                        " + _vm._s(btb_item.total_amend_amount) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(btb_item.btb_item_name) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(btb_item.sup_name) + "\n                                                    ")])]);
+    }, [_c("td", [_vm._v(_vm._s(btb_item.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_date))]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(btb_item.currency_symbol) + "\n                                                        " + _vm._s(btb_item.total_amend_amount) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(btb_item.btb_item_name) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(btb_item.sup_name) + "\n                                                    ")])]);
   })], 2)])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticStyle: {
       "font-weight": "600"
@@ -161724,7 +161724,7 @@ var render = function render() {
       staticStyle: {
         "font-size": "12px"
       }
-    }, [_vm._v("\n                                            #" + _vm._s(gd.lc_contract_no) + " dated\n                                            " + _vm._s(gd.contract_issue_date) + "\n                                            Value " + _vm._s(gd.currency_name) + _vm._s(gd.currency_symbol) + _vm._s(gd.initial_value) + "\n                                            "), gd_key != Object.keys(_vm.data.sales_contract).length - 2 && gd_key + 1 != Object.keys(_vm.data.sales_contract).length ? _c("span", {
+    }, [_vm._v("\n                                            #" + _vm._s(gd.lc_contract_no) + " dated\n                                            " + _vm._s(gd.contract_issue_date) + "\n                                            Value " + _vm._s(gd.currency_name) + _vm._s(gd.currency_symbol) + _vm._s(gd.contract_value) + "\n                                            "), gd_key != Object.keys(_vm.data.sales_contract).length - 2 && gd_key + 1 != Object.keys(_vm.data.sales_contract).length ? _c("span", {
       staticStyle: {
         "font-size": "12px"
       }
@@ -161750,7 +161750,7 @@ var render = function render() {
   }, [_vm._v("\n                                                        No L/C Found\n                                                    ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.data.btb, function (btb_item, index) {
     return _c("tr", {
       key: index
-    }, [_c("td", [_vm._v("\n                                                        " + _vm._s(index + 1) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(btb_item.lc_number)), _c("br"), _vm._v(_vm._s(btb_item.lc_date) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(btb_item.lc_currency) + "\n                                                        " + _vm._s(btb_item.lc_currency === "USD" ? "$" : "৳") + "\n                                                        " + _vm._s(btb_item.previous_value) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(btb_item.lc_currency) + "\n                                                        " + _vm._s(btb_item.lc_currency === "USD" ? "$" : "৳") + "\n                                                        " + _vm._s(btb_item.total_amend_amount) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(btb_item.sup_name) + "\n                                                    ")])]);
+    }, [_c("td", [_vm._v("\n                                                        " + _vm._s(index + 1) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(btb_item.lc_number)), _c("br"), _vm._v(_vm._s(btb_item.lc_date) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(btb_item.previous_value != "NA" ? btb_item.lc_currency : "") + "\n                                                        " + _vm._s(btb_item.previous_value != "NA" ? btb_item.currency_symbol : "") + "\n                                                        " + _vm._s(btb_item.previous_value) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(btb_item.lc_currency) + "\n                                                        " + _vm._s(btb_item.currency_symbol) + "\n                                                        " + _vm._s(btb_item.total_amend_amount) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(btb_item.sup_name) + "\n                                                    ")])]);
   })], 2)])]), _vm._v(" "), _c("br"), _vm._v("\n\n                                   We shall appreciate if you kindly issue the same at the earliest.\n\n                                    "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Yours faithfully,")]), _vm._v(" "), _c("p", [_vm._v("\n                                        For\n                                        " + _vm._s(_vm.data.unit.hr_unit_name) + "\n                                    ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticClass: "bt-1"
   }, [_vm._v("\n                                        (Authorized Signature)\n                                    ")])])]), _vm._v(" "), _c("div", {

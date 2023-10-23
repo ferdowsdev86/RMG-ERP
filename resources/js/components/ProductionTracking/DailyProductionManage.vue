@@ -786,12 +786,13 @@
                         <h4 class="font-weight-bold text-text"> Purchase Order <button class="btn btn-md btn-success" onclick="printMe('print-po-scan')"><i class="fa fa-print"></i> QR Code</button></h4>
                         <hr>
                         <div class="item_section quick-bom-table row justify-content-center" id="print-po-scan">
-                            <div v-for="p in po_info" class="col-2 p-0 pl-5 border-1" style="padding-top:20px;page-break-after: always;">
-                                <div class="text-center" style="width:130px">
+                            <div v-for="p in po_info" class="col-2 p-0 pl-3 border-1" style="padding-top:20px;page-break-after: always;">
+                                <div class="text-center" style="width:120px">
                                     <p style="font-size:11px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:10px;text-align:center">{{ p.po_no }}</p>
                                     <p style="font-size:10px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:10px;text-align:center">{{ p.clr_name }}</p>
                                     <p style="font-size:10px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:10px;text-align:center">Qty: {{ p.clr_qty }}</p>
-                                    <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 130px;text-align:center">
+                                    <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 120px;text-align:center">
+                                    <p style="font-size:10px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:10px;text-align:center">{{ p.stl_no }}</p>
                                 </div>
                             </div>
                         </div>
@@ -1205,7 +1206,9 @@ export default {
                 d['po_no'] = po.po_no;
                 d['clr_name'] = po.clr_name;
                 d['clr_qty'] = po.clr_qty;
-                data = 'ID%3A'+po.po_id+'%0APO%3A%20'+po.po_no+'%0AOrder%3A'+po.order_code+'%0Astyle%3A'+po.stl_no+'%0Astlid%3A'+po.stl_id+'%0Asl%3A'+i;
+                d['stl_no'] = po.stl_no;
+                // data = 'ID%3A'+po.po_id+'%0APO%3A%20'+po.po_no+'%0AOrder%3A'+po.order_code+'%0Astyle%3A'+po.stl_no+'%0Astlid%3A'+po.stl_id+'%0Asl%3A'+i;
+                data = 'ID%3A'+po.po_id+'%0Asl%3A'+i;
                 d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=100x100&choe=UTF-8&chld=L|2";
                 this.po_info.push(d)
             });

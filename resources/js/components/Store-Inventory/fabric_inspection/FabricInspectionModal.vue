@@ -699,8 +699,10 @@ export default {
             number_of_wash: 1,
             // shrinkage_sheet: 0,
             shrinkage_sheets:[
-                {'id':'0','name':'100%Cotton'},
-                {'id':'1','name':'Spandex'},
+                // {'id':'0','name':'100%Cotton'},
+                // {'id':'1','name':'Spandex'},
+                {'id':'0','name':'100%Cotton & Spandex'},
+                {'id':'1','name':'Bi-stretch'},
             ],
             loader: true,
             btnLoader: false,

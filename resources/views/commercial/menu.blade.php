@@ -109,6 +109,14 @@ $segment5 = request()->segment(5);
                     <a href="{{ url('commercial/import/provision_charge_import') }}"><i class="las la-industry"></i>Provision Charge Import</a>
                 </li>
                 @endif
+                 @if (auth()->user()->can('Import Insurance Submission Report'))
+                <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'insurance_submission') active @endif">
+                    <a href="{{ url('commercial/import/insurance_submission') }}">
+                        <i class="las la-folder-plus"></i>
+                       Insurance Submission Report
+                    </a>
+                </li>
+                @endif
             </ul>
         </li>
         @endif

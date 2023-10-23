@@ -101,3 +101,6 @@ Vue.component('globalsetting-port', require('../components/Global-Setting/Port.v
 
 Vue.component('bill-of-exchange', require('./../components/Commercial/export/BillOfExchange/index.vue').default);
 Vue.component('pi-revision', require('./../components/Commercial/import/pi/Revision.vue').default);
+
+//import insurance submission
+Vue.component('import-insurance-submission', require('./../components/Commercial/import/insurance_submission/Index.vue').default);

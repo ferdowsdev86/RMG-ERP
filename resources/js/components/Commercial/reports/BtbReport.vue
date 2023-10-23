@@ -73,7 +73,7 @@
                                                 {{ gd.contract_issue_date }}
                                                 Value {{ gd.currency_name
                                                 }}{{ gd.currency_symbol
-                                                }}{{ gd.initial_value }}
+                                                }}{{ gd.contract_value }}
                                                 <span style="font-size: 12px; font-weight: 600;"
                                                     v-if="
                                                         gd_key !=
@@ -115,7 +115,7 @@
                                                 style="display: table"
                                             >
                                                 <thead>
-                                                    <tr >
+                                                    <tr style="border-color: black;">
                                                         <th scope="col" style="border-color: black;">LC NO</th>
                                                         <th scope="col" style="border-color: black;">LC DATE</th>
                                                         <th scope="col" style="border-color: black;">ITEMS</th>
@@ -148,7 +148,7 @@
                                                         <td>{{ btb_item.lc_date }}</td>
                                                         <td>{{ btb_item.btb_item_name }}</td>
                                                         <td>
-                                                            {{ btb_item.lc_currency === "USD" ? "$" : "৳" }}
+                                                            {{ btb_item.currency_symbol }}
                                                             {{ btb_item.total_amend_amount }}
                                                         </td>                                                        
                                                         <td>{{ btb_item.sup_name }}</td>
@@ -219,7 +219,7 @@
                                                 {{ gd.contract_issue_date }}
                                                 Value {{ gd.currency_name
                                                 }}{{ gd.currency_symbol
-                                                }}{{ gd.initial_value }}
+                                                }}{{ gd.contract_value }}
                                                 <span style="font-size: 12px; font-weight: 600;"
                                                     v-if="
                                                         gd_key !=
@@ -262,7 +262,7 @@
                                                 style="display: table"
                                             >
                                                 <thead>
-                                                    <tr >
+                                                    <tr style="border-color: black;">
                                                         <th scope="col" style="border-color: black;">BB L/C</th>
                                                         <th scope="col" style="border-color: black;">DATE</th>
 
@@ -270,7 +270,7 @@
                                                             VALUE IN 
                                                             <span v-if="data.btb.length>0">
                                                                 {{ data.btb[0].lc_currency }}
-                                                                {{ data.btb[0].lc_currency === "USD" ? "$" : "৳" }}
+                                                                {{ data.btb[0].currency_symbol }}
                                                             </span>
                                                         </th>
                                                         <th scope="col" style="border-color: black;">
@@ -305,7 +305,7 @@
                                                         <td>{{ btb_item.lc_number }}</td>
                                                         <td>{{ btb_item.lc_date }}</td>
                                                         <td>
-                                                            {{ btb_item.lc_currency === "USD" ? "$" : "৳" }}
+                                                            {{ btb_item.currency_symbol }}
                                                             {{ btb_item.total_amend_amount }}
                                                         </td>
                                                         <td>
@@ -424,7 +424,7 @@
                                                 {{ gd.contract_issue_date }}
                                                 Value {{ gd.currency_name
                                                 }}{{ gd.currency_symbol
-                                                }}{{ gd.initial_value }}
+                                                }}{{ gd.contract_value }}
                                                 <span
                                                     style="font-size: 12px"
                                                     v-if="
@@ -465,7 +465,7 @@
                                                 style="display: table"
                                             >
                                                 <thead>
-                                                    <tr >
+                                                    <tr style="border-color: black;">
                                                         <th scope="col" style="border-color: black;">S.L</th>
                                                         <th scope="col" style="border-color: black;">
                                                             BB L/C NO. &<br />Date
@@ -516,13 +516,10 @@
 
                                                         <td>
                                                             {{
-                                                                btb_item.lc_currency
+                                                                btb_item.previous_value != 'NA' ? btb_item.lc_currency : ''
                                                             }}
                                                             {{
-                                                                btb_item.lc_currency ===
-                                                                "USD"
-                                                                    ? "$"
-                                                                    : "৳"
+                                                                btb_item.previous_value != 'NA' ? btb_item.currency_symbol : ''
                                                             }}
                                                             {{
                                                                 btb_item.previous_value
@@ -533,10 +530,7 @@
                                                                 btb_item.lc_currency
                                                             }}
                                                             {{
-                                                                btb_item.lc_currency ===
-                                                                "USD"
-                                                                    ? "$"
-                                                                    : "৳"
+                                                                btb_item.currency_symbol
                                                             }}
                                                             {{
                                                                 btb_item.total_amend_amount

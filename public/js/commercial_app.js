@@ -161750,7 +161750,11 @@ var render = function render() {
     staticStyle: {
       display: "table"
     }
-  }, [_c("thead", [_c("tr", [_c("th", {
+  }, [_c("thead", [_c("tr", {
+    staticStyle: {
+      "border-color": "black"
+    }
+  }, [_c("th", {
     staticStyle: {
       "border-color": "black"
     },
@@ -161988,7 +161992,11 @@ var render = function render() {
 var staticRenderFns = [function () {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("thead", [_c("tr", [_c("th", {
+  return _c("thead", [_c("tr", {
+    staticStyle: {
+      "border-color": "black"
+    }
+  }, [_c("th", {
     staticStyle: {
       "border-color": "black"
     },
@@ -162093,7 +162101,11 @@ var staticRenderFns = [function () {
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("thead", [_c("tr", [_c("th", {
+  return _c("thead", [_c("tr", {
+    staticStyle: {
+      "border-color": "black"
+    }
+  }, [_c("th", {
     staticStyle: {
       "border-color": "black"
     },

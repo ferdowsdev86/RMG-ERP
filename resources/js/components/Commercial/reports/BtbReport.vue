@@ -115,7 +115,7 @@
                                                 style="display: table"
                                             >
                                                 <thead>
-                                                    <tr >
+                                                    <tr style="border-color: black;">
                                                         <th scope="col" style="border-color: black;">LC NO</th>
                                                         <th scope="col" style="border-color: black;">LC DATE</th>
                                                         <th scope="col" style="border-color: black;">ITEMS</th>
@@ -262,7 +262,7 @@
                                                 style="display: table"
                                             >
                                                 <thead>
-                                                    <tr >
+                                                    <tr style="border-color: black;">
                                                         <th scope="col" style="border-color: black;">BB L/C</th>
                                                         <th scope="col" style="border-color: black;">DATE</th>
 
@@ -465,7 +465,7 @@
                                                 style="display: table"
                                             >
                                                 <thead>
-                                                    <tr >
+                                                    <tr style="border-color: black;">
                                                         <th scope="col" style="border-color: black;">S.L</th>
                                                         <th scope="col" style="border-color: black;">
                                                             BB L/C NO. &<br />Date

@@ -849,7 +849,12 @@ class DailyProductionController extends Controller
                 $data['message'] = 'Invalid Information';
                 return $data;
             }
-            $purchase = DB::table('mr_purchase_order as p')->select('p.po_qty', 'p.clr_id', 'p.po_ex_fty', 'p.mr_order_entry_order_id as order_id')->where('p.po_id', $info['po_id'])->first();
+            // $purchase = DB::table('mr_purchase_order as p')->select('p.po_qty', 'p.clr_id', 'p.po_ex_fty', 'p.mr_order_entry_order_id as order_id')->where('p.po_id', $info['po_id'])->first();
+            $purchase = DB::table('mr_purchase_order as p')
+                ->select('p.po_qty', 'p.clr_id', 'p.po_ex_fty', 'p.mr_order_entry_order_id as order_id', 'o.order_code', 's.stl_no', 'p.po_no')
+                ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                ->where('p.po_id', $info['po_id'])->first();
             // dd($purchase);
             if($purchase == null){
                 $data['message'] = 'PO information not found!';

@@ -18681,7 +18681,7 @@ __webpack_require__.r(__webpack_exports__);
       // {'id':'1','name':'Spandex'},
       {
         'id': '0',
-        'name': '100%Cotton & Spandex'
+        'name': 'All Cotton & Spandex'
       }, {
         'id': '1',
         'name': 'Bi-stretch'

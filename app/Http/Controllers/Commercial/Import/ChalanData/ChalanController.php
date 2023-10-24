@@ -1082,7 +1082,7 @@ class ChalanController extends Controller
                 ->leftJoin('mr_tex_count as i', 'a.tex_id', 'i.id')
                 ->leftJoin('uom as j', 'a.uom', 'j.id')
                 ->whereIn('import_child_id', $data['import_child']->pluck('id'))
-                ->select('a.*', 'c.pi_no', 'e.item_name', 'f.tape_color', 'g.construction', 'h.shade_name', 'i.tex_name', 'j.measurement_short_name',)
+                ->select('a.*', 'b.mr_order_bom_costing_booking_id','c.pi_no', 'c.ref_pi_id', 'e.item_name', 'f.tape_color', 'g.construction', 'h.shade_name', 'i.tex_name', 'j.measurement_short_name',)
                 ->get();
             $mr_purchase_order_info = DB::table('mr_purchase_order as a')
                 ->leftJoin('cm_pi_size_details as b', 'a.po_id', 'b.po_id')
@@ -1090,7 +1090,26 @@ class ChalanController extends Controller
                 ->select('a.*', 'b.id as cm_pi_size_details_id')
                 ->distinct()
                 ->get();
-            $con_imp_pi_data = DB::table('mbmcomm.import_child_pi')->whereIn('cm_pi_master_id', $import_child_pi->pluck('cm_pi_master_id'))->get();
+            $con_imp_pi_data = DB::table('mbmcomm.import_child_pi as a')
+            ->leftJoin('cm_pi_details as b', 'a.cm_pi_details_id', 'b.id')
+            ->whereIn('a.cm_pi_master_id', $import_child_pi->pluck('cm_pi_master_id'))
+            ->select('a.*', 'b.mr_order_bom_costing_booking_id')
+            ->get();
+            
+            $con_imp_pi_data_rev = DB::table('mbmcomm.import_child_pi as a')
+                ->leftJoin('cm_pi_details as b', 'a.cm_pi_details_id', 'b.id')
+                ->whereIn('a.cm_pi_master_id', $import_child_pi->pluck('ref_pi_id'))
+                ->select('a.*', 'b.mr_order_bom_costing_booking_id')
+                ->get();
+                
+            if ($con_imp_pi_data_rev->count() > 0) {
+                $con_imp_pi_data_rev_bom_clr = $con_imp_pi_data_rev->groupBy(['mr_order_bom_costing_booking_id', 'clr_id']);
+                collect($con_imp_pi_data)->map(function ($q) use ($con_imp_pi_data_rev_bom_clr) {
+                    $q->qty = isset($con_imp_pi_data_rev_bom_clr[$q->mr_order_bom_costing_booking_id][$q->clr_id]) ? ($q->qty + $con_imp_pi_data_rev_bom_clr[$q->mr_order_bom_costing_booking_id][$q->clr_id]->sum('qty')) : $q->qty;
+
+                    return $q;
+                });
+            }
 
             collect($import_child_pi)->map(function ($q, $k) use ($con_imp_pi_data, $getColor, $getCountry, $mr_purchase_order_info) {
                 $q->pre_imp_qty = $con_imp_pi_data->where('cm_pi_master_id', $q->cm_pi_master_id)->where('cm_pi_details_id', $q->cm_pi_details_id)->where('cm_pi_size_details_id', $q->cm_pi_size_details_id)->where('cm_pi_zipper_details_id', $q->cm_pi_zipper_details_id)->sum('qty') - $q->qty ?? null;
@@ -1913,6 +1932,7 @@ class ChalanController extends Controller
                     'b.garments_qty as garment_qty',
                     'b.pi_revision_price',
                     'b.pi_revision_value',
+                    'b.mr_order_bom_costing_booking_id',
                     // 'c.clr_name',
                     // DB::raw('CONCAT(c.clr_name, \' \', c.clr_addt_name) AS clr_name'),
                     DB::raw('false AS imp_uom'),
@@ -2013,7 +2033,24 @@ class ChalanController extends Controller
             if (!$zipper_details->isEmpty()) {
                 $zipper_details = collect($zipper_details)->groupBy('cm_pi_details_id', true);
             }
-            $con_imp_pi_data = DB::table('mbmcomm.import_child_pi')->whereIn('cm_pi_master_id', $pi->pluck('id'))->get();
+            $con_imp_pi_data = DB::table('mbmcomm.import_child_pi as a')
+                ->leftJoin('cm_pi_details as b', 'a.cm_pi_details_id', 'b.id')
+                ->whereIn('a.cm_pi_master_id', $pi->pluck('id'))
+                ->select('a.*', 'b.mr_order_bom_costing_booking_id')
+                ->get();
+            $con_imp_pi_data_rev = DB::table('mbmcomm.import_child_pi as a')
+                ->leftJoin('cm_pi_details as b', 'a.cm_pi_details_id', 'b.id')
+                ->whereIn('a.cm_pi_master_id', $pi->pluck('ref_pi_id'))
+                ->select('a.*', 'b.mr_order_bom_costing_booking_id')
+                ->get();
+            if ($con_imp_pi_data_rev->count() > 0) {
+                $con_imp_pi_data_rev_bom_clr = $con_imp_pi_data_rev->groupBy(['mr_order_bom_costing_booking_id', 'clr_id']);
+                collect($con_imp_pi_data)->map(function ($q) use ($con_imp_pi_data_rev_bom_clr) {
+                    $q->qty = isset($con_imp_pi_data_rev_bom_clr[$q->mr_order_bom_costing_booking_id][$q->clr_id]) ? ($q->qty + $con_imp_pi_data_rev_bom_clr[$q->mr_order_bom_costing_booking_id][$q->clr_id]->sum('qty')) : $q->qty;
+
+                    return $q;
+                });
+            }
             $pi = $pi->toArray();
             $new_pi = [];
             foreach ($pi as $item) {

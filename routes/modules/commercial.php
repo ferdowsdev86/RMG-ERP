@@ -370,6 +370,16 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
     Route::get('insurance_submission/edit/{id}', 'InsuranceSubmissionController@edit');
 });
 
+//Import Insurance Submission 
+Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import\InsuranceSubmission'], function () {
+    Route::get('insurance_submission', 'InsuranceSubmissionController@index');
+    Route::get('insurance_submission/invoice_list', 'InsuranceSubmissionController@invoice_list');
+    Route::post('insurance_submission/store', 'InsuranceSubmissionController@store');
+    Route::post('insurance_submission/update', 'InsuranceSubmissionController@update');
+    Route::get('insurance_submission/view/{id}', 'InsuranceSubmissionController@view');
+    Route::get('insurance_submission/edit/{id}', 'InsuranceSubmissionController@edit');
+});
+
 Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export'], function () {
 
     //bill of exchange

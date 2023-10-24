@@ -862,12 +862,19 @@ class DailyProductionController extends Controller
                 if(strpos($value, 'stlid:') !== false){
                     $info['stl_id'] = $this->dataExplodeInfo($value, 'stlid:');
                 }
+                if(strpos($value, 'li:') !== false){
+                    $info['line_id'] = $this->dataExplodeInfo($value, 'li:');
+                }
                 if(strpos($value, 'sl:') !== false){
                     $info['sl'] = $this->dataExplodeInfo($value, 'sl:');
                 }
             }
             if(!isset($info['po_id']) || $info['po_id'] == ''){
                 $data['message'] = 'Invalid Information';
+                return $data;
+            }
+            if(!isset($info['line_id']) || $info['line_id'] == ''){
+                $data['message'] = 'Line Information not found!';
                 return $data;
             }
             // $purchase = DB::table('mr_purchase_order as p')->select('p.po_qty', 'p.clr_id', 'p.po_ex_fty', 'p.mr_order_entry_order_id as order_id')->where('p.po_id', $info['po_id'])->first();
@@ -885,12 +892,13 @@ class DailyProductionController extends Controller
             $resultData = array_merge($info, (array)$purchase);
             // get line Id
             // dd($resultData);
-            $lineId = DB::table('line_loading_plan')->where(['po_no'=>$resultData['po_no'], 'order_no'=>$resultData['order_code'], 'color_name'=>$resultData['color_name']])->pluck('line_id')->first()??'';
+            $lineId = $info['line_id'];
+            /*$lineId = DB::table('line_loading_plan')->where(['po_no'=>$resultData['po_no'], 'order_no'=>$resultData['order_code'], 'color_name'=>$resultData['color_name']])->pluck('line_id')->first()??'';
             // dd($lineId, $resultData);
             if($lineId == null){
                 $data['message'] = 'This PO line loading information not found!';
                 return $data;
-            }
+            }*/
             // pt sewing line
             $prod_date = date('Y-m-d');
             $ptSewing = DB::table('pt_sewing_daily_line_targets')->select('id', 'hr_unit_id')->where(['production_date'=> $prod_date, 'hr_line_id'=>$lineId, 'opr_id'=>2])->first()??null;

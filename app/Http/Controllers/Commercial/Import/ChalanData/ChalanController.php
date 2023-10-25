@@ -1082,7 +1082,7 @@ class ChalanController extends Controller
                 ->leftJoin('mr_tex_count as i', 'a.tex_id', 'i.id')
                 ->leftJoin('uom as j', 'a.uom', 'j.id')
                 ->whereIn('import_child_id', $data['import_child']->pluck('id'))
-                ->select('a.*', 'b.mr_order_bom_costing_booking_id','c.pi_no', 'c.ref_pi_id', 'e.item_name', 'f.tape_color', 'g.construction', 'h.shade_name', 'i.tex_name', 'j.measurement_short_name',)
+                ->select('a.*', 'b.mr_order_bom_costing_booking_id','c.pi_no', 'c.ref_pi_id', 'e.item_name', 'f.tape_color', 'g.construction', 'h.shade_name', 'i.tex_name', 'j.measurement_short_name')
                 ->get();
             $mr_purchase_order_info = DB::table('mr_purchase_order as a')
                 ->leftJoin('cm_pi_size_details as b', 'a.po_id', 'b.po_id')

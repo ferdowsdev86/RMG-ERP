@@ -320,10 +320,10 @@ class DirectGateInController extends Controller
                 ->select(['a.*', 'c.mr_booking_id as booking_no', 'd.shipping_mode_name', 'e.name as sender'])
                 ->where('a.status', 1)
                 ->where('a.pi_category', 'Local')
-                ->where(function ($query) {
-                    $query->whereNull('ic.id')
-                        ->orWhereNull('im.delivery');
-                })
+                // ->where(function ($query) {
+                //     $query->whereNull('ic.id')
+                //         ->orWhereNull('im.delivery');
+                // })
                 ->where('a.c_n_b_approval', 1)
                 ->whereIn('a.mr_supplier_sup_id', $filtered_supplier->pluck('sup_id'))
                 ->orderBy('a.id', 'DESC')

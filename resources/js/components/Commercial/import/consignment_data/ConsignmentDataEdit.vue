@@ -932,9 +932,7 @@
                                                     :disabled='resultData.import_master.delivery != null' />
                                             </td>
                                             <td>
-                                                {{
-                                                    pi_info_data.pre_imp_qty
-                                                }}
+                                                {{ parseFloat(pi_info_data.pre_imp_qty == null || isNaN(pi_info_data.pre_imp_qty) ? 0 : parseFloat(pi_info_data.pre_imp_qty)).toFixed(2) }}
                                             </td>
                                             <td>
                                                 {{ parseInt(pi_info_data.pi_qty ? pi_info_data.pi_qty : 0) -

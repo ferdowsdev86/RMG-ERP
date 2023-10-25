@@ -276,7 +276,7 @@
                                         <template v-if="Object.values(itemDetails.pi_details).length > 0">
                                             <template v-for="(pi,i) in Object.values(itemDetails.pi_details)">
                                                 <div class="col-md-12 py-2" :key="i" style="display:flex;flex-wrap:wrap;justify-content:space-between;border: 1px solid #dee2e6;">
-                                                    <div><b>Challan No:</b>{{ pi.pi_no }}</div>
+                                                    <div><b>PI No:</b>{{ pi.pi_no }}</div>
                                                     <div><b>Supplier:</b>{{ pi.sup_name }}</div>
                                                 </div>
                                                 <template v-for="(item,j) in pi.items">

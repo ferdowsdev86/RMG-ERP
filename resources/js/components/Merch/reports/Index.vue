@@ -970,7 +970,7 @@ export default {
                 { key: "BOM Monitoring", value: "bom_monitoring" },
                 { key: "BOM Monitoring Detail Report", value: "bom_monitoring_detail_report" },
                 { key: "Cutting To Ship", value: "cutting_to_ship" },
-                { key: "Order To Ship", value: "order_to_ship" },
+                { key: "Order To Ship Monitoring", value: "order_to_ship" },
             ],
         };
     },

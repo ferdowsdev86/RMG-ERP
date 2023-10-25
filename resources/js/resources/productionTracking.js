@@ -20,3 +20,6 @@ Vue.component('finishing-production-report', require('../components/ProductionTr
 
 Vue.component('daily-production-scan', require('../components/ProductionTracking/DailyProductionScan.vue').default);
 
+// defect report
+Vue.component('defect-production-report', require('../components/ProductionTracking/reports/DefectProduction.vue').default)
+

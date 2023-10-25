@@ -36,155 +36,332 @@
 
         <div class="panel panel-info">
             <div class="panel-body">
-                <div class="row">
-                    <div class="col-4"></div>
-                    <div class="col-4">
-                        <p style="text-align: center;">
-                            <b>Unit : {{ input_field.unit_name }}</b>
-                        </p>
-                        <p style="text-align: center;">
-                            <b>Date : {{ input_field.production_date }}</b>
-                        </p>
-                    </div>
-                    <div class="col-4">
-                        <div class="d-flex flex-row-reverse bd-highlight w-100">
-                            <div class="bd-highlight">
-                                <a type="button" class="btn btn-success btn-sm"
-                                    :href="'/ind_eng/top_sheet_excel_data/' + fields.unit_id + '/' + fields.production_date"
-                                    tabindex="0" style="color: white;" target="_blank">
-                                    <i class="fa fa-file-excel-o"></i>
-                                </a>
+                <div class="row" v-if="loading">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
+                <div v-else class="row">
+                    <div class="col-md-12 pb-5">
+                        <div class="panel" style="border:1px solid #dee2e6;border-radius:0 !important;">
+                            <div class="panel-heading text-center bg-primary">
+                                <h4 class="font-weight-bold text-white">Sewing Production & Efficiency Dashboard</h4>
+                            </div>
+                            <div class="panel-body" style="border-radius:0 !important;">
+                                <div class="row" style="margin-left:-20px !important;margin-right:-20px !important;">
+                                    <div class="col-md-12"
+                                        style="display:flex;justify-content:space-between;flex-wrap: wrap;border-bottom:1px solid #dee2e6;padding:5px;">
+                                        <div><b>Month: </b>
+                                            {{ input_field.production_date ? dateFormatMonth(input_field.production_date) : '' }}
+                                        </div>
+                                        <div><b>Duration:
+                                            </b>{{ input_field.production_date ? dateFormat(input_field.production_date) : '' }}
+                                            to
+                                            {{ input_field.production_date ? dateFormat(input_field.production_date) : '' }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12"
+                                        style="display:flex;justify-content:space-between;flex-wrap: wrap;border-bottom:1px solid #dee2e6;padding:5px;">
+                                        <div><b>Manpower Budget: </b> Person</div>
+                                        <div><b>Preset: </b> Person</div>
+                                        <div><b>Deviation: </b> Person</div>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <div class="row">
+                                            <div class="col-md-2" style="display:flex;flex-direction:column;">
+                                                <div class="panel text-center"
+                                                    style="width:100%;box-shadow: 0 1px 3px 0 rgba(0,0,0,0.5);border-radius: 10px;">
+                                                    <div class="panel-heading  bg-primary text-center"
+                                                        style="padding-top: 10px;height: 40px;border-radius: 10px 10px 0 0;">
+                                                        <h6 class="mb-3 font-weight-bold text-white"
+                                                            style="font-size: 12px;color: black;">Plan Target Qty</h6>
+                                                    </div>
+                                                    <div class="panel-body text-center"
+                                                        style="padding-top: 8px;height: 50px;"><b
+                                                            style="font-size:20px;">{{ input_field.total_day_plan_target }}</b>
+                                                    </div>
+                                                </div>
+                                                <div class="panel text-center"
+                                                    style="width:100%;box-shadow: 0 1px 3px 0 rgba(0,0,0,0.5);border-radius: 10px;">
+                                                    <div class="panel-heading  bg-primary text-center"
+                                                        style="padding-top: 10px;height: 40px;border-radius: 10px 10px 0 0;">
+                                                        <h6 class="mb-3 font-weight-bold text-white"
+                                                            style="font-size: 12px;color: black;">Achievement Qty</h6>
+                                                    </div>
+                                                    <div class="panel-body text-center"
+                                                        style="padding-top: 8px;height: 50px;"><b
+                                                            style="font-size:20px;">{{ input_field.total_day_output }}</b>
+                                                    </div>
+                                                </div>
+                                                <div class="panel text-center"
+                                                    style="width:100%;box-shadow: 0 1px 3px 0 rgba(0,0,0,0.5);border-radius: 10px;">
+                                                    <div class="panel-heading  bg-primary text-center"
+                                                        style="padding-top: 10px;height: 40px;border-radius: 10px 10px 0 0;">
+                                                        <h6 class="mb-3 font-weight-bold text-white"
+                                                            style="font-size: 12px;color: black;">Deviation Qty</h6>
+                                                    </div>
+                                                    <div class="panel-body text-center"
+                                                        style="padding-top: 8px;height: 50px;"><b
+                                                            style="font-size:20px;">{{ input_field.total_day_plan_target - input_field.total_day_output }}</b>
+                                                    </div>
+                                                </div>
+                                                <div class="panel text-center"
+                                                    style="width:100%;box-shadow: 0 1px 3px 0 rgba(0,0,0,0.5);border-radius: 10px;">
+                                                    <div class="panel-heading  bg-primary text-center"
+                                                        style="padding-top: 10px;height: 40px;border-radius: 10px 10px 0 0;">
+                                                        <h6 class="mb-3 font-weight-bold text-white"
+                                                            style="font-size: 12px;color: black;">Eff. Achievement</h6>
+                                                    </div>
+                                                    <div class="panel-body text-center"
+                                                        style="padding-top: 8px;height: 50px;"><b
+                                                            style="font-size:20px;">{{ input_field.total_day_avg_eff }}%</b>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-10">
+                                                <div class="row">
+                                                    <div class="col-md-8">
+                                                        <div class="panel"
+                                                            style="box-shadow: 0 1px 3px 0 rgba(0,0,0,0.5);border-radius: 10px;">
+                                                            <div class="panel-heading  bg-primary text-center"
+                                                                style="padding-top: 10px;height: 40px;border-radius: 10px 10px 0 0;">
+                                                                <h6 class="mb-3 font-weight-bold text-white"
+                                                                    style="font-size: 12px;color: black;">Floor wise
+                                                                    Production Target vs Achievement</h6>
+                                                            </div>
+                                                            <div class="panel-body">
+                                                                <div ref="barChart" style="width: 100%; height: 335px;">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <div class="panel"
+                                                            style="box-shadow: 0 1px 3px 0 rgba(0,0,0,0.5);border-radius: 10px;">
+                                                            <div class="panel-heading  bg-primary text-center"
+                                                                style="padding-top: 10px;height: 40px;border-radius: 10px 10px 0 0;">
+                                                                <h6 class="mb-3 font-weight-bold text-white"
+                                                                    style="font-size: 12px;color: black;">MTD Earn vs
+                                                                    Cost ({{ input_field.unit_name }})</h6>
+                                                            </div>
+                                                            <div class="panel-body">
+                                                                <div ref="pieChart" style="width: 100%; height: 335px;">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row mt-0">
+                                            <template v-if="input_field.data.length == 0">
+                                                <div class="col-md-12"></div>
+                                            </template>
+                                            <template v-else>
+                                                <div class="col-md-12 p-2"
+                                                    style="display:flex;justify-content:space-between;flex-wrap: wrap;">
+                                                    <template v-for="(item, i) in input_field.data">
+                                                        <div class="text-center font-weight-bold p-0 m-2" :key="i"
+                                                            style="box-shadow: 0 1px 3px 0 rgba(0,0,0,0.5);border-radius: 10px;"
+                                                            :style="`width:${100/input_field.data.length}`">
+                                                            <div class="panel">
+                                                                <div class="panel-heading bg-primary"
+                                                                    style="padding-top: 10px;height: 40px;border-radius: 10px 10px 0 0;">
+                                                                    <h6 class="mb-3 font-weight-bold text-white"
+                                                                        style="font-size: 12px;color: black;">Eff.
+                                                                        Achievement-{{ item.hr_floor_name }}</h6>
+                                                                </div>
+                                                                <div class="panel-body">
+                                                                    <svg :width="width" :height="height"
+                                                                        class="progress-ring">
+                                                                        <circle :cx="radius" :cy="radius"
+                                                                            :r="radius - strokeWidth / 2"
+                                                                            fill="transparent" stroke="#ccc"
+                                                                            :stroke-width="strokeWidth"></circle>
+                                                                        <circle :cx="radius" :cy="radius"
+                                                                            :r="radius - strokeWidth / 2"
+                                                                            fill="transparent" :stroke="color"
+                                                                            :stroke-width="strokeWidth"
+                                                                            :stroke-dasharray="circumference"
+                                                                            :stroke-dashoffset="circumference * (1 - Math.round(item.eff_day)/100)">
+                                                                        </circle>
+                                                                        <text :x="radius" :y="5" text-anchor="middle"
+                                                                            dy=".5em" fill="#333"
+                                                                            :style="{ fontSize: '24px' }"
+                                                                            transform="rotate(90, 40, 40)">
+                                                                            {{ Math.round(item.eff_day) }}%
+                                                                        </text>
+                                                                    </svg>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </template>
+                                                </div>
 
-                <div class="table-responsive">
-                    <table class="table table-hover table-bordered table-sm">
-                        <thead>
-                            <tr class="sticky-top">
-                                <th scope="col" class="t_head" rowspan="2">Floor</th>
-                                <th scope="col" class="t_head" rowspan="2">Present MP</th>
-                                <th scope="col" class="t_head" colspan="2">W. Hour</th>
-                                <th scope="col" class="t_head" colspan="3">Day Qty.</th>
-                                <th scope="col" class="t_head" colspan="3">Month Qty</th>
-                                <th scope="col" class="t_head" colspan="4">SAH Status</th>
-                                <th scope="col" class="t_head" colspan="2">Man Hours</th>
-                                <th scope="col" class="t_head" colspan="2">Efficiency (%)</th>
-                                <th scope="col" class="t_head" colspan="3">Profit/Loss</th>
-                            </tr>
-                            <tr class="sticky-top">
-                                <th scope="col" class="t_head">Day</th>
-                                <th scope="col" class="t_head">MTD</th>
-                                <th scope="col" class="t_head">Plan Tgt.</th>
-                                <th scope="col" class="t_head">Output</th>
-                                <th scope="col" class="t_head">Devi.</th>
-                                <th scope="col" class="t_head">MTD Plan</th>
-                                <th scope="col" class="t_head">MTD Output</th>
-                                <th scope="col" class="t_head">MTD Devi.</th>
-                                <th scope="col" class="t_head">Plan Day SAH</th>
-                                <th scope="col" class="t_head">Day Achieve SAH</th>
-                                <th scope="col" class="t_head">Plan MTD SAH</th>
-                                <th scope="col" class="t_head">MTD Achieve SAH</th>
-                                <th scope="col" class="t_head">Day Hours</th>
-                                <th scope="col" class="t_head">MTD Hours</th>
-                                <th scope="col" class="t_head">Day%</th>
-                                <th scope="col" class="t_head">MTD %</th>
-                                <th scope="col" class="t_head">Earn MTD</th>
-                                <th scope="col" class="t_head">Cost MTD</th>
-                                <th scope="col" class="t_head">P/L- MTD</th>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
+                    <div class="table-responsive">
+                        <div class="col-md-12 text-right">
+                            <a type="button" class="btn btn-success btn-sm"
+                                :href="'/ind_eng/top_sheet_excel_data/' + fields.unit_id + '/' + fields.production_date"
+                                tabindex="0" style="color: white;" target="_blank">
+                                <i class="fa fa-file-excel-o"></i>
+                            </a>
+                        </div>
+                        <table class="table table-hover table-bordered table-sm">
+                            <thead>
+                                <tr class="sticky-top">
+                                    <th scope="col" class="t_head" rowspan="2">Floor</th>
+                                    <th scope="col" class="t_head" rowspan="2">Present MP</th>
+                                    <th scope="col" class="t_head" colspan="2">W. Hour</th>
+                                    <th scope="col" class="t_head" colspan="3">Day Qty.</th>
+                                    <th scope="col" class="t_head" colspan="3">Month Qty</th>
+                                    <th scope="col" class="t_head" colspan="4">SAH Status</th>
+                                    <th scope="col" class="t_head" colspan="2">Man Hours</th>
+                                    <th scope="col" class="t_head" colspan="2">Efficiency (%)</th>
+                                    <th scope="col" class="t_head" colspan="3">Profit/Loss</th>
+                                </tr>
+                                <tr class="sticky-top">
+                                    <th scope="col" class="t_head">Day</th>
+                                    <th scope="col" class="t_head">MTD</th>
+                                    <th scope="col" class="t_head">Plan Tgt.</th>
+                                    <th scope="col" class="t_head">Output</th>
+                                    <th scope="col" class="t_head">Devi.</th>
+                                    <th scope="col" class="t_head">MTD Plan</th>
+                                    <th scope="col" class="t_head">MTD Output</th>
+                                    <th scope="col" class="t_head">MTD Devi.</th>
+                                    <th scope="col" class="t_head">Plan Day SAH</th>
+                                    <th scope="col" class="t_head">Day Achieve SAH</th>
+                                    <th scope="col" class="t_head">Plan MTD SAH</th>
+                                    <th scope="col" class="t_head">MTD Achieve SAH</th>
+                                    <th scope="col" class="t_head">Day Hours</th>
+                                    <th scope="col" class="t_head">MTD Hours</th>
+                                    <th scope="col" class="t_head">Day%</th>
+                                    <th scope="col" class="t_head">MTD %</th>
+                                    <th scope="col" class="t_head">Earn MTD</th>
+                                    <th scope="col" class="t_head">Cost MTD</th>
+                                    <th scope="col" class="t_head">P/L- MTD</th>
 
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-if="input_field.data.length == 0">
-                                <td colspan="21">No Data Found!</td>
-                            </tr>
-                            <template v-for="(item, line_index) in input_field.data">
-                                <tr>
-                                    <th scope="row">{{ item.hr_floor_name }}</th>
-                                    <td>{{ item.present_mp }}</td>
-                                    <td>{{ item.day_working_hour }}</td>
-                                    <td>{{ item.monthly_day_working_hour }}</td>
-                                    <td>{{ item.plan_target }}</td>
-                                    <td>{{ item.output_qty }}</td>
-                                    <td
-                                        :class="(parseFloat(item.output_qty == null || isNaN(item.output_qty) ? 0 : parseFloat(item.output_qty)) - parseFloat(item.plan_target == null || isNaN(item.plan_target) ? 0 : parseFloat(item.plan_target))) < 0 ? 'text-danger' : 'text-success'">
-                                        {{
-                                            parseFloat(item.output_qty == null || isNaN(item.output_qty) ? 0 :
-                                                parseFloat(item.output_qty)) -
-                                            parseFloat(item.plan_target == null || isNaN(item.plan_target) ? 0 :
-                                                parseFloat(item.plan_target))
-                                        }}
-                                    </td>
-                                    <td>{{ item.monthly_plan_target }}</td>
-                                    <td>{{ item.monthly_output_qty }}</td>
-                                    <td
-                                        :class="(parseFloat(item.monthly_output_qty == null || isNaN(item.monthly_output_qty) ? 0 : parseFloat(item.monthly_output_qty)) - parseFloat(item.monthly_plan_target == null || isNaN(item.monthly_plan_target) ? 0 : parseFloat(item.monthly_plan_target))) < 0 ? 'text-danger' : 'text-success'">
-                                        {{ parseFloat(item.monthly_output_qty == null || isNaN(item.monthly_output_qty) ? 0
-                                            : parseFloat(item.monthly_output_qty)) - parseFloat(item.monthly_plan_target == null
-                                                || isNaN(item.monthly_plan_target) ? 0 : parseFloat(item.monthly_plan_target)) }}
-                                    </td>
-                                    <td>{{ item.plan_day_sah }}</td>
-                                    <td>{{ item.day_achieve_sah }}</td>
-                                    <td>{{ item.monthly_plan_day_sah }}</td>
-                                    <td>{{ item.monthly_day_achieve_sah }}</td>
-                                    <td>{{ item.day_man_hrs }}</td>
-                                    <td>{{ item.monthly_day_man_hrs }}</td>
-                                    <td>
-                                        {{
-                                            parseFloat(parseFloat(item.day_achieve_sah == null || isNaN(item.day_achieve_sah) ?
-                                                0
-                                                : parseFloat(item.day_achieve_sah)) /
-                                                parseFloat(item.without_minute_day_man_hrs == null ||
-                                                    isNaN(item.without_minute_day_man_hrs) ? 0
-                                                    : parseFloat(item.without_minute_day_man_hrs)) * 100).toFixed(2)
-                                        }}%
-                                    </td>
-                                    <td>
-                                        {{
-                                            parseFloat(parseFloat(item.monthly_day_achieve_sah == null ||
-                                                isNaN(item.monthly_day_achieve_sah) ?
-                                                0
-                                                : parseFloat(item.monthly_day_achieve_sah)) /
-                                                parseFloat(item.without_minute_monthly_day_man_hrs == null ||
-                                                    isNaN(item.without_minute_monthly_day_man_hrs) ? 0
-                                                    : parseFloat(item.without_minute_monthly_day_man_hrs)) * 100).toFixed(2)
-                                        }}%
-                                    </td>
-                                    <td>{{ item.earn_mtd }}</td>
-                                    <td>{{ item.cost_mtd }}</td>
-                                    <td
-                                        :class="(parseFloat(item.earn_mtd == null || isNaN(item.earn_mtd) ? 0 : parseFloat(item.earn_mtd)) - parseFloat(item.cost_mtd == null || isNaN(item.cost_mtd) ? 0 : parseFloat(item.cost_mtd))) < 0 ? 'text-danger' : 'text-success'">
-                                        {{
-                                            parseFloat(parseFloat(item.earn_mtd == null || isNaN(item.earn_mtd) ? 0 :
-                                                parseFloat(item.earn_mtd)) -
-                                                parseFloat(item.cost_mtd == null || isNaN(item.cost_mtd) ? 0 :
-                                                    parseFloat(item.cost_mtd))).toFixed(2)
-                                        }}
-                                    </td>
 
                                 </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-if="input_field.data.length == 0">
+                                    <td colspan="21">No Data Found!</td>
+                                </tr>
+                                <template v-for="(item, line_index) in input_field.data">
+                                    <tr>
+                                        <th scope="row">{{ item.hr_floor_name }}</th>
+                                        <td>{{ item.present_mp }}</td>
+                                        <td>{{ item.day_working_hour }}</td>
+                                        <td>{{ item.monthly_day_working_hour }}</td>
+                                        <td>{{ item.plan_target }}</td>
+                                        <td>{{ item.output_qty }}</td>
+                                        <td
+                                            :class="(parseFloat(item.output_qty == null || isNaN(item.output_qty) ? 0 : parseFloat(item.output_qty)) - parseFloat(item.plan_target == null || isNaN(item.plan_target) ? 0 : parseFloat(item.plan_target))) < 0 ? 'text-danger' : 'text-success'">
+                                            {{
+                                                parseFloat(item.output_qty == null || isNaN(item.output_qty) ? 0 :
+                                                    parseFloat(item.output_qty)) -
+                                                parseFloat(item.plan_target == null || isNaN(item.plan_target) ? 0 :
+                                                    parseFloat(item.plan_target))
+                                            }}
+                                        </td>
+                                        <td>{{ item.monthly_plan_target }}</td>
+                                        <td>{{ item.monthly_output_qty }}</td>
+                                        <td
+                                            :class="(parseFloat(item.monthly_output_qty == null || isNaN(item.monthly_output_qty) ? 0 : parseFloat(item.monthly_output_qty)) - parseFloat(item.monthly_plan_target == null || isNaN(item.monthly_plan_target) ? 0 : parseFloat(item.monthly_plan_target))) < 0 ? 'text-danger' : 'text-success'">
+                                            {{ parseFloat(item.monthly_output_qty == null || isNaN(item.monthly_output_qty) ? 0
+                                                : parseFloat(item.monthly_output_qty)) - parseFloat(item.monthly_plan_target == null
+                                                    || isNaN(item.monthly_plan_target) ? 0 : parseFloat(item.monthly_plan_target)) }}
+                                        </td>
+                                        <td>{{ item.plan_day_sah }}</td>
+                                        <td>{{ item.day_achieve_sah }}</td>
+                                        <td>{{ item.monthly_plan_day_sah }}</td>
+                                        <td>{{ item.monthly_day_achieve_sah }}</td>
+                                        <td>{{ item.day_man_hrs }}</td>
+                                        <td>{{ item.monthly_day_man_hrs }}</td>
+                                        <td>
+                                            {{
+                                                parseFloat(parseFloat(item.day_achieve_sah == null || isNaN(item.day_achieve_sah) ?
+                                                    0
+                                                    : parseFloat(item.day_achieve_sah)) /
+                                                    parseFloat(item.without_minute_day_man_hrs == null ||
+                                                        isNaN(item.without_minute_day_man_hrs) ? 0
+                                                        : parseFloat(item.without_minute_day_man_hrs)) * 100).toFixed(2)
+                                            }}%
+                                        </td>
+                                        <td>
+                                            {{
+                                                parseFloat(parseFloat(item.monthly_day_achieve_sah == null ||
+                                                    isNaN(item.monthly_day_achieve_sah) ?
+                                                    0
+                                                    : parseFloat(item.monthly_day_achieve_sah)) /
+                                                    parseFloat(item.without_minute_monthly_day_man_hrs == null ||
+                                                        isNaN(item.without_minute_monthly_day_man_hrs) ? 0
+                                                        : parseFloat(item.without_minute_monthly_day_man_hrs)) * 100).toFixed(2)
+                                            }}%
+                                        </td>
+                                        <td>{{ item.earn_mtd }}</td>
+                                        <td>{{ item.cost_mtd }}</td>
+                                        <td
+                                            :class="(parseFloat(item.earn_mtd == null || isNaN(item.earn_mtd) ? 0 : parseFloat(item.earn_mtd)) - parseFloat(item.cost_mtd == null || isNaN(item.cost_mtd) ? 0 : parseFloat(item.cost_mtd))) < 0 ? 'text-danger' : 'text-success'">
+                                            {{
+                                                parseFloat(parseFloat(item.earn_mtd == null || isNaN(item.earn_mtd) ? 0 :
+                                                    parseFloat(item.earn_mtd)) -
+                                                    parseFloat(item.cost_mtd == null || isNaN(item.cost_mtd) ? 0 :
+                                                        parseFloat(item.cost_mtd))).toFixed(2)
+                                            }}
+                                        </td>
 
-                            </template>
-                        </tbody>
-                    </table>
+                                    </tr>
+
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
-
             </div>
         </div>
     </div>
 </template>
 
 <script>
+import * as echarts from 'echarts/core';
+import { BarChart } from 'echarts/charts';
+import { PieChart } from 'echarts/charts';
+import { TooltipComponent, GridComponent,TitleComponent,LegendComponent  } from 'echarts/components';
+import { CanvasRenderer } from 'echarts/renderers';
 
+// Register the necessary components
+echarts.use([BarChart, PieChart, TooltipComponent, GridComponent, CanvasRenderer,TitleComponent,LegendComponent  ]);
 
 export default {
     name: "IE_Top_Sheet_List",
 
     data() {
         return {
+            loading:false,
             yesterday: null,
             fields: {
                 unit_id: null,
@@ -195,7 +372,20 @@ export default {
                 production_date: null,
                 unit_id: null,
                 data: [],
+                total_day_plan_target:0,
+                total_day_output:0,
+                total_earn_mtd:0,
+                total_cost_mtd:0,
+                total_day_avg_eff:0,
             },
+            width:150,
+            height:150,
+            size: 100,
+            radius: 75,
+            strokeWidth: 25,
+            color: '#089bab', // Green color, change as needed
+            progress: 40, // Change this to update the progress
+
         };
     },
 
@@ -210,20 +400,31 @@ export default {
         this.fields.production_date = this.yesterday;
         this.fields.unit_id = this.data.auth_user_unit ? parseInt(this.data.auth_user_unit) : null;
         this.getListData();
+        // this.barChart();
+        // this.pieChart();
     },
     watch: {
     },
     created() {
+
     },
     computed: {
-
+        circumference() {
+            return 2 * Math.PI * (this.radius - this.strokeWidth / 2);
+        },
+        dashOffset() {
+            const progress = this.progress / 100;
+            return this.circumference * (1 - progress);
+        },
     },
     methods: {
         async getListData() {
-            let self = this;
+            
             this.input_field.unit_name = null;
             this.input_field.production_date = null;
             this.input_field.data = [];
+            // this.loading = true;
+            let self = this;
             if (this.fields.unit_id && this.fields.production_date) {
                 await axios
                     .get(`/ind_eng/top_sheet/${this.fields.unit_id}/edit`, {
@@ -232,14 +433,173 @@ export default {
                         }
                     })
                     .then(function (response) {
+                        
                         self.input_field.unit_name = response.data.unit_name;
                         self.input_field.production_date = response.data.production_date;
                         self.input_field.unit_id = self.fields.unit_id;
                         self.input_field.data = response.data.value ? Object.values(response.data.value) : [];
+                        self.input_field.total_day_plan_target = response.data.total_day_plan_target;
+                        self.input_field.total_day_output = response.data.total_day_output;
+                        self.input_field.total_earn_mtd = response.data.total_earn_mtd;
+                        self.input_field.total_cost_mtd = response.data.total_cost_mtd;
+                        self.input_field.total_day_avg_eff = response.data.total_day_avg_eff;
+                        // self.loading = false;
+                        if(response.data.bar_chart.length > 0)
+                        {
+                            self.barChart(response.data.bar_chart);
+                        }
+                        self.pieChart();
+                        
                     });
 
             }
         },
+        barChart(bar_chart_data) {
+            // Get the chart container element
+            const chartContainer = this.$refs.barChart;
+
+            // Initialize ECharts instance
+            const chart = echarts.init(chartContainer);
+
+            // Define the chart options
+            const options = {
+                // title: {
+                //     text: 'Bar Chart Example',
+                // },
+                xAxis: {
+                    type: 'category',
+                    data: bar_chart_data.map(item => item.floor),
+                    // axisLabel: {
+                    //     interval: 0, // Show all labels
+                    //     rotate: 45, // Rotate labels by 45 degrees
+                    // },
+                    axisLabel: {
+                        interval: 0, // Show all labels
+                        rotate: 0, // Default rotation
+                        rich: {
+                            narrow: {
+                                width: 30,
+                                align: 'center',
+                                verticalAlign: 'middle',
+                                text: '\n',
+                            },
+                        },
+                        formatter: function (value) {
+                            const labelWidth = chartContainer.clientWidth / 5; // Assume similar width for all labels
+
+                            // If the width is less than a threshold, do not rotate
+                            if (labelWidth < 30) {
+                                return value;
+                            } else {
+                                return '{narrow|' + value + '}';
+                            }
+                        },
+                    },
+                },
+                yAxis: {
+                    type: 'value',
+                },
+                series: [
+                    {
+                        name: 'Value',
+                        type: 'bar',
+                        data: bar_chart_data.map(item => item.target),
+                        itemStyle: {
+                            color: '#089bab',
+                        },
+                        label: {
+                            show: true,
+                            position: 'top', // Show labels on top of the bars
+                        },
+                    },
+                    {
+                        name: 'Value',
+                        type: 'bar',
+                        data: bar_chart_data.map(item => item.achieved),
+                        itemStyle: {
+                            color: '#ffa500',
+                        },
+                        label: {
+                            show: true,
+                            position: 'top', // Show labels on top of the bars
+                        },
+                    },
+
+                ],
+            };
+
+            // Set the chart options
+            chart.setOption(options);
+        },
+        pieChart() {
+
+            let pieChartData = [
+                { value: this.input_field.total_earn_mtd, name: 'Earn' },
+                { value: this.input_field.total_cost_mtd, name: 'Cost' }
+            ];
+            // Get the chart container element
+            const chartContainer = this.$refs.pieChart;
+
+            // Initialize ECharts instance
+            const chart = echarts.init(chartContainer);
+
+            // Define the chart options
+            const options = {
+                // title: {
+                //     text: 'Pie Chart Example',
+                //     left: 'center',
+                // },
+                tooltip: {
+                    trigger: 'item',
+                    formatter: '{a} <br/>{b}: {c} ({d}%)',
+                },
+
+                series: [
+                    {
+                        name: 'Data',
+                        type: 'pie',
+                        radius: '80%', // You can adjust the radius as needed
+                        center: ['50%', '50%'],
+                        data: pieChartData.map(item => ({
+                            value: item.value,
+                            name: item.name,
+                            formattedValue: this.formatCurrency(item.value),
+                        })),
+                        label: {
+                            show: true,
+                            formatter: params => `${params.name} : ${params.data.formattedValue} (${params.percent}%)`,
+                            position: 'inside', // Show labels inside the pie
+                        },
+                        itemStyle: {
+                            emphasis: {
+                                shadowBlur: 10,
+                                shadowOffsetX: 0,
+                                shadowColor: 'rgba(0, 0, 0, 0.5)',
+                            },
+                        },
+                        color: ['#089bab', '#ffa500'], // Change these to your desired colors
+                    },
+                ],
+            };
+
+            // Set the chart options
+            chart.setOption(options);
+        },
+        formatCurrency(value) {
+            // Format the number as currency with a dollar sign
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+            }).format(value);
+        },
+        dateFormat(date)
+        {
+            return moment(date).format('DD-MMM-YYYY');
+        },
+        dateFormatMonth(date)
+        {
+            return moment(date).format('MMMM-YYYY');
+        }
     },
 };
 </script>
@@ -257,5 +617,10 @@ export default {
 
 .sticky-top {
     z-index: 0 !important;
+}
+
+.progress-ring {
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
 }
 </style>

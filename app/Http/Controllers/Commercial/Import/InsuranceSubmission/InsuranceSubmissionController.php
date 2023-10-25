@@ -6,26 +6,30 @@ use DB;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\Import\InsuranceSubmission;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class InsuranceSubmissionController extends Controller
 {
     //
     public function index()
     {
-        $btbChild = DB::table('mbmcomm.btb_child')
-            ->select(DB::raw("CONCAT(SUBSTRING_INDEX(SUBSTRING_INDEX(mc_code, '/', 4), '/', -1),'-',marine_cover_no) AS marine_cover_no"), 'insurance_submit_id')
-            ->whereNotNull('insurance_submit_id')
-            ->orderBy('insurance_serial_no', 'asc')
-            ->get()
-            ->groupBy('insurance_submit_id');
+        
+        // $btbChild = DB::table('mbmcomm.btb_child')
+        //     ->select(DB::raw("CONCAT(SUBSTRING_INDEX(SUBSTRING_INDEX(mc_code, '/', 4), '/', -1),'-',marine_cover_no) AS marine_cover_no"), 'insurance_submit_id')
+        //     ->whereNotNull('insurance_submit_id')
+        //     ->orderBy('insurance_serial_no', 'asc')
+        //     ->get()
+        //     ->groupBy('insurance_submit_id');
 
-        $data['insurance_submission'] = collect(DB::table('mbmcomm.import_insurance_submission')
-            ->orderByDesc('id')
-            ->get())->map(function ($q) use ($btbChild) {
-            $export = isset($btbChild[$q->id]) ? $btbChild[$q->id] : "";
-            $q->marine_cover_no = collect($export)->count() > 0 ? implode(', ', collect($export)->pluck('marine_cover_no')->all()) : "";
-            return $q;
-        });
+        // $data['insurance_submission'] = collect(DB::table('mbmcomm.import_insurance_submission')
+        //     ->orderByDesc('id')
+        //     ->get())->map(function ($q) use ($btbChild) {
+        //     $export = isset($btbChild[$q->id]) ? $btbChild[$q->id] : "";
+        //     $q->marine_cover_no = collect($export)->count() > 0 ? implode(', ', collect($export)->pluck('marine_cover_no')->all()) : "";
+        //     return $q;
+        // });
+
+        $data['insurance_submission'] = [];
 
         $data['insurance_company_name'] = DB::table('mbmcomm.setup_insurance_company_name')
             ->orderByDesc('id')
@@ -36,6 +40,49 @@ class InsuranceSubmissionController extends Controller
         return view('commercial.import.insurance_submission.index', compact('data'));
     }
 
+    public function dataTable(Request $request)
+    {
+
+        $query = DB::table('mbmcomm.btb_child as btc')
+        ->select(
+            'iis.id',
+            'iis.code',
+            'iis.date',
+            'iis.total_invoice_value',
+            'iis.total_premium_amount',
+            DB::raw("GROUP_CONCAT(CONCAT(SUBSTRING_INDEX(SUBSTRING_INDEX(btc.mc_code, '/', 4), '/', -1),'-',btc.marine_cover_no) SEPARATOR ', ') AS marine_cover_no")
+        )
+        ->leftJoin('mbmcomm.import_insurance_submission as iis', 'iis.id', '=', 'btc.insurance_submit_id')
+        ->when($request->filled('search'), function ($q) use ($request) {
+            $q->where(function ($o) use ($request) {
+                $o->where('iis.code', 'like', "%{$request->search}%")
+                    ->orWhere('iis.date', 'like', "%{$request->search}%")
+                    ->orWhere('iis.total_invoice_value', 'like', "%{$request->search}%")
+                    ->orWhere('iis.total_premium_amount', 'like', "%{$request->search}%")
+                    ->orWhereRaw("CONCAT(SUBSTRING_INDEX(SUBSTRING_INDEX(btc.mc_code, '/', 4), '/', -1),'-',btc.marine_cover_no) LIKE ?", ["%$request->search%"]);
+            });
+        })
+        ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+        })
+        ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderByDesc('iis.id');
+        })
+        ->whereNotNull('btc.insurance_submit_id')
+        ->groupBy('iis.id', 'iis.code', 'iis.date', 'iis.total_invoice_value', 'iis.total_premium_amount')
+        ->get();
+
+        if ($request->per_page == 'All' && $query->count() > 0) {
+            $per_page = $query->count();
+        } else if ($request->per_page == 'All' && $query->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $request->per_page;
+        }
+        $query = $query->paginate($per_page);
+        return new QueryBuilderBaseDataTableCollection($query);
+    }
+
     public function store(Request $request)
     {
 
@@ -44,7 +91,6 @@ class InsuranceSubmissionController extends Controller
         try {
 
             $invoice = collect($request->invoices)->first();
-
             $insuranceSubmission = InsuranceSubmission::create([
                 'code' => date('ymdHis'),
                 'total_invoice_value' => $request->total_invoice_value,

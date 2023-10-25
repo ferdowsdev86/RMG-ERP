@@ -875,25 +875,25 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
         </tr>
         @if ($no_of_wash >1)
         <tr>
-            <th rowspan="2" style="border:solid;background: #92CFFF; text-align: center; ">
+            <th rowspan="2" style="border:solid;background: #92CFFF; text-align: center; width: 150px;">
                 <b>ERP &amp; Factory Roll No</b>
             </th>
-            <th rowspan="2" style="border:solid;background: #92CFFF; text-align: center; ">
+            <th rowspan="2" style="border:solid;background: #92CFFF; text-align: center; width: 50px;">
                 <b>Invoice roll no</b>
             </th>
-            <th rowspan="2" style="border:solid;background: #92CFFF; text-align: center; ">
+            <th rowspan="2" style="border:solid;background: #92CFFF; text-align: center; width: 50px;">
                 <b>Mtr</b>
             </th>
-            <th rowspan="2" style="border:solid;background: #92CFFF; text-align: center; ">
+            <th rowspan="2" style="border:solid;background: #92CFFF; text-align: center; width: 80px;">
                 <b>Yds</b>
             </th>
-            <th rowspan="2" style="border:solid;background: #92CFFF; text-align: center; ">
+            <th rowspan="2" style="border:solid;background: #92CFFF; text-align: center; width: 50px;">
                 <b>Shade</b>
             </th>
-            <th rowspan="2" style="border:solid;background: #92CFFF; text-align: center; ">
+            <th rowspan="2" style="border:solid;background: #92CFFF; text-align: center; width: 50px;">
                 <b>Shrinkage Group</b>
             </th>
-            <th rowspan="2" style="border:solid;background: #92CFFF; text-align: center; ">
+            <th rowspan="2" style="border:solid;background: #92CFFF; text-align: center; width: 80px;">
                 <b>C/width</b>
             </th>
 
@@ -903,76 +903,76 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
                 <b>Wash {{ $i }}</b>
             </th>
             @endforeach
-            <th rowspan="2" style="background: #92d050;border:solid; text-align: center; ">
+            <th rowspan="2" style="background: #92d050;border:solid; text-align: center; width: 100px;">
                 <b>A/W shrinkage % Length</b>
             </th>
-            <th rowspan="2" style="background: #92d050;border:solid; text-align: center; ">
+            <th rowspan="2" style="background: #92d050;border:solid; text-align: center; width: 100px;">
                 <b>A/W shrinkage % Width</b>
             </th>
-            <th rowspan="2" style="border:solid;background: #92CFFF; text-align: center; ">
+            <th rowspan="2" style="border:solid;background: #92CFFF; text-align: center; width: 100px;">
                 <b>Remarks</b>
             </th>
         </tr>
         <tr>
             @foreach (range(1, $no_of_wash) as $i )
-            <th style="background: #00b0f0;border:solid; text-align: center; ">
+            <th style="background: #00b0f0;border:solid; text-align: center; width: 80px;">
                 <b>B/Wash Length</b>
             </th>
-            <th style="border:solid;background: #00b0f0; text-align: center; ">
+            <th style="border:solid;background: #00b0f0; text-align: center; width: 80px;">
                 <b>B/Wash Width</b>
             </th>
-            <th style="border:solid;background: #ffff00; text-align: center; ">
+            <th style="border:solid;background: #ffff00; text-align: center; width: 80px;">
                 <b>A/Wash Length</b>
             </th>
-            <th style="border:solid;background: #ffff00; text-align: center; ">
+            <th style="border:solid;background: #ffff00; text-align: center; width: 80px;">
                 <b>A/Wash Width</b>
             </th>
             @endforeach
         </tr>
         @else
         <tr>
-            <th style="border:solid;background: #92CFFF; text-align: center; ">
+            <th style="border:solid;background: #92CFFF; text-align: center; width: 150px;">
                 <b>ERP &amp; Factory Roll No</b>
             </th>
-            <th style="border:solid;background: #92CFFF; text-align: center; ">
+            <th style="border:solid;background: #92CFFF; text-align: center; width: 50px;">
                 <b>Invoice roll no</b>
             </th>
-            <th style="border:solid;background: #92CFFF; text-align: center; ">
+            <th style="border:solid;background: #92CFFF; text-align: center; width: 50px;">
                 <b>Mtr</b>
             </th>
-            <th style="border:solid;background: #92CFFF; text-align: center; ">
+            <th style="border:solid;background: #92CFFF; text-align: center; width: 80px;">
                 <b>Yds</b>
             </th>
-            <th style="border:solid;background: #92CFFF; text-align: center; ">
+            <th style="border:solid;background: #92CFFF; text-align: center; width: 50px;">
                 <b>Shade</b>
             </th>
-            <th style="border:solid;background: #92CFFF; text-align: center; ">
+            <th style="border:solid;background: #92CFFF; text-align: center; width: 50px;">
                 <b>Shrinkage Group</b>
             </th>
-            <th style="border:solid;background: #92CFFF; text-align: center; ">
+            <th style="border:solid;background: #92CFFF; text-align: center; width: 80px;">
                 <b>C/width</b>
             </th>
 
-            <th style="background: #00b0f0;border:solid; text-align: center; ">
+            <th style="background: #00b0f0;border:solid; text-align: center; width: 80px;">
                 <b>B/Wash Length</b>
             </th>
-            <th style="border:solid;background: #00b0f0; text-align: center; ">
+            <th style="border:solid;background: #00b0f0; text-align: center; width: 80px;">
                 <b>B/Wash Width</b>
             </th>
-            <th style="border:solid;background: #ffff00; text-align: center; ">
+            <th style="border:solid;background: #ffff00; text-align: center; width: 80px;">
                 <b>A/Wash Length</b>
             </th>
-            <th style="border:solid;background: #ffff00; text-align: center; ">
+            <th style="border:solid;background: #ffff00; text-align: center; width: 80px;">
                 <b>A/Wash Width</b>
             </th>
 
-            <th style="background: #92d050;border:solid; text-align: center; ">
+            <th style="background: #92d050;border:solid; text-align: center; width: 100px;">
                 <b>A/W shrinkage % Length</b>
             </th>
-            <th style="background: #92d050;border:solid; text-align: center; ">
+            <th style="background: #92d050;border:solid; text-align: center; width: 100px;">
                 <b>A/W shrinkage % Width</b>
             </th>
-            <th style="border:solid;background: #92CFFF; text-align: center; ">
+            <th style="border:solid;background: #92CFFF; text-align: center; width: 100px;">
                 <b>Remarks</b>
             </th>
         </tr>

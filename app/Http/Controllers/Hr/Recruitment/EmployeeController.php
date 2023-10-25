@@ -1226,10 +1226,14 @@ class EmployeeController extends Controller
 
 
             //check current station
+            $today = date('Y-m-d');
             $station= DB::table('hr_station AS s')
                     ->where('s.associate_id', $request->associate_id)
-                    ->whereDate('s.start_date', "<=", date('Y-m-d'))
-                    ->orWhereDate('s.end_date', ">=", date("Y-m-d"))
+                    ->whereDate('start_date', '<=', $today)
+                    ->where(function ($q) use ($today) {
+                        $q->whereDate('end_date', '>=', $today);
+                        $q->orWhereNull('end_date');
+                    })
                     ->select([
                         "s.associate_id",
                         "s.changed_floor",

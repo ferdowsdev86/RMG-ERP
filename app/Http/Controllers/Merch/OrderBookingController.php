@@ -1579,7 +1579,7 @@ class OrderBookingController extends Controller
                 ->whereIn('po_id', $getPoIds)
                 ->get();
 
-            $size_measurements = DB::table('mr_size_measurements')->orderByDesc('id')->get();
+            $size_measurements = DB::table('mr_size_measurements')->whereNull('deleted_at')->orderByDesc('id')->get();
 
             $booking_supplier_id = json_decode(json_encode($request->booking_supplier_id), FALSE);
             $booking_buyer_id = json_decode(json_encode($request->buyer_id), FALSE);
@@ -2304,10 +2304,9 @@ class OrderBookingController extends Controller
                     }else{
                         $size = $k;
                     }
-
-    
                     if ($style_reference) {
                         $measurement = $k || $k == '0' ? collect($size_measurements)->where('style_reference', $style_reference)->where('size', $size)->first() : '';
+                        // dd($measurement);
                         // dd($style_reference,collect($size_measurements)->where('style_reference', $style_reference),$size,$k);
                         // if($size == '3XL')
                         // {

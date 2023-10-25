@@ -759,8 +759,8 @@
                                 >
                                     <table
                                         style="
-                                            margin-top: 2in;
-                                            margin-left: 0.55in;
+                                            margin-top: 2.1in;
+                                            margin-left: 0.65in;
                                             width: 6.8in;
                                             font-weight: 600;
                                         "
@@ -790,7 +790,7 @@
                                         </tr>
                                         <tr
                                             style="
-                                                height: 1in;
+                                                height: 1.2in;
                                                 vertical-align: baseline;
                                             "
                                         >
@@ -799,6 +799,7 @@
                                                 style="
                                                     padding-top: 0.35in;
                                                     font-size: 10px;
+                                                    line-height: 1;
                                                 "
                                                 v-html="resultData.address"
                                             >
@@ -821,14 +822,14 @@
                                             <td
                                                 style="
                                                     width: 3in;
-                                                    font-size: 8px;
+                                                    font-size: 10px;
                                                     line-height: 1;
                                                 "
                                             >
                                                 <p
                                                     style="
                                                         text-align: center;
-                                                        font-size: 8px;
+                                                        font-size: 10px;
                                                     "
                                                 >
                                                     {{
@@ -836,14 +837,15 @@
                                                     }}
                                                     CTNS
                                                 </p>
-                                                <p
+                                                <br/>
+                                                <span
                                                     v-for="(
                                                         gd, gd_key
                                                     ) in Object.values(
                                                         resultData.garment_descriptions
                                                     )"
                                                     :key="gd_key"
-                                                    style="font-size: 8px"
+                                                    style="font-size: 10px"
                                                 >
                                                     {{ gd }}
                                                     <span
@@ -857,7 +859,7 @@
                                                                 Object.keys(
                                                                     resultData.garment_descriptions
                                                                 ).length
-                                                        "
+                                                        " style="font-size: 10px"
                                                         >,
                                                     </span>
                                                     <span v-else>
@@ -870,13 +872,14 @@
                                                                     Object.keys(
                                                                         resultData.garment_descriptions
                                                                     ).length
-                                                            "
+                                                            " style="font-size: 10px"
                                                         >
                                                             &
                                                         </span>
                                                     </span>
-                                                </p>
-                                                <p style="font-size: 8px">
+                                                </span>
+                                                <br/>
+                                                <!-- <p style="font-size: 10px"> -->
                                                     STYLE NO :
                                                     <span
                                                         v-for="(
@@ -885,7 +888,7 @@
                                                             resultData.clr_names
                                                         )"
                                                         :key="cl_key"
-                                                        style="font-size: 8px"
+                                                        style="font-size: 10px"
                                                     >
                                                         {{ clr_name }}
                                                         <span
@@ -899,7 +902,7 @@
                                                                     Object.keys(
                                                                         resultData.clr_names
                                                                     ).length
-                                                            "
+                                                            " style="font-size: 10px"
                                                             >,
                                                         </span>
                                                         <span v-else
@@ -914,14 +917,15 @@
                                                                         Object.keys(
                                                                             resultData.clr_names
                                                                         ).length
-                                                                "
+                                                                " style="font-size: 10px"
                                                             >
                                                                 &
                                                             </span>
                                                         </span>
                                                     </span>
-                                                </p>
-                                                <p style="font-size: 8px">
+                                                <!-- </p> -->
+                                                <br/>
+                                                <!-- <p style="font-size: 10px"> -->
                                                     PO NO :
                                                     <span
                                                         v-for="(
@@ -930,7 +934,7 @@
                                                             resultData.po_nos
                                                         )"
                                                         :key="PO_key"
-                                                        style="font-size: 8px"
+                                                        style="font-size: 10px"
                                                     >
                                                         {{ po_no }}
                                                         <span
@@ -944,7 +948,7 @@
                                                                     Object.keys(
                                                                         resultData.po_nos
                                                                     ).length
-                                                            "
+                                                            " style="font-size: 10px"
                                                             >,
                                                         </span>
                                                         <span v-else
@@ -959,13 +963,14 @@
                                                                         Object.keys(
                                                                             resultData.po_nos
                                                                         ).length
-                                                                "
+                                                                " style="font-size: 10px"
                                                             >
                                                                 &
                                                             </span>
                                                         </span>
                                                     </span>
-                                                </p>
+                                                <!-- </p> -->
+                                                <br/>
 
                                                 INVOICE NO :
                                                 {{ resultData.invoice_no }}

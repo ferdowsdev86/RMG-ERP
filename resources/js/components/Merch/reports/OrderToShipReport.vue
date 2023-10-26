@@ -26,8 +26,8 @@
                     </div>
                 </div>
             </div>
-            <div class="report-section-fixed" style="max-height: calc(100vh - 185px);overflow: auto;">
-                <div class="table-responsive" id="printArea">
+            <div class="report-section-fixed">
+                <div id="printArea"  style="max-height: calc(100vh - 185px);overflow: auto;">
                     <table class="table table-bordered table-hover table-head table-sm" border="1" cellpadding="5">
                         <thead>
                             <tr>
@@ -66,11 +66,11 @@
                                     <td style="text-align: center;">{{ order.order_delivery_date }}</td>
                                     <td style="text-align: center;">{{ order.order_qty }}</td>
                                     <td style="text-align: center;">{{ resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_cutting !== null ? resultData.order_po[order.order_id]?.po_cutting : 0 }}</td>
-                                    <td style="text-align: center;">{{ resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_sewing !== null ? resultData.order_po[order.order_id]?.po_sewing : 0 }}</td>
-                                    <td style="text-align: center;">{{ resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_wash !== null ? resultData.order_po[order.order_id]?.po_wash : 0 }}</td>
-                                    <td style="text-align: center;">{{ resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_finishing !== null ? resultData.order_po[order.order_id]?.po_finishing : 0 }}</td>
-                                    <td style="text-align: center;">{{ resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_packing !== null ? resultData.order_po[order.order_id]?.po_packing : 0 }}</td>
-                                    <td style="text-align: center;">{{ resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_ship_qty !== null ? resultData.order_po[order.order_id]?.po_ship_qty : 0 }}</td>
+                                    <td style="text-align: center;" :style="parseFloat(resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_sewing !== null ? resultData.order_po[order.order_id]?.po_sewing : 0) > parseFloat(resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_cutting !== null ? resultData.order_po[order.order_id]?.po_cutting : 0) ? 'background:#ffc8c8;' : ''">{{ resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_sewing !== null ? resultData.order_po[order.order_id]?.po_sewing : 0 }}</td>
+                                    <td style="text-align: center;" :style="parseFloat(resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_wash !== null ? resultData.order_po[order.order_id]?.po_wash : 0) > parseFloat(resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_sewing !== null ? resultData.order_po[order.order_id]?.po_sewing : 0) ? 'background:#ffc8c8;' : ''">{{ resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_wash !== null ? resultData.order_po[order.order_id]?.po_wash : 0 }}</td>
+                                    <td style="text-align: center;" :style="parseFloat(resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_finishing !== null ? resultData.order_po[order.order_id]?.po_finishing : 0) > parseFloat(resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_wash !== null ? resultData.order_po[order.order_id]?.po_wash : 0) ? 'background:#ffc8c8;' : ''">{{ resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_finishing !== null ? resultData.order_po[order.order_id]?.po_finishing : 0 }}</td>
+                                    <td style="text-align: center;" :style="parseFloat(resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_packing !== null ? resultData.order_po[order.order_id]?.po_packing : 0) > parseFloat(resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_finishing !== null ? resultData.order_po[order.order_id]?.po_finishing : 0) ? 'background:#ffc8c8;' : ''">{{ resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_packing !== null ? resultData.order_po[order.order_id]?.po_packing : 0 }}</td>
+                                    <td style="text-align: center;" :style="parseFloat(resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_ship_qty !== null ? resultData.order_po[order.order_id]?.po_ship_qty : 0) > parseFloat(resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_packing !== null ? resultData.order_po[order.order_id]?.po_packing : 0) ? 'background:#ffc8c8;' : ''">{{ resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_ship_qty !== null ? resultData.order_po[order.order_id]?.po_ship_qty : 0 }}</td>
                                     <td style="text-align: center;">{{ resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.sales_qty !== null ? resultData.order_po[order.order_id]?.sales_qty : 0 }}</td>
                                     <td style="text-align: right;">{{ resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.sales_value !== null ? resultData.order_po[order.order_id]?.sales_value : '0.00' }}</td>
                                 </tr>
@@ -856,11 +856,11 @@ export default {
     top:0 !important;
     z-index:999;
 } */
-/* .sticky-head2{
-    position: sticky !important;
-    top:50 !important;
+.sticky-head2{
+    position: sticky;
+    top:30px !important;
     z-index:999;
-} */
+}
 .report-section-fixed {
     height: calc(100vh - 185px);
     padding-bottom: 10px;

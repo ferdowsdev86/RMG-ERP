@@ -59,7 +59,7 @@
                     </div>
                 </div>
 
-                <div class="table-responsive">
+                <div class="table-responsive" style="height: calc(100vh - 250px) !important; ">
                     <table class="table table-hover table-bordered table-sm">
                         <thead>
                             <tr class="sticky-top">

@@ -1,5 +1,5 @@
 @extends('production.layout')
-@section('title', 'Cutting Production Report')
+@section('title', 'Defect Production Report')
 @section('main-content')
     <div class="main-content">
         <div class="main-content-inner">

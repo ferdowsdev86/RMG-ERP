@@ -95,8 +95,8 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->get('get-style-po-list', 'CuttingProductionReportController@getStylePO');
 
     // defect report
-    $router->get('report/defect-production', 'DailyProductionListController@defectIndex');
-    $router->get('report/defect-production-report', 'DailyProductionListController@defectReport');
+    $router->get('reports/defect-production', 'DailyProductionListController@defectIndex');
+    $router->get('reports/defect-production-report', 'DailyProductionListController@defectReport');
 
 });
 

@@ -832,7 +832,8 @@ class DailyProductionController extends Controller
 
     public function scanProcess()
     {
-        return view('production.daily-production.scan-process');
+        $data['defect_list'] = DB::table('pt_defect')->select('id', 'name')->where('status', 1)->orderBy('sl', 'asc')->get();
+        return view('production.daily-production.scan-process', compact('data'));
     }
 
     public function poData(Request $request)
@@ -932,6 +933,7 @@ class DailyProductionController extends Controller
             $resultData['daily_production_id'] = $dailyProd->id;
             $resultData['prod_count'] = $dailyProd->prod_qty;
             $resultData['defect_count'] = $dailyProd->defect_qty;
+            $resultData['reject_count'] = $dailyProd->reject_qty;
             // dd($resultData);
             $data['value'] = $resultData;
             $data['type'] = 'success';

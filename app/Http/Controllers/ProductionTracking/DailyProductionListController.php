@@ -14,7 +14,7 @@ use App\Models\Merch\PoSizeQty;
 
 use Barryvdh\DomPDF\Facade as PDF;
 use Illuminate\Http\Request;
-use Excel;
+use Excel, DB;
 
 class DailyProductionListController extends Controller
 {
@@ -155,39 +155,130 @@ class DailyProductionListController extends Controller
     }
     public function defectReport(Request $request)
     {
-        dd($request->all());
+        // dd($request->all());
         try {
-            $dailyProductionReport = DB::table('daily_productions as p')
+            $unit = unit_by_id();
+            $line = line_by_id();
+            $floor = floor_by_id();
+            $color = material_color_by_id();
+            $buyer = buyer_by_id();
+            $unitName = collect($unit)[$request->unit_id]['hr_unit_name']??'';
+            
+            if($request->floor_id==null){
+                $floorName = 'ALL FlOORS';
+            }
+            else{
+                $floorName = collect($floor)[$request->floor_id]['hr_floor_name'];
+            }
+
+            $defectList = DB::table('pt_defect')->select('id', 'name')->where('status', 1)->orderBy('sl', 'asc')->get()->keyBy('id');
+            $dailyProd = DB::table('daily_productions as p')
                 ->leftJoin('pt_sewing_daily_line_targets as pt','p.pt_daily_line_target_id', 'pt.id')
-                ->leftJoin('hr_unit as u','p.prod_unit_id', 'u.hr_unit_id')
-                ->leftJoin('hr_line as l','pt.hr_line_id', 'l.hr_line_id')
-                ->leftJoin('hr_floor as f','pt.hr_floor_id', 'f.hr_floor_id')
-                ->leftJoin('mr_operation as op','p.mr_operation_type_id', 'op.opr_id')
                 ->leftJoin('mr_style as s','p.stl_id', 's.stl_id')
                 ->leftJoin('mr_order_entry as oe','p.order_id', 'oe.order_id')
-                ->leftJoin('mr_purchase_order as po','p.po_id', 'po.po_id')
-                ->leftJoin('mr_material_color as mc','p.clr_id', 'mc.clr_id')
-                ->leftJoin('mr_buyer as b','oe.mr_buyer_b_id', 'b.b_id')
-                ->select('p.*','b.b_shortname','oe.mr_buyer_b_id','s.stl_no','oe.order_code','po.po_no','mc.clr_name','op.opr_name','po.po_ex_fty',DB::raw("CONCAT_WS('-',p.stl_id,p.order_id,p.po_id,p.clr_id,p.clr_qty) as group_key"))
+                ->select('p.id', 'p.prod_unit_id', 'p.stl_id', 'p.order_id', 'p.clr_id', 'p.clr_qty', 'p.prod_qty', 'p.defect_qty', 'p.reject_qty', 'p.prod_date','oe.mr_buyer_b_id','s.stl_no','oe.order_code', 'pt.hr_line_id')
+                ->where('p.defect_qty', '>', 0)
                 ->when($request->unit_id, function($q) use ($request){
                     $q->where('p.prod_unit_id',$request->unit_id);
                 })
                 ->when($request->production_date, function($q) use ($request){
-                    $q->where('pt.production_date',$request->production_date);
+                    $q->where('p.prod_date',$request->production_date);
                 })
-                ->when($request->floor_id, function($q) use ($request){
+                ->when(isset($request->floor_id) && $request->floor_id!=null, function($q) use ($request){
                     $q->where('pt.hr_floor_id',$request->floor_id);
                 })
-                ->when(count($request->po_ids) > 0, function($q) use ($request){
+                ->when(isset($request->po_ids) && count($request->po_ids) > 0, function($q) use ($request){
                     $q->whereIn('p.po_id',$request->po_ids);
                 })
-                ->when(count($request->stl_ids) > 0, function($q) use ($request){
+                ->when(isset($request->stl_ids) && count($request->stl_ids) > 0, function($q) use ($request){
                     $q->whereIn('p.stl_id',$request->stl_ids);
                 })
-                ->where('p.mr_operation_type_id',1)
+                ->where('p.mr_operation_type_id',2)
                 ->where('p.status','Out')
-                ->groupBy('group_key');
-            dd($dailyProductionReport);
+                ->get()
+                ->toArray();
+            // dd($dailyProd);
+            $dailyProdIds = array_unique(array_column($dailyProd, 'id'));
+            $orderWiseReport = collect($dailyProd)->groupBy('order_id', true);
+            $defectProd = DB::table('pt_prod_defect as p')
+                ->select('p.id', 'p.production_date', 'p.defect_point', 'po.order_id', 'p.type', 'p.created_at', DB::raw('HOUR(p.created_at)-7 as hour'))
+                ->leftJoin('daily_productions as po','p.daily_production_id', 'po.id')
+                ->whereIn('daily_production_id', $dailyProdIds)
+                ->where('p.production_date',$request->production_date)
+                ->get()
+                ->groupBy('order_id', true);
+            // dd($defectProd);
+            $passProd = DB::table('hourly_production_outputs as p')
+                ->select('p.id', 'p.production_date', 'p.nth_hour', 'p.prod_qty', 'po.order_id', 'p.created_at')
+                ->leftJoin('daily_productions as po','p.daily_production_id', 'po.id')
+                ->whereIn('daily_production_id', $dailyProdIds)
+                ->where('p.production_date',$request->production_date)
+                ->get()
+                ->groupBy('order_id', true);
+            $orderWiseReport = collect($orderWiseReport)->map(function($prod)use($passProd, $defectProd, $unit, $line, $color, $buyer){
+                $p = (object)[];
+                $p = clone $prod->first();
+                $defect = [];
+                $reject = [];
+                if(isset($defectProd[$p->order_id])){
+                    $defect = collect($defectProd[$p->order_id])->where('type', 1);
+                    $reject = collect($defectProd[$p->order_id])->where('type', 2);
+                }
+                // dd($defect, $reject);
+                $pass = $passProd[$p->order_id]??[];
+                $p->unit_name = $unit[$p->prod_unit_id]['hr_unit_name']??'';
+                $p->line_name = $line[$p->hr_line_id]['hr_line_name']??'';
+                $p->buyer_name = $buyer[$p->mr_buyer_b_id]->b_shortname??'';
+                $p->clr_qty = $prod->sum('clr_qty')??0;
+                $p->prod_qty = $prod->sum('prod_qty')??0;
+                $p->defect_qty = $prod->sum('defect_qty')??0;
+                $p->reject_qty = $prod->sum('reject_qty')??0;
+                $passMaxHour = (int)collect($pass)->max('nth_hour')??0;
+                $p->pass_hour = collect($pass)->groupBy('nth_hour', true)->map(function($h){
+                    return $h->sum('prod_qty')??0;
+                });
+                $p->reject_hour = collect($reject)->groupBy('hour', true)->map(function($h){
+                    return $h->count()??0;
+                });
+                $p->defect_hour = collect($defect)->groupBy('hour', true)->map(function($h){
+                    $hour = (object)[];
+                    $hour->count = $h->count();
+                    $hourDefe = [];
+                    foreach ($h as $key => $d) {
+                        $defectData = json_decode($d->defect_point);
+                        foreach ($defectData as $key => $value) {
+                            $hourDefe[]['category'] = $value;
+                        }
+                        /*dd($hourDefe);
+                        if(count($hourDefe) == 0){
+                            $hourDefe = json_decode($d->defect_point);
+                        }else{
+                            $hourDefe = array_merge($hourDefe, json_decode($d->defect_point));
+                        }*/
+                    }
+                    $hour->category = collect($hourDefe)->groupBy('category', true)->map(function($hdp, $key){
+                        return $hdp->count()??0;
+                        /*$hdv = (object)[];
+                        $hdv->name = $key;
+                        $hdv->count = $hdp->count()??0;
+                        return $hdv;*/
+                    });
+                    return $hour;
+                });
+
+                $defectMaxHour = array_keys($p->defect_hour->toArray());
+                $defectMaxHour = max($defectMaxHour);
+                $p->max_hour = $passMaxHour > $defectMaxHour?$passMaxHour:$defectMaxHour;
+                // dd($passMaxHour, $defectMaxHour);
+                return $p;
+            });
+            $headerData =  ['unit_name'=>$unitName, 'production_date'=>date("d-M-Y", strtotime($request->production_date)),'floor_name'=>$floorName];
+            $maxHour = collect($orderWiseReport)->max('max_hour');
+            $getHour = range(1, $maxHour);
+            // dd($orderWiseReport);
+            $dailyProductionReportContentView = view('production.report.defect-production-report', compact('orderWiseReport','headerData', 'defectList', 'getHour'))->render();
+
+            $data['value'] = $dailyProductionReportContentView;
             $data['type'] = 'success';
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();

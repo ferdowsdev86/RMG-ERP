@@ -67,7 +67,7 @@
                                 <th scope="col" class="t_head" colspan="2">SMV</th>
                                 <th scope="col" class="t_head" colspan="7">Plan</th>
                                 <th scope="col" class="t_head" colspan="6">Total Worker Present</th>
-                                <th scope="col" class="t_head" colspan="8">
+                                <th scope="col" class="t_head" colspan="9">
                                     Productivity & Efficiency
                                 </th>
                                 <th scope="col" class="t_head" colspan="5">Profit Margin</th>
@@ -104,6 +104,7 @@
                                 <th scope="col" class="t_head">Day Man Hour</th>
                                 <th scope="col" class="t_head">Day SAH</th>
                                 <th scope="col" class="t_head">Efficiency %</th>
+                                <th scope="col" class="t_head">Avg. Efficiency %</th>
                                 <th scope="col" class="t_head">CPM ($)</th>
                                 <th scope="col" class="t_head">Line Cost as per CPM</th>
                                 <th scope="col" class="t_head">Line Earn as per CM</th>
@@ -202,7 +203,12 @@
                                                             parseFloat(item.stl_smv))) / 60).toFixed(2)
                                                 }}
                                             </td>
-                                            <td>{{ parseFloat(item.efficiency_percentage).toFixed(2) }}%</td>
+                                            <td>{{ calculateEfficiency(line_data,item) }}%</td>
+                                            <!-- <td>{{ parseFloat(item.efficiency_percentage).toFixed(2) }}%</td> -->
+               
+                                            <td :rowspan="total_line_span_count(line_data)">
+                                                {{ avgEffeciency(line_data) }}%
+                                            </td>
                                             <td>
                                                 {{
                                                     parseFloat((item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm)) /
@@ -304,7 +310,10 @@
                                                             parseFloat(item.stl_smv))) / 60).toFixed(2)
                                                 }}
                                             </td>
-                                            <td>{{ parseFloat(item.efficiency_percentage).toFixed(2) }}%</td>
+                                            <td>{{ calculateEfficiency(line_data,item) }}%</td>
+                                            <!-- <td :rowspan="total_line_span_count(line_data)">
+                                                {{ avgEffeciency(line_data) }}%
+                                            </td> -->
                                             <td>
                                                 {{
                                                     parseFloat((item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm)) /
@@ -964,6 +973,33 @@ export default {
                     console.log(err);
                 });
         },
+        calculateEfficiency(line_data,item)
+        {
+            let sah = parseFloat(((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ?
+                                                        0 : parseFloat(item.out_d_p_prod_qty)) *
+                                                        (item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
+                                                            parseFloat(item.stl_smv))) / 60).toFixed(2);
+            // sah = sah > 0 ? this.roundUpToTwoDecimalPlaces(sah) : 0;
+            // console.log(sah);                                        
+            let total_qty = line_data.flat(1).reduce((total, item) => parseInt(total) + parseInt(item['out_d_p_prod_qty'] || 0), 0);
+            let avg_hour_per_pc = parseInt(total_qty) > 0 ? parseFloat(item.total_man_hrs) / parseInt(total_qty) : 0;
+            let each_item_total_hours = parseFloat(avg_hour_per_pc) * parseInt(item['out_d_p_prod_qty'] || 0);
+            let efficiency_percentage = each_item_total_hours > 0 ? parseFloat((sah / each_item_total_hours) * 100) : 0;
+
+            item.efficiency_percentage = efficiency_percentage.toFixed(2);
+            // console.log(`SAH: ${sah}\nman_hr: ${item.total_man_hrs}\nqty: ${item['out_d_p_prod_qty']}\ntotal_qty: ${total_qty}\navg_hour_per_pc: ${avg_hour_per_pc}\neach_item_total_hours: ${each_item_total_hours}\nperc: ${item.efficiency_percentage}\n\n`);
+            return item.efficiency_percentage;
+        },
+        avgEffeciency(line_data)
+        {
+            let total_effeciency = line_data.flat(1).reduce((total, item) => parseFloat(total) + parseFloat(item['efficiency_percentage'] || 0), 0);
+            // console.log(total_effeciency,line_data.flat(1).length);
+            return line_data.flat(1).length > 0 ? (parseFloat(total_effeciency) / line_data.flat(1).length).toFixed(2) : 0;
+        },
+        // roundUpToTwoDecimalPlaces(number) {
+        //     const factor = 100; // 10^2 for two decimal places
+        //     return Math.ceil(number * factor) / factor;
+        // }
     },
 };
 </script>

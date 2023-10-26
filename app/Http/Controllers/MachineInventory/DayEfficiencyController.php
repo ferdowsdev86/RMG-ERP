@@ -17,7 +17,7 @@ class DayEfficiencyController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function index()
-    {
+    { 
         $data['units'] = unit_by_id();
         $data['auth_user_unit'] = auth()->user()->employee->as_unit_id ?? null;
         return view('machine_inventory/day_efficiency/index', compact('data'));
@@ -173,6 +173,7 @@ class DayEfficiencyController extends Controller
             })->values();
             return $q;
         })->values();
+        // dd($line_target_data);
         $data['value'] = $line_target_data;
         $data['unit_name'] = isset($fields->unit_id) ? unit_by_id()[$fields->unit_id]['hr_unit_short_name'] : null;
         $data['production_date'] = $fields->production_date;

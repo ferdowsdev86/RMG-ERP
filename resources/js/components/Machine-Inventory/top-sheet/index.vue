@@ -34,7 +34,7 @@
             </div>
         </div>
 
-        <div class="panel panel-info">
+        <div class="panel panel-info" id="report-section-container">
             <div class="panel-body">
                 <div class="row" v-if="loading">
                     <div class="col">
@@ -57,85 +57,69 @@
                     </div>
                 </div>
                 <div v-else class="row">
-                    <div class="col-md-12 pb-5">
+                    <div class="col-md-12 pb-1">
                         <div class="panel" style="border:1px solid #dee2e6;border-radius:0 !important;">
                             <div class="panel-heading text-center bg-primary">
                                 <h4 class="font-weight-bold text-white">Sewing Production & Efficiency Dashboard</h4>
                             </div>
                             <div class="panel-body" style="border-radius:0 !important;">
                                 <div class="row" style="margin-left:-20px !important;margin-right:-20px !important;">
-                                    <div class="col-md-12"
-                                        style="display:flex;justify-content:space-between;flex-wrap: wrap;border-bottom:1px solid #dee2e6;padding:5px;">
-                                        <div><b>Month: </b>
-                                            {{ input_field.production_date ? dateFormatMonth(input_field.production_date) : '' }}
-                                        </div>
-                                        <div><b>Duration:
-                                            </b>{{ input_field.production_date ? dateFormat(input_field.production_date) : '' }}
-                                            to
-                                            {{ input_field.production_date ? dateFormat(input_field.production_date) : '' }}
-                                        </div>
-                                    </div>
-                                    <div class="col-md-12"
-                                        style="display:flex;justify-content:space-between;flex-wrap: wrap;border-bottom:1px solid #dee2e6;padding:5px;">
-                                        <div><b>Manpower Budget: </b> Person</div>
-                                        <div><b>Preset: </b> Person</div>
-                                        <div><b>Deviation: </b> Person</div>
-                                    </div>
+                                
                                     <div class="col-md-12">
                                         <div class="row">
-                                            <div class="col-md-2" style="display:flex;flex-direction:column;">
+                                            <div class="p-2" style="width:10%;display:flex;flex-direction:column;">
                                                 <div class="panel text-center"
                                                     style="width:100%;box-shadow: 0 1px 3px 0 rgba(0,0,0,0.5);border-radius: 10px;">
                                                     <div class="panel-heading  bg-primary text-center"
-                                                        style="padding-top: 10px;height: 40px;border-radius: 10px 10px 0 0;">
+                                                        style="padding-top: 7px;height: 30px;border-radius: 10px 10px 0 0;">
                                                         <h6 class="mb-3 font-weight-bold text-white"
-                                                            style="font-size: 12px;color: black;">Plan Target Qty</h6>
+                                                            style="font-size: 10px;color: black;">Plan Target Qty</h6>
                                                     </div>
                                                     <div class="panel-body text-center"
-                                                        style="padding-top: 8px;height: 50px;"><b
-                                                            style="font-size:20px;">{{ input_field.total_day_plan_target }}</b>
+                                                        style="padding-top: 5px;height: 40px;"><b
+                                                            style="font-size:15px;">{{ input_field.total_day_plan_target }}</b>
                                                     </div>
                                                 </div>
                                                 <div class="panel text-center"
                                                     style="width:100%;box-shadow: 0 1px 3px 0 rgba(0,0,0,0.5);border-radius: 10px;">
                                                     <div class="panel-heading  bg-primary text-center"
-                                                        style="padding-top: 10px;height: 40px;border-radius: 10px 10px 0 0;">
+                                                        style="padding-top: 7px;height: 30px;border-radius: 10px 10px 0 0;">
                                                         <h6 class="mb-3 font-weight-bold text-white"
-                                                            style="font-size: 12px;color: black;">Achievement Qty</h6>
+                                                            style="font-size: 10px;color: black;">Achievement Qty</h6>
                                                     </div>
                                                     <div class="panel-body text-center"
-                                                        style="padding-top: 8px;height: 50px;"><b
-                                                            style="font-size:20px;">{{ input_field.total_day_output }}</b>
+                                                        style="padding-top: 5px;height: 40px;"><b
+                                                            style="font-size:15px;">{{ input_field.total_day_output }}</b>
                                                     </div>
                                                 </div>
                                                 <div class="panel text-center"
                                                     style="width:100%;box-shadow: 0 1px 3px 0 rgba(0,0,0,0.5);border-radius: 10px;">
                                                     <div class="panel-heading  bg-primary text-center"
-                                                        style="padding-top: 10px;height: 40px;border-radius: 10px 10px 0 0;">
+                                                        style="padding-top: 7px;height: 30px;border-radius: 10px 10px 0 0;">
                                                         <h6 class="mb-3 font-weight-bold text-white"
-                                                            style="font-size: 12px;color: black;">Deviation Qty</h6>
+                                                            style="font-size: 10px;color: black;">Deviation Qty</h6>
                                                     </div>
                                                     <div class="panel-body text-center"
-                                                        style="padding-top: 8px;height: 50px;"><b
-                                                            style="font-size:20px;">{{ input_field.total_day_plan_target - input_field.total_day_output }}</b>
+                                                        style="padding-top: 5px;height: 40px;"><b
+                                                            style="font-size:15px;">{{ input_field.total_day_plan_target - input_field.total_day_output }}</b>
                                                     </div>
                                                 </div>
                                                 <div class="panel text-center"
                                                     style="width:100%;box-shadow: 0 1px 3px 0 rgba(0,0,0,0.5);border-radius: 10px;">
                                                     <div class="panel-heading  bg-primary text-center"
-                                                        style="padding-top: 10px;height: 40px;border-radius: 10px 10px 0 0;">
+                                                        style="padding-top: 7px;height: 30px;border-radius: 10px 10px 0 0;">
                                                         <h6 class="mb-3 font-weight-bold text-white"
-                                                            style="font-size: 12px;color: black;">Eff. Achievement</h6>
+                                                            style="font-size: 10px;color: black;">Eff. Achievement</h6>
                                                     </div>
                                                     <div class="panel-body text-center"
-                                                        style="padding-top: 8px;height: 50px;"><b
-                                                            style="font-size:20px;">{{ input_field.total_day_avg_eff }}%</b>
+                                                        style="padding-top: 5px;height: 40px;"><b
+                                                            style="font-size:15px;">{{ input_field.total_day_avg_eff }}%</b>
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-md-10">
-                                                <div class="row">
-                                                    <div class="col-md-8">
+                                            <div class="p-2" style="width:90%;">
+                                                <div class="row px-2">
+                                                    <div class="p-2" style="width:45%;">
                                                         <div class="panel"
                                                             style="box-shadow: 0 1px 3px 0 rgba(0,0,0,0.5);border-radius: 10px;">
                                                             <div class="panel-heading  bg-primary text-center"
@@ -145,12 +129,12 @@
                                                                     Production Target vs Achievement</h6>
                                                             </div>
                                                             <div class="panel-body">
-                                                                <div ref="barChart" style="width: 100%; height: 335px;">
+                                                                <div ref="barChart" style="width: 100%; height: 257px;">
                                                                 </div>
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <div class="col-md-4">
+                                                    <div class="p-2" style="width:30%;">
                                                         <div class="panel"
                                                             style="box-shadow: 0 1px 3px 0 rgba(0,0,0,0.5);border-radius: 10px;">
                                                             <div class="panel-heading  bg-primary text-center"
@@ -160,10 +144,30 @@
                                                                     Cost ({{ input_field.unit_name }})</h6>
                                                             </div>
                                                             <div class="panel-body">
-                                                                <div ref="pieChart" style="width: 100%; height: 335px;">
+                                                                <div ref="pieChart" style="width: 100%; height: 257px;">
                                                                 </div>
                                                             </div>
                                                         </div>
+                                                    </div>
+                                                    <div class="p-2" style="width:25%;">
+                                                        <div class="panel"  style="box-shadow: 0 1px 3px 0 rgba(0,0,0,0.5);border-radius: 10px;">
+                                                            <div class="panel-heading  bg-primary text-center"
+                                                                style="padding-top: 10px;height: 40px;border-radius: 10px 10px 0 0;"></div>
+                                                            <div class="panel-body" style=" height: 287px;">
+                                                                <div><b>Month: </b>
+                                                                    {{ input_field.production_date ? dateFormatMonth(input_field.production_date) : '' }}
+                                                                </div>
+                                                                <div><b>Duration:
+                                                                    </b>{{ input_field.production_date ? dateFormat(input_field.production_date) : '' }}
+                                                                    to
+                                                                    {{ input_field.production_date ? dateFormat(input_field.production_date) : '' }}
+                                                                </div>
+                                                                <div><b>Manpower Budget: </b> Person</div>
+                                                                <div><b>Preset: </b> Person</div>
+                                                                <div><b>Deviation: </b> Person</div>
+                                                            </div>
+                                                        </div>
+                                                        
                                                     </div>
                                                 </div>
                                             </div>
@@ -173,18 +177,16 @@
                                                 <div class="col-md-12"></div>
                                             </template>
                                             <template v-else>
-                                                <div class="col-md-12 p-2"
-                                                    style="display:flex;justify-content:space-between;flex-wrap: wrap;">
+                                                <div class="col-md-12 pt-0 px-2 pb-2"
+                                                    style="display:flex;justify-content:space-between;" :style="`${ input_field.data.length > 6 ? 'flex-warp:wrap;' : ''}`">
                                                     <template v-for="(item, i) in input_field.data">
                                                         <div class="text-center font-weight-bold p-0 m-2" :key="i"
                                                             style="box-shadow: 0 1px 3px 0 rgba(0,0,0,0.5);border-radius: 10px;"
-                                                            :style="`width:${100/input_field.data.length}`">
+                                                            :style="`width:${ input_field.data.length > 6 ? 15 : (100/ input_field.data.length)}%;`">
                                                             <div class="panel">
                                                                 <div class="panel-heading bg-primary"
                                                                     style="padding-top: 10px;height: 40px;border-radius: 10px 10px 0 0;">
-                                                                    <h6 class="mb-3 font-weight-bold text-white"
-                                                                        style="font-size: 12px;color: black;">Eff.
-                                                                        Achievement-{{ item.hr_floor_name }}</h6>
+                                                                    <h6 class="mb-3 font-weight-bold text-white" style="font-size: 10px;color: black;">Eff. Achievement-{{ item.hr_floor_name }}</h6>
                                                                 </div>
                                                                 <div class="panel-body">
                                                                     <svg :width="width" :height="height"
@@ -201,8 +203,8 @@
                                                                             :stroke-dashoffset="circumference * (1 - Math.round(item.eff_day)/100)">
                                                                         </circle>
                                                                         <text :x="radius" :y="5" text-anchor="middle"
-                                                                            dy=".5em" fill="#333"
-                                                                            :style="{ fontSize: '24px' }"
+                                                                            dy="2.1em" fill="#333"
+                                                                            :style="{ fontSize: '16px' }"
                                                                             transform="rotate(90, 40, 40)">
                                                                             {{ Math.round(item.eff_day) }}%
                                                                         </text>
@@ -378,11 +380,11 @@ export default {
                 total_cost_mtd:0,
                 total_day_avg_eff:0,
             },
-            width:150,
-            height:150,
-            size: 100,
-            radius: 75,
-            strokeWidth: 25,
+            width:100,
+            height:100,
+            size: 80,
+            radius: 50,
+            strokeWidth: 15,
             color: '#089bab', // Green color, change as needed
             progress: 40, // Change this to update the progress
 
@@ -433,7 +435,12 @@ export default {
                         }
                     })
                     .then(function (response) {
-                        
+                        $("html, body").animate(
+                            {
+                                scrollTop: $("#report-section-container").offset().top - 50,
+                            },
+                            1500
+                        );
                         self.input_field.unit_name = response.data.unit_name;
                         self.input_field.production_date = response.data.production_date;
                         self.input_field.unit_id = self.fields.unit_id;
@@ -444,10 +451,10 @@ export default {
                         self.input_field.total_cost_mtd = response.data.total_cost_mtd;
                         self.input_field.total_day_avg_eff = response.data.total_day_avg_eff;
                         // self.loading = false;
-                        if(response.data.bar_chart.length > 0)
-                        {
+                        // if(response.data.bar_chart.length > 0)
+                        // {
                             self.barChart(response.data.bar_chart);
-                        }
+                        // }
                         self.pieChart();
                         
                     });
@@ -558,7 +565,7 @@ export default {
                     {
                         name: 'Data',
                         type: 'pie',
-                        radius: '80%', // You can adjust the radius as needed
+                        radius: '90%', // You can adjust the radius as needed
                         center: ['50%', '50%'],
                         data: pieChartData.map(item => ({
                             value: item.value,

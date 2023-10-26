@@ -8937,6 +8937,7 @@ catch(e) {
     increment: function increment(action_type) {
       var _this = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
+        var flag;
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) {
             switch (_context.prev = _context.next) {
@@ -8947,9 +8948,20 @@ catch(e) {
                 }
                 return _context.abrupt("return");
               case 4:
+                flag = 0;
+                if (action_type == '2') {
+                  if (!confirm("Are you sure you rejected the product?")) {
+                    flag = 1;
+                  }
+                }
+                if (!(flag == 0)) {
+                  _context.next = 11;
+                  break;
+                }
                 _this.check_rec = _this.po_info.po_id + '-' + _this.po_info.sl;
                 $(".app-loader").show();
-                axios.post("".concat(_this.url, "/production-tracking/hourly-production-outputs/increment"), {
+                _context.next = 11;
+                return axios.post("".concat(_this.url, "/production-tracking/hourly-production-outputs/increment"), {
                   daily_production_id: _this.po_info.daily_production_id,
                   production_date: _this.po_info.production_date,
                   line_id: _this.po_info.line_id,
@@ -8979,7 +8991,7 @@ catch(e) {
                   $('#file-details').modal('hide');
                   _this.isRequestOpen = true;
                 });
-              case 7:
+              case 11:
               case "end":
                 return _context.stop();
             }

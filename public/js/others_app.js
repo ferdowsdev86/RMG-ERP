@@ -32117,7 +32117,10 @@ var render = function render() {
   }, [_c("i", {
     staticClass: "fa fa-file-excel-o"
   })])])])])]), _vm._v(" "), _c("div", {
-    staticClass: "table-responsive"
+    staticClass: "table-responsive",
+    staticStyle: {
+      height: "calc(100vh - 250px) !important"
+    }
   }, [_c("table", {
     staticClass: "table table-hover table-bordered table-sm"
   }, [_vm._m(1), _vm._v(" "), _c("tbody", [_vm.input_field.data.length == 0 ? _c("tr", [_c("td", {
@@ -34859,7 +34862,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-md-2",
+    staticClass: "col-md-2 pb-2",
     staticStyle: {
       display: "flex",
       "flex-direction": "column"
@@ -34874,8 +34877,8 @@ var render = function render() {
   }, [_vm._m(4), _vm._v(" "), _c("div", {
     staticClass: "panel-body text-center",
     staticStyle: {
-      "padding-top": "8px",
-      height: "50px"
+      "padding-top": "3px",
+      height: "40px"
     }
   }, [_c("b", {
     staticStyle: {
@@ -34891,8 +34894,8 @@ var render = function render() {
   }, [_vm._m(5), _vm._v(" "), _c("div", {
     staticClass: "panel-body text-center",
     staticStyle: {
-      "padding-top": "8px",
-      height: "50px"
+      "padding-top": "3px",
+      height: "40px"
     }
   }, [_c("b", {
     staticStyle: {
@@ -34908,8 +34911,8 @@ var render = function render() {
   }, [_vm._m(6), _vm._v(" "), _c("div", {
     staticClass: "panel-body text-center",
     staticStyle: {
-      "padding-top": "8px",
-      height: "50px"
+      "padding-top": "3px",
+      height: "40px"
     }
   }, [_c("b", {
     staticStyle: {
@@ -34925,15 +34928,15 @@ var render = function render() {
   }, [_vm._m(7), _vm._v(" "), _c("div", {
     staticClass: "panel-body text-center",
     staticStyle: {
-      "padding-top": "8px",
-      height: "50px"
+      "padding-top": "3px",
+      height: "40px"
     }
   }, [_c("b", {
     staticStyle: {
       "font-size": "20px"
     }
   }, [_vm._v(_vm._s(_vm.input_field.total_day_avg_eff) + "%")])])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-10"
+    staticClass: "col-md-10 pb-2"
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
@@ -34950,7 +34953,7 @@ var render = function render() {
     ref: "barChart",
     staticStyle: {
       width: "100%",
-      height: "335px"
+      height: "257px"
     }
   })])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-4"
@@ -34979,14 +34982,14 @@ var render = function render() {
     ref: "pieChart",
     staticStyle: {
       width: "100%",
-      height: "335px"
+      height: "257px"
     }
   })])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "row mt-0"
   }, [_vm.input_field.data.length == 0 ? [_c("div", {
     staticClass: "col-md-12"
   })] : [_c("div", {
-    staticClass: "col-md-12 p-2",
+    staticClass: "col-md-12 pt-0 px-2 pb-2",
     staticStyle: {
       display: "flex",
       "justify-content": "space-between",
@@ -35000,7 +35003,7 @@ var render = function render() {
         "box-shadow": "0 1px 3px 0 rgba(0,0,0,0.5)",
         "border-radius": "10px"
       },
-      style: "width:".concat(100 / _vm.input_field.data.length)
+      style: "width:".concat(100 / _vm.input_field.data.length, "%;")
     }, [_c("div", {
       staticClass: "panel"
     }, [_c("div", {
@@ -35171,8 +35174,8 @@ var staticRenderFns = [function () {
   return _c("div", {
     staticClass: "panel-heading bg-primary text-center",
     staticStyle: {
-      "padding-top": "10px",
-      height: "40px",
+      "padding-top": "5px",
+      height: "30px",
       "border-radius": "10px 10px 0 0"
     }
   }, [_c("h6", {
@@ -35188,8 +35191,8 @@ var staticRenderFns = [function () {
   return _c("div", {
     staticClass: "panel-heading bg-primary text-center",
     staticStyle: {
-      "padding-top": "10px",
-      height: "40px",
+      "padding-top": "5px",
+      height: "30px",
       "border-radius": "10px 10px 0 0"
     }
   }, [_c("h6", {
@@ -35205,8 +35208,8 @@ var staticRenderFns = [function () {
   return _c("div", {
     staticClass: "panel-heading bg-primary text-center",
     staticStyle: {
-      "padding-top": "10px",
-      height: "40px",
+      "padding-top": "5px",
+      height: "30px",
       "border-radius": "10px 10px 0 0"
     }
   }, [_c("h6", {
@@ -35222,8 +35225,8 @@ var staticRenderFns = [function () {
   return _c("div", {
     staticClass: "panel-heading bg-primary text-center",
     staticStyle: {
-      "padding-top": "10px",
-      height: "40px",
+      "padding-top": "5px",
+      height: "30px",
       "border-radius": "10px 10px 0 0"
     }
   }, [_c("h6", {

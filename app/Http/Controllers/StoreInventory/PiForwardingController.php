@@ -60,10 +60,10 @@ class PiForwardingController extends Controller
                 ->where('a.status', 1)
                 ->where('a.c_n_b_approval', 1)
                 ->where('a.pi_category', 'Local')
-                ->where(function ($query) {
-                    $query->whereNull('ic.id')
-                        ->orWhereNull('im.delivery');
-                })
+                // ->where(function ($query) {
+                //     $query->whereNull('ic.id')
+                //         ->orWhereNull('im.delivery');
+                // })
                 ->orderBy('a.id', 'DESC')
                 ->get()->toArraY();
             //already exist on direct gate in local pi

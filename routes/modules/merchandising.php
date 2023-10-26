@@ -9,6 +9,9 @@ Route::group(['prefix' => 'merchandising', 'namespace' => 'Merch'], function () 
     Route::get('/', 'DashboardController@index')->middleware(['permission:Manage Dashboard']);
     // Route::get('/', 'DashboardController@barChart');
 });
+Route::group(['prefix' => 'dashboard', 'namespace' => 'Merch'], function () {
+    Route::get('unit-wise-summary', 'DashboardController@unit_wise_summary_data');
+});
 
 Route::get('verify-style-costing-approval-url', 'Merch\Style\StyleApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
 Route::get('verify-order-costing-approval-url', 'Merch\Orders\OrderCostingApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
@@ -963,6 +966,7 @@ Route::get('merch/reports/builder/capacity_utilization_order_details_report_data
 Route::get('merch/reports/builder/capacity_utilization_order_po_details_report_data', 'Merch\Reports\ReportBuilderController@capacity_utilization_order_po_details_report_data');
 Route::get('merch/reports/builder/bom_monitoring_booking_data/{order_id}/{bm_cost_bk_id}', 'Merch\Reports\ReportBuilderController@bom_monitoring_booking_data');
 Route::get('merch/reports/builder/order-bom-details/{order_id}', 'Merch\Reports\ReportBuilderController@orderBomDetailReport');
+Route::post('merch/reports/builder/order-item-details', 'Merch\Reports\ReportBuilderController@orderItemDetailReport');
 //Query
 Route::group(['prefix' => 'merch/query/', 'namespace' => 'Merch\Query'], function () {
 

@@ -19,14 +19,16 @@
                 <div class="panel panel-success h-min-400">
                     <div class="panel-body">
                         <div class="">
-                            
+                            <merch-dashboard :attributes="{{ json_encode($data) }}" />
                         </div> 
                     </div>
                 </div>
             </div>
         </div>
     </div>
-   @push('js')
-      
-   @endpush 
+   
 @endsection
+
+@push('js')
+      
+@endpush 

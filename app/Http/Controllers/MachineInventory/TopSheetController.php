@@ -173,11 +173,13 @@ class TopSheetController extends Controller
             $d['day_working_hour'] = $hour_data[0] . '.' . (int)ceil(($d['day_working_hour'] - $hour_data[0]) * 60);
             $d['plan_target'] = $plan_target;
             $d['output_qty'] = isset($q->groupBy('d_p_status')['Out']) ? $q->groupBy('d_p_status')['Out']->sum('d_p_prod_qty') : 0;
+            $d['day_dev'] = ($d['output_qty'] ?? 0) - ($d['plan_target'] ?? 0);
 
             $d['day_man_hrs'] =  ($man_hrs  / 60);
             $d['without_minute_day_man_hrs'] = $d['day_man_hrs'];
             $day_man_hour_data = explode(".", $d['day_man_hrs']) ?? 0;
             $d['day_man_hrs'] = $day_man_hour_data[0] . '.' . (int)ceil(($d['day_man_hrs'] - $day_man_hour_data[0]) * 60);
+
 
             $style_wise_item = $q->groupBy('stl_id');
             $production_smv = 0;
@@ -189,7 +191,7 @@ class TopSheetController extends Controller
             $d['day_achieve_sah'] = ($production_smv / $style_wise_item->count()) * $d['output_qty'] / 60;
             $d['day_achieve_sah'] = number_format((float) ($d['day_achieve_sah']), 2, '.', '');
 
-
+            $d['eff_day'] = $d['without_minute_day_man_hrs'] > 0 ? number_format($d['day_achieve_sah'] / $d['without_minute_day_man_hrs'] * 100,2,'.','') : 0;
 
             //monthly calculation
             $monthly_data = $monthly_line_target_data[$q[0]->hr_floor_name];
@@ -209,6 +211,7 @@ class TopSheetController extends Controller
             $d['monthly_day_working_hour'] = $monthly_hour_data[0] . '.' . (int)ceil(($d['monthly_day_working_hour'] - $monthly_hour_data[0]) * 60);
             $d['monthly_plan_target'] = $monthly_plan_target;
             $d['monthly_output_qty'] = isset($monthly_data->groupBy('d_p_status')['Out']) ? $monthly_data->groupBy('d_p_status')['Out']->sum('d_p_prod_qty') : 0;
+            $d['monthly_dev'] =  ($d['monthly_output_qty'] ?? 0) - ($d['monthly_plan_target'] ?? 0);
 
             $d['monthly_day_man_hrs'] =  ($monthly_man_hrs  / 60);
             $d['without_minute_monthly_day_man_hrs'] = $d['monthly_day_man_hrs'];
@@ -229,19 +232,33 @@ class TopSheetController extends Controller
             $d['monthly_plan_day_sah'] = number_format((float) ($d['monthly_plan_day_sah']), 2, '.', '');
             $d['monthly_day_achieve_sah'] = ($monthly_production_smv / $monthly_style_wise_item->count()) * $d['monthly_output_qty'] / 60;
             $d['monthly_day_achieve_sah'] = number_format((float) ($d['monthly_day_achieve_sah']), 2, '.', '');
+
+            $d['eff_mtd'] = $d['without_minute_monthly_day_man_hrs'] > 0 ? number_format($d['monthly_day_achieve_sah'] / $d['without_minute_monthly_day_man_hrs'] * 100,2,'.','') : 0;
+
             $d['earn_mtd'] = $d['monthly_output_qty'] * ($monthly_cm / $monthly_style_wise_item->count());
             $d['earn_mtd'] = number_format((float) ($d['earn_mtd']), 2, '.', '');
             $d['cost_mtd'] = $d['without_minute_monthly_day_man_hrs'] * ($monthly_cpm / $monthly_style_wise_item->count()) * 60;
             $d['cost_mtd'] = number_format((float) ($d['cost_mtd']), 2, '.', '');
-
-
-
+            $d['pl_mtd'] = $d['earn_mtd'] - $d['cost_mtd'];
             return $d;
         })->values();
 
         $data['value'] = $line_target_data;
         $data['unit_name'] = isset($fields->unit_id) ? unit_by_id()[$fields->unit_id]['hr_unit_short_name'] : null;
         $data['production_date'] = $fields->production_date;
+
+        $data['total_day_plan_target'] = number_format(collect($line_target_data)->sum('plan_target'),2,'.','');
+        $data['total_day_output'] = number_format(collect($line_target_data)->sum('output_qty'),2,'.','');
+        $data['total_earn_mtd'] = number_format(collect($line_target_data)->sum('earn_mtd'),2,'.','');
+        $data['total_cost_mtd'] = number_format(collect($line_target_data)->sum('cost_mtd'),2,'.','');
+        $data['total_day_avg_eff'] = round(collect($line_target_data)->avg('eff_day'));
+        $data['bar_chart'] = collect($line_target_data)->map(function($q){
+            return [
+                'floor'=>$q['hr_floor_name'],
+                'target'=>$q['plan_target'],
+                'achieved'=>$q['output_qty'],
+            ];
+        })->values()->all();
 
         return $data;
     }

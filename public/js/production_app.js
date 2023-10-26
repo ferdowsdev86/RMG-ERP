@@ -2171,10 +2171,10 @@ module.exports = {
 /*!*****************************************!*\
   !*** ./node_modules/axios/package.json ***!
   \*****************************************/
-/*! exports provided: _args, _development, _from, _id, _inBundle, _integrity, _location, _phantomChildren, _requested, _requiredBy, _resolved, _spec, _where, author, browser, bugs, bundlesize, dependencies, description, devDependencies, homepage, jsdelivr, keywords, license, main, name, repository, scripts, typings, unpkg, version, default */
+/*! exports provided: name, version, description, main, scripts, repository, keywords, author, license, bugs, homepage, devDependencies, browser, jsdelivr, unpkg, typings, dependencies, bundlesize, default */
 /***/ (function(module) {
 
-module.exports = JSON.parse("{\"_args\":[[\"axios@0.21.4\",\"D:\\\\fuad.fahim\\\\erpdev\"]],\"_development\":true,\"_from\":\"axios@0.21.4\",\"_id\":\"axios@0.21.4\",\"_inBundle\":false,\"_integrity\":\"sha512-ut5vewkiu8jjGBdqpM44XxjuCjq9LAKeHVmoVfHVzy8eHgxxq8SbAVQNovDA8mVi05kP0Ea/n/UzcSHcTJQfNg==\",\"_location\":\"/axios\",\"_phantomChildren\":{},\"_requested\":{\"type\":\"version\",\"registry\":true,\"raw\":\"axios@0.21.4\",\"name\":\"axios\",\"escapedName\":\"axios\",\"rawSpec\":\"0.21.4\",\"saveSpec\":null,\"fetchSpec\":\"0.21.4\"},\"_requiredBy\":[\"#DEV:/\"],\"_resolved\":\"https://registry.npmjs.org/axios/-/axios-0.21.4.tgz\",\"_spec\":\"0.21.4\",\"_where\":\"D:\\\\fuad.fahim\\\\erpdev\",\"author\":{\"name\":\"Matt Zabriskie\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}],\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"description\":\"Promise based HTTP client for the browser and node.js\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"homepage\":\"https://axios-http.com\",\"jsdelivr\":\"dist/axios.min.js\",\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"license\":\"MIT\",\"main\":\"index.js\",\"name\":\"axios\",\"repository\":{\"type\":\"git\",\"url\":\"git+https://github.com/axios/axios.git\"},\"scripts\":{\"build\":\"NODE_ENV=production grunt build\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"examples\":\"node ./examples/server.js\",\"fix\":\"eslint --fix lib/**/*.js\",\"postversion\":\"git push && git push --tags\",\"preversion\":\"npm test\",\"start\":\"node ./sandbox/server.js\",\"test\":\"grunt test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\"},\"typings\":\"./index.d.ts\",\"unpkg\":\"dist/axios.min.js\",\"version\":\"0.21.4\"}");
+module.exports = JSON.parse("{\"name\":\"axios\",\"version\":\"0.21.4\",\"description\":\"Promise based HTTP client for the browser and node.js\",\"main\":\"index.js\",\"scripts\":{\"test\":\"grunt test\",\"start\":\"node ./sandbox/server.js\",\"build\":\"NODE_ENV=production grunt build\",\"preversion\":\"npm test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\",\"postversion\":\"git push && git push --tags\",\"examples\":\"node ./examples/server.js\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"fix\":\"eslint --fix lib/**/*.js\"},\"repository\":{\"type\":\"git\",\"url\":\"https://github.com/axios/axios.git\"},\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"author\":\"Matt Zabriskie\",\"license\":\"MIT\",\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"homepage\":\"https://axios-http.com\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"jsdelivr\":\"dist/axios.min.js\",\"unpkg\":\"dist/axios.min.js\",\"typings\":\"./index.d.ts\",\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}]}");
 
 /***/ }),
 
@@ -8129,6 +8129,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       autoSaveFlag: false,
       // on hourly modal close 
       po_info: [],
+      shade: '',
+      shrinkage: '',
       targetFloorKey: null,
       targetLineKey: null,
       firstOperandQty: null,
@@ -8158,7 +8160,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   },
   methods: {
     notDeletable: function notDeletable() {
-      $.notify("Not deletable", "warning");
+      $.notify("Not delete-able", "warning");
     },
     syncDeletablePo: function syncDeletablePo(po) {
       var index = this.deletable.findIndex(function (del) {
@@ -8318,7 +8320,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         }
       });
     },
-    printPo: function printPo(po) {
+    printPo: function printPo(po, line_name) {
       var _this6 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
         var noRange, data;
@@ -8327,6 +8329,22 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             switch (_context.prev = _context.next) {
               case 0:
                 console.log(po);
+                if (!(parseInt(po.in_qty) == 0)) {
+                  _context.next = 4;
+                  break;
+                }
+                $.notify('In Quantity less than 1!', 'error');
+                return _context.abrupt("return");
+              case 4:
+                if (!(typeof po.hr_line_id === 'undefined')) {
+                  _context.next = 7;
+                  break;
+                }
+                $.notify('This line is not sewing-in, please save and try again!', 'error');
+                return _context.abrupt("return");
+              case 7:
+                _this6.shade = '';
+                _this6.shrinkage = '';
                 // let po = JSON.parse(JSON.stringify(poData));
                 _this6.po_info = [];
                 noRange = _.range(parseInt(po.in_qty)); // console.log(noRange);
@@ -8337,6 +8355,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   d['clr_name'] = po.clr_name;
                   d['clr_qty'] = po.clr_qty;
                   d['stl_no'] = po.stl_no;
+                  d['line_name'] = line_name;
                   // data = 'ID%3A'+po.po_id+'%0APO%3A%20'+po.po_no+'%0AOrder%3A'+po.order_code+'%0Astyle%3A'+po.stl_no+'%0Astlid%3A'+po.stl_id+'%0Asl%3A'+i;
                   data = 'ID%3A' + po.po_id + '%0Asl%3A' + i + '%0Ali%3A' + po.hr_line_id;
                   d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl=" + data + "&chs=100x100&choe=UTF-8&chld=L|2";
@@ -8345,10 +8364,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 // console.log(this.po_info)
                 if (parseInt(po.in_qty) > 0) {
                   $("#poPrintModal").modal('show');
-                } else {
-                  $.notify('In Quantity less than 1!', 'error');
                 }
-              case 6:
+              case 14:
               case "end":
                 return _context.stop();
             }
@@ -8868,6 +8885,7 @@ catch(e) {
       check_rec: ''
     };
   },
+  props: ['attributes'],
   mounted: function mounted() {
     /*recognition.continuous = true
     recognition.interimResults = true
@@ -8916,7 +8934,7 @@ catch(e) {
       console.log(data);
       // this.select_issue.push(data)
     },
-    increment: function increment() {
+    increment: function increment(action_type) {
       var _this = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
         return _regeneratorRuntime().wrap(function _callee$(_context) {
@@ -8934,16 +8952,21 @@ catch(e) {
                 axios.post("".concat(_this.url, "/production-tracking/hourly-production-outputs/increment"), {
                   daily_production_id: _this.po_info.daily_production_id,
                   production_date: _this.po_info.production_date,
-                  line_id: _this.po_info.line_id
+                  line_id: _this.po_info.line_id,
+                  type: action_type,
+                  po_id: _this.po_info.po_id,
+                  group_key: _this.po_info.sl
                 }).then(function (response) {
                   $(".app-loader").hide();
-                  console.log(response.data);
+                  // console.log(response.data)
                   if (response.data.type && response.data.type == 'success') {
                     _this.po_info.prod_count = response.data.prod_count;
+                    _this.po_info.defect_count = response.data.defect_count;
+                    _this.po_info.reject_count = response.data.reject_count;
                     _this.resetAll();
                     $.notify("Increment operation successful!", "success");
-                    $('#file-details').modal('hide');
                   }
+                  $('#file-details').modal('hide');
                 })["catch"](function (err) {
                   if (err.response && err.response.status == 400) {
                     $.notify(err.response.data.message, "error");
@@ -8951,6 +8974,9 @@ catch(e) {
                     // console.log("Increment operation failed!")
                   }
 
+                  _this.resetAll();
+                  $(".app-loader").hide();
+                  $('#file-details').modal('hide');
                   _this.isRequestOpen = true;
                 });
               case 7:
@@ -8976,7 +9002,9 @@ catch(e) {
         daily_production_id: this.po_info.daily_production_id,
         production_date: this.po_info.production_date,
         po_id: this.po_info.po_id,
-        defect_point: this.select_issue
+        defect_point: this.select_issue,
+        type: 1,
+        group_key: this.po_info.sl
       }).then(function (response) {
         $(".app-loader").hide();
         // console.log(response.data)
@@ -8985,13 +9013,16 @@ catch(e) {
           _this2.select_issue = [];
           _this2.check_rec = '';
           _this2.resetAll();
-          $.notify("Defect operation successful!", "success");
           $('#file-details').modal('hide');
         }
+        $.notify(response.data.message, response.data.type);
       })["catch"](function (err) {
+        console.log(err.response);
         if (err.response && err.response.status == 400) {
+          $(".app-loader").hide();
+          $('#file-details').modal('hide');
           $.notify(err.response.data.message, "error");
-
+          _this2.resetAll();
           // console.log("Increment operation failed!")
         }
 
@@ -12629,21 +12660,20 @@ __webpack_require__.r(__webpack_exports__);
       } else {
         this.loading = true;
         this.po_loading = false;
-        axios.get(this.url + "/production-tracking/report/defect-production-report", {
+        axios.get(this.url + "/production-tracking/reports/defect-production-report", {
           params: this.fields
         }).then(function (response) {
           console.log(response);
-          /*if (response.data.type === "success") {
-              this.renderHtml = response.data.value;
-              var query = $.param(this.fields);
-              console.log(query,this.fields);
-           // this.urldata = this.url+"/production-tracking/cutting_production_excel_report?"+query;
-             this.urldata = this.url+"/production-tracking/cutting_production_excel_report?unit_id=" + this.fields.unit_id + "&production_date=" + this.fields.production_date+"&stl_ids="+this.fields.stl_ids+"&po_ids="+this.fields.po_ids; 
-          
-              this.loading = false;
+          if (response.data.type === "success") {
+            _this.renderHtml = response.data.value;
+            var query = $.param(_this.fields);
+            console.log(query, _this.fields);
+            // this.urldata = this.url+"/production-tracking/cutting_production_excel_report?"+query;
+            _this.urldata = _this.url + "/production-tracking/cutting_production_excel_report?unit_id=" + _this.fields.unit_id + "&production_date=" + _this.fields.production_date + "&stl_ids=" + _this.fields.stl_ids + "&po_ids=" + _this.fields.po_ids;
+            _this.loading = false;
           } else {
-              $.notify(response.data.message, response.data.type);
-          }*/
+            $.notify(response.data.message, response.data.type);
+          }
         })["catch"](function (error) {
           console.log(error);
           _this.errors = true;
@@ -12658,7 +12688,7 @@ __webpack_require__.r(__webpack_exports__);
       var production_date = this.fields.production_date;
       this.floors = [];
       if (unit_id !== null) {
-        axios.get(this.url + "/production-tracking/date-wise-floors?unit_id=" + unit_id + "&production_date=" + production_date + "&operation=1").then(function (response) {
+        axios.get(this.url + "/production-tracking/date-wise-floors?unit_id=" + unit_id + "&production_date=" + production_date + "&operation=2").then(function (response) {
           _this2.floors = response.data;
           if (_this2.floors.length == 0) {
             $.notify("Floor Data Empty", "error");
@@ -12686,12 +12716,15 @@ __webpack_require__.r(__webpack_exports__);
 
           _this3.styleList = response.data.styles;
           _this3.poList = response.data.po_list;
-          if (_this3.styleList.length == 0) {
-            $.notify("Style Data Empty", "error");
+
+          /*if(this.styleList.length == 0)
+          {
+              $.notify("Style Data Empty", "error");
           }
-          if (_this3.poList.length == 0) {
-            $.notify("PO Data Empty", "error");
-          }
+            if(this.poList.length == 0)
+          {
+              $.notify("PO Data Empty", "error");
+          }*/
         })["catch"](function (err) {
           console.error(err);
         });
@@ -30570,7 +30603,7 @@ var render = function render() {
           },
           on: {
             click: function click($event) {
-              return _vm.printPo(pro);
+              return _vm.printPo(pro, prd_data.line_name);
             }
           }
         }, [_vm._v(" " + _vm._s(pro.po_no))]) : _c("p", [_vm._v(_vm._s(pro.po_no))])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_qty))]), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id == 2 ? _c("td", [_vm._v("\n                                                        " + _vm._s(prd_data.target_qty) + "\n                                                    ")]) : _vm._e(), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id == 2 ? _c("td", [_vm._v("\n                                                        -\n                                                    ")]) : _vm._e(), _vm._v(" "), !_vm.show_in ? _c("td", [pro.po_status === "2" ? _c("div", {
@@ -31457,7 +31490,66 @@ var render = function render() {
     }
   }, [_vm._m(9), _vm._v(" "), _c("div", {
     staticClass: "content-area p-4"
-  }, [_vm._m(10), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_vm._m(10), _vm._v(" "), _c("div", {
+    staticClass: "col"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.shade,
+      expression: "shade"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      placeholder: "Type Shade"
+    },
+    domProps: {
+      value: _vm.shade
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.shade = $event.target.value;
+      }
+    }
+  })]), _vm._v(" "), _c("div", {
+    staticClass: "col"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.shrinkage,
+      expression: "shrinkage"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      placeholder: "Type Shrinkage"
+    },
+    domProps: {
+      value: _vm.shrinkage
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.shrinkage = $event.target.value;
+      }
+    }
+  })]), _vm._v(" "), _c("div", {
+    staticClass: "col"
+  }, [_vm.shade != "" && _vm.shrinkage != "" ? _c("button", {
+    staticClass: "btn btn-md btn-success",
+    attrs: {
+      onclick: "printMe('print-po-scan')"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-print"
+  }), _vm._v(" QR Code")]) : _c("p", {
+    staticClass: "text-danger"
+  }, [_vm._v(" No Shade/Shrinkage Found! ")])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "item_section quick-bom-table row justify-content-center",
     attrs: {
       id: "print-po-scan"
@@ -31466,7 +31558,7 @@ var render = function render() {
     return _c("div", {
       staticClass: "col-2 p-0 pl-3 border-1",
       staticStyle: {
-        "padding-top": "20px",
+        "padding-top": "15px",
         "page-break-after": "always"
       }
     }, [_c("div", {
@@ -31476,7 +31568,7 @@ var render = function render() {
       }
     }, [_c("p", {
       staticStyle: {
-        "font-size": "13px",
+        "font-size": "14px",
         "font-weight": "bold",
         "letter-spacing": "2px",
         "letter-space padding-bottom": "0",
@@ -31487,7 +31579,7 @@ var render = function render() {
       }
     }, [_vm._v(_vm._s(p.po_no))]), _vm._v(" "), _c("p", {
       staticStyle: {
-        "font-size": "13px",
+        "font-size": "14px",
         "font-weight": "bold",
         "padding-bottom": "0",
         "padding-top": "0",
@@ -31496,6 +31588,17 @@ var render = function render() {
         "text-align": "center"
       }
     }, [_vm._v(_vm._s(p.clr_name))]), _vm._v(" "), _c("p", {
+      staticStyle: {
+        "font-size": "12px",
+        "font-weight": "bold",
+        "padding-bottom": "0",
+        "padding-top": "0",
+        "margin-bottom": "0",
+        "margin-top": "0",
+        "margin-left": "0px",
+        "text-align": "center"
+      }
+    }, [_vm._v("\n                                    " + _vm._s(p.stl_no.length >= 13 ? p.stl_no.substring(0, 13) + ".." : p.stl_no) + "\n                                ")]), _vm._v(" "), _c("p", {
       staticStyle: {
         "font-size": "13px",
         "letter-spacing": "2px",
@@ -31506,9 +31609,9 @@ var render = function render() {
         "margin-top": "0",
         "text-align": "center"
       }
-    }, [_vm._v("Qty: " + _vm._s(p.clr_qty))]), _vm._v(" "), _c("img", {
+    }, [_vm._v("Line: " + _vm._s(p.line_name))]), _vm._v(" "), _c("img", {
       staticStyle: {
-        height: "120px",
+        height: "118px",
         "text-align": "center"
       },
       attrs: {
@@ -31518,16 +31621,17 @@ var render = function render() {
       }
     }), _vm._v(" "), _c("p", {
       staticStyle: {
-        "font-size": "11px",
+        "font-size": "12px",
         "font-weight": "bold",
         "padding-bottom": "0",
         "padding-top": "0",
         "margin-bottom": "0",
         "margin-top": "0",
         "margin-left": "0px",
-        "text-align": "center"
+        "text-align": "center",
+        "text-transform": "uppercase"
       }
-    }, [_vm._v("\n                                    " + _vm._s(p.stl_no.length >= 13 ? p.stl_no.substring(0, 13) + ".." : p.stl_no) + "\n                                ")])])]);
+    }, [_vm._v("\n                                    " + _vm._s(_vm.shade) + " ---- SG" + _vm._s(_vm.shrinkage) + "\n                                ")])])]);
   }), 0)])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal fade",
     attrs: {
@@ -31935,16 +32039,11 @@ var staticRenderFns = [function () {
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("h4", {
+  return _c("div", {
+    staticClass: "col"
+  }, [_c("h4", {
     staticClass: "font-weight-bold text-text"
-  }, [_vm._v(" Purchase Order "), _c("button", {
-    staticClass: "btn btn-md btn-success",
-    attrs: {
-      onclick: "printMe('print-po-scan')"
-    }
-  }, [_c("i", {
-    staticClass: "fa fa-print"
-  }), _vm._v(" QR Code")])]);
+  }, [_vm._v(" Purchase Order ")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -32181,7 +32280,23 @@ var render = function render() {
     staticStyle: {
       "font-size": "40px"
     }
-  }, [_vm._v(_vm._s(_vm.po_info.defect_count))])])])])]) : _vm._e()])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.po_info.defect_count))])])]), _vm._v(" "), _c("tr", {
+    staticStyle: {
+      "background-color": "inherit"
+    }
+  }, [_c("th", {
+    staticStyle: {
+      "font-size": "18px"
+    },
+    attrs: {
+      scope: "row"
+    }
+  }, [_vm._v("Reject")]), _vm._v(" "), _c("td", [_c("span", {
+    staticClass: "text-danger",
+    staticStyle: {
+      "font-size": "40px"
+    }
+  }, [_vm._v(_vm._s(_vm.po_info.reject_count))])])])])]) : _vm._e()])])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-7 col-xs-12"
   }, [_c("div", {
     staticClass: "panel panel-info p-0 m-0",
@@ -32316,27 +32431,40 @@ var render = function render() {
     staticClass: "other_section_content"
   }, [!_vm.defectFlag ? _c("div", {
     staticClass: "action_section mt-3"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
   }, [_c("a", {
-    staticClass: "btn btn-md btn-outline-danger pull-left ml-2",
-    staticStyle: {
-      width: "20%"
-    },
+    staticClass: "btn btn-md btn-primary pull-left ml-2",
     on: {
       click: _vm.defectBtn
     }
   }, [_c("i", {
     staticClass: "fa fa-exclamation-circle"
-  }), _vm._v(" Defect   ")]), _vm._v(" "), _c("a", {
-    staticClass: "btn btn-md btn-outline-success pull-right mr-2",
-    staticStyle: {
-      width: "20%"
-    },
+  }), _vm._v(" Defect   ")])]), _vm._v(" "), _c("div", {
+    staticClass: "col text-center"
+  }, [_c("a", {
+    staticClass: "btn btn-md btn-danger pull-center mr-2",
     on: {
-      click: _vm.increment
+      click: function click($event) {
+        return _vm.increment("2");
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-times-circle"
+  }), _vm._v(" Reject    ")])]), _vm._v(" "), _c("div", {
+    staticClass: "col"
+  }, [_c("a", {
+    staticClass: "btn btn-md btn-success pull-right mr-2",
+    on: {
+      click: function click($event) {
+        return _vm.increment("0");
+      }
     }
   }, [_c("i", {
     staticClass: "fa fa-check-circle"
-  }), _vm._v(" Pass    ")])]) : _vm._e(), _vm._v(" "), _vm.defectFlag ? _c("div", {
+  }), _vm._v(" Pass    ")])])])]) : _vm._e(), _vm._v(" "), _vm.defectFlag ? _c("div", {
     staticClass: "defect_section"
   }, [_c("div", {
     staticClass: "mb-2",
@@ -32361,7 +32489,7 @@ var render = function render() {
     staticStyle: {
       width: "99%"
     }
-  }, _vm._l(_vm.causes_defect, function (lis, k) {
+  }, _vm._l(_vm.attributes.defect_list, function (lis, k) {
     return _c("div", {
       staticClass: "col-sm-6 pt-2 pb-0"
     }, [_c("div", {
@@ -32386,8 +32514,8 @@ var render = function render() {
         id: "gridCheck" + k
       },
       domProps: {
-        value: lis,
-        checked: Array.isArray(_vm.select_issue) ? _vm._i(_vm.select_issue, lis) > -1 : _vm.select_issue
+        value: lis.id,
+        checked: Array.isArray(_vm.select_issue) ? _vm._i(_vm.select_issue, lis.id) > -1 : _vm.select_issue
       },
       on: {
         change: function change($event) {
@@ -32395,7 +32523,7 @@ var render = function render() {
             $$el = $event.target,
             $$c = $$el.checked ? true : false;
           if (Array.isArray($$a)) {
-            var $$v = lis,
+            var $$v = lis.id,
               $$i = _vm._i($$a, $$v);
             if ($$el.checked) {
               $$i < 0 && (_vm.select_issue = $$a.concat([$$v]));
@@ -32421,7 +32549,7 @@ var render = function render() {
       staticStyle: {
         "font-size": "30px"
       }
-    }), _vm._v(_vm._s(lis) + "\n                                                            ")])])]);
+    }), _vm._v(_vm._s(lis.name) + "\n                                                            ")])])]);
   }), 0)]), _vm._v(" "), _c("div", {
     staticClass: "defect_action text-center pt-3"
   }, [_c("button", {
@@ -38464,62 +38592,6 @@ var render = function render() {
   }, [_c("template", {
     slot: "no-options"
   }, [_vm._v("\n                                    Type to search unit floor ...\n                                ")])], 2), _vm._v(" "), _vm._m(1)], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col pb-0 pr-0"
-  }, [_c("div", {
-    staticClass: "form-group m-0 has-float-label select-search-group"
-  }, [_c("v-select", {
-    attrs: {
-      options: _vm.styleList,
-      multiple: "",
-      label: "stl_no",
-      reduce: function reduce(style) {
-        return style.stl_id;
-      },
-      id: "style_id",
-      placeholder: "Type to search style ..."
-    },
-    model: {
-      value: _vm.fields.stl_ids,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fields, "stl_ids", $$v);
-      },
-      expression: "fields.stl_ids"
-    }
-  }, [_c("template", {
-    slot: "no-options"
-  }, [_vm._v("\n                                    Type to search style ...\n                                ")])], 2), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "style_id"
-    }
-  }, [_vm._v("Style")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col pb-0 pr-0"
-  }, [_c("div", {
-    staticClass: "form-group m-0 has-float-label select-search-group"
-  }, [_c("v-select", {
-    attrs: {
-      options: _vm.poList,
-      multiple: "",
-      label: "full_name",
-      reduce: function reduce(po) {
-        return po.po_id;
-      },
-      id: "po_id",
-      placeholder: "Type to search po ..."
-    },
-    model: {
-      value: _vm.fields.po_ids,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fields, "po_ids", $$v);
-      },
-      expression: "fields.po_ids"
-    }
-  }, [_c("template", {
-    slot: "no-options"
-  }, [_vm._v("\n                                    Type to search po ...\n                                ")])], 2), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "po_id"
-    }
-  }, [_vm._v("PO")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col pb-0"
   }, [_c("div", {
     staticClass: "form-group text-center pull-right"
@@ -38576,22 +38648,10 @@ var render = function render() {
       id: "printArea"
     }
   }, [_c("div", {
-    staticClass: "col-12"
-  }, [_c("a", {
-    staticClass: "btn btn-xs btn-success hidden-print",
+    staticClass: "col-12 pt-0",
     attrs: {
-      href: _vm.urldata,
-      target: "_blank",
-      id: "excel",
-      "data-toggle": "tooltip",
-      "data-placement": "top",
-      title: "",
-      "data-original-title": "Excel Download"
-    }
-  }, [_c("i", {
-    staticClass: "fa fa-file-excel-o"
-  })])]), _vm._v(" "), _c("div", {
-    staticClass: "col-12",
+      id: "print-area"
+    },
     domProps: {
       innerHTML: _vm._s(_vm.renderHtml)
     }
@@ -178158,7 +178218,7 @@ Vue.component('defect-production-report', __webpack_require__(/*! ../components/
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

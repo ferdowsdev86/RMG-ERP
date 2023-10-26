@@ -28,6 +28,8 @@ class DailyProduction extends Model
         'clr_id',
         'clr_qty',
         'prod_qty',
+        'defect_qty',
+        'reject_qty',
         'mr_operation_type_id',
         'status',
         'po_status',

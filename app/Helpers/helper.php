@@ -2150,6 +2150,16 @@ if (!function_exists('number_format_bng_short')) {
         return $n_format .' '. $suffix;
     }
 }
+if (!function_exists('number_format_digit')) {
+    function number_format_digit($n) {
+        $suffix = 'th';
+        if ($n == 1) $suffix = 'st';
+        if ($n == 2) $suffix = 'nd';
+        if ($n == 3) $suffix = 'rd';
+        if ($n > 3) $suffix = 'th';
+        return $n.$suffix;
+    }
+}
 
 if (!function_exists('action_button')) {
 

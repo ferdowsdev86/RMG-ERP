@@ -26,7 +26,7 @@
                     </div>
                 </div>
             </div>
-            <div class="report-section-fixed">
+            <div class="report-section-fixed" style="max-height: calc(100vh - 185px);overflow: auto;">
                 <div class="table-responsive" id="printArea">
                     <table class="table table-bordered table-hover table-head table-sm" border="1" cellpadding="5">
                         <thead>
@@ -53,7 +53,7 @@
                                 <th class="sticky-head2 bg-primary text-white" style="text-align: center;">SHIP</th>
                             </tr>
                         </thead>
-                        <tbody style="height: calc(100vh - 185px);overflow: auto;">
+                        <tbody>
                             <template v-if="resultData.orders.length > 0">
                                 <tr v-for="(order,i) in resultData.orders" :key="i">
                                     <td style="text-align: center;">{{ i+1 }}</td>

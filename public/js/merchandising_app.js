@@ -80109,13 +80109,12 @@ var render = function render() {
   }, [_c("i", {
     staticClass: "las la-print"
   })])]), _vm._v(" "), _vm._m(0)])]), _vm._v(" "), _c("div", {
-    staticClass: "report-section-fixed",
+    staticClass: "report-section-fixed"
+  }, [_c("div", {
     staticStyle: {
       "max-height": "calc(100vh - 185px)",
       overflow: "auto"
-    }
-  }, [_c("div", {
-    staticClass: "table-responsive",
+    },
     attrs: {
       id: "printArea"
     }
@@ -80126,7 +80125,7 @@ var render = function render() {
       cellpadding: "5"
     }
   }, [_vm._m(1), _vm._v(" "), _c("tbody", [_vm.resultData.orders.length > 0 ? _vm._l(_vm.resultData.orders, function (order, i) {
-    var _vm$resultData$order_, _vm$resultData$order_2, _vm$resultData$order_3, _vm$resultData$order_4, _vm$resultData$order_5, _vm$resultData$order_6, _vm$resultData$order_7, _vm$resultData$order_8, _vm$resultData$order_9, _vm$resultData$order_10, _vm$resultData$order_11, _vm$resultData$order_12, _vm$resultData$order_13, _vm$resultData$order_14, _vm$resultData$order_15, _vm$resultData$order_16;
+    var _vm$resultData$order_, _vm$resultData$order_2, _vm$resultData$order_3, _vm$resultData$order_4, _vm$resultData$order_5, _vm$resultData$order_6, _vm$resultData$order_7, _vm$resultData$order_8, _vm$resultData$order_9, _vm$resultData$order_10, _vm$resultData$order_11, _vm$resultData$order_12, _vm$resultData$order_13, _vm$resultData$order_14, _vm$resultData$order_15, _vm$resultData$order_16, _vm$resultData$order_17, _vm$resultData$order_18, _vm$resultData$order_19, _vm$resultData$order_20, _vm$resultData$order_21, _vm$resultData$order_22, _vm$resultData$order_23, _vm$resultData$order_24, _vm$resultData$order_25, _vm$resultData$order_26, _vm$resultData$order_27, _vm$resultData$order_28, _vm$resultData$order_29, _vm$resultData$order_30, _vm$resultData$order_31, _vm$resultData$order_32, _vm$resultData$order_33, _vm$resultData$order_34, _vm$resultData$order_35, _vm$resultData$order_36;
     return _c("tr", {
       key: i
     }, [_c("td", {
@@ -80179,32 +80178,37 @@ var render = function render() {
     }, [_vm._v(_vm._s(_vm.resultData.order_po.hasOwnProperty(order.order_id) && ((_vm$resultData$order_ = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_ === void 0 ? void 0 : _vm$resultData$order_.po_cutting) !== null ? (_vm$resultData$order_2 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_2 === void 0 ? void 0 : _vm$resultData$order_2.po_cutting : 0))]), _vm._v(" "), _c("td", {
       staticStyle: {
         "text-align": "center"
-      }
-    }, [_vm._v(_vm._s(_vm.resultData.order_po.hasOwnProperty(order.order_id) && ((_vm$resultData$order_3 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_3 === void 0 ? void 0 : _vm$resultData$order_3.po_sewing) !== null ? (_vm$resultData$order_4 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_4 === void 0 ? void 0 : _vm$resultData$order_4.po_sewing : 0))]), _vm._v(" "), _c("td", {
+      },
+      style: parseFloat(_vm.resultData.order_po.hasOwnProperty(order.order_id) && ((_vm$resultData$order_3 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_3 === void 0 ? void 0 : _vm$resultData$order_3.po_sewing) !== null ? (_vm$resultData$order_4 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_4 === void 0 ? void 0 : _vm$resultData$order_4.po_sewing : 0) > parseFloat(_vm.resultData.order_po.hasOwnProperty(order.order_id) && ((_vm$resultData$order_5 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_5 === void 0 ? void 0 : _vm$resultData$order_5.po_cutting) !== null ? (_vm$resultData$order_6 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_6 === void 0 ? void 0 : _vm$resultData$order_6.po_cutting : 0) ? "background:#ffc8c8;" : ""
+    }, [_vm._v(_vm._s(_vm.resultData.order_po.hasOwnProperty(order.order_id) && ((_vm$resultData$order_7 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_7 === void 0 ? void 0 : _vm$resultData$order_7.po_sewing) !== null ? (_vm$resultData$order_8 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_8 === void 0 ? void 0 : _vm$resultData$order_8.po_sewing : 0))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "center"
+      },
+      style: parseFloat(_vm.resultData.order_po.hasOwnProperty(order.order_id) && ((_vm$resultData$order_9 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_9 === void 0 ? void 0 : _vm$resultData$order_9.po_wash) !== null ? (_vm$resultData$order_10 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_10 === void 0 ? void 0 : _vm$resultData$order_10.po_wash : 0) > parseFloat(_vm.resultData.order_po.hasOwnProperty(order.order_id) && ((_vm$resultData$order_11 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_11 === void 0 ? void 0 : _vm$resultData$order_11.po_sewing) !== null ? (_vm$resultData$order_12 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_12 === void 0 ? void 0 : _vm$resultData$order_12.po_sewing : 0) ? "background:#ffc8c8;" : ""
+    }, [_vm._v(_vm._s(_vm.resultData.order_po.hasOwnProperty(order.order_id) && ((_vm$resultData$order_13 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_13 === void 0 ? void 0 : _vm$resultData$order_13.po_wash) !== null ? (_vm$resultData$order_14 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_14 === void 0 ? void 0 : _vm$resultData$order_14.po_wash : 0))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "center"
+      },
+      style: parseFloat(_vm.resultData.order_po.hasOwnProperty(order.order_id) && ((_vm$resultData$order_15 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_15 === void 0 ? void 0 : _vm$resultData$order_15.po_finishing) !== null ? (_vm$resultData$order_16 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_16 === void 0 ? void 0 : _vm$resultData$order_16.po_finishing : 0) > parseFloat(_vm.resultData.order_po.hasOwnProperty(order.order_id) && ((_vm$resultData$order_17 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_17 === void 0 ? void 0 : _vm$resultData$order_17.po_wash) !== null ? (_vm$resultData$order_18 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_18 === void 0 ? void 0 : _vm$resultData$order_18.po_wash : 0) ? "background:#ffc8c8;" : ""
+    }, [_vm._v(_vm._s(_vm.resultData.order_po.hasOwnProperty(order.order_id) && ((_vm$resultData$order_19 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_19 === void 0 ? void 0 : _vm$resultData$order_19.po_finishing) !== null ? (_vm$resultData$order_20 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_20 === void 0 ? void 0 : _vm$resultData$order_20.po_finishing : 0))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "center"
+      },
+      style: parseFloat(_vm.resultData.order_po.hasOwnProperty(order.order_id) && ((_vm$resultData$order_21 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_21 === void 0 ? void 0 : _vm$resultData$order_21.po_packing) !== null ? (_vm$resultData$order_22 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_22 === void 0 ? void 0 : _vm$resultData$order_22.po_packing : 0) > parseFloat(_vm.resultData.order_po.hasOwnProperty(order.order_id) && ((_vm$resultData$order_23 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_23 === void 0 ? void 0 : _vm$resultData$order_23.po_finishing) !== null ? (_vm$resultData$order_24 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_24 === void 0 ? void 0 : _vm$resultData$order_24.po_finishing : 0) ? "background:#ffc8c8;" : ""
+    }, [_vm._v(_vm._s(_vm.resultData.order_po.hasOwnProperty(order.order_id) && ((_vm$resultData$order_25 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_25 === void 0 ? void 0 : _vm$resultData$order_25.po_packing) !== null ? (_vm$resultData$order_26 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_26 === void 0 ? void 0 : _vm$resultData$order_26.po_packing : 0))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "center"
+      },
+      style: parseFloat(_vm.resultData.order_po.hasOwnProperty(order.order_id) && ((_vm$resultData$order_27 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_27 === void 0 ? void 0 : _vm$resultData$order_27.po_ship_qty) !== null ? (_vm$resultData$order_28 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_28 === void 0 ? void 0 : _vm$resultData$order_28.po_ship_qty : 0) > parseFloat(_vm.resultData.order_po.hasOwnProperty(order.order_id) && ((_vm$resultData$order_29 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_29 === void 0 ? void 0 : _vm$resultData$order_29.po_packing) !== null ? (_vm$resultData$order_30 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_30 === void 0 ? void 0 : _vm$resultData$order_30.po_packing : 0) ? "background:#ffc8c8;" : ""
+    }, [_vm._v(_vm._s(_vm.resultData.order_po.hasOwnProperty(order.order_id) && ((_vm$resultData$order_31 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_31 === void 0 ? void 0 : _vm$resultData$order_31.po_ship_qty) !== null ? (_vm$resultData$order_32 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_32 === void 0 ? void 0 : _vm$resultData$order_32.po_ship_qty : 0))]), _vm._v(" "), _c("td", {
       staticStyle: {
         "text-align": "center"
       }
-    }, [_vm._v(_vm._s(_vm.resultData.order_po.hasOwnProperty(order.order_id) && ((_vm$resultData$order_5 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_5 === void 0 ? void 0 : _vm$resultData$order_5.po_wash) !== null ? (_vm$resultData$order_6 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_6 === void 0 ? void 0 : _vm$resultData$order_6.po_wash : 0))]), _vm._v(" "), _c("td", {
-      staticStyle: {
-        "text-align": "center"
-      }
-    }, [_vm._v(_vm._s(_vm.resultData.order_po.hasOwnProperty(order.order_id) && ((_vm$resultData$order_7 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_7 === void 0 ? void 0 : _vm$resultData$order_7.po_finishing) !== null ? (_vm$resultData$order_8 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_8 === void 0 ? void 0 : _vm$resultData$order_8.po_finishing : 0))]), _vm._v(" "), _c("td", {
-      staticStyle: {
-        "text-align": "center"
-      }
-    }, [_vm._v(_vm._s(_vm.resultData.order_po.hasOwnProperty(order.order_id) && ((_vm$resultData$order_9 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_9 === void 0 ? void 0 : _vm$resultData$order_9.po_packing) !== null ? (_vm$resultData$order_10 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_10 === void 0 ? void 0 : _vm$resultData$order_10.po_packing : 0))]), _vm._v(" "), _c("td", {
-      staticStyle: {
-        "text-align": "center"
-      }
-    }, [_vm._v(_vm._s(_vm.resultData.order_po.hasOwnProperty(order.order_id) && ((_vm$resultData$order_11 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_11 === void 0 ? void 0 : _vm$resultData$order_11.po_ship_qty) !== null ? (_vm$resultData$order_12 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_12 === void 0 ? void 0 : _vm$resultData$order_12.po_ship_qty : 0))]), _vm._v(" "), _c("td", {
-      staticStyle: {
-        "text-align": "center"
-      }
-    }, [_vm._v(_vm._s(_vm.resultData.order_po.hasOwnProperty(order.order_id) && ((_vm$resultData$order_13 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_13 === void 0 ? void 0 : _vm$resultData$order_13.sales_qty) !== null ? (_vm$resultData$order_14 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_14 === void 0 ? void 0 : _vm$resultData$order_14.sales_qty : 0))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(_vm.resultData.order_po.hasOwnProperty(order.order_id) && ((_vm$resultData$order_33 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_33 === void 0 ? void 0 : _vm$resultData$order_33.sales_qty) !== null ? (_vm$resultData$order_34 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_34 === void 0 ? void 0 : _vm$resultData$order_34.sales_qty : 0))]), _vm._v(" "), _c("td", {
       staticStyle: {
         "text-align": "right"
       }
-    }, [_vm._v(_vm._s(_vm.resultData.order_po.hasOwnProperty(order.order_id) && ((_vm$resultData$order_15 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_15 === void 0 ? void 0 : _vm$resultData$order_15.sales_value) !== null ? (_vm$resultData$order_16 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_16 === void 0 ? void 0 : _vm$resultData$order_16.sales_value : "0.00"))])]);
+    }, [_vm._v(_vm._s(_vm.resultData.order_po.hasOwnProperty(order.order_id) && ((_vm$resultData$order_35 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_35 === void 0 ? void 0 : _vm$resultData$order_35.sales_value) !== null ? (_vm$resultData$order_36 = _vm.resultData.order_po[order.order_id]) === null || _vm$resultData$order_36 === void 0 ? void 0 : _vm$resultData$order_36.sales_value : "0.00"))])]);
   }) : [_vm._m(2)]], 2)])])])]), _vm._v(" "), _vm.orderBOMDetails ? _c("div", {
     staticClass: "modal right fade show",
     staticStyle: {
@@ -110993,7 +110997,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n/* .sticky-head{\n    position: sticky !important;\n    top:0 !important;\n    z-index:999;\n} */\n/* .sticky-head2{\n    position: sticky !important;\n    top:50 !important;\n    z-index:999;\n} */\n.report-section-fixed[data-v-6d4928fe] {\n    height: calc(100vh - 185px);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n#report-section-fixed thead th[data-v-6d4928fe] {\n    position: sticky !important;\n    top: 0 !important;\n    /* border-bottom: 1px solid #ccc; */\n}\n.modal-header[data-v-6d4928fe] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-6d4928fe] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-6d4928fe] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width:100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n}\n.modal-footer[data-v-6d4928fe] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n    z-index: 99999;\n}\n.child-sticky-head[data-v-6d4928fe]{\n        position: sticky !important;\n        top:0 !important;\n        z-index:999;\n}\n", ""]);
+exports.push([module.i, "\n/* .sticky-head{\n    position: sticky !important;\n    top:0 !important;\n    z-index:999;\n} */\n.sticky-head2[data-v-6d4928fe]{\n    position: sticky;\n    top:30px !important;\n    z-index:999;\n}\n.report-section-fixed[data-v-6d4928fe] {\n    height: calc(100vh - 185px);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n#report-section-fixed thead th[data-v-6d4928fe] {\n    position: sticky !important;\n    top: 0 !important;\n    /* border-bottom: 1px solid #ccc; */\n}\n.modal-header[data-v-6d4928fe] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-6d4928fe] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-6d4928fe] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width:100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n}\n.modal-footer[data-v-6d4928fe] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n    z-index: 99999;\n}\n.child-sticky-head[data-v-6d4928fe]{\n        position: sticky !important;\n        top:0 !important;\n        z-index:999;\n}\n", ""]);
 
 // exports
 

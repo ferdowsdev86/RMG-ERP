@@ -214,6 +214,13 @@ $segment5 = request()->segment(5);
                     </a>
                 </li>
                 @endif
+                @if (auth()->user()->canany(['Defect Production Report']))
+                <li class="{{ $segment3 == 'defect-production' ? 'active' : '' }}">
+                    <a href="{{ url('/production-tracking/reports/defect-production')}}" class="iq-waves-effect">
+                        <i class="las la-calendar-day"></i><span>Defect Production Report</span>
+                    </a>
+                </li>
+                @endif
                 
             </ul>
         </li>

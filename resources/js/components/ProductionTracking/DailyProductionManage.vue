@@ -200,7 +200,7 @@
                                                         </td>
                                                         <td>{{ pro.order_code }}</td>
                                                         <td>
-                                                            <a v-if="fields.status == 'In' && fields.opr_id == 2" class="add-new-line text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="On click print QR code" @click="printPo(pro)"> {{ pro.po_no }}</a>
+                                                            <a v-if="fields.status == 'In' && fields.opr_id == 2" class="add-new-line text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="On click print QR code" @click="printPo(pro, prd_data.line_name)"> {{ pro.po_no }}</a>
                                                             <p v-else>{{ pro.po_no }}</p>
                                                             
                                                         </td>
@@ -783,17 +783,34 @@
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i
                             class="fa fa-times"></i></button>
                     <div class="content-area p-4">
-                        <h4 class="font-weight-bold text-text"> Purchase Order <button class="btn btn-md btn-success" onclick="printMe('print-po-scan')"><i class="fa fa-print"></i> QR Code</button></h4>
+                        <div class="row">
+                            <div class="col"><h4 class="font-weight-bold text-text"> Purchase Order </h4></div>
+                            <div class="col"><input type="text" class="form-control" v-model="shade" placeholder="Type Shade"></div>
+                            <div class="col"><input type="text" class="form-control" v-model="shrinkage" placeholder="Type Shrinkage"></div>
+                            <div class="col">
+                                <button v-if="shade != '' && shrinkage != ''" class="btn btn-md btn-success" onclick="printMe('print-po-scan')"><i class="fa fa-print"></i> QR Code</button>
+                                <p v-else class="text-danger"> No Shade/Shrinkage Found! </p>
+                            </div>
+                        </div>
+                        <!-- <h4 class="font-weight-bold text-text"> Purchase Order 
+                            <input type="text" class="form-control" v-model="shade" placeholder="Type Shade">
+                            <input type="text" class="form-control" v-model="shrinkage" placeholder="Type Shrinkage">
+                            <button v-if="shade != '' && shrinkage != ''" class="btn btn-md btn-success" onclick="printMe('print-po-scan')"><i class="fa fa-print"></i> QR Code</button>
+                        </h4> -->
                         <hr>
                         <div class="item_section quick-bom-table row justify-content-center" id="print-po-scan">
-                            <div v-for="p in po_info" class="col-2 p-0 pl-3 border-1" style="padding-top:20px;page-break-after: always;">
+                            <div v-for="p in po_info" class="col-2 p-0 pl-3 border-1" style="padding-top:15px;page-break-after: always;">
                                 <div class="text-center" style="width:120px">
-                                    <p style="font-size:13px; font-weight:bold;letter-spacing: 2px; letter-space padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">{{ p.po_no }}</p>
-                                    <p style="font-size:13px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">{{ p.clr_name }}</p>
-                                    <p style="font-size:13px; letter-spacing: 2px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">Qty: {{ p.clr_qty }}</p>
-                                    <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 120px;text-align:center">
-                                    <p style="font-size:11px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center">
+                                    <p style="font-size:14px; font-weight:bold;letter-spacing: 2px; letter-space padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">{{ p.po_no }}</p>
+                                    <p style="font-size:14px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">{{ p.clr_name }}</p>
+                                    <!-- <p style="font-size:13px; letter-spacing: 2px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">Qty: {{ p.clr_qty }}</p> -->
+                                    <p style="font-size:12px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center">
                                         {{ p.stl_no.length >= 13 ? p.stl_no.substring(0,13) + ".." : p.stl_no }}
+                                    </p>
+                                    <p style="font-size:13px; letter-spacing: 2px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">Line: {{ p.line_name }}</p>
+                                    <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 118px;text-align:center">
+                                    <p style="font-size:12px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;text-transform:uppercase">
+                                        {{ shade }} ---- SG{{ shrinkage }}
                                     </p>
                                 </div>
                             </div>
@@ -991,6 +1008,8 @@ export default {
             hourlyOutputLoading: false,
             autoSaveFlag: false, // on hourly modal close 
             po_info:[],
+            shade:'',
+            shrinkage:'',
             targetFloorKey: null,
             targetLineKey: null,
             firstOperandQty: null,
@@ -1025,7 +1044,7 @@ export default {
     },
     methods: {
         notDeletable() {
-            $.notify("Not deletable", "warning");
+            $.notify("Not delete-able", "warning");
         },
         syncDeletablePo(po) {
             let index = this.deletable.findIndex(del => {
@@ -1197,8 +1216,18 @@ export default {
                     }
                 });
         },
-        async printPo(po){
-            console.log(po)
+        async printPo(po, line_name){
+            console.log(po);
+            if(parseInt(po.in_qty) == 0){
+                $.notify('In Quantity less than 1!', 'error');
+                return ;
+            }
+            if(typeof po.hr_line_id === 'undefined'){
+                $.notify('This line is not sewing-in, please save and try again!', 'error');
+                return ;
+            }
+            this.shade = '';
+            this.shrinkage = '';
             // let po = JSON.parse(JSON.stringify(poData));
             this.po_info = [];
             let noRange = _.range(parseInt(po.in_qty));
@@ -1210,6 +1239,7 @@ export default {
                 d['clr_name'] = po.clr_name;
                 d['clr_qty'] = po.clr_qty;
                 d['stl_no'] = po.stl_no;
+                d['line_name'] = line_name;
                 // data = 'ID%3A'+po.po_id+'%0APO%3A%20'+po.po_no+'%0AOrder%3A'+po.order_code+'%0Astyle%3A'+po.stl_no+'%0Astlid%3A'+po.stl_id+'%0Asl%3A'+i;
                 data = 'ID%3A'+po.po_id+'%0Asl%3A'+i+'%0Ali%3A'+po.hr_line_id;
                 d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=100x100&choe=UTF-8&chld=L|2";
@@ -1218,8 +1248,6 @@ export default {
             // console.log(this.po_info)
             if(parseInt(po.in_qty) > 0){
                $("#poPrintModal").modal('show'); 
-            }else{
-                $.notify('In Quantity less than 1!', 'error');
             }
         },
         itemOnChange(item, event) {

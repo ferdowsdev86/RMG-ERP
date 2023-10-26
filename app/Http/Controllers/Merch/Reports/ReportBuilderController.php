@@ -30,6 +30,7 @@ class ReportBuilderController extends Controller
     public function __construct()
     {
         ini_set('zlib.output_compression', 1);
+        ini_set('max_execution_time', 800);
     }
 
     public function index(Request $request)
@@ -2084,7 +2085,6 @@ class ReportBuilderController extends Controller
         $data = [];
         // $fromDate = date('Y-m-d');
         // $toDate = date('Y-m-t', strtotime('+5 months'));
-
         $fromDate = ($input['from_month'] == null || $input['from_month'] == '')?date('Y-m-d'):date('Y-m-d', strtotime($input['from_month'].'-01'));
         $toDate = ($input['to_month'] == null || $input['to_month'] == '')?date('Y-m-t', strtotime('+5 months')):date('Y-m-t', strtotime($input['to_month'].'-01'));
 
@@ -3556,7 +3556,8 @@ class ReportBuilderController extends Controller
                 // }
             }
             // dd($unit);
-            $buyer_id = $request->buyer;
+            $buyer_id = isset($request->buyer) ? $request->buyer : [];
+
             $month_year = $request->month_year ?? '';
             if(isset($request->from_month) && $request->from_month != null){
                 $from_date = date('Y-m-01', strtotime($request->from_month.'-01'));
@@ -3565,6 +3566,7 @@ class ReportBuilderController extends Controller
                 $from_date = date('Y-m-01');
                 $to_date = date('Y-m-t', strtotime('+5 months'));
             }
+            // dd($from_date,$to_date);
             $months = [];
             $years = [];
             $order_months = [];
@@ -3601,6 +3603,7 @@ class ReportBuilderController extends Controller
                 $fromErpMonYear = $erpMonYear[0];
                 $toErpMonYear = $erpMonYear[0];
             }
+    
             $season = season_by_id();
             $brand = brand_by_id();
             $buyer = buyer_by_id();
@@ -3685,6 +3688,7 @@ class ReportBuilderController extends Controller
                 $queryOrders->orderBy($sortable->field, $typeBy);
             }
             $erpOrders = $queryOrders->get();
+ 
             // $oracle_orders = collect($MonthlyOracleOrders)->whereNull('erp_id');
 
             // $oracleOrdersFile = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('file_no', 'erp_id')->all();
@@ -4534,13 +4538,17 @@ class ReportBuilderController extends Controller
             $q->whereIn('o.order_id', $input['orders']);
         })
         ->when(isset($input['date_type']) && $input['date_type'] == "year" && isset($input['year']),function($q) use ($input){
-            $q->where('o.order_year', $input['year']);
+            $start_date = date('Y-01-01',strtotime($input['year']));
+            $end_date = date('Y-12-31',strtotime($input['year']));
+            $q->whereBetween('o.order_delivery_date', [$start_date,$end_date]);
         })
         ->when(isset($input['date_type']) && $input['date_type'] == "month" && isset($input['year_month']),function($q) use ($input){
             $year_month = explode('-', $input['year_month']);
             $year = $year_month[0];
             $month = $year_month[1];
-            $q->where('o.order_month', $month)->where('o.order_year', $year);
+            $start_date = date($year.'-'.$month.'-01',strtotime($year.'-'.$month));
+            $end_date = date($year.'-'.$month.'-t',strtotime($year.'-'.$month));
+            $q->whereBetween('o.order_delivery_date', [$start_date,$end_date]);
         })
         ->when(isset($input['date_type']) && $input['date_type'] == "range" && isset($input['from_date']) && isset($input['to_date']),function($q) use ($input){
             $from_date = date('Y-m-d', strtotime($input['from_date']));
@@ -4554,29 +4562,97 @@ class ReportBuilderController extends Controller
 
         $order_ids = collect($orders)->pluck('order_id')->all();
         $chunkSize = 500;
-        $order_pos = collect([]);
+        $order_prod = collect([]);
+        $order_pack = collect([]);
+        $order_ship = collect([]);
+        $order_sales = collect([]);
         foreach (array_chunk($order_ids, $chunkSize) as $chunk) {
-            $pos = DB::table('mr_purchase_order as po')
-            ->leftJoin('mbmcomm.export_child_po_info as epo','po.po_id','epo.mr_purchase_order_id')
-            ->selectRaw("SUM(epo.inv_qty) as sales_qty,REPLACE(FORMAT(SUM(epo.value),2),',','') as sales_value,
-            po.mr_order_entry_order_id as order_id,
-            (SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = po.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '1') as po_cutting,
-            (SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = po.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '2') as po_sewing,
-            (SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = po.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '9') as po_wash,
-            (SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = po.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '3') as po_finishing,
-            (SELECT SUM(dp.packing_qty) FROM mbm_production.pr_po_packing as dp WHERE dp.po_id = po.po_id AND dp.lock_status = '1') as po_packing,
-            (SELECT SUM(dp.shift_qty) FROM mbm_production.pr_challan_child as dp WHERE dp.po_id = po.po_id) as po_ship_qty
+            // $pos = DB::table('mr_purchase_order as po')
+            // ->selectRaw("
+            // po.mr_order_entry_order_id as order_id,
+            // (SELECT COALESCE(SUM(dp.prod_qty), 0) FROM daily_productions as dp WHERE dp.po_id = po.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '1') as po_cutting,
+            // (SELECT COALESCE(SUM(dp.prod_qty), 0) FROM daily_productions as dp WHERE dp.po_id = po.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '2') as po_sewing,
+            // (SELECT COALESCE(SUM(dp.prod_qty), 0) FROM daily_productions as dp WHERE dp.po_id = po.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '9') as po_wash,
+            // (SELECT COALESCE(SUM(dp.prod_qty), 0) FROM daily_productions as dp WHERE dp.po_id = po.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '3') as po_finishing,
+            // (SELECT COALESCE(SUM(dp.packing_qty), 0) FROM mbm_production.pr_po_packing as dp WHERE dp.po_id = po.po_id AND dp.lock_status = '1') as po_packing,
+            // (SELECT COALESCE(SUM(dp.shift_qty), 0) FROM mbm_production.pr_challan_child as dp WHERE dp.po_id = po.po_id) as po_ship_qty,
+            // (SELECT COALESCE(SUM(epo.inv_qty), 0) FROM mbmcomm.export_child_po_info as epo WHERE epo.mr_purchase_order_id = po.po_id AND epo.export_master_id != 0) as sales_qty,
+            // REPLACE(FORMAT((SELECT COALESCE(SUM(epo.value), 0) FROM mbmcomm.export_child_po_info as epo WHERE epo.mr_purchase_order_id = po.po_id AND epo.export_master_id != 0), 2), ',', '') as sales_value
+            // ")
+            // ->whereIn('po.mr_order_entry_order_id', $chunk)
+            // ->get();
+            $prod = DB::table('mr_purchase_order as po')
+            ->selectRaw("
+                po.mr_order_entry_order_id as order_id,
+                SUM(CASE WHEN dp.status = 'Out' AND dp.mr_operation_type_id = '1' THEN dp.prod_qty ELSE 0 END) as po_cutting,
+                SUM(CASE WHEN dp.status = 'Out' AND dp.mr_operation_type_id = '2' THEN dp.prod_qty ELSE 0 END) as po_sewing,
+                SUM(CASE WHEN dp.status = 'Out' AND dp.mr_operation_type_id = '9' THEN dp.prod_qty ELSE 0 END) as po_wash,
+                SUM(CASE WHEN dp.status = 'Out' AND dp.mr_operation_type_id = '3' THEN dp.prod_qty ELSE 0 END) as po_finishing
             ")
+            ->leftJoin('daily_productions as dp', function ($join) {
+                $join->on('dp.po_id', '=', 'po.po_id')
+                    ->where('dp.status', '=', 'Out');
+            })
             ->whereIn('po.mr_order_entry_order_id', $chunk)
-            ->where('epo.export_master_id','<>',0)
             ->groupBy('po.mr_order_entry_order_id')
             ->get();
-            $order_pos = collect($order_pos)->merge($pos);
-            // Process $users for each chunk
+            $order_prod = collect($order_prod)->merge($prod);
+
+            $pack = DB::table('mr_purchase_order as po')
+            ->selectRaw("po.mr_order_entry_order_id as order_id, SUM(CASE WHEN pp.lock_status = '1' THEN pp.packing_qty ELSE 0 END) as po_packing")
+            ->leftJoin('mbm_production.pr_po_packing as pp', 'pp.po_id', '=', 'po.po_id')
+            ->whereIn('po.mr_order_entry_order_id', $chunk)
+            ->groupBy(
+                'po.mr_order_entry_order_id'
+            )
+            ->get();
+            $order_pack = collect($order_pack)->merge($pack);
+
+            $ship = DB::table('mr_purchase_order as po')
+            ->selectRaw("po.mr_order_entry_order_id as order_id, SUM(pc.shift_qty) as po_ship_qty")
+            ->leftJoin('mbm_production.pr_challan_child as pc', 'pc.po_id', '=', 'po.po_id')
+            ->whereIn('po.mr_order_entry_order_id', $chunk)
+            ->groupBy(
+                'po.mr_order_entry_order_id'
+            )
+            ->get();
+            $order_ship = collect($order_ship)->merge($ship);
+
+            $sales = DB::table('mr_purchase_order as po')
+            ->selectRaw("po.mr_order_entry_order_id as order_id, SUM(CASE WHEN epo.export_master_id != 0 THEN epo.inv_qty ELSE 0 END) as sales_qty,
+            REPLACE(FORMAT(SUM(CASE WHEN epo.export_master_id != 0 THEN epo.value ELSE 0 END), 2), ',', '') as sales_value")
+            ->leftJoin('mbmcomm.export_child_po_info as epo', function ($join) {
+                $join->on('epo.mr_purchase_order_id', '=', 'po.po_id')
+                    ->where('epo.export_master_id', '!=', 0);
+            })
+            ->whereIn('po.mr_order_entry_order_id', $chunk)
+            ->groupBy(
+                'po.mr_order_entry_order_id'
+            )
+            ->get();
+
+            $order_sales = collect($order_sales)->merge($sales);
+
         }
-        $order_pos = collect($order_pos)->values()->keyBy('order_id');
+        $order_prod = collect($order_prod)->values()->keyBy('order_id')->all();
+        $order_pack = collect($order_pack)->values()->keyBy('order_id')->all();
+        $order_ship = collect($order_ship)->values()->keyBy('order_id')->all();
+        $order_sales = collect($order_sales)->values()->keyBy('order_id')->all();
+        $order_pos = [];
+        foreach ([$order_prod, $order_pack, $order_ship, $order_sales] as $array) {
+            foreach ($array as $orderId => $value) {
+                if (!isset($order_pos[$orderId])) {
+                    $order_pos[$orderId] = (array)$value;
+                } else {
+                    $order_pos[$orderId] = array_merge($order_pos[$orderId], (array)$value);
+                }
+            }
+        }
+   
+        $data = [];
         $data['orders'] = $orders;
         $data['order_po'] = $order_pos;
+
         return $data;
     }
 
@@ -5707,5 +5783,5 @@ class ReportBuilderController extends Controller
         // }
     }
 
-    
+
 }

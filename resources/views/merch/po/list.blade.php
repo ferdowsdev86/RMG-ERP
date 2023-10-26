@@ -88,7 +88,7 @@
                 <!-- @if(auth()->user()->can('PO Data Syn'))
                 <a class="btn btn-sm btn-info text-white" href="{{ url('merch/po-price-log') }}"><i class="las la-sync-alt"></i> PO Price Log</a>
                 @endif -->
-                @if(auth()->user()->hasRole('Developer'))
+                @if(auth()->user()->hasRole('Developer') || auth()->user()->hasRole('Super Admin'))
                 <a class="btn btn-sm btn-success text-white" href="{{ url('merch/po-activity') }}"><i class="las la-eye"></i> PO Activity</a>
                 @endif
                 @if(auth()->user()->can('Create Po'))

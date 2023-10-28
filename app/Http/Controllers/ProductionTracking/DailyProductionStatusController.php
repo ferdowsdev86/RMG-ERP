@@ -655,4 +655,43 @@ class DailyProductionStatusController extends Controller
         }
         return response()->json($data);
     }
+
+    public function floorAtt()
+    {
+        try {
+            $unitList = DB::table('hr_unit')->where('hr_unit_status', '1')
+                    ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+                    ->whereNotIn('hr_unit_id', [4,5])
+                    ->orderBy('hr_unit_name', 'desc')
+                    ->pluck('hr_unit_name', 'hr_unit_id');
+            $floors = collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id');
+            return view('production.reports.floor-index', compact('unitList', 'floors'));
+        } catch (\Exception $exception) {
+            dd($exception->getMessage());
+            toastr()->error($exception->getMessage());
+            return redirect()->back();
+        }
+    }
+
+    public function floorAttReport(Request $request)
+    {
+        $data['unit'] = unit_by_id();
+        $data['location'] = location_by_id();
+        $data['line'] = line_by_id();
+        $data['floor'] = floor_by_id();
+        $data['department'] = department_by_id();
+        $data['designation'] = designation_by_id();
+        $data['section'] = section_by_id();
+        $data['subSection'] = subSection_by_id();
+        $data['request'] = $request->all();
+        // dd($request->all());
+        $data['attData'] = DB::table('hr_att_line_device as a')
+            ->select('a.as_id', 'emp.as_unit_id', 'emp.as_gender', 'emp.associate_id', 'emp.as_line_id', 'emp.as_designation_id', 'emp.as_department_id', 'emp.as_floor_id', 'emp.as_pic', 'emp.as_name', 'emp.as_contact', 'emp.as_section_id', 'emp.as_subsection_id', 'a.in_time', 'a.remarks', 'a.out_time', 'a.line_id', 'a.sub_section_id', 'a.designation_id')
+            ->whereIn('emp.as_department_id',[65, 66])
+            ->leftJoin('hr_as_basic_info as emp', 'a.as_id', 'emp.as_id')
+            ->where('a.in_date', $request->in_date)
+            ->orderBy('a.as_id', 'asc')
+            ->get();
+        return view('production.reports.floor-att', compact('data'));
+    }
 }

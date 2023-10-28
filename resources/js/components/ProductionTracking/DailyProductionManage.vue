@@ -783,7 +783,7 @@
                     <div class="modal-header">
                         <a v-if="panelFlag === 2" data-toggle="tooltip" data-placement="top" title="" data-original-title="Back to Panel" class="view" @click="onBackPanel"><i class="las la-chevron-left"></i></a>
                         <a v-else> Purchase Order </a>
-                        <button v-if="panelFlag === 2" class="btn btn-md btn-success" onclick="printMe('print-po-scan')"><i class="fa fa-print"></i> QR Code</button>
+                        <button v-if="panelFlag === 2" class="btn btn-md btn-success" onclick="printMe('print-po-scan')" style="margin-right: 100px;"><i class="fa fa-print"></i> QR Code</button>
                         <!-- <h4 id="modal-title-right-extra" class="modal-title right-modal-title text-center"> Purchase Order</h4>  -->
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
                     </div>

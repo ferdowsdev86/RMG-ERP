@@ -221,6 +221,13 @@ $segment5 = request()->segment(5);
                     </a>
                 </li>
                 @endif
+                @if (auth()->user()->canany(['Floor Attendance Report']))
+                <li class="{{ $segment3 == 'floor-attendance' ? 'active' : '' }}">
+                    <a href="{{ url('/production-tracking/reports/floor-attendance')}}" class="iq-waves-effect">
+                        <i class="las la-calendar-day"></i><span>Floor Attendance</span>
+                    </a>
+                </li>
+                @endif
                 
             </ul>
         </li>

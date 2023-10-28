@@ -147,6 +147,20 @@ return [
             'strict' => false,
             'engine' => null,
         ],
+        'mbmline' => [
+            'driver' => 'mysql',
+            'host' => env('DB_HOST15', '123.200.11.74'),
+            'port' => env('DB_PORT15', '3300'),
+            'database' => env('DB_DATABASE15', 'biotime'),
+            'username' => env('DB_USERNAME15', 'attendance'),
+            'password' => env('DB_PASSWORD15', 'M@bm1983'),
+            'unix_socket' => env('DB_SOCKET15', ''),
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix' => '',
+            'strict' => false,
+            'engine' => null,
+        ],
         'mysql_store' => [
             'driver' => 'mysql',
             'url' => env('DATABASE_URL'),
@@ -167,7 +181,7 @@ return [
                 PDO::ATTR_EMULATE_PREPARES => true,
             ]) : [],
         ],
-//        PMS DB Connection
+        // PMS DB Connection
         'pms' => [
             'driver' => 'mysql',
             'url' => env('DATABASE_URL'),

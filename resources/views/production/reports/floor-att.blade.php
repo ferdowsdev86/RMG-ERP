@@ -1,5 +1,22 @@
-<h4 style="margin:4px 10px; font-weight: bold; text-align: center;">Floor Attendance Report</h4>
-<h4 style="margin:4px 10px; font-weight: bold; text-align: center;">Date: {{ $data['request']['in_date'] }}</h4>
+<div class="width:100%">
+	<div class="" style="width:30%;float:left;">
+		@if(count($data['group_emp']) == 0)
+			&nbsp;
+		@endif
+		@foreach($data['group_emp'] as $key => $gemp)
+			<p style="cursor: pointer;" class="text-primary">{{$key}}({{$gemp}}), &nbsp; </p>
+		@endforeach
+	</div>
+	<div class="" style="width:40%;float:left;">
+		<h4 style="font-weight: bold; text-align: center;">Floor Attendance Report</h4>
+		<h4 style="font-weight: bold; text-align: center;">Date: {{ $data['request']['in_date'] }}</h4>
+		<h4 style="font-weight: bold; text-align: center;">Total Employee: {{ $data['total_emp'] }}</h4>
+	</div>
+	<div class="" style="width:30%;float:left;">
+		&nbsp;
+	</div>
+</div>
+
 <table class="table table-bordered table-hover table-head" style="width:100%;border:0 !important;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">
 	<thead>
         <tr>
@@ -11,19 +28,17 @@
             <th width="9%">Department</th>
             <th width="9%">Section</th>
             <!-- <th width="9%">Sub Section</th> -->
-            <th width="5%">Hr Floor</th>
+            <th width="7%">Hr Floor</th>
             <th width="7%">Hr Line</th>
             <th width="8%">Att Line</th>
-            <th width="10%">In Time</th>
-            <th width="10%">Out Time</th>
+            <th width="8%">In Time</th>
+            <th width="8%">Out Time</th>
         </tr>
     </thead>
-    @php $i = 0; @endphp
-	@foreach($data['attData'] as $group => $employee)
-	
     <tbody>
+    	@php $i = 0; @endphp
+		@foreach($data['attData'] as $group => $employee)
     	@php
-    		
     		$designationName = $data['designation'][$employee->as_designation_id]['hr_designation_name']??'';
     	@endphp
     	<tr>
@@ -43,22 +58,24 @@
         	<td>{{ $data['floor'][$employee->as_floor_id]['hr_floor_name']??'' }}</td>
         	<td>{{ $data['line'][$employee->as_line_id]['hr_line_name']??'' }}</td>
         	<td>{{ $data['line'][$employee->line_id]['hr_line_name']??'' }}</td>
-        	<td>{{ $employee->in_time != ''?date('H:i:s', strtotime($employee->in_time)):'' }}</td>
+        	<td>{{ $employee->in_time != ''?date('H:i', strtotime($employee->in_time)):'' }}</td>
         	<td>
         		@if($employee->out_time != '')
         		@php
         			$inTime = date('Y-m-d H:i:s',strtotime('+2 minutes', strtotime($employee->in_time)));
         			if($employee->out_time > $inTime){
-        				echo date('H:i:s', strtotime($employee->out_time));
+        				echo date('H:i', strtotime($employee->out_time));
         			}
         		@endphp
         		@endif
         	</td>
-        		
-        	
     	</tr>
-        	
+		@endforeach
+		@if(count($data['attData']) == 0)
+		<tr>
+			<td colspan="12" class="text-center"> No data found! </td>
+		</tr>
+		@endif
     </tbody>
-@endforeach
 </table>
 				

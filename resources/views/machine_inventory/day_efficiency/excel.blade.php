@@ -10,7 +10,7 @@
 @foreach ($line_data as $order_index =>$order_data)
 @foreach ($order_data as $po_index => $item)
 @php
-    $sah = number_format((($item['out_d_p_prod_qty'] ?? 0) * ($item['stl_smv'] ?? 0)) / 60,2,'.','');                          
+    $sah = number_format((($item['out_d_p_prod_qty'] ?? 0) * ($item['stl_smv'] ?? 0)) / 60,2,'.','');
     $avg_hour_per_pc = $total_qty > 0 ? ($item['total_man_hrs'] ?? 0) / $total_qty : 0;
     $each_item_total_hours = $avg_hour_per_pc * ($item['out_d_p_prod_qty'] ?? 0);
     $item['efficiency_percentage'] = $each_item_total_hours > 0 ? (($sah / $each_item_total_hours) * 100) : 0;
@@ -96,7 +96,7 @@
         @foreach ($line_data as $order_index =>$order_data)
         @foreach ($order_data as $po_index => $item)
         @php
-            // $sah = ($item['out_d_p_prod_qty'] ?? 0) * number_format(($item['stl_smv'] ?? 0) / 60,2,'.','');                          
+            // $sah = ($item['out_d_p_prod_qty'] ?? 0) * number_format(($item['stl_smv'] ?? 0) / 60,2,'.','');
             // $avg_hour_per_pc = $total_qty > 0 ? ($item['total_man_hrs'] ?? 0) / $total_qty : 0;
             // $each_item_total_hours = $avg_hour_per_pc * ($item['out_d_p_prod_qty'] ?? 0);
             // $item['efficiency_percentage'] = $each_item_total_hours > 0 ? number_format(($sah / $each_item_total_hours) * 100,2,'.','') : 0;
@@ -140,7 +140,7 @@
             <td style="text-align: center;  border: solid;">{{ number_format((float)($item['out_d_p_prod_qty']*$item['stl_smv'] / 60), 2, '.', '')  }}</td>
             <td style="text-align: center;  border: solid;">{{number_format((float)$item['efficiency_percentage'], 2, '.', '')  }}%</td>
             <td style="text-align: center;  border: solid;" rowspan="{{$total_child}}">{{ number_format($avg_effeciency, 2, '.', '') ?? 0  }}%</td>
-            <td style="text-align: center;  border: solid;">{{number_format((float)( $item['cm']/$item['production_smv']), 2, '.', '') }}</td>
+            <td style="text-align: center;  border: solid;">{{$item['cpm'] }}</td>
             <td style="text-align: center;  border: solid;">{{number_format((float) $item['line_cost_as_per_cpm'], 2, '.', '') }}</td>
             <td style="text-align: center;  border: solid;">{{ number_format((float) ($item['out_d_p_prod_qty']*$item['cm']), 2, '.', '')}}</td>
             <td style="text-align: center;  border: solid;">{{ number_format((float) (($item['out_d_p_prod_qty'] * $item['cm']) - $item['line_cost_as_per_cpm']), 2, '.', '')  }}</td>
@@ -184,7 +184,7 @@
             <td style="text-align: center;  border: solid;">{{ number_format((float)($item['out_d_p_prod_qty']*$item['stl_smv'] / 60), 2, '.', '')  }}</td>
             <td style="text-align: center;  border: solid;">{{number_format((float)$item['efficiency_percentage'], 2, '.', '')  }}%</td>
             {{-- <td style="text-align: center;  border: solid;" rowspan="{{$total_child}}">{{ $total_child > 0 ? number_format((float)$avg_effeciency/$total_child, 2, '.', '') : 0  }}%</td> --}}
-            <td style="text-align: center;  border: solid;">{{number_format((float)( $item['cm']/$item['production_smv']), 2, '.', '') }}</td>
+            <td style="text-align: center;  border: solid;">{{$item['cpm'] }}</td>
             <td style="text-align: center;  border: solid;">{{number_format((float) $item['line_cost_as_per_cpm'], 2, '.', '') }}</td>
             <td style="text-align: center;  border: solid;">{{ number_format((float) ($item['out_d_p_prod_qty']*$item['cm']), 2, '.', '')}}</td>
             <td style="text-align: center;  border: solid;">{{ number_format((float) (($item['out_d_p_prod_qty'] * $item['cm']) - $item['line_cost_as_per_cpm']), 2, '.', '')  }}</td>
@@ -194,9 +194,6 @@
 
         @endforeach
         @endforeach
-        @php
-            dd($avg_effeciency);
-        @endphp
         @endforeach
 
     </tbody>

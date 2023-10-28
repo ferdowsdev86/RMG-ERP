@@ -11,6 +11,8 @@ Route::group(['prefix' => 'merchandising', 'namespace' => 'Merch'], function () 
 });
 Route::group(['prefix' => 'dashboard', 'namespace' => 'Merch'], function () {
     Route::get('unit-wise-summary', 'DashboardController@unit_wise_summary_data');
+    Route::get('shipped-target-achieved', 'DashboardController@shipped_target_achieved');
+    Route::get('unit-wise-daily-production', 'DashboardController@unit_wise_daily_production');
 });
 
 Route::get('verify-style-costing-approval-url', 'Merch\Style\StyleApprovalController@verify_approval_url')->withoutMiddleware(['auth']);

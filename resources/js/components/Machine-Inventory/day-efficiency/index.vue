@@ -205,16 +205,17 @@
                                             </td>
                                             <td>{{ calculateEfficiency(line_data,item) }}%</td>
                                             <!-- <td>{{ parseFloat(item.efficiency_percentage).toFixed(2) }}%</td> -->
-               
+
                                             <td :rowspan="total_line_span_count(line_data)">
                                                 {{ avgEffeciency(line_data) }}%
                                             </td>
                                             <td>
-                                                {{
+                                                {{ item.cpm }}
+                                                <!-- {{
                                                     parseFloat((item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm)) /
                                                         (item.production_smv == null || isNaN(item.production_smv) ? 0 :
                                                             parseFloat(item.production_smv))).toFixed(2)
-                                                }}
+                                                }} -->
                                             </td>
                                             <td>{{ parseFloat(item.line_cost_as_per_cpm).toFixed(2) }}</td>
                                             <td>
@@ -275,7 +276,7 @@
                                             <td>{{ item.mo }}</td>
                                             <td>{{ item.helper }}</td>
                                             <td>{{ item.iron_man }}</td>
-                                            
+
                                             <td>
                                                 {{
                                                     (item.number_worker == null || isNaN(item.number_worker) ? 0 :
@@ -315,11 +316,12 @@
                                                 {{ avgEffeciency(line_data) }}%
                                             </td> -->
                                             <td>
-                                                {{
+                                                {{ item.cpm }}
+                                                <!-- {{
                                                     parseFloat((item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm)) /
                                                         (item.production_smv == null || isNaN(item.production_smv) ? 0 :
                                                             parseFloat(item.production_smv))).toFixed(2)
-                                                }}
+                                                }} -->
                                             </td>
                                             <td>{{ parseFloat(item.line_cost_as_per_cpm).toFixed(2) }}</td>
                                             <td>
@@ -327,7 +329,7 @@
                                                     ? 0 : parseFloat(item.out_d_p_prod_qty))
                                                     * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))).toFixed(2)
                                                 }}
-                                            </td>
+                                            </td>~
                                             <td>
                                                 {{
                                                     parseFloat(parseFloat((item.out_d_p_prod_qty == null ||
@@ -980,7 +982,7 @@ export default {
                                                         (item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
                                                             parseFloat(item.stl_smv))) / 60).toFixed(2);
             // sah = sah > 0 ? this.roundUpToTwoDecimalPlaces(sah) : 0;
-            // console.log(sah);                                        
+            // console.log(sah);
             let total_qty = line_data.flat(1).reduce((total, item) => parseInt(total) + parseInt(item['out_d_p_prod_qty'] || 0), 0);
             let avg_hour_per_pc = parseInt(total_qty) > 0 ? parseFloat(item.total_man_hrs) / parseInt(total_qty) : 0;
             let each_item_total_hours = parseFloat(avg_hour_per_pc) * parseInt(item['out_d_p_prod_qty'] || 0);

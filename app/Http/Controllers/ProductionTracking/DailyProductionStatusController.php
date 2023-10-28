@@ -680,18 +680,45 @@ class DailyProductionStatusController extends Controller
         $data['line'] = line_by_id();
         $data['floor'] = floor_by_id();
         $data['department'] = department_by_id();
-        $data['designation'] = designation_by_id();
+        $designation = collect(designation_by_id())->where('hr_designation_status', 1);
+        $data['designation'] = $designation;
         $data['section'] = section_by_id();
         $data['subSection'] = subSection_by_id();
         $data['request'] = $request->all();
         // dd($request->all());
-        $data['attData'] = DB::table('hr_att_line_device as a')
+        $getAtt = DB::table('hr_att_line_device as a')
             ->select('a.as_id', 'emp.as_unit_id', 'emp.as_gender', 'emp.associate_id', 'emp.as_line_id', 'emp.as_designation_id', 'emp.as_department_id', 'emp.as_floor_id', 'emp.as_pic', 'emp.as_name', 'emp.as_contact', 'emp.as_section_id', 'emp.as_subsection_id', 'a.in_time', 'a.remarks', 'a.out_time', 'a.line_id', 'a.sub_section_id', 'a.designation_id')
             ->whereIn('emp.as_department_id',[65, 66])
             ->leftJoin('hr_as_basic_info as emp', 'a.as_id', 'emp.as_id')
             ->where('a.in_date', $request->in_date)
             ->orderBy('a.as_id', 'asc')
             ->get();
+        // dd($getAtt);
+        $getAtt = collect($getAtt)->map(function($q)use($designation){
+            $q->designation_name = $designation[$q->designation_id]['hr_designation_name'];
+            
+            if(in_array($q->designation_id, [283,298,329,374,398,400,405,414,425,454,472])){
+                $q->group_name = 'OPERATOR';
+                $q->group_key = 100;
+            }elseif(in_array($q->designation_id, [255,271,285,315,355])){
+                $q->group_name = 'IRONMAN';
+                $q->group_key = 99;
+            }elseif(in_array($q->designation_id, [201,426,473])){
+                $q->group_name = 'HELPER';
+                $q->group_key = 98;
+            }else{
+                $q->group_name = 'OTHERS';
+                $q->group_key = 1;
+            }
+            $q->group_key = $q->group_key.'-'.$q->as_id;
+            return $q;
+        })->sortByDesc('group_key');
+        
+        $data['total_emp'] = collect($getAtt)->groupBy('as_id')->count();
+        $data['group_emp'] = collect($getAtt)->groupBy('group_name', true)->map(function($q){
+            return $q->count();
+        });
+        $data['attData'] = $getAtt;
         return view('production.reports.floor-att', compact('data'));
     }
 }

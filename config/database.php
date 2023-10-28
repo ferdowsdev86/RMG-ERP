@@ -150,7 +150,7 @@ return [
         'mbmline' => [
             'driver' => 'mysql',
             'host' => env('DB_HOST15', '123.200.11.74'),
-            'port' => env('DB_PORT15', '3333'),
+            'port' => env('DB_PORT15', '3300'),
             'database' => env('DB_DATABASE15', 'biotime'),
             'username' => env('DB_USERNAME15', 'attendance'),
             'password' => env('DB_PASSWORD15', 'M@bm1983'),

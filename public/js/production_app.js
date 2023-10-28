@@ -31616,6 +31616,9 @@ var render = function render() {
     staticClass: "las la-chevron-left"
   })]) : _c("a", [_vm._v(" Purchase Order ")]), _vm._v(" "), _vm.panelFlag === 2 ? _c("button", {
     staticClass: "btn btn-md btn-success",
+    staticStyle: {
+      "margin-right": "100px"
+    },
     attrs: {
       onclick: "printMe('print-po-scan')"
     }

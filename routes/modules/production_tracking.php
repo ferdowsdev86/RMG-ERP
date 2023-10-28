@@ -98,6 +98,10 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->get('reports/defect-production', 'DailyProductionListController@defectIndex');
     $router->get('reports/defect-production-report', 'DailyProductionListController@defectReport');
 
+    // floor attendance report
+    $router->get('reports/floor-attendance', 'DailyProductionStatusController@floorAtt');
+    $router->get('reports/floor-attendance-data', 'DailyProductionStatusController@floorAttReport');
+
 });
 
 Route::prefix('production')->namespace('Production\Finance')->group(function (Router $router) {

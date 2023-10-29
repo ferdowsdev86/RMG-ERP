@@ -214,6 +214,7 @@ export default {
             noteContent: '',
             isRecording:false,
             check_rec: '',
+            opr_id: 2
         };
     },
     props:['attributes'],
@@ -398,7 +399,7 @@ export default {
         {
             // console.log(data);
             axios.get(this.url+'/production/po-qrcode-scan-data/',{
-                params: data
+                params: {data:data,opr_id:this.opr_id}
             })
             .then(response => {
                 if(response.data.type == 'success')

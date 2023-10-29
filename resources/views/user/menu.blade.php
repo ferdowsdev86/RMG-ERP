@@ -63,7 +63,7 @@
             data-original-title="Document Management System"><i class="las la-folder-open"></i><span>Document Management(DMS)</span></a>
          </li>
          @endif
-         @if(auth()->user()->module_permission('Production'))
+         @if(auth()->user()->module_permission('Production') || auth()->user()->module_permission('Production-Tracking'))
          <li>
             <a href="{{ url('/production') }}" class="iq-waves-effect"><i class="las la-industry"></i><span>Production</span></a>
          </li>

@@ -117,7 +117,7 @@ export default {
     },
     props: ["attributes"],
     created() {
-        // this.unitWiseSummary();
+        this.unitWiseSummary();
     },
     computed: {
 

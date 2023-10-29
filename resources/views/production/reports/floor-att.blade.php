@@ -1,19 +1,30 @@
 <div class="width:100%">
 	<div class="" style="width:30%;float:left;">
-		@if(count($data['group_emp']) == 0)
+		<!-- @if(count($data['group_emp']) == 0)
 			&nbsp;
 		@endif
 		@foreach($data['group_emp'] as $key => $gemp)
 			<p style="cursor: pointer;" class="text-primary">{{$key}}({{$gemp}}), &nbsp; </p>
-		@endforeach
+		@endforeach -->
+		<table>
+			<tr>
+				<td style="border-right: 1px solid #ccc;"><span style="cursor: pointer;" class="text-primary">OPERATOR: ({{ $data['group_emp']['OPERATOR']??0 }}) &nbsp; &nbsp; </span></td>
+				<td style="padding-left: 10px;"><span style="cursor: pointer;" class="text-primary">IRONMAN: ({{ $data['group_emp']['IRONMAN']??0 }})  &nbsp; &nbsp; </span></td>
+			</tr>
+			<tr>
+				<td style="border-right: 1px solid #ccc;"><span style="cursor: pointer;" class="text-primary">HELPER: ({{ $data['group_emp']['HELPER']??0 }}) &nbsp; &nbsp; </span></td>
+				<td style="padding-left: 10px;"><span style="cursor: pointer;" class="text-primary">OTHERS: ({{ $data['group_emp']['OTHERS']??0 }}) &nbsp; &nbsp; </span></td>
+			</tr>
+		</table>
 	</div>
 	<div class="" style="width:40%;float:left;">
 		<h4 style="font-weight: bold; text-align: center;">Floor Attendance Report</h4>
 		<h4 style="font-weight: bold; text-align: center;">Date: {{ $data['request']['in_date'] }}</h4>
-		<h4 style="font-weight: bold; text-align: center;">Total Employee: {{ $data['total_emp'] }}</h4>
+		<!-- <h4 style="font-weight: bold; text-align: center;">Total Employee: {{ $data['total_emp'] }}</h4> -->
 	</div>
 	<div class="" style="width:30%;float:left;">
-		&nbsp;
+		<h4><b style="font-weight: bold; text-align: center;">Total Employee: {{ $data['total_emp'] }}</b></h4>
+		<h4><b>Total Working Hours: {{ $data['totalHours'] }}</b> </h4>
 	</div>
 </div>
 

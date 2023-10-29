@@ -1996,9 +1996,11 @@ class ReportBuilderController extends Controller
                     });
                     return $p;
                 });
+                $groupWise->status = 'n';
                 $groupWise->b_qty = collect($b)->sum('order_qty')??0;
                 $totalCount = collect($groupWise->items)->count()??1;
                 $groupWise->count = $totalCount + 2;
+                $groupWise->item_count = $totalCount;
                 $groupWise->b_name = $buyer[$bk]->b_shortname;
                 $groupWise->b_id = $bk;
                 $weekColumn = array_column($groupWise->items->toArray(), 'weeks');
@@ -2009,7 +2011,7 @@ class ReportBuilderController extends Controller
                 return $groupWise;
             });
         // $totalQty = $getOrder->sum('b_qty');
-        
+        // dd($getOrder);
         $monthName = '';
         if($input['date_type'] == 'month'){
             $monthName = date('F Y', strtotime($input['year_month'].'-01'));

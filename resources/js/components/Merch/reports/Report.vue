@@ -2995,24 +2995,31 @@
                                         </a> -->
                                     </div>
                                     <div class="col-sm-6" style="width: 50%; float: left">
-                                        <h4
-                                            style="
-                                                margin: 4px 10px;
-                                                font-weight: bold;
-                                                text-align: center;
-                                                text-transform: capitalize;
-                                            "
-                                        >
-                                            {{ reportName }} Report
+                                        <h4 v-if="resultData.unit.length == 0" style="margin: 4px 10px;font-weight: bold;text-align: center;text-transform: capitalize;">
+
+                                            Group {{ reportName }}
                                         </h4>
+                                        <h4 v-else>
+                                            <strong v-for="unitN in resultData.unit"> {{ unitN }}, </strong> - {{ reportName }}
+                                        </h4>
+                                        <h4 v-if="fields.date_type === 'month'" style=" font-weight: bold; text-align: center; text-transform: capitalize;">
+                                            Month Of {{ resultData.monthName }}
+                                        </h4>
+                                        <h4 v-else style=" font-weight: bold; text-align: center; text-transform: capitalize;">
+                                            For {{ fields.from_date }} To {{ fields.to_date }}
+                                        </h4>
+
+                                    </div>
+                                    <div class="col-3">
+                                        <p v-if="resultData.unit.length == 0" style="margin: 4px 10px;font-weight: bold;text-transform: capitalize;">
+                                            Total Qty : {{ resultData.totalQty }}
+                                        </p>
+                                        <p v-if="resultData.unit.length == 0" style="margin: 4px 10px;font-weight: bold;text-transform: capitalize;">
+                                            Total FOB : ${{ resultData.totalFob }}
+                                        </p>
                                     </div>
                                 </div>
-                                <h4 v-if="fields.date_type === 'month'" style=" font-weight: bold; text-align: center; text-transform: capitalize;">
-                                    Month Of {{ fields.year_month }}
-                                </h4>
-                                <h4 v-else style=" font-weight: bold; text-align: center; text-transform: capitalize;">
-                                    For {{ fields.from_date }} To {{ fields.to_date }}
-                                </h4>
+                                
                             </div>
 
                             <table class="table table-bordered table-hover table-head example-test" border="1" cellpadding="5" id="example">

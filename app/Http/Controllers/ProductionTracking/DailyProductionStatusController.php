@@ -687,7 +687,7 @@ class DailyProductionStatusController extends Controller
         $data['request'] = $request->all();
         // dd($request->all());
         $getAtt = DB::table('hr_att_line_device as a')
-            ->select('a.as_id', 'emp.as_unit_id', 'emp.as_gender', 'emp.associate_id', 'emp.as_line_id', 'emp.as_designation_id', 'emp.as_department_id', 'emp.as_floor_id', 'emp.as_pic', 'emp.as_name', 'emp.as_contact', 'emp.as_section_id', 'emp.as_subsection_id', 'a.in_time', 'a.remarks', 'a.out_time', 'a.line_id', 'a.sub_section_id', 'a.designation_id')
+            ->select('a.as_id', 'emp.as_unit_id', 'emp.as_gender', 'emp.associate_id', 'emp.as_line_id', 'emp.as_designation_id', 'emp.as_department_id', 'emp.as_floor_id', 'emp.as_pic', 'emp.as_name', 'emp.as_contact', 'emp.as_section_id', 'emp.as_subsection_id', 'a.in_time', 'a.remarks', 'a.out_time', 'a.line_id', 'a.sub_section_id', 'a.designation_id', 'a.in_date')
             ->whereIn('emp.as_department_id',[65, 66])
             ->leftJoin('hr_as_basic_info as emp', 'a.as_id', 'emp.as_id')
             ->where('a.in_date', $request->in_date)
@@ -696,7 +696,17 @@ class DailyProductionStatusController extends Controller
         // dd($getAtt);
         $getAtt = collect($getAtt)->map(function($q)use($designation){
             $q->designation_name = $designation[$q->designation_id]['hr_designation_name'];
+            $q->defult_intime = $q->in_date.' 08:00:00';
+            $q->hours = 0;
+            if($q->out_time != ''&& $q->out_time != null){
+                if($q->out_time > date('Y-m-d H:i:s', strtotime('+ 3 minutes', strtotime($q->in_time)))){
+                    $to = Carbon::createFromFormat('Y-m-d H:s:i', $q->defult_intime);
+                    $from = Carbon::createFromFormat('Y-m-d H:s:i', $q->out_time);
+                    $q->hours = $to->diffInHours($from);
+                }
+            }
             
+            // dd($q);
             if(in_array($q->designation_id, [283,298,329,374,398,400,405,414,425,454,472])){
                 $q->group_name = 'OPERATOR';
                 $q->group_key = 100;
@@ -713,12 +723,14 @@ class DailyProductionStatusController extends Controller
             $q->group_key = $q->group_key.'-'.$q->as_id;
             return $q;
         })->sortByDesc('group_key');
-        
+        // dd($getAtt);
+        $data['totalHours'] = collect($getAtt)->sum('hours')??0;
         $data['total_emp'] = collect($getAtt)->groupBy('as_id')->count();
         $data['group_emp'] = collect($getAtt)->groupBy('group_name', true)->map(function($q){
             return $q->count();
         });
         $data['attData'] = $getAtt;
+        // dd($data['group_emp']);
         return view('production.reports.floor-att', compact('data'));
     }
 }

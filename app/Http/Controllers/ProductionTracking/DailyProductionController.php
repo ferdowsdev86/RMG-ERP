@@ -28,13 +28,26 @@ class DailyProductionController extends Controller
      */
     public function index()
     {
+        if(auth()->user()->can('Daily Production Create')){
+            $saveFlag = 1;
+        }else{
+            $saveFlag = 0;
+        }
         $data = [
             'units' => collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5,9,16])->sortByDesc('hr_unit_name')->values(),
-            'operation_types' => Operation::query()->select('opr_id', 'opr_name')->whereIn('opr_id', [1,2,3,9])->orderBy('opr_id', 'asc')->get(),
-            'status' => ['in'=>'In', 'out'=>'Out'],
+            // 'operation_types' => Operation::query()->select('opr_id', 'opr_name')->whereIn('opr_id', [1,2,3,9])->orderBy('opr_id', 'asc')->get(),
+            // 'status' => ['in'=>'In', 'out'=>'Out'],
             'current_date' => now()->format('Y-m-d'),
-            'floors' => collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id')
+            'floors' => collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id'),
+            'save_flag' => $saveFlag
         ];
+        if($saveFlag == 1){
+            $data['operation_types'] = Operation::query()->select('opr_id', 'opr_name')->whereIn('opr_id', [1,2,3,9])->orderBy('opr_id', 'asc')->get();
+            $data['status'] = ['in'=>'In', 'out'=>'Out'];
+        }else{
+            $data['operation_types'] = Operation::query()->select('opr_id', 'opr_name')->whereIn('opr_id', [2])->orderBy('opr_id', 'asc')->get();
+            $data['status'] = ['in'=>'In'];
+        }
         //return view('production_tracking.daily-production.index', compact('data'));
         return view('production.daily-production.index', compact('data'));
     }
@@ -838,14 +851,14 @@ class DailyProductionController extends Controller
 
     public function poData(Request $request)
     {
-        $input = $request->all();
+        $input = $request->data;
         $data['type'] = 'error';
         try {
-            if(isset($input[0])){
+            /*if(isset($input[0])){
                 $input = $input[0];
-            }
+            }*/
+
             $explodeData = explode("\n", $input);
-            
             $info = [];
             foreach ($explodeData as $key => $value) {
                 if(strpos($value, 'ID:') !== false){
@@ -870,8 +883,14 @@ class DailyProductionController extends Controller
                     $info['sl'] = $this->dataExplodeInfo($value, 'sl:');
                 }
             }
+            // dd($info);
             if(!isset($info['po_id']) || $info['po_id'] == ''){
                 $data['message'] = 'Invalid Information';
+                return $data;
+            }
+
+            if(!isset($request->opr_id) || $request->opr_id == ''){
+                $data['message'] = 'Operation(Sewing/Wash/Finishing) not found, please contract IT team!';
                 return $data;
             }
             if(!isset($info['line_id']) || $info['line_id'] == ''){
@@ -902,7 +921,7 @@ class DailyProductionController extends Controller
             }*/
             // pt sewing line
             $prod_date = date('Y-m-d');
-            $ptSewing = DB::table('pt_sewing_daily_line_targets')->select('id', 'hr_unit_id')->where(['production_date'=> $prod_date, 'hr_line_id'=>$lineId, 'opr_id'=>2])->first()??null;
+            $ptSewing = DB::table('pt_sewing_daily_line_targets')->select('id', 'hr_unit_id')->where(['production_date'=> $prod_date, 'hr_line_id'=>$lineId, 'opr_id'=>$request->opr_id])->first()??null;
             if($ptSewing == null){
                 $data['message'] = 'Daily Line target information not found!';
                 return $data;
@@ -919,7 +938,7 @@ class DailyProductionController extends Controller
                     'hr_unit_id' => $ptSewing->hr_unit_id,
                     'stl_id' => $resultData['stl_id']??'',
                     'order_id' => $resultData['order_id'],
-                    'mr_operation_type_id' => 2,
+                    'mr_operation_type_id' => $request->opr_id,
                     'po_id' => $resultData['po_id'],
                     'status' => 'Out',
                     'prod_date' => $prod_date,

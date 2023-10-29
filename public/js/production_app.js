@@ -8298,6 +8298,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     addNewPo: function addNewPo(data, fk, lk) {
       var _this5 = this;
+      if (this.attributes.save_flag == 0) {
+        $.notify('You are not authorized for this operation');
+        return;
+      }
       this.prev_item = {
         fk: fk,
         lk: lk
@@ -8396,7 +8400,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     printPreviewPo: function printPreviewPo(poData) {
       var _this7 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
-        var flag, cutQty, po, count;
+        var flag, cutQty, po, count, today, timekey;
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
           while (1) {
             switch (_context2.prev = _context2.next) {
@@ -8415,7 +8419,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                     cutQty += parseInt(value.qty);
                   }
                 });
-                if (!(poData.in_qty != cutQty)) {
+                if (!(poData.in_qty < cutQty)) {
                   _context2.next = 9;
                   break;
                 }
@@ -8426,6 +8430,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 po = JSON.parse(JSON.stringify(poData));
                 _this7.po_info = [];
                 count = 0;
+                today = new Date();
+                timekey = today.getHours() + '' + today.getMinutes() + '' + today.getSeconds(); // console.log(timekey)
                 _this7.shade_info.forEach(function (value) {
                   if (value.shade != '' && parseInt(value.qty) > 0) {
                     var noRange = _.range(parseInt(value.qty));
@@ -8435,6 +8441,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                       var d = [];
                       d['po_no'] = po.po_no;
                       // d['sl'] = value.shade+i;
+                      // let serial = timekey+''+i;
                       d['clr_name'] = po.clr_name;
                       d['clr_qty'] = po.clr_qty;
                       d['stl_no'] = po.stl_no;
@@ -8442,7 +8449,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                       d['shade'] = value.shade;
                       d['shrinkage'] = _this7.shrinkage;
                       // data = 'ID%3A'+po.po_id+'%0APO%3A%20'+po.po_no+'%0AOrder%3A'+po.order_code+'%0Astyle%3A'+po.stl_no+'%0Astlid%3A'+po.stl_id+'%0Asl%3A'+i;
-                      data = 'ID%3A' + po.po_id + '%0Asl%3A' + value.shade + i + '%0Ali%3A' + po.hr_line_id;
+                      data = 'ID%3A' + po.po_id + '%0Asl%3A' + timekey + '' + i + '%0Ali%3A' + po.hr_line_id;
                       d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl=" + data + "&chs=100x100&choe=UTF-8&chld=L|2";
                       _this7.po_info.push(d);
                     });
@@ -8454,7 +8461,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   $.notify('No data found!', 'error');
                 }
                 $('.app-loader').hide();
-              case 16:
+              case 18:
               case "end":
                 return _context2.stop();
             }
@@ -8981,7 +8988,8 @@ catch(e) {
       select_issue: [],
       noteContent: '',
       isRecording: false,
-      check_rec: ''
+      check_rec: '',
+      opr_id: 2
     };
   },
   props: ['attributes'],
@@ -9216,7 +9224,10 @@ catch(e) {
       var _this5 = this;
       // console.log(data);
       axios.get(this.url + '/production/po-qrcode-scan-data/', {
-        params: data
+        params: {
+          data: data,
+          opr_id: this.opr_id
+        }
       }).then(function (response) {
         if (response.data.type == 'success') {
           _this5.po_info = response.data.value;
@@ -30348,7 +30359,7 @@ var render = function render() {
     attrs: {
       "for": "In"
     }
-  }, [_vm.fields.opr_id === "1" ? _c("strong", [_vm._v("Cutting ")]) : _vm.fields.opr_id === "2" ? _c("strong", [_vm._v("Sewing ")]) : _vm.fields.opr_id === "3" ? _c("strong", [_vm._v("Finishing ")]) : _vm.fields.opr_id === "9" ? _c("strong", [_vm._v("Wash ")]) : _vm._e(), _vm._v(" "), _vm.fields.opr_id == "9" ? [_c("strong", [_vm._v("Send")])] : [_c("strong", [_vm._v("In")])]], 2)]), _vm._v(" "), _c("div", {
+  }, [_vm.fields.opr_id === "1" ? _c("strong", [_vm._v("Cutting ")]) : _vm.fields.opr_id === "2" ? _c("strong", [_vm._v("Sewing ")]) : _vm.fields.opr_id === "3" ? _c("strong", [_vm._v("Finishing ")]) : _vm.fields.opr_id === "9" ? _c("strong", [_vm._v("Wash ")]) : _vm._e(), _vm._v(" "), _vm.fields.opr_id == "9" ? [_c("strong", [_vm._v("Send")])] : [_c("strong", [_vm._v("In")])]], 2)]), _vm._v(" "), _vm.attributes.save_flag == 1 ? _c("div", {
     staticClass: "form-check form-check-inline"
   }, [_c("input", {
     directives: [{
@@ -30377,7 +30388,7 @@ var render = function render() {
     attrs: {
       "for": "Out"
     }
-  }, [_vm.fields.opr_id === "1" ? _c("strong", [_vm._v("Cutting ")]) : _vm.fields.opr_id === "2" ? _c("strong", [_vm._v("Sewing ")]) : _vm.fields.opr_id === "3" ? _c("strong", [_vm._v("Finishing ")]) : _vm.fields.opr_id === "9" ? _c("strong", [_vm._v("Wash ")]) : _vm._e(), _vm._v(" "), _vm.fields.opr_id == "9" ? [_c("strong", [_vm._v("Receive")])] : [_c("strong", [_vm._v("Production")])]], 2)])])])]), _vm._v(" "), _c("div", {
+  }, [_vm.fields.opr_id === "1" ? _c("strong", [_vm._v("Cutting ")]) : _vm.fields.opr_id === "2" ? _c("strong", [_vm._v("Sewing ")]) : _vm.fields.opr_id === "3" ? _c("strong", [_vm._v("Finishing ")]) : _vm.fields.opr_id === "9" ? _c("strong", [_vm._v("Wash ")]) : _vm._e(), _vm._v(" "), _vm.fields.opr_id == "9" ? [_c("strong", [_vm._v("Receive")])] : [_c("strong", [_vm._v("Production")])]], 2)]) : _vm._e()])])]), _vm._v(" "), _c("div", {
     staticClass: "col-2 pb-0 pr-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
@@ -30717,7 +30728,7 @@ var render = function render() {
               return _vm.printPo(pro, prd_data.line_name);
             }
           }
-        }, [_vm._v(" " + _vm._s(pro.po_no))]) : _c("p", [_vm._v(_vm._s(pro.po_no))])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_qty))]), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id == 2 ? _c("td", [_vm._v("\n                                                        " + _vm._s(prd_data.target_qty) + "\n                                                    ")]) : _vm._e(), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id == 2 ? _c("td", [_vm._v("\n                                                        -\n                                                    ")]) : _vm._e(), _vm._v(" "), !_vm.show_in ? _c("td", [pro.po_status === "2" ? _c("div", {
+        }, [_vm._v(" " + _vm._s(pro.po_no))]) : _c("p", [_vm._v(_vm._s(pro.po_no))])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_qty))]), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id == 2 ? _c("td", [_vm._v("\n                                                        " + _vm._s(prd_data.target_qty) + "\n                                                    ")]) : _vm._e(), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id == 2 ? _c("td", [_vm._v("\n                                                        -\n                                                    ")]) : _vm._e(), _vm._v(" "), !_vm.show_in && _vm.attributes.save_flag == 1 ? _c("td", [pro.po_status === "2" ? _c("div", {
           staticClass: "input-group mb-3"
         }, [_c("input", {
           directives: [{
@@ -31180,7 +31191,7 @@ var render = function render() {
     })], 2)];
   })], 2)]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "action_but_section"
-  }, [_c("div", [_vm.deletable.length > 0 ? _c("button", {
+  }, [_vm.attributes.save_flag == 1 ? _c("div", [_vm.deletable.length > 0 ? _c("button", {
     staticClass: "btn btn-outline-danger",
     attrs: {
       type: "button"
@@ -31200,7 +31211,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-save"
-  }), _vm._v(" Save \n                                    ")])])])])])])])])]), _vm._v(" "), _c("div", {
+  }), _vm._v(" Save \n                                    ")])]) : _vm._e()])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal fade",
     attrs: {
       id: "delete-concent-modal",
@@ -178423,7 +178434,7 @@ Vue.component('defect-production-report', __webpack_require__(/*! ../components/
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

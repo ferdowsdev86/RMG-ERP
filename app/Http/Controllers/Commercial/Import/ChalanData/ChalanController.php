@@ -1095,13 +1095,13 @@ class ChalanController extends Controller
             ->whereIn('a.cm_pi_master_id', $import_child_pi->pluck('cm_pi_master_id'))
             ->select('a.*', 'b.mr_order_bom_costing_booking_id')
             ->get();
-            
+
             $con_imp_pi_data_rev = DB::table('mbmcomm.import_child_pi as a')
                 ->leftJoin('cm_pi_details as b', 'a.cm_pi_details_id', 'b.id')
                 ->whereIn('a.cm_pi_master_id', $import_child_pi->pluck('ref_pi_id'))
                 ->select('a.*', 'b.mr_order_bom_costing_booking_id')
                 ->get();
-                
+
             if ($con_imp_pi_data_rev->count() > 0) {
                 $con_imp_pi_data_rev_bom_clr = $con_imp_pi_data_rev->groupBy(['mr_order_bom_costing_booking_id', 'clr_id']);
                 collect($con_imp_pi_data)->map(function ($q) use ($con_imp_pi_data_rev_bom_clr) {

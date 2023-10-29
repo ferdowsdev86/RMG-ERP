@@ -13,7 +13,7 @@ use DB, ACL;
 
 class DashboardController extends Controller
 {
- 
+
     /* public function __construct() {
 
        $variable2 = "I am Data 2";
@@ -23,11 +23,11 @@ class DashboardController extends Controller
        View::share ( 'variable2', $variable2 );
        View::share ( 'variable3', 'I am Data 3' );
        View::share ( 'variable4', ['name'=>'Franky','address'=>'Mars'] );
-    }*/  
+    }*/
 
     public function index()
     {
-        
+
     //    $currentDay = date("24");
     //    $erp_month = date("m");
     //    $oracle_month = date("M");
@@ -38,7 +38,7 @@ class DashboardController extends Controller
     //     $starDate = date("Y-m-11");
     //     $endDate = date('Y-m-9', strtotime('+30 days'));
     //    }
-       
+
     //    $monthly_order =DB::table("mr_order_entry as a")
     //   ->select('b.b_name as buyer', DB::raw("round(SUM(a.order_qty)/1000,2) as order_qty"))
     //   ->join('mr_buyer as b', 'a.mr_buyer_b_id', '=', 'b.b_id')
@@ -52,27 +52,27 @@ class DashboardController extends Controller
     //   foreach ($monthly_order as $list ){
     //       $chartData.="['".$list->buyer."', ".$list->order_qty."],";
     //   }
-     
+
     //   $arr['chartData']=rtrim($chartData,",");
 
 
     //   $arr['monthly_orders'] =DB::table("mr_order_entry as a")
     //   // ->select('b.b_name as buyer',DB::raw("SUM(a.order_qty) as order_qty ") )
     //   ->select("a.order_month",
-    //     \DB::raw('(CASE 
-    //         WHEN a.order_month = "1" THEN "Jan" 
-    //         WHEN a.order_month = "2" THEN "Feb" 
-    //         WHEN a.order_month = "3" THEN "Mar" 
-    //         WHEN a.order_month = "4" THEN "Apr" 
-    //         WHEN a.order_month = "5" THEN "May" 
-    //         WHEN a.order_month = "6" THEN "Jun" 
-    //         WHEN a.order_month = "7" THEN "Jul" 
-    //         WHEN a.order_month = "8" THEN "Aug" 
-    //         WHEN a.order_month = "9" THEN "Sep" 
-    //         WHEN a.order_month = "10" THEN "Oct" 
-    //         WHEN a.order_month = "11" THEN "Nov" 
-    //         WHEN a.order_month = "12" THEN "Dec" 
-    //         ELSE 0 
+    //     \DB::raw('(CASE
+    //         WHEN a.order_month = "1" THEN "Jan"
+    //         WHEN a.order_month = "2" THEN "Feb"
+    //         WHEN a.order_month = "3" THEN "Mar"
+    //         WHEN a.order_month = "4" THEN "Apr"
+    //         WHEN a.order_month = "5" THEN "May"
+    //         WHEN a.order_month = "6" THEN "Jun"
+    //         WHEN a.order_month = "7" THEN "Jul"
+    //         WHEN a.order_month = "8" THEN "Aug"
+    //         WHEN a.order_month = "9" THEN "Sep"
+    //         WHEN a.order_month = "10" THEN "Oct"
+    //         WHEN a.order_month = "11" THEN "Nov"
+    //         WHEN a.order_month = "12" THEN "Dec"
+    //         ELSE 0
     //         END) AS order_mon'),
     //     'order_year','a.unit_id as unit',DB::raw("round(SUM(a.order_qty)/1000,2) as order_qty ") )
     //   ->where('a.order_year','>=',date('Y'))
@@ -86,7 +86,7 @@ class DashboardController extends Controller
     //   })
     //   ->toArray();
 
-    //   $capicity =DB::table("unit_capicity as a") 
+    //   $capicity =DB::table("unit_capicity as a")
     //    ->whereIn('unit_id',[1,2,3])
     //    ->pluck('prod_capacity','unit_id');
 
@@ -94,7 +94,7 @@ class DashboardController extends Controller
     //    ->select('hr_unit_id',
     //     DB::raw("round(res_quantity/1000,2) as res_quantity"),
     //     DB::raw('CAST(res_month AS INT) AS res_month'))
-    //    ->where('res_year','=',date('Y')) 
+    //    ->where('res_year','=',date('Y'))
     //    ->where('res_month', '>=', date('m'))
     //    ->whereIn('hr_unit_id',[1,2,3])
     //    ->orderBy('res_month', 'asc')
@@ -147,6 +147,7 @@ class DashboardController extends Controller
             'current_month_text'=> date('M-Y'),
             'from_date'=> date('Y-m-d'),
             'to_date'=> date('Y-m-t'),
+            'month_first_date'=> date('Y-m-01'),
         ];
         return view('merch.dashboard.index',compact('data'));
 
@@ -240,6 +241,14 @@ class DashboardController extends Controller
         return response()->json($units);
     }
 
+    public function shipped_target_achieved(Request $request)
+    {
+        $input = $request->all();
+        $result = $this->receivable_vs_shipped_report($input);
+        // dd($result);
+        return response()->json($result);
+    }
+
     public function receivable_vs_shipped_report($input)
     {
         $unit_id = isset($input['unit_id']) ? $input['unit_id'] : null;
@@ -247,6 +256,7 @@ class DashboardController extends Controller
         $from_date = isset($input['from_date']) ? $input['from_date'] : date('Y-m-01');
         $to_date = isset($input['to_date']) ? $input['to_date'] : date('Y-m-t');
         $date_type = isset($input['date_type']) ? $input['date_type'] : 1;
+        // dd($unit_id,$from_date,$to_date,$date_type,$buyer_ids);
         $master_data = DB::table('mr_purchase_order as x')
         ->leftJoin('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
         // ->leftJoin('hr_unit as hu','o.unit_id','hu.hr_unit_id')
@@ -430,124 +440,125 @@ class DashboardController extends Controller
 
         $not_export = collect($master_data)->whereNull('export_expected_dt')->pluck('po_no')->unique()->filter()->values()->all();
 
-        $oracleDB = oracle_db();
-        $expected_po = $oracleDB->table('EXPORT123_ERP_INT')
-        ->leftJoin('EXPORT01B', function($q) {
-            $q->on('EXPORT01B.fno', 'EXPORT123_ERP_INT.fno')
-            ->on('EXPORT01B.invno','EXPORT123_ERP_INT.invno' )
-            ->on('EXPORT01B.invdt', 'EXPORT123_ERP_INT.invdt');
-        })
-        ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123_ERP_INT.byr','=','BYER_PAYMENT_PLAN.buyer_name')
-        ->select('EXPORT123_ERP_INT.fno','EXPORT123_ERP_INT.unit','EXPORT123_ERP_INT.bnk','EXPORT123_ERP_INT.value','EXPORT123_ERP_INT.ram','EXPORT123_ERP_INT.bsd','EXPORT123_ERP_INT.rdt',
-        'EXPORT123_ERP_INT.ex_fty','EXPORT123_ERP_INT.REMRKS','EXPORT123_ERP_INT.byr','EXPORT123_ERP_INT.invno',
-        DB::raw("null as stage"),'bsd','rdt',
-        DB::raw("CASE
-        WHEN EXPORT123_ERP_INT.invdt IS NOT NULL AND EXPORT123_ERP_INT.ex_fty IS NULL THEN 'DM'
-        WHEN EXPORT123_ERP_INT.ex_fty IS NOT NULL AND EXPORT123_ERP_INT.vsl_sail IS NULL THEN 'XF'
-        WHEN EXPORT123_ERP_INT.vsl_sail IS NOT NULL AND EXPORT123_ERP_INT.bsd IS NULL THEN 'XBD'
-        WHEN EXPORT123_ERP_INT.bsd IS NOT NULL AND EXPORT123_ERP_INT.rdt IS NULL THEN 'SFP'
-        WHEN EXPORT123_ERP_INT.bsd IS NOT NULL AND EXPORT123_ERP_INT.rdt IS NOT NULL THEN 'RIM'
-        END as stage"),
-        DB::raw("to_char(EXPORT123_ERP_INT.invdt,'yyyy-mm-dd') AS invdt"),
-        DB::raw("to_char(EXPORT123_ERP_INT.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
-        DB::raw("to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_vsl_sail_date"),
-        DB::raw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
-        OR EXPORT123_ERP_INT.dest = 'INDIA'
-        OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
-        OR EXPORT123_ERP_INT.dest = 'BRAZIL'
-        OR EXPORT123_ERP_INT.dest = 'EGYPT'
-        OR EXPORT123_ERP_INT.dest = 'LEBANON'
-        OR EXPORT123_ERP_INT.dest = 'MONACO'
-        OR EXPORT123_ERP_INT.dest = 'CHINA'
-        OR EXPORT123_ERP_INT.dest = 'ALGERIA'
-        OR EXPORT123_ERP_INT.dest = 'UAE'
-        OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
-        OR EXPORT123_ERP_INT.dest = 'GUAM'
-        OR EXPORT123_ERP_INT.dest = 'LYBIA'
-        OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
-        OR EXPORT123_ERP_INT.dest = 'VIETNAM'
-        OR EXPORT123_ERP_INT.dest = 'QATAR'
-        OR EXPORT123_ERP_INT.dest = 'IRAQ'
-        ) THEN to_char(EXPORT123_ERP_INT.ex_fty + 90,'yyyy-mm-dd')
-        WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
-        OR EXPORT123_ERP_INT.dest = 'TAIWAN'
-        OR EXPORT123_ERP_INT.dest = 'INDIA'
-        OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
-        OR EXPORT123_ERP_INT.dest = 'SERBIA'
-        OR EXPORT123_ERP_INT.dest = 'PERU'
-        OR EXPORT123_ERP_INT.dest = 'KOREA'
-        OR EXPORT123_ERP_INT.dest = 'CANADA'
-        ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.ex_fty + 63),'yyyy-mm-dd')
-        ELSE to_char(EXPORT123_ERP_INT.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as expected_dt"),
-        DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123_ERP_INT.fno, '_'), EXPORT123_ERP_INT.invno), '_'),to_char(EXPORT123_ERP_INT.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"),
-        'EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),'EXPORT01B.br4','EXPORT01B.febric_code','EXPORT01B.mbm_order'
-        )
-        ->whereNotNull('EXPORT123_ERP_INT.ex_fty')
-        ->whereNotNull('EXPORT123_ERP_INT.invdt')
-        ->where(function($q) use ($not_export){
-            $q->whereIn('EXPORT01B.br4',$not_export)
-            ->orWhereIn('EXPORT01B.febric_code',$not_export);
-        })
-        ->when($date_type == 2,function($q) use ($from_date,$to_date){
-            $q->whereRaw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
-            OR EXPORT123_ERP_INT.dest = 'INDIA'
-            OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
-            OR EXPORT123_ERP_INT.dest = 'BRAZIL'
-            OR EXPORT123_ERP_INT.dest = 'EGYPT'
-            OR EXPORT123_ERP_INT.dest = 'LEBANON'
-            OR EXPORT123_ERP_INT.dest = 'MONACO'
-            OR EXPORT123_ERP_INT.dest = 'CHINA'
-            OR EXPORT123_ERP_INT.dest = 'ALGERIA'
-            OR EXPORT123_ERP_INT.dest = 'UAE'
-            OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
-            OR EXPORT123_ERP_INT.dest = 'GUAM'
-            OR EXPORT123_ERP_INT.dest = 'LYBIA'
-            OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
-            OR EXPORT123_ERP_INT.dest = 'VIETNAM'
-            OR EXPORT123_ERP_INT.dest = 'QATAR'
-            OR EXPORT123_ERP_INT.dest = 'IRAQ'
-            ) THEN to_char(EXPORT123_ERP_INT.ex_fty + 90,'yyyy-mm-dd')
-            WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
-            OR EXPORT123_ERP_INT.dest = 'TAIWAN'
-            OR EXPORT123_ERP_INT.dest = 'INDIA'
-            OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
-            OR EXPORT123_ERP_INT.dest = 'SERBIA'
-            OR EXPORT123_ERP_INT.dest = 'PERU'
-            OR EXPORT123_ERP_INT.dest = 'KOREA'
-            OR EXPORT123_ERP_INT.dest = 'CANADA'
-            ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.ex_fty + 63),'yyyy-mm-dd')
-            ELSE to_char(EXPORT123_ERP_INT.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END)  BETWEEN ? AND ?",[$from_date,$to_date]);
-        })
-        ->get();
+        // $oracleDB = oracle_db();
+        // $expected_po = $oracleDB->table('EXPORT123_ERP_INT')
+        // ->leftJoin('EXPORT01B', function($q) {
+        //     $q->on('EXPORT01B.fno', 'EXPORT123_ERP_INT.fno')
+        //     ->on('EXPORT01B.invno','EXPORT123_ERP_INT.invno' )
+        //     ->on('EXPORT01B.invdt', 'EXPORT123_ERP_INT.invdt');
+        // })
+        // ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123_ERP_INT.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+        // ->select('EXPORT123_ERP_INT.fno','EXPORT123_ERP_INT.unit','EXPORT123_ERP_INT.bnk','EXPORT123_ERP_INT.value','EXPORT123_ERP_INT.ram','EXPORT123_ERP_INT.bsd','EXPORT123_ERP_INT.rdt',
+        // 'EXPORT123_ERP_INT.ex_fty','EXPORT123_ERP_INT.REMRKS','EXPORT123_ERP_INT.byr','EXPORT123_ERP_INT.invno',
+        // DB::raw("null as stage"),'bsd','rdt',
+        // DB::raw("CASE
+        // WHEN EXPORT123_ERP_INT.invdt IS NOT NULL AND EXPORT123_ERP_INT.ex_fty IS NULL THEN 'DM'
+        // WHEN EXPORT123_ERP_INT.ex_fty IS NOT NULL AND EXPORT123_ERP_INT.vsl_sail IS NULL THEN 'XF'
+        // WHEN EXPORT123_ERP_INT.vsl_sail IS NOT NULL AND EXPORT123_ERP_INT.bsd IS NULL THEN 'XBD'
+        // WHEN EXPORT123_ERP_INT.bsd IS NOT NULL AND EXPORT123_ERP_INT.rdt IS NULL THEN 'SFP'
+        // WHEN EXPORT123_ERP_INT.bsd IS NOT NULL AND EXPORT123_ERP_INT.rdt IS NOT NULL THEN 'RIM'
+        // END as stage"),
+        // DB::raw("to_char(EXPORT123_ERP_INT.invdt,'yyyy-mm-dd') AS invdt"),
+        // DB::raw("to_char(EXPORT123_ERP_INT.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
+        // DB::raw("to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_vsl_sail_date"),
+        // DB::raw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+        // OR EXPORT123_ERP_INT.dest = 'INDIA'
+        // OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+        // OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+        // OR EXPORT123_ERP_INT.dest = 'EGYPT'
+        // OR EXPORT123_ERP_INT.dest = 'LEBANON'
+        // OR EXPORT123_ERP_INT.dest = 'MONACO'
+        // OR EXPORT123_ERP_INT.dest = 'CHINA'
+        // OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+        // OR EXPORT123_ERP_INT.dest = 'UAE'
+        // OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+        // OR EXPORT123_ERP_INT.dest = 'GUAM'
+        // OR EXPORT123_ERP_INT.dest = 'LYBIA'
+        // OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+        // OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+        // OR EXPORT123_ERP_INT.dest = 'QATAR'
+        // OR EXPORT123_ERP_INT.dest = 'IRAQ'
+        // ) THEN to_char(EXPORT123_ERP_INT.ex_fty + 90,'yyyy-mm-dd')
+        // WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+        // OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+        // OR EXPORT123_ERP_INT.dest = 'INDIA'
+        // OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+        // OR EXPORT123_ERP_INT.dest = 'SERBIA'
+        // OR EXPORT123_ERP_INT.dest = 'PERU'
+        // OR EXPORT123_ERP_INT.dest = 'KOREA'
+        // OR EXPORT123_ERP_INT.dest = 'CANADA'
+        // ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.ex_fty + 63),'yyyy-mm-dd')
+        // ELSE to_char(EXPORT123_ERP_INT.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as expected_dt"),
+        // DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123_ERP_INT.fno, '_'), EXPORT123_ERP_INT.invno), '_'),to_char(EXPORT123_ERP_INT.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"),
+        // 'EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),'EXPORT01B.br4','EXPORT01B.febric_code','EXPORT01B.mbm_order'
+        // )
+        // ->whereNotNull('EXPORT123_ERP_INT.ex_fty')
+        // ->whereNotNull('EXPORT123_ERP_INT.invdt')
+        // ->where(function($q) use ($not_export){
+        //     $q->whereIn('EXPORT01B.br4',$not_export)
+        //     ->orWhereIn('EXPORT01B.febric_code',$not_export);
+        // })
+        // ->when($date_type == 2,function($q) use ($from_date,$to_date){
+        //     $q->whereRaw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+        //     OR EXPORT123_ERP_INT.dest = 'INDIA'
+        //     OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+        //     OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+        //     OR EXPORT123_ERP_INT.dest = 'EGYPT'
+        //     OR EXPORT123_ERP_INT.dest = 'LEBANON'
+        //     OR EXPORT123_ERP_INT.dest = 'MONACO'
+        //     OR EXPORT123_ERP_INT.dest = 'CHINA'
+        //     OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+        //     OR EXPORT123_ERP_INT.dest = 'UAE'
+        //     OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+        //     OR EXPORT123_ERP_INT.dest = 'GUAM'
+        //     OR EXPORT123_ERP_INT.dest = 'LYBIA'
+        //     OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+        //     OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+        //     OR EXPORT123_ERP_INT.dest = 'QATAR'
+        //     OR EXPORT123_ERP_INT.dest = 'IRAQ'
+        //     ) THEN to_char(EXPORT123_ERP_INT.ex_fty + 90,'yyyy-mm-dd')
+        //     WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+        //     OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+        //     OR EXPORT123_ERP_INT.dest = 'INDIA'
+        //     OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+        //     OR EXPORT123_ERP_INT.dest = 'SERBIA'
+        //     OR EXPORT123_ERP_INT.dest = 'PERU'
+        //     OR EXPORT123_ERP_INT.dest = 'KOREA'
+        //     OR EXPORT123_ERP_INT.dest = 'CANADA'
+        //     ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.ex_fty + 63),'yyyy-mm-dd')
+        //     ELSE to_char(EXPORT123_ERP_INT.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END)  BETWEEN ? AND ?",[$from_date,$to_date]);
+        // })
+        // ->get();
 
         $erp_master_data = collect($master_data)->whereNotNull('export_expected_dt')->values();
 
-        $oracle_master_data =  collect($master_data)->whereNull('export_expected_dt')->map(function($po) use ($expected_po){
-            $export = collect($expected_po)->where('br4',$po->po_no);
-            // $po->export_value = $export->count() > 0 ? number_format($export->sum('po_value'),2,'.','') : 0;
-            // $po->inv_qty   = $export->count() > 0 ? $export->sum('qty') : 0;
-            // $po->export_expected_dt   = $export->count() > 0 ? $export->sortByDesc('expected_dt')->first()->expected_dt : null;
-            $po->unit   = $export->count() > 0 ? ($export->pluck('unit')->all()[0] == 'CEG' ? 'CEIL' : $export->pluck('unit')->all()[0]) : '';
-            $po->bank   = $export->count() > 0 ? $export->pluck('bnk')->all()[0] : '';
-            // $po->invno   = $export->count() > 0 ? rtrim(implode(',',$export->pluck('invno')->all()),',') : '';
-            $po->invoice_list = $export->count() > 0 ? collect($export)->map(function($inv){
+        // $oracle_master_data =  collect($master_data)->whereNull('export_expected_dt')->map(function($po) use ($expected_po){
+        //     $export = collect($expected_po)->where('br4',$po->po_no);
+        //     // $po->export_value = $export->count() > 0 ? number_format($export->sum('po_value'),2,'.','') : 0;
+        //     // $po->inv_qty   = $export->count() > 0 ? $export->sum('qty') : 0;
+        //     // $po->export_expected_dt   = $export->count() > 0 ? $export->sortByDesc('expected_dt')->first()->expected_dt : null;
+        //     $po->unit   = $export->count() > 0 ? ($export->pluck('unit')->all()[0] == 'CEG' ? 'CEIL' : $export->pluck('unit')->all()[0]) : '';
+        //     $po->bank   = $export->count() > 0 ? $export->pluck('bnk')->all()[0] : '';
+        //     // $po->invno   = $export->count() > 0 ? rtrim(implode(',',$export->pluck('invno')->all()),',') : '';
+        //     $po->invoice_list = $export->count() > 0 ? collect($export)->map(function($inv){
 
-                return (object)[
-                    'inv_no' => $inv->invno,
-                    'inv_value' => number_format($inv->po_value,2,'.',''),
-                    'inv_qty' => $inv->qty,
-                    'inv_exfty' => $inv->expected_dt,
-                    'stage' => $inv->stage,
-                ];
-            })->values() : [];
-            $po->export_value = collect($po->invoice_list)->sum('inv_value');
-            $po->inv_qty   = collect($po->invoice_list)->sum('inv_qty');
-            $po->export_expected_dt   = collect($po->invoice_list)->count() > 0 ? collect($po->invoice_list)->sortByDesc('inv_exfty')->first()->inv_exfty : null;
-            $po->rows = count($po->invoice_list);
-            return $po;
-        })->whereNotNull('export_expected_dt')->values();
+        //         return (object)[
+        //             'inv_no' => $inv->invno,
+        //             'inv_value' => number_format($inv->po_value,2,'.',''),
+        //             'inv_qty' => $inv->qty,
+        //             'inv_exfty' => $inv->expected_dt,
+        //             'stage' => $inv->stage,
+        //         ];
+        //     })->values() : [];
+        //     $po->export_value = collect($po->invoice_list)->sum('inv_value');
+        //     $po->inv_qty   = collect($po->invoice_list)->sum('inv_qty');
+        //     $po->export_expected_dt   = collect($po->invoice_list)->count() > 0 ? collect($po->invoice_list)->sortByDesc('inv_exfty')->first()->inv_exfty : null;
+        //     $po->rows = count($po->invoice_list);
+        //     return $po;
+        // })->whereNotNull('export_expected_dt')->values();
 
-        $ms_data = collect($erp_master_data)->merge($oracle_master_data)->values();
+        // $ms_data = collect($erp_master_data)->merge($oracle_master_data)->values();
+        $ms_data = collect($erp_master_data)->values();
         $data['master_data'] = $ms_data;
         $data['total_qty']   = collect($ms_data)->sum('po_qty');
         $data['total_value'] = number_format(collect($ms_data)->sum('value'),2,'.','');
@@ -563,9 +574,65 @@ class DashboardController extends Controller
         return $data;
     }
 
+    public function unit_wise_daily_production(Request $request)
+    {
+        $input = $request->all();
+        $unit_id = isset($input['unit_id']) ? $input['unit_id'] : null;
+        $buyer_ids = isset($input['buyers']) ? $input['buyers'] : [];
+        $today_date = date('Y-m-d');
+        if($input['type'] == 1)
+        {
+            $query = collect(DB::table('pt_sewing_daily_line_targets as ps')
+            ->leftJoin('hr_floor as b', 'ps.hr_floor_id', 'b.hr_floor_id')
+            ->leftJoin('hr_line as c', 'ps.hr_line_id', 'c.hr_line_id')
+            ->select('ps.hr_unit_id','ps.target_qty','ps.opr_id','ps.production_date','b.hr_floor_name', 'c.hr_line_name')
+            ->where([['ps.hr_unit_id',$unit_id],['ps.opr_id',2],['ps.production_date',$today_date],['ps.target_qty','>',0]])
+            ->orderBy('ps.hr_floor_id', 'asc')
+            ->orderBy('ps.hr_line_id', 'asc')
+            ->get())->groupBy('hr_floor_name')->map(function($f,$floor_no){
+                $floor = (Object)[];
+                $floor->floor_no = $floor_no;
+                $floor->lines = collect($f)->groupBy('hr_line_name')->map(function($l,$line_no){
+                    return (Object)[
+                        'line_no' => $line_no,
+                        'target_qty' => collect($l)->sum('target_qty')
+                    ];
+                })->values();
+                $floor->total_qty = collect($floor->lines)->sum('target_qty');
+                return $floor;
+            })->values();
+
+        }else{
+            $query = collect(DB::table('daily_productions as dp')
+            ->join('pt_sewing_daily_line_targets as ps', 'dp.pt_daily_line_target_id','ps.id')
+            ->leftJoin('hr_floor as b', 'ps.hr_floor_id', 'b.hr_floor_id')
+            ->leftJoin('hr_line as c', 'ps.hr_line_id', 'c.hr_line_id')
+            ->select('dp.prod_unit_id','dp.prod_qty','dp.mr_operation_type_id','dp.prod_date','b.hr_floor_name', 'c.hr_line_name')
+            ->where([['dp.prod_unit_id',$unit_id],['dp.mr_operation_type_id',2],['dp.status','Out'],['dp.prod_date',$today_date],['dp.prod_qty','>',0]])
+            ->orderBy('ps.hr_floor_id', 'asc')
+            ->orderBy('ps.hr_line_id', 'asc')
+            ->get())->groupBy('hr_floor_name')->map(function($f,$floor_no){
+                $floor = (Object)[];
+                $floor->floor_no = $floor_no;
+                $floor->lines = collect($f)->groupBy('hr_line_name')->map(function($l,$line_no){
+                    return (Object)[
+                        'line_no' => $line_no,
+                        'prod_qty' => collect($l)->sum('prod_qty')
+                    ];
+                })->values();
+                $floor->total_qty = collect($floor->lines)->sum('prod_qty');
+                return $floor;
+            })->values();
+        }
+        $data['master_data'] = $query;
+        $data['total_qty']   =collect($query)->sum('total_qty');
+        return response()->json($data);
+
+    }
+
     // public function barChart()
     // {
-       
+
     //    $monthly_orders =DB::table("mr_order_entry as a")
     //   // ->select('b.b_name as buyer',DB::raw("SUM(a.order_qty) as order_qty ") )
     //   ->select("a.order_month",'order_year','a.unit_id as unit',DB::raw("SUM(a.order_qty) as order_qty ") )
@@ -575,7 +642,7 @@ class DashboardController extends Controller
     //   ->groupBy(DB::raw("a.order_month","order_year","a.unit_id"))
     //   ->get();
 
-    //    $monthly_capicity =DB::table("unit_capicity as a") 
+    //    $monthly_capicity =DB::table("unit_capicity as a")
     //    ->whereIn('unit_id',[1,2,3])
     //    ->get();
 
@@ -587,12 +654,12 @@ class DashboardController extends Controller
     //   // foreach ($monthly_order as $list ){
     //   //     $chartData.="['".$list->buyer."', ".$list->order_qty."],";
     //   // }
-     
+
     //   // $arr['chartData']=rtrim($chartData,",");
-      
+
     //   return view('merch.dashboard.index',compact('monthly_orders','monthly_capicity'));
 
-      
+
     // }
 
     // public function salary_data($per_id)
@@ -613,7 +680,7 @@ class DashboardController extends Controller
         //         $salary_data['ot'][$key] = round($collection->sum('ot')/100000);
         //         $salary_data['category'][$key] = date('M',strtotime($key));
         //     }
-        
+
         //     $now = $now->subMonth();
         // }
 

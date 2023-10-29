@@ -2999,8 +2999,8 @@
 
                                             Group {{ reportName }}
                                         </h4>
-                                        <h4 v-else>
-                                            <strong v-for="unitN in resultData.unit"> {{ unitN }}, </strong> - {{ reportName }}
+                                        <h4 v-else style="margin: 4px 10px;font-weight: bold;text-align: center;text-transform: capitalize;">
+                                            <span v-for="unitN in resultData.unit" style="font-size:15px;"> {{ unitN }}, </span> - {{ reportName }}
                                         </h4>
                                         <h4 v-if="fields.date_type === 'month'" style=" font-weight: bold; text-align: center; text-transform: capitalize;">
                                             Month Of {{ resultData.monthName }}

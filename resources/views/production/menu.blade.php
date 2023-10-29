@@ -93,20 +93,19 @@ $segment5 = request()->segment(5);
             </li>
         @endif
 
-        @if (auth()->user()->canany(['Daily Production Create']))
+        @if (auth()->user()->canany(['Daily Production Create','Production QR Print']))
             <li class="{{ $segment2 == 'daily-production' ? 'active' : '' }}">
                 <a href="{{ url('production-tracking/daily-production') }}" class="iq-waves-effect">
                     <i class="las la-plus-circle"></i><span>Daily Production Entry </span>
                 </a>
             </li>
+        @endif
+        @if (auth()->user()->canany(['Daily Production Create']))
             <li class="{{ $segment2 == 'hourly-production-outputs' ? 'active' : '' }}">
                 <a href="{{ url('/production-tracking/hourly-production-outputs') }}" class="iq-waves-effect">
                     <i class="las la-calendar-day"></i><span>Hourly Production Outputs</span>
                 </a>
             </li>
-
-            
-
         @endif
         <!-- @if (auth()->user()->canany(['Daily Production List']))
             <li class="{{ $segment2 == 'daily-production-list' ? 'active' : '' }}">
@@ -172,11 +171,13 @@ $segment5 = request()->segment(5);
                     </a>
                 </li>
                 @endif
+                @if (auth()->user()->canany(['Daily Production List']))
                 <li class="{{ $segment2 == 'daily-production-status' ? 'active' : '' }}">
                     <a href="{{ url('/production-tracking/daily-production-status') }}" class="iq-waves-effect">
                         <i class="las la-calendar-day"></i><span>Daily Production Status</span>
                     </a>
                 </li>
+                @endif
                 @if (auth()->user()->canany(['Sewing WIP Report']))
                 <li class="{{ $segment2 == 'sewing_wip_report' ? 'active' : '' }}">
                     <a href="{{ url('/production-tracking/sewing_wip_report') }}" class="iq-waves-effect">
@@ -231,12 +232,14 @@ $segment5 = request()->segment(5);
                 
             </ul>
         </li>
+        @if (auth()->user()->canany(['Production State Journal']))
         <li class="{{ $segment2 == 'production-state-journal' ? 'active' : '' }}">
             <a href="{{ url('production/production-state-journal') }}" class="iq-waves-effect">
                 <i class="las la-plus-circle"></i><span>Production State Journal </span>
             </a>
         </li>
-        @if (auth()->user()->canany(['Daily Production Create']))
+        @endif
+        @if (auth()->user()->canany(['Production Scan']))
         <li class="{{ $segment2 == 'production-scan-process' ? 'active' : '' }}">
             <a href="{{ url('production/production-scan-process') }}" class="iq-waves-effect">
                 <i class="las la-qrcode"></i><span>Production QR code </span>

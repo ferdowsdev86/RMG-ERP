@@ -47,7 +47,7 @@
                                             </template>
                                         </label>
                                     </div>
-                                    <div class="form-check form-check-inline">
+                                    <div v-if="attributes.save_flag == 1" class="form-check form-check-inline">
                                         <input v-model="fields.status" @input="onSearch" class="form-check-input"
                                             type="radio" id="Out" :value="'Out'">
                                         <label class="form-check-label" for="Out">
@@ -216,7 +216,7 @@
                                                             -
                                                         </td>
 
-                                                        <td v-if="!show_in">
+                                                        <td v-if="!show_in && attributes.save_flag == 1">
                                                             <!-- <div class="row"
                                                                 style="margin-top: 0px !important; margin-bottom: 0px !important;"
                                                                 v-if="pro.po_status === '2'">
@@ -561,7 +561,7 @@
                                 </div>
                                 <hr>
                                 <div class="action_but_section">
-                                    <div>
+                                    <div v-if="attributes.save_flag == 1">
                                         <button v-if="deletable.length > 0" @click="deletePos" type="button" class="btn btn-outline-danger">
                                             <i class="las la-trash-alt"></i> Delete
                                         </button>
@@ -1243,6 +1243,10 @@ export default {
 
         },
         addNewPo(data, fk, lk) {
+            if(this.attributes.save_flag == 0){
+                $.notify('You are not authorized for this operation');
+                return ;
+            }
             this.prev_item = {
                 fk: fk,
                 lk: lk
@@ -1332,7 +1336,7 @@ export default {
                     cutQty += parseInt(value.qty);
                 }
             });
-            if(poData.in_qty != cutQty){
+            if(poData.in_qty < cutQty){
                 $.notify('The Quantity of cutting does not match the Quantity of shade!', 'error');
                 return ;
             }
@@ -1341,6 +1345,9 @@ export default {
 
             this.po_info = [];
             let count = 0;
+            const today = new Date();
+            let timekey = today.getHours()+''+today.getMinutes()+''+today.getSeconds();
+            // console.log(timekey)
             this.shade_info.forEach(value=>{
                 if(value.shade != '' && parseInt(value.qty) > 0){
                     let noRange = _.range(parseInt(value.qty));
@@ -1350,6 +1357,7 @@ export default {
                         let d = [];
                         d['po_no'] = po.po_no;
                         // d['sl'] = value.shade+i;
+                        // let serial = timekey+''+i;
                         d['clr_name'] = po.clr_name;
                         d['clr_qty'] = po.clr_qty;
                         d['stl_no'] = po.stl_no;
@@ -1357,7 +1365,7 @@ export default {
                         d['shade'] = value.shade;
                         d['shrinkage'] = this.shrinkage;
                         // data = 'ID%3A'+po.po_id+'%0APO%3A%20'+po.po_no+'%0AOrder%3A'+po.order_code+'%0Astyle%3A'+po.stl_no+'%0Astlid%3A'+po.stl_id+'%0Asl%3A'+i;
-                        data = 'ID%3A'+po.po_id+'%0Asl%3A'+value.shade+i+'%0Ali%3A'+po.hr_line_id;
+                        data = 'ID%3A'+po.po_id+'%0Asl%3A'+timekey+''+i+'%0Ali%3A'+po.hr_line_id;
                         d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=100x100&choe=UTF-8&chld=L|2";
                         this.po_info.push(d)
                     });

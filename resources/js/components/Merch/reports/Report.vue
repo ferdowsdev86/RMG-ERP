@@ -3042,21 +3042,26 @@
                                 <tbody>
                                     <template v-for="(b_data, k) in resultData.values">
                                         <tr>
-                                            <td :rowspan="b_data.count">{{ b_data.b_name }}</td>
+                                            <td v-if="b_data.status === 'y'" :rowspan="b_data.count">{{ b_data.b_name }}</td>
+                                            <td v-else rowspan="2">{{ b_data.b_name }}</td>
                                         </tr>
-                                        <tr v-for="(d, k) in b_data.items">
+                                        <tr v-for="(d, k) in b_data.items" v-if="b_data.status === 'y'">
                                             <td>{{ d.stl_no }}</td>
                                             <td>{{ d.prod_name }}</td>
                                             <td ><a @click="orderDetailsInfo(d.total_ord_ids, b_data.b_id, 'sin_date','total')" class="text-blue5">{{ d.total_qty }}</a></td>
                                             <template v-for="(w_qty, k) in d.weeks">
                                                 <td>
-                                                    <a v-if="w_qty > 0" @click="orderDetailsInfo(d.weeks_ord_ids[k], b_data.b_id, 'sin_date','single')" class="text-blue5">{{ w_qty }}</a>
+                                                    <a v-if="w_qty > 0" @click="orderDetailsInfo(d.weeks_ord_ids[k], b_data.b_id, 'sin_date','single')" class="text-indigo5">{{ w_qty }}</a>
                                                     <p v-else>{{ w_qty }}</p>
                                                 </td>
                                             </template>
                                         </tr>
                                         <tr>
-                                            <td colspan="2"><b>Total</b></td>
+                                            <td colspan="2">
+                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Click to expand the row" v-if="b_data.status === 'n'"><b class="text-indigo5" @click="onClickPlanStyle(b_data, 'y')">Total {{ b_data.item_count }} Style</b></a>
+                                                <a v-else data-toggle="tooltip" data-placement="top" title="" data-original-title="Click for the collapse of the row"><b class="text-indigo5" @click="onClickPlanStyle(b_data, 'n')">Total {{ b_data.item_count }} Style</b></a>
+
+                                            </td>
                                             <td>
                                                 <!-- <b>{{ b_data.b_qty }}</b> -->
                                                 <b class="text-blue5"><a @click="orderDetailsInfo(resultData.weeks, b_data.b_id, 'multi_date','total')" class="text-blue5">{{ b_data.b_qty }}</a></b>
@@ -5227,7 +5232,7 @@ export default {
 
         },
         orderDetailsInfo(ids, b_id, cat, type){
-            console.log(ids,b_id, cat, type)
+            // console.log(ids,b_id, cat, type)
             let s_date = '';
             let e_date = '';
             if(cat == 'multi_date'){
@@ -5261,6 +5266,9 @@ export default {
             .catch((error) => {
                 console.log(error);
             });
+        },
+        onClickPlanStyle(data, value){
+            data.status = value;
         }
     },
     mounted() {

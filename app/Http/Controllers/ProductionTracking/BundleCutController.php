@@ -53,6 +53,7 @@ class BundleCutController extends Controller
         $data['status'] ='error';
         DB::beginTransaction();
         try {
+
             $code = date('Ymd');
             $code_data = BundleCutMaster::where('code','LIKE',"%{$code}%")->orderByDesc('id')->first();
             if($code_data)

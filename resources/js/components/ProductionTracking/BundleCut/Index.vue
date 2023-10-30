@@ -236,6 +236,7 @@
                                                         <th class="text-center bg-primary text-white">No of Sizes</th>
                                                     </tr>
                                                 </thead>
+
                                                 <tbody>
                                                     <tr v-for="(size,i) in fields.po_size" :key="i">
                                                         <td style="height:45px !important;" class="text-center">{{ size.size }}</td>

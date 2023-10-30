@@ -1,8 +1,9 @@
 <?php
 namespace App\Http\Controllers\ProductionTracking;
 
-use DB;
+use App\Exceptions\UserDisplayableException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\ProductionTracking\BundleCutMaster;
@@ -156,6 +157,78 @@ class BundleCutController extends Controller
 
     }
 
+    public function updateNumberOfItem(Request $request, int $id)
+    {
+        if (!$request->has('num_of_item')) throw new UserDisplayableException('number of item required');
+
+        try {
+            DB::table('mbm_production.bundle_cut_master as m')->where('m.id', $id)->update(['num_of_item' => $request->num_of_item]);
+
+            return response()->json(['type' => 'success', 'message' => 'Number of item update successful!']);
+        } catch (\Exception $e) {
+            return response()->json(['type' => 'error', 'message' => $e->getMessage()], 400);
+        }
+        
+    }
+
+    public function getRecords(int $id)
+    {
+        $records = DB::table('mbm_production.bundle_cut_size_shade AS csz')
+                        ->select('m.id', 'm.code', 'm.cut_no', 'ms.stl_no', 'po.po_no', 'm.body', 'm.start_no', 'm.bundle_start_no', 'm.stl_remarks', 'm.po_remarks', 'csz.bundle_no', 'csz.size_group', 'csz.start_ply', 'csz.end_ply', 's.qty', 's.shade', 'sz.size_no as size', 'm.num_of_item')
+                        ->join('mbm_production.bundle_cut_master AS m', 'm.id', 'csz.bcm_id')
+                        ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
+                        ->join('mbm_production.bundle_cut_size AS sz', 'sz.id', 'csz.bc_size_id')
+                        ->join('mr_product_size AS ps', 'ps.id', 'sz.size_id')
+                        ->join('mr_style AS ms', 'ms.stl_id', 'm.stl_id')
+                        ->join('mr_purchase_order AS po', 'po.po_id', 'm.po_id')
+                        ->where('m.id', $id)
+                        ->get();
+
+        // dd($records);
+        $data['id'] = $records->first()->id;
+        $data['num_of_item'] = $records->first()->num_of_item;
+        $data['cut_no'] = $records->first()->cut_no;
+        $data['stl_remark'] = $records->first()->stl_remarks;
+        $data['po_remarks'] = $records->first()->po_remarks;
+        $data['sg'] = $records->first()->body;
+        $data['total_qty'] = $records->sum('qty');
+
+        // $records = $records->map(function($record) {
+        //     return [
+        //         'bundle_no' => $record->bundle_no,
+        //         'size' => $record->mr_product_pallete_name,
+        //         'size_group' => $record->size_group, 
+        //         'start_ply' => $record->start_ply,
+        //         'end_ply' => $record->end_ply,
+        //         'shade' => 'Shade: ' . $record->shade,
+        //         'qty' => $record->qty,
+        //     ];
+        // });
+        
+        $data['records'] = $records->groupby(['size', 'size_group']);
+        // dd($data['records']);
+        return response()->json($data);
+
+        // dd($recordByShadeGrp);
+
+        // $records = DB::table('mbm_production.bundle_cut_master as m')
+        //     ->leftJoin('mbm_production.bundle_cut_shade as s', 's.bcm_id', 'm.id')
+        //     ->leftJoin('mbm_production.bundle_cut_size as sz', 'sz.bcm_id', 'm.id')
+        //     ->leftJoin('mbm_production.bundle_cut_size_shade as csz', 'csz.bcm_id', 'm.id')
+        //     ->leftJoin('mr_product_size as ps', 'ps.id', 'sz.size_id')
+        //     ->where('csz.bc_size_id', 'sz.id')
+        //     ->where('csz.bc_shade_id', 's.id')
+        //     ->where('m.id', $id)
+        //     ->get();
+
+        // dd($records);
+    }
+
+    public function getSlips(int $id)
+    {
+
+    }
+    
     public function style_list(Request $request)
     {
         $styles = DB::table('mr_style as s')

@@ -120,4 +120,8 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::get('bundle-cut-data-list','BundleCutController@dataTable');
     Route::get('bundle-cut-record/{id}','BundleCutController@record');
     Route::get('bundle-cut-slip/{id}','BundleCutController@slip');
+    Route::get('bundle-cut-style-list','BundleCutController@style_list');
+    Route::get('bundle-cut-po-list','BundleCutController@po_list');
+    Route::get('bundle-cut-po-size-list','BundleCutController@po_size_list');
+    Route::get('bundle-cut-style-parts-list','BundleCutController@style_parts_list');
 });

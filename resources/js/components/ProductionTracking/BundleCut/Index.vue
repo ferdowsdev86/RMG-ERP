@@ -79,9 +79,9 @@
                                                                     <i class="las la-cog icon-action action-icon-group"></i>
                                                                 </a>
                                                                 <div class="dropdown-menu dropdown-button-menu">
-                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    <!-- <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="editItem(row)"><i class="ace-icon fa fa-pencil bigger-120"></i> <span class="text-black">Edit</span>
-                                                                    </a>
+                                                                    </a> -->
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="bundleRecord(row)"><i class="text-danger fa fa-trash bigger-120"></i> <span class="text-black">Delete</span>
                                                                     </a>
@@ -145,9 +145,9 @@
             </div>
         </div>
 
-        <div id="splTrack-modal" v-if="dialog" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
-            class="modal fade show" style="display: block;padding-left: 0px;background: rgba(0, 0, 0, 0.5);overflow: scroll;" aria-modal="true">
-            <div class="modal-dialog modal-lg right-modal-width" role="document" >
+        <div id="right_modal_item" v-if="dialog" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+            <div class="modal-dialog modal-lg right-modal-width" role="document">
                 <div class="modal-content">
                     <div class="modal-header bg-primary text-white">
                         <h5 class="modal-title right-modal-title text-center capitalize text-white" id="modal-title-right"> {{ modalTitle }} </h5>
@@ -160,17 +160,150 @@
                             <div class="modal-body" style="padding: 10px 0 0 0;">
                                 <div class="container-fluid pt-3">
                                     <div class="row">
-
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-md-12 text-right">
-                                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialog = false"><i class="las la-times"></i> Close</button>
-                                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="save()"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
+                                        <div class="col-3">
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <input type="text" class="form-control" id="cut_no" v-model="fields.cut_no" autocomplete="off" />
+                                                <label for="cut_no">Cut No.</label>
+                                                <small v-if="errors.cut_no" class="text-danger">{{ errors.cut_no[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-3">
+                                            <div class="form-group has-float-label">
+                                                <v-select v-model="fields.stl_id" :filterable="false" @input="getStylePartsData" :options="style_list" label="stl_no"
+                                                    :reduce="(stl) =>stl.stl_id" @search="onStyleSearch" id="stl_no" placeholder="Search Style No. ...">
+                                                    <template slot="no-options">
+                                                        Type to search Style No. ...
+                                                    </template>
+                                                </v-select>
+                                                <label for="stl_no">Style No.</label>
+                                                <small v-if="errors.stl_id" class="text-danger">{{errors.stl_id[0]}}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-3">
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <input type="text" class="form-control" id="stl_remarks" v-model="fields.stl_remarks" autocomplete="off" />
+                                                <label for="stl_remarks">Style Remarks</label>
+                                                <small v-if="errors.stl_remarks" class="text-danger">{{ errors.stl_remarks[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-3">
+                                            <div class="form-group has-float-label">
+                                                <v-select v-model="fields.po_id" :filterable="false" @input="getPOSizeData" :options="po_list" label="po_no"
+                                                    :reduce="(po) =>po.po_id" @search="onPOSearch" id="po_no" placeholder="Search PO No. ...">
+                                                    <template slot="no-options">
+                                                        Type to search PO No. ...
+                                                    </template>
+                                                </v-select>
+                                                <label for="po_no">PO No.</label>
+                                                <small v-if="errors.po_id" class="text-danger">{{errors.po_id[0]}}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-3">
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <input type="text" class="form-control" id="po_remarks" v-model="fields.po_remarks" autocomplete="off" />
+                                                <label for="po_remarks">Color</label>
+                                                <small v-if="errors.po_remarks" class="text-danger">{{ errors.po_remarks[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-3">
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <input type="text" class="form-control" id="body" v-model="fields.body" autocomplete="off" />
+                                                <label for="body">Body</label>
+                                                <small v-if="errors.body" class="text-danger">{{ errors.body[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-3">
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <input type="text" class="form-control" id="start_no" v-model="fields.start_no" autocomplete="off" />
+                                                <label for="start_no">Start No</label>
+                                                <small v-if="errors.start_no" class="text-danger">{{ errors.start_no[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-3">
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <input type="text" class="form-control" id="bundle_start_no" v-model="fields.bundle_start_no" autocomplete="off" />
+                                                <label for="bundle_start_no">Bundle Start</label>
+                                                <small v-if="errors.bundle_start_no" class="text-danger">{{ errors.bundle_start_no[0] }}</small>
+                                            </div>
                                         </div>
                                     </div>
+                                    <div class="row">
+                                        <div class="col-md-7 d-flex">
+                                            <table class="table table-bordered table-sm" width="65%">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="text-center bg-primary text-white">Size</th>
+                                                        <th class="text-center bg-primary text-white">No of Sizes</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr v-for="(size,i) in fields.po_size" :key="i">
+                                                        <td style="height:45px !important;" class="text-center">{{ size.size }}</td>
+                                                        <td style="height:45px !important;">
+                                                            <input type="text" v-model="size.no_of_size" class="form-control" :id="`size_${i}`">
+                                                        </td>
+                                                    </tr>
+                                                    <template v-if="fields.po_size.length < fields.parts.length">
+                                                        <tr v-for="(row, index) in (fields.parts.length - fields.po_size.length)" :key="index">
+                                                            <td style="height:45px !important;"></td>
+                                                            <td style="height:45px !important;"></td>
+                                                        </tr>
+                                                    </template>
+                                                </tbody>
+                                            </table>
+                                            <table class="table table-bordered table-sm" width="35%">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="text-center bg-primary text-white">Parts</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr v-for="(part,i) in fields.parts" :key="i">
+                                                        <td style="height:45px !important;">({{ i+1 }}) {{ part.name }}</td>
+                                                    </tr>
+                                                    <template v-if="fields.po_size.length > fields.parts.length">
+                                                        <tr v-for="(row, index) in (fields.po_size.length - fields.parts.length)" :key="index">
+                                                            <td style="height:45px !important;"></td>
+                                                        </tr>
+                                                    </template>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <div class="col-md-5">
+
+                                            <table class="table table-bordered table-sm" width="100%">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="text-center bg-primary text-white">Bundles</th>
+                                                        <th class="text-center bg-primary text-white">Shade</th>
+                                                        <th class="text-center bg-primary text-white">Delivery Date</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr v-for="(shade,i) in fields.shades" :key="i">
+                                                        <td>
+                                                            <input type="text" v-model="shade.qty" class="form-control" :id="`qty_${i}`">
+                                                        </td>
+                                                        <td>
+                                                            <input type="text" v-model="shade.shade" class="form-control" :id="`shade_${i}`">
+                                                        </td>
+                                                        <td>
+                                                            <input type="date" v-model="shade.delivery_dt" class="form-control" :id="`delivery_dt_${i}`">
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
                                 </div>
                             </div>
-
+                            <div class="modal-footer">
+                                <div class="col-md-12 text-right">
+                                    <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialog = false"><i class="las la-times"></i> Close</button>
+                                    <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="save()"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
+                                </div>
+                            </div>
                         </form>
                     </div>
                 </div>
@@ -202,7 +335,9 @@ export default {
             modalType:'Add',
             modalTitle:'',
             fields:{},
-            lc_list:[],
+            errors:{},
+            style_list:[],
+            po_list:[],
             viewData:[],
             editIndex:'',
 
@@ -418,14 +553,32 @@ export default {
         addItem(){
             this.fields = {
                 id:"",
-                bank_id:"",
-                exc_rate:"",
-                lc_charge:"",
-                exc_date: this.attributes.date
+                cut_no:"",
+                stl_id:"",
+                po_id:"",
+                stl_remarks:"",
+                po_remarks:"",
+                body:"",
+                start_no:"",
+                bundle_start_no:"",
+                parts: [],
+                po_size:[],
+                shades:[
+                    {qty:'',shade:'',delivery_dt:''},
+                    {qty:'',shade:'',delivery_dt:''},
+                    {qty:'',shade:'',delivery_dt:''},
+                    {qty:'',shade:'',delivery_dt:''},
+                    {qty:'',shade:'',delivery_dt:''},
+                    {qty:'',shade:'',delivery_dt:''},
+                    {qty:'',shade:'',delivery_dt:''},
+                    {qty:'',shade:'',delivery_dt:''},
+                    {qty:'',shade:'',delivery_dt:''},
+                    {qty:'',shade:'',delivery_dt:''}
+                ],
             };
             this.dialog = true;
             this.modalType = 'Add';
-            this.modalTitle = `Bank LC Charge Entry`;
+            this.modalTitle = `Bundle Cut`;
             this.editIndex = '';
         },
         editItem(data){
@@ -442,40 +595,45 @@ export default {
         },
 
         save(){
-            if(this.fields.bank_id)
+            if(this.fields.cut_no)
             {
-                if(this.fields.exc_date)
+                if(this.fields.stl_id)
                 {
-                    if(parseFloat(this.fields.exc_rate) > 0)
+                    if(this.fields.po_id)
                     {
-                        if(parseFloat(this.fields.lc_charge) > 0)
+                        if(this.fields.start_no)
                         {
-                            this.btnLoader = true;
-                            axios.post('/production/bundle-cut',this.fields)
-                            .then(res => {
-                                this.btnLoader = false;
-                                $.notify(res.data.message,res.data.status);
-                                if(res.data.status === 'success')
-                                {
-                                    this.dialog=false;
-                                    this.getListData();
-                                }
+                            if(this.fields.bundle_start_no)
+                            {
+                                this.btnLoader = true;
+                                axios.post('/production/bundle-cut',this.fields)
+                                .then(res => {
+                                    this.btnLoader = false;
+                                    $.notify(res.data.message,res.data.status);
+                                    if(res.data.status === 'success')
+                                    {
+                                        this.dialog=false;
+                                        this.getListData();
+                                    }
 
-                            })
-                            .catch(err=>{
-                                console.log(err);
-                            });
+                                })
+                                .catch(err=>{
+                                    console.log(err);
+                                });
+                            }else{
+                                $.notify('The bundle start no is required','error');
+                            }
                         }else{
-                            $.notify('The LC charge percentage is required','error');
+                            $.notify('The start no is required','error');
                         }
                     }else{
-                        $.notify('The exchange rate is required','error');
+                        $.notify('The po no is required','error');
                     }
                 }else{
-                    $.notify('Date is required','error');
+                    $.notify('The style no required','error');
                 }
             }else{
-                $.notify('Bank is required','error');
+                $.notify('The cut no is required','error');
             }
         },
 
@@ -487,85 +645,130 @@ export default {
         bundleSlip(data)
         {
 
-        }
+        },
+
+        onStyleSearch(search, loading) {
+            if (search.length) {
+                loading(true);
+                this.style_list = [];
+                axios
+                    .get(`/production/bundle-cut-style-list?search_text=${search}`)
+                    .then((response) => {
+                        this.style_list = response.data;
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    })
+                    .finally(() => {
+                        loading(false);
+                    });
+            }
+        },
+        onPOSearch(search, loading) {
+            if (search.length && this.fields.stl_id) {
+                loading(true);
+                this.po_list = [];
+                axios
+                    .get(`/production/bundle-cut-po-list?stl_id=${this.fields.stl_id}&search_text=${search}`)
+                    .then((response) => {
+                        this.po_list = response.data;
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    })
+                    .finally(() => {
+                        loading(false);
+                    });
+            }
+        },
+        getPOSizeData() {
+            if (this.fields.po_id) {
+                this.fields.po_size = [];
+                axios
+                    .get(`/production/bundle-cut-po-size-list?po_id=${this.fields.po_id}`)
+                    .then((response) => {
+                        this.fields.po_size = response.data;
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    })
+                    .finally(() => {
+                        loading(false);
+                    });
+            }
+        },
+        getStylePartsData() {
+            if (this.fields.stl_id) {
+                this.fields.parts = [];
+                axios
+                    .get(`/production/bundle-cut-style-parts-list?stl_id=${this.fields.stl_id}`)
+                    .then((response) => {
+                        this.fields.parts = response.data;
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    })
+                    .finally(() => {
+                        loading(false);
+                    });
+            }
+        },
 
     }
 }
 </script>
 
 <style scoped>
-.report-header{display: none;}
-.wd100{width: 100px !important;}
-.form-control{
-    height: 35px !important;
-}
-.form-group label{
-    color:black !important;
-}
-
-.vs__search{
-    height: 20px !important;
+.modal-header {
+    position: sticky;
+    top: 0;
+    background-color: inherit;
+    z-index: 1055;
 }
 .modal-header {
-  position: sticky;
-  top: 0;
-  background-color: inherit;
-  z-index: 1055;
-}
-.modal-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 1rem 1rem;
-  border-bottom: 1px solid #dee2e6;
-  border-top-left-radius: calc(0.3rem - 1px);
-  border-top-right-radius: calc(0.3rem - 1px);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 1rem 1rem;
+    border-bottom: 1px solid #dee2e6;
+    border-top-left-radius: calc(0.3rem - 1px);
+    border-top-right-radius: calc(0.3rem - 1px);
 }
 .modal-footer {
-  position: fixed;
-  bottom: 0;
-  right: 0;
-  width:100%;
-  background-color: inherit;
-  z-index: 1055;
-  background: #fff;
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    width: 100%;
+    background-color: inherit;
+    z-index: 1055;
+    background: #fff;
+    z-index: 99999;
 }
 .modal-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 0.75rem;
-  border-top: 1px solid #dee2e6;
-  border-bottom-right-radius: calc(0.3rem - 1px);
-  border-bottom-left-radius: calc(0.3rem - 1px);
-  z-index: 99999;
-}
-#amendment_section td{
-    vertical-align: middle !important;
-}
-#amendment_section th,#charge_section td{
-    vertical-align: baseline !important;
-}
-.cancel_section{border: 1px solid #eee;}
-.cursor-pointer{
-    cursor: pointer;
-}
-.font12{
-    font-size: 12px !important;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0.75rem;
+    border-top: 1px solid #dee2e6;
+    border-bottom-right-radius: calc(0.3rem - 1px);
+    border-bottom-left-radius: calc(0.3rem - 1px);
 }
 .v-data-table > .v-data-table__wrapper > table > tbody > tr > td,
 .v-data-table > .v-data-table__wrapper > table > tfoot > tr > td,
-.v-data-table > .v-data-table__wrapper > table > thead > tr > td{
+.v-data-table > .v-data-table__wrapper > table > thead > tr > td {
     font-size: 12px !important;
 }
-.delete_title{
+.delete_title {
     width: 400px;
     margin: 0 auto;
     font-weight: bold;
 }
-.action-btn::after
-{
+.action-btn::after {
     display: none !important;
 }
 .card {
@@ -590,43 +793,138 @@ export default {
     border: 1px #ccc solid;
 }
 .floating-title {
-  position: absolute;
-  top: -13px;
-  left: 15px;
-  background: white;
-  padding: 0px 5px 5px 5px;
-  font-weight: 500;
+    position: absolute;
+    top: -13px;
+    left: 15px;
+    background: white;
+    padding: 0px 5px 5px 5px;
+    font-weight: 500;
 }
-.form-group{
+.form-group {
     margin-bottom: 0px !important;
 }
-.bt-1 {
-  border-top: 1px solid #000;
-  width:137px !important;
+.float-span {
+    position: absolute;
+    top: 0px;
+    right: 16px;
+    background: white;
+    width: 35px;
+    height: 35px;
+    border-radius: 0 6px 6px 0;
+    padding: 9px 0;
+    font-size: 10px;
+    text-align: center;
+    border: 1px solid #d7dbda;
+}
+.w-80px {
+    width: 80px !important;
+}
+.icon-input {
+    position: relative;
+}
+.icon-input i {
+    position: absolute;
+    top: 0;
+    right: 0px;
+    width: 30px;
+    height: 35px;
+    background: #0796a5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 0 6px 6px 0;
+    color: white;
+}
+.remove-icon {
+    position: absolute;
+    left: -5px;
+    top: -5px;
+    z-index: 99;
+    font-size: 17px;
+    color: red;
+    background: white;
+    border-radius: 50%;
 }
 
-.fixed-a4-height table.table-bordered > tbody > tr > td{
-    border:1px solid #000;
+/* This bridges the gap so you can mouse into the tooltip without it disappearing */
+.tooltip-wrapper {
+    position: relative;
 }
 
-.bb-2 {
-  border-bottom: 2px solid #000;
+.tooltip-wrapper .toolTip {
+    background: #ff6f00;
+    bottom: 100%;
+    color: #fff;
+    display: block;
+    left: -65px;
+    margin-bottom: 5px;
+    opacity: 0;
+    padding: 5px;
+    pointer-events: none;
+    position: absolute;
+    width: 250px;
+    transform: translateY(10px);
+    transition: all 0.25s ease-out;
+    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);
+    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);
+    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);
+    border-radius: 5px;
+    text-align: center;
+    z-index: 999;
 }
 
-.bb-2 p{
-  margin-left: 10px !important;
-  font-family: "Z003";
-  font-size: 20px !important;
+.tooltip-wrapper .toolTip:before {
+    bottom: -20px;
+    content: " ";
+    display: block;
+    height: 20px;
+    left: 0;
+    position: absolute;
+    width: 100%;
 }
 
-.br-2 {
-  border-right: 3px solid #000;
-  margin-top: 5px;
+/* CSS Triangles - see Trevor's post */
+.tooltip-wrapper .toolTip:after {
+    border-left: solid transparent 10px;
+    border-right: solid transparent 10px;
+    border-top: solid #ff6f00 10px;
+    bottom: -10px;
+    content: " ";
+    height: 0;
+    left: 50%;
+    margin-left: -13px;
+    position: absolute;
+    width: 0;
 }
 
-.fixed-a4-height{
-  height:800px !important;
-  min-height:800px !important;
+.tooltip-wrapper:hover .toolTip {
+    opacity: 1;
+    pointer-events: auto;
+    -webkit-transform: translateY(0px);
+    -moz-transform: translateY(0px);
+    -ms-transform: translateY(0px);
+    -o-transform: translateY(0px);
+    transform: translateY(0px);
+}
+.custom-bg {
+    background: #e9ecef;
+}
+.sticky-head{
+    position:sticky;
+    top:0;
+    background: #fff;
+}
+.c-table td{
+    white-space:nowrap;
+}
+.custom-input-div{
+    border: 1px solid #d7dbda;
+    height: 35px;
+    border-radius: 5px;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    padding-left: 10px;
 }
 .icon-input {
     position: relative;
@@ -769,5 +1067,15 @@ table#app-table tr th {
 .custom-label-success {
     background: #2fa360 !important;
     color: #fff !important;
+}
+
+table.c-table thead th{
+    white-space: nowrap !important;
+    vertical-align: middle !important;
+}
+
+table.c-table thead th span{
+    position: absolute;
+    right: 0;
 }
 </style>

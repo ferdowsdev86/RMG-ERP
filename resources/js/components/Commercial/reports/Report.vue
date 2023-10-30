@@ -873,7 +873,7 @@
                                                 <br />
                                                 <br />
                                                 G.W.:
-                                                {{ resultData.total_gross_weight }}
+                                                {{ parseFloat((resultData.total_gross_weight == null || isNaN(resultData.total_gross_weight) ? 0 : resultData.total_gross_weight)).toFixed(2) }}
                                                 KG
                                             </td>
                                         </tr>

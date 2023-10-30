@@ -7189,6 +7189,16 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     //End::DataTable
+    removeRow: function removeRow(i) {
+      this.fields.shades.splice(i, 1);
+    },
+    addRow: function addRow() {
+      this.fields.shades.push({
+        qty: '',
+        shade: '',
+        delivery_dt: ''
+      });
+    },
     addItem: function addItem() {
       this.fields = {
         id: "",
@@ -29504,9 +29514,25 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "modal-content"
   }, [_c("div", {
-    staticClass: "modal-header bg-primary text-white"
-  }, [_c("h5", {
-    staticClass: "modal-title right-modal-title text-center capitalize text-white",
+    staticClass: "modal-header"
+  }, [_c("a", {
+    staticClass: "view prev_btn-job",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back to BTB List"
+    },
+    on: {
+      click: function click($event) {
+        _vm.dialog = false;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-chevron-left"
+  })]), _vm._v(" "), _c("h5", {
+    staticClass: "modal-title right-modal-title text-center capitalize",
     attrs: {
       id: "modal-title-right"
     }
@@ -29889,7 +29915,7 @@ var render = function render() {
     attrs: {
       width: "100%"
     }
-  }, [_vm._m(3), _vm._v(" "), _c("tbody", _vm._l(_vm.fields.shades, function (shade, i) {
+  }, [_vm._m(3), _vm._v(" "), _c("tbody", [_vm._l(_vm.fields.shades, function (shade, i) {
     return _c("tr", {
       key: i
     }, [_c("td", [_c("input", {
@@ -29955,8 +29981,48 @@ var render = function render() {
           _vm.$set(shade, "delivery_dt", $event.target.value);
         }
       }
-    })])]);
-  }), 0)])])])])]), _vm._v(" "), _c("div", {
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [i !== 0 ? _c("button", {
+      staticClass: "btn btn-xs btn-danger mb-1",
+      attrs: {
+        type: "button",
+        "data-toggle": "tooltip",
+        "data-placement": "top",
+        title: "Remove",
+        "data-original-title": "Remove"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.removeRow(i);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "ace-icon fa fa-trash"
+    })]) : _vm._e()])]);
+  }), _vm._v(" "), _c("tr", [_c("td", {
+    attrs: {
+      colspan: "3"
+    }
+  }), _c("td", {
+    staticClass: "text-center"
+  }, [_c("button", {
+    staticClass: "btn btn-xs btn-success mb-1",
+    attrs: {
+      type: "button",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "Remove",
+      "data-original-title": "Remove"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.addRow();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "ace-icon fa fa-plus-circle"
+  })])])])], 2)])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("div", {
     staticClass: "col-md-12 text-right"
@@ -30046,7 +30112,11 @@ var staticRenderFns = [function () {
     staticClass: "text-center bg-primary text-white"
   }, [_vm._v("Shade")]), _vm._v(" "), _c("th", {
     staticClass: "text-center bg-primary text-white"
-  }, [_vm._v("Delivery Date")])])]);
+  }, [_vm._v("Delivery Date")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_c("i", {
+    staticClass: "fa fa-trash"
+  })])])]);
 }];
 render._withStripped = true;
 

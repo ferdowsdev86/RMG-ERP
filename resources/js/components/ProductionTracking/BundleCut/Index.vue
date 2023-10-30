@@ -149,8 +149,12 @@
             class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
             <div class="modal-dialog modal-lg right-modal-width" role="document">
                 <div class="modal-content">
-                    <div class="modal-header bg-primary text-white">
-                        <h5 class="modal-title right-modal-title text-center capitalize text-white" id="modal-title-right"> {{ modalTitle }} </h5>
+                    <div class="modal-header">
+                        <a class="view prev_btn-job" @click="dialog = false" data-toggle="tooltip" data-dismiss="modal"
+                            data-placement="top" title="" data-original-title="Back to BTB List">
+                            <i class="las la-chevron-left"></i>
+                        </a>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> {{ modalTitle }} </h5>
                         <button type="button" class="close  text-white" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                         </button>
@@ -278,6 +282,7 @@
                                                         <th class="text-center bg-primary text-white">Bundles</th>
                                                         <th class="text-center bg-primary text-white">Shade</th>
                                                         <th class="text-center bg-primary text-white">Delivery Date</th>
+                                                        <th class="text-center bg-primary text-white"><i class="fa fa-trash"></i></th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -291,7 +296,25 @@
                                                         <td>
                                                             <input type="date" v-model="shade.delivery_dt" class="form-control" :id="`delivery_dt_${i}`">
                                                         </td>
+                                                        <td class="text-center">
+                                                            <button v-if="i !== 0" type="button" data-toggle="tooltip"
+                                                                                data-placement="top" title="Remove"
+                                                                                data-original-title="Remove"
+                                                                                class="btn btn-xs btn-danger mb-1" @click="
+                                                                                    removeRow(i)
+                                                                                ">
+                                                                                <i class="ace-icon fa fa-trash"></i>
+                                                                            </button>
+                                                        </td>
                                                     </tr>
+                                                    <tr><td colspan="3"></td><td class="text-center"><button type="button" data-toggle="tooltip"
+                                                                                data-placement="top" title="Remove"
+                                                                                data-original-title="Remove"
+                                                                                class="btn btn-xs btn-success mb-1" @click="
+                                                                                    addRow()
+                                                                                ">
+                                                                                <i class="ace-icon fa fa-plus-circle"></i>
+                                                                            </button></td></tr>
                                                 </tbody>
                                             </table>
                                         </div>
@@ -550,7 +573,13 @@ export default {
             }
         },
         //End::DataTable
-
+        removeRow(i)
+        {
+            this.fields.shades.splice(i, 1);
+        },
+        addRow(){
+            this.fields.shades.push({qty:'',shade:'',delivery_dt:''});
+        },
         addItem(){
             this.fields = {
                 id:"",

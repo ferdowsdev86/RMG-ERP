@@ -3,26 +3,26 @@
         <div class="row">
             <div class="col-sm-5 col-xs-12">
                 <div class="panel iq-card-block iq-card-stretch iq-card-height">
-                    <div class="panel-heading d-flex justify-content-between">
-                        <h4 class="card-title text-primary">Last Product PO Info</h4>
+                    <div class="panel-heading d-flex justify-content-between pb-0">
+                        <h4 class="card-title text-primary mb-1">Sewing Production</h4>
                     </div> 
                     <div class="panel-body">
-                        <table class="table table-bordered" style="width: 100%;" v-if="po_info !== null && po_info !== ''">
+                        <table class="table table-bordered mb-0" style="width: 100%;" v-if="po_info !== null && po_info !== ''">
                             <tbody>
                                 <tr style="background-color: inherit;">
-                                    <th scope="row" style="width: 20%; font-size: 18px;">Style </th>
+                                    <th scope="row" style="width: 20%; font-size: 15px;">Style </th>
                                     <td>
                                         <span style="font-size: 24px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;">{{ po_info.stl_no }} </span>
                                     </td>
                                 </tr>
                                 <tr style="background-color: inherit;">
-                                    <th scope="row" style="width: 20%; font-size: 18px;">Order </th>
+                                    <th scope="row" style="width: 20%; font-size: 15px;">Order </th>
                                     <td>
                                         <span style="font-size: 24px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;">{{ po_info.order_code }} </span>
                                     </td>
                                 </tr>
                                 <tr style="background-color: inherit;">
-                                    <th scope="row" style="font-size: 18px;">
+                                    <th scope="row" style="font-size: 15px;">
                                         PO
                                     </th>
                                     <td>
@@ -30,12 +30,12 @@
                                     </td>
                                 </tr>
                                 <tr style="background-color: inherit;">
-                                    <th scope="row" style="font-size: 18px;">Color</th>
+                                    <th scope="row" style="font-size: 15px;">Color</th>
                                     <td>
                                         <span style="font-size: 22px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;">{{ po_info.color_name }} </span>
                                     </td>
                                 </tr>
-                                <tr style="background-color: inherit;">
+                                <!-- <tr style="background-color: inherit;">
                                     <th scope="row" style="font-size: 18px;">Production</th>
                                     <td>
                                         <span style="font-size: 40px;" class="text-danger" >{{ po_info.prod_count }} / {{ po_info.po_qty }}</span>
@@ -51,6 +51,44 @@
                                     <th scope="row" style="font-size: 18px;">Reject</th>
                                     <td>
                                         <span style="font-size: 40px;" class="text-danger" >{{ po_info.reject_count }}</span>
+                                    </td>
+                                </tr> -->
+                            </tbody>
+                        </table>
+                        <table class="table table-bordered mb-0" style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th> &nbsp; </th>
+                                    <th style="font-size: 13px;">PO Info</th>
+                                    <th style="font-size: 13px;">Line Info</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="font-size: 15px;">Production</td>
+                                    <td>
+                                        <span style="font-size: 25px;" class="text-danger" >{{ po_info.prod_count }}</span>
+                                    </td>
+                                    <td>
+                                        <span style="font-size: 25px;" class="text-danger" >{{ po_info.total_prod_count }} / {{ po_info.target_qty }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="font-size: 15px;">Defect</td>
+                                    <td>
+                                        <span style="font-size: 25px;" class="text-danger" >{{ po_info.defect_count }}</span>
+                                    </td>
+                                    <td>
+                                        <span style="font-size: 25px;" class="text-danger" >{{ po_info.total_defect_count }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="font-size: 15px;">Reject</td>
+                                    <td>
+                                        <span style="font-size: 25px;" class="text-danger" >{{ po_info.reject_count }}</span>
+                                    </td>
+                                    <td>
+                                        <span style="font-size: 25px;" class="text-danger" >{{ po_info.total_reject_count }}</span>
                                     </td>
                                 </tr>
                             </tbody>
@@ -298,6 +336,9 @@ export default {
                                 this.po_info.prod_count = response.data.prod_count;
                                 this.po_info.defect_count = response.data.defect_count;
                                 this.po_info.reject_count = response.data.reject_count;
+                                this.po_info.total_prod_count = response.data.total_prod_count;
+                                this.po_info.total_defect_count = response.data.total_defect_count;
+                                this.po_info.total_reject_count = response.data.total_reject_count;
                                 this.resetAll();
                                 $.notify("Increment operation successful!", "success");
                             }
@@ -337,6 +378,9 @@ export default {
                     // console.log(response.data)
                     if (response.data.type && response.data.type == 'success') {
                         this.po_info.defect_count = response.data.defect_count;
+                        this.po_info.total_prod_count = response.data.total_prod_count;
+                        this.po_info.total_defect_count = response.data.total_defect_count;
+                        this.po_info.total_reject_count = response.data.total_reject_count;
                         this.select_issue = [];
                         this.check_rec = '';
                         this.resetAll();

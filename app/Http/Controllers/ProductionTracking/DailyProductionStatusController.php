@@ -698,12 +698,15 @@ class DailyProductionStatusController extends Controller
             $q->designation_name = $designation[$q->designation_id]['hr_designation_name'];
             $q->defult_intime = $q->in_date.' 08:00:00';
             $q->hours = 0;
-            if($q->out_time != ''&& $q->out_time != null){
+            if($q->out_time != '' && $q->out_time != null){
                 if($q->out_time > date('Y-m-d H:i:s', strtotime('+ 3 minutes', strtotime($q->in_time)))){
                     $to = Carbon::createFromFormat('Y-m-d H:s:i', $q->defult_intime);
                     $from = Carbon::createFromFormat('Y-m-d H:s:i', $q->out_time);
                     $q->hours = $to->diffInHours($from);
                 }
+            }
+            if(date('Y-m-d') > $q->in_date && $q->hours == 0){
+                $q->hours = 8;
             }
             
             // dd($q);

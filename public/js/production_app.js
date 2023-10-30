@@ -9082,6 +9082,9 @@ catch(e) {
                     _this.po_info.prod_count = response.data.prod_count;
                     _this.po_info.defect_count = response.data.defect_count;
                     _this.po_info.reject_count = response.data.reject_count;
+                    _this.po_info.total_prod_count = response.data.total_prod_count;
+                    _this.po_info.total_defect_count = response.data.total_defect_count;
+                    _this.po_info.total_reject_count = response.data.total_reject_count;
                     _this.resetAll();
                     $.notify("Increment operation successful!", "success");
                   }
@@ -9129,6 +9132,9 @@ catch(e) {
         // console.log(response.data)
         if (response.data.type && response.data.type == 'success') {
           _this2.po_info.defect_count = response.data.defect_count;
+          _this2.po_info.total_prod_count = response.data.total_prod_count;
+          _this2.po_info.total_defect_count = response.data.total_defect_count;
+          _this2.po_info.total_reject_count = response.data.total_reject_count;
           _this2.select_issue = [];
           _this2.check_rec = '';
           _this2.resetAll();
@@ -32385,7 +32391,7 @@ var render = function render() {
   }, [_vm._m(0), _vm._v(" "), _c("div", {
     staticClass: "panel-body"
   }, [_vm.po_info !== null && _vm.po_info !== "" ? _c("table", {
-    staticClass: "table table-bordered",
+    staticClass: "table table-bordered mb-0",
     staticStyle: {
       width: "100%"
     }
@@ -32396,7 +32402,7 @@ var render = function render() {
   }, [_c("th", {
     staticStyle: {
       width: "20%",
-      "font-size": "18px"
+      "font-size": "15px"
     },
     attrs: {
       scope: "row"
@@ -32416,7 +32422,7 @@ var render = function render() {
   }, [_c("th", {
     staticStyle: {
       width: "20%",
-      "font-size": "18px"
+      "font-size": "15px"
     },
     attrs: {
       scope: "row"
@@ -32435,7 +32441,7 @@ var render = function render() {
     }
   }, [_c("th", {
     staticStyle: {
-      "font-size": "18px"
+      "font-size": "15px"
     },
     attrs: {
       scope: "row"
@@ -32451,7 +32457,7 @@ var render = function render() {
     }
   }, [_c("th", {
     staticStyle: {
-      "font-size": "18px"
+      "font-size": "15px"
     },
     attrs: {
       scope: "row"
@@ -32464,55 +32470,54 @@ var render = function render() {
       "-webkit-box-orient": "vertical",
       overflow: "hidden"
     }
-  }, [_vm._v(_vm._s(_vm.po_info.color_name) + " ")])])]), _vm._v(" "), _c("tr", {
+  }, [_vm._v(_vm._s(_vm.po_info.color_name) + " ")])])])])]) : _vm._e(), _vm._v(" "), _c("table", {
+    staticClass: "table table-bordered mb-0",
     staticStyle: {
-      "background-color": "inherit"
+      width: "100%"
     }
-  }, [_c("th", {
+  }, [_vm._m(1), _vm._v(" "), _c("tbody", [_c("tr", [_c("td", {
     staticStyle: {
-      "font-size": "18px"
-    },
-    attrs: {
-      scope: "row"
+      "font-size": "15px"
     }
   }, [_vm._v("Production")]), _vm._v(" "), _c("td", [_c("span", {
     staticClass: "text-danger",
     staticStyle: {
-      "font-size": "40px"
+      "font-size": "25px"
     }
-  }, [_vm._v(_vm._s(_vm.po_info.prod_count) + " / " + _vm._s(_vm.po_info.po_qty))])])]), _vm._v(" "), _c("tr", {
+  }, [_vm._v(_vm._s(_vm.po_info.prod_count))])]), _vm._v(" "), _c("td", [_c("span", {
+    staticClass: "text-danger",
     staticStyle: {
-      "background-color": "inherit"
+      "font-size": "25px"
     }
-  }, [_c("th", {
+  }, [_vm._v(_vm._s(_vm.po_info.total_prod_count) + " / " + _vm._s(_vm.po_info.target_qty))])])]), _vm._v(" "), _c("tr", [_c("td", {
     staticStyle: {
-      "font-size": "18px"
-    },
-    attrs: {
-      scope: "row"
+      "font-size": "15px"
     }
   }, [_vm._v("Defect")]), _vm._v(" "), _c("td", [_c("span", {
     staticClass: "text-danger",
     staticStyle: {
-      "font-size": "40px"
+      "font-size": "25px"
     }
-  }, [_vm._v(_vm._s(_vm.po_info.defect_count))])])]), _vm._v(" "), _c("tr", {
+  }, [_vm._v(_vm._s(_vm.po_info.defect_count))])]), _vm._v(" "), _c("td", [_c("span", {
+    staticClass: "text-danger",
     staticStyle: {
-      "background-color": "inherit"
+      "font-size": "25px"
     }
-  }, [_c("th", {
+  }, [_vm._v(_vm._s(_vm.po_info.total_defect_count))])])]), _vm._v(" "), _c("tr", [_c("td", {
     staticStyle: {
-      "font-size": "18px"
-    },
-    attrs: {
-      scope: "row"
+      "font-size": "15px"
     }
   }, [_vm._v("Reject")]), _vm._v(" "), _c("td", [_c("span", {
     staticClass: "text-danger",
     staticStyle: {
-      "font-size": "40px"
+      "font-size": "25px"
     }
-  }, [_vm._v(_vm._s(_vm.po_info.reject_count))])])])])]) : _vm._e()])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.po_info.reject_count))])]), _vm._v(" "), _c("td", [_c("span", {
+    staticClass: "text-danger",
+    staticStyle: {
+      "font-size": "25px"
+    }
+  }, [_vm._v(_vm._s(_vm.po_info.total_reject_count))])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-7 col-xs-12"
   }, [_c("div", {
     staticClass: "panel panel-info p-0 m-0",
@@ -32613,9 +32618,9 @@ var render = function render() {
     }
   }, [_c("div", {
     staticClass: "panel"
-  }, [_vm._m(1), _vm._v(" "), _c("div", {
+  }, [_vm._m(2), _vm._v(" "), _c("div", {
     staticClass: "panel-body"
-  }, [_c("form", [_vm._m(2), _vm._v(" "), _c("div", {
+  }, [_c("form", [_vm._m(3), _vm._v(" "), _c("div", {
     staticClass: "row justify-content-center"
   }, [_c("div", {
     staticClass: "col pb-0 pt-1"
@@ -32785,10 +32790,22 @@ var staticRenderFns = [function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
-    staticClass: "panel-heading d-flex justify-content-between"
+    staticClass: "panel-heading d-flex justify-content-between pb-0"
   }, [_c("h4", {
-    staticClass: "card-title text-primary"
-  }, [_vm._v("Last Product PO Info")])]);
+    staticClass: "card-title text-primary mb-1"
+  }, [_vm._v("Sewing Production")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("thead", [_c("tr", [_c("th", [_vm._v("   ")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "font-size": "13px"
+    }
+  }, [_vm._v("PO Info")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "font-size": "13px"
+    }
+  }, [_vm._v("Line Info")])])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -178434,7 +178451,7 @@ Vue.component('defect-production-report', __webpack_require__(/*! ../components/
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

@@ -843,14 +843,18 @@ class DailyProductionController extends Controller
         return $result;
     }
 
-    public function scanProcess()
+    public function scanProcess(Request $request)
     {
+        // if(isset($request->opr_id) && isset($request->status)){
+        //     dd($request->all());
+        // }
         $data['defect_list'] = DB::table('pt_defect')->select('id', 'name')->where('status', 1)->orderBy('sl', 'asc')->get();
         return view('production.daily-production.scan-process', compact('data'));
     }
 
     public function poData(Request $request)
     {
+        // dd($request->all());
         $input = $request->data;
         $data['type'] = 'error';
         try {
@@ -912,22 +916,24 @@ class DailyProductionController extends Controller
             $resultData = array_merge($info, (array)$purchase);
             // get line Id
             // dd($resultData);
-            $lineId = $info['line_id'];
+            
             /*$lineId = DB::table('line_loading_plan')->where(['po_no'=>$resultData['po_no'], 'order_no'=>$resultData['order_code'], 'color_name'=>$resultData['color_name']])->pluck('line_id')->first()??'';
             // dd($lineId, $resultData);
             if($lineId == null){
                 $data['message'] = 'This PO line loading information not found!';
                 return $data;
             }*/
+            $lineId = $info['line_id'];
             // pt sewing line
             $prod_date = date('Y-m-d');
-            $ptSewing = DB::table('pt_sewing_daily_line_targets')->select('id', 'hr_unit_id')->where(['production_date'=> $prod_date, 'hr_line_id'=>$lineId, 'opr_id'=>$request->opr_id])->first()??null;
+            $ptSewing = DB::table('pt_sewing_daily_line_targets')->select('id', 'hr_unit_id', 'target_qty', 'temp_target_qty')->where(['production_date'=> $prod_date, 'hr_line_id'=>$lineId, 'opr_id'=>$request->opr_id])->first()??null;
             if($ptSewing == null){
                 $data['message'] = 'Daily Line target information not found!';
                 return $data;
             }
             $resultData['pt_daily_line_target_id'] = $ptSewing->id;
             $resultData['hr_unit_id'] = $ptSewing->hr_unit_id;
+            $resultData['target_qty'] = (int)$ptSewing->target_qty > 0?$ptSewing->target_qty:$ptSewing->temp_target_qty;
             $resultData['line_id'] = $lineId;
             $resultData['production_date'] = $prod_date;
             // dd($resultData);

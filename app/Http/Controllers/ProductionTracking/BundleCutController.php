@@ -119,7 +119,8 @@ class BundleCutController extends Controller
                             'bundle_no' => (int) $bundle_start_no,
                             'start_ply' => (int) $start_no,
                             'end_ply' => (int) ($start_no+ ($shade['qty'] -1)),
-                            'created_at' => date('Y-m-d H:i:s')
+                            'size_group' => $i,
+                            'created_at' => date('Y-m-d H:i:s'),
                         ];
                         $bundle_start_no++;
                         $start_no = (int) $start_no+$shade['qty'];

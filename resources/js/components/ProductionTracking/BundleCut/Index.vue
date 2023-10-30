@@ -168,7 +168,7 @@
                                             </div>
                                         </div>
                                         <div class="col-3">
-                                            <div class="form-group has-float-label">
+                                            <div class="form-group has-float-label has-required">
                                                 <v-select v-model="fields.stl_id" :filterable="false" @input="getStylePartsData" :options="style_list" label="stl_no"
                                                     :reduce="(stl) =>stl.stl_id" @search="onStyleSearch" id="stl_no" placeholder="Search Style No. ...">
                                                     <template slot="no-options">
@@ -187,7 +187,7 @@
                                             </div>
                                         </div>
                                         <div class="col-3">
-                                            <div class="form-group has-float-label">
+                                            <div class="form-group has-float-label has-required">
                                                 <v-select v-model="fields.po_id" :filterable="false" @input="getPOSizeData" :options="po_list" label="po_no"
                                                     :reduce="(po) =>po.po_id" @search="onPOSearch" id="po_no" placeholder="Search PO No. ...">
                                                     <template slot="no-options">

@@ -43512,7 +43512,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.t_head[data-v-7f6f0421] {\r\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\r\n    color: white;\n}\n.table-responsive[data-v-7f6f0421] {\r\n    height: calc(100vh - 375px);\r\n    text-align: center;\r\n    white-space: nowrap;\n}\n.sticky-top[data-v-7f6f0421] {\r\n    z-index: 0 !important;\n}\r\n", ""]);
+exports.push([module.i, "\n.t_head[data-v-7f6f0421] {\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\n    color: white;\n}\n.table-responsive[data-v-7f6f0421] {\n    height: calc(100vh - 375px);\n    text-align: center;\n    white-space: nowrap;\n}\n.sticky-top[data-v-7f6f0421] {\n    z-index: 0 !important;\n}\n", ""]);
 
 // exports
 

@@ -35,7 +35,20 @@
                                 <th colspan="7">Cut No. {{ item.cut_no }}</th>
                             </tr>
                             <tr>
-                                <th colspan="6">Number of Layers: --</th>
+                                <th colspan="6">
+                                    <div style="display: inline-flex;">
+                                        <span>Number of Layers: </span>
+                                        <template v-if="!isEdit">
+                                            <span style="border: 1px solid #cccccc; width: 100px; border-radius: 4px; text-align: center; padding: 0.200rem 0.75rem;">{{ numberOfItem }}</span>
+                                            <button class="btn btn-sm btn-info" @click="isEdit = true;"><i class="las la-edit"></i></button>
+                                        </template>
+                                        <template v-else>
+                                            <span><input type="text" style="width: 100px;" v-model="numberOfItem" class="form-control"/></span>
+                                            <button class="btn btn-sm btn-success" @click="saveNumOfItem(item.id)"><i class="las la-save"></i></button>
+                                        </template>
+                                        
+                                    </div>
+                                </th>
                                 <th>{{ item.sg }}</th>
                             </tr>
                         </thead>
@@ -54,7 +67,7 @@
                                     <template v-for="_row in row">
                                         <tr>
                                             <td>{{ _row.bundle_no }}</td>
-                                            <td>{{ _row.size }} ({{ _row.number_of_size }})</td>
+                                            <td>{{ _row.size }} ({{ _row.size_group }})</td>
                                             <td>{{ _row.start_ply }}</td>
                                             <td>{{ _row.end_ply }}</td>
                                             <td>{{ _row.qty }}</td>
@@ -62,11 +75,11 @@
                                             <td><button class="btn btn-sm btn-primary">QR Generate</button></td>
                                         </tr>
                                     </template>
-                                </template>
                                     
-                                <tr>
-                                    <td style="height: 28.56px;" colspan="7"></td>
-                                </tr>
+                                    <tr>
+                                        <td style="height: 28.56px;" colspan="7"></td>
+                                    </tr>
+                                </template>
                             </template>
                             <tr>
                                 <td colspan="4"></td>
@@ -87,12 +100,12 @@ export default {
     props: ['item'],
     data() {
         return {
-
+            isEdit: false,
+            numberOfItem: '--'
         }
     },
     created() {
-
-
+        this.numberOfItem = this.item.num_of_item ?? '--';
     },
     methods: {
         printReport() {
@@ -105,7 +118,19 @@ export default {
             });
             print.render(document.getElementById("printArea"));
         },
+        saveNumOfItem(masterId) {
+            axios.patch(`${this.$parent.dataUrl}/${masterId}/records`, { 'num_of_item': this.numberOfItem })
+                .then(res => {
+                    console.log(res);
+                    this.isEdit = false;
+                    // this.viewData = res.data;
+                    // this.bundleRecordModal = true;
+                })
+                .catch(err => console.log(err));
 
+            // this.$parent.saveNumOfItem(masterId, this.numberOfItem);
+            this.isEdit = false;
+        }
     },
 
 

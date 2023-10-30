@@ -83,11 +83,11 @@
                                                                         @click="editItem(row)"><i class="ace-icon fa fa-pencil bigger-120"></i> <span class="text-black">Edit</span>
                                                                     </a> -->
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="bundleRecord(row)"><i class="text-danger fa fa-trash bigger-120"></i> <span class="text-black">Bundle Record</span>
+                                                                        @click="bundleRecord(row)"><i class="text-info fa fa-list bigger-120"></i> <span class="text-black">Bundle Record</span>
                                                                     </a>
-                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    <!-- <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="bundleSlip(row)"><i class="text-danger fa fa-trash bigger-120"></i> <span class="text-black">Bundle Slip</span>
-                                                                    </a>
+                                                                    </a> -->
 
                                                                 </div>
                                                             </div>
@@ -677,6 +677,16 @@ export default {
                 })
                 .catch(err => console.log(err));
         },
+
+        // saveNumOfItem(masterId, numberOfItem) {
+        //     axios.patch(`${this.dataUrl}/${masterId}/records`, { 'num_of_item': numberOfItem })
+        //         .then(res => {
+        //             console.log(res);
+        //             // this.viewData = res.data;
+        //             // this.bundleRecordModal = true;
+        //         })
+        //         .catch(err => console.log(err));
+        // },
 
         bundleSlip(data)
         {

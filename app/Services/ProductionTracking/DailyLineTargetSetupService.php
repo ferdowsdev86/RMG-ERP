@@ -15,6 +15,8 @@ use App\Models\ProductionTracking\Sewing\DailyLineAchivementHistory;
 use App\Models\ProductionTracking\Sewing\DailyLineTarget;
 use App\Models\ProductionTracking\Sewing\DailyLineTargetDetails;
 use App\Models\ProductionTracking\Sewing\DailyProduction;
+use App\Packages\QueryExtra\QueryExtra;
+use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -351,10 +353,119 @@ class DailyLineTargetSetupService extends BaseService
                 }
             }
 
+            $this->updateTargetManPower();
+            
             return 'success';
 
         } catch (\Exception $e) {
             DB::table('error')->insert(['msg'=> 'auto production target not insert '.date('Y-m-d H:i:s').'-'.$e->getMessage()]);
+        }
+    }
+
+    public function updateTargetManPower()
+    {
+        try {
+            $production_date = date('Y-m-d', strtotime('-1 day'));
+            $opr_id = 2;
+            // dd($production_date);
+            $getAtt = DB::table('hr_att_line_device as a')
+                ->select('a.as_id', 'emp.as_unit_id', 'emp.as_floor_id', 'a.in_time', 'a.out_time', 'a.line_id', 'a.designation_id', 'a.in_date')
+                ->whereIn('emp.as_department_id',[65, 66])
+                ->leftJoin('hr_as_basic_info as emp', 'a.as_id', 'emp.as_id')
+                ->where('a.in_date', $production_date)
+                ->orderBy('a.as_id', 'asc')
+                ->get();
+            // dd($getAtt);
+            $designation = designation_by_id();
+            $getAtt = collect($getAtt)->map(function($q)use($designation){
+                $q->designation_name = $designation[$q->designation_id]['hr_designation_name'];
+                $q->defult_intime = $q->in_date.' 08:00:00';
+                $q->hours = 0;
+                if($q->out_time != ''&& $q->out_time != null){
+                    if($q->out_time > date('Y-m-d H:i:s', strtotime('+ 3 minutes', strtotime($q->in_time)))){
+                        $to = Carbon::createFromFormat('Y-m-d H:s:i', $q->defult_intime);
+                        $from = Carbon::createFromFormat('Y-m-d H:s:i', $q->out_time);
+                        $q->hours = $to->diffInHours($from);
+                    }
+                }
+                if(date('Y-m-d') > $q->in_date && $q->hours == 0){
+                    $q->hours = 8;
+                }
+                
+                if(in_array($q->designation_id, [283,298,329,374,398,400,405,414,425,454,472])){
+                    $q->group_name = 'OPERATOR';
+                    $q->group_key = 100;
+                }elseif(in_array($q->designation_id, [255,271,285,315,355])){
+                    $q->group_name = 'IRONMAN';
+                    $q->group_key = 99;
+                }elseif(in_array($q->designation_id, [201,426,473])){
+                    $q->group_name = 'HELPER';
+                    $q->group_key = 98;
+                }else{
+                    $q->group_name = 'OTHERS';
+                    $q->group_key = 1;
+                }
+                $q->group_key = $q->group_key.'-'.$q->as_id;
+                return $q;
+            })->sortByDesc('group_key');
+            if(count($getAtt) == 0){
+                return 'no data';
+            }
+
+            $getAttLine = collect($getAtt)->whereIn('group_name', ['OPERATOR', 'IRONMAN', 'HELPER'])->groupBy('as_unit_id', true)->map(function($u){
+                return $u->groupBy('line_id', true)->map(function($l){
+                    // return $l->sum('hours')??0;
+                    $manpower = (object)[];
+                    $manpower->hours = $l->sum('hours')??0;
+                    $manpower->emp = $l->groupBy('group_name', true)->map(function($g){
+                        return $g->sum('hours')??0;
+                    });
+                    return $manpower;
+                });
+            });
+            $update = [];
+            // dd($getAttLine);
+            foreach ([1,2] as $key => $unit_id) {
+                if(!isset($getAttLine[$unit_id])){
+                    continue;
+                }
+                $dailyLineTarget = DB::table('pt_sewing_daily_line_targets')
+                    ->where('hr_unit_id', $unit_id)
+                    ->where('opr_id', $opr_id)
+                    ->where('production_date', $production_date)
+                    ->pluck('id', 'hr_line_id');
+                foreach ($dailyLineTarget as $lineId => $ptId) {
+                    if(!isset($getAttLine[$unit_id][$lineId])){
+                        continue;
+                    }
+                    $emp = $getAttLine[$unit_id][$lineId]->emp;
+                    // dd($emp);
+                    $p = [
+                        'total_man_hrs' => $getAttLine[$unit_id][$lineId]->hours ?? null,
+                        'mo' => $emp['OPERATOR'] ?? null,
+                        'helper' => $emp['HELPER'] ?? null,
+                        'iron_man' => $emp['IRONMAN'] ?? null,
+                    ];
+                    $update[] =
+                    [
+                        'data' => $p,
+                        'keyval' => $ptId
+                    ];
+                }
+                // 
+                
+            }
+
+            if(count($update) > 0){
+                (new QueryExtra)
+                ->table('pt_sewing_daily_line_targets')
+                ->whereKey('id')
+                ->bulkup($update);
+            }
+            return 'done';
+        } catch (\Exception $e) {
+            DB::table('error')->insert(['msg'=> 'auto production day eff not insert '.date('Y-m-d H:i:s').'-'.$e->getMessage()]);
+            return 'error';
         }
     }
 

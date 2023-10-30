@@ -214,6 +214,7 @@ export default {
             noteContent: '',
             isRecording:false,
             check_rec: '',
+            opr_id: 2
         };
     },
     props:['attributes'],
@@ -279,34 +280,43 @@ export default {
                 // console.log('duplicate');
                 return ;
             }else{
-                this.check_rec = this.po_info.po_id+'-'+this.po_info.sl;
-                $(".app-loader").show();
-                axios.post(`${this.url}/production-tracking/hourly-production-outputs/increment`, { daily_production_id: this.po_info.daily_production_id, production_date: this.po_info.production_date, line_id: this.po_info.line_id, type: action_type, po_id:this.po_info.po_id, group_key:this.po_info.sl })
-                    .then(response => {
-                        $(".app-loader").hide();
-                        // console.log(response.data)
-                        if (response.data.type && response.data.type == 'success') {
+                let flag = 0;
+                if(action_type == '2'){
+                    if (!confirm("Are you sure you rejected the product?")) {
+                        flag = 1;
+                    }
+                }
+                if(flag == 0){
+                    this.check_rec = this.po_info.po_id+'-'+this.po_info.sl;
+                    $(".app-loader").show();
+                    await axios.post(`${this.url}/production-tracking/hourly-production-outputs/increment`, { daily_production_id: this.po_info.daily_production_id, production_date: this.po_info.production_date, line_id: this.po_info.line_id, type: action_type, po_id:this.po_info.po_id, group_key:this.po_info.sl })
+                        .then(response => {
+                            $(".app-loader").hide();
+                            // console.log(response.data)
+                            if (response.data.type && response.data.type == 'success') {
+                                
+                                this.po_info.prod_count = response.data.prod_count;
+                                this.po_info.defect_count = response.data.defect_count;
+                                this.po_info.reject_count = response.data.reject_count;
+                                this.resetAll();
+                                $.notify("Increment operation successful!", "success");
+                            }
+                            $('#file-details').modal('hide');
                             
-                            this.po_info.prod_count = response.data.prod_count;
-                            this.po_info.defect_count = response.data.defect_count;
-                            this.po_info.reject_count = response.data.reject_count;
+                        })
+                        .catch(err => {
+                            if (err.response && err.response.status == 400) {
+                                $.notify(err.response.data.message, "error");
+                                
+                                // console.log("Increment operation failed!")
+                            }
                             this.resetAll();
-                            $.notify("Increment operation successful!", "success");
-                        }
-                        $('#file-details').modal('hide');
-                        
-                    })
-                    .catch(err => {
-                        if (err.response && err.response.status == 400) {
-                            $.notify(err.response.data.message, "error");
-                            
-                            // console.log("Increment operation failed!")
-                        }
-                        this.resetAll();
-                        $(".app-loader").hide();
-                        $('#file-details').modal('hide');
-                        this.isRequestOpen = true;
-                    })
+                            $(".app-loader").hide();
+                            $('#file-details').modal('hide');
+                            this.isRequestOpen = true;
+                        })
+                }
+                
             }
             
             
@@ -389,7 +399,7 @@ export default {
         {
             // console.log(data);
             axios.get(this.url+'/production/po-qrcode-scan-data/',{
-                params: data
+                params: {data:data,opr_id:this.opr_id}
             })
             .then(response => {
                 if(response.data.type == 'success')

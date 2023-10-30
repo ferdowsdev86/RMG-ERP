@@ -1895,8 +1895,9 @@ class ReportBuilderController extends Controller
         }
         $oracleOrderList = collect([]);
         $getData = DB::table('mr_order_entry as o')
-            ->select('s.stl_no', 's.stl_id', 's.prd_type_id', 'o.mr_buyer_b_id','o.order_qty', 'o.order_delivery_date', 'o.unit_id', 'o.order_id')
+            ->select('s.stl_no', 's.stl_id', 's.prd_type_id', 'o.mr_buyer_b_id','o.order_qty', 'o.order_delivery_date', 'o.unit_id', 'o.order_id', 'oc.agent_fob', DB::raw('oc.agent_fob * o.order_qty as total_fob'))
             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', '=', 's.stl_id')
+            ->leftJoin('mr_order_bom_other_costing as oc', 'o.order_id', '=', 'oc.mr_order_entry_order_id')
             ->when(isset($input['buyer']) && count($input['buyer']) > 0, function ($q) use ($input) {
                 $q->whereIn('o.mr_buyer_b_id', $input['buyer']);
             })
@@ -1940,6 +1941,9 @@ class ReportBuilderController extends Controller
         if(count($input['unit'])>0){
             $getData = collect($getData)->whereIn('unit_name', $input['unit'])->sortByDesc('b_sl');
         }
+        $totalQty = $getData->sum('order_qty')??0;
+        $totalFob = round($getData->sum('total_fob'))??0;
+        // dd($input['unit']);
         $dates = array();
         $fromDate = strtotime($from_date);
         $endDate = strtotime($to_date);
@@ -1969,6 +1973,8 @@ class ReportBuilderController extends Controller
             // $wn->name = $year.', '.
             return $wn;
         });
+        // total qty
+        
         $getOrder = collect($getData)->groupBy('mr_buyer_b_id', true)
             ->map(function($b, $bk)use($weeks, $buyer){
                 $groupWise = (object)[];
@@ -1990,9 +1996,11 @@ class ReportBuilderController extends Controller
                     });
                     return $p;
                 });
+                $groupWise->status = 'n';
                 $groupWise->b_qty = collect($b)->sum('order_qty')??0;
                 $totalCount = collect($groupWise->items)->count()??1;
                 $groupWise->count = $totalCount + 2;
+                $groupWise->item_count = $totalCount;
                 $groupWise->b_name = $buyer[$bk]->b_shortname;
                 $groupWise->b_id = $bk;
                 $weekColumn = array_column($groupWise->items->toArray(), 'weeks');
@@ -2002,8 +2010,13 @@ class ReportBuilderController extends Controller
                 // dd($groupWise);
                 return $groupWise;
             });
-        // dd($getOrder[68]);
-        return ['values'=>$getOrder, 'weeks'=>$weeks, 'weeks_name'=>$weeks_dates, 'from_date'=> $from_date, 'to_date'=> $to_date];
+        // $totalQty = $getOrder->sum('b_qty');
+        // dd($getOrder);
+        $monthName = '';
+        if($input['date_type'] == 'month'){
+            $monthName = date('F Y', strtotime($input['year_month'].'-01'));
+        }
+        return ['values'=>$getOrder, 'weeks'=>$weeks, 'weeks_name'=>$weeks_dates, 'from_date'=> $from_date, 'to_date'=> $to_date, 'totalQty'=>$totalQty, 'totalFob'=>$totalFob, 'unit'=>$input['unit'], 'monthName' => $monthName];
     }
 
     public function poCuttingSheetReport($input)
@@ -3603,7 +3616,7 @@ class ReportBuilderController extends Controller
                 $fromErpMonYear = $erpMonYear[0];
                 $toErpMonYear = $erpMonYear[0];
             }
-    
+
             $season = season_by_id();
             $brand = brand_by_id();
             $buyer = buyer_by_id();
@@ -3688,7 +3701,7 @@ class ReportBuilderController extends Controller
                 $queryOrders->orderBy($sortable->field, $typeBy);
             }
             $erpOrders = $queryOrders->get();
- 
+
             // $oracle_orders = collect($MonthlyOracleOrders)->whereNull('erp_id');
 
             // $oracleOrdersFile = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('file_no', 'erp_id')->all();
@@ -4648,7 +4661,7 @@ class ReportBuilderController extends Controller
                 }
             }
         }
-   
+
         $data = [];
         $data['orders'] = $orders;
         $data['order_po'] = $order_pos;
@@ -4697,8 +4710,10 @@ class ReportBuilderController extends Controller
         // $piIds      = collect($pi_details)->pluck('pi_id');
 
         $gate_in_details = collect(DB::table('mbm_store_inventory.gate_in_details as gi')
+        ->leftJoin('mbm_store_inventory.gate_in as g','gi.gate_in_id','g.id')
         ->leftJoin('mbmcomm.import_child_item_details as icd','gi.import_child_details_id','icd.id')
         ->select('gi.id','gi.cm_pi_details_id','gi.receive_qty','gi.import_child_details_id',
+        'g.receive_date',
         DB::raw("REPLACE(FORMAT(IFNULL((icd.imp_value/icd.qty) * gi.receive_qty,0),2),',','') as imp_value"),
         DB::raw("(SELECT REPLACE(FORMAT(IFNULL(cpd.pi_unit_price,0),4),',','') FROM cm_pi_details as cpd WHERE cpd.id = gi.cm_pi_details_id) as pi_unit_price"))
         ->where('gi.order_id', $order_id)
@@ -4709,17 +4724,19 @@ class ReportBuilderController extends Controller
             }
             return $q;
         });
+
         $pi_details = collect($pi_details)->map(function($q) use ($gate_in_details){
             $q->received_qty = collect($gate_in_details)->where('cm_pi_details_id',$q->pi_details_id)->sum('receive_qty');
             $q->received_value = collect($gate_in_details)->where('cm_pi_details_id',$q->pi_details_id)->sum('imp_value');
             $q->gate_in_details_id = rtrim(implode(',',collect($gate_in_details)->where('cm_pi_details_id',$q->pi_details_id)->pluck('id')->all()),',');
+            $q->receive_date = collect($gate_in_details)->count() > 0 ? collect($gate_in_details)->sortByDesc('receive_date')->first()->receive_date : '';
             $q->btb_qty = $q->btb_status == 1 ? $q->pi_qty : 0;
             $q->btb_value = $q->btb_status == 1 ? $q->pi_value : 0;
             return $q;
         });
 
         $pi_details = $pi_details->groupBy('bom_costing_id')->map(function($q,$key){
-
+            $receive_date = collect($q)->sortByDesc('receive_date')->first()->receive_date;
             $import_child_pi = collect($q)->pluck('import_child_pi')->filter()->values()->all();
             $gate_in_details_id = collect($q)->pluck('gate_in_details_id')->filter()->values()->all();
 
@@ -4745,6 +4762,7 @@ class ReportBuilderController extends Controller
                 "imp_value"=> number_format(collect($q)->sum('imp_value'),2,'.',''),
                 "received_qty"=> collect($q)->sum('received_qty'),
                 "received_value"=> number_format(collect($q)->sum('received_value'),2,'.',''),
+                'receive_date' => $receive_date,
                 'import_child_pi' => $import_child_piMergedArray,
                 'gate_in_details_id' => $gate_in_detailsMergedArray,
                 'pi_id' => collect($q)->pluck('pi_id')->all()
@@ -4770,10 +4788,20 @@ class ReportBuilderController extends Controller
         ->leftJoin('mr_cat_item as j', 'cd.mr_cat_item_id', 'j.id')
         ->leftJoin('uom', 'cd.uom', 'uom.id')
         ->select('cd.id','cd.pi_id','cd.mr_order_bom_costing_booking_id as bom_costing_id',
-        'cd.pi_qty', 'cd.pi_unit_price','cd.pi_value','sup.sup_name','cm.pi_no','j.item_name','uom.measurement_short_name as uom_name','cd.depends_on','cm.mr_buyer_b_id')
+        'cd.pi_qty', 'cd.pi_unit_price','cd.pi_value','sup.sup_name','cm.pi_no',DB::raw("DATE_FORMAT(cm.pi_date,'%d-%b-%Y') as pi_date"),'j.item_name','uom.measurement_short_name as uom_name','cd.depends_on','cm.mr_buyer_b_id')
         ->where('cd.mr_order_bom_costing_booking_id', $request->bom_id)
         ->get()->keyBy('pi_id');
-        $data['pi_details'] = $this->item_pi_details($pi_details);
+
+        $data['pi_details'] = collect($pi_details)->groupBy('pi_id')->map(function($q){
+            $pi = collect($q)->first();
+            return (Object)[
+                'pi_no'=> $pi->pi_no,
+                'pi_date'=> $pi->pi_date,
+                'sup_name'=> $pi->sup_name,
+                'pi_qty'=> collect($q)->sum('pi_qty'),
+                'pi_value'=> number_format(collect($q)->sum('pi_value'),2,'.',''),
+            ];
+        })->values();
         $data['btb_details'] = [];
         if(count($request->pi_ids))
         {
@@ -4816,60 +4844,88 @@ class ReportBuilderController extends Controller
                             ->groupBy('icp.cm_pi_details_id')
                             ->get();
         }
-       
-        $data['fabric_inspection'] = [];
-        $data['accessories_info'] = [];
 
-        if($request->category == 'Fabric'){
-            if(count($request->gate_in_details_id) > 0)
-            {
-                $fabric_inspection = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
-                ->select(
-                    'f.*',
-                    'im.imp_code',
-                    'im.inv_no',
-                    's.sup_name',
-                    'b.b_name',
-                    'b.b_id',
-                    'g.package',
-                    'st.stl_no',
-                    'g.challan_no',
-                    'g.id as gate_id',
-                    'g.shrinkage_sheet',
-                    'gid.gate_in_id',
-                    // DB::raw('ROUND(sum(f.inv_yds),2) as total_inv_yds'),
-                    DB::raw("CONCAT(CONCAT(gid.gate_in_id,'_',CONCAT(f.reference_clr_id,'_',CONCAT(REPLACE(f.clr_name,' ','_'),'_',f.reference_clr_code))),'_',f.stl_id) as ref_code"),
-                    'clr.clr_name',
-                    'gid.art_id',
-                    'art.art_name',
-                    'f.clr_name as ref_clr_name'
-                )
-                ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
-                ->leftJoin('mbm_store_inventory.gate_in AS g', 'gid.gate_in_id', 'g.id')
-                ->leftJoin('mbmcomm.import_master AS im', 'gid.import_master_id', 'im.id')
-                ->leftJoin('mr_supplier AS s', 'g.mr_supplier_id', 's.sup_id')
-                ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
-                ->leftJoin('mr_style AS st', 'f.stl_id', 'st.stl_id')
-                ->leftJoin('mr_material_color AS clr', 'f.clr_id', 'clr.clr_id')
-                ->leftJoin('mr_article AS art', 'gid.art_id', 'art.id')
-                ->whereIN('f.gi_child_id',$request->gate_in_details_id)
-                ->whereNotNull('f.clr_name')
-                ->whereNotNull('f.reference_clr_code')
-                ->orderBy('f.id', 'asc')
-                // ->where('g.challan_no','IP230810012')
-                // ->groupBy(['g.challan_no', 'f.reference_clr_id',  'f.clr_name','f.reference_clr_code' ])
-                ->get();
-                $data['fabric_inspection'] = collect($fabric_inspection)->groupBy('ref_code')->map(function ($q) {
-                    $data = (object)[];
-                    $data = collect($q)->first();
-                    $data->total_roll = collect($q)->count();
-                    $data->total_inv_yds = number_format(collect($q)->sum('inv_yds'), 2, '.', ',');
-                    return $data;
-                })->values()->all();
-            }
-        }else{
-            $data['accessories_info'] = $this->store_accessories_details($request);
+        $data['store_info'] = [];
+
+        if(count($request->gate_in_details_id) > 0)
+        {
+            $gate_in = collect(DB::table('mbm_store_inventory.gate_in_details AS gid')
+            ->leftJoin('mbm_store_inventory.gate_in AS g', 'gid.gate_in_id', 'g.id')
+            ->leftJoin('mbmcomm.import_child_item_details as pid', 'gid.import_child_details_id', 'pid.id')
+            ->leftJoin('cm_pi_details as b', 'gid.cm_pi_details_id', 'b.id')
+            ->whereIn('gid.id',$request->gate_in_details_id)
+            ->where('gid.receive_qty','>',0)
+            ->select('g.challan_no','g.package','gid.receive_qty','gid.roll_qty',
+            DB::raw("DATE_FORMAT(g.receive_date,'%d-%b-%Y') as receive_date"),
+            DB::raw("REPLACE(FORMAT(IFNULL((pid.imp_value/pid.qty) * gid.receive_qty,0),2),',','') as receive_value"),
+            DB::raw("REPLACE(FORMAT(IFNULL(b.pi_unit_price * gid.receive_qty,0),2),',','') as dreceive_value")
+            )
+            ->get())->groupBy('challan_no')->map(function($q,$challan_no){
+                $challan = collect($q)->first();
+                return (Object)[
+                    'challan_no' => $challan_no,
+                    'receive_date' => $challan->receive_date,
+                    'receive_qty' => collect($q)->sum('receive_qty'),
+                    'roll_qty' => collect($q)->sum('roll_qty'),
+                    'receive_value' => number_format(collect($q)->sum('receive_value'),2,'.',''),
+                    'dreceive_value' => number_format(collect($q)->sum('dreceive_value'),2,'.',''),
+                ];
+            })->values();
+            $data['store_info'] = $gate_in;
         }
+
+
+        // if($request->category == 'Fabric'){
+
+        //     if(count($request->gate_in_details_id) > 0)
+        //     {
+        //         $fabric_inspection = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
+        //         ->select(
+        //             'f.*',
+        //             'im.imp_code',
+        //             'im.inv_no',
+        //             's.sup_name',
+        //             'b.b_name',
+        //             'b.b_id',
+        //             'g.package',
+        //             'st.stl_no',
+        //             'g.challan_no',
+        //             'g.id as gate_id',
+        //             'g.shrinkage_sheet',
+        //             'gid.gate_in_id',
+        //             // DB::raw('ROUND(sum(f.inv_yds),2) as total_inv_yds'),
+        //             DB::raw("CONCAT(CONCAT(gid.gate_in_id,'_',CONCAT(f.reference_clr_id,'_',CONCAT(REPLACE(f.clr_name,' ','_'),'_',f.reference_clr_code))),'_',f.stl_id) as ref_code"),
+        //             'clr.clr_name',
+        //             'gid.art_id',
+        //             'art.art_name',
+        //             'f.clr_name as ref_clr_name'
+        //         )
+        //         ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
+        //         ->leftJoin('mbm_store_inventory.gate_in AS g', 'gid.gate_in_id', 'g.id')
+        //         ->leftJoin('mbmcomm.import_master AS im', 'gid.import_master_id', 'im.id')
+        //         ->leftJoin('mr_supplier AS s', 'g.mr_supplier_id', 's.sup_id')
+        //         ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
+        //         ->leftJoin('mr_style AS st', 'f.stl_id', 'st.stl_id')
+        //         ->leftJoin('mr_material_color AS clr', 'f.clr_id', 'clr.clr_id')
+        //         ->leftJoin('mr_article AS art', 'gid.art_id', 'art.id')
+        //         ->whereIN('f.gi_child_id',$request->gate_in_details_id)
+        //         ->whereNotNull('f.clr_name')
+        //         ->whereNotNull('f.reference_clr_code')
+        //         ->orderBy('f.id', 'asc')
+        //         // ->where('g.challan_no','IP230810012')
+        //         // ->groupBy(['g.challan_no', 'f.reference_clr_id',  'f.clr_name','f.reference_clr_code' ])
+        //         ->get();
+        //         $data['fabric_inspection'] = collect($fabric_inspection)->groupBy('ref_code')->map(function ($q) {
+        //             $data = (object)[];
+        //             $data = collect($q)->first();
+        //             $data->total_roll = collect($q)->count();
+        //             $data->total_inv_yds = number_format(collect($q)->sum('inv_yds'), 2, '.', ',');
+        //             return $data;
+        //         })->values()->all();
+        //     }
+        // }else{
+        //     $data['accessories_info'] = $this->store_accessories_details($request);
+        // }
 
         return $data;
     }
@@ -4909,7 +4965,7 @@ class ReportBuilderController extends Controller
                         ->get();
                 if (in_array($item->item_name, $item_list)) {
                     if ($item->item_name == 'Thread' || $item->item_name == 'D-core') {
-                        
+
                         $details = collect([]);
                         $with_color = collect($size_data)->where('clr_id', '<>', 0);
                         if (count($with_color) > 0) {
@@ -5013,7 +5069,7 @@ class ReportBuilderController extends Controller
 
     protected function store_accessories_details($data)
     {
-       
+
         $item_list = ['Zipper', 'Hidden Zipper','Drawcord','Draw Cord', 'Thread','D-core'];
         $items = DB::table('mbm_store_inventory.gate_in_details as a')
             ->leftJoin('mbm_store_inventory.st_accessories_inspection as acc', 'a.id', 'acc.gi_child_id')
@@ -5046,8 +5102,8 @@ class ReportBuilderController extends Controller
             )
             ->where('acc.received_qty', '>', 0)
             ->whereIn('a.id', $data->gate_in_details_id)
-            ->get(); 
-        
+            ->get();
+
         $gate_ins = collect($items)->groupBy('gate_in_id')->map(function ($g) {
             return (Object)[
                 'challan_no' => collect($g)->first()->challan_no,
@@ -5060,10 +5116,10 @@ class ReportBuilderController extends Controller
                 })
             ];
         });
- 
+
         foreach ($gate_ins as $gate_in) {
             if (collect($gate_in->items)->first()->direct_status == "1") {
-               
+
                 $item_wise_pi_data = collect($this->getItemWisePiData($gate_in));
 
                 $size_data = [];
@@ -5287,7 +5343,7 @@ class ReportBuilderController extends Controller
                         } else {
                             $acc_details = $st_accessories_details_data->where('import_child_details_id', $item->import_child_details_id)->first();
                         }
-            
+
                         $item->receive_qty = $acc_details ? $acc_details->receive_qty : $item->received_qty;
                         $item->imp_value = $acc_details ? number_format($item->pi_unit_price * $item->receive_qty,2,'.','') : $item->imp_value;
                         $item->size_details = [];
@@ -5358,7 +5414,7 @@ class ReportBuilderController extends Controller
             $q->clr_name .=  isset($getColor[$q->clr_id]->clr_addt_name) ? ' ' . $getColor[$q->clr_id]->clr_addt_name : '';
             return $q;
         });
-     
+
 
         $details_size = DB::table('cm_pi_size_details as a')
             ->leftJoin('mr_product_size as c', 'a.size_id', 'c.id')

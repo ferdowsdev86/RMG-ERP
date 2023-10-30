@@ -13,7 +13,7 @@ use DB, ACL;
 
 class DashboardController extends Controller
 {
- 
+
     /* public function __construct() {
 
        $variable2 = "I am Data 2";
@@ -23,11 +23,11 @@ class DashboardController extends Controller
        View::share ( 'variable2', $variable2 );
        View::share ( 'variable3', 'I am Data 3' );
        View::share ( 'variable4', ['name'=>'Franky','address'=>'Mars'] );
-    }*/  
+    }*/
 
     public function index()
     {
-        
+
     //    $currentDay = date("24");
     //    $erp_month = date("m");
     //    $oracle_month = date("M");
@@ -38,7 +38,7 @@ class DashboardController extends Controller
     //     $starDate = date("Y-m-11");
     //     $endDate = date('Y-m-9', strtotime('+30 days'));
     //    }
-       
+
     //    $monthly_order =DB::table("mr_order_entry as a")
     //   ->select('b.b_name as buyer', DB::raw("round(SUM(a.order_qty)/1000,2) as order_qty"))
     //   ->join('mr_buyer as b', 'a.mr_buyer_b_id', '=', 'b.b_id')
@@ -52,27 +52,27 @@ class DashboardController extends Controller
     //   foreach ($monthly_order as $list ){
     //       $chartData.="['".$list->buyer."', ".$list->order_qty."],";
     //   }
-     
+
     //   $arr['chartData']=rtrim($chartData,",");
 
 
     //   $arr['monthly_orders'] =DB::table("mr_order_entry as a")
     //   // ->select('b.b_name as buyer',DB::raw("SUM(a.order_qty) as order_qty ") )
     //   ->select("a.order_month",
-    //     \DB::raw('(CASE 
-    //         WHEN a.order_month = "1" THEN "Jan" 
-    //         WHEN a.order_month = "2" THEN "Feb" 
-    //         WHEN a.order_month = "3" THEN "Mar" 
-    //         WHEN a.order_month = "4" THEN "Apr" 
-    //         WHEN a.order_month = "5" THEN "May" 
-    //         WHEN a.order_month = "6" THEN "Jun" 
-    //         WHEN a.order_month = "7" THEN "Jul" 
-    //         WHEN a.order_month = "8" THEN "Aug" 
-    //         WHEN a.order_month = "9" THEN "Sep" 
-    //         WHEN a.order_month = "10" THEN "Oct" 
-    //         WHEN a.order_month = "11" THEN "Nov" 
-    //         WHEN a.order_month = "12" THEN "Dec" 
-    //         ELSE 0 
+    //     \DB::raw('(CASE
+    //         WHEN a.order_month = "1" THEN "Jan"
+    //         WHEN a.order_month = "2" THEN "Feb"
+    //         WHEN a.order_month = "3" THEN "Mar"
+    //         WHEN a.order_month = "4" THEN "Apr"
+    //         WHEN a.order_month = "5" THEN "May"
+    //         WHEN a.order_month = "6" THEN "Jun"
+    //         WHEN a.order_month = "7" THEN "Jul"
+    //         WHEN a.order_month = "8" THEN "Aug"
+    //         WHEN a.order_month = "9" THEN "Sep"
+    //         WHEN a.order_month = "10" THEN "Oct"
+    //         WHEN a.order_month = "11" THEN "Nov"
+    //         WHEN a.order_month = "12" THEN "Dec"
+    //         ELSE 0
     //         END) AS order_mon'),
     //     'order_year','a.unit_id as unit',DB::raw("round(SUM(a.order_qty)/1000,2) as order_qty ") )
     //   ->where('a.order_year','>=',date('Y'))
@@ -86,7 +86,7 @@ class DashboardController extends Controller
     //   })
     //   ->toArray();
 
-    //   $capicity =DB::table("unit_capicity as a") 
+    //   $capicity =DB::table("unit_capicity as a")
     //    ->whereIn('unit_id',[1,2,3])
     //    ->pluck('prod_capacity','unit_id');
 
@@ -94,7 +94,7 @@ class DashboardController extends Controller
     //    ->select('hr_unit_id',
     //     DB::raw("round(res_quantity/1000,2) as res_quantity"),
     //     DB::raw('CAST(res_month AS INT) AS res_month'))
-    //    ->where('res_year','=',date('Y')) 
+    //    ->where('res_year','=',date('Y'))
     //    ->where('res_month', '>=', date('m'))
     //    ->whereIn('hr_unit_id',[1,2,3])
     //    ->orderBy('res_month', 'asc')
@@ -147,6 +147,7 @@ class DashboardController extends Controller
             'current_month_text'=> date('M-Y'),
             'from_date'=> date('Y-m-d'),
             'to_date'=> date('Y-m-t'),
+            'month_first_date'=> date('Y-m-01'),
         ];
         return view('merch.dashboard.index',compact('data'));
 
@@ -240,13 +241,23 @@ class DashboardController extends Controller
         return response()->json($units);
     }
 
+    public function shipped_target_achieved(Request $request)
+    {
+        $input = $request->all();
+        $result = $this->receivable_vs_shipped_report($input);
+        // dd($result);
+        return response()->json($result);
+    }
+
     public function receivable_vs_shipped_report($input)
     {
         $unit_id = isset($input['unit_id']) ? $input['unit_id'] : null;
+        $unit_name = isset($input['unit_name']) ? $input['unit_name'] : null;
         $buyer_ids = isset($input['buyers']) ? $input['buyers'] : [];
         $from_date = isset($input['from_date']) ? $input['from_date'] : date('Y-m-01');
         $to_date = isset($input['to_date']) ? $input['to_date'] : date('Y-m-t');
         $date_type = isset($input['date_type']) ? $input['date_type'] : 1;
+        // dd($unit_id,$unit_name,$from_date,$to_date,$date_type,$buyer_ids);
         $master_data = DB::table('mr_purchase_order as x')
         ->leftJoin('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
         // ->leftJoin('hr_unit as hu','o.unit_id','hu.hr_unit_id')
@@ -326,7 +337,7 @@ class DashboardController extends Controller
                 OR des.cnt_name = 'Korea'
                 OR des.cnt_name = 'Canada'
                 ) THEN LAST_DAY(DATE_ADD(e.ex_factory_date,INTERVAL 63 DAY))
-                ELSE DATE_ADD(e.ex_factory_date, INTERVAL (10 + mb.ageing) DAY) END) as export_expected_dt,epo.value as export_value,
+                ELSE DATE_ADD(e.ex_factory_date, INTERVAL (10 + mb.ageing) DAY) END) as export_expected_dt,epo.export_master_id,epo.value as export_value,
                 e.invoice_no as invno,epo.inv_qty,
                 CASE WHEN COALESCE(lean_bnk.short_code,leanb.short_code)='DBL' THEN 'DBM'
                 WHEN COALESCE(lean_bnk.short_code,leanb.short_code)='HSBC' THEN 'HBC'
@@ -367,12 +378,12 @@ class DashboardController extends Controller
         OR des.cnt_name = 'Canada'
         ) THEN LAST_DAY(DATE_ADD(x.po_ex_fty,INTERVAL 63 DAY))
         ELSE DATE_ADD(x.po_ex_fty, INTERVAL (10 + mb.ageing) DAY) END) BETWEEN ? AND ?",[$from_date,$to_date])
-        ->when($unit_id != '',function($q) use ($unit_id){
-            $q->where('file.hr_unit',$unit_id);
-        })
-        ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
-            $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
-        })
+        // ->when($unit_id != '',function($q) use ($unit_id){
+        //     $q->where('file.hr_unit',$unit_id);
+        // })
+        // ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
+        //     $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
+        // })
         ->get();
         if($date_type == 1)
         {
@@ -547,7 +558,15 @@ class DashboardController extends Controller
             return $po;
         })->whereNotNull('export_expected_dt')->values();
 
+        if(!empty($unit_name))
+        {
+            $erp_master_data = collect($erp_master_data)->where('unit',$unit_name);
+            $oracle_master_data = collect($oracle_master_data)->where('unit',$unit_name);
+        }
+        // dd(collect($erp_master_data)->where('unit','MBM')->count(),$oracle_master_data);
         $ms_data = collect($erp_master_data)->merge($oracle_master_data)->values();
+
+        // $ms_data = collect($erp_master_data)->values();
         $data['master_data'] = $ms_data;
         $data['total_qty']   = collect($ms_data)->sum('po_qty');
         $data['total_value'] = number_format(collect($ms_data)->sum('value'),2,'.','');
@@ -560,12 +579,69 @@ class DashboardController extends Controller
                 'shipped_qty' => collect($q)->sum('inv_qty')
             ];
         })->all();
+        // dd($data['unit_wise']);
         return $data;
+    }
+
+    public function unit_wise_daily_production(Request $request)
+    {
+        $input = $request->all();
+        $unit_id = isset($input['unit_id']) ? $input['unit_id'] : null;
+        $buyer_ids = isset($input['buyers']) ? $input['buyers'] : [];
+        $today_date = date('Y-m-d');
+        if($input['type'] == 1)
+        {
+            $query = collect(DB::table('pt_sewing_daily_line_targets as ps')
+            ->leftJoin('hr_floor as b', 'ps.hr_floor_id', 'b.hr_floor_id')
+            ->leftJoin('hr_line as c', 'ps.hr_line_id', 'c.hr_line_id')
+            ->select('ps.hr_unit_id','ps.target_qty','ps.opr_id','ps.production_date','b.hr_floor_name', 'c.hr_line_name')
+            ->where([['ps.hr_unit_id',$unit_id],['ps.opr_id',2],['ps.production_date',$today_date],['ps.target_qty','>',0]])
+            ->orderBy('ps.hr_floor_id', 'asc')
+            ->orderBy('ps.hr_line_id', 'asc')
+            ->get())->groupBy('hr_floor_name')->map(function($f,$floor_no){
+                $floor = (Object)[];
+                $floor->floor_no = $floor_no;
+                $floor->lines = collect($f)->groupBy('hr_line_name')->map(function($l,$line_no){
+                    return (Object)[
+                        'line_no' => $line_no,
+                        'target_qty' => collect($l)->sum('target_qty')
+                    ];
+                })->values();
+                $floor->total_qty = collect($floor->lines)->sum('target_qty');
+                return $floor;
+            })->values();
+
+        }else{
+            $query = collect(DB::table('daily_productions as dp')
+            ->join('pt_sewing_daily_line_targets as ps', 'dp.pt_daily_line_target_id','ps.id')
+            ->leftJoin('hr_floor as b', 'ps.hr_floor_id', 'b.hr_floor_id')
+            ->leftJoin('hr_line as c', 'ps.hr_line_id', 'c.hr_line_id')
+            ->select('dp.prod_unit_id','dp.prod_qty','dp.mr_operation_type_id','dp.prod_date','b.hr_floor_name', 'c.hr_line_name')
+            ->where([['dp.prod_unit_id',$unit_id],['dp.mr_operation_type_id',2],['dp.status','Out'],['dp.prod_date',$today_date],['dp.prod_qty','>',0]])
+            ->orderBy('ps.hr_floor_id', 'asc')
+            ->orderBy('ps.hr_line_id', 'asc')
+            ->get())->groupBy('hr_floor_name')->map(function($f,$floor_no){
+                $floor = (Object)[];
+                $floor->floor_no = $floor_no;
+                $floor->lines = collect($f)->groupBy('hr_line_name')->map(function($l,$line_no){
+                    return (Object)[
+                        'line_no' => $line_no,
+                        'prod_qty' => collect($l)->sum('prod_qty')
+                    ];
+                })->values();
+                $floor->total_qty = collect($floor->lines)->sum('prod_qty');
+                return $floor;
+            })->values();
+        }
+        $data['master_data'] = $query;
+        $data['total_qty']   =collect($query)->sum('total_qty');
+        return response()->json($data);
+
     }
 
     // public function barChart()
     // {
-       
+
     //    $monthly_orders =DB::table("mr_order_entry as a")
     //   // ->select('b.b_name as buyer',DB::raw("SUM(a.order_qty) as order_qty ") )
     //   ->select("a.order_month",'order_year','a.unit_id as unit',DB::raw("SUM(a.order_qty) as order_qty ") )
@@ -575,7 +651,7 @@ class DashboardController extends Controller
     //   ->groupBy(DB::raw("a.order_month","order_year","a.unit_id"))
     //   ->get();
 
-    //    $monthly_capicity =DB::table("unit_capicity as a") 
+    //    $monthly_capicity =DB::table("unit_capicity as a")
     //    ->whereIn('unit_id',[1,2,3])
     //    ->get();
 
@@ -587,12 +663,12 @@ class DashboardController extends Controller
     //   // foreach ($monthly_order as $list ){
     //   //     $chartData.="['".$list->buyer."', ".$list->order_qty."],";
     //   // }
-     
+
     //   // $arr['chartData']=rtrim($chartData,",");
-      
+
     //   return view('merch.dashboard.index',compact('monthly_orders','monthly_capicity'));
 
-      
+
     // }
 
     // public function salary_data($per_id)
@@ -613,7 +689,7 @@ class DashboardController extends Controller
         //         $salary_data['ot'][$key] = round($collection->sum('ot')/100000);
         //         $salary_data['category'][$key] = date('M',strtotime($key));
         //     }
-        
+
         //     $now = $now->subMonth();
         // }
 

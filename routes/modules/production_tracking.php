@@ -119,6 +119,7 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::resource('bundle-cut','BundleCutController');
     Route::get('bundle-cut-data-list','BundleCutController@dataTable');
     Route::get('bundle-cut-data-list/{id}/records','BundleCutController@getRecords');
+    Route::patch('bundle-cut-data-list/{id}/records','BundleCutController@updateNumberOfItem');
     Route::get('bundle-cut-data-list/{id}/slips','BundleCutController@getSlips');
     Route::get('bundle-cut-record/{id}','BundleCutController@record');
     Route::get('bundle-cut-slip/{id}','BundleCutController@slip');

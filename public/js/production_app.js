@@ -29860,7 +29860,7 @@ var render = function render() {
         value: size.no_of_size,
         expression: "size.no_of_size"
       }],
-      staticClass: "form-control",
+      staticClass: "form-control text-center",
       attrs: {
         type: "text",
         id: "size_".concat(i)
@@ -29887,12 +29887,19 @@ var render = function render() {
         height: "45px !important"
       }
     })]);
-  }) : _vm._e()], 2)]), _vm._v(" "), _c("table", {
+  }) : _vm._e(), _vm._v(" "), _vm.fields.po_size.length > 0 ? _c("tr", [_vm._m(2), _vm._v(" "), _c("td", {
+    staticClass: "text-center",
+    staticStyle: {
+      height: "45px !important"
+    }
+  }, [_c("b", [_vm._v(_vm._s(_vm.fields.po_size.length > 0 ? _vm.fields.po_size.reduce(function (total, item) {
+    return parseInt(total) + parseInt(item.no_of_size || 0);
+  }, 0) : 0))])])]) : _vm._e()], 2)]), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered table-sm",
     attrs: {
       width: "35%"
     }
-  }, [_vm._m(2), _vm._v(" "), _c("tbody", [_vm._l(_vm.fields.parts, function (part, i) {
+  }, [_vm._m(3), _vm._v(" "), _c("tbody", [_vm._l(_vm.fields.parts, function (part, i) {
     return _c("tr", {
       key: i
     }, [_c("td", {
@@ -29908,14 +29915,18 @@ var render = function render() {
         height: "45px !important"
       }
     })]);
-  }) : _vm._e()], 2)])]), _vm._v(" "), _c("div", {
+  }) : _vm._e(), _vm._v(" "), _vm.fields.po_size.length > 0 ? _c("tr", [_c("td", {
+    staticStyle: {
+      height: "45px !important"
+    }
+  })]) : _vm._e()], 2)])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-5"
   }, [_c("table", {
     staticClass: "table table-bordered table-sm",
     attrs: {
       width: "100%"
     }
-  }, [_vm._m(3), _vm._v(" "), _c("tbody", [_vm._l(_vm.fields.shades, function (shade, i) {
+  }, [_vm._m(4), _vm._v(" "), _c("tbody", [_vm._l(_vm.fields.shades, function (shade, i) {
     return _c("tr", {
       key: i
     }, [_c("td", [_c("input", {
@@ -30097,6 +30108,14 @@ var staticRenderFns = [function () {
   }, [_vm._v("Size")]), _vm._v(" "), _c("th", {
     staticClass: "text-center bg-primary text-white"
   }, [_vm._v("No of Sizes")])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticStyle: {
+      height: "45px !important"
+    }
+  }, [_c("b", [_vm._v("Total")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;

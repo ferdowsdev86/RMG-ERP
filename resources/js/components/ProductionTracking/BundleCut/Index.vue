@@ -245,7 +245,7 @@
                                                     <tr v-for="(size,i) in fields.po_size" :key="i">
                                                         <td style="height:45px !important;" class="text-center">{{ size.size }}</td>
                                                         <td style="height:45px !important;">
-                                                            <input type="text" v-model="size.no_of_size" class="form-control" :id="`size_${i}`">
+                                                            <input type="text" v-model="size.no_of_size" class="form-control text-center" :id="`size_${i}`">
                                                         </td>
                                                     </tr>
                                                     <template v-if="fields.po_size.length < fields.parts.length">
@@ -254,6 +254,10 @@
                                                             <td style="height:45px !important;"></td>
                                                         </tr>
                                                     </template>
+                                                    <tr v-if="fields.po_size.length > 0">
+                                                        <td style="height:45px !important;"><b>Total</b></td>
+                                                        <td style="height:45px !important;" class="text-center"><b>{{ fields.po_size.length > 0 ? fields.po_size.reduce((total, item) => parseInt(total) + parseInt(item.no_of_size || 0), 0) : 0 }}</b></td>
+                                                    </tr>
                                                 </tbody>
                                             </table>
                                             <table class="table table-bordered table-sm" width="35%">
@@ -271,6 +275,9 @@
                                                             <td style="height:45px !important;"></td>
                                                         </tr>
                                                     </template>
+                                                    <tr v-if="fields.po_size.length > 0">
+                                                        <td style="height:45px !important;"></td>
+                                                    </tr>
                                                 </tbody>
                                             </table>
                                         </div>

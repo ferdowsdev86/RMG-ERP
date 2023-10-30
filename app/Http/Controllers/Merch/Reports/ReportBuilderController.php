@@ -1895,8 +1895,9 @@ class ReportBuilderController extends Controller
         }
         $oracleOrderList = collect([]);
         $getData = DB::table('mr_order_entry as o')
-            ->select('s.stl_no', 's.stl_id', 's.prd_type_id', 'o.mr_buyer_b_id','o.order_qty', 'o.order_delivery_date', 'o.unit_id', 'o.order_id')
+            ->select('s.stl_no', 's.stl_id', 's.prd_type_id', 'o.mr_buyer_b_id','o.order_qty', 'o.order_delivery_date', 'o.unit_id', 'o.order_id', 'oc.agent_fob', DB::raw('oc.agent_fob * o.order_qty as total_fob'))
             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', '=', 's.stl_id')
+            ->leftJoin('mr_order_bom_other_costing as oc', 'o.order_id', '=', 'oc.mr_order_entry_order_id')
             ->when(isset($input['buyer']) && count($input['buyer']) > 0, function ($q) use ($input) {
                 $q->whereIn('o.mr_buyer_b_id', $input['buyer']);
             })
@@ -1940,6 +1941,9 @@ class ReportBuilderController extends Controller
         if(count($input['unit'])>0){
             $getData = collect($getData)->whereIn('unit_name', $input['unit'])->sortByDesc('b_sl');
         }
+        $totalQty = $getData->sum('order_qty')??0;
+        $totalFob = round($getData->sum('total_fob'))??0;
+        // dd($input['unit']);
         $dates = array();
         $fromDate = strtotime($from_date);
         $endDate = strtotime($to_date);
@@ -1969,6 +1973,8 @@ class ReportBuilderController extends Controller
             // $wn->name = $year.', '.
             return $wn;
         });
+        // total qty
+        
         $getOrder = collect($getData)->groupBy('mr_buyer_b_id', true)
             ->map(function($b, $bk)use($weeks, $buyer){
                 $groupWise = (object)[];
@@ -1990,9 +1996,11 @@ class ReportBuilderController extends Controller
                     });
                     return $p;
                 });
+                $groupWise->status = 'n';
                 $groupWise->b_qty = collect($b)->sum('order_qty')??0;
                 $totalCount = collect($groupWise->items)->count()??1;
                 $groupWise->count = $totalCount + 2;
+                $groupWise->item_count = $totalCount;
                 $groupWise->b_name = $buyer[$bk]->b_shortname;
                 $groupWise->b_id = $bk;
                 $weekColumn = array_column($groupWise->items->toArray(), 'weeks');
@@ -2002,8 +2010,13 @@ class ReportBuilderController extends Controller
                 // dd($groupWise);
                 return $groupWise;
             });
-        // dd($getOrder[68]);
-        return ['values'=>$getOrder, 'weeks'=>$weeks, 'weeks_name'=>$weeks_dates, 'from_date'=> $from_date, 'to_date'=> $to_date];
+        // $totalQty = $getOrder->sum('b_qty');
+        // dd($getOrder);
+        $monthName = '';
+        if($input['date_type'] == 'month'){
+            $monthName = date('F Y', strtotime($input['year_month'].'-01'));
+        }
+        return ['values'=>$getOrder, 'weeks'=>$weeks, 'weeks_name'=>$weeks_dates, 'from_date'=> $from_date, 'to_date'=> $to_date, 'totalQty'=>$totalQty, 'totalFob'=>$totalFob, 'unit'=>$input['unit'], 'monthName' => $monthName];
     }
 
     public function poCuttingSheetReport($input)

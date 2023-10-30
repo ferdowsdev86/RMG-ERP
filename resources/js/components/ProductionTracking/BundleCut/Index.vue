@@ -83,10 +83,10 @@
                                                                         @click="editItem(row)"><i class="ace-icon fa fa-pencil bigger-120"></i> <span class="text-black">Edit</span>
                                                                     </a>
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="bundleRecord(row)"><i class="text-danger fa fa-trash bigger-120"></i> <span class="text-black">Delete</span>
+                                                                        @click="bundleRecord(row)"><i class="text-danger fa fa-trash bigger-120"></i> <span class="text-black">Bundle Record</span>
                                                                     </a>
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="bundleSlip(row)"><i class="text-danger fa fa-trash bigger-120"></i> <span class="text-black">Delete</span>
+                                                                        @click="bundleSlip(row)"><i class="text-danger fa fa-trash bigger-120"></i> <span class="text-black">Bundle Slip</span>
                                                                     </a>
 
                                                                 </div>
@@ -482,11 +482,19 @@ export default {
         bundleRecord(data)
         {
 
+            axios.get(`${this.dataUrl}/${data.id}/records`)
+                .then(res => {
+                    this.viewData = res.data;
+                    this.bundleRecordModal = true;
+                })
+                .catch(err => console.log(err));
         },
 
         bundleSlip(data)
         {
-
+            axios.get(`${this.dataUrl}/${data.id}/slips`)
+                .then(res => {})
+                .catch(err => console.log(err));
         }
 
     }

@@ -118,6 +118,8 @@ Route::get('production/po-qrcode-scan-data', 'ProductionTracking\DailyProduction
 Route::prefix('production')->namespace('ProductionTracking')->group(function (Router $router) {
     Route::resource('bundle-cut','BundleCutController');
     Route::get('bundle-cut-data-list','BundleCutController@dataTable');
+    Route::get('bundle-cut-data-list/{id}/records','BundleCutController@getRecords');
+    Route::get('bundle-cut-data-list/{id}/slips','BundleCutController@getSlips');
     Route::get('bundle-cut-record/{id}','BundleCutController@record');
     Route::get('bundle-cut-slip/{id}','BundleCutController@slip');
 });

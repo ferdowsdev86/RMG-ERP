@@ -7546,6 +7546,8 @@ class ReportBuilderController extends Controller
                 'a.shipping_bill_date',
                 'a.elc_no as lc_contract_no',
                 'a.elc_date as contract_issue_date',
+                'a.feeder_vessel',
+                'a.feeder_voyage_no',
                 'b.hr_unit as hr_unit_id',
                 'n.address',
                 'dc.dc_code'
@@ -7616,7 +7618,6 @@ class ReportBuilderController extends Controller
             }
         }
         $data->hs_codes = array_unique($hs_codes)??null;
-
         return $data;
     }
 

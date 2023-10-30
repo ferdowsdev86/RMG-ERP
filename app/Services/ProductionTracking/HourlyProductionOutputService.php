@@ -341,6 +341,14 @@ class HourlyProductionOutputService extends BaseService
             $data['prod_count'] = $dailyProduction->prod_qty;
             $data['defect_count'] = $dailyProduction->defect_qty;
             $data['reject_count'] = $dailyProduction->reject_qty;
+            // total info - prod, defect, reject
+            $getProd = DB::table('daily_productions')
+                ->select('prod_qty', 'defect_qty', 'reject_qty')
+                ->where('pt_daily_line_target_id', $dailyProduction->pt_daily_line_target_id)
+                ->get();
+            $data['total_prod_count'] = collect($getProd)->sum('prod_qty')??0;
+            $data['total_defect_count'] = collect($getProd)->sum('defect_qty')??0;
+            $data['total_reject_count'] = collect($getProd)->sum('reject_qty')??0;
             // $data['player'] = audio_player($message);
             DB::commit();
 
@@ -477,8 +485,16 @@ class HourlyProductionOutputService extends BaseService
 
             $message = "Successfully defect ".$defectCount;
             $data['defect_count'] = $defectCount;
-            $data['prod_count'] = $dailyProduction->prod_qty;
-            $data['reject_count'] = $dailyProduction->reject_qty;
+            $data['prod_count'] = $dailyProduction->prod_qty??0;
+            $data['reject_count'] = $dailyProduction->reject_qty??0;
+            // total info - prod, defect, reject
+            $getProd = DB::table('daily_productions')
+                ->select('prod_qty', 'defect_qty', 'reject_qty')
+                ->where('pt_daily_line_target_id', $dailyProduction->pt_daily_line_target_id)
+                ->get();
+            $data['total_prod_count'] = collect($getProd)->sum('prod_qty')??0;
+            $data['total_defect_count'] = collect($getProd)->sum('defect_qty')??0;
+            $data['total_reject_count'] = collect($getProd)->sum('reject_qty')??0;
             // $data['player'] = audio_player($message);
             DB::commit();
 

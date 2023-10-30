@@ -6400,7 +6400,7 @@ window.Echo = new laravel_echo__WEBPACK_IMPORTED_MODULE_0__["default"]({
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! /home/sabbir/Workspace/dockerize-erpdev/src/resources/js/socket.js */"./resources/js/socket.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\socket.js */"./resources/js/socket.js");
 
 
 /***/ })

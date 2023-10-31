@@ -64,7 +64,7 @@
                             </tr>
                             <template v-for="size in item.records">
                                 <template v-for="row in size">
-                                    <template v-for="_row in row">
+                                    <template v-for="(_row, _r) in row">
                                         <tr>
                                             <td>{{ _row.bundle_no }}</td>
                                             <td>{{ _row.size }} ({{ _row.size_group }})</td>
@@ -72,7 +72,7 @@
                                             <td>{{ _row.end_ply }}</td>
                                             <td>{{ _row.qty }}</td>
                                             <td>{{ _row.shade }}</td>
-                                            <td><button class="btn btn-sm btn-primary" @click="printPo(item)">QR Generate</button></td>
+                                            <td><button class="btn btn-sm btn-primary" @click="printPo(item, _row)">QR Generate</button></td>
                                         </tr>
                                     </template>
                                     
@@ -94,10 +94,10 @@
         <div class="modal fade apps-modal" id="poPrintModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel"
             aria-hidden="true" data-backdrop="static" data-keyboard="false">
             <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content" style="height:100%; width: 90%; left: 0; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 400px;">
+                <div class="modal-content" style="height:auto; width: 90%; left: 0; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 400px;">
                     <div class="modal-header">
                         
-                        <a> Purchase Order </a>
+                        <a> Bundle Cut </a>
                         <button class="btn btn-md btn-success" onclick="printMe('print-po-scan')" style="margin-right: 100px;"><i class="fa fa-print"></i> QR Code</button>
                         <!-- <h4 id="modal-title-right-extra" class="modal-title right-modal-title text-center"> Purchase Order</h4>  -->
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
@@ -174,7 +174,8 @@ export default {
             // this.$parent.saveNumOfItem(masterId, this.numberOfItem);
             this.isEdit = false;
         },
-        async printPo(item){
+        async printPo(item, row){
+            // console.log(key, item);
             this.print_po = {};
             // this.shade_info = [];
             this.panelFlag = 1;
@@ -195,26 +196,29 @@ export default {
             // console.log(this.print_po)
             // this.shade = '';
             // this.shrinkage = '';
-            let po = JSON.parse(JSON.stringify(item));
+            // let po = JSON.parse(JSON.stringify(item));
             this.po_info = [];
-            let noRange = _.range(parseInt(10));
+            let noRange = _.range(parseInt(row.qty));
             console.log(noRange);
             const today = new Date();
             let timekey = today.getHours()+''+today.getMinutes()+''+today.getSeconds();
             var data = '';
             noRange.forEach(i=>{
                 let d = [];
-                d['po_no'] = 1; //po.po_no;
+                d['master_id'] = item.id;
+                d['ssid'] = item.ssid;
+                d['po_no'] = item.po_id; //po.po_no;
+                d['code'] = item.code;
                 // d['sl'] = value.shade+i;
                 // let serial = timekey+''+i;
-                d['clr_name'] = 1; //po.clr_name;
-                d['clr_qty'] = 1; //po.clr_qty;
-                d['stl_no'] = 1; //po.stl_no;
-                d['line_name'] = 1; //po.line_name;
-                d['shade'] = 1; //value.shade;
-                d['shrinkage'] = 1; //this.shrinkage;
+                // d['clr_name'] = 1; //po.clr_name;
+                // d['clr_qty'] = 1; //po.clr_qty;
+                d['stl_no'] = item.stl_id;
+                // d['line_name'] = 1; //po.line_name;
+                d['shade'] = row.shade
+                d['shrinkage'] = item.sg
                 // data = 'ID%3A'+po.po_id+'%0APO%3A%20'+po.po_no+'%0AOrder%3A'+po.order_code+'%0Astyle%3A'+po.stl_no+'%0Astlid%3A'+po.stl_id+'%0Asl%3A'+i;
-                data = 'ID%3A'+'po.po_id'+'%0Asl%3A'+timekey+''+i+'%0Ali%3A'+'po.hr_line_id';
+                data = 'ID%3A'+item.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+item.ssid;
                 d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=100x100&choe=UTF-8&chld=L|2";
                 this.po_info.push(d)
             });

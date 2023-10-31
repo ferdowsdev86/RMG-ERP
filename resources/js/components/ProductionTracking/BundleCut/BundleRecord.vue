@@ -118,7 +118,7 @@
                                         <p style="font-size:13px; letter-spacing: 2px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">Line: {{ p.line_name }}</p>
                                         <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 115px;text-align:center">
                                         <p style="font-size:23px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;text-transform:uppercase">
-                                            {{ p.shade }}-SG{{ p.shrinkage }}
+                                            {{ p.shade }}-{{ p.shrinkage }}-{{ p.size }}
                                         </p>
                                     </div>
                                 </div>
@@ -215,10 +215,11 @@ export default {
                 // d['clr_qty'] = 1; //po.clr_qty;
                 d['stl_no'] = item.stl_id;
                 // d['line_name'] = 1; //po.line_name;
+                d['size'] = row.size;
                 d['shade'] = row.shade
                 d['shrinkage'] = item.sg
                 // data = 'ID%3A'+po.po_id+'%0APO%3A%20'+po.po_no+'%0AOrder%3A'+po.order_code+'%0Astyle%3A'+po.stl_no+'%0Astlid%3A'+po.stl_id+'%0Asl%3A'+i;
-                data = 'ID%3A'+item.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+item.ssid;
+                data = 'ID%3A'+item.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+item.ssid+'%0As%3A'+row.size;
                 d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=100x100&choe=UTF-8&chld=L|2";
                 this.po_info.push(d)
             });

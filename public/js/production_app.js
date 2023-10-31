@@ -6918,14 +6918,15 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       // this.$parent.saveNumOfItem(masterId, this.numberOfItem);
       this.isEdit = false;
     },
-    printPo: function printPo(item) {
+    printPo: function printPo(item, row) {
       var _this2 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
-        var po, noRange, today, timekey, data;
+        var noRange, today, timekey, data;
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) {
             switch (_context.prev = _context.next) {
               case 0:
+                // console.log(key, item);
                 _this2.print_po = {};
                 // this.shade_info = [];
                 _this2.panelFlag = 1;
@@ -6946,26 +6947,29 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 // console.log(this.print_po)
                 // this.shade = '';
                 // this.shrinkage = '';
-                po = JSON.parse(JSON.stringify(item));
+                // let po = JSON.parse(JSON.stringify(item));
                 _this2.po_info = [];
-                noRange = _.range(parseInt(10));
+                noRange = _.range(parseInt(row.qty));
                 console.log(noRange);
                 today = new Date();
                 timekey = today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
                 data = '';
                 noRange.forEach(function (i) {
                   var d = [];
-                  d['po_no'] = 1; //po.po_no;
+                  d['master_id'] = item.id;
+                  d['ssid'] = item.ssid;
+                  d['po_no'] = item.po_id; //po.po_no;
+                  d['code'] = item.code;
                   // d['sl'] = value.shade+i;
                   // let serial = timekey+''+i;
-                  d['clr_name'] = 1; //po.clr_name;
-                  d['clr_qty'] = 1; //po.clr_qty;
-                  d['stl_no'] = 1; //po.stl_no;
-                  d['line_name'] = 1; //po.line_name;
-                  d['shade'] = 1; //value.shade;
-                  d['shrinkage'] = 1; //this.shrinkage;
+                  // d['clr_name'] = 1; //po.clr_name;
+                  // d['clr_qty'] = 1; //po.clr_qty;
+                  d['stl_no'] = item.stl_id;
+                  // d['line_name'] = 1; //po.line_name;
+                  d['shade'] = row.shade;
+                  d['shrinkage'] = item.sg;
                   // data = 'ID%3A'+po.po_id+'%0APO%3A%20'+po.po_no+'%0AOrder%3A'+po.order_code+'%0Astyle%3A'+po.stl_no+'%0Astlid%3A'+po.stl_id+'%0Asl%3A'+i;
-                  data = 'ID%3A' + 'po.po_id' + '%0Asl%3A' + timekey + '' + i + '%0Ali%3A' + 'po.hr_line_id';
+                  data = 'ID%3A' + item.po_id + '%0Asl%3A' + timekey + '' + i + '%0Ass%3A' + item.ssid;
                   d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl=" + data + "&chs=100x100&choe=UTF-8&chld=L|2";
                   _this2.po_info.push(d);
                 });
@@ -6973,7 +6977,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 // if(parseInt(po.in_qty) > 0){
                 $("#poPrintModal").modal('show');
                 // }
-              case 13:
+              case 12:
               case "end":
                 return _context.stop();
             }
@@ -29265,12 +29269,12 @@ var render = function render() {
     staticClass: "las la-save"
   })])]], 2)]), _vm._v(" "), _c("th", [_vm._v(_vm._s(_vm.item.sg))])])]), _vm._v(" "), _c("tbody", [_vm._m(0), _vm._v(" "), _vm._l(_vm.item.records, function (size) {
     return [_vm._l(size, function (row) {
-      return [_vm._l(row, function (_row) {
+      return [_vm._l(row, function (_row, _r) {
         return [_c("tr", [_c("td", [_vm._v(_vm._s(_row.bundle_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.size) + " (" + _vm._s(_row.size_group) + ")")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.start_ply))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.end_ply))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.shade))]), _vm._v(" "), _c("td", [_c("button", {
           staticClass: "btn btn-sm btn-primary",
           on: {
             click: function click($event) {
-              return _vm.printPo(_vm.item);
+              return _vm.printPo(_vm.item, _row);
             }
           }
         }, [_vm._v("QR Generate")])])])];
@@ -29311,7 +29315,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "modal-content",
     staticStyle: {
-      height: "100%",
+      height: "auto",
       width: "90%",
       left: "0",
       background: "#fff",
@@ -29417,7 +29421,7 @@ var staticRenderFns = [function () {
     _c = _vm._self._c;
   return _c("div", {
     staticClass: "modal-header"
-  }, [_c("a", [_vm._v(" Purchase Order ")]), _vm._v(" "), _c("button", {
+  }, [_c("a", [_vm._v(" Bundle Cut ")]), _vm._v(" "), _c("button", {
     staticClass: "btn btn-md btn-success",
     staticStyle: {
       "margin-right": "100px"

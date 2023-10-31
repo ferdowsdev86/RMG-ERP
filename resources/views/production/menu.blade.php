@@ -253,5 +253,12 @@ $segment5 = request()->segment(5);
             </a>
         </li>
         @endif
+        @if (auth()->user()->canany(['Bundle Cut Parts']))
+        <li class="{{ $segment2 == 'budle-cut-parts' ? 'active' : '' }}">
+            <a href="{{ url('production/bundle-cut-parts') }}" class="iq-waves-effect">
+                <i class="las la-qrcode"></i><span>Style Parts</span>
+            </a>
+        </li>
+        @endif
     </ul>
 </nav>

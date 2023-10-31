@@ -15,17 +15,17 @@
                         </div>
                         <div class="col-md-4 text-right" style="display: flex;justify-content: end;align-items: center;">
                             
-                            <button type="button" class="btn btn-sm btn-primary hidden-print" @click="printReport()"
+                            <span type="button" class="btn btn-sm btn-primary hidden-print" @click="printReport(item.id)"
                                 data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"
                                 style="font-size: 14px;margin-left: 10px;margin-right: 10px;">
-                                <i class="las la-print"></i>
-                            </button>
+                                <i class="las la-print"></i> Print
+                            </span>
 
                         </div>
                     </div>
 
                 </div>
-                <div class="modal-body">
+                <div class="modal-body" id="printArea">
                     <table class="table table-bordered">
                         <thead>
                             <tr>
@@ -40,11 +40,11 @@
                                         <span>Number of Layers: </span>
                                         <template v-if="!isEdit">
                                             <span style="border: 1px solid #cccccc; width: 100px; border-radius: 4px; text-align: center; padding: 0.200rem 0.75rem;">{{ numberOfItem }}</span>
-                                            <button class="btn btn-sm btn-info" @click="isEdit = true;"><i class="las la-edit"></i></button>
+                                            <button class="btn btn-sm btn-info" @click="isEdit = true;"><i class="las la-edit"></i> Edit</button>
                                         </template>
                                         <template v-else>
                                             <span><input type="text" style="width: 100px;" v-model="numberOfItem" class="form-control"/></span>
-                                            <button class="btn btn-sm btn-success" @click="saveNumOfItem(item.id)"><i class="las la-save"></i></button>
+                                            <button class="btn btn-sm btn-success" @click="saveNumOfItem(item.id)"><i class="las la-save"></i> Save</button>
                                         </template>
                                         
                                     </div>
@@ -64,7 +64,7 @@
                             </tr>
                             <template v-for="size in item.records">
                                 <template v-for="row in size">
-                                    <template v-for="_row in row">
+                                    <template v-for="(_row, _r) in row">
                                         <tr>
                                             <td>{{ _row.bundle_no }}</td>
                                             <td>{{ _row.size }} ({{ _row.size_group }})</td>
@@ -72,7 +72,7 @@
                                             <td>{{ _row.end_ply }}</td>
                                             <td>{{ _row.qty }}</td>
                                             <td>{{ _row.shade }}</td>
-                                            <td><button class="btn btn-sm btn-primary" @click="printPo(item)">QR Generate</button></td>
+                                            <td><button class="btn btn-sm btn-primary" @click="printPo(item, _row)">QR Generate</button></td>
                                         </tr>
                                     </template>
                                     
@@ -94,31 +94,31 @@
         <div class="modal fade apps-modal" id="poPrintModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel"
             aria-hidden="true" data-backdrop="static" data-keyboard="false">
             <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content" style="height:100%; width: 90%; left: 0; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 400px;">
+                <div class="modal-content" style="height:auto; width: 90%; left: 0; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 400px;">
                     <div class="modal-header">
                         
-                        <a> Purchase Order </a>
+                        <a> Bundle Cut </a>
                         <button class="btn btn-md btn-success" onclick="printMe('print-po-scan')" style="margin-right: 100px;"><i class="fa fa-print"></i> QR Code</button>
                         <!-- <h4 id="modal-title-right-extra" class="modal-title right-modal-title text-center"> Purchase Order</h4>  -->
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
                     </div>
                     <div class="modal-body">
                         
-                        <div class="content-area p-4">
+                        <div class="content-area pl-2 pr-2 pt-0">
                             <div class="item_section quick-bom-table row justify-content-center" id="print-po-scan">
 
                                 <div v-for="p in po_info" class="col-2 p-0 border-1" style="margin-top:15px;page-break-after: always;">
                                     <div class="text-center" style="width:120px">
                                         <p style="font-size:14px; font-weight:bold;letter-spacing: 2px; letter-space padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">{{ p.po_no }}</p>
                                         <p style="font-size:14px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">{{ p.clr_name }}</p>
-                                        <!-- <p style="font-size:13px; letter-spacing: 2px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">Qty: {{ p.clr_qty }}</p> -->
+                                        
                                         <p style="font-size:12px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center">
                                             {{ p.stl_no.length >= 13 ? p.stl_no.substring(0,13) + ".." : p.stl_no }}
                                         </p>
-                                        <p style="font-size:13px; letter-spacing: 2px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">Line: {{ p.line_name }}</p>
+                                        <p style="font-size:13px; letter-spacing: 2px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">Size: {{ p.size }}</p>
                                         <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 115px;text-align:center">
                                         <p style="font-size:23px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;text-transform:uppercase">
-                                            {{ p.shade }}-SG{{ p.shrinkage }}
+                                            {{ p.shade }}-{{ p.shrinkage }}
                                         </p>
                                     </div>
                                 </div>
@@ -151,15 +151,18 @@ export default {
         this.numberOfItem = this.item.num_of_item ?? '--';
     },
     methods: {
-        printReport() {
-            var base_url = window.location.origin;
-            var print = new SimplePrint({
-                styles: [
-                    // base_url + "/assets/css/bootstrap-5-2-0.css",
-                    base_url + "/assets/css/print/commercial/" + (parseInt(this.item.mr_buyer_b_id) === 49 ? "gstar-export-invoice.css" : "export-invoice.css"),
-                ],
-            });
-            print.render(document.getElementById("printArea"));
+        printReport(masterId) {
+            console.log('oops');
+            window.open(`${this.$parent.dataUrl}/${masterId}/records?action=print`, '_blank');
+            // console.log('invoke print');
+            // var base_url = window.location.origin;
+            // var print = new SimplePrint({
+            //     styles: [
+            //         // base_url + "/assets/css/bootstrap-5-2-0.css",
+            //         base_url + "/assets/css/print/commercial/" + (parseInt(this.item.mr_buyer_b_id) === 49 ? "gstar-export-invoice.css" : "export-invoice.css"),
+            //     ],
+            // });
+            // print.render(document.getElementById("printArea"));
         },
         saveNumOfItem(masterId) {
             axios.patch(`${this.$parent.dataUrl}/${masterId}/records`, { 'num_of_item': this.numberOfItem })
@@ -174,7 +177,8 @@ export default {
             // this.$parent.saveNumOfItem(masterId, this.numberOfItem);
             this.isEdit = false;
         },
-        async printPo(item){
+        async printPo(item, row){
+            // console.log(key, item);
             this.print_po = {};
             // this.shade_info = [];
             this.panelFlag = 1;
@@ -182,46 +186,37 @@ export default {
             //     $.notify('In Quantity less than 1!', 'error');
             //     return ;
             // }
-            // if(typeof po.hr_line_id === 'undefined'){
-            //     $.notify('This line is not sewing-in, please save and try again!', 'error');
-            //     return ;
-            // }
-            // $("#poPrintModal").modal('show');
-            // let emptySh = JSON.parse(JSON.stringify(this.empty_shade));
-            // emptySh.qty = po.in_qty;
-            // this.shade_info.push(emptySh)
+            
             this.print_po = item;
-            this.print_po.line_name = 'line_name';
-            // console.log(this.print_po)
-            // this.shade = '';
-            // this.shrinkage = '';
-            let po = JSON.parse(JSON.stringify(item));
+            
             this.po_info = [];
-            let noRange = _.range(parseInt(10));
-            console.log(noRange);
+            let noRange = _.range(parseInt(row.qty));
+            // console.log(noRange);
             const today = new Date();
             let timekey = today.getHours()+''+today.getMinutes()+''+today.getSeconds();
             var data = '';
             noRange.forEach(i=>{
                 let d = [];
-                d['po_no'] = 1; //po.po_no;
-                // d['sl'] = value.shade+i;
-                // let serial = timekey+''+i;
-                d['clr_name'] = 1; //po.clr_name;
-                d['clr_qty'] = 1; //po.clr_qty;
-                d['stl_no'] = 1; //po.stl_no;
-                d['line_name'] = 1; //po.line_name;
-                d['shade'] = 1; //value.shade;
-                d['shrinkage'] = 1; //this.shrinkage;
-                // data = 'ID%3A'+po.po_id+'%0APO%3A%20'+po.po_no+'%0AOrder%3A'+po.order_code+'%0Astyle%3A'+po.stl_no+'%0Astlid%3A'+po.stl_id+'%0Asl%3A'+i;
-                data = 'ID%3A'+'po.po_id'+'%0Asl%3A'+timekey+''+i+'%0Ali%3A'+'po.hr_line_id';
+                d['master_id'] = item.id;
+                d['ssid'] = item.ssid;
+                d['po_no'] = item.po_id; //po.po_no;
+                d['code'] = item.code;
+                d['clr_name'] = item.clr_name;
+                d['stl_no'] = row.stl_no;
+                // d['line_name'] = 1; //po.line_name;
+                d['size'] = row.size;
+                d['shade'] = row.shade;
+                d['shrinkage'] = row.shrinkage;
+                data = 'ID%3A'+item.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+item.ssid;
                 d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=100x100&choe=UTF-8&chld=L|2";
                 this.po_info.push(d)
             });
-            // console.log(this.po_info)
-            // if(parseInt(po.in_qty) > 0){
+            console.log(this.po_info)
+            if(this.po_info.length > 0){
                $("#poPrintModal").modal('show'); 
-            // }
+            }else{
+                $.notify('No Record Found!', 'error');
+            }
         },
     },
 

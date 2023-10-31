@@ -60,7 +60,7 @@ class BundleCutController extends Controller
             if($code_data)
             {
                 $code_no = explode($code,$code_data->code);
-                $code = $code_no[0].($code_no[1]+1);
+                $code = $code.($code_no[1]+1);
             }else{
                 $code = $code.'1';
             }
@@ -174,7 +174,7 @@ class BundleCutController extends Controller
     public function getRecords(int $id)
     {
         $records = DB::table('mbm_production.bundle_cut_size_shade AS csz')
-                        ->select('m.id', 'm.code', 'm.cut_no', 'ms.stl_no', 'po.po_no', 'm.body', 'm.start_no', 'm.bundle_start_no', 'm.stl_remarks', 'm.po_remarks', 'csz.bundle_no', 'csz.size_group', 'csz.start_ply', 'csz.end_ply', 's.qty', 's.shade', 'sz.size_no as size', 'm.num_of_item')
+                        ->select('csz.id as ssid', 'm.id', 'm.code', 'm.cut_no', 'm.stl_id', 'ms.stl_no', 'm.po_id', 'po.po_no', 'm.body', 'm.start_no', 'm.bundle_start_no', 'm.stl_remarks', 'm.po_remarks', 'csz.bundle_no', 'csz.size_group', 'csz.start_ply', 'csz.end_ply', 's.qty', 's.shade', 'sz.size_no as size', 'm.num_of_item')
                         ->join('mbm_production.bundle_cut_master AS m', 'm.id', 'csz.bcm_id')
                         ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
                         ->join('mbm_production.bundle_cut_size AS sz', 'sz.id', 'csz.bc_size_id')
@@ -186,8 +186,12 @@ class BundleCutController extends Controller
 
         // dd($records);
         $data['id'] = $records->first()->id;
+        $data['ssid'] = $records->first()->ssid;
         $data['num_of_item'] = $records->first()->num_of_item;
+        $data['code'] = $records->first()->code;
         $data['cut_no'] = $records->first()->cut_no;
+        $data['stl_id'] = $records->first()->stl_id;
+        $data['po_id'] = $records->first()->po_id;
         $data['stl_remark'] = $records->first()->stl_remarks;
         $data['po_remarks'] = $records->first()->po_remarks;
         $data['sg'] = $records->first()->body;

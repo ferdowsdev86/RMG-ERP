@@ -40,6 +40,7 @@ Vue.component('zipper_standard_size', require('./../components/Merch/setup/Zippe
 Vue.component('thread_tex_consumption', require('./../components/Merch/setup/ThreadTexConsumption.vue').default);
 Vue.component('mr-country-setup', require('./../components/Merch/setup/Country.vue').default);
 Vue.component('brand-setup', require('./../components/Merch/setup/Brand.vue').default);
+Vue.component('buyer_wise_supplier', require('./../components/Merch/setup/BuyerWiseSupplier.vue').default);
 
 // tracking
 Vue.component('ord-tracking-create', require('./../components/Merch/tracking/Create.vue').default);

@@ -569,6 +569,9 @@ Route::group(['prefix' => 'merch/setup', 'namespace' => 'Merch\Setup'], function
 
     // country wise carton setup
     Route::get('country-carton', 'CountryCartonController@index');
+
+     //Buyer Wise Item
+     Route::resource('buyer_wise_supplier', 'BuyerWiseSupplierController');
 });
 
 

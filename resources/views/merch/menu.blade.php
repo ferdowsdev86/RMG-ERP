@@ -605,7 +605,11 @@
                             <a href="{{ url('merch/setup/country-carton') }}"><i class="las la-folder-plus"></i>Carton Type</a>
                         </li>
                     @endif
-
+                   @if($user->can('Buyer Wise Supplier'))
+                        <li class="@if($segment2 == 'setup' && $segment3=='buyer_wise_supplier') active @endif">
+                            <a href="{{ url('merch/setup/buyer_wise_supplier') }}"><i class="las la-folder-plus"></i>Buyer Wise Supplier</a>
+                        </li>
+                    @endif
                 </ul>
             </li>
         @endif

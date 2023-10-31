@@ -174,16 +174,22 @@ class BundleCutController extends Controller
     public function getRecords(int $id)
     {
         $records = DB::table('mbm_production.bundle_cut_size_shade AS csz')
-                        ->select('csz.id as ssid', 'm.id', 'm.code', 'm.cut_no', 'm.stl_id', 'ms.stl_no', 'm.po_id', 'po.po_no', 'm.body', 'm.start_no', 'm.bundle_start_no', 'm.stl_remarks', 'm.po_remarks', 'csz.bundle_no', 'csz.size_group', 'csz.start_ply', 'csz.end_ply', 's.qty', 's.shade', 'sz.size_no as size', 'm.num_of_item')
+                        ->select('csz.id as ssid', 'm.id', 'm.code', 'm.cut_no', 'm.stl_id', 'ms.stl_no', 'm.po_id', 'po.clr_id', 'mmc.clr_name', 'po.po_no', 'm.body', 'm.start_no', 'm.bundle_start_no', 'm.stl_remarks', 'm.po_remarks', 'csz.bundle_no', 'csz.size_group', 'csz.start_ply', 'csz.end_ply', 's.qty', 's.shade', 'sz.size_no as size', 'm.num_of_item')
                         ->join('mbm_production.bundle_cut_master AS m', 'm.id', 'csz.bcm_id')
                         ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
                         ->join('mbm_production.bundle_cut_size AS sz', 'sz.id', 'csz.bc_size_id')
                         ->join('mr_product_size AS ps', 'ps.id', 'sz.size_id')
                         ->join('mr_style AS ms', 'ms.stl_id', 'm.stl_id')
                         ->join('mr_purchase_order AS po', 'po.po_id', 'm.po_id')
+                        ->leftJoin('mr_material_color as mmc', 'po.clr_id', 'mmc.clr_id')
                         ->where('m.id', $id)
                         ->get();
-
+        $records = collect($records)->map(function($q){
+            $q->shade = trim(str_replace(['SHADE', 'SHADES'], '', strtoupper($q->shade)));
+            preg_match('/(?<=\()(.+)(?=\))/is', $q->body, $match);
+            $q->shrinkage = $match[0]??'';
+            return $q;
+        });
         // dd($records);
         $data['id'] = $records->first()->id;
         $data['ssid'] = $records->first()->ssid;
@@ -192,11 +198,14 @@ class BundleCutController extends Controller
         $data['cut_no'] = $records->first()->cut_no;
         $data['stl_id'] = $records->first()->stl_id;
         $data['po_id'] = $records->first()->po_id;
+        $data['clr_name'] = $records->first()->clr_name;
         $data['stl_remark'] = $records->first()->stl_remarks;
         $data['po_remarks'] = $records->first()->po_remarks;
-        $data['sg'] = $records->first()->body;
+        $sg = $records->first()->body;
+        preg_match('/(?<=\()(.+)(?=\))/is', $sg, $match);
+        $data['sg'] = $match[0]??'';
         $data['total_qty'] = $records->sum('qty');
-
+        // dd($data);
         // $records = $records->map(function($record) {
         //     return [
         //         'bundle_no' => $record->bundle_no,

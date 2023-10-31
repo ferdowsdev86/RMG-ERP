@@ -60,7 +60,7 @@ class BundleCutController extends Controller
             if($code_data)
             {
                 $code_no = explode($code,$code_data->code);
-                $code = $code_no[0].($code_no[1]+1);
+                $code = $code.($code_no[1]+1);
             }else{
                 $code = $code.'1';
             }

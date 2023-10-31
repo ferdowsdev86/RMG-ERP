@@ -3443,7 +3443,6 @@ class ManagementReportBuilderController extends Controller
         ->leftJoin('bank as lean_bnk', 'sc.lc_open_bank_id', '=', 'lean_bnk.id')
         ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', 'elc.id')
         ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
-
         ->selectRaw("x.po_id,hu.hr_unit_short_name as unit,(CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
             WHEN mb.b_shortname = 'H&M' THEN 'HNM'
             WHEN mb.b_shortname = 'G-STAR' THEN 'GST'
@@ -3510,7 +3509,7 @@ class ManagementReportBuilderController extends Controller
                 OR des.cnt_name = 'Korea'
                 OR des.cnt_name = 'Canada'
                 ) THEN LAST_DAY(DATE_ADD(e.ex_factory_date,INTERVAL 63 DAY))
-                ELSE DATE_ADD(e.ex_factory_date, INTERVAL (10 + mb.ageing) DAY) END) as export_expected_dt,epo.value as export_value,
+                ELSE DATE_ADD(e.ex_factory_date, INTERVAL (10 + mb.ageing) DAY) END) as export_expected_dt,epo.export_master_id,epo.value as export_value,
                 e.invoice_no as invno,epo.inv_qty,
                 CASE WHEN COALESCE(lean_bnk.short_code,leanb.short_code)='DBL' THEN 'DBM'
                 WHEN COALESCE(lean_bnk.short_code,leanb.short_code)='HSBC' THEN 'HBC'
@@ -3558,17 +3557,16 @@ class ManagementReportBuilderController extends Controller
             $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
         })
         ->get();
+
         if($date_type == 1)
         {
             $master_data = collect($master_data)->groupBy('po_id')->map(function($q){
                 $po = (object)[];
                 $po = collect($q)->first();
-
-
-                $po->unit   = collect($q)->count() > 0 ? collect($q)->pluck('unit')->all()[0] : '';
-                $po->bank   = collect($q)->count() > 0 ? collect($q)->pluck('bank')->all()[0] : '';
+                $po->unit   = collect($q)->where('export_master_id','<>',0)->count() > 0 ? collect($q)->where('export_master_id','<>',0)->pluck('unit')->all()[0] : '';
+                $po->bank   = collect($q)->where('export_master_id','<>',0)->count() > 0 ? collect($q)->where('export_master_id','<>',0)->pluck('bank')->all()[0] : '';
                 // $po->invno   = implode(',',collect($q)->pluck('invno')->all());
-                $po->invoice_list = collect($q)->map(function($inv){
+                $po->invoice_list = collect($q)->where('export_master_id','<>',0)->map(function($inv){
                     return (object)[
                         'inv_no' => $inv->invno,
                         'inv_value' => number_format($inv->export_value,2,'.',''),
@@ -3591,10 +3589,10 @@ class ManagementReportBuilderController extends Controller
                 // $po->export_value = collect($q)->sum('export_value') == 0 ? 0 : number_format(collect($q)->sum('export_value'),2,'.','');
                 // $po->inv_qty   = collect($q)->sum('inv_qty');
                 // $po->export_expected_dt   = collect($q)->count() > 0 ? collect($q)->sortByDesc('export_expected_dt')->first()->export_expected_dt : null;
-                $po->unit   = collect($q)->count() > 0 ? collect($q)->pluck('unit')->all()[0] : '';
-                $po->bank   = collect($q)->count() > 0 ? collect($q)->pluck('bank')->all()[0] : '';
+                $po->unit   = collect($q)->where('export_master_id','<>',0)->count() > 0 ? collect($q)->where('export_master_id','<>',0)->pluck('unit')->all()[0] : '';
+                $po->bank   = collect($q)->where('export_master_id','<>',0)->count() > 0 ? collect($q)->where('export_master_id','<>',0)->pluck('bank')->all()[0] : '';
                 // $po->invno   = implode(',',collect($q)->pluck('invno')->all());
-                $po->invoice_list = collect($q)->map(function($inv){
+                $po->invoice_list = collect($q)->where('export_master_id','<>',0)->map(function($inv){
                     return (object)[
                         'inv_no' => $inv->invno,
                         'inv_value' => number_format($inv->export_value,2,'.',''),

@@ -605,7 +605,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col" v-if="data.sales_contract[0].lc_open_bank_id=='12'" style="page-break-before: always;">
+                            <div class="col" style="page-break-before: always;">
                                 <div class="row">
                                     <div class="col">
                                         <div
@@ -728,7 +728,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col" v-else-if="data.sales_contract[0].lc_open_bank_id=='13'" style="page-break-before: always;">
+                            <div class="col" style="page-break-before: always;">
                                 <div class="row">
                                     <div class="col">
                                         <div

@@ -16,6 +16,8 @@ class ProductionOutputAction extends Model
         "daily_production_id",
         "hr_line_id",
         "action",
+        "po_id",
+        "group_key",
         // "created_by"
     ];
 

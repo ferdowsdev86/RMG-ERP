@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->storeDirBulkUpload();
+        // return $this->incrementEntryManual();
         return "";
     }
 
@@ -4366,7 +4366,7 @@ class TestXYZController extends Controller
                 'current_salary' => $value['current_salary'],
                 'increment_type' => 2,
                 'increment_amount' => $value['increment_amount'],
-                'effective_date' => '2023-09-01',
+                'effective_date' => '2023-10-01',
                 'initial_designation_id' => $promotion,
                 'designation_id' => $promotion,
                 'prepared_by' => 256,
@@ -5825,6 +5825,38 @@ class TestXYZController extends Controller
 
         DB::table('hr_leave')->insert($leaveEntry);
         dd(count($leaveEntry));
+    }
+
+    public function dailyProdUpdate($value='')
+    {
+        $data = [];
+        
+        $dailyProd = DB::table('daily_productions as d')
+            ->select('d.id', 'd.po_id', 'p.po_no', 'd.prod_date', 'd.clr_qty', 'd.clr_id', 'c.clr_name', 'l.hr_line_name')
+            ->leftJoin('mr_purchase_order as p', 'd.po_id', 'p.po_id')
+            ->leftJoin('pt_sewing_daily_line_targets as pt', 'd.pt_daily_line_target_id', 'pt.id')
+            ->leftJoin ('mr_material_color as c', 'd.clr_id', 'c.clr_id')
+            ->leftJoin ('hr_line as l', 'pt.hr_line_id', 'l.hr_line_id')
+           
+            ->where('d.mr_operation_type_id', 2)
+            ->where('d.status', 'Out')
+            ->where('d.prod_unit_id', 2)
+            ->get();
+        $ids = [];
+        foreach ($data as $key => $value) {
+            $prod = collect($dailyProd)->where('hr_line_name', $value['line'])->where('po_no', $value['po'])->where('clr_name', $value['clr'])->where('clr_qty', $value['qty'])->sortByDesc('prod_date')->first();
+            if(!isset($prod->id)){
+                // dump($prod, $value);
+            }else{
+                $ids[] = $prod->id;
+            }
+        }
+        DB::table('daily_productions')
+            ->whereIn('id', $ids)
+            ->update(['out_status'=>1, 'updated_by' => 41]);
+        // dd("HI");
+        dd($ids);
+        
     }
 } 
 

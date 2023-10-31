@@ -1082,7 +1082,7 @@ class ChalanController extends Controller
                 ->leftJoin('mr_tex_count as i', 'a.tex_id', 'i.id')
                 ->leftJoin('uom as j', 'a.uom', 'j.id')
                 ->whereIn('import_child_id', $data['import_child']->pluck('id'))
-                ->select('a.*', 'b.mr_order_bom_costing_booking_id','c.pi_no', 'c.ref_pi_id', 'e.item_name', 'f.tape_color', 'g.construction', 'h.shade_name', 'i.tex_name', 'j.measurement_short_name')
+                ->select('a.*', 'b.mr_order_bom_costing_booking_id', 'c.pi_no', 'c.ref_pi_id', 'e.item_name', 'f.tape_color', 'g.construction', 'h.shade_name', 'i.tex_name', 'j.measurement_short_name')
                 ->get();
             $mr_purchase_order_info = DB::table('mr_purchase_order as a')
                 ->leftJoin('cm_pi_size_details as b', 'a.po_id', 'b.po_id')
@@ -1091,28 +1091,25 @@ class ChalanController extends Controller
                 ->distinct()
                 ->get();
             $con_imp_pi_data = DB::table('mbmcomm.import_child_pi as a')
-            ->leftJoin('cm_pi_details as b', 'a.cm_pi_details_id', 'b.id')
-            ->whereIn('a.cm_pi_master_id', $import_child_pi->pluck('cm_pi_master_id'))
-            ->select('a.*', 'b.mr_order_bom_costing_booking_id')
-            ->get();
-            
+                ->leftJoin('cm_pi_details as b', 'a.cm_pi_details_id', 'b.id')
+                ->whereIn('a.cm_pi_master_id', $import_child_pi->pluck('cm_pi_master_id'))
+                ->select('a.*', 'b.mr_order_bom_costing_booking_id')
+                ->get();
+
             $con_imp_pi_data_rev = DB::table('mbmcomm.import_child_pi as a')
                 ->leftJoin('cm_pi_details as b', 'a.cm_pi_details_id', 'b.id')
                 ->whereIn('a.cm_pi_master_id', $import_child_pi->pluck('ref_pi_id'))
                 ->select('a.*', 'b.mr_order_bom_costing_booking_id')
                 ->get();
-                
-            if ($con_imp_pi_data_rev->count() > 0) {
-                $con_imp_pi_data_rev_bom_clr = $con_imp_pi_data_rev->groupBy(['mr_order_bom_costing_booking_id', 'clr_id']);
-                collect($con_imp_pi_data)->map(function ($q) use ($con_imp_pi_data_rev_bom_clr) {
-                    $q->qty = isset($con_imp_pi_data_rev_bom_clr[$q->mr_order_bom_costing_booking_id][$q->clr_id]) ? ($q->qty + $con_imp_pi_data_rev_bom_clr[$q->mr_order_bom_costing_booking_id][$q->clr_id]->sum('qty')) : $q->qty;
 
-                    return $q;
-                });
-            }
 
-            collect($import_child_pi)->map(function ($q, $k) use ($con_imp_pi_data, $getColor, $getCountry, $mr_purchase_order_info) {
+            $con_imp_pi_data_rev_item_bom_clr = $con_imp_pi_data_rev->groupBy(['mr_cat_item_id', 'mr_order_bom_costing_booking_id', 'clr_id']);
+
+            collect($import_child_pi)->map(function ($q, $k) use ($con_imp_pi_data, $con_imp_pi_data_rev_item_bom_clr, $getColor, $getCountry, $mr_purchase_order_info) {
                 $q->pre_imp_qty = $con_imp_pi_data->where('cm_pi_master_id', $q->cm_pi_master_id)->where('cm_pi_details_id', $q->cm_pi_details_id)->where('cm_pi_size_details_id', $q->cm_pi_size_details_id)->where('cm_pi_zipper_details_id', $q->cm_pi_zipper_details_id)->sum('qty') - $q->qty ?? null;
+                if ($con_imp_pi_data_rev_item_bom_clr->count() > 0) {
+                    $q->pre_imp_qty += isset($con_imp_pi_data_rev_item_bom_clr[$q->mr_cat_item_id][$q->mr_order_bom_costing_booking_id][$q->clr_id]) ? $con_imp_pi_data_rev_item_bom_clr[$q->mr_cat_item_id][$q->mr_order_bom_costing_booking_id][$q->clr_id]->sum('qty') : 0;
+                }
                 $q->import_child_pi_id = $q->id;
                 $q->id = $q->cm_pi_master_id;
                 $q->pi_value = round($q->pi_value, 2);
@@ -1902,7 +1899,7 @@ class ChalanController extends Controller
     }
     public function getPiInformation(Request $request)
     {
-        try {
+        // try {
             $getColor = material_color_by_id();
             $getCountry = country_by_id();
             $pi = DB::table('cm_pi_master as a')
@@ -2043,14 +2040,7 @@ class ChalanController extends Controller
                 ->whereIn('a.cm_pi_master_id', $pi->pluck('ref_pi_id'))
                 ->select('a.*', 'b.mr_order_bom_costing_booking_id')
                 ->get();
-            if ($con_imp_pi_data_rev->count() > 0) {
-                $con_imp_pi_data_rev_bom_clr = $con_imp_pi_data_rev->groupBy(['mr_order_bom_costing_booking_id', 'clr_id']);
-                collect($con_imp_pi_data)->map(function ($q) use ($con_imp_pi_data_rev_bom_clr) {
-                    $q->qty = isset($con_imp_pi_data_rev_bom_clr[$q->mr_order_bom_costing_booking_id][$q->clr_id]) ? ($q->qty + $con_imp_pi_data_rev_bom_clr[$q->mr_order_bom_costing_booking_id][$q->clr_id]->sum('qty')) : $q->qty;
-
-                    return $q;
-                });
-            }
+            $con_imp_pi_data_rev_item_bom_clr = $con_imp_pi_data_rev->groupBy(['mr_cat_item_id', 'mr_order_bom_costing_booking_id', 'clr_id']);
             $pi = $pi->toArray();
             $new_pi = [];
             foreach ($pi as $item) {
@@ -2140,6 +2130,9 @@ class ChalanController extends Controller
                                 $new_item->tex_id = $dtl3->tex_id ?? null;
                                 $new_item->qty = null;
                                 $new_item->pre_imp_qty = $con_imp_pi_data->where('cm_pi_master_id', $dtl3->cm_pi_master_id)->where('cm_pi_details_id', $dtl3->cm_pi_details_id)->where('cm_pi_size_details_id', $dtl3->id)->sum('qty') ?? null;
+                                if ($con_imp_pi_data_rev_item_bom_clr->count() > 0) {
+                                    $new_item->pre_imp_qty += isset($con_imp_pi_data_rev_item_bom_clr[$dtl3->mr_cat_item_id][$dtl3->mr_order_bom_costing_booking_id][$dtl3->clr_id]) ? $con_imp_pi_data_rev_item_bom_clr[$dtl3->mr_cat_item_id][$dtl3->mr_order_bom_costing_booking_id][$dtl3->clr_id]->sum('qty') : 0;
+                                }
                                 $new_item->garment_qty = $dtl3->garment_qty ?? null;
                                 $new_item->consumption = $dtl3->pi_unit_consumption ?? null;
                                 $new_item->teeth_color =  null;
@@ -2213,6 +2206,9 @@ class ChalanController extends Controller
                                 $new_item->tex_id = null;
                                 $new_item->qty = null;
                                 $new_item->pre_imp_qty = $con_imp_pi_data->where('cm_pi_master_id', $dtl3->cm_pi_master_id)->where('cm_pi_details_id', $dtl3->cm_pi_details_id)->where('cm_pi_zipper_details_id', $dtl3->id)->sum('qty') ?? null;
+                                if ($con_imp_pi_data_rev_item_bom_clr->count() > 0) {
+                                    $new_item->pre_imp_qty += isset($con_imp_pi_data_rev_item_bom_clr[$dtl3->mr_cat_item_id][$dtl3->mr_order_bom_costing_booking_id][$dtl3->clr_id]) ? $con_imp_pi_data_rev_item_bom_clr[$dtl3->mr_cat_item_id][$dtl3->mr_order_bom_costing_booking_id][$dtl3->clr_id]->sum('qty') : 0;
+                                }
                                 $new_item->garment_qty = $dtl3->qty ?? null;
                                 $new_item->consumption = $dtl3->pi_unit_consumption ?? null;
                                 $new_item->teeth_color = $dtl3->teeth_color ?? null;
@@ -2242,6 +2238,9 @@ class ChalanController extends Controller
                         $item->tex_id = null;
                         $item->qty = null;
                         $item->pre_imp_qty = $con_imp_pi_data->where('cm_pi_master_id', $item->id)->where('cm_pi_details_id', $item->cm_pi_details_id)->sum('qty') ?? null;
+                        if ($con_imp_pi_data_rev_item_bom_clr->count() > 0) {
+                            $item->pre_imp_qty += isset($con_imp_pi_data_rev_item_bom_clr[$item->mr_cat_item_id][$item->mr_order_bom_costing_booking_id][$item->clr_id]) ? $con_imp_pi_data_rev_item_bom_clr[$item->mr_cat_item_id][$item->mr_order_bom_costing_booking_id][$item->clr_id]->sum('qty') : 0;
+                        }
                         $item->teeth_color =  null;
                         $item->puller_color =  null;
                         $item->teeth_color_reference =  null;
@@ -2280,6 +2279,9 @@ class ChalanController extends Controller
                                 $item->pi_unit_price = $detail->avg('pi_price') ?? null;
                                 $item->qty = null;
                                 $item->pre_imp_qty = $con_imp_pi_data->where('cm_pi_master_id', $detail->first()->cm_pi_master_id)->where('cm_pi_details_id', $detail->first()->cm_pi_details_id)->where('cm_pi_size_details_id', $detail->first()->id)->sum('qty') ?? null;
+                                if ($con_imp_pi_data_rev_item_bom_clr->count() > 0) {
+                                    $item->pre_imp_qty += isset($con_imp_pi_data_rev_item_bom_clr[$item->mr_cat_item_id][$item->mr_order_bom_costing_booking_id][$item->clr_id]) ? $con_imp_pi_data_rev_item_bom_clr[$item->mr_cat_item_id][$item->mr_order_bom_costing_booking_id][$item->clr_id]->sum('qty') : 0;
+                                }
                                 $item->garment_qty = $detail->first()->garment_qty ?? null;
                                 $item->consumption = $detail->first()->pi_unit_consumption ?? null;
                                 $item->teeth_color =  null;
@@ -2316,6 +2318,9 @@ class ChalanController extends Controller
                                 $item->pi_unit_price = $detail->avg('pi_price') ?? null;
                                 $item->qty = null;
                                 $item->pre_imp_qty = $con_imp_pi_data->where('cm_pi_master_id', $detail->first()->cm_pi_master_id)->where('cm_pi_details_id', $detail->first()->cm_pi_details_id)->where('cm_pi_size_details_id', $detail->first()->id)->sum('qty') ?? null;
+                                if ($con_imp_pi_data_rev_item_bom_clr->count() > 0) {
+                                    $item->pre_imp_qty += isset($con_imp_pi_data_rev_item_bom_clr[$item->mr_cat_item_id][$item->mr_order_bom_costing_booking_id][$item->clr_id]) ? $con_imp_pi_data_rev_item_bom_clr[$item->mr_cat_item_id][$item->mr_order_bom_costing_booking_id][$item->clr_id]->sum('qty') : 0;
+                                }
                                 $item->garment_qty = $detail->first()->garment_qty ?? null;
                                 $item->consumption = $detail->first()->pi_unit_consumption ?? null;
                                 $item->teeth_color =  null;
@@ -2350,6 +2355,9 @@ class ChalanController extends Controller
                                     $item->mr_product_size_id = $dtl->size_id ?? null;
                                     $item->pi_qty = $dtl->pi_qty ?? null;
                                     $item->pre_imp_qty = $con_imp_pi_data->where('cm_pi_master_id', $detail->first()->cm_pi_master_id)->where('cm_pi_details_id', $detail->first()->cm_pi_details_id)->where('cm_pi_size_details_id', $detail->first()->id)->sum('qty') ?? null;
+                                    if ($con_imp_pi_data_rev_item_bom_clr->count() > 0) {
+                                        $item->pre_imp_qty += isset($con_imp_pi_data_rev_item_bom_clr[$item->mr_cat_item_id][$item->mr_order_bom_costing_booking_id][$item->clr_id]) ? $con_imp_pi_data_rev_item_bom_clr[$item->mr_cat_item_id][$item->mr_order_bom_costing_booking_id][$item->clr_id]->sum('qty') : 0;
+                                    }
                                     $item->pi_value = $dtl->pi_value ?? null;
                                     $item->pi_unit_price = $dtl->pi_price ?? null;
                                     $item->qty = null;
@@ -2372,12 +2380,12 @@ class ChalanController extends Controller
             $data['value'] = $new_pi;
             $data['type'] = 'success';
             return $data;
-        } catch (\Exception $e) {
-            $data['value'] = [];
-            $data['type'] = 'error';
-            $data['message'] = $e->getMessage();
-            return $data;
-        }
+        // } catch (\Exception $e) {
+        //     $data['value'] = [];
+        //     $data['type'] = 'error';
+        //     $data['message'] = $e->getMessage();
+        //     return $data;
+        // }
     }
     public function getCountryWisePortData(Request $request)
     {

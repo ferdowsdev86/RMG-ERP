@@ -28,13 +28,26 @@ class DailyProductionController extends Controller
      */
     public function index()
     {
+        if(auth()->user()->can('Daily Production Create')){
+            $saveFlag = 1;
+        }else{
+            $saveFlag = 0;
+        }
         $data = [
             'units' => collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5,9,16])->sortByDesc('hr_unit_name')->values(),
-            'operation_types' => Operation::query()->select('opr_id', 'opr_name')->whereIn('opr_id', [1,2,3,9])->orderBy('opr_id', 'asc')->get(),
-            'status' => ['in'=>'In', 'out'=>'Out'],
+            // 'operation_types' => Operation::query()->select('opr_id', 'opr_name')->whereIn('opr_id', [1,2,3,9])->orderBy('opr_id', 'asc')->get(),
+            // 'status' => ['in'=>'In', 'out'=>'Out'],
             'current_date' => now()->format('Y-m-d'),
-            'floors' => collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id')
+            'floors' => collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id'),
+            'save_flag' => $saveFlag
         ];
+        if($saveFlag == 1){
+            $data['operation_types'] = Operation::query()->select('opr_id', 'opr_name')->whereIn('opr_id', [1,2,3,9])->orderBy('opr_id', 'asc')->get();
+            $data['status'] = ['in'=>'In', 'out'=>'Out'];
+        }else{
+            $data['operation_types'] = Operation::query()->select('opr_id', 'opr_name')->whereIn('opr_id', [2])->orderBy('opr_id', 'asc')->get();
+            $data['status'] = ['in'=>'In'];
+        }
         //return view('production_tracking.daily-production.index', compact('data'));
         return view('production.daily-production.index', compact('data'));
     }
@@ -830,21 +843,34 @@ class DailyProductionController extends Controller
         return $result;
     }
 
-    public function scanProcess()
+    public function scanProcess(Request $request)
     {
-        return view('production.daily-production.scan-process');
+        $data['fields'] = $request->all();
+        if(!isset($request->opr_id) || !isset($request->status)){
+            $data['fields']['opr_id'] = 2;
+            $data['fields']['status'] = 'Out';
+        }
+        if(!in_array($request->opr_id, [2,3])){
+            $data['fields']['opr_id'] = 2;
+        }
+        if(!in_array($request->status, ['In', 'Out'])){
+            $data['fields']['status'] = 'Out';
+        }
+        $data['defect_list'] = DB::table('pt_defect')->select('id', 'name')->where('status', 1)->orderBy('sl', 'asc')->get();
+        return view('production.daily-production.scan-process', compact('data'));
     }
 
     public function poData(Request $request)
     {
-        $input = $request->all();
+        // dd($request->all());
+        $input = $request->data;
         $data['type'] = 'error';
         try {
-            if(isset($input[0])){
+            /*if(isset($input[0])){
                 $input = $input[0];
-            }
+            }*/
+
             $explodeData = explode("\n", $input);
-            
             $info = [];
             foreach ($explodeData as $key => $value) {
                 if(strpos($value, 'ID:') !== false){
@@ -869,8 +895,14 @@ class DailyProductionController extends Controller
                     $info['sl'] = $this->dataExplodeInfo($value, 'sl:');
                 }
             }
+            // dd($info);
             if(!isset($info['po_id']) || $info['po_id'] == ''){
                 $data['message'] = 'Invalid Information';
+                return $data;
+            }
+
+            if(!isset($request->opr_id) || $request->opr_id == ''){
+                $data['message'] = 'Operation(Sewing/Wash/Finishing) not found, please contract IT team!';
                 return $data;
             }
             if(!isset($info['line_id']) || $info['line_id'] == ''){
@@ -892,22 +924,24 @@ class DailyProductionController extends Controller
             $resultData = array_merge($info, (array)$purchase);
             // get line Id
             // dd($resultData);
-            $lineId = $info['line_id'];
+            
             /*$lineId = DB::table('line_loading_plan')->where(['po_no'=>$resultData['po_no'], 'order_no'=>$resultData['order_code'], 'color_name'=>$resultData['color_name']])->pluck('line_id')->first()??'';
             // dd($lineId, $resultData);
             if($lineId == null){
                 $data['message'] = 'This PO line loading information not found!';
                 return $data;
             }*/
+            $lineId = $info['line_id'];
             // pt sewing line
             $prod_date = date('Y-m-d');
-            $ptSewing = DB::table('pt_sewing_daily_line_targets')->select('id', 'hr_unit_id')->where(['production_date'=> $prod_date, 'hr_line_id'=>$lineId, 'opr_id'=>2])->first()??null;
+            $ptSewing = DB::table('pt_sewing_daily_line_targets')->select('id', 'hr_unit_id', 'target_qty', 'temp_target_qty')->where(['production_date'=> $prod_date, 'hr_line_id'=>$lineId, 'opr_id'=>$request->opr_id])->first()??null;
             if($ptSewing == null){
                 $data['message'] = 'Daily Line target information not found!';
                 return $data;
             }
             $resultData['pt_daily_line_target_id'] = $ptSewing->id;
             $resultData['hr_unit_id'] = $ptSewing->hr_unit_id;
+            $resultData['target_qty'] = (int)$ptSewing->target_qty > 0?$ptSewing->target_qty:$ptSewing->temp_target_qty;
             $resultData['line_id'] = $lineId;
             $resultData['production_date'] = $prod_date;
             // dd($resultData);
@@ -916,14 +950,14 @@ class DailyProductionController extends Controller
                 [
                     'pt_daily_line_target_id' => $ptSewing->id,
                     'hr_unit_id' => $ptSewing->hr_unit_id,
-                    'stl_id' => $resultData['stl_id']??'',
-                    'order_id' => $resultData['order_id'],
-                    'mr_operation_type_id' => 2,
+                    'mr_operation_type_id' => $request->opr_id,
                     'po_id' => $resultData['po_id'],
-                    'status' => 'Out',
+                    'status' => $request->status??'Out',
                     'prod_date' => $prod_date,
                 ],
                 [
+                    'order_id' => $resultData['order_id'],
+                    'stl_id' => $resultData['stl_id']??'',
                     'clr_id' => $resultData['clr_id'],
                     'clr_qty' => $resultData['po_qty'],
                     'prod_unit_id' => $resultData['hr_unit_id'],
@@ -932,6 +966,7 @@ class DailyProductionController extends Controller
             $resultData['daily_production_id'] = $dailyProd->id;
             $resultData['prod_count'] = $dailyProd->prod_qty;
             $resultData['defect_count'] = $dailyProd->defect_qty;
+            $resultData['reject_count'] = $dailyProd->reject_qty;
             // dd($resultData);
             $data['value'] = $resultData;
             $data['type'] = 'success';

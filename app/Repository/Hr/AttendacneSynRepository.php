@@ -2,6 +2,7 @@
 
 namespace App\Repository\Hr;
 use App\Helpers\EmployeeHelper;
+use App\Jobs\ProcessAttAutoSynLineDevice;
 use App\Jobs\ProcessAttendanceAutoSynData;
 use App\Jobs\ProcessAttendanceFile;
 use App\Jobs\ProcessAttendanceHistory;
@@ -34,6 +35,7 @@ class AttendacneSynRepository
         $this->zkoTechDataSynMBM();
         $this->zkoTechDataSynCEW();
         $this->hoDataSyn();
+        $this->mbmLineDeviceSyn();
         // $this->factoryDataSyn();
         
     }
@@ -143,6 +145,53 @@ class AttendacneSynRepository
             }
             return 'success';
         } catch (\Exception $e) {
+            DB::table('error')->insert(['msg' => 'Att syn from '.$timeColumn.' device - '.$e->getMessage()]);
+        }
+    }
+
+    public function mbmLineDeviceSyn()
+    {
+        $connection = 'mbmline';
+        $unit = 1;
+        $timeColumn = 'mbm_line_device_syn';
+        try {
+            $getlastSynId = DB::table('hr_attsyn_setup')->pluck('mbm_line_device_syn')->first();
+            $query = DB::connection($connection)
+                ->table('iclock_transaction')
+                ->select('id', 'punch_time', 'terminal_id as devid', 'emp_code as user_id', 'upload_time As entry_at', 'area_alias');
+                if($getlastSynId != ''){
+                    $query->where('id', '>=', $getlastSynId);
+                }
+            $getData = $query->orderBy('id', 'asc')->limit(40)->get();
+            // dd($getData);
+            if(count($getData) > 0){
+                $chunk = collect($getData)->chunk(5);
+                // dd($chunk);
+                $flag = 0;
+                foreach ($chunk as $key => $n) { 
+                    $data = $n;
+                    $queueAtt = (new ProcessAttAutoSynLineDevice($data, 'associate_id', $unit, 0, $connection))
+                        ->onQueue('attautosyn')
+                        ->delay(Carbon::now()->addSeconds(2));
+                        dispatch($queueAtt);
+                    // $d = $this->autoAttLineDataProcess($data, 'associate_id', $unit, 0, $connection);
+                    // dd($d);
+                    if($flag == 0){
+                        $lastArray = collect($n)->last();
+                        $lastSynId = $lastArray->id;
+                    }else{
+                        $flag = 1;
+                    }
+                }
+                // dd($lastSynId);
+                if($lastSynId != ''){
+                    // $lastSynTime = date('Y-m-d H:i:s', strtotime($lastSynTime));
+                    DB::table('hr_attsyn_setup')->update([$timeColumn => $lastSynId]);
+                }
+            }
+            return 'success';
+        } catch (\Exception $e) {
+            // dd($e->getMessage());
             DB::table('error')->insert(['msg' => 'Att syn from '.$timeColumn.' device - '.$e->getMessage()]);
         }
     }
@@ -315,6 +364,88 @@ class AttendacneSynRepository
             }
             return 'success';
         } catch (\Exception $e) {
+            DB::table('error')->insert(['msg' => 'Att syn unit - '.$unit.' - '.$e->getMessage()]);
+            return 'error';
+        }
+    }
+
+    public function autoAttLineDataProcess($att, $searchColumn, $unit, $addHour, $connection)
+    {
+        // dd($att, $searchColumn, $unit, $addHour, $connection);
+        $totalRow = count($att) - 1;
+        $empIds = collect($att)->unique('user_id')->pluck('user_id')->all();
+        // dd($empIds);
+        $getEmployees = Employee::
+            select('as_id', 'associate_id', 'as_unit_id', 'as_status', 'shift_roaster_status', 'as_ot', 'as_designation_id', 'as_rfid_code', 'as_subsection_id')
+            ->whereIn($searchColumn, $empIds)
+            // ->where('as_status', '!=', 0)
+            ->get()
+            ->keyBy($searchColumn);
+        $getLine = collect(line_by_id())->where('hr_line_unit_id', $unit)->where('hr_line_status', 1)->pluck('hr_line_id','hr_line_name');
+        try {
+            $rowData = [];
+            foreach ($att as $key => $value) {
+                $userId = $value->user_id;
+                if(strlen($userId)>1){
+                    if((int)$addHour > 0){
+                        $checktime = Carbon::createFromFormat('Y-m-d H:i:s', $value->punch_time)->addHours(6); // check time means punch time 
+                    }else{
+                        $checktime = date('Y-m-d H:i:s', strtotime($value->punch_time));
+                    }
+                    $as_info = $getEmployees[$userId]??'';
+                    $attHis = [];
+                    if($as_info !='' && $checktime != null && $as_info->as_status == 1){
+                        // attendance job process
+                        $queue = [];
+                        $queue['checktime'] = $checktime;
+                        $queue['as_info'] = $as_info;
+                        $queue['unit'] = $unit;
+                        if($connection != '' && isset($value->id)){
+                            $queue['connection'] = $connection;
+                            $queue['connection_att_id'] = $value->id;
+                        }
+                        // check line
+                        $lineInfoEx = explode('$',$value->area_alias);
+                        $lineName = end($lineInfoEx);
+                        $lineId = $getLine[$lineName]??'';
+                        // dd($lineId);
+                        if($lineId == ''){
+                            DB::table('error')->insert(['msg' => 'Att syn line device issue - '.$value->area_alias.' - '.$as_info->as_id.' - '.$as_info->as_unit_id.' - '.$recordDate]);
+                            continue;
+                        }
+                        // dd($lineName);
+                        $recordDate = date("Y-m-d", strtotime($checktime));
+                        // check month close or not
+                        $row['unit_id'] = $as_info->as_unit_id;
+                        $row['month'] = date('m', strtotime($recordDate));
+                        $row['year'] = date('Y', strtotime($recordDate));
+                        $checkLock = monthly_activity_close($row);
+                        if($checkLock == 1){
+                            DB::table('error')->insert(['msg' => 'Att syn issue unit lock - '.$as_info->as_id.' - '.$as_info->as_unit_id.' - '.$recordDate]);
+                            continue;
+                        }
+                        
+                        $attHis['line_id'] = $lineId;
+                        // $attHis['associate_id'] = $as_info->associate_id;
+                        $attHis['as_id'] = $as_info->as_id;
+                        $attHis['designation_id'] = $as_info->as_designation_id;
+                        $attHis['sub_section_id'] = $as_info->as_subsection_id;
+                        $attHis['unit_id'] = $as_info->as_unit_id;
+                        $attHis['in_date'] = $recordDate;
+                        $attHis['raw_data'] = $checktime;
+                        $attHis['unit_id'] = $unit;
+                        // $attHis['device_id'] = $unit;
+                        $rowData[] = $attHis;
+                        $queueAtt = $this->attLineDeviceProcess($attHis);
+                        // dd($queueAtt);
+                    }
+                }
+            }
+            // dd($rowData);
+            
+            return 'success';
+        } catch (\Exception $e) {
+            dd($e->getMessage());
             DB::table('error')->insert(['msg' => 'Att syn unit - '.$unit.' - '.$e->getMessage()]);
             return 'error';
         }
@@ -932,6 +1063,37 @@ class AttendacneSynRepository
         } catch (\Exception $e) {
             DB::table('error')->insert(['msg' => 'Att syn from attendance - '.$e->getMessage()]);
             return 'error';
+        }
+    }
+
+    public function attLineDeviceProcess($rawData='')
+    {
+        // dd($rawData);
+        try {
+            $checkAtt = DB::table('hr_att_line_device')
+                ->where('as_id', $rawData['as_id'])
+                ->where('in_date', $rawData['in_date'])
+                ->where('line_id', $rawData['line_id'])
+                ->orderBy('id', 'desc')
+                ->first();
+            if($checkAtt == null){
+                $rawData['in_time'] = $rawData['raw_data'];
+                unset($rawData['raw_data']);
+                DB::table('hr_att_line_device')
+                    ->insert($rawData);
+            }else{
+                // check update intime/outtime
+                if($checkAtt->in_time > $rawData['raw_data']){
+                    // in update
+                    DB::table('hr_att_line_device')->where('id', $checkAtt->id)->update(['in_time' => $rawData['raw_data']]);
+                }elseif($checkAtt->out_time < $rawData['raw_data']){
+                    // out update
+                    DB::table('hr_att_line_device')->where('id', $checkAtt->id)->update(['out_time' => $rawData['raw_data']]);
+                }
+            }
+            
+        } catch (\Exception $e) {
+            DB::table('error')->insert(['msg' => 'Att line device syn unit - '.$unit.' - as_id'.$rawData['as_id'].' - '.$e->getMessage()]);
         }
     }
 

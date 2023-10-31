@@ -72,6 +72,11 @@ class DayEfficiencyController extends Controller
     {
         $startOfTheMonth = Carbon::parse($fields->production_date)->startOfMonth()->format('Y-m-d');
         $endOfTheMonth = Carbon::parse($fields->production_date)->endOfMonth()->format('Y-m-d');
+        $month = date('m',strtotime($startOfTheMonth));
+        $year = date('Y',strtotime($startOfTheMonth));
+        $capacity_reservation = DB::table('mr_capacity_reservation')->where([['hr_unit_id',$fields->unit_id],['res_month',$month],['res_year',$year]])->first();
+        $unit_cm = $capacity_reservation ? $capacity_reservation->cpm : 0;
+
         $query = DB::table('pt_sewing_daily_line_targets as a')
             ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
             ->leftJoin('hr_floor as b', 'a.hr_floor_id', 'b.hr_floor_id')
@@ -137,9 +142,9 @@ class DayEfficiencyController extends Controller
 
         $line_target_data = $query->groupBy(['group_key', 'order_id', 'po_id']);
 
-        $line_target_data = collect($line_target_data)->map(function ($q) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o) {
-            $q = collect($q)->map(function ($a) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o) {
-                $a = collect($a)->map(function ($r) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o) {
+        $line_target_data = collect($line_target_data)->map(function ($q) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $unit_cm) {
+            $q = collect($q)->map(function ($a) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $unit_cm) {
+                $a = collect($a)->map(function ($r) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $unit_cm) {
                     $d = collect($r[0])->except(['d_p_status', 'd_p_prod_qty']);
                     $status_wise_out_qty = $r->groupBy('d_p_status');
                     $d['buyer'] = isset($r[0]->mr_buyer_b_id) ? $buyers[$r[0]->mr_buyer_b_id]->b_shortname : null;
@@ -157,7 +162,10 @@ class DayEfficiencyController extends Controller
                     $d['out_d_p_prod_qty'] = isset($status_wise_out_qty['Out']) ? $status_wise_out_qty['Out']->sum('d_p_prod_qty') : null;
                     $d['in_d_p_prod_qty'] = isset($status_wise_out_qty['In']) ? $status_wise_out_qty['In']->sum('d_p_prod_qty') : null;
                     $d['efficiency_percentage'] = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((($d['out_d_p_prod_qty'] * $r[0]->stl_smv) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;
-                    $d['line_cost_as_per_cpm'] =  ($r[0]->production_smv != 0 && $r[0]->production_smv != null && $r[0]->production_smv != '') ? (($r[0]->cm / $r[0]->production_smv) * (collect($d['man_hrs'])->sum('calcResMin') / 60) * 60) : 0;
+                    $d['cpm'] = $unit_cm;
+                    $d['line_cost_as_per_cpm'] = number_format(($d['total_man_hrs'] ?? 0) * 60 * $unit_cm,2,'.','');
+                    // dd($d);
+                    // $d['line_cost_as_per_cpm'] =  ($r[0]->production_smv != 0 && $r[0]->production_smv != null && $r[0]->production_smv != '') ? (($r[0]->cm / $r[0]->production_smv) * (collect($d['man_hrs'])->sum('calcResMin') / 60) * 60) : 0;
                     if (isset($r[0]->po_id) && $r[0]->po_id != '') {
                         $line_loading_plan_data = $line_loading_plan_l_p[$r[0]->hr_line_id][$r[0]->po_no] ?? null;
                         if ($line_loading_plan_data == null) {
@@ -173,6 +181,7 @@ class DayEfficiencyController extends Controller
             })->values();
             return $q;
         })->values();
+        // dd($line_target_data);
         $data['value'] = $line_target_data;
         $data['unit_name'] = isset($fields->unit_id) ? unit_by_id()[$fields->unit_id]['hr_unit_short_name'] : null;
         $data['production_date'] = $fields->production_date;

@@ -27,7 +27,7 @@
                 </div>
             </div>
             <div class="report-section-fixed">
-                <div class="table-responsive" id="printArea">
+                <div id="printArea"  style="max-height: calc(100vh - 185px);overflow: auto;">
                     <table class="table table-bordered table-hover table-head table-sm" border="1" cellpadding="5">
                         <thead>
                             <tr>
@@ -53,7 +53,7 @@
                                 <th class="sticky-head2 bg-primary text-white" style="text-align: center;">SHIP</th>
                             </tr>
                         </thead>
-                        <tbody style="height: calc(100vh - 185px);overflow: auto;">
+                        <tbody>
                             <template v-if="resultData.orders.length > 0">
                                 <tr v-for="(order,i) in resultData.orders" :key="i">
                                     <td style="text-align: center;">{{ i+1 }}</td>
@@ -66,11 +66,11 @@
                                     <td style="text-align: center;">{{ order.order_delivery_date }}</td>
                                     <td style="text-align: center;">{{ order.order_qty }}</td>
                                     <td style="text-align: center;">{{ resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_cutting !== null ? resultData.order_po[order.order_id]?.po_cutting : 0 }}</td>
-                                    <td style="text-align: center;">{{ resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_sewing !== null ? resultData.order_po[order.order_id]?.po_sewing : 0 }}</td>
-                                    <td style="text-align: center;">{{ resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_wash !== null ? resultData.order_po[order.order_id]?.po_wash : 0 }}</td>
-                                    <td style="text-align: center;">{{ resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_finishing !== null ? resultData.order_po[order.order_id]?.po_finishing : 0 }}</td>
-                                    <td style="text-align: center;">{{ resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_packing !== null ? resultData.order_po[order.order_id]?.po_packing : 0 }}</td>
-                                    <td style="text-align: center;">{{ resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_ship_qty !== null ? resultData.order_po[order.order_id]?.po_ship_qty : 0 }}</td>
+                                    <td style="text-align: center;" :style="parseFloat(resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_sewing !== null ? resultData.order_po[order.order_id]?.po_sewing : 0) > parseFloat(resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_cutting !== null ? resultData.order_po[order.order_id]?.po_cutting : 0) ? 'background:#ffc8c8;' : ''">{{ resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_sewing !== null ? resultData.order_po[order.order_id]?.po_sewing : 0 }}</td>
+                                    <td style="text-align: center;" :style="parseFloat(resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_wash !== null ? resultData.order_po[order.order_id]?.po_wash : 0) > parseFloat(resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_sewing !== null ? resultData.order_po[order.order_id]?.po_sewing : 0) ? 'background:#ffc8c8;' : ''">{{ resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_wash !== null ? resultData.order_po[order.order_id]?.po_wash : 0 }}</td>
+                                    <td style="text-align: center;" :style="parseFloat(resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_finishing !== null ? resultData.order_po[order.order_id]?.po_finishing : 0) > parseFloat(resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_wash !== null ? resultData.order_po[order.order_id]?.po_wash : 0) ? 'background:#ffc8c8;' : ''">{{ resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_finishing !== null ? resultData.order_po[order.order_id]?.po_finishing : 0 }}</td>
+                                    <td style="text-align: center;" :style="parseFloat(resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_packing !== null ? resultData.order_po[order.order_id]?.po_packing : 0) > parseFloat(resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_finishing !== null ? resultData.order_po[order.order_id]?.po_finishing : 0) ? 'background:#ffc8c8;' : ''">{{ resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_packing !== null ? resultData.order_po[order.order_id]?.po_packing : 0 }}</td>
+                                    <td style="text-align: center;" :style="parseFloat(resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_ship_qty !== null ? resultData.order_po[order.order_id]?.po_ship_qty : 0) > parseFloat(resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_packing !== null ? resultData.order_po[order.order_id]?.po_packing : 0) ? 'background:#ffc8c8;' : ''">{{ resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.po_ship_qty !== null ? resultData.order_po[order.order_id]?.po_ship_qty : 0 }}</td>
                                     <td style="text-align: center;">{{ resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.sales_qty !== null ? resultData.order_po[order.order_id]?.sales_qty : 0 }}</td>
                                     <td style="text-align: right;">{{ resultData.order_po.hasOwnProperty(order.order_id) && resultData.order_po[order.order_id]?.sales_value !== null ? resultData.order_po[order.order_id]?.sales_value : '0.00' }}</td>
                                 </tr>
@@ -270,194 +270,41 @@
                                     </div>
                                 </div>
                                 <br>
-                                <div class="panel col-md-12">
-                                    <div class="panel-heading font-weight-bold" style="background: #089bab;color: white;height:40px;padding-top:10px;">PI Information</div>
+                                <div class="panel col-md-12" style="position: relative;">
+                                    <div class="custom-heading font-weight-bold">PI Information</div>
                                     <div class="panel-body" style="border:1px solid #dee2e6;">
                                         <template v-if="Object.values(itemDetails.pi_details).length > 0">
-                                            <template v-for="(pi,i) in Object.values(itemDetails.pi_details)">
-                                                <div class="col-md-12 py-2" :key="i" style="display:flex;flex-wrap:wrap;justify-content:space-between;border: 1px solid #dee2e6;">
-                                                    <div><b>PI No:</b>{{ pi.pi_no }}</div>
-                                                    <div><b>Supplier:</b>{{ pi.sup_name }}</div>
-                                                </div>
-                                                <template v-for="(item,j) in pi.items">
-                                                    <template v-if="item.item_name == 'Zipper' || item.item_name == 'Hidden Zipper' || item.item_name == 'Drawcord' || item.item_name == 'Draw Cord'">
-                                                        <table class="table table-sm table-bordered table-hover mb-3" style="display: table" :key="i+'_'+j">
-                                                            <thead>
-                                                                <tr class="sticky-top">
-                                                                    <th scope="col" class="font-weight-bold text-center">Tape Color</th>
-                                                                    <th scope="col" class="font-weight-bold text-center">Size Measurement</th>
-                                                                    <th scope="col" class="font-weight-bold text-center">Teeth Color</th>
-                                                                    <th scope="col" class="font-weight-bold text-center">Puller Color</th>
-                                                                    <th scope="col" class="font-weight-bold text-center">Qty</th>
-                                                                    <th scope="col" class="font-weight-bold text-right">Value</th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody>
-                                                                <template v-for="(d,dk) in item.size_details">
-                                                                    <tr :key="i+'_'+j+'_'+dk" class="sticky-heading-2">
-                                                                        <td colspan="6" style="vertical-align: top !important;"> <span v-if="item.mr_buyer_b_id === '68'">{{ d.clr_name }} | {{ d.pc_nine }}</span> <span v-else>{{ d.clr_name }}</span></td>
-                                                                    </tr>
-                                                                    <template v-for="(t, tk) in d.tape">
-                                                                        <template v-for="(s, sk) in t.sizes">
-                                                                            <tr :key="dk+'_'+tk+'_'+sk">
-                                                                                <td class="text-center" v-if="sk === 0" :rowspan="t.rowSpan" style="vertical-align: top !important;padding-top: 15px;">
-                                                                                    {{t.tape_color}}
-                                                                                </td>
-                                                                                <td class="text-center">{{s.size_length}}</td>
-                                                                                <td>{{s.teeth_color}}</td>
-                                                                                <td>{{s.puller_color}}</td>
-                                                                                <td class="text-center">{{s.pi_qty}}</td>
-                                                                                <td class="text-right">{{ s.pi_value }}</td>
-                                                                            </tr>
-                                                                        </template>
-                                                                        <tr :key="i+'_'+j+'_'+tk+'_total'">
-                                                                            <td colspan="4">Total</td>
-                                                                            <td class="text-center">
-                                                                                {{ t.tape_qty }}
-                                                                            </td>
-                                                                            <td class="text-right">
-                                                                                {{ t.tape_value }}
-                                                                            </td>
-                                                                        </tr>
-                                                                    </template>
-                                                                </template>
-                                                                <tr :key="i+'_'+j+'_total'">
-                                                                    <td colspan="4" class=" font-weight-bold">Total</td>
-                                                                    <td class="text-center  font-weight-bold">
-                                                                        {{ item.pi_qty }}
-                                                                    </td>
-                                                                    <td class="text-right  font-weight-bold">
-                                                                        {{ item.pi_value }}
-                                                                    </td>
-                                                                </tr>
-                                                            </tbody>
-                                                        </table>
+                                            <table class="table table-bordered table-sm">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="text-center">SL</th>
+                                                        <th class="text-center">PI NO</th>
+                                                        <th class="text-center">PI Date</th>
+                                                        <th class="text-center">Supplier</th>
+                                                        <th class="text-center">Qty</th>
+                                                        <th class="text-center">Value</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <template v-for="(pi,i) in Object.values(itemDetails.pi_details)">
+                                                    <tr :key="i">
+                                                        <td class="text-center">{{ i+1 }}</td>
+                                                        <td class="text-center">{{ pi.pi_no }}</td>
+                                                        <td class="text-center">{{ pi.pi_date }}</td>
+                                                        <td class="text-center">{{ pi.sup_name }}</td>
+                                                        <td class="text-center">{{ pi.pi_qty }}</td>
+                                                        <td class="text-right">{{ pi.pi_value }}</td>
+                                                    </tr>
                                                     </template>
-                                                    <template v-else-if="item.item_name == 'Thread' || item.item_name == 'D-core'">
-                                                        <table class="table table-sm table-bordered table-hover mb-3" style="display: table" :key="i+'_'+j">
-                                                            <thead>
-                                                                <tr class="sticky-top">
-                                                                    <th scope="col" class="font-weight-bold text-center">Color</th>
-                                                                    <th scope="col" class="font-weight-bold text-center">Shade</th>
-                                                                    <th scope="col" class="font-weight-bold text-center">Remarks</th>
-                                                                    <th scope="col" class="font-weight-bold text-center">Brand</th>
-                                                                    <th scope="col" class="font-weight-bold text-center">Tex</th>
-                                                                    <th scope="col" class="font-weight-bold text-center">Qty</th>
-                                                                    <th scope="col" class="font-weight-bold text-center">Value</th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody>
-                                                                <template v-for="(d,dk) in item.size_details">
-                                                                    <template v-for="(t, tk) in d.shades">
-                                                                        <template v-for="(s, sk) in t.texes">
-                                                                            <tr :key="i+'_'+j+'_'+dk+'_'+tk+'_'+sk">
-                                                                                <td class="text-center" v-if="sk === 0 && tk === 0" :rowspan="d.rowSpan" style="vertical-align: top !important;">
-                                                                                    <template v-if="d.clr_name">
-                                                                                        <span v-if="item.mr_buyer_b_id === '68'">{{ d.clr_name }} | {{ d.pc_nine }}</span>
-                                                                                        <span v-else>{{ d.clr_name }}</span>
-                                                                                    </template>
+                                                </tbody>
+                                            </table>
 
-                                                                                </td>
-                                                                                <td class="text-center" v-if="sk === 0" :rowspan="t.rowSpan" style="vertical-align: top !important;padding-top: 15px;">
-                                                                                    {{t.shade_name}}
-                                                                                </td>
-                                                                                <td class="text-center" v-if="sk === 0" :rowspan="t.rowSpan" style="vertical-align: top !important;padding-top: 15px;">
-                                                                                    {{t.remarks}}
-                                                                                </td>
-
-                                                                                <td class="text-center">{{s.brand_name}}</td>
-                                                                                <td class="text-center">{{s.tex_name}} ({{s.length}}M)</td>
-                                                                                <td class="text-center">{{s.pi_qty}}</td>
-                                                                                <td class="text-right">{{ s.pi_value }}</td>
-                                                                            </tr>
-                                                                        </template>
-                                                                    </template>
-                                                                </template>
-                                                                <tr :key="i+'_'+j+'_total'">
-                                                                    <td colspan="5" class="font-weight-bold">Total</td>
-                                                                    <td class="text-center font-weight-bold">
-                                                                        {{ item.pi_qty }}
-                                                                    </td>
-                                                                    <td class="text-right font-weight-bold">
-                                                                        {{ item.pi_value }}
-                                                                    </td>
-                                                                </tr>
-                                                            </tbody>
-                                                        </table>
-                                                    </template>
-                                                    <template v-else>
-                                                        <template v-if="item.size_details.length">
-                                                            <table class="table table-sm table-bordered table-hover mb-3" style="display: table" :key="i+'_'+j">
-                                                                <thead>
-                                                                    <tr class="sticky-top">
-                                                                        <th scope="col" class="font-weight-bold text-center" width="30%">Item</th>
-                                                                        <th scope="col" class="font-weight-bold text-center" width="15%" v-if="parseInt(item.depends_on) == 1 || parseInt(item.depends_on) == 3 || parseInt(item.depends_on) == 5">Color</th>
-                                                                        <th scope="col" class="font-weight-bold text-center" width="15%" v-if="parseInt(item.depends_on) == 2 || parseInt(item.depends_on) == 3 || parseInt(item.depends_on) == 5">Size</th>
-                                                                        <th scope="col" class="font-weight-bold text-center" width="10%">UOM</th>
-                                                                        <th scope="col" class="font-weight-bold text-center" width="10%">Qty</th>
-                                                                        <th scope="col" class="font-weight-bold text-center" width="15%">Value</th>
-                                                                    </tr>
-                                                                </thead>
-                                                                <tbody>
-                                                                    <tr v-for="(s,sk)  in item.size_details" :key="i+'_'+j+'_'+sk">
-                                                                        <td class="text-center" width="30%" v-if="sk === 0" :rowspan="item.rowSpan" style="vertical-align: top !important;">{{item.item_name}}</td>
-                                                                        <td class="text-center" width="15%"  v-if="parseInt(item.depends_on) == 1 || parseInt(item.depends_on) == 3 || parseInt(item.depends_on) == 5">
-                                                                            <template v-if="s.clr_name">
-                                                                                <span v-if="item.mr_buyer_b_id === '68'">{{ s.clr_name }} | {{ s.pc_nine }}</span>
-                                                                                <span v-else>{{ s.clr_name }}</span>
-                                                                            </template>
-                                                                        </td>
-                                                                        <td width="15%" class="text-center" v-if="parseInt(item.depends_on) == 2 || parseInt(item.depends_on) == 3 || parseInt(item.depends_on) == 5">{{s.size_name}}</td>
-                                                                        <td width="10%" class="text-center">{{ s.uom_name }}</td>
-                                                                        <td width="10%" class="text-center">{{ s.pi_qty }}</td>
-                                                                        <td width="15%" class="text-right">{{ s.pi_value }}</td>
-                                                                        
-                                                                    </tr>
-                                                                    <tr :key="i+'_'+j+'_total'">
-                                                                        <td colspan="3" class="font-weight-bold">Total</td>
-                                                                        <td class="text-center font-weight-bold">
-                                                                            {{ item.pi_qty }}
-                                                                        </td>
-                                                                        <td class="text-right font-weight-bold">
-                                                                            {{ item.pi_value }}
-                                                                        </td>
-                                                                    </tr>
-                                                                </tbody>
-                                                            </table>
-                                                        </template>
-                                                        <template v-else>
-                                                            <table class="table table-sm table-bordered table-hover mb-3" style="display: table" :key="i+'_'+j">
-                                                                <thead>
-                                                                    <tr class="sticky-top">
-                                                                        <th scope="col" class="font-weight-bold text-center" width="45%">Item</th>
-                                                                        <th scope="col" class="font-weight-bold text-center" width="10%">UOM</th>
-                                                                        <th scope="col" class="font-weight-bold text-center" width="10%">Qty</th>
-                                                                        <th scope="col" class="font-weight-bold text-center" width="15%">Value</th>
-                                                                    </tr>
-                                                                </thead>
-                                                                <tbody>
-                                                                    <tr>
-                                                                        <td width="45%" class="text-center">{{item.item_name}}</td>
-                                                                        <td width="10%" class="text-center">{{item.uom_name}}</td>
-                                                                        <td width="10%" class="text-center">{{item.pi_qty}}</td>
-                                                                        <td class="text-right">{{ item.pi_value }}</td>
-                                                                    </tr>
-                                                                    <!-- <tr v-if="i+1 === Object.keys(data).length">
-                                                                        <th scope="col" class="bg-primary" colspan="3">Total</th>
-                                                                        <th scope="col" class="bg-primary text-center"> {{ data_total_receive_qty }}</th>
-                                                                    </tr> -->
-                                                                </tbody>
-                                                            </table>
-                                                        </template>
-                                                    </template>
-                                                </template>
-                                            </template>
                                         </template>
                                     </div>
                                 </div>
-                               
-                                <div class="panel col-md-12">
-                                    <div class="panel-heading font-weight-bold" style="background: #089bab;color: white;height:40px;padding-top:10px;">BTB Information</div>
+
+                                <div class="panel col-md-12" style="position:relative;">
+                                    <div class="custom-heading font-weight-bold">BTB Information</div>
                                     <div class="panel-body" style="border:1px solid #dee2e6;">
                                         <table class="table table-sm table-bordered custom-table">
                                             <thead>
@@ -493,8 +340,8 @@
                                     </div>
                                 </div>
 
-                                <div class="panel col-md-12">
-                                    <div class="panel-heading font-weight-bold" style="background: #089bab;color: white;height:40px;padding-top:10px;">Consignment Information</div>
+                                <div class="panel col-md-12" style="position:relative;">
+                                    <div class="custom-heading font-weight-bold">Consignment Information</div>
                                     <div class="panel-body" style="border:1px solid #dee2e6;">
                                         <table class="table table-sm table-bordered custom-table">
                                             <thead>
@@ -526,203 +373,60 @@
                                     </div>
                                 </div>
 
-                                <div class="panel col-md-12">
-                                    <div class="panel-heading font-weight-bold" style="background: #089bab;color: white;height:40px;padding-top:10px;">Store Information</div>
+                                <div class="panel col-md-12" style="position:relative;">
+                                    <div class="custom-heading font-weight-bold">Inventory Information</div>
                                     <div class="panel-body" style="border:1px solid #dee2e6;">
                                         <div class="col-md-12 table-responsive" v-if="itemData.category === 'Fabric'">
                                             <table class="table table-sm table-bordered custom-table">
                                                 <thead>
                                                     <th style="text-align:center;" class="font-weight-bold child-sticky-head">SL</th>
-                                                    <th style="text-align:center;" class="font-weight-bold child-sticky-head">BUYER</th>
-                                                    <th style="text-align:center;" class="font-weight-bold child-sticky-head">SUPPLIER</th>
-                                                    <th style="text-align:center;" class="font-weight-bold child-sticky-head">INVIOCE NO</th>
                                                     <th style="text-align:center;" class="font-weight-bold child-sticky-head">CHALLAN NO</th>
-                                                    <th style="text-align:center;" class="font-weight-bold child-sticky-head">COLOR</th>
-                                                    <th style="text-align:center;" class="font-weight-bold child-sticky-head">ARTICLE</th>
-                                                    <th style="text-align:center;" class="font-weight-bold child-sticky-head">PACKAGE QTY</th>
-                                                    <th style="text-align:center;" class="font-weight-bold child-sticky-head">TOTAL ROLL</th>
-                                                    <th style="text-align:center;" class="font-weight-bold child-sticky-head">TOTAL INVOICE YDS</th>
+                                                    <th style="text-align:center;" class="font-weight-bold child-sticky-head">DATE</th>
+                                                    <th style="text-align:center;" class="font-weight-bold child-sticky-head">QTY</th>
+                                                    <th style="text-align:center;" class="font-weight-bold child-sticky-head">ROLL</th>
+                                                    <th style="text-align:center;" class="font-weight-bold child-sticky-head">VALUE</th>
                                                 </thead>
                                                 <tbody>
-                                                    <template v-if="Object.values(itemDetails.fabric_inspection).length > 0">
-                                                            <tr v-for="(item,i) in Object.values(itemDetails.fabric_inspection)" :key="i">
-                                                                <td style="text-align:center;">{{ i+1 }}</td>
-                                                                <td style="text-align:center;">{{ item.b_name }}</td>
-                                                                <td style="text-align:center;">{{ item.sup_name }}</td>
-                                                                <td style="text-align:center;">{{ item.inv_no }}</td>
-                                                                <td style="text-align:center;">{{ item.challan_no }}</td>
-                                                                <td style="text-align:center;">{{ item.ref_clr_name }}</td>
-                                                                <td style="text-align:center;">{{ item.art_name }}</td>
-                                                                <td style="text-align:center;">{{ item.package }}</td>
-                                                                <td style="text-align:center;">{{ item.total_roll }}</td>
-                                                                <td style="text-align:center;">{{ item.total_inv_yds }}</td>
-                                                            </tr>
+                                                    <template v-if="Object.values(itemDetails.store_info).length > 0">
+                                                        <tr v-for="(item,i) in Object.values(itemDetails.store_info)" :key="i">
+                                                            <td style="text-align:center;">{{ i+1 }}</td>
+                                                            <td style="text-align:center;">{{ item.challan_no }}</td>
+                                                            <td style="text-align:center;">{{ item.receive_date }}</td>
+                                                            <td style="text-align:center;">{{ item.receive_qty }}</td>
+                                                            <td style="text-align:center;">{{ item.roll_qty }}</td>
+                                                            <td style="text-align:center;">{{ parseFloat(item.receive_value) > 0 ? item.receive_value : item.dreceive_value }}</td>
+                                                        </tr>
                                                     </template>
                                                     <template v-else>
-                                                        <tr><td colspan="10" class="text-center text-danger">No Data Found</td></tr>
+                                                        <tr><td colspan="6" class="text-center text-danger">No Data Found</td></tr>
                                                     </template>
                                                 </tbody>
                                             </table>
                                         </div>
                                         <div class="col-md-12 table-responsive" v-else>
-                                            <template v-if="Object.values(itemDetails.accessories_info).length > 0">
-                                                <template v-for="(gi,i) in Object.values(itemDetails.accessories_info)">
-                                                    <div class="col-md-12 py-3" :key="i" style="border: 1px solid #dee2e6;"><b>Challan No:</b>{{ gi.challan_no }}</div>
-                                                    <template v-for="(item,j) in gi.items">
-                                                        <template v-if="item.item_name == 'Zipper' || item.item_name == 'Hidden Zipper' || item.item_name == 'Drawcord' || item.item_name == 'Draw Cord'">
-                                                            <table class="table table-sm table-bordered table-hover mb-3" style="display: table" :key="i+'_'+j">
-                                                                <thead>
-                                                                    <tr class="sticky-top">
-                                                                        <th scope="col" class="font-weight-bold text-center">Tape Color</th>
-                                                                        <th scope="col" class="font-weight-bold text-center">Size Measurement</th>
-                                                                        <th scope="col" class="font-weight-bold text-center">Teeth Color</th>
-                                                                        <th scope="col" class="font-weight-bold text-center">Puller Color</th>
-                                                                        <th scope="col" class="font-weight-bold text-center">Qty</th>
-                                                                        <th scope="col" class="font-weight-bold text-center"> Receive Qty</th>
-                                                                        <th scope="col" class="font-weight-bold text-right"> Receive Value</th>
-                                                                    </tr>
-                                                                </thead>
-                                                                <tbody>
-                                                                    <template v-for="(d,dk) in item.size_details">
-                                                                        <tr :key="i+'_'+j+'_'+dk" class="sticky-heading-2">
-                                                                            <td colspan="7" style="vertical-align: top !important;"> <span v-if="item.mr_buyer_b_id === '68'">{{ d.clr_name }} | {{ d.pc_nine }}</span> <span v-else>{{ d.clr_name }}</span> | PI NO: {{d.tape[0].sizes[0].pi_no ?? null }}</td>
-                                                                        </tr>
-                                                                        <template v-for="(t, tk) in d.tape">
-                                                                            <template v-for="(s, sk) in t.sizes">
-                                                                                <tr :key="dk+'_'+tk+'_'+sk">
-                                                                                    <td class="text-center" v-if="sk === 0" :rowspan="t.rowSpan" style="vertical-align: top !important;padding-top: 15px;">
-                                                                                        {{t.tape_color}}
-                                                                                    </td>
-                                                                                    <td class="text-center">{{s.size_length}}</td>
-                                                                                    <td>{{s.teeth_color}}</td>
-                                                                                    <td>{{s.puller_color}}</td>
-                                                                                    <td class="text-center">{{s.pi_qty}}</td>
-                                                                                    <td class="text-center">{{ s.receive_qty }}</td>
-                                                                                    <td class="text-right">{{ s.imp_value ? s.imp_value : s.pi_value }}</td>
-                                                                                </tr>
-                                                                            </template>
-                                                                            <tr :key="i+'_'+j+'_total'">
-                                                                                <td colspan="5" class="font-weight-bold">Total</td>
-                                                                                <td class="text-center font-weight-bold">
-                                                                                    {{ t.total_receive_qty }}
-                                                                                </td>
-                                                                                <td></td>
-                                                                            </tr>
-                                                                        </template>
-                                                                    </template>
-
-                                                                </tbody>
-                                                            </table>
-                                                        </template>
-                                                        <template v-else-if="item.item_name == 'Thread' || item.item_name == 'D-core'">
-                                                            <table class="table table-sm table-bordered table-hover mb-3" style="display: table" :key="i+'_'+j">
-                                                                <thead>
-                                                                    <tr class="sticky-top">
-                                                                        <th scope="col" class="font-weight-bold text-center">Color</th>
-                                                                        <th scope="col" class="font-weight-bold text-center">Shade</th>
-                                                                        <th scope="col" class="font-weight-bold text-center">Remarks</th>
-                                                                        <th scope="col" class="font-weight-bold text-center">Brand</th>
-                                                                        <th scope="col" class="font-weight-bold text-center">Tex</th>
-                                                                        <th scope="col" class="font-weight-bold text-center">Qty</th>
-                                                                        <th scope="col" class="font-weight-bold text-center"> Receive Qty</th>
-                                                                        <th scope="col" class="font-weight-bold text-right"> Receive Value</th>
-                                                                    </tr>
-                                                                </thead>
-                                                                <tbody>
-                                                                    <template v-for="(d,dk) in item.size_details">
-                                                                        <template v-for="(t, tk) in d.shades">
-                                                                            <template v-for="(s, sk) in t.texes">
-                                                                                <tr :key="i+'_'+j+'_'+dk+'_'+tk+'_'+sk">
-                                                                                    <td class="text-center" v-if="sk === 0 && tk === 0" :rowspan="d.rowSpan" style="vertical-align: top !important;">
-                                                                                        <template v-if="d.clr_name">
-                                                                                            <span v-if="item.mr_buyer_b_id === '68'">{{ d.clr_name }} | {{ d.pc_nine }}</span>
-                                                                                            <span v-else>{{ d.clr_name }}</span>
-                                                                                        </template>
-
-                                                                                    </td>
-                                                                                    <td class="text-center" v-if="sk === 0" :rowspan="t.rowSpan" style="vertical-align: top !important;padding-top: 15px;">
-                                                                                        {{t.shade_name}}
-                                                                                    </td>
-                                                                                    <td class="text-center" v-if="sk === 0" :rowspan="t.rowSpan" style="vertical-align: top !important;padding-top: 15px;">
-                                                                                        {{t.remarks}}
-                                                                                    </td>
-
-                                                                                    <td class="text-center">{{s.brand}}</td>
-                                                                                    <td class="text-center">{{s.tex_name}} ({{s.length}}M)</td>
-                                                                                    <td class="text-center">{{s.pi_qty}}</td>
-                                                                                    <td class="text-center">{{ s.receive_qty }}</td>
-                                                                                    <td class="text-right">{{ s.imp_value ? s.imp_value : s.pi_value }}</td>
-                                                                                </tr>
-                                                                            </template>
-                                                                        </template>
-                                                                    </template>
-
-                                                                </tbody>
-                                                            </table>
-                                                        </template>
-                                                        <template v-else>
-                                                            <template v-if="item.size_details.length">
-                                                                <table class="table table-sm table-bordered table-hover mb-3" style="display: table" :key="i+'_'+j">
-                                                                    <thead>
-                                                                        <tr class="sticky-top">
-                                                                            <th scope="col" class="font-weight-bold text-center" width="30%">Item</th>
-                                                                            <th scope="col" class="font-weight-bold text-center" width="15%" v-if="parseInt(item.depends_on) == 1 || parseInt(item.depends_on) == 3 || parseInt(item.depends_on) == 5">Color</th>
-                                                                            <th scope="col" class="font-weight-bold text-center" width="15%" v-if="parseInt(item.depends_on) == 2 || parseInt(item.depends_on) == 3 || parseInt(item.depends_on) == 5">Size</th>
-                                                                            <th scope="col" class="font-weight-bold text-center" width="10%">UOM</th>
-                                                                            <th scope="col" class="font-weight-bold text-center" width="10%">Qty</th>
-                                                                            <th scope="col" class="font-weight-bold text-center" width="15%"> Receive Qty</th>
-                                                                            <th scope="col" class="font-weight-bold text-right"> Receive Value</th>
-                                                                        </tr>
-                                                                    </thead>
-                                                                    <tbody>
-                                                                        <tr v-for="(s,sk)  in item.size_details" :key="i+'_'+j+'_'+sk">
-                                                                            <td class="text-center" width="30%" v-if="sk === 0" :rowspan="item.rowSpan" style="vertical-align: top !important;">{{item.item_name}}</td>
-                                                                            <td class="text-center" width="15%"  v-if="parseInt(item.depends_on) == 1 || parseInt(item.depends_on) == 3 || parseInt(item.depends_on) == 5">
-                                                                                <template v-if="s.clr_name">
-                                                                                    <span v-if="item.mr_buyer_b_id === '68'">{{ s.clr_name }} | {{ s.pc_nine }}</span>
-                                                                                    <span v-else>{{ s.clr_name }}</span>
-                                                                                </template>
-                                                                            </td>
-                                                                            <td width="15%" class="text-center" v-if="parseInt(item.depends_on) == 2 || parseInt(item.depends_on) == 3 || parseInt(item.depends_on) == 5">{{s.size_name}}</td>
-                                                                            <td width="10%" class="text-center">{{ s.uom_name }}</td>
-                                                                            <td width="10%" class="text-center">{{ s.pi_qty }}</td>
-                                                                            <td width="15%" class="text-center">{{ s.receive_qty }}</td>
-                                                                            <td width="15%" class="text-right">{{ s.imp_value ? s.imp_value : s.pi_value }}</td>
-                                                                            
-                                                                        </tr>
-                                                                    </tbody>
-                                                                </table>
-                                                            </template>
-                                                            <template v-else>
-                                                                <table class="table table-sm table-bordered table-hover mb-3" style="display: table" :key="i+'_'+j">
-                                                                    <thead>
-                                                                        <tr class="sticky-top">
-                                                                            <th scope="col" class="font-weight-bold text-center" width="45%">Item</th>
-                                                                            <th scope="col" class="font-weight-bold text-center" width="10%">UOM</th>
-                                                                            <th scope="col" class="font-weight-bold text-center" width="10%">Qty</th>
-                                                                            <th scope="col" class="font-weight-bold text-center" width="15%"> Receive Qty</th>
-                                                                            <th scope="col" class="font-weight-bold text-right"> Receive Value</th>
-                                                                        </tr>
-                                                                    </thead>
-                                                                    <tbody>
-                                                                        <tr>
-                                                                            <td width="45%" class="text-center">{{item.item_name}}</td>
-                                                                            <td width="10%" class="text-center">{{item.uom_name}}</td>
-                                                                            <td width="10%" class="text-center">{{item.pi_qty}}</td>
-                                                                            <td class="text-center">{{ item.receive_qty }}</td>
-                                                                            <td class="text-right">{{ item.imp_value ? item.imp_value : item.pi_value }}</td>
-                                                                        </tr>
-                                                                        <!-- <tr v-if="i+1 === Object.keys(data).length">
-                                                                            <th scope="col" class="bg-primary" colspan="3">Total</th>
-                                                                            <th scope="col" class="bg-primary text-center"> {{ data_total_receive_qty }}</th>
-                                                                        </tr> -->
-                                                                    </tbody>
-                                                                </table>
-                                                            </template>
-                                                        </template>
+                                            <table class="table table-sm table-bordered custom-table">
+                                                <thead>
+                                                    <th style="text-align:center;" class="font-weight-bold child-sticky-head">SL</th>
+                                                    <th style="text-align:center;" class="font-weight-bold child-sticky-head">CHALLAN NO</th>
+                                                    <th style="text-align:center;" class="font-weight-bold child-sticky-head">DATE</th>
+                                                    <th style="text-align:center;" class="font-weight-bold child-sticky-head">QTY</th>
+                                                    <th style="text-align:center;" class="font-weight-bold child-sticky-head">VALUE</th>
+                                                </thead>
+                                                <tbody>
+                                                    <template v-if="Object.values(itemDetails.store_info).length > 0">
+                                                        <tr v-for="(item,i) in Object.values(itemDetails.store_info)" :key="i">
+                                                            <td style="text-align:center;">{{ i+1 }}</td>
+                                                            <td style="text-align:center;">{{ item.challan_no }}</td>
+                                                            <td style="text-align:center;">{{ item.receive_date }}</td>
+                                                            <td style="text-align:center;">{{ item.receive_qty }}</td>
+                                                            <td style="text-align:center;">{{ parseFloat(item.receive_value) > 0 ? item.receive_value : item.dreceive_value }}</td>
+                                                        </tr>
                                                     </template>
-                                                </template>
-                                            </template>
+                                                    <template v-else>
+                                                        <tr><td colspan="5" class="text-center text-danger">No Data Found</td></tr>
+                                                    </template>
+                                                </tbody>
+                                            </table>
                                         </div>
                                     </div>
                                 </div>
@@ -815,7 +519,7 @@ export default {
             this.type = type;//1=PI,2=BTB,3=Consignment,4=Gate In Details
             let flag = false;
             let data = {pi_ids:[],import_child_pi_ids:[],gate_in_details_id:[],bom_id:item.id,type:type,category:item.category};
-            
+
             if(parseInt(this.orderBomData.pi_details.hasOwnProperty(item.id) && this.orderBomData.pi_details[item.id]?.pi_qty !== null ? this.orderBomData.pi_details[item.id]?.pi_qty : 0) > 0)
             {
                 data.pi_ids = this.orderBomData.pi_details[item.id]?.pi_id;
@@ -830,7 +534,7 @@ export default {
             {
                 data.gate_in_details_id = this.orderBomData.pi_details[item.id]?.gate_in_details_id;
             }
-           
+
             if(!flag)
             {
                 this.itemLoader = true;
@@ -856,11 +560,11 @@ export default {
     top:0 !important;
     z-index:999;
 } */
-/* .sticky-head2{
-    position: sticky !important;
-    top:50 !important;
+.sticky-head2{
+    position: sticky;
+    top:30px !important;
     z-index:999;
-} */
+}
 .report-section-fixed {
     height: calc(100vh - 185px);
     padding-bottom: 10px;
@@ -911,5 +615,13 @@ export default {
         position: sticky !important;
         top:0 !important;
         z-index:999;
+    }
+    .custom-heading{
+        position: absolute;
+        top: -10px;
+        left: 35px;
+        background: white;
+        font-weight: bold;
+        padding: 0 5px;
     }
 </style>

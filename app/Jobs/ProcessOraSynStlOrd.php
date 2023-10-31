@@ -156,7 +156,7 @@ class ProcessOraSynStlOrd implements ShouldQueue
             }
             return "success";
         } catch (\Exception $e) {
-            DB::table('error_ora_syn')->insert(['msg'=> 'Oracle order Update auto issue '.$orderId.' '.$e->getMessage()]);
+            DB::table('error_ora_syn')->insert(['msg'=> 'Oracle order Update auto issue  '.$e->getMessage()]);
             return 'error';
         }
     }

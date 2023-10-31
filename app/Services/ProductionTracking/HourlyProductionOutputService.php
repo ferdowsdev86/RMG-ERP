@@ -240,45 +240,97 @@ class HourlyProductionOutputService extends BaseService
     {
         DB::beginTransaction();
         try {
-            $dailyProductionId = intval($request['daily_production_id']);
-            $nthHr = $this->detectNthHour();
-            
-            $hourlyProduction = HourlyProductionOutput::where('daily_production_id', $dailyProductionId)
-                                    ->where('nth_hour', $nthHr)
-                                    ->where('hr_line_id', $request['line_id'])
-                                    ->where('production_date', $request['production_date']);
+            $flag = 0;
+            if(isset($request['type'])){
+                // check pass or reject
+                $checkAction = DB::table('pt_prod_defect')
+                    ->where('daily_production_id', $request['daily_production_id'])
+                    ->where('production_date', $request['production_date'])
+                    ->where('po_id', $request['po_id'])
+                    ->where('group_key', $request['group_key'])
+                    ->where('type', 2)
+                    ->exists();
+                // dd($checkAction);
+                if($checkAction){
+                    $data['type'] = 'error';
+                    $data['message'] = "This PO already rejected!";
+                    return $data;
+                }
+                $checkAction = DB::table('production_output_actions')
+                    ->where('daily_production_id', $request['daily_production_id'])
+                    ->where('production_date', $request['production_date'])
+                    ->where('po_id', $request['po_id'])
+                    ->where('group_key', $request['group_key'])
+                    ->where('action', 'increment')
+                    ->exists();
+                // dd($checkAction, $request);
+                if($checkAction){
+                    $data['type'] = 'error';
+                    $data['message'] = "This PO already Sewing Out!";
+                    return $data;
+                }
 
-            if ($hourlyProduction->exists()) {
-                $hourlyProduction = $hourlyProduction->first();
-                $hourlyProduction->prod_qty += 1;
-                $hourlyProduction->save();
-                Log::info("exists hourly row");
-            } else {
-                $hourlyProduction = HourlyProductionOutput::create([
-                    'production_date' => $request['production_date'],
-                    'hr_line_id' => $request['line_id'],
-                    'daily_production_id' => $request['daily_production_id'],
-                    'prod_qty' => 1,
-                    'nth_hour' => $nthHr
-                ]);
-                Log::info("new hourly row created");
+                if($request['type'] == '2'){
+                    DB::table('pt_prod_defect')->insert([
+                        'daily_production_id'=>$request['daily_production_id'],
+                        'production_date'=>$request['production_date'],
+                        'po_id'=>$request['po_id'],
+                        'group_key'=>$request['group_key'],
+                        'type'=>$request['type'],
+                        'created_by' => auth()->user()->id
+                    ]);
+                    $flag = 2;
+                }
             }
+
+            $dailyProductionId = intval($request['daily_production_id']);
+            if($flag == 0){
+                $nthHr = $this->detectNthHour();
+                $hourlyProduction = HourlyProductionOutput::where('daily_production_id', $dailyProductionId)
+                                        ->where('nth_hour', $nthHr)
+                                        ->where('hr_line_id', $request['line_id'])
+                                        ->where('production_date', $request['production_date']);
+
+                if ($hourlyProduction->exists()) {
+                    $hourlyProduction = $hourlyProduction->first();
+                    $hourlyProduction->prod_qty += 1;
+                    $hourlyProduction->save();
+                    Log::info("exists hourly row");
+                } else {
+                    $hourlyProduction = HourlyProductionOutput::create([
+                        'production_date' => $request['production_date'],
+                        'hr_line_id' => $request['line_id'],
+                        'daily_production_id' => $request['daily_production_id'],
+                        'prod_qty' => 1,
+                        'nth_hour' => $nthHr
+                    ]);
+                    Log::info("new hourly row created");
+                }
+            }
+            
 
             $dailyProduction = DailyProduction::find($dailyProductionId);
 
             if (!$dailyProduction) {
                 DB::rollback();
             }
-
-            $dailyProduction->prod_qty += 1;
+            if($flag == 0){
+                $dailyProduction->prod_qty += 1;
+            }else{
+                $dailyProduction->reject_qty += 1;
+            }
             $dailyProduction->save();
-
-            ProductionOutputAction::create([
-                'production_date' => $dailyProduction->prod_date,
-                'daily_production_id' => $dailyProduction->id,
-                'hr_line_id' => $dailyProduction->dailyLineTarget->hr_line_id,
-                'action' => 'increment'
-            ]);
+            // dd($dailyProduction);
+            if($flag == 0){
+                ProductionOutputAction::create([
+                    'production_date' => $dailyProduction->prod_date,
+                    'daily_production_id' => $dailyProduction->id,
+                    'hr_line_id' => $dailyProduction->dailyLineTarget->hr_line_id,
+                    'action' => 'increment',
+                    'po_id' => $request['po_id']??null,
+                    'group_key' => $request['group_key']??null
+                ]);
+            }
             if(isset($request['total_qty'])){
                 $totalQty = ((int)$request['total_qty'] + 1)??1;
             }else{
@@ -287,6 +339,16 @@ class HourlyProductionOutputService extends BaseService
             $message = "Successfully Production ".$totalQty;
             $data['production_count'] = $totalQty;
             $data['prod_count'] = $dailyProduction->prod_qty;
+            $data['defect_count'] = $dailyProduction->defect_qty;
+            $data['reject_count'] = $dailyProduction->reject_qty;
+            // total info - prod, defect, reject
+            $getProd = DB::table('daily_productions')
+                ->select('prod_qty', 'defect_qty', 'reject_qty')
+                ->where('pt_daily_line_target_id', $dailyProduction->pt_daily_line_target_id)
+                ->get();
+            $data['total_prod_count'] = collect($getProd)->sum('prod_qty')??0;
+            $data['total_defect_count'] = collect($getProd)->sum('defect_qty')??0;
+            $data['total_reject_count'] = collect($getProd)->sum('reject_qty')??0;
             // $data['player'] = audio_player($message);
             DB::commit();
 
@@ -296,7 +358,7 @@ class HourlyProductionOutputService extends BaseService
             return $data;
         } catch (\Exception $e) {
             DB::rollback();
-            
+            // dd($e->getMessage());
             Log::debug($e->getMessage());
             
             $data['type'] = 'error';
@@ -384,18 +446,60 @@ class HourlyProductionOutputService extends BaseService
     {
         DB::beginTransaction();
         try {
+            // dd($request);
+            // check reject or pass
+            $checkAction = DB::table('pt_prod_defect')
+                ->where('daily_production_id', $request['daily_production_id'])
+                ->where('production_date', $request['production_date'])
+                ->where('po_id', $request['po_id'])
+                ->where('group_key', $request['group_key'])
+                ->where('type', 2)
+                ->exists();
+            if($checkAction){
+                $data['type'] = 'error';
+                $data['message'] = "This PO already rejected!";
+                return $data;
+            }
+        
+            $checkAction = DB::table('production_output_actions')
+                ->where('daily_production_id', $request['daily_production_id'])
+                ->where('production_date', $request['production_date'])
+                ->where('po_id', $request['po_id'])
+                ->where('group_key', $request['group_key'])
+                ->where('action', 'increment')
+                ->exists();
+            if($checkAction){
+                $data['type'] = 'error';
+                $data['message'] = "This PO already Sewing Out!";
+                return $data;
+            }
+            
             $request['defect_point'] = json_encode($request['defect_point']);
+            $request['created_by'] = auth()->user()->id;
             DB::table('pt_prod_defect')->insert($request);
             $defectCount = DB::table('pt_prod_defect')->where('daily_production_id', $request['daily_production_id'])->count();
-            $dailyProduction = DailyProduction::where('id', $request['daily_production_id'])->update(['defect_qty' => $defectCount]);
+            $dailyProduction = DailyProduction::find($request['daily_production_id']);
+            $dailyProduction->defect_qty = $defectCount;
+            $dailyProduction->save();
+            // $dailyProduction = DailyProduction::where('id', $request['daily_production_id'])->update(['defect_qty' => $defectCount]);
 
             $message = "Successfully defect ".$defectCount;
             $data['defect_count'] = $defectCount;
+            $data['prod_count'] = $dailyProduction->prod_qty??0;
+            $data['reject_count'] = $dailyProduction->reject_qty??0;
+            // total info - prod, defect, reject
+            $getProd = DB::table('daily_productions')
+                ->select('prod_qty', 'defect_qty', 'reject_qty')
+                ->where('pt_daily_line_target_id', $dailyProduction->pt_daily_line_target_id)
+                ->get();
+            $data['total_prod_count'] = collect($getProd)->sum('prod_qty')??0;
+            $data['total_defect_count'] = collect($getProd)->sum('defect_qty')??0;
+            $data['total_reject_count'] = collect($getProd)->sum('reject_qty')??0;
             // $data['player'] = audio_player($message);
             DB::commit();
 
             $data['type'] = 'success';
-            $data['message'] = 'Successfully save';
+            $data['message'] = 'Defect Successfully save';
 
             return $data;
         } catch (\Exception $e) {

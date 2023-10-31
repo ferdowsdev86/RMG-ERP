@@ -47,7 +47,7 @@
                                             </template>
                                         </label>
                                     </div>
-                                    <div class="form-check form-check-inline">
+                                    <div v-if="attributes.save_flag == 1" class="form-check form-check-inline">
                                         <input v-model="fields.status" @input="onSearch" class="form-check-input"
                                             type="radio" id="Out" :value="'Out'">
                                         <label class="form-check-label" for="Out">
@@ -200,7 +200,7 @@
                                                         </td>
                                                         <td>{{ pro.order_code }}</td>
                                                         <td>
-                                                            <a v-if="fields.status == 'In' && fields.opr_id == 2" class="add-new-line text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="On click print QR code" @click="printPo(pro)"> {{ pro.po_no }}</a>
+                                                            <a v-if="fields.status == 'In' && fields.opr_id == 2" class="add-new-line text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="On click print QR code" @click="printPo(pro, prd_data.line_name)"> {{ pro.po_no }}</a>
                                                             <p v-else>{{ pro.po_no }}</p>
                                                             
                                                         </td>
@@ -216,7 +216,7 @@
                                                             -
                                                         </td>
 
-                                                        <td v-if="!show_in">
+                                                        <td v-if="!show_in && attributes.save_flag == 1">
                                                             <!-- <div class="row"
                                                                 style="margin-top: 0px !important; margin-bottom: 0px !important;"
                                                                 v-if="pro.po_status === '2'">
@@ -561,7 +561,7 @@
                                 </div>
                                 <hr>
                                 <div class="action_but_section">
-                                    <div>
+                                    <div v-if="attributes.save_flag == 1">
                                         <button v-if="deletable.length > 0" @click="deletePos" type="button" class="btn btn-outline-danger">
                                             <i class="las la-trash-alt"></i> Delete
                                         </button>
@@ -780,25 +780,95 @@
             aria-hidden="true" data-backdrop="static" data-keyboard="false">
             <div class="modal-dialog modal-dialog-centered" role="document">
                 <div class="modal-content" style="height:100%; width: 90%; left: 0; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 400px;">
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i
-                            class="fa fa-times"></i></button>
-                    <div class="content-area p-4">
-                        <h4 class="font-weight-bold text-text"> Purchase Order <button class="btn btn-md btn-success" onclick="printMe('print-po-scan')"><i class="fa fa-print"></i> QR Code</button></h4>
-                        <hr>
-                        <div class="item_section quick-bom-table row justify-content-center" id="print-po-scan">
-                            <div v-for="p in po_info" class="col-2 p-0 pl-3 border-1" style="padding-top:20px;page-break-after: always;">
-                                <div class="text-center" style="width:120px">
-                                    <p style="font-size:13px; font-weight:bold;letter-spacing: 2px; letter-space padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">{{ p.po_no }}</p>
-                                    <p style="font-size:13px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">{{ p.clr_name }}</p>
-                                    <p style="font-size:13px; letter-spacing: 2px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">Qty: {{ p.clr_qty }}</p>
-                                    <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 120px;text-align:center">
-                                    <p style="font-size:11px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center">
-                                        {{ p.stl_no.length >= 13 ? p.stl_no.substring(0,13) + ".." : p.stl_no }}
-                                    </p>
+                    <div class="modal-header">
+                        <a v-if="panelFlag === 2" data-toggle="tooltip" data-placement="top" title="" data-original-title="Back to Panel" class="view" @click="onBackPanel"><i class="las la-chevron-left"></i></a>
+                        <a v-else> Purchase Order </a>
+                        <button v-if="panelFlag === 2" class="btn btn-md btn-success" onclick="printMe('print-po-scan')" style="margin-right: 100px;"><i class="fa fa-print"></i> QR Code</button>
+                        <!-- <h4 id="modal-title-right-extra" class="modal-title right-modal-title text-center"> Purchase Order</h4>  -->
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="panel-area" v-if="panelFlag === 1">
+                            <div class="row justify-content-center">
+                                <div class="col-5">
+                                    <div class="to_header">
+                                        <table class="table table-bordered">
+                                            <tr>
+                                                <td>Style: {{ print_po.stl_no }}</td>
+                                                <td>Order No: {{ print_po.order_code }}</td>
+                                                <td>Line: {{ print_po.line_name }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td>PO: {{ print_po.po_no }}</td>
+                                                <td>Color: {{ print_po.clr_name }}</td>
+                                                <td>Cut Qty: {{ print_po.in_qty }}</td>
+                                            </tr>
+                                        </table>
+                                        <table class="table table-bordered">
+                                            <thead>
+                                                <tr>
+                                                    <th>Shade</th>
+                                                    <th>Qty</th>
+                                                    <th>Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr v-for="(sh, k) in shade_info">
+                                                    <td>
+                                                        <input type="text" class="form-control" v-model="sh.shade" placeholder="Type Shade" style="text-transform:uppercase">
+                                                    </td>
+                                                    <td>
+                                                        <input type="number" class="form-control" v-model="sh.qty" placeholder="Type Qty" :readonly="sh.shade == ''">
+                                                    </td>
+                                                    <td>
+                                                        <button v-if="k==0" type="button" class="btn btn-sm btn-success" @click="shadeAdd()"><i class="fa fa-plus-circle"></i>
+                                                        </button>
+                                                        <button v-else type="button" class="btn btn-sm btn-danger" @click="shadeDelete(sh)"><i class="fa fa-minus-circle"></i>
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                        <div class="process-btn">
+                                            <div class="row">
+                                                <div class="col-7">
+                                                    <input type="text" class="form-control" v-model="shrinkage" placeholder="Type Shrinkage" style="text-transform:uppercase">
+                                                </div>
+                                                <div class="col-5">
+                                                    <div class="form-group pull-right">
+                                                        <button type="button" class="btn btn-primary" @click="printPreviewPo(print_po)"><i class="fa fa-angle-right"></i> Next
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div v-else class="content-area p-4">
+                            <div class="item_section quick-bom-table row justify-content-center" id="print-po-scan">
+
+                                <div v-for="p in po_info" class="col-2 p-0 border-1" style="margin-top:15px;page-break-after: always;">
+                                    <div class="text-center" style="width:120px">
+                                        <p style="font-size:14px; font-weight:bold;letter-spacing: 2px; letter-space padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">{{ p.po_no }}</p>
+                                        <p style="font-size:14px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">{{ p.clr_name }}</p>
+                                        <!-- <p style="font-size:13px; letter-spacing: 2px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">Qty: {{ p.clr_qty }}</p> -->
+                                        <p style="font-size:12px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center">
+                                            {{ p.stl_no.length >= 13 ? p.stl_no.substring(0,13) + ".." : p.stl_no }}
+                                        </p>
+                                        <p style="font-size:13px; letter-spacing: 2px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">Line: {{ p.line_name }}</p>
+                                        <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 115px;text-align:center">
+                                        <p style="font-size:23px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;text-transform:uppercase">
+                                            {{ p.shade }}-SG{{ p.shrinkage }}
+                                        </p>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
+                    
+                    
                 </div>
             </div>
         </div>
@@ -991,11 +1061,17 @@ export default {
             hourlyOutputLoading: false,
             autoSaveFlag: false, // on hourly modal close 
             po_info:[],
+            shade:'',
+            shrinkage:'',
             targetFloorKey: null,
             targetLineKey: null,
             firstOperandQty: null,
             deletable: [],
-            deleteConcentMessage: ''
+            deleteConcentMessage: '',
+            panelFlag: 1,
+            print_po:{},
+            shade_info:[],
+            empty_shade:{shade:'',qty:''}
         }
     },
     computed: {
@@ -1025,7 +1101,7 @@ export default {
     },
     methods: {
         notDeletable() {
-            $.notify("Not deletable", "warning");
+            $.notify("Not delete-able", "warning");
         },
         syncDeletablePo(po) {
             let index = this.deletable.findIndex(del => {
@@ -1167,6 +1243,10 @@ export default {
 
         },
         addNewPo(data, fk, lk) {
+            if(this.attributes.save_flag == 0){
+                $.notify('You are not authorized for this operation');
+                return ;
+            }
             this.prev_item = {
                 fk: fk,
                 lk: lk
@@ -1197,8 +1277,30 @@ export default {
                     }
                 });
         },
-        async printPo(po){
-            console.log(po)
+        onBackPanel(){
+            this.panelFlag = 1;
+        },
+        async printPo(po, line_name){
+            this.print_po = {};
+            this.shade_info = [];
+            this.panelFlag = 1;
+            if(parseInt(po.in_qty) == 0){
+                $.notify('In Quantity less than 1!', 'error');
+                return ;
+            }
+            if(typeof po.hr_line_id === 'undefined'){
+                $.notify('This line is not sewing-in, please save and try again!', 'error');
+                return ;
+            }
+            $("#poPrintModal").modal('show');
+            let emptySh = JSON.parse(JSON.stringify(this.empty_shade));
+            emptySh.qty = po.in_qty;
+            this.shade_info.push(emptySh)
+            this.print_po = po;
+            this.print_po.line_name = line_name;
+            // console.log(this.print_po)
+            /*this.shade = '';
+            this.shrinkage = '';
             // let po = JSON.parse(JSON.stringify(poData));
             this.po_info = [];
             let noRange = _.range(parseInt(po.in_qty));
@@ -1210,6 +1312,7 @@ export default {
                 d['clr_name'] = po.clr_name;
                 d['clr_qty'] = po.clr_qty;
                 d['stl_no'] = po.stl_no;
+                d['line_name'] = line_name;
                 // data = 'ID%3A'+po.po_id+'%0APO%3A%20'+po.po_no+'%0AOrder%3A'+po.order_code+'%0Astyle%3A'+po.stl_no+'%0Astlid%3A'+po.stl_id+'%0Asl%3A'+i;
                 data = 'ID%3A'+po.po_id+'%0Asl%3A'+i+'%0Ali%3A'+po.hr_line_id;
                 d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=100x100&choe=UTF-8&chld=L|2";
@@ -1218,8 +1321,72 @@ export default {
             // console.log(this.po_info)
             if(parseInt(po.in_qty) > 0){
                $("#poPrintModal").modal('show'); 
+            }*/
+        },
+        async printPreviewPo(poData){
+            let flag = 0;
+
+            if(this.shrinkage === '' || this.shrinkage === null){
+                $.notify('Shrinkage Group not found!', 'error');
+                return ;
+            }
+            let cutQty = 0;
+            $.each(this.shade_info, function(index, value){
+                if(value.shade != '' && parseInt(value.qty) > 0){
+                    cutQty += parseInt(value.qty);
+                }
+            });
+            if(poData.in_qty < cutQty){
+                $.notify('The Quantity of cutting does not match the Quantity of shade!', 'error');
+                return ;
+            }
+            $('.app-loader').show();
+            let po = JSON.parse(JSON.stringify(poData));
+
+            this.po_info = [];
+            let count = 0;
+            const today = new Date();
+            let timekey = today.getHours()+''+today.getMinutes()+''+today.getSeconds();
+            // console.log(timekey)
+            this.shade_info.forEach(value=>{
+                if(value.shade != '' && parseInt(value.qty) > 0){
+                    let noRange = _.range(parseInt(value.qty));
+                    count = value.qty;
+                    var data = '';
+                    noRange.forEach(i=>{
+                        let d = [];
+                        d['po_no'] = po.po_no;
+                        // d['sl'] = value.shade+i;
+                        // let serial = timekey+''+i;
+                        d['clr_name'] = po.clr_name;
+                        d['clr_qty'] = po.clr_qty;
+                        d['stl_no'] = po.stl_no;
+                        d['line_name'] = po.line_name;
+                        d['shade'] = value.shade;
+                        d['shrinkage'] = this.shrinkage;
+                        // data = 'ID%3A'+po.po_id+'%0APO%3A%20'+po.po_no+'%0AOrder%3A'+po.order_code+'%0Astyle%3A'+po.stl_no+'%0Astlid%3A'+po.stl_id+'%0Asl%3A'+i;
+                        data = 'ID%3A'+po.po_id+'%0Asl%3A'+timekey+''+i+'%0Ali%3A'+po.hr_line_id;
+                        d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=100x100&choe=UTF-8&chld=L|2";
+                        this.po_info.push(d)
+                    });
+                }
+            });
+            
+            if(this.po_info.length > 0){
+               this.panelFlag = 2;
             }else{
-                $.notify('In Quantity less than 1!', 'error');
+                $.notify('No data found!', 'error');
+            }
+            $('.app-loader').hide();
+        },
+        shadeAdd(){
+            let emptySh = JSON.parse(JSON.stringify(this.empty_shade));
+            this.shade_info.push(emptySh)
+        },
+        shadeDelete(shade){
+            var idx = this.shade_info.indexOf(shade);
+            if (idx > -1) {
+                this.shade_info.splice(idx, 1);
             }
         },
         itemOnChange(item, event) {

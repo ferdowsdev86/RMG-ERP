@@ -10921,7 +10921,31 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       })["catch"](function (err) {
         console.log(err);
       });
-    }
+    },
+    calculateEfficiency: function calculateEfficiency(line_data, item) {
+      var sah = parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.stl_smv == null || isNaN(item.stl_smv) ? 0 : parseFloat(item.stl_smv)) / 60).toFixed(2);
+      // sah = sah > 0 ? this.roundUpToTwoDecimalPlaces(sah) : 0;
+      // console.log(sah);
+      var total_qty = line_data.flat(1).reduce(function (total, item) {
+        return parseInt(total) + parseInt(item['out_d_p_prod_qty'] || 0);
+      }, 0);
+      var avg_hour_per_pc = parseInt(total_qty) > 0 ? parseFloat(item.total_man_hrs) / parseInt(total_qty) : 0;
+      var each_item_total_hours = parseFloat(avg_hour_per_pc) * parseInt(item['out_d_p_prod_qty'] || 0);
+      var efficiency_percentage = each_item_total_hours > 0 ? parseFloat(sah / each_item_total_hours * 100) : 0;
+      item.efficiency_percentage = efficiency_percentage.toFixed(2);
+      // console.log(`SAH: ${sah}\nman_hr: ${item.total_man_hrs}\nqty: ${item['out_d_p_prod_qty']}\ntotal_qty: ${total_qty}\navg_hour_per_pc: ${avg_hour_per_pc}\neach_item_total_hours: ${each_item_total_hours}\nperc: ${item.efficiency_percentage}\n\n`);
+      return item.efficiency_percentage;
+    },
+    avgEffeciency: function avgEffeciency(line_data) {
+      var total_effeciency = line_data.flat(1).reduce(function (total, item) {
+        return parseFloat(total) + parseFloat(item['efficiency_percentage'] || 0);
+      }, 0);
+      // console.log(total_effeciency,line_data.flat(1).length);
+      return line_data.flat(1).length > 0 ? (parseFloat(total_effeciency) / line_data.flat(1).length).toFixed(2) : 0;
+    } // roundUpToTwoDecimalPlaces(number) {
+    //     const factor = 100; // 10^2 for two decimal places
+    //     return Math.ceil(number * factor) / factor;
+    // }
   }
 });
 
@@ -11750,11 +11774,11 @@ echarts_core__WEBPACK_IMPORTED_MODULE_0__["use"]([echarts_charts__WEBPACK_IMPORT
         total_cost_mtd: 0,
         total_day_avg_eff: 0
       },
-      width: 150,
-      height: 150,
-      size: 100,
-      radius: 75,
-      strokeWidth: 25,
+      width: 100,
+      height: 100,
+      size: 80,
+      radius: 50,
+      strokeWidth: 15,
       color: '#089bab',
       // Green color, change as needed
       progress: 40 // Change this to update the progress
@@ -11809,6 +11833,9 @@ echarts_core__WEBPACK_IMPORTED_MODULE_0__["use"]([echarts_charts__WEBPACK_IMPORT
                     fields: _this.fields
                   }
                 }).then(function (response) {
+                  $("html, body").animate({
+                    scrollTop: $("#report-section-container").offset().top - 50
+                  }, 1500);
                   self.input_field.unit_name = response.data.unit_name;
                   self.input_field.production_date = response.data.production_date;
                   self.input_field.unit_id = self.fields.unit_id;
@@ -11819,9 +11846,10 @@ echarts_core__WEBPACK_IMPORTED_MODULE_0__["use"]([echarts_charts__WEBPACK_IMPORT
                   self.input_field.total_cost_mtd = response.data.total_cost_mtd;
                   self.input_field.total_day_avg_eff = response.data.total_day_avg_eff;
                   // self.loading = false;
-                  if (response.data.bar_chart.length > 0) {
-                    self.barChart(response.data.bar_chart);
-                  }
+                  // if(response.data.bar_chart.length > 0)
+                  // {
+                  self.barChart(response.data.bar_chart);
+                  // }
                   self.pieChart();
                 });
               case 7:
@@ -11941,7 +11969,7 @@ echarts_core__WEBPACK_IMPORTED_MODULE_0__["use"]([echarts_charts__WEBPACK_IMPORT
         series: [{
           name: 'Data',
           type: 'pie',
-          radius: '80%',
+          radius: '90%',
           // You can adjust the radius as needed
           center: ['50%', '50%'],
           data: pieChartData.map(function (item) {
@@ -32093,7 +32121,10 @@ var render = function render() {
   }, [_c("i", {
     staticClass: "fa fa-file-excel-o"
   })])])])])]), _vm._v(" "), _c("div", {
-    staticClass: "table-responsive"
+    staticClass: "table-responsive",
+    staticStyle: {
+      height: "calc(100vh - 250px) !important"
+    }
   }, [_c("table", {
     staticClass: "table table-hover table-bordered table-sm"
   }, [_vm._m(1), _vm._v(" "), _c("tbody", [_vm.input_field.data.length == 0 ? _c("tr", [_c("td", {
@@ -32130,7 +32161,11 @@ var render = function render() {
               return _vm.worker_calculation(item);
             }
           }
-        }, [_c("b", [_vm._v("\n                                                " + _vm._s(item.day_working_hour) + "\n                                            ")])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.in_d_p_prod_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.out_d_p_prod_qty))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.in_d_p_prod_qty == null || isNaN(item.in_d_p_prod_qty) ? 0 : parseFloat(item.in_d_p_prod_qty)) - (item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty))).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sewing_start_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.running_days))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.total_man_hrs))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.stl_smv == null || isNaN(item.stl_smv) ? 0 : parseFloat(item.stl_smv)) / 60).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(parseFloat(item.efficiency_percentage).toFixed(2)) + "%")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm)) / (item.production_smv == null || isNaN(item.production_smv) ? 0 : parseFloat(item.production_smv))).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(parseFloat(item.line_cost_as_per_cpm).toFixed(2)))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))) - parseFloat(item.line_cost_as_per_cpm)).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", {
+        }, [_c("b", [_vm._v("\n                                                " + _vm._s(item.day_working_hour) + "\n                                            ")])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.in_d_p_prod_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.out_d_p_prod_qty))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.in_d_p_prod_qty == null || isNaN(item.in_d_p_prod_qty) ? 0 : parseFloat(item.in_d_p_prod_qty)) - (item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty))).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sewing_start_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.running_days))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.total_man_hrs))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.stl_smv == null || isNaN(item.stl_smv) ? 0 : parseFloat(item.stl_smv)) / 60).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.calculateEfficiency(line_data, item)) + "%")]), _vm._v(" "), _c("td", {
+          attrs: {
+            rowspan: _vm.total_line_span_count(line_data)
+          }
+        }, [_vm._v("\n                                            " + _vm._s(_vm.avgEffeciency(line_data)) + "%\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(item.cpm) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(parseFloat(item.line_cost_as_per_cpm).toFixed(2)))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))) - parseFloat(item.line_cost_as_per_cpm)).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", {
           staticStyle: {
             color: "#0db5c8",
             cursor: "pointer",
@@ -32155,7 +32190,7 @@ var render = function render() {
               return _vm.worker_calculation(item);
             }
           }
-        }, [_c("b", [_vm._v("\n                                                " + _vm._s(item.day_working_hour) + "\n                                            ")])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.in_d_p_prod_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.out_d_p_prod_qty))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.in_d_p_prod_qty == null || isNaN(item.in_d_p_prod_qty) ? 0 : parseFloat(item.in_d_p_prod_qty)) - (item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty))).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sewing_start_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.running_days))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.total_man_hrs))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.stl_smv == null || isNaN(item.stl_smv) ? 0 : parseFloat(item.stl_smv)) / 60).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(parseFloat(item.efficiency_percentage).toFixed(2)) + "%")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm)) / (item.production_smv == null || isNaN(item.production_smv) ? 0 : parseFloat(item.production_smv))).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(parseFloat(item.line_cost_as_per_cpm).toFixed(2)))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))) - parseFloat(item.line_cost_as_per_cpm)).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", {
+        }, [_c("b", [_vm._v("\n                                                " + _vm._s(item.day_working_hour) + "\n                                            ")])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.in_d_p_prod_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.out_d_p_prod_qty))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.in_d_p_prod_qty == null || isNaN(item.in_d_p_prod_qty) ? 0 : parseFloat(item.in_d_p_prod_qty)) - (item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty))).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sewing_start_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.running_days))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.total_man_hrs))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.stl_smv == null || isNaN(item.stl_smv) ? 0 : parseFloat(item.stl_smv)) / 60).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.calculateEfficiency(line_data, item)) + "%")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(item.cpm) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(parseFloat(item.line_cost_as_per_cpm).toFixed(2)))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))).toFixed(2)) + "\n                                        ")]), _vm._v("~\n                                        "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))) - parseFloat(item.line_cost_as_per_cpm)).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", {
           staticStyle: {
             color: "#0db5c8",
             cursor: "pointer",
@@ -32560,7 +32595,7 @@ var staticRenderFns = [function () {
     staticClass: "t_head",
     attrs: {
       scope: "col",
-      colspan: "8"
+      colspan: "9"
     }
   }, [_vm._v("\n                                Productivity & Efficiency\n                            ")]), _vm._v(" "), _c("th", {
     staticClass: "t_head",
@@ -32726,6 +32761,11 @@ var staticRenderFns = [function () {
       scope: "col"
     }
   }, [_vm._v("Efficiency %")]), _vm._v(" "), _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Avg. Efficiency %")]), _vm._v(" "), _c("th", {
     staticClass: "t_head",
     attrs: {
       scope: "col"
@@ -34786,7 +34826,10 @@ var render = function render() {
       "aria-hidden": "true"
     }
   }), _vm._v("\n                            Generate\n                        ")])])])])])]), _vm._v(" "), _c("div", {
-    staticClass: "panel panel-info"
+    staticClass: "panel panel-info",
+    attrs: {
+      id: "report-section-container"
+    }
   }, [_c("div", {
     staticClass: "panel-body"
   }, [_vm.loading ? _c("div", {
@@ -34794,7 +34837,7 @@ var render = function render() {
   }, [_vm._m(1)]) : _c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-md-12 pb-5"
+    staticClass: "col-md-12 pb-1"
   }, [_c("div", {
     staticClass: "panel",
     staticStyle: {
@@ -34813,21 +34856,13 @@ var render = function render() {
       "margin-right": "-20px !important"
     }
   }, [_c("div", {
-    staticClass: "col-md-12",
-    staticStyle: {
-      display: "flex",
-      "justify-content": "space-between",
-      "flex-wrap": "wrap",
-      "border-bottom": "1px solid #dee2e6",
-      padding: "5px"
-    }
-  }, [_c("div", [_c("b", [_vm._v("Month: ")]), _vm._v("\n                                        " + _vm._s(_vm.input_field.production_date ? _vm.dateFormatMonth(_vm.input_field.production_date) : "") + "\n                                    ")]), _vm._v(" "), _c("div", [_c("b", [_vm._v("Duration:\n                                        ")]), _vm._v(_vm._s(_vm.input_field.production_date ? _vm.dateFormat(_vm.input_field.production_date) : "") + "\n                                        to\n                                        " + _vm._s(_vm.input_field.production_date ? _vm.dateFormat(_vm.input_field.production_date) : "") + "\n                                    ")])]), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("div", {
     staticClass: "col-md-12"
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-md-2",
+    staticClass: "p-2",
     staticStyle: {
+      width: "10%",
       display: "flex",
       "flex-direction": "column"
     }
@@ -34838,17 +34873,34 @@ var render = function render() {
       "box-shadow": "0 1px 3px 0 rgba(0,0,0,0.5)",
       "border-radius": "10px"
     }
-  }, [_vm._m(4), _vm._v(" "), _c("div", {
+  }, [_vm._m(3), _vm._v(" "), _c("div", {
     staticClass: "panel-body text-center",
     staticStyle: {
-      "padding-top": "8px",
-      height: "50px"
+      "padding-top": "5px",
+      height: "40px"
     }
   }, [_c("b", {
     staticStyle: {
-      "font-size": "20px"
+      "font-size": "15px"
     }
   }, [_vm._v(_vm._s(_vm.input_field.total_day_plan_target))])])]), _vm._v(" "), _c("div", {
+    staticClass: "panel text-center",
+    staticStyle: {
+      width: "100%",
+      "box-shadow": "0 1px 3px 0 rgba(0,0,0,0.5)",
+      "border-radius": "10px"
+    }
+  }, [_vm._m(4), _vm._v(" "), _c("div", {
+    staticClass: "panel-body text-center",
+    staticStyle: {
+      "padding-top": "5px",
+      height: "40px"
+    }
+  }, [_c("b", {
+    staticStyle: {
+      "font-size": "15px"
+    }
+  }, [_vm._v(_vm._s(_vm.input_field.total_day_output))])])]), _vm._v(" "), _c("div", {
     staticClass: "panel text-center",
     staticStyle: {
       width: "100%",
@@ -34858,14 +34910,14 @@ var render = function render() {
   }, [_vm._m(5), _vm._v(" "), _c("div", {
     staticClass: "panel-body text-center",
     staticStyle: {
-      "padding-top": "8px",
-      height: "50px"
+      "padding-top": "5px",
+      height: "40px"
     }
   }, [_c("b", {
     staticStyle: {
-      "font-size": "20px"
+      "font-size": "15px"
     }
-  }, [_vm._v(_vm._s(_vm.input_field.total_day_output))])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.input_field.total_day_plan_target - _vm.input_field.total_day_output))])])]), _vm._v(" "), _c("div", {
     staticClass: "panel text-center",
     staticStyle: {
       width: "100%",
@@ -34875,52 +34927,44 @@ var render = function render() {
   }, [_vm._m(6), _vm._v(" "), _c("div", {
     staticClass: "panel-body text-center",
     staticStyle: {
-      "padding-top": "8px",
-      height: "50px"
+      "padding-top": "5px",
+      height: "40px"
     }
   }, [_c("b", {
     staticStyle: {
-      "font-size": "20px"
-    }
-  }, [_vm._v(_vm._s(_vm.input_field.total_day_plan_target - _vm.input_field.total_day_output))])])]), _vm._v(" "), _c("div", {
-    staticClass: "panel text-center",
-    staticStyle: {
-      width: "100%",
-      "box-shadow": "0 1px 3px 0 rgba(0,0,0,0.5)",
-      "border-radius": "10px"
-    }
-  }, [_vm._m(7), _vm._v(" "), _c("div", {
-    staticClass: "panel-body text-center",
-    staticStyle: {
-      "padding-top": "8px",
-      height: "50px"
-    }
-  }, [_c("b", {
-    staticStyle: {
-      "font-size": "20px"
+      "font-size": "15px"
     }
   }, [_vm._v(_vm._s(_vm.input_field.total_day_avg_eff) + "%")])])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-10"
+    staticClass: "p-2",
+    staticStyle: {
+      width: "90%"
+    }
   }, [_c("div", {
-    staticClass: "row"
+    staticClass: "row px-2"
   }, [_c("div", {
-    staticClass: "col-md-8"
+    staticClass: "p-2",
+    staticStyle: {
+      width: "45%"
+    }
   }, [_c("div", {
     staticClass: "panel",
     staticStyle: {
       "box-shadow": "0 1px 3px 0 rgba(0,0,0,0.5)",
       "border-radius": "10px"
     }
-  }, [_vm._m(8), _vm._v(" "), _c("div", {
+  }, [_vm._m(7), _vm._v(" "), _c("div", {
     staticClass: "panel-body"
   }, [_c("div", {
     ref: "barChart",
     staticStyle: {
       width: "100%",
-      height: "335px"
+      height: "257px"
     }
   })])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-4"
+    staticClass: "p-2",
+    staticStyle: {
+      width: "30%"
+    }
   }, [_c("div", {
     staticClass: "panel",
     staticStyle: {
@@ -34946,19 +34990,42 @@ var render = function render() {
     ref: "pieChart",
     staticStyle: {
       width: "100%",
-      height: "335px"
+      height: "257px"
     }
-  })])])])])])]), _vm._v(" "), _c("div", {
+  })])])]), _vm._v(" "), _c("div", {
+    staticClass: "p-2",
+    staticStyle: {
+      width: "25%"
+    }
+  }, [_c("div", {
+    staticClass: "panel",
+    staticStyle: {
+      "box-shadow": "0 1px 3px 0 rgba(0,0,0,0.5)",
+      "border-radius": "10px"
+    }
+  }, [_c("div", {
+    staticClass: "panel-heading bg-primary text-center",
+    staticStyle: {
+      "padding-top": "10px",
+      height: "40px",
+      "border-radius": "10px 10px 0 0"
+    }
+  }), _vm._v(" "), _c("div", {
+    staticClass: "panel-body",
+    staticStyle: {
+      height: "287px"
+    }
+  }, [_c("div", [_c("b", [_vm._v("Month: ")]), _vm._v("\n                                                                " + _vm._s(_vm.input_field.production_date ? _vm.dateFormatMonth(_vm.input_field.production_date) : "") + "\n                                                            ")]), _vm._v(" "), _c("div", [_c("b", [_vm._v("Duration:\n                                                                ")]), _vm._v(_vm._s(_vm.input_field.production_date ? _vm.dateFormat(_vm.input_field.production_date) : "") + "\n                                                                to\n                                                                " + _vm._s(_vm.input_field.production_date ? _vm.dateFormat(_vm.input_field.production_date) : "") + "\n                                                            ")]), _vm._v(" "), _vm._m(8), _vm._v(" "), _vm._m(9), _vm._v(" "), _vm._m(10)])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "row mt-0"
   }, [_vm.input_field.data.length == 0 ? [_c("div", {
     staticClass: "col-md-12"
   })] : [_c("div", {
-    staticClass: "col-md-12 p-2",
+    staticClass: "col-md-12 pt-0 px-2 pb-2",
     staticStyle: {
       display: "flex",
-      "justify-content": "space-between",
-      "flex-wrap": "wrap"
-    }
+      "justify-content": "space-between"
+    },
+    style: "".concat(_vm.input_field.data.length > 6 ? "flex-warp:wrap;" : "")
   }, [_vm._l(_vm.input_field.data, function (item, i) {
     return [_c("div", {
       key: i,
@@ -34967,7 +35034,7 @@ var render = function render() {
         "box-shadow": "0 1px 3px 0 rgba(0,0,0,0.5)",
         "border-radius": "10px"
       },
-      style: "width:".concat(100 / _vm.input_field.data.length)
+      style: "width:".concat(_vm.input_field.data.length > 6 ? 15 : 100 / _vm.input_field.data.length, "%;")
     }, [_c("div", {
       staticClass: "panel"
     }, [_c("div", {
@@ -34980,10 +35047,10 @@ var render = function render() {
     }, [_c("h6", {
       staticClass: "mb-3 font-weight-bold text-white",
       staticStyle: {
-        "font-size": "12px",
+        "font-size": "10px",
         color: "black"
       }
-    }, [_vm._v("Eff.\n                                                                    Achievement-" + _vm._s(item.hr_floor_name))])]), _vm._v(" "), _c("div", {
+    }, [_vm._v("Eff. Achievement-" + _vm._s(item.hr_floor_name))])]), _vm._v(" "), _c("div", {
       staticClass: "panel-body"
     }, [_c("svg", {
       staticClass: "progress-ring",
@@ -35013,13 +35080,13 @@ var render = function render() {
       }
     }), _vm._v(" "), _c("text", {
       style: {
-        fontSize: "24px"
+        fontSize: "16px"
       },
       attrs: {
         x: _vm.radius,
         y: 5,
         "text-anchor": "middle",
-        dy: ".5em",
+        dy: "2.1em",
         fill: "#333",
         transform: "rotate(90, 40, 40)"
       }
@@ -35043,7 +35110,7 @@ var render = function render() {
     staticClass: "fa fa-file-excel-o"
   })])]), _vm._v(" "), _c("table", {
     staticClass: "table table-hover table-bordered table-sm"
-  }, [_vm._m(9), _vm._v(" "), _c("tbody", [_vm.input_field.data.length == 0 ? _c("tr", [_c("td", {
+  }, [_vm._m(11), _vm._v(" "), _c("tbody", [_vm.input_field.data.length == 0 ? _c("tr", [_c("td", {
     attrs: {
       colspan: "21"
     }
@@ -35123,29 +35190,16 @@ var staticRenderFns = [function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
-    staticClass: "col-md-12",
-    staticStyle: {
-      display: "flex",
-      "justify-content": "space-between",
-      "flex-wrap": "wrap",
-      "border-bottom": "1px solid #dee2e6",
-      padding: "5px"
-    }
-  }, [_c("div", [_c("b", [_vm._v("Manpower Budget: ")]), _vm._v(" Person")]), _vm._v(" "), _c("div", [_c("b", [_vm._v("Preset: ")]), _vm._v(" Person")]), _vm._v(" "), _c("div", [_c("b", [_vm._v("Deviation: ")]), _vm._v(" Person")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("div", {
     staticClass: "panel-heading bg-primary text-center",
     staticStyle: {
-      "padding-top": "10px",
-      height: "40px",
+      "padding-top": "7px",
+      height: "30px",
       "border-radius": "10px 10px 0 0"
     }
   }, [_c("h6", {
     staticClass: "mb-3 font-weight-bold text-white",
     staticStyle: {
-      "font-size": "12px",
+      "font-size": "10px",
       color: "black"
     }
   }, [_vm._v("Plan Target Qty")])]);
@@ -35155,14 +35209,14 @@ var staticRenderFns = [function () {
   return _c("div", {
     staticClass: "panel-heading bg-primary text-center",
     staticStyle: {
-      "padding-top": "10px",
-      height: "40px",
+      "padding-top": "7px",
+      height: "30px",
       "border-radius": "10px 10px 0 0"
     }
   }, [_c("h6", {
     staticClass: "mb-3 font-weight-bold text-white",
     staticStyle: {
-      "font-size": "12px",
+      "font-size": "10px",
       color: "black"
     }
   }, [_vm._v("Achievement Qty")])]);
@@ -35172,14 +35226,14 @@ var staticRenderFns = [function () {
   return _c("div", {
     staticClass: "panel-heading bg-primary text-center",
     staticStyle: {
-      "padding-top": "10px",
-      height: "40px",
+      "padding-top": "7px",
+      height: "30px",
       "border-radius": "10px 10px 0 0"
     }
   }, [_c("h6", {
     staticClass: "mb-3 font-weight-bold text-white",
     staticStyle: {
-      "font-size": "12px",
+      "font-size": "10px",
       color: "black"
     }
   }, [_vm._v("Deviation Qty")])]);
@@ -35189,14 +35243,14 @@ var staticRenderFns = [function () {
   return _c("div", {
     staticClass: "panel-heading bg-primary text-center",
     staticStyle: {
-      "padding-top": "10px",
-      height: "40px",
+      "padding-top": "7px",
+      height: "30px",
       "border-radius": "10px 10px 0 0"
     }
   }, [_c("h6", {
     staticClass: "mb-3 font-weight-bold text-white",
     staticStyle: {
-      "font-size": "12px",
+      "font-size": "10px",
       color: "black"
     }
   }, [_vm._v("Eff. Achievement")])]);
@@ -35217,6 +35271,18 @@ var staticRenderFns = [function () {
       color: "black"
     }
   }, [_vm._v("Floor wise\n                                                                Production Target vs Achievement")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", [_c("b", [_vm._v("Manpower Budget: ")]), _vm._v(" Person")]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", [_c("b", [_vm._v("Preset: ")]), _vm._v(" Person")]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", [_c("b", [_vm._v("Deviation: ")]), _vm._v(" Person")]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -42971,7 +43037,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input[data-v-71ec8703] {\r\n    width: 102% !important;\r\n    border-radius: 6px !important;\r\n    height: auto !important;\n}\n.vs__search[data-v-71ec8703],\r\n.vs__search[data-v-71ec8703]:focus {\r\n    -webkit-appearance: none;\r\n    -moz-appearance: none;\r\n    appearance: none;\r\n    background: none;\r\n    border: 1px solid transparent;\r\n    border-left: none;\r\n    box-shadow: none;\r\n    color: var(--vs-search-input-color);\r\n    flex-grow: 1;\r\n    font-size: var(--vs-font-size);\r\n    line-height: var(--vs-line-height);\r\n    margin: 4px 0 0;\r\n    max-width: 100%;\r\n    outline: none;\r\n    padding: 0 7px;\r\n    width: 0;\r\n    z-index: 1;\r\n    height: 20px;\n}\n.modal-main-containers[data-v-71ec8703] {\r\n    height: 238px;\r\n    overflow: auto;\n}\n.has-search .form-control-feedback[data-v-71ec8703] {\r\n    position: absolute;\r\n    z-index: 2;\r\n    display: block;\r\n    width: 2.375rem;\r\n    height: 2.375rem;\r\n    line-height: 2.2rem;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-71ec8703] {\r\n    position: relative;\r\n    z-index: 2;\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-71ec8703] {\r\n    border-radius: 20px !important;\r\n    padding-left: 30px !important;\n}\r\n\r\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input[data-v-71ec8703] {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search[data-v-71ec8703],\n.vs__search[data-v-71ec8703]:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n.modal-main-containers[data-v-71ec8703] {\n    height: 238px;\n    overflow: auto;\n}\n.has-search .form-control-feedback[data-v-71ec8703] {\n    position: absolute;\n    z-index: 2;\n    display: block;\n    width: 2.375rem;\n    height: 2.375rem;\n    line-height: 2.2rem;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-71ec8703] {\n    position: relative;\n    z-index: 2;\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-71ec8703] {\n    border-radius: 20px !important;\n    padding-left: 30px !important;\n}\n\n", ""]);
 
 // exports
 
@@ -42990,7 +43056,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-659a737a] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-659a737a] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-659a737a] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-659a737a] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\r\n\r\n\r\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\r\n\r\n\r\n\r\n/* CSS Triangles - see Trevor's post */\n#invoice_table td b[data-v-659a737a] {\r\n    font-size: 10px;\n}\n#invoice_table th[data-v-659a737a],\r\n#invoice_table th[data-v-659a737a] {\r\n    white-space: nowrap;\n}\n.input_size[data-v-659a737a] {\r\n    font-size: 10px;\r\n    height: 30px !important;\n}\n.switch[data-v-659a737a] {\r\n    position: relative;\r\n    display: inline-block;\r\n    width: 50px;\r\n    height: 25px;\r\n    margin: 0;\r\n    vertical-align: middle;\n}\n.switch input[data-v-659a737a] {\r\n    display: none;\n}\n.slider[data-v-659a737a] {\r\n    position: absolute;\r\n    cursor: pointer;\r\n    top: 0;\r\n    left: 0;\r\n    right: 0;\r\n    bottom: 0;\r\n    background-color: #101010;\r\n    transition: 0.4s;\n}\n.slider[data-v-659a737a]:before {\r\n    position: absolute;\r\n    content: \"\";\r\n    height: 20px;\r\n    width: 20px;\r\n    left: 3px;\r\n    bottom: 3px;\r\n    background-color: white;\r\n    transition: 0.4s;\n}\ninput:checked+.slider[data-v-659a737a] {\r\n    background-color: #089bab;\n}\ninput:focus+.slider[data-v-659a737a] {\r\n    box-shadow: 0 0 1px #101010;\n}\ninput:checked+.slider[data-v-659a737a]:before {\r\n    transform: translateX(24px);\n}\n.slider.round[data-v-659a737a] {\r\n    border-radius: 34px;\n}\n.slider.round[data-v-659a737a]:before {\r\n    border-radius: 50%;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-659a737a] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-659a737a] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-659a737a] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-659a737a] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n\n\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n\n\n\n/* CSS Triangles - see Trevor's post */\n#invoice_table td b[data-v-659a737a] {\n    font-size: 10px;\n}\n#invoice_table th[data-v-659a737a],\n#invoice_table th[data-v-659a737a] {\n    white-space: nowrap;\n}\n.input_size[data-v-659a737a] {\n    font-size: 10px;\n    height: 30px !important;\n}\n.switch[data-v-659a737a] {\n    position: relative;\n    display: inline-block;\n    width: 50px;\n    height: 25px;\n    margin: 0;\n    vertical-align: middle;\n}\n.switch input[data-v-659a737a] {\n    display: none;\n}\n.slider[data-v-659a737a] {\n    position: absolute;\n    cursor: pointer;\n    top: 0;\n    left: 0;\n    right: 0;\n    bottom: 0;\n    background-color: #101010;\n    transition: 0.4s;\n}\n.slider[data-v-659a737a]:before {\n    position: absolute;\n    content: \"\";\n    height: 20px;\n    width: 20px;\n    left: 3px;\n    bottom: 3px;\n    background-color: white;\n    transition: 0.4s;\n}\ninput:checked+.slider[data-v-659a737a] {\n    background-color: #089bab;\n}\ninput:focus+.slider[data-v-659a737a] {\n    box-shadow: 0 0 1px #101010;\n}\ninput:checked+.slider[data-v-659a737a]:before {\n    transform: translateX(24px);\n}\n.slider.round[data-v-659a737a] {\n    border-radius: 34px;\n}\n.slider.round[data-v-659a737a]:before {\n    border-radius: 50%;\n}\n", ""]);
 
 // exports
 
@@ -43446,7 +43512,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.t_head[data-v-7f6f0421] {\r\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\r\n    color: white;\n}\n.table-responsive[data-v-7f6f0421] {\r\n    height: calc(100vh - 375px);\r\n    text-align: center;\r\n    white-space: nowrap;\n}\n.sticky-top[data-v-7f6f0421] {\r\n    z-index: 0 !important;\n}\r\n", ""]);
+exports.push([module.i, "\n.t_head[data-v-7f6f0421] {\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\n    color: white;\n}\n.table-responsive[data-v-7f6f0421] {\n    height: calc(100vh - 375px);\n    text-align: center;\n    white-space: nowrap;\n}\n.sticky-top[data-v-7f6f0421] {\n    z-index: 0 !important;\n}\n", ""]);
 
 // exports
 

@@ -3,26 +3,31 @@
         <div class="row">
             <div class="col-sm-5 col-xs-12">
                 <div class="panel iq-card-block iq-card-stretch iq-card-height">
-                    <div class="panel-heading d-flex justify-content-between">
-                        <h4 class="card-title text-primary">Last Product PO Info</h4>
+                    <div class="panel-heading d-flex justify-content-between pb-0">
+                        <h4 class="card-title text-primary mb-1">
+                            <em style="font-size: 18px; font-weight:bold" v-if="opr_id == '2'">Sewing</em>
+                            <em style="font-size: 18px; font-weight:bold" v-if="opr_id == '3'">Finishing</em>
+                            <em style="font-size: 18px; font-weight:bold" v-if="status == 'Out'"> Production</em>
+                            <em style="font-size: 18px; font-weight:bold" v-if="status == 'In'"> In</em>
+                        </h4>
                     </div> 
                     <div class="panel-body">
-                        <table class="table table-bordered" style="width: 100%;" v-if="po_info !== null && po_info !== ''">
+                        <table class="table table-bordered mb-0" style="width: 100%;" v-if="po_info !== null && po_info !== ''">
                             <tbody>
                                 <tr style="background-color: inherit;">
-                                    <th scope="row" style="width: 20%; font-size: 18px;">Style </th>
+                                    <th scope="row" style="width: 20%; font-size: 15px;">Style </th>
                                     <td>
                                         <span style="font-size: 24px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;">{{ po_info.stl_no }} </span>
                                     </td>
                                 </tr>
                                 <tr style="background-color: inherit;">
-                                    <th scope="row" style="width: 20%; font-size: 18px;">Order </th>
+                                    <th scope="row" style="width: 20%; font-size: 15px;">Order </th>
                                     <td>
                                         <span style="font-size: 24px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;">{{ po_info.order_code }} </span>
                                     </td>
                                 </tr>
                                 <tr style="background-color: inherit;">
-                                    <th scope="row" style="font-size: 18px;">
+                                    <th scope="row" style="font-size: 15px;">
                                         PO
                                     </th>
                                     <td>
@@ -30,12 +35,12 @@
                                     </td>
                                 </tr>
                                 <tr style="background-color: inherit;">
-                                    <th scope="row" style="font-size: 18px;">Color</th>
+                                    <th scope="row" style="font-size: 15px;">Color</th>
                                     <td>
                                         <span style="font-size: 22px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;">{{ po_info.color_name }} </span>
                                     </td>
                                 </tr>
-                                <tr style="background-color: inherit;">
+                                <!-- <tr style="background-color: inherit;">
                                     <th scope="row" style="font-size: 18px;">Production</th>
                                     <td>
                                         <span style="font-size: 40px;" class="text-danger" >{{ po_info.prod_count }} / {{ po_info.po_qty }}</span>
@@ -45,6 +50,50 @@
                                     <th scope="row" style="font-size: 18px;">Defect</th>
                                     <td>
                                         <span style="font-size: 40px;" class="text-danger" >{{ po_info.defect_count }}</span>
+                                    </td>
+                                </tr>
+                                <tr style="background-color: inherit;">
+                                    <th scope="row" style="font-size: 18px;">Reject</th>
+                                    <td>
+                                        <span style="font-size: 40px;" class="text-danger" >{{ po_info.reject_count }}</span>
+                                    </td>
+                                </tr> -->
+                            </tbody>
+                        </table>
+                        <table class="table table-bordered mb-0" style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th> &nbsp; </th>
+                                    <th style="font-size: 13px;">PO Info</th>
+                                    <th style="font-size: 13px;">Line Info</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="font-size: 15px;">Production</td>
+                                    <td>
+                                        <span style="font-size: 25px;" class="text-danger" >{{ po_info.prod_count }}</span>
+                                    </td>
+                                    <td>
+                                        <span style="font-size: 25px;" class="text-danger" >{{ po_info.total_prod_count }} / {{ po_info.target_qty }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="font-size: 15px;">Defect</td>
+                                    <td>
+                                        <span style="font-size: 25px;" class="text-danger" >{{ po_info.defect_count }}</span>
+                                    </td>
+                                    <td>
+                                        <span style="font-size: 25px;" class="text-danger" >{{ po_info.total_defect_count }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="font-size: 15px;">Reject</td>
+                                    <td>
+                                        <span style="font-size: 25px;" class="text-danger" >{{ po_info.reject_count }}</span>
+                                    </td>
+                                    <td>
+                                        <span style="font-size: 25px;" class="text-danger" >{{ po_info.total_reject_count }}</span>
                                     </td>
                                 </tr>
                             </tbody>
@@ -118,8 +167,17 @@
                                         <div class="other_section_content">
                                             <!-- other -->
                                             <div class="action_section mt-3" v-if="!defectFlag">
-                                                <a class="btn btn-md btn-outline-danger pull-left ml-2" @click="defectBtn" style="width:20%"><i class="fa fa-exclamation-circle"></i> Defect &nbsp; </a>
-                                                <a class="btn btn-md btn-outline-success pull-right mr-2" style="width:20%" @click="increment"><i class="fa fa-check-circle"></i> Pass &nbsp; &nbsp;</a>
+                                                <div class="row">
+                                                    <div class="col">
+                                                        <a class="btn btn-md btn-primary pull-left ml-2" @click="defectBtn"><i class="fa fa-exclamation-circle"></i> Defect &nbsp; </a>
+                                                    </div>
+                                                    <div class="col text-center">
+                                                        <a class="btn btn-md btn-danger pull-center mr-2" @click="increment('2')"><i class="fa fa-times-circle"></i> Reject &nbsp; &nbsp;</a>
+                                                    </div>
+                                                    <div class="col">
+                                                        <a class="btn btn-md btn-success pull-right mr-2" @click="increment('0')"><i class="fa fa-check-circle"></i> Pass &nbsp; &nbsp;</a>
+                                                    </div>
+                                                </div>
                                             </div>
                                             <div class="defect_section" v-if="defectFlag">
                                                 <div class="mb-2" style="overflow: auto;">
@@ -128,104 +186,17 @@
                                                 <hr>
                                                 <div class="defect_list" style="overflow: auto; height: calc(100vh - 350px);">
                                                     <div class="row" style="width:99%">
-                                                        <div class="col-sm-6 pt-2 pb-0" v-for="(lis,k) in causes_defect">
-                                                            <!-- <a @change="onChangeList(lis)">
-                                                                <li class="list-group-item d-flex align-items-center p-0" style="font-size: 25px;">
-                                                                <span class="badge badge-pill br-1" style="border-radius: 1px;"><input type="checkbox" class="form-control" style="width: 27px; height: 25px;"></span> &nbsp; &nbsp; {{ lis }}
-                                                              </li>
-                                                            </a> -->
+                                                        <div class="col-sm-6 pt-2 pb-0" v-for="(lis,k) in attributes.defect_list">
+                                                            
 
                                                             <div class="form-check list-group-item align-items-center pt-1 pb-1" style="padding-left: 30px;">
-                                                                <input class="form-check-input" type="checkbox" :id="'gridCheck'+k" style="width: 27px; height: 27px;" v-model="select_issue" :value="lis">
+                                                                <input class="form-check-input" type="checkbox" :id="'gridCheck'+k" style="width: 27px; height: 27px;" v-model="select_issue" :value="lis.id">
                                                                 <label class="form-check-label" :for="'gridCheck'+k" style="padding-left: 5px;font-size: 25px;">
-                                                                  <i class="las la-grip-lines-vertical" style="font-size: 30px;"></i>{{ lis }}
+                                                                  <i class="las la-grip-lines-vertical" style="font-size: 30px;"></i>{{ lis.name }}
                                                                 </label>
                                                               </div>
                                                         </div>
                                                     </div>
-                                                    
-                                                    <!-- <div class="row">
-                                                        <div class="col">
-                                                            <table class="table table-bordered">
-                                                                <tbody>
-                                                                    <tr>
-                                                                        <td style="padding-top:10px;padding-bottom:10px;">
-                                                                            <input type="checkbox" class="form-control" style="height:20px;">
-                                                                        </td>
-                                                                        <td style="font-size: 25px;">Hem Pleat </td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td style="padding-top:10px;padding-bottom:10px;">
-                                                                            <input type="checkbox" class="form-control" style="height:20px;">
-                                                                        </td>
-                                                                        <td style="font-size: 25px;">Cuff Pleat </td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td style="padding-top:10px;padding-bottom:10px;">
-                                                                            <input type="checkbox" class="form-control" style="height:20px;">
-                                                                        </td>
-                                                                        <td style="font-size: 25px;">Wrong Grain Line </td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td style="padding-top:10px;padding-bottom:10px;">
-                                                                            <input type="checkbox" class="form-control" style="height:20px;">
-                                                                        </td>
-                                                                        <td style="font-size: 25px;">Process Missing </td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td style="padding-top:10px;padding-bottom:10px;">
-                                                                            <input type="checkbox" class="form-control" style="height:20px;">
-                                                                        </td>
-                                                                        <td style="font-size: 25px;">Lob Uneven</td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td style="padding-top:10px;padding-bottom:10px;">
-                                                                            <input type="checkbox" class="form-control" style="height:20px;">
-                                                                        </td>
-                                                                        <td style="font-size: 25px;">Nose up down</td>
-                                                                    </tr>
-                                                                    
-                                                                </tbody>
-                                                            </table>
-                                                        </div>
-                                                        <div class="col">
-                                                            <table class="table table-bordered">
-                                                                <tbody>
-                                                                    <tr>
-                                                                        <td style="padding-top:10px;padding-bottom:10px;">
-                                                                            <input type="checkbox" class="form-control" style="height:20px;">
-                                                                        </td>
-                                                                        <td style="font-size: 25px;">Slanted Bartack</td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td style="padding-top:10px;padding-bottom:10px;">
-                                                                            <input type="checkbox" class="form-control" style="height:20px;">
-                                                                        </td>
-                                                                        <td style="font-size: 25px;">Hi-low</td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td style="padding-top:10px;padding-bottom:10px;">
-                                                                            <input type="checkbox" class="form-control" style="height:20px;">
-                                                                        </td>
-                                                                        <td style="font-size: 25px;">Raw Edge</td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td style="padding-top:10px;padding-bottom:10px;">
-                                                                            <input type="checkbox" class="form-control" style="height:20px;">
-                                                                        </td>
-                                                                        <td style="font-size: 25px;">Skip Stitch</td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td style="padding-top:10px;padding-bottom:10px;">
-                                                                            <input type="checkbox" class="form-control" style="height:20px;">
-                                                                        </td>
-                                                                        <td style="font-size: 25px;">Collar Downstitch</td>
-                                                                    </tr>
-                                                                </tbody>
-                                                            </table>
-                                                        </div>
-                                                    </div> -->
-                                                    
                                                 </div>
                                                 <div class="defect_action text-center pt-3">
                                                     <button @click="saveDefect" class="btn btn-success" id="upload" type="button">
@@ -286,9 +257,11 @@ export default {
             noteContent: '',
             isRecording:false,
             check_rec: '',
+            opr_id: 2,
+            status: 'Out'
         };
     },
-
+    props:['attributes'],
     mounted() {        
         /*recognition.continuous = true
         recognition.interimResults = true
@@ -319,7 +292,10 @@ export default {
 
     },
     created() {
-
+        if(typeof this.attributes.fields.opr_id != 'undefined' && typeof this.attributes.fields.status != 'undefined'){
+            this.opr_id = this.attributes.fields.opr_id;
+            this.status = this.attributes.fields.status;
+        }
     },
     watch: {
 
@@ -345,35 +321,52 @@ export default {
             console.log(data)
             // this.select_issue.push(data)
         },
-        async increment() {
+        async increment(action_type) {
+            // console.log(action_type)
             if(this.check_rec == this.po_info.po_id+'-'+this.po_info.sl){
                 // console.log('duplicate');
                 return ;
             }else{
-                this.check_rec = this.po_info.po_id+'-'+this.po_info.sl;
-                $(".app-loader").show();
-                axios.post(`${this.url}/production-tracking/hourly-production-outputs/increment`, { daily_production_id: this.po_info.daily_production_id, production_date: this.po_info.production_date, line_id: this.po_info.line_id })
-                    .then(response => {
-                        $(".app-loader").hide();
-                        console.log(response.data)
-                        if (response.data.type && response.data.type == 'success') {
-                            
-                            this.po_info.prod_count = response.data.prod_count;
-                            this.resetAll();
-                            $.notify("Increment operation successful!", "success");
+                let flag = 0;
+                if(action_type == '2'){
+                    if (!confirm("Are you sure you rejected the product?")) {
+                        flag = 1;
+                    }
+                }
+                if(flag == 0){
+                    this.check_rec = this.po_info.po_id+'-'+this.po_info.sl;
+                    $(".app-loader").show();
+                    await axios.post(`${this.url}/production-tracking/hourly-production-outputs/increment`, { daily_production_id: this.po_info.daily_production_id, production_date: this.po_info.production_date, line_id: this.po_info.line_id, type: action_type, po_id:this.po_info.po_id, group_key:this.po_info.sl })
+                        .then(response => {
+                            $(".app-loader").hide();
+                            // console.log(response.data)
+                            if (response.data.type && response.data.type == 'success') {
+                                
+                                this.po_info.prod_count = response.data.prod_count;
+                                this.po_info.defect_count = response.data.defect_count;
+                                this.po_info.reject_count = response.data.reject_count;
+                                this.po_info.total_prod_count = response.data.total_prod_count;
+                                this.po_info.total_defect_count = response.data.total_defect_count;
+                                this.po_info.total_reject_count = response.data.total_reject_count;
+                                this.resetAll();
+                                $.notify("Increment operation successful!", "success");
+                            }
                             $('#file-details').modal('hide');
-                        }
-                        
-                    })
-                    .catch(err => {
-                        if (err.response && err.response.status == 400) {
-                            $.notify(err.response.data.message, "error");
                             
-                            // console.log("Increment operation failed!")
-                        }
-
-                        this.isRequestOpen = true;
-                    })
+                        })
+                        .catch(err => {
+                            if (err.response && err.response.status == 400) {
+                                $.notify(err.response.data.message, "error");
+                                
+                                // console.log("Increment operation failed!")
+                            }
+                            this.resetAll();
+                            $(".app-loader").hide();
+                            $('#file-details').modal('hide');
+                            this.isRequestOpen = true;
+                        })
+                }
+                
             }
             
             
@@ -388,24 +381,30 @@ export default {
                 return ;
             }
             $(".app-loader").show();
-            axios.post(`${this.url}/production-tracking/hourly-production-outputs/defect`, { daily_production_id: this.po_info.daily_production_id, production_date: this.po_info.production_date, po_id: this.po_info.po_id, defect_point: this.select_issue })
+            axios.post(`${this.url}/production-tracking/hourly-production-outputs/defect`, { daily_production_id: this.po_info.daily_production_id, production_date: this.po_info.production_date, po_id: this.po_info.po_id, defect_point: this.select_issue, type: 1, group_key:this.po_info.sl })
                 .then(response => {
                     $(".app-loader").hide();
                     // console.log(response.data)
                     if (response.data.type && response.data.type == 'success') {
                         this.po_info.defect_count = response.data.defect_count;
+                        this.po_info.total_prod_count = response.data.total_prod_count;
+                        this.po_info.total_defect_count = response.data.total_defect_count;
+                        this.po_info.total_reject_count = response.data.total_reject_count;
                         this.select_issue = [];
                         this.check_rec = '';
                         this.resetAll();
-                        $.notify("Defect operation successful!", "success");
-                        $('#file-details').modal('hide');
+                        $('#file-details').modal('hide'); 
                     }
+                    $.notify(response.data.message, response.data.type);
                     
                 })
                 .catch(err => {
+                    console.log(err.response);
                     if (err.response && err.response.status == 400) {
+                        $(".app-loader").hide();
+                        $('#file-details').modal('hide'); 
                         $.notify(err.response.data.message, "error");
-                        
+                        this.resetAll();
                         // console.log("Increment operation failed!")
                     }
 
@@ -453,7 +452,7 @@ export default {
         {
             // console.log(data);
             axios.get(this.url+'/production/po-qrcode-scan-data/',{
-                params: data
+                params: {data:data,opr_id:this.opr_id, status:this.status}
             })
             .then(response => {
                 if(response.data.type == 'success')

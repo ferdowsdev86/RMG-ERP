@@ -43,7 +43,7 @@
                             </div>
                         </div>
 
-                        <div class="col pb-0 pr-0">
+                        <!-- <div class="col pb-0 pr-0">
                             <div class="form-group m-0 has-float-label select-search-group">
                                 <v-select  v-model="fields.stl_ids" :options="styleList" multiple label="stl_no" :reduce="style=>style.stl_id" id="style_id" placeholder="Type to search style ...">
                                     <template slot="no-options">
@@ -52,9 +52,9 @@
                                 </v-select>
                                 <label for="style_id">Style</label>
                             </div>
-                        </div>
+                        </div> -->
 
-                        <div class="col pb-0 pr-0">
+                        <!-- <div class="col pb-0 pr-0">
                             <div class="form-group m-0 has-float-label select-search-group">
                                 <v-select  v-model="fields.po_ids" :options="poList" multiple label="full_name" :reduce="po=>po.po_id" id="po_id" placeholder="Type to search po ...">
                                     <template slot="no-options">
@@ -63,7 +63,7 @@
                                 </v-select>
                                 <label for="po_id">PO</label>
                             </div>
-                        </div>
+                        </div> -->
 
                         <div class="col pb-0">
                             <div class="form-group text-center pull-right">
@@ -101,10 +101,13 @@
                             </div>
                             <div v-else class="">
                             <div class="row" id="printArea">
-                                <div class="col-12"  > <a :href="urldata" target="_blank" class="btn btn-xs btn-success hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                                <!-- <div class="col-12 pt-0 pb-0"> <a :href="urldata" target="_blank" class="btn btn-xs btn-success hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                                                 <i class="fa fa-file-excel-o"></i>
-                                            </a></div>
-                                <div class="col-12" v-html="renderHtml"></div>
+                                            </a></div> -->
+                                <!-- <div class="col-12 pt-0 pb-0">
+                                    <button class="btn btn-sm btn-success" onclick="printMe('print-area')"><i class="fa fa-print"></i></button>
+                                </div> -->
+                                <div class="col-12 pt-0" v-html="renderHtml" id="print-area"></div>
                             </div>
                             </div>
                         </div>
@@ -163,12 +166,12 @@
                     this.loading = true;
                     this.po_loading = false;
 
-                    axios.get(this.url + "/production-tracking/report/defect-production-report", {
+                    axios.get(this.url + "/production-tracking/reports/defect-production-report", {
                           params: this.fields
                         })
                         .then((response) => {
                             console.log(response);
-                            /*if (response.data.type === "success") {
+                            if (response.data.type === "success") {
                                 this.renderHtml = response.data.value;
                                 var query = $.param(this.fields);
                                 console.log(query,this.fields);
@@ -178,7 +181,7 @@
                                 this.loading = false;
                             } else {
                                 $.notify(response.data.message, response.data.type);
-                            }*/
+                            }
                         })
                         .catch((error) => {
                             console.log(error);
@@ -194,7 +197,7 @@
                 this.floors = [];
                 if (unit_id !== null) {
                     axios
-                        .get(this.url + "/production-tracking/date-wise-floors?unit_id=" + unit_id + "&production_date=" + production_date+"&operation=1")
+                        .get(this.url + "/production-tracking/date-wise-floors?unit_id=" + unit_id + "&production_date=" + production_date+"&operation=2")
                         .then((response) => {
                             this.floors = response.data;
                             if(this.floors.length == 0)
@@ -234,7 +237,7 @@
                             this.styleList = response.data.styles;
                             this.poList = response.data.po_list;
 
-                            if(this.styleList.length == 0)
+                            /*if(this.styleList.length == 0)
                             {
                                 $.notify("Style Data Empty", "error");
                             }
@@ -242,7 +245,7 @@
                             if(this.poList.length == 0)
                             {
                                 $.notify("PO Data Empty", "error");
-                            }
+                            }*/
                            
                         })
                         .catch((err) => {

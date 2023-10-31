@@ -36,7 +36,7 @@
 
         <div class="page-content">
             <div class="iq-accordion career-style mat-style  ">
-                <daily-production-scan />
+                <daily-production-scan :attributes="{{ json_encode($data) }}" />
             </div>
         </div><!-- /.page-content -->
     </div>

@@ -392,6 +392,7 @@ class ReservationController extends Controller
         try {
             $input = $request->all();
             // dd($input);
+            // dd($request->all());
             $unit = unit_by_id();
             $buyer = buyer_by_id();
             $productType = product_type_by_id();
@@ -424,12 +425,22 @@ class ReservationController extends Controller
             $totalResQty = collect($getRes)->sum('res_quantity')??0;
             $data['value'] = $getRes;
             $data['totalResQty'] = $totalResQty;
+            
             $urldata = http_build_query($input) . "\n";
             $data['url_data'] = url("/merch/filter-wise-reservation?$urldata&excel=download");
             $data['type'] = 'success';
             if ($request->excel == 'download') {
                 $filename = 'Reservation-Report.xlsx';
                 return Excel::download(new ReservationReportExport($data), $filename);
+            }
+            if(isset($input['buyer_group']) && $input['buyer_group'] == 'Yes'){
+                $data['buyers'] = collect($getRes)->where('res_quantity','>',0)->groupBy('buyer_name')->map(function($q,$buyer){
+                    return (Object)[
+                        'name' => $buyer,
+                        'total_res_qty' => collect($q)->sum('res_quantity'),
+                        'res_list' => $q
+                    ];
+                })->values();
             }
             return response()->json($data);
         } catch (\Exception $e) {

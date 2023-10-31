@@ -127,4 +127,7 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::get('bundle-cut-po-list','BundleCutController@po_list');
     Route::get('bundle-cut-po-size-list','BundleCutController@po_size_list');
     Route::get('bundle-cut-style-parts-list','BundleCutController@style_parts_list');
+    Route::resource('bundle-cut-parts','BundleCutPartsController');
+    Route::get('bundle-cut-parts-data-list','BundleCutPartsController@dataTable');
+    Route::get('bundle-cut-style-parts/{stl_id}','BundleCutPartsController@style_wise_parts');
 });

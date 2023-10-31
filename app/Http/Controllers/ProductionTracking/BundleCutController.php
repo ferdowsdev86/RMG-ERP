@@ -168,7 +168,7 @@ class BundleCutController extends Controller
         } catch (\Exception $e) {
             return response()->json(['type' => 'error', 'message' => $e->getMessage()], 400);
         }
-        
+
     }
 
     public function getRecords(int $id)
@@ -210,14 +210,14 @@ class BundleCutController extends Controller
         //     return [
         //         'bundle_no' => $record->bundle_no,
         //         'size' => $record->mr_product_pallete_name,
-        //         'size_group' => $record->size_group, 
+        //         'size_group' => $record->size_group,
         //         'start_ply' => $record->start_ply,
         //         'end_ply' => $record->end_ply,
         //         'shade' => 'Shade: ' . $record->shade,
         //         'qty' => $record->qty,
         //     ];
         // });
-        
+
         $data['records'] = $records->groupby(['size', 'size_group']);
         
         if (request()->has('action') && request()->action == 'print') {
@@ -245,7 +245,7 @@ class BundleCutController extends Controller
     {
 
     }
-    
+
     public function style_list(Request $request)
     {
         $styles = DB::table('mr_style as s')
@@ -262,7 +262,7 @@ class BundleCutController extends Controller
             ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
             ->where('po.po_no', "LIKE", "%{$request->search_text}%")
             ->where('o.mr_style_stl_id',$request->stl_id)
-            ->select('po.po_id', 'po.po_no')
+            ->select('po.po_id', 'po.po_no','po.po_ex_fty as delivery_date')
             ->orderBy('po.po_id', 'asc')
             ->get();
         return response()->json($po);

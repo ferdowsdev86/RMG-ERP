@@ -210,6 +210,10 @@ class BundleCutController extends Controller
         // });
         
         $data['records'] = $records->groupby(['size', 'size_group']);
+        
+        if (request()->has('action') && request()->action == 'print') {
+            return view('production.bundle-cut.print', compact('data'));
+        }
         // dd($data['records']);
         return response()->json($data);
 

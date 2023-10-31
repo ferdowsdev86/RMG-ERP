@@ -6934,23 +6934,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 //     $.notify('In Quantity less than 1!', 'error');
                 //     return ;
                 // }
-                // if(typeof po.hr_line_id === 'undefined'){
-                //     $.notify('This line is not sewing-in, please save and try again!', 'error');
-                //     return ;
-                // }
-                // $("#poPrintModal").modal('show');
-                // let emptySh = JSON.parse(JSON.stringify(this.empty_shade));
-                // emptySh.qty = po.in_qty;
-                // this.shade_info.push(emptySh)
+
                 _this2.print_po = item;
-                _this2.print_po.line_name = 'line_name';
-                // console.log(this.print_po)
-                // this.shade = '';
-                // this.shrinkage = '';
-                // let po = JSON.parse(JSON.stringify(item));
                 _this2.po_info = [];
-                noRange = _.range(parseInt(row.qty));
-                console.log(noRange);
+                noRange = _.range(parseInt(row.qty)); // console.log(noRange);
                 today = new Date();
                 timekey = today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
                 data = '';
@@ -6960,24 +6947,23 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   d['ssid'] = item.ssid;
                   d['po_no'] = item.po_id; //po.po_no;
                   d['code'] = item.code;
-                  // d['sl'] = value.shade+i;
-                  // let serial = timekey+''+i;
-                  // d['clr_name'] = 1; //po.clr_name;
-                  // d['clr_qty'] = 1; //po.clr_qty;
-                  d['stl_no'] = item.stl_id;
+                  d['clr_name'] = item.clr_name;
+                  d['stl_no'] = row.stl_no;
                   // d['line_name'] = 1; //po.line_name;
+                  d['size'] = row.size;
                   d['shade'] = row.shade;
-                  d['shrinkage'] = item.sg;
-                  // data = 'ID%3A'+po.po_id+'%0APO%3A%20'+po.po_no+'%0AOrder%3A'+po.order_code+'%0Astyle%3A'+po.stl_no+'%0Astlid%3A'+po.stl_id+'%0Asl%3A'+i;
+                  d['shrinkage'] = row.shrinkage;
                   data = 'ID%3A' + item.po_id + '%0Asl%3A' + timekey + '' + i + '%0Ass%3A' + item.ssid;
                   d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl=" + data + "&chs=100x100&choe=UTF-8&chld=L|2";
                   _this2.po_info.push(d);
                 });
-                // console.log(this.po_info)
-                // if(parseInt(po.in_qty) > 0){
-                $("#poPrintModal").modal('show');
-                // }
-              case 12:
+                console.log(_this2.po_info);
+                if (_this2.po_info.length > 0) {
+                  $("#poPrintModal").modal('show');
+                } else {
+                  $.notify('No Record Found!', 'error');
+                }
+              case 11:
               case "end":
                 return _context.stop();
             }
@@ -9616,7 +9602,8 @@ catch(e) {
       noteContent: '',
       isRecording: false,
       check_rec: '',
-      opr_id: 2
+      opr_id: 2,
+      status: 'Out'
     };
   },
   props: ['attributes'],
@@ -9646,7 +9633,12 @@ catch(e) {
         }
     }*/
   },
-  created: function created() {},
+  created: function created() {
+    if (typeof this.attributes.fields.opr_id != 'undefined' && typeof this.attributes.fields.status != 'undefined') {
+      this.opr_id = this.attributes.fields.opr_id;
+      this.status = this.attributes.fields.status;
+    }
+  },
   watch: {},
   computed: {
     icon: function icon() {
@@ -9859,7 +9851,8 @@ catch(e) {
       axios.get(this.url + '/production/po-qrcode-scan-data/', {
         params: {
           data: data,
-          opr_id: this.opr_id
+          opr_id: this.opr_id,
+          status: this.status
         }
       }).then(function (response) {
         if (response.data.type == 'success') {
@@ -29326,7 +29319,7 @@ var render = function render() {
   }, [_vm._m(1), _vm._v(" "), _c("div", {
     staticClass: "modal-body"
   }, [_c("div", {
-    staticClass: "content-area p-4"
+    staticClass: "content-area pl-2 pr-2 pt-0"
   }, [_c("div", {
     staticClass: "item_section quick-bom-table row justify-content-center",
     attrs: {
@@ -29387,7 +29380,7 @@ var render = function render() {
         "margin-top": "0",
         "text-align": "center"
       }
-    }, [_vm._v("Line: " + _vm._s(p.line_name))]), _vm._v(" "), _c("img", {
+    }, [_vm._v("Size: " + _vm._s(p.size))]), _vm._v(" "), _c("img", {
       staticStyle: {
         height: "115px",
         "text-align": "center"
@@ -29409,7 +29402,7 @@ var render = function render() {
         "text-align": "center",
         "text-transform": "uppercase"
       }
-    }, [_vm._v("\n                                        " + _vm._s(p.shade) + "-SG" + _vm._s(p.shrinkage) + "\n                                    ")])])]);
+    }, [_vm._v("\n                                        " + _vm._s(p.shade) + "-" + _vm._s(p.shrinkage) + "\n                                    ")])])]);
   }), 0)])])])])])]);
 };
 var staticRenderFns = [function () {
@@ -34395,7 +34388,31 @@ var render = function render() {
     staticClass: "col-sm-5 col-xs-12"
   }, [_c("div", {
     staticClass: "panel iq-card-block iq-card-stretch iq-card-height"
-  }, [_vm._m(0), _vm._v(" "), _c("div", {
+  }, [_c("div", {
+    staticClass: "panel-heading d-flex justify-content-between pb-0"
+  }, [_c("h4", {
+    staticClass: "card-title text-primary mb-1"
+  }, [_vm.opr_id == "2" ? _c("em", {
+    staticStyle: {
+      "font-size": "18px",
+      "font-weight": "bold"
+    }
+  }, [_vm._v("Sewing")]) : _vm._e(), _vm._v(" "), _vm.opr_id == "3" ? _c("em", {
+    staticStyle: {
+      "font-size": "18px",
+      "font-weight": "bold"
+    }
+  }, [_vm._v("Finishing")]) : _vm._e(), _vm._v(" "), _vm.status == "Out" ? _c("em", {
+    staticStyle: {
+      "font-size": "18px",
+      "font-weight": "bold"
+    }
+  }, [_vm._v(" Production")]) : _vm._e(), _vm._v(" "), _vm.status == "In" ? _c("em", {
+    staticStyle: {
+      "font-size": "18px",
+      "font-weight": "bold"
+    }
+  }, [_vm._v(" In")]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "panel-body"
   }, [_vm.po_info !== null && _vm.po_info !== "" ? _c("table", {
     staticClass: "table table-bordered mb-0",
@@ -34482,7 +34499,7 @@ var render = function render() {
     staticStyle: {
       width: "100%"
     }
-  }, [_vm._m(1), _vm._v(" "), _c("tbody", [_c("tr", [_c("td", {
+  }, [_vm._m(0), _vm._v(" "), _c("tbody", [_c("tr", [_c("td", {
     staticStyle: {
       "font-size": "15px"
     }
@@ -34625,9 +34642,9 @@ var render = function render() {
     }
   }, [_c("div", {
     staticClass: "panel"
-  }, [_vm._m(2), _vm._v(" "), _c("div", {
+  }, [_vm._m(1), _vm._v(" "), _c("div", {
     staticClass: "panel-body"
-  }, [_c("form", [_vm._m(3), _vm._v(" "), _c("div", {
+  }, [_c("form", [_vm._m(2), _vm._v(" "), _c("div", {
     staticClass: "row justify-content-center"
   }, [_c("div", {
     staticClass: "col pb-0 pt-1"
@@ -34794,14 +34811,6 @@ var render = function render() {
   }), _vm._v(" Submit\n                                                ")])])]) : _vm._e()])])])])])])])])])]);
 };
 var staticRenderFns = [function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("div", {
-    staticClass: "panel-heading d-flex justify-content-between pb-0"
-  }, [_c("h4", {
-    staticClass: "card-title text-primary mb-1"
-  }, [_vm._v("Sewing Production")])]);
-}, function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("thead", [_c("tr", [_c("th", [_vm._v("   ")]), _vm._v(" "), _c("th", {
@@ -180867,7 +180876,7 @@ Vue.component('bundle-cut', __webpack_require__(/*! ../components/ProductionTrac
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

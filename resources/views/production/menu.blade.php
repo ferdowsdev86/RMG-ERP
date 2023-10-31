@@ -239,13 +239,6 @@ $segment5 = request()->segment(5);
             </a>
         </li>
         @endif
-        @if (auth()->user()->canany(['Production Scan']))
-        <li class="{{ $segment2 == 'production-scan-process' ? 'active' : '' }}">
-            <a href="{{ url('production/production-scan-process?opr_id=2&status=Out') }}" class="iq-waves-effect">
-                <i class="las la-qrcode"></i><span>Sewing Production </span>
-            </a>
-        </li>
-        @endif
         @if (auth()->user()->canany(['Bundle Cut']))
         <li class="{{ $segment2 == 'budle-cut' ? 'active' : '' }}">
             <a href="{{ url('production/bundle-cut') }}" class="iq-waves-effect">
@@ -253,5 +246,28 @@ $segment5 = request()->segment(5);
             </a>
         </li>
         @endif
+        @if (auth()->user()->canany(['Production Scan']))
+        <li class="{{ $segment2 == 'production-scan-process' ? 'active' : '' }}">
+            <a href="{{ url('production/production-scan-process?opr_id=2&status=Out') }}" class="iq-waves-effect">
+                <i class="las la-qrcode"></i><span>Sewing Production </span>
+            </a>
+        </li>
+        @endif
+
+        <!-- @if (auth()->user()->canany(['Production Scan']))
+        <li class="{{ $segment2 == 'production-scan-process' ? 'active' : '' }}">
+            <a href="{{ url('production/production-scan-process?opr_id=3&status=In') }}" class="iq-waves-effect">
+                <i class="las la-qrcode"></i><span>Finishing In </span>
+            </a>
+        </li>
+        @endif
+        @if (auth()->user()->canany(['Production Scan']))
+        <li class="{{ $segment2 == 'production-scan-process' ? 'active' : '' }}">
+            <a href="{{ url('production/production-scan-process?opr_id=3&status=Out') }}" class="iq-waves-effect">
+                <i class="las la-qrcode"></i><span>Finishing Production </span>
+            </a>
+        </li>
+        @endif -->
+        
     </ul>
 </nav>

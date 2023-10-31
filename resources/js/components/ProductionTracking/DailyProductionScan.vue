@@ -4,7 +4,12 @@
             <div class="col-sm-5 col-xs-12">
                 <div class="panel iq-card-block iq-card-stretch iq-card-height">
                     <div class="panel-heading d-flex justify-content-between pb-0">
-                        <h4 class="card-title text-primary mb-1">Sewing Production</h4>
+                        <h4 class="card-title text-primary mb-1">
+                            <em style="font-size: 18px; font-weight:bold" v-if="opr_id == '2'">Sewing</em>
+                            <em style="font-size: 18px; font-weight:bold" v-if="opr_id == '3'">Finishing</em>
+                            <em style="font-size: 18px; font-weight:bold" v-if="status == 'Out'"> Production</em>
+                            <em style="font-size: 18px; font-weight:bold" v-if="status == 'In'"> In</em>
+                        </h4>
                     </div> 
                     <div class="panel-body">
                         <table class="table table-bordered mb-0" style="width: 100%;" v-if="po_info !== null && po_info !== ''">
@@ -252,7 +257,8 @@ export default {
             noteContent: '',
             isRecording:false,
             check_rec: '',
-            opr_id: 2
+            opr_id: 2,
+            status: 'Out'
         };
     },
     props:['attributes'],
@@ -286,7 +292,10 @@ export default {
 
     },
     created() {
-
+        if(typeof this.attributes.fields.opr_id != 'undefined' && typeof this.attributes.fields.status != 'undefined'){
+            this.opr_id = this.attributes.fields.opr_id;
+            this.status = this.attributes.fields.status;
+        }
     },
     watch: {
 
@@ -443,7 +452,7 @@ export default {
         {
             // console.log(data);
             axios.get(this.url+'/production/po-qrcode-scan-data/',{
-                params: {data:data,opr_id:this.opr_id}
+                params: {data:data,opr_id:this.opr_id, status:this.status}
             })
             .then(response => {
                 if(response.data.type == 'success')

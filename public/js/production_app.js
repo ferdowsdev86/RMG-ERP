@@ -6934,23 +6934,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 //     $.notify('In Quantity less than 1!', 'error');
                 //     return ;
                 // }
-                // if(typeof po.hr_line_id === 'undefined'){
-                //     $.notify('This line is not sewing-in, please save and try again!', 'error');
-                //     return ;
-                // }
-                // $("#poPrintModal").modal('show');
-                // let emptySh = JSON.parse(JSON.stringify(this.empty_shade));
-                // emptySh.qty = po.in_qty;
-                // this.shade_info.push(emptySh)
+
                 _this2.print_po = item;
-                _this2.print_po.line_name = 'line_name';
-                // console.log(this.print_po)
-                // this.shade = '';
-                // this.shrinkage = '';
-                // let po = JSON.parse(JSON.stringify(item));
                 _this2.po_info = [];
-                noRange = _.range(parseInt(row.qty));
-                console.log(noRange);
+                noRange = _.range(parseInt(row.qty)); // console.log(noRange);
                 today = new Date();
                 timekey = today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
                 data = '';
@@ -6960,25 +6947,23 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   d['ssid'] = item.ssid;
                   d['po_no'] = item.po_id; //po.po_no;
                   d['code'] = item.code;
-                  // d['sl'] = value.shade+i;
-                  // let serial = timekey+''+i;
-                  // d['clr_name'] = 1; //po.clr_name;
-                  // d['clr_qty'] = 1; //po.clr_qty;
-                  d['stl_no'] = item.stl_id;
+                  d['clr_name'] = item.clr_name;
+                  d['stl_no'] = row.stl_no;
                   // d['line_name'] = 1; //po.line_name;
                   d['size'] = row.size;
                   d['shade'] = row.shade;
-                  d['shrinkage'] = item.sg;
-                  // data = 'ID%3A'+po.po_id+'%0APO%3A%20'+po.po_no+'%0AOrder%3A'+po.order_code+'%0Astyle%3A'+po.stl_no+'%0Astlid%3A'+po.stl_id+'%0Asl%3A'+i;
-                  data = 'ID%3A' + item.po_id + '%0Asl%3A' + timekey + '' + i + '%0Ass%3A' + item.ssid + '%0As%3A' + row.size;
+                  d['shrinkage'] = row.shrinkage;
+                  data = 'ID%3A' + item.po_id + '%0Asl%3A' + timekey + '' + i + '%0Ass%3A' + item.ssid;
                   d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl=" + data + "&chs=100x100&choe=UTF-8&chld=L|2";
                   _this2.po_info.push(d);
                 });
-                // console.log(this.po_info)
-                // if(parseInt(po.in_qty) > 0){
-                $("#poPrintModal").modal('show');
-                // }
-              case 12:
+                console.log(_this2.po_info);
+                if (_this2.po_info.length > 0) {
+                  $("#poPrintModal").modal('show');
+                } else {
+                  $.notify('No Record Found!', 'error');
+                }
+              case 11:
               case "end":
                 return _context.stop();
             }
@@ -29334,7 +29319,7 @@ var render = function render() {
   }, [_vm._m(1), _vm._v(" "), _c("div", {
     staticClass: "modal-body"
   }, [_c("div", {
-    staticClass: "content-area p-4"
+    staticClass: "content-area pl-2 pr-2 pt-0"
   }, [_c("div", {
     staticClass: "item_section quick-bom-table row justify-content-center",
     attrs: {
@@ -29395,7 +29380,7 @@ var render = function render() {
         "margin-top": "0",
         "text-align": "center"
       }
-    }, [_vm._v("Line: " + _vm._s(p.line_name))]), _vm._v(" "), _c("img", {
+    }, [_vm._v("Size: " + _vm._s(p.size))]), _vm._v(" "), _c("img", {
       staticStyle: {
         height: "115px",
         "text-align": "center"
@@ -29417,7 +29402,7 @@ var render = function render() {
         "text-align": "center",
         "text-transform": "uppercase"
       }
-    }, [_vm._v("\n                                        " + _vm._s(p.shade) + "-" + _vm._s(p.shrinkage) + "-" + _vm._s(p.size) + "\n                                    ")])])]);
+    }, [_vm._v("\n                                        " + _vm._s(p.shade) + "-" + _vm._s(p.shrinkage) + "\n                                    ")])])]);
   }), 0)])])])])])]);
 };
 var staticRenderFns = [function () {

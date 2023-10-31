@@ -104,21 +104,21 @@
                     </div>
                     <div class="modal-body">
                         
-                        <div class="content-area p-4">
+                        <div class="content-area pl-2 pr-2 pt-0">
                             <div class="item_section quick-bom-table row justify-content-center" id="print-po-scan">
 
                                 <div v-for="p in po_info" class="col-2 p-0 border-1" style="margin-top:15px;page-break-after: always;">
                                     <div class="text-center" style="width:120px">
                                         <p style="font-size:14px; font-weight:bold;letter-spacing: 2px; letter-space padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">{{ p.po_no }}</p>
                                         <p style="font-size:14px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">{{ p.clr_name }}</p>
-                                        <!-- <p style="font-size:13px; letter-spacing: 2px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">Qty: {{ p.clr_qty }}</p> -->
+                                        
                                         <p style="font-size:12px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center">
                                             {{ p.stl_no.length >= 13 ? p.stl_no.substring(0,13) + ".." : p.stl_no }}
                                         </p>
-                                        <p style="font-size:13px; letter-spacing: 2px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">Line: {{ p.line_name }}</p>
+                                        <p style="font-size:13px; letter-spacing: 2px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">Size: {{ p.size }}</p>
                                         <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 115px;text-align:center">
                                         <p style="font-size:23px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;text-transform:uppercase">
-                                            {{ p.shade }}-{{ p.shrinkage }}-{{ p.size }}
+                                            {{ p.shade }}-{{ p.shrinkage }}
                                         </p>
                                     </div>
                                 </div>
@@ -183,23 +183,12 @@ export default {
             //     $.notify('In Quantity less than 1!', 'error');
             //     return ;
             // }
-            // if(typeof po.hr_line_id === 'undefined'){
-            //     $.notify('This line is not sewing-in, please save and try again!', 'error');
-            //     return ;
-            // }
-            // $("#poPrintModal").modal('show');
-            // let emptySh = JSON.parse(JSON.stringify(this.empty_shade));
-            // emptySh.qty = po.in_qty;
-            // this.shade_info.push(emptySh)
+            
             this.print_po = item;
-            this.print_po.line_name = 'line_name';
-            // console.log(this.print_po)
-            // this.shade = '';
-            // this.shrinkage = '';
-            // let po = JSON.parse(JSON.stringify(item));
+            
             this.po_info = [];
             let noRange = _.range(parseInt(row.qty));
-            console.log(noRange);
+            // console.log(noRange);
             const today = new Date();
             let timekey = today.getHours()+''+today.getMinutes()+''+today.getSeconds();
             var data = '';
@@ -209,24 +198,22 @@ export default {
                 d['ssid'] = item.ssid;
                 d['po_no'] = item.po_id; //po.po_no;
                 d['code'] = item.code;
-                // d['sl'] = value.shade+i;
-                // let serial = timekey+''+i;
-                // d['clr_name'] = 1; //po.clr_name;
-                // d['clr_qty'] = 1; //po.clr_qty;
-                d['stl_no'] = item.stl_id;
+                d['clr_name'] = item.clr_name;
+                d['stl_no'] = row.stl_no;
                 // d['line_name'] = 1; //po.line_name;
                 d['size'] = row.size;
-                d['shade'] = row.shade
-                d['shrinkage'] = item.sg
-                // data = 'ID%3A'+po.po_id+'%0APO%3A%20'+po.po_no+'%0AOrder%3A'+po.order_code+'%0Astyle%3A'+po.stl_no+'%0Astlid%3A'+po.stl_id+'%0Asl%3A'+i;
-                data = 'ID%3A'+item.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+item.ssid+'%0As%3A'+row.size;
+                d['shade'] = row.shade;
+                d['shrinkage'] = row.shrinkage;
+                data = 'ID%3A'+item.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+item.ssid;
                 d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=100x100&choe=UTF-8&chld=L|2";
                 this.po_info.push(d)
             });
-            // console.log(this.po_info)
-            // if(parseInt(po.in_qty) > 0){
+            console.log(this.po_info)
+            if(this.po_info.length > 0){
                $("#poPrintModal").modal('show'); 
-            // }
+            }else{
+                $.notify('No Record Found!', 'error');
+            }
         },
     },
 

@@ -845,9 +845,17 @@ class DailyProductionController extends Controller
 
     public function scanProcess(Request $request)
     {
-        // if(isset($request->opr_id) && isset($request->status)){
-        //     dd($request->all());
-        // }
+        $data['fields'] = $request->all();
+        if(!isset($request->opr_id) || !isset($request->status)){
+            $data['fields']['opr_id'] = 2;
+            $data['fields']['status'] = 'Out';
+        }
+        if(!in_array($request->opr_id, [2,3])){
+            $data['fields']['opr_id'] = 2;
+        }
+        if(!in_array($request->status, ['In', 'Out'])){
+            $data['fields']['status'] = 'Out';
+        }
         $data['defect_list'] = DB::table('pt_defect')->select('id', 'name')->where('status', 1)->orderBy('sl', 'asc')->get();
         return view('production.daily-production.scan-process', compact('data'));
     }
@@ -942,14 +950,14 @@ class DailyProductionController extends Controller
                 [
                     'pt_daily_line_target_id' => $ptSewing->id,
                     'hr_unit_id' => $ptSewing->hr_unit_id,
-                    'stl_id' => $resultData['stl_id']??'',
-                    'order_id' => $resultData['order_id'],
                     'mr_operation_type_id' => $request->opr_id,
                     'po_id' => $resultData['po_id'],
-                    'status' => 'Out',
+                    'status' => $request->status??'Out',
                     'prod_date' => $prod_date,
                 ],
                 [
+                    'order_id' => $resultData['order_id'],
+                    'stl_id' => $resultData['stl_id']??'',
                     'clr_id' => $resultData['clr_id'],
                     'clr_qty' => $resultData['po_qty'],
                     'prod_unit_id' => $resultData['hr_unit_id'],

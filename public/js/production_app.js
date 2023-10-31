@@ -8989,7 +8989,8 @@ catch(e) {
       noteContent: '',
       isRecording: false,
       check_rec: '',
-      opr_id: 2
+      opr_id: 2,
+      status: 'Out'
     };
   },
   props: ['attributes'],
@@ -9019,7 +9020,12 @@ catch(e) {
         }
     }*/
   },
-  created: function created() {},
+  created: function created() {
+    if (typeof this.attributes.fields.opr_id != 'undefined' && typeof this.attributes.fields.status != 'undefined') {
+      this.opr_id = this.attributes.fields.opr_id;
+      this.status = this.attributes.fields.status;
+    }
+  },
   watch: {},
   computed: {
     icon: function icon() {
@@ -9232,7 +9238,8 @@ catch(e) {
       axios.get(this.url + '/production/po-qrcode-scan-data/', {
         params: {
           data: data,
-          opr_id: this.opr_id
+          opr_id: this.opr_id,
+          status: this.status
         }
       }).then(function (response) {
         if (response.data.type == 'success') {
@@ -32388,7 +32395,31 @@ var render = function render() {
     staticClass: "col-sm-5 col-xs-12"
   }, [_c("div", {
     staticClass: "panel iq-card-block iq-card-stretch iq-card-height"
-  }, [_vm._m(0), _vm._v(" "), _c("div", {
+  }, [_c("div", {
+    staticClass: "panel-heading d-flex justify-content-between pb-0"
+  }, [_c("h4", {
+    staticClass: "card-title text-primary mb-1"
+  }, [_vm.opr_id == "2" ? _c("em", {
+    staticStyle: {
+      "font-size": "18px",
+      "font-weight": "bold"
+    }
+  }, [_vm._v("Sewing")]) : _vm._e(), _vm._v(" "), _vm.opr_id == "3" ? _c("em", {
+    staticStyle: {
+      "font-size": "18px",
+      "font-weight": "bold"
+    }
+  }, [_vm._v("Finishing")]) : _vm._e(), _vm._v(" "), _vm.status == "Out" ? _c("em", {
+    staticStyle: {
+      "font-size": "18px",
+      "font-weight": "bold"
+    }
+  }, [_vm._v(" Production")]) : _vm._e(), _vm._v(" "), _vm.status == "In" ? _c("em", {
+    staticStyle: {
+      "font-size": "18px",
+      "font-weight": "bold"
+    }
+  }, [_vm._v(" In")]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "panel-body"
   }, [_vm.po_info !== null && _vm.po_info !== "" ? _c("table", {
     staticClass: "table table-bordered mb-0",
@@ -32475,7 +32506,7 @@ var render = function render() {
     staticStyle: {
       width: "100%"
     }
-  }, [_vm._m(1), _vm._v(" "), _c("tbody", [_c("tr", [_c("td", {
+  }, [_vm._m(0), _vm._v(" "), _c("tbody", [_c("tr", [_c("td", {
     staticStyle: {
       "font-size": "15px"
     }
@@ -32618,9 +32649,9 @@ var render = function render() {
     }
   }, [_c("div", {
     staticClass: "panel"
-  }, [_vm._m(2), _vm._v(" "), _c("div", {
+  }, [_vm._m(1), _vm._v(" "), _c("div", {
     staticClass: "panel-body"
-  }, [_c("form", [_vm._m(3), _vm._v(" "), _c("div", {
+  }, [_c("form", [_vm._m(2), _vm._v(" "), _c("div", {
     staticClass: "row justify-content-center"
   }, [_c("div", {
     staticClass: "col pb-0 pt-1"
@@ -32787,14 +32818,6 @@ var render = function render() {
   }), _vm._v(" Submit\n                                                ")])])]) : _vm._e()])])])])])])])])])]);
 };
 var staticRenderFns = [function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("div", {
-    staticClass: "panel-heading d-flex justify-content-between pb-0"
-  }, [_c("h4", {
-    staticClass: "card-title text-primary mb-1"
-  }, [_vm._v("Sewing Production")])]);
-}, function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("thead", [_c("tr", [_c("th", [_vm._v("   ")]), _vm._v(" "), _c("th", {

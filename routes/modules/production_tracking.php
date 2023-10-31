@@ -70,7 +70,7 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     //color wise report
     $router->get('color_wise_report', 'DailyProductionListController@colorWiseReport');
 
-    //cutting production report 
+    //cutting production report
     $router->resource('cutting_production_report', 'CuttingProductionReportController');
     $router->get('cutting_production_excel_report', 'CuttingProductionReportController@excelReport');
 
@@ -79,11 +79,11 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->post('wash_production_report', 'WashProductionReportController@getDailyProductionData');
     $router->get('wash_production_report/report-data-excel', 'WashProductionReportController@dailyProductionStatusExcel');
 
-    //wash send receive status report 
+    //wash send receive status report
     $router->resource('wash_send_receive_status','WashSendReceiveStatusController');
     $router->get('wash_send_receive_excel_report','WashSendReceiveStatusController@excelReport');
 
-    //daily finishing report 
+    //daily finishing report
     $router->resource('daily_finishing_report','FinishingProductionStatusController');
     $router->get('daily_finishing_excel_report','FinishingProductionStatusController@excelReport');
 
@@ -111,6 +111,23 @@ Route::prefix('production')->namespace('Production\Finance')->group(function (Ro
    $router->post('production-state-journal/generate-journal', 'ProductionStateJournalController@generateJournal');
 });
 
-// 
+//
 Route::get('production/production-scan-process', 'ProductionTracking\DailyProductionController@scanProcess');
 Route::get('production/po-qrcode-scan-data', 'ProductionTracking\DailyProductionController@poData');
+
+Route::prefix('production')->namespace('ProductionTracking')->group(function (Router $router) {
+    Route::resource('bundle-cut','BundleCutController');
+    Route::get('bundle-cut-data-list','BundleCutController@dataTable');
+    Route::get('bundle-cut-data-list/{id}/records','BundleCutController@getRecords');
+    Route::patch('bundle-cut-data-list/{id}/records','BundleCutController@updateNumberOfItem');
+    Route::get('bundle-cut-data-list/{id}/slips','BundleCutController@getSlips');
+    Route::get('bundle-cut-record/{id}','BundleCutController@record');
+    Route::get('bundle-cut-slip/{id}','BundleCutController@slip');
+    Route::get('bundle-cut-style-list','BundleCutController@style_list');
+    Route::get('bundle-cut-po-list','BundleCutController@po_list');
+    Route::get('bundle-cut-po-size-list','BundleCutController@po_size_list');
+    Route::get('bundle-cut-style-parts-list','BundleCutController@style_parts_list');
+    Route::resource('bundle-cut-parts','BundleCutPartsController');
+    Route::get('bundle-cut-parts-data-list','BundleCutPartsController@dataTable');
+    Route::get('bundle-cut-style-parts/{stl_id}','BundleCutPartsController@style_wise_parts');
+});

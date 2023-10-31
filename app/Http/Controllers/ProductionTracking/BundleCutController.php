@@ -1,0 +1,291 @@
+<?php
+namespace App\Http\Controllers\ProductionTracking;
+
+use App\Exceptions\UserDisplayableException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\ProductionTracking\BundleCutMaster;
+use App\Models\ProductionTracking\BundleCutShade;
+use App\Models\ProductionTracking\BundleCutSize;
+use App\Models\ProductionTracking\BundleCutSizeShade;
+
+class BundleCutController extends Controller
+{
+    public function index(){
+        return view('production.bundle-cut.index');
+    }
+
+    public function dataTable(Request $request)
+    {
+        $query = DB::table('mbm_production.bundle_cut_master')
+        ->when($request->filled('search'), function ($q) use ($request) {
+            $q->where(function ($o) use ($request) {
+                $o->where('code', 'like', "%{$request->search}%")
+                ->orWhere('cut_no', 'like', "%{$request->search}%")
+                ->orWhere('stl_remarks', 'like', "%{$request->search}%")
+                ->orWhere('po_remarks', 'like', "%{$request->search}%")
+                ->orWhere('body', 'like', "%{$request->search}%");
+            });
+        })
+        ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+        })
+        ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderByDesc('id');
+        });
+
+        if ($request->per_page == 'All' && $query->count() > 0) {
+            $per_page = $query->count();
+        } else if ($request->per_page == 'All' && $query->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $request->per_page;
+        }
+
+        $query = $query->paginate($per_page);
+
+        return new QueryBuilderBaseDataTableCollection($query);
+    }
+
+    public function store(Request $request)
+    {
+        $data['status'] ='error';
+        DB::beginTransaction();
+        try {
+
+            $code = date('Ymd');
+            $code_data = BundleCutMaster::where('code','LIKE',"%{$code}%")->orderByDesc('id')->first();
+            if($code_data)
+            {
+                $code_no = explode($code,$code_data->code);
+                $code = $code.($code_no[1]+1);
+            }else{
+                $code = $code.'1';
+            }
+            $master_data = BundleCutMaster::create(collect($request->all())->except(['id','parts','po_size','shades'])->merge([
+                'code' => $code,
+                'parts' => json_encode($request->parts),
+                'created_by' => auth()->user()->id
+            ])->all());
+
+            $shades = collect($request->shades)->whereNotNull('qty')->whereNotNull('shade');
+            $bundle_qty = $shades->sum('qty');
+            $total_bundle = $shades->count();
+
+            $shade_data = [];
+            if(count($shades) > 0)
+            {
+                foreach ($shades  as $key => $value) {
+
+                    $shade = BundleCutShade::create([
+                        'bcm_id' => $master_data->id,
+                        'qty' => $value['qty'],
+                        'shade' => $value['shade'],
+                        'delivery_dt' => $value['delivery_dt'],
+                    ]);
+                    $shade_data[] = collect($shade)->all();
+                }
+            }
+
+            $bundle_sizes = collect($request->po_size)->whereNotNull('no_of_size');
+            $size_data = [];
+            if(count($bundle_sizes) > 0)
+            {
+                foreach ($bundle_sizes as $key => $value) {
+                    $size = BundleCutSize::create([
+                        'bcm_id' => $master_data->id,
+                        'size_id' => $value['id'],
+                        'size_no' => $value['size'],
+                        'no_of_size' => $value['no_of_size'],
+                        'bundle_qty' => $bundle_qty,
+                        'total_bundle' => $total_bundle,
+                        'created_by' => auth()->user()->id
+                    ]);
+                    $size_data[] = collect($size)->all();
+                }
+            }
+
+            $start_no = $master_data->start_no;
+            $bundle_start_no = $master_data->bundle_start_no;
+            $size_shade_data = [];
+            foreach ($size_data as $key => $size) {
+                for ($i=1; $i <= (int) $size['no_of_size']; $i++) {
+                    foreach ($shade_data as $shade) {
+                        $size_shade_data[] = [
+                            'bcm_id' => $master_data->id,
+                            'bc_size_id' => $size['id'],
+                            'bc_shade_id' => $shade['id'],
+                            'bundle_no' => (int) $bundle_start_no,
+                            'start_ply' => (int) $start_no,
+                            'end_ply' => (int) ($start_no+ ($shade['qty'] -1)),
+                            'size_group' => $i,
+                            'created_at' => date('Y-m-d H:i:s'),
+                        ];
+                        $bundle_start_no++;
+                        $start_no = (int) $start_no+$shade['qty'];
+                    }
+                }
+            }
+            if(count($size_shade_data) > 0){
+                BundleCutSizeShade::insert($size_shade_data);
+            }
+
+            if($master_data)
+            {
+                $data['status'] = 'success';
+                $data['message'] = 'Saved Successfully';
+            }else{
+                $data['message'] = 'Failed to Save';
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function record(int $id)
+    {
+
+    }
+
+    public function slip(int $id)
+    {
+
+    }
+
+    public function updateNumberOfItem(Request $request, int $id)
+    {
+        if (!$request->has('num_of_item')) throw new UserDisplayableException('number of item required');
+
+        try {
+            DB::table('mbm_production.bundle_cut_master as m')->where('m.id', $id)->update(['num_of_item' => $request->num_of_item]);
+
+            return response()->json(['type' => 'success', 'message' => 'Number of item update successful!']);
+        } catch (\Exception $e) {
+            return response()->json(['type' => 'error', 'message' => $e->getMessage()], 400);
+        }
+
+    }
+
+    public function getRecords(int $id)
+    {
+        $records = DB::table('mbm_production.bundle_cut_size_shade AS csz')
+                        ->select('csz.id as ssid', 'm.id', 'm.code', 'm.cut_no', 'm.stl_id', 'ms.stl_no', 'm.po_id', 'po.clr_id', 'mmc.clr_name', 'po.po_no', 'm.body', 'm.start_no', 'm.bundle_start_no', 'm.stl_remarks', 'm.po_remarks', 'csz.bundle_no', 'csz.size_group', 'csz.start_ply', 'csz.end_ply', 's.qty', 's.shade', 'sz.size_no as size', 'm.num_of_item')
+                        ->join('mbm_production.bundle_cut_master AS m', 'm.id', 'csz.bcm_id')
+                        ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
+                        ->join('mbm_production.bundle_cut_size AS sz', 'sz.id', 'csz.bc_size_id')
+                        ->join('mr_product_size AS ps', 'ps.id', 'sz.size_id')
+                        ->join('mr_style AS ms', 'ms.stl_id', 'm.stl_id')
+                        ->join('mr_purchase_order AS po', 'po.po_id', 'm.po_id')
+                        ->leftJoin('mr_material_color as mmc', 'po.clr_id', 'mmc.clr_id')
+                        ->where('m.id', $id)
+                        ->get();
+        $records = collect($records)->map(function($q){
+            $q->shade = trim(str_replace(['SHADE', 'SHADES'], '', strtoupper($q->shade)));
+            preg_match('/(?<=\()(.+)(?=\))/is', $q->body, $match);
+            $q->shrinkage = $match[0]??'';
+            return $q;
+        });
+        // dd($records);
+        $data['id'] = $records->first()->id;
+        $data['ssid'] = $records->first()->ssid;
+        $data['num_of_item'] = $records->first()->num_of_item;
+        $data['code'] = $records->first()->code;
+        $data['cut_no'] = $records->first()->cut_no;
+        $data['stl_id'] = $records->first()->stl_id;
+        $data['po_id'] = $records->first()->po_id;
+        $data['clr_name'] = $records->first()->clr_name;
+        $data['stl_remark'] = $records->first()->stl_remarks;
+        $data['po_remarks'] = $records->first()->po_remarks;
+        $sg = $records->first()->body;
+        preg_match('/(?<=\()(.+)(?=\))/is', $sg, $match);
+        $data['sg'] = $match[0]??'';
+        $data['total_qty'] = $records->sum('qty');
+        // dd($data);
+        // $records = $records->map(function($record) {
+        //     return [
+        //         'bundle_no' => $record->bundle_no,
+        //         'size' => $record->mr_product_pallete_name,
+        //         'size_group' => $record->size_group,
+        //         'start_ply' => $record->start_ply,
+        //         'end_ply' => $record->end_ply,
+        //         'shade' => 'Shade: ' . $record->shade,
+        //         'qty' => $record->qty,
+        //     ];
+        // });
+
+        $data['records'] = $records->groupby(['size', 'size_group']);
+        
+        if (request()->has('action') && request()->action == 'print') {
+            return view('production.bundle-cut.print', compact('data'));
+        }
+        // dd($data['records']);
+        return response()->json($data);
+
+        // dd($recordByShadeGrp);
+
+        // $records = DB::table('mbm_production.bundle_cut_master as m')
+        //     ->leftJoin('mbm_production.bundle_cut_shade as s', 's.bcm_id', 'm.id')
+        //     ->leftJoin('mbm_production.bundle_cut_size as sz', 'sz.bcm_id', 'm.id')
+        //     ->leftJoin('mbm_production.bundle_cut_size_shade as csz', 'csz.bcm_id', 'm.id')
+        //     ->leftJoin('mr_product_size as ps', 'ps.id', 'sz.size_id')
+        //     ->where('csz.bc_size_id', 'sz.id')
+        //     ->where('csz.bc_shade_id', 's.id')
+        //     ->where('m.id', $id)
+        //     ->get();
+
+        // dd($records);
+    }
+
+    public function getSlips(int $id)
+    {
+
+    }
+
+    public function style_list(Request $request)
+    {
+        $styles = DB::table('mr_style as s')
+        ->leftJoin('mr_season as se','s.mr_season_se_id','se.se_id')
+        ->selectRaw("s.stl_id,CONCAT(s.stl_no,' ',se.se_name) as stl_no")
+        ->where('s.stl_no','LIKE',"%{$request->search_text}%")
+        ->get();
+        return response()->json($styles);
+    }
+
+    public function po_list(Request $request)
+    {
+        $po = DB::table('mr_purchase_order as po')
+            ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
+            ->where('po.po_no', "LIKE", "%{$request->search_text}%")
+            ->where('o.mr_style_stl_id',$request->stl_id)
+            ->select('po.po_id', 'po.po_no','po.po_ex_fty as delivery_date')
+            ->orderBy('po.po_id', 'asc')
+            ->get();
+        return response()->json($po);
+    }
+
+    public function po_size_list(Request $request)
+    {
+        $po_size = DB::table('mr_po_size_qty as ps')
+            ->join('mr_product_size as o', 'ps.mr_product_size_id', '=', 'o.id')
+            ->where('ps.po_id',$request->po_id)
+            ->select('o.id', 'o.mr_product_pallete_name as size',DB::raw("null as no_of_size"))
+            ->orderBy('ps.id', 'asc')
+            ->get();
+        return response()->json($po_size);
+    }
+
+    public function style_parts_list(Request $request)
+    {
+        $parts = DB::table('mbm_production.bundle_parts')
+            ->where([['stl_id',$request->stl_id],['status',1]])
+            ->select('id', 'name')
+            ->orderBy('id', 'asc')
+            ->get();
+        return response()->json($parts);
+    }
+}

@@ -3563,8 +3563,8 @@ class ManagementReportBuilderController extends Controller
             $master_data = collect($master_data)->groupBy('po_id')->map(function($q){
                 $po = (object)[];
                 $po = collect($q)->first();
-                $po->unit   = collect($q)->count() > 0 ? collect($q)->pluck('unit')->all()[0] : '';
-                $po->bank   = collect($q)->count() > 0 ? collect($q)->pluck('bank')->all()[0] : '';
+                $po->unit   = collect($q)->where('export_master_id','<>',0)->count() > 0 ? collect($q)->where('export_master_id','<>',0)->pluck('unit')->all()[0] : '';
+                $po->bank   = collect($q)->where('export_master_id','<>',0)->count() > 0 ? collect($q)->where('export_master_id','<>',0)->pluck('bank')->all()[0] : '';
                 // $po->invno   = implode(',',collect($q)->pluck('invno')->all());
                 $po->invoice_list = collect($q)->where('export_master_id','<>',0)->map(function($inv){
                     return (object)[
@@ -3589,8 +3589,8 @@ class ManagementReportBuilderController extends Controller
                 // $po->export_value = collect($q)->sum('export_value') == 0 ? 0 : number_format(collect($q)->sum('export_value'),2,'.','');
                 // $po->inv_qty   = collect($q)->sum('inv_qty');
                 // $po->export_expected_dt   = collect($q)->count() > 0 ? collect($q)->sortByDesc('export_expected_dt')->first()->export_expected_dt : null;
-                $po->unit   = collect($q)->count() > 0 ? collect($q)->pluck('unit')->all()[0] : '';
-                $po->bank   = collect($q)->count() > 0 ? collect($q)->pluck('bank')->all()[0] : '';
+                $po->unit   = collect($q)->where('export_master_id','<>',0)->count() > 0 ? collect($q)->where('export_master_id','<>',0)->pluck('unit')->all()[0] : '';
+                $po->bank   = collect($q)->where('export_master_id','<>',0)->count() > 0 ? collect($q)->where('export_master_id','<>',0)->pluck('bank')->all()[0] : '';
                 // $po->invno   = implode(',',collect($q)->pluck('invno')->all());
                 $po->invoice_list = collect($q)->where('export_master_id','<>',0)->map(function($inv){
                     return (object)[

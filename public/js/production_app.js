@@ -6945,10 +6945,12 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   var d = [];
                   d['master_id'] = item.id;
                   d['ssid'] = item.ssid;
-                  d['po_no'] = item.po_id; //po.po_no;
+                  d['po_no'] = row.po_no; //po.po_no;
                   d['code'] = item.code;
                   d['clr_name'] = item.clr_name;
                   d['stl_no'] = row.stl_no;
+                  d['cut_no'] = item.cut_no;
+                  d['bundle_no'] = row.bundle_no;
                   // d['line_name'] = 1; //po.line_name;
                   d['size'] = row.size;
                   d['shade'] = row.shade;
@@ -9856,11 +9858,11 @@ catch(e) {
         }
       }).then(function (response) {
         if (response.data.type == 'success') {
-          _this5.po_info = response.data.value;
-          if (_this5.check_rec === _this5.po_info.po_id + '-' + _this5.po_info.sl) {
+          if (_this5.check_rec === response.data.value.po_id + '-' + response.data.value.sl) {
             $.notify('Duplicate Entry!', 'error');
             _this5.resetAll();
           } else {
+            _this5.po_info = response.data.value;
             $('#file-details').modal('show');
             // recognition.start();
           }
@@ -29329,8 +29331,10 @@ var render = function render() {
     return _c("div", {
       staticClass: "col-2 p-0 border-1",
       staticStyle: {
-        "margin-top": "15px",
-        "page-break-after": "always"
+        "margin-top": "0px",
+        "page-break-after": "always",
+        "border-bottom": "1px dashed #000",
+        "padding-bottom": "13px"
       }
     }, [_c("div", {
       staticClass: "text-center",
@@ -29339,7 +29343,7 @@ var render = function render() {
       }
     }, [_c("p", {
       staticStyle: {
-        "font-size": "14px",
+        "font-size": "13px",
         "font-weight": "bold",
         "letter-spacing": "2px",
         "letter-space padding-bottom": "0",
@@ -29350,7 +29354,7 @@ var render = function render() {
       }
     }, [_vm._v(_vm._s(p.po_no))]), _vm._v(" "), _c("p", {
       staticStyle: {
-        "font-size": "14px",
+        "font-size": "12px",
         "font-weight": "bold",
         "padding-bottom": "0",
         "padding-top": "0",
@@ -29358,7 +29362,7 @@ var render = function render() {
         "margin-top": "0",
         "text-align": "center"
       }
-    }, [_vm._v(_vm._s(p.clr_name))]), _vm._v(" "), _c("p", {
+    }, [_vm._v("\n                                        " + _vm._s(p.clr_name.length >= 13 ? p.clr_name.substring(0, 13) + ".." : p.clr_name) + "\n                                    ")]), _vm._v(" "), _c("p", {
       staticStyle: {
         "font-size": "12px",
         "font-weight": "bold",
@@ -29367,22 +29371,37 @@ var render = function render() {
         "margin-bottom": "0",
         "margin-top": "0",
         "margin-left": "0px",
-        "text-align": "center"
+        "text-align": "center",
+        "line-height": "1"
       }
     }, [_vm._v("\n                                        " + _vm._s(p.stl_no.length >= 13 ? p.stl_no.substring(0, 13) + ".." : p.stl_no) + "\n                                    ")]), _vm._v(" "), _c("p", {
       staticStyle: {
-        "font-size": "13px",
+        "font-size": "12px",
         "letter-spacing": "2px",
         "font-weight": "bold",
         "padding-bottom": "0",
         "padding-top": "0",
         "margin-bottom": "0",
         "margin-top": "0",
-        "text-align": "center"
+        "text-align": "center",
+        "line-height": "1"
       }
-    }, [_vm._v("Size: " + _vm._s(p.size))]), _vm._v(" "), _c("img", {
+    }, [_vm._v("Size: " + _vm._s(p.size))]), _vm._v(" "), _c("p", {
       staticStyle: {
-        height: "115px",
+        "font-size": "15px",
+        "font-weight": "bold",
+        "padding-bottom": "0",
+        "padding-top": "0",
+        "margin-bottom": "0",
+        "margin-top": "0",
+        "margin-left": "0px",
+        "text-align": "center",
+        "text-transform": "uppercase",
+        "line-height": "1"
+      }
+    }, [_vm._v("\n                                        C#" + _vm._s(p.cut_no) + "-B#" + _vm._s(p.bundle_no) + "\n                                    ")]), _vm._v(" "), _c("img", {
+      staticStyle: {
+        height: "105px",
         "text-align": "center"
       },
       attrs: {
@@ -29392,7 +29411,7 @@ var render = function render() {
       }
     }), _vm._v(" "), _c("p", {
       staticStyle: {
-        "font-size": "23px",
+        "font-size": "18px",
         "font-weight": "bold",
         "padding-bottom": "0",
         "padding-top": "0",

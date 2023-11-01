@@ -107,17 +107,23 @@
                         <div class="content-area pl-2 pr-2 pt-0">
                             <div class="item_section quick-bom-table row justify-content-center" id="print-po-scan">
 
-                                <div v-for="p in po_info" class="col-2 p-0 border-1" style="margin-top:15px;page-break-after: always;">
-                                    <div class="text-center" style="width:120px">
-                                        <p style="font-size:14px; font-weight:bold;letter-spacing: 2px; letter-space padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">{{ p.po_no }}</p>
-                                        <p style="font-size:14px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">{{ p.clr_name }}</p>
+                                <div v-for="p in po_info" class="col-2 p-0 border-1" style="margin-top:0px;page-break-after: always; border-bottom: 1px dashed #000;padding-bottom:13px;">
+                                    <div class="text-center" style="width:120px;">
+                                        <p style="font-size:13px; font-weight:bold;letter-spacing: 2px; letter-space padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">{{ p.po_no }}</p>
+                                        <p style="font-size:12px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">
+                                            <!-- {{ p.clr_name }} -->
+                                            {{ p.clr_name.length >= 13 ? p.clr_name.substring(0,13) + ".." : p.clr_name }}
+                                        </p>
                                         
-                                        <p style="font-size:12px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center">
+                                        <p style="font-size:12px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;line-height:1">
                                             {{ p.stl_no.length >= 13 ? p.stl_no.substring(0,13) + ".." : p.stl_no }}
                                         </p>
-                                        <p style="font-size:13px; letter-spacing: 2px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">Size: {{ p.size }}</p>
-                                        <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 115px;text-align:center">
-                                        <p style="font-size:23px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;text-transform:uppercase">
+                                        <p style="font-size:12px; letter-spacing: 2px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center;line-height:1">Size: {{ p.size }}</p>
+                                        <p style="font-size:15px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;text-transform:uppercase;line-height:1">
+                                            C#{{ p.cut_no }}-B#{{ p.bundle_no }}
+                                        </p>
+                                        <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 105px;text-align:center">
+                                        <p style="font-size:18px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;text-transform:uppercase;">
                                             {{ p.shade }}-{{ p.shrinkage }}
                                         </p>
                                     </div>
@@ -196,10 +202,12 @@ export default {
                 let d = [];
                 d['master_id'] = item.id;
                 d['ssid'] = item.ssid;
-                d['po_no'] = item.po_id; //po.po_no;
+                d['po_no'] = row.po_no; //po.po_no;
                 d['code'] = item.code;
                 d['clr_name'] = item.clr_name;
                 d['stl_no'] = row.stl_no;
+                d['cut_no'] = item.cut_no;
+                d['bundle_no'] = row.bundle_no;
                 // d['line_name'] = 1; //po.line_name;
                 d['size'] = row.size;
                 d['shade'] = row.shade;

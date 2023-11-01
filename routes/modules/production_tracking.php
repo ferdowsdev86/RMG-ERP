@@ -114,6 +114,8 @@ Route::prefix('production')->namespace('Production\Finance')->group(function (Ro
 //
 Route::get('production/production-scan-process', 'ProductionTracking\DailyProductionController@scanProcess');
 Route::get('production/po-qrcode-scan-data', 'ProductionTracking\DailyProductionController@poData');
+// 
+Route::get('production/shade_shrinkage_report', 'ProductionTracking\DailyProductionStatusController@shadeShrinkage');
 
 Route::prefix('production')->namespace('ProductionTracking')->group(function (Router $router) {
     Route::resource('bundle-cut','BundleCutController');

@@ -21,6 +21,14 @@
                               <label for="unit">Unit</label>
                             </div>
                         </div>
+                        <div class="col pb-0">
+                            <div class="form-group has-float-label select-search-group">
+                                <select name="floor_id" class="form-control capitalize select-search" id="floor_id" disabled >
+                                    <option selected="" value="">Choose...</option>
+                                </select>
+                                <label for="floor_id">Floor</label>
+                            </div>
+                        </div>
 
                         <div class="col pb-0">
                             <div class="form-group has-float-label has-required">
@@ -83,6 +91,7 @@
       $("#result-data").html(loaderContent);
       
       var unit = $('select[name="unit"]').val();
+      var floor = $('select[name="floor_id"]').val();
       
       var in_date = $('input[name="in_date"]').val();
       var flag = 0;
@@ -99,7 +108,8 @@
             url: url,
             data: {
                 unit:unit,
-                in_date:in_date
+                in_date:in_date,
+                floor_id:floor
             }, // serializes the form's elements.
             success: function(response)
             {
@@ -115,6 +125,23 @@
         $("#result-data").html('');
       }
     }
+    $('#unit').on("change", function(){
+        $.ajax({
+            url : "{{ url('hr/attendance/floor_by_unit') }}",
+            type: 'get',
+            data: {unit : $(this).val()},
+            success: function(data)
+            {
+                $('#floor_id').removeAttr('disabled');
+                
+                $("#floor_id").html(data);
+            },
+            error: function(reject)
+            {
+               console.log(reject);
+            }
+        });
+    });
 </script>
 @endpush
 @endsection

@@ -891,6 +891,9 @@ class DailyProductionController extends Controller
                 if(strpos($value, 'li:') !== false){
                     $info['line_id'] = $this->dataExplodeInfo($value, 'li:');
                 }
+                if(strpos($value, 'ss:') !== false){
+                    $info['ss_id'] = $this->dataExplodeInfo($value, 'ss:');
+                }
                 if(strpos($value, 'sl:') !== false){
                     $info['sl'] = $this->dataExplodeInfo($value, 'sl:');
                 }
@@ -905,11 +908,11 @@ class DailyProductionController extends Controller
                 $data['message'] = 'Operation(Sewing/Wash/Finishing) not found, please contract IT team!';
                 return $data;
             }
-            if(!isset($info['line_id']) || $info['line_id'] == ''){
+            /*if(!isset($info['line_id']) || $info['line_id'] == ''){
                 $data['message'] = 'Line Information not found!';
                 return $data;
-            }
-            // $purchase = DB::table('mr_purchase_order as p')->select('p.po_qty', 'p.clr_id', 'p.po_ex_fty', 'p.mr_order_entry_order_id as order_id')->where('p.po_id', $info['po_id'])->first();
+            }*/
+            
             $purchase = DB::table('mr_purchase_order as p')
                 ->select('p.po_qty', 'p.clr_id', 'p.po_ex_fty', 'p.mr_order_entry_order_id as order_id', 'o.order_code', 's.stl_no', 'p.po_no')
                 ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
@@ -931,7 +934,8 @@ class DailyProductionController extends Controller
                 $data['message'] = 'This PO line loading information not found!';
                 return $data;
             }*/
-            $lineId = $info['line_id'];
+            // $lineId = $info['line_id'];
+            $lineId = $info['line_id']??auth()->user()->associate_id;
             // pt sewing line
             $prod_date = date('Y-m-d');
             $ptSewing = DB::table('pt_sewing_daily_line_targets')->select('id', 'hr_unit_id', 'target_qty', 'temp_target_qty')->where(['production_date'=> $prod_date, 'hr_line_id'=>$lineId, 'opr_id'=>$request->opr_id])->first()??null;

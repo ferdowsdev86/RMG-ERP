@@ -345,6 +345,7 @@ class HourlyProductionOutputService extends BaseService
             $getProd = DB::table('daily_productions')
                 ->select('prod_qty', 'defect_qty', 'reject_qty')
                 ->where('pt_daily_line_target_id', $dailyProduction->pt_daily_line_target_id)
+                ->where('status', $dailyProduction->status)
                 ->get();
             $data['total_prod_count'] = collect($getProd)->sum('prod_qty')??0;
             $data['total_defect_count'] = collect($getProd)->sum('defect_qty')??0;
@@ -491,6 +492,7 @@ class HourlyProductionOutputService extends BaseService
             $getProd = DB::table('daily_productions')
                 ->select('prod_qty', 'defect_qty', 'reject_qty')
                 ->where('pt_daily_line_target_id', $dailyProduction->pt_daily_line_target_id)
+                ->where('status', $dailyProduction->status)
                 ->get();
             $data['total_prod_count'] = collect($getProd)->sum('prod_qty')??0;
             $data['total_defect_count'] = collect($getProd)->sum('defect_qty')??0;

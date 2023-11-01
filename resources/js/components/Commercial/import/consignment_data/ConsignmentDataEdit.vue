@@ -458,21 +458,28 @@
                         </div>
                     </div>
                     <div class="row" style="margin-top: 0px">
-                        <div class="col-sm-4" style="padding-top: 0px">
+                        <div class="col-sm-3" style="padding-top: 0px">
+                            <div class="form-group has-float-label">
+                                <input type="text" v-model="inputField.pre_imp_con_value" class="form-control"
+                                    autocomplete="off" readonly="readonly" />
+                                <label for="pre_imp_con_value">PRE IMP CON Value</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-3" style="padding-top: 0px">
                             <div class="form-group has-float-label">
                                 <input type="text" v-model="inputField.bbk_reference_no" class="form-control"
                                     autocomplete="off" readonly="readonly" />
                                 <label for="bbk_reference_no">BD Bank Ref.#</label>
                             </div>
                         </div>
-                        <div class="col-sm-4" style="padding-top: 0px">
+                        <div class="col-sm-3" style="padding-top: 0px">
                             <div class="form-group has-float-label">
                                 <input type="text" v-model="inputField.insurance_cover_no" class="form-control"
                                     autocomplete="off" readonly="readonly" />
                                 <label for="insurance_cover_no">Insurance Cover #</label>
                             </div>
                         </div>
-                        <div class="col-sm-4" style="padding-top: 0px">
+                        <div class="col-sm-3" style="padding-top: 0px">
                             <div class="form-group has-float-label">
                                 <input type="text" v-model="inputField.supplier" class="form-control" autocomplete="off"
                                     readonly="readonly" />
@@ -1054,6 +1061,7 @@ export default {
                 pi_type: 0,
                 manual_pi: [],
                 comments: "",
+                pre_imp_con_value: null,
             },
             pi_input:
             {
@@ -1550,6 +1558,7 @@ export default {
             this.Accessories_field = false;
             this.Fabric_field = false;
             this.inputField.bbk_reference_no = "";
+            this.inputField.pre_imp_con_value = "";
             this.inputField.insurance_cover_no = "";
             this.inputField.supplier = "";
             this.inputField.unit = "";
@@ -1593,6 +1602,7 @@ export default {
                         this.inputField.item = val.item_name;
                         this.inputField.bank = val.bank_short_name;
                         this.inputField.bbk_reference_no = val.bbk_reference_no;
+                        this.inputField.pre_imp_con_value = val.pre_imp_con_value;
                         this.inputField.insurance_cover_no =
                             val.insurance_cover_no;
                         this.inputField.total_amend_amount = val.total_pi_qty;
@@ -1618,8 +1628,9 @@ export default {
             this.total_inputed_value = this.inputField.pkg_value
                 ? parseFloat(this.inputField.pkg_value)
                 : 0;
-
-            if (this.total_inputed_value > total_amend_value) {
+                
+            let total_imp_value = parseFloat(this.total_inputed_value) + parseFloat(this.inputField.pre_imp_con_value);
+            if (total_imp_value > total_amend_value) {
                 this.totalValueCheck = true;
             } else {
                 this.totalValueCheck = false;
@@ -1744,7 +1755,7 @@ export default {
                     this.totalPiInputedValueCheck
                 ) {
                     $.notify(
-                        "Value must be less than or equal total Consignment Value!",
+                        "Value must be less than or equal total Consignment Value and Pre. Imp Con Value!",
                         "error"
                     );
                 } else {

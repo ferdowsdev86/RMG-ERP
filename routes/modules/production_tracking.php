@@ -114,6 +114,8 @@ Route::prefix('production')->namespace('Production\Finance')->group(function (Ro
 //
 Route::get('production/production-scan-process', 'ProductionTracking\DailyProductionController@scanProcess');
 Route::get('production/po-qrcode-scan-data', 'ProductionTracking\DailyProductionController@poData');
+// 
+Route::get('production/shade_shrinkage_report', 'ProductionTracking\DailyProductionStatusController@shadeShrinkage');
 
 Route::prefix('production')->namespace('ProductionTracking')->group(function (Router $router) {
     Route::resource('bundle-cut','BundleCutController');
@@ -121,8 +123,6 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::get('bundle-cut-data-list/{id}/records','BundleCutController@getRecords');
     Route::patch('bundle-cut-data-list/{id}/records','BundleCutController@updateNumberOfItem');
     Route::get('bundle-cut-data-list/{id}/slips','BundleCutController@getSlips');
-    Route::get('bundle-cut-record/{id}','BundleCutController@record');
-    Route::get('bundle-cut-slip/{id}','BundleCutController@slip');
     Route::get('bundle-cut-style-list','BundleCutController@style_list');
     Route::get('bundle-cut-po-list','BundleCutController@po_list');
     Route::get('bundle-cut-po-size-list','BundleCutController@po_size_list');

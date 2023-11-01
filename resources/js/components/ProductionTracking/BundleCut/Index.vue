@@ -85,9 +85,9 @@
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="bundleRecord(row)"><i class="text-info fa fa-list bigger-120"></i> <span class="text-black">Bundle Record</span>
                                                                     </a>
-                                                                    <!-- <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="bundleSlip(row)"><i class="text-danger fa fa-trash bigger-120"></i> <span class="text-black">Bundle Slip</span>
-                                                                    </a> -->
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="bundleSlip(row)"><i class="text-success fa fa-th-large bigger-120"></i> <span class="text-black">Bundle Slip</span>
+                                                                    </a>
 
                                                                 </div>
                                                             </div>
@@ -432,6 +432,14 @@ export default {
                         textAlign:'center'
                     },
                     {
+                        title: "Body",
+                        type: "text",
+                        key: "body",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
                         title: "Start No",
                         type: "text",
                         key: "start_no",
@@ -704,7 +712,10 @@ export default {
         bundleSlip(data)
         {
             axios.get(`${this.dataUrl}/${data.id}/slips`)
-                .then(res => {})
+                .then(res => {
+                    this.viewData = res.data;
+                    this.bundleSlipModal = true;
+                })
                 .catch(err => console.log(err));
         },
 

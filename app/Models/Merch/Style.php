@@ -4,6 +4,7 @@ namespace App\Models\Merch;
 
 use DB;
 use App\Models\Merch\Style;
+use App\Models\Merch\Season;
 use App\Models\ApprovalProcess;
 use App\Models\Merch\StyleImage;
 use App\Models\Merch\MrCommonApproval;
@@ -239,5 +240,9 @@ class Style extends Model
     public function bundle_parts()
     {
         return $this->hasMany(BundlePart::class,'stl_id','stl_id');
+    }
+    public function season()
+    {
+        return $this->belongsTo(Season::class,'mr_season_se_id','se_id');
     }
 }

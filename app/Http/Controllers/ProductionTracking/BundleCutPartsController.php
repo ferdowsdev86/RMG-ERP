@@ -18,7 +18,7 @@ class BundleCutPartsController extends Controller
 
     public function dataTable(Request $request)
     {
-        $query = Style::whereHas('bundle_parts')
+        $query = Style::whereHas('bundle_parts')->with('season')
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('stl_no', 'like', "%{$request->search}%");

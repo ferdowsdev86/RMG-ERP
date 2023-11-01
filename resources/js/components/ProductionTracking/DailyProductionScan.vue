@@ -457,11 +457,11 @@ export default {
             .then(response => {
                 if(response.data.type == 'success')
                 {
-                    this.po_info = response.data.value;
-                    if(this.check_rec === this.po_info.po_id+'-'+this.po_info.sl){
+                    if(this.check_rec === response.data.value.po_id+'-'+response.data.value.sl){
                         $.notify('Duplicate Entry!','error');
                         this.resetAll();
                     }else{
+                        this.po_info = response.data.value;
                         $('#file-details').modal('show');
                         // recognition.start();
                     }

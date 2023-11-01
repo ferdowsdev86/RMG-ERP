@@ -27,6 +27,10 @@ require('./resources/productionTracking');
 // Datatable Core Component
 require('./resources/datatable');
 
+//import vue barcoade
+import VueBarcode from '@chenfengyuan/vue-barcode';
+Vue.component(VueBarcode.name, VueBarcode);
+
 const app = new Vue({
     el: '#app',
     http: {

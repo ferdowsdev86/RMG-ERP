@@ -61,7 +61,13 @@
                                                             {{ (parseInt(row_index) + parseInt(1)) }}
                                                         </template>
                                                         <template v-else-if="column.type === 'text'">
+                                                            <template v-if="column.key === 'se_name'">
+                                                                {{row.season.se_name}}
+                                                            </template>
+                                                            <template v-else>
                                                                 {{ row[column.key] }}
+                                                            </template>
+
                                                         </template>
                                                         <template v-else-if="column.type === 'link'">
                                                             <a :href="column.url">{{ row[column.key] }}</a>
@@ -273,6 +279,14 @@ export default {
                         orderable: true,
                         textAlign:'center'
                     },
+                    {
+                        title: "Season",
+                        type: "text",
+                        key: "se_name",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
 
                     {
                         title: "Action",
@@ -434,7 +448,7 @@ export default {
             this.editIndex = '';
         },
         editItem(data){
-            this.style_list = [{stl_id:data.stl_id,stl_no:data.stl_no}];
+            this.style_list = [{stl_id:data.stl_id,stl_no:data.stl_no+' '+data?.season.se_name}];
             this.fields = {
                 id:data.stl_id,
                 stl_id:data.stl_id,
